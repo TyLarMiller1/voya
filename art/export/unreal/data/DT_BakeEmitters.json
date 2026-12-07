@@ -1624,39 +1624,11 @@
     "Note": ""
   },
   {
-    "Name": "curfew_route__night__pool_lamp_m10_43",
-    "OwnerKind": "set",
-    "Owner": "curfew_route",
-    "Variant": "night",
-    "Index": 7,
-    "Id": "pool_lamp_m10_43",
-    "Location": {
-      "X": 4505,
-      "Y": -1000,
-      "Z": 520
-    },
-    "RadiusCm": 950,
-    "Color": {
-      "R": 1.05,
-      "G": 0.56,
-      "B": 0.2
-    },
-    "Wrap": 0.25,
-    "HasDirection": false,
-    "Direction": {
-      "X": 0,
-      "Y": 0,
-      "Z": 0
-    },
-    "Falloff": 1.7,
-    "Note": ""
-  },
-  {
     "Name": "curfew_route__night__pool_lamp_9_43",
     "OwnerKind": "set",
     "Owner": "curfew_route",
     "Variant": "night",
-    "Index": 8,
+    "Index": 7,
     "Id": "pool_lamp_9_43",
     "Location": {
       "X": 4505,
@@ -1684,7 +1656,7 @@
     "OwnerKind": "set",
     "Owner": "curfew_route",
     "Variant": "night",
-    "Index": 9,
+    "Index": 8,
     "Id": "pool_lamp_23_43",
     "Location": {
       "X": 4505,
@@ -1712,7 +1684,7 @@
     "OwnerKind": "set",
     "Owner": "curfew_route",
     "Variant": "night",
-    "Index": 10,
+    "Index": 9,
     "Id": "pool_lamp_37_43",
     "Location": {
       "X": 4505,
@@ -1736,39 +1708,11 @@
     "Note": ""
   },
   {
-    "Name": "curfew_route__night__pool_lamp_m12_51",
-    "OwnerKind": "set",
-    "Owner": "curfew_route",
-    "Variant": "night",
-    "Index": 11,
-    "Id": "pool_lamp_m12_51",
-    "Location": {
-      "X": 4895,
-      "Y": -1200,
-      "Z": 520
-    },
-    "RadiusCm": 950,
-    "Color": {
-      "R": 1.05,
-      "G": 0.56,
-      "B": 0.2
-    },
-    "Wrap": 0.25,
-    "HasDirection": false,
-    "Direction": {
-      "X": 0,
-      "Y": 0,
-      "Z": 0
-    },
-    "Falloff": 1.7,
-    "Note": ""
-  },
-  {
     "Name": "curfew_route__night__pool_lamp_16_51",
     "OwnerKind": "set",
     "Owner": "curfew_route",
     "Variant": "night",
-    "Index": 12,
+    "Index": 10,
     "Id": "pool_lamp_16_51",
     "Location": {
       "X": 4895,
@@ -1796,7 +1740,7 @@
     "OwnerKind": "set",
     "Owner": "curfew_route",
     "Variant": "night",
-    "Index": 13,
+    "Index": 11,
     "Id": "pool_lamp_title",
     "Location": {
       "X": 4895,
@@ -1824,7 +1768,7 @@
     "OwnerKind": "set",
     "Owner": "curfew_route",
     "Variant": "night",
-    "Index": 14,
+    "Index": 12,
     "Id": "pool_lamp_62_51",
     "Location": {
       "X": 4895,
@@ -1852,7 +1796,7 @@
     "OwnerKind": "set",
     "Owner": "curfew_route",
     "Variant": "night",
-    "Index": 15,
+    "Index": 13,
     "Id": "pool_lamp_harlow_33",
     "Location": {
       "X": 3300,
@@ -1880,7 +1824,7 @@
     "OwnerKind": "set",
     "Owner": "curfew_route",
     "Variant": "night",
-    "Index": 16,
+    "Index": 14,
     "Id": "pool_lamp_harlow_20w",
     "Location": {
       "X": 2000,
@@ -1908,7 +1852,7 @@
     "OwnerKind": "set",
     "Owner": "curfew_route",
     "Variant": "night",
-    "Index": 17,
+    "Index": 15,
     "Id": "pool_lamp_harlow_6",
     "Location": {
       "X": 600,
@@ -1936,7 +1880,7 @@
     "OwnerKind": "set",
     "Owner": "curfew_route",
     "Variant": "night",
-    "Index": 18,
+    "Index": 16,
     "Id": "pool_lamp_harlow_8w",
     "Location": {
       "X": -800,
@@ -1964,7 +1908,7 @@
     "OwnerKind": "set",
     "Owner": "curfew_route",
     "Variant": "night",
-    "Index": 19,
+    "Index": 17,
     "Id": "pool_lamp_cutler_40",
     "Location": {
       "X": -2265,
@@ -1992,7 +1936,7 @@
     "OwnerKind": "set",
     "Owner": "curfew_route",
     "Variant": "night",
-    "Index": 20,
+    "Index": 18,
     "Id": "pool_lamp_cutler_26s",
     "Location": {
       "X": -2635,
@@ -2020,7 +1964,7 @@
     "OwnerKind": "set",
     "Owner": "curfew_route",
     "Variant": "night",
-    "Index": 21,
+    "Index": 19,
     "Id": "pool_lamp_cutler_12",
     "Location": {
       "X": -2265,
@@ -2048,7 +1992,7 @@
     "OwnerKind": "set",
     "Owner": "curfew_route",
     "Variant": "night",
-    "Index": 22,
+    "Index": 20,
     "Id": "pool_lamp_cutler_m10s",
     "Location": {
       "X": -2635,
@@ -2076,7 +2020,7 @@
     "OwnerKind": "set",
     "Owner": "curfew_route",
     "Variant": "night",
-    "Index": 23,
+    "Index": 21,
     "Id": "pool_lamp_cutler_60s",
     "Location": {
       "X": -2635,
@@ -2104,7 +2048,7 @@
     "OwnerKind": "set",
     "Owner": "curfew_route",
     "Variant": "night",
-    "Index": 24,
+    "Index": 22,
     "Id": "pool_lamp_her_south",
     "Location": {
       "X": -1550,
@@ -2132,7 +2076,7 @@
     "OwnerKind": "set",
     "Owner": "curfew_route",
     "Variant": "night",
-    "Index": 25,
+    "Index": 23,
     "Id": "okoye_window",
     "Location": {
       "X": 5366,
@@ -2160,7 +2104,7 @@
     "OwnerKind": "set",
     "Owner": "curfew_route",
     "Variant": "night",
-    "Index": 26,
+    "Index": 24,
     "Id": "okoye_spill",
     "Location": {
       "X": 5330,
@@ -2188,7 +2132,7 @@
     "OwnerKind": "set",
     "Owner": "curfew_route",
     "Variant": "night",
-    "Index": 27,
+    "Index": 25,
     "Id": "stoop",
     "Location": {
       "X": 0,
@@ -2216,7 +2160,7 @@
     "OwnerKind": "set",
     "Owner": "curfew_route",
     "Variant": "night",
-    "Index": 28,
+    "Index": 26,
     "Id": "alley_bulb",
     "Location": {
       "X": 1430,
@@ -2244,7 +2188,7 @@
     "OwnerKind": "set",
     "Owner": "curfew_route",
     "Variant": "night",
-    "Index": 29,
+    "Index": 27,
     "Id": "checkpoint",
     "Location": {
       "X": 4700,
@@ -2272,7 +2216,7 @@
     "OwnerKind": "set",
     "Owner": "curfew_route",
     "Variant": "night",
-    "Index": 30,
+    "Index": 28,
     "Id": "billboard",
     "Location": {
       "X": -3940,

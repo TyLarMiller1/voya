@@ -1547,7 +1547,7 @@
     "Falloff": "radial",
     "Location": {
       "X": 4505,
-      "Y": -1000,
+      "Y": 900,
       "Z": 1.2
     },
     "SizeCm": {
@@ -1579,7 +1579,7 @@
     "Falloff": "radial",
     "Location": {
       "X": 4505,
-      "Y": 900,
+      "Y": 2300,
       "Z": 1.2
     },
     "SizeCm": {
@@ -1611,7 +1611,7 @@
     "Falloff": "radial",
     "Location": {
       "X": 4505,
-      "Y": 2300,
+      "Y": 3700,
       "Z": 1.2
     },
     "SizeCm": {
@@ -1642,8 +1642,8 @@
     "Opacity": 0.3,
     "Falloff": "radial",
     "Location": {
-      "X": 4505,
-      "Y": 3700,
+      "X": 4895,
+      "Y": 1600,
       "Z": 1.2
     },
     "SizeCm": {
@@ -1675,7 +1675,7 @@
     "Falloff": "radial",
     "Location": {
       "X": 4895,
-      "Y": -1200,
+      "Y": 2760,
       "Z": 1.2
     },
     "SizeCm": {
@@ -1707,7 +1707,7 @@
     "Falloff": "radial",
     "Location": {
       "X": 4895,
-      "Y": 1600,
+      "Y": 6200,
       "Z": 1.2
     },
     "SizeCm": {
@@ -1738,8 +1738,8 @@
     "Opacity": 0.3,
     "Falloff": "radial",
     "Location": {
-      "X": 4895,
-      "Y": 2760,
+      "X": 3300,
+      "Y": 5295,
       "Z": 1.2
     },
     "SizeCm": {
@@ -1770,8 +1770,8 @@
     "Opacity": 0.3,
     "Falloff": "radial",
     "Location": {
-      "X": 4895,
-      "Y": 6200,
+      "X": 2000,
+      "Y": 4913,
       "Z": 1.2
     },
     "SizeCm": {
@@ -1802,7 +1802,7 @@
     "Opacity": 0.3,
     "Falloff": "radial",
     "Location": {
-      "X": 3300,
+      "X": 600,
       "Y": 5295,
       "Z": 1.2
     },
@@ -1834,7 +1834,7 @@
     "Opacity": 0.3,
     "Falloff": "radial",
     "Location": {
-      "X": 2000,
+      "X": -800,
       "Y": 4913,
       "Z": 1.2
     },
@@ -1866,8 +1866,8 @@
     "Opacity": 0.3,
     "Falloff": "radial",
     "Location": {
-      "X": 600,
-      "Y": 5295,
+      "X": -2265,
+      "Y": 4000,
       "Z": 1.2
     },
     "SizeCm": {
@@ -1898,8 +1898,8 @@
     "Opacity": 0.3,
     "Falloff": "radial",
     "Location": {
-      "X": -800,
-      "Y": 4913,
+      "X": -2635,
+      "Y": 2600,
       "Z": 1.2
     },
     "SizeCm": {
@@ -1931,7 +1931,7 @@
     "Falloff": "radial",
     "Location": {
       "X": -2265,
-      "Y": 4000,
+      "Y": 1200,
       "Z": 1.2
     },
     "SizeCm": {
@@ -1963,7 +1963,7 @@
     "Falloff": "radial",
     "Location": {
       "X": -2635,
-      "Y": 2600,
+      "Y": -1000,
       "Z": 1.2
     },
     "SizeCm": {
@@ -1994,8 +1994,8 @@
     "Opacity": 0.3,
     "Falloff": "radial",
     "Location": {
-      "X": -2265,
-      "Y": 1200,
+      "X": -2635,
+      "Y": 6000,
       "Z": 1.2
     },
     "SizeCm": {
@@ -2026,70 +2026,6 @@
     "Opacity": 0.3,
     "Falloff": "radial",
     "Location": {
-      "X": -2635,
-      "Y": -1000,
-      "Z": 1.2
-    },
-    "SizeCm": {
-      "X": 640,
-      "Y": 640
-    },
-    "Normal": {
-      "X": 0,
-      "Y": 0,
-      "Z": 1
-    },
-    "Up": {
-      "X": 1,
-      "Y": 0,
-      "Z": 0
-    },
-    "Brightness": 0.86,
-    "Note": "the sodium pool on the wet road under every lamp head"
-  },
-  {
-    "Name": "curfew_route__lamp_pools__night__23",
-    "OwnerKind": "set",
-    "Owner": "curfew_route",
-    "Id": "lamp_pools",
-    "Variant": "night",
-    "Quad": 23,
-    "Color": "#ff9a40",
-    "Opacity": 0.3,
-    "Falloff": "radial",
-    "Location": {
-      "X": -2635,
-      "Y": 6000,
-      "Z": 1.2
-    },
-    "SizeCm": {
-      "X": 640,
-      "Y": 640
-    },
-    "Normal": {
-      "X": 0,
-      "Y": 0,
-      "Z": 1
-    },
-    "Up": {
-      "X": 1,
-      "Y": 0,
-      "Z": 0
-    },
-    "Brightness": 0.95,
-    "Note": "the sodium pool on the wet road under every lamp head"
-  },
-  {
-    "Name": "curfew_route__lamp_pools__night__24",
-    "OwnerKind": "set",
-    "Owner": "curfew_route",
-    "Id": "lamp_pools",
-    "Variant": "night",
-    "Quad": 24,
-    "Color": "#ff9a40",
-    "Opacity": 0.3,
-    "Falloff": "radial",
-    "Location": {
       "X": -1550,
       "Y": -187,
       "Z": 1.2
@@ -2108,7 +2044,7 @@
       "Y": 0,
       "Z": 0
     },
-    "Brightness": 0.95,
+    "Brightness": 0.86,
     "Note": "the sodium pool on the wet road under every lamp head"
   },
   {
@@ -2347,7 +2283,7 @@
     "Falloff": "radial",
     "Location": {
       "X": 4200,
-      "Y": -1000,
+      "Y": 900,
       "Z": 16.3
     },
     "SizeCm": {
@@ -2379,7 +2315,7 @@
     "Falloff": "radial",
     "Location": {
       "X": 4200,
-      "Y": 900,
+      "Y": 2300,
       "Z": 16.3
     },
     "SizeCm": {
@@ -2411,7 +2347,7 @@
     "Falloff": "radial",
     "Location": {
       "X": 4200,
-      "Y": 2300,
+      "Y": 3700,
       "Z": 16.3
     },
     "SizeCm": {
@@ -2442,8 +2378,8 @@
     "Opacity": 0.2,
     "Falloff": "radial",
     "Location": {
-      "X": 4200,
-      "Y": 3700,
+      "X": 5200,
+      "Y": 1600,
       "Z": 16.3
     },
     "SizeCm": {
@@ -2456,7 +2392,7 @@
       "Z": 1
     },
     "Up": {
-      "X": -1,
+      "X": 1,
       "Y": 0,
       "Z": 0
     },
@@ -2475,7 +2411,7 @@
     "Falloff": "radial",
     "Location": {
       "X": 5200,
-      "Y": -1200,
+      "Y": 2760,
       "Z": 16.3
     },
     "SizeCm": {
@@ -2507,7 +2443,7 @@
     "Falloff": "radial",
     "Location": {
       "X": 5200,
-      "Y": 1600,
+      "Y": 6200,
       "Z": 16.3
     },
     "SizeCm": {
@@ -2538,8 +2474,8 @@
     "Opacity": 0.2,
     "Falloff": "radial",
     "Location": {
-      "X": 5200,
-      "Y": 2760,
+      "X": 3300,
+      "Y": 5600,
       "Z": 16.3
     },
     "SizeCm": {
@@ -2552,8 +2488,8 @@
       "Z": 1
     },
     "Up": {
-      "X": 1,
-      "Y": 0,
+      "X": 0,
+      "Y": 1,
       "Z": 0
     },
     "Brightness": 0.99,
@@ -2570,8 +2506,8 @@
     "Opacity": 0.2,
     "Falloff": "radial",
     "Location": {
-      "X": 5200,
-      "Y": 6200,
+      "X": 2000,
+      "Y": 4608,
       "Z": 16.3
     },
     "SizeCm": {
@@ -2584,8 +2520,8 @@
       "Z": 1
     },
     "Up": {
-      "X": 1,
-      "Y": 0,
+      "X": 0,
+      "Y": -1,
       "Z": 0
     },
     "Brightness": 0.79,
@@ -2602,7 +2538,7 @@
     "Opacity": 0.2,
     "Falloff": "radial",
     "Location": {
-      "X": 3300,
+      "X": 600,
       "Y": 5600,
       "Z": 16.3
     },
@@ -2634,7 +2570,7 @@
     "Opacity": 0.2,
     "Falloff": "radial",
     "Location": {
-      "X": 2000,
+      "X": -800,
       "Y": 4608,
       "Z": 16.3
     },
@@ -2666,8 +2602,8 @@
     "Opacity": 0.2,
     "Falloff": "radial",
     "Location": {
-      "X": 600,
-      "Y": 5600,
+      "X": -1960,
+      "Y": 4000,
       "Z": 16.3
     },
     "SizeCm": {
@@ -2680,8 +2616,8 @@
       "Z": 1
     },
     "Up": {
-      "X": 0,
-      "Y": 1,
+      "X": 1,
+      "Y": 0,
       "Z": 0
     },
     "Brightness": 0.85,
@@ -2698,8 +2634,8 @@
     "Opacity": 0.2,
     "Falloff": "radial",
     "Location": {
-      "X": -800,
-      "Y": 4608,
+      "X": -2940,
+      "Y": 2600,
       "Z": 16.3
     },
     "SizeCm": {
@@ -2712,8 +2648,8 @@
       "Z": 1
     },
     "Up": {
-      "X": 0,
-      "Y": -1,
+      "X": -1,
+      "Y": 0,
       "Z": 0
     },
     "Brightness": 0.99,
@@ -2731,7 +2667,7 @@
     "Falloff": "radial",
     "Location": {
       "X": -1960,
-      "Y": 4000,
+      "Y": 1200,
       "Z": 16.3
     },
     "SizeCm": {
@@ -2763,7 +2699,7 @@
     "Falloff": "radial",
     "Location": {
       "X": -2940,
-      "Y": 2600,
+      "Y": -1000,
       "Z": 16.3
     },
     "SizeCm": {
@@ -2794,70 +2730,6 @@
     "Opacity": 0.2,
     "Falloff": "radial",
     "Location": {
-      "X": -1960,
-      "Y": 1200,
-      "Z": 16.3
-    },
-    "SizeCm": {
-      "X": 560,
-      "Y": 260
-    },
-    "Normal": {
-      "X": 0,
-      "Y": 0,
-      "Z": 1
-    },
-    "Up": {
-      "X": 1,
-      "Y": 0,
-      "Z": 0
-    },
-    "Brightness": 0.78,
-    "Note": "each lamp's spill back over its footway, kerb to wall"
-  },
-  {
-    "Name": "curfew_route__lamp_footway__night__22",
-    "OwnerKind": "set",
-    "Owner": "curfew_route",
-    "Id": "lamp_footway",
-    "Variant": "night",
-    "Quad": 22,
-    "Color": "#ff9c48",
-    "Opacity": 0.2,
-    "Falloff": "radial",
-    "Location": {
-      "X": -2940,
-      "Y": -1000,
-      "Z": 16.3
-    },
-    "SizeCm": {
-      "X": 560,
-      "Y": 260
-    },
-    "Normal": {
-      "X": 0,
-      "Y": 0,
-      "Z": 1
-    },
-    "Up": {
-      "X": -1,
-      "Y": 0,
-      "Z": 0
-    },
-    "Brightness": 0.92,
-    "Note": "each lamp's spill back over its footway, kerb to wall"
-  },
-  {
-    "Name": "curfew_route__lamp_footway__night__23",
-    "OwnerKind": "set",
-    "Owner": "curfew_route",
-    "Id": "lamp_footway",
-    "Variant": "night",
-    "Quad": 23,
-    "Color": "#ff9c48",
-    "Opacity": 0.2,
-    "Falloff": "radial",
-    "Location": {
       "X": -2940,
       "Y": 6000,
       "Z": 16.3
@@ -2876,16 +2748,16 @@
       "Y": 0,
       "Z": 0
     },
-    "Brightness": 0.84,
+    "Brightness": 0.78,
     "Note": "each lamp's spill back over its footway, kerb to wall"
   },
   {
-    "Name": "curfew_route__lamp_footway__night__24",
+    "Name": "curfew_route__lamp_footway__night__22",
     "OwnerKind": "set",
     "Owner": "curfew_route",
     "Id": "lamp_footway",
     "Variant": "night",
-    "Quad": 24,
+    "Quad": 22,
     "Color": "#ff9c48",
     "Opacity": 0.2,
     "Falloff": "radial",
@@ -2908,7 +2780,7 @@
       "Y": -1,
       "Z": 0
     },
-    "Brightness": 0.9,
+    "Brightness": 0.92,
     "Note": "each lamp's spill back over its footway, kerb to wall"
   },
   {
@@ -3435,11 +3307,11 @@
     "Falloff": "flat",
     "Location": {
       "X": 4038,
-      "Y": -1070,
-      "Z": 200
+      "Y": 1310,
+      "Z": 595
     },
     "SizeCm": {
-      "X": 101.2,
+      "X": 92,
       "Y": 159.8
     },
     "Normal": {
@@ -3467,8 +3339,8 @@
     "Falloff": "flat",
     "Location": {
       "X": 4038,
-      "Y": -790,
-      "Z": 510
+      "Y": 1050,
+      "Z": 595
     },
     "SizeCm": {
       "X": 92,
@@ -3499,8 +3371,8 @@
     "Falloff": "flat",
     "Location": {
       "X": 4038,
-      "Y": -790,
-      "Z": 1110
+      "Y": 790,
+      "Z": 895
     },
     "SizeCm": {
       "X": 92,
@@ -3531,8 +3403,8 @@
     "Falloff": "flat",
     "Location": {
       "X": 4038,
-      "Y": 2110,
-      "Z": 267.5
+      "Y": 1590,
+      "Z": 867.5
     },
     "SizeCm": {
       "X": 92,
@@ -3563,8 +3435,8 @@
     "Falloff": "flat",
     "Location": {
       "X": 4038,
-      "Y": 1590,
-      "Z": 267.5
+      "Y": 2110,
+      "Z": 1167.5
     },
     "SizeCm": {
       "X": 92,
@@ -3595,8 +3467,8 @@
     "Falloff": "flat",
     "Location": {
       "X": 4038,
-      "Y": 2110,
-      "Z": 567.5
+      "Y": 1850,
+      "Z": 1167.5
     },
     "SizeCm": {
       "X": 92,
@@ -3627,8 +3499,8 @@
     "Falloff": "flat",
     "Location": {
       "X": 4038,
-      "Y": 1850,
-      "Z": 567.5
+      "Y": 1590,
+      "Z": 1167.5
     },
     "SizeCm": {
       "X": 92,
@@ -3659,12 +3531,12 @@
     "Falloff": "flat",
     "Location": {
       "X": 4038,
-      "Y": 2110,
-      "Z": 867.5
+      "Y": 2710,
+      "Z": 510
     },
     "SizeCm": {
       "X": 92,
-      "Y": 164.5
+      "Y": 159.8
     },
     "Normal": {
       "X": 1,
@@ -3691,12 +3563,12 @@
     "Falloff": "flat",
     "Location": {
       "X": 4038,
-      "Y": 1850,
-      "Z": 867.5
+      "Y": 2410,
+      "Z": 510
     },
     "SizeCm": {
       "X": 92,
-      "Y": 164.5
+      "Y": 159.8
     },
     "Normal": {
       "X": 1,
@@ -3723,12 +3595,12 @@
     "Falloff": "flat",
     "Location": {
       "X": 4038,
-      "Y": 2110,
-      "Z": 1167.5
+      "Y": 2410,
+      "Z": 810
     },
     "SizeCm": {
       "X": 92,
-      "Y": 164.5
+      "Y": 159.8
     },
     "Normal": {
       "X": 1,
@@ -3755,11 +3627,11 @@
     "Falloff": "flat",
     "Location": {
       "X": 4038,
-      "Y": 2430,
-      "Z": 200
+      "Y": 3510,
+      "Z": 595
     },
     "SizeCm": {
-      "X": 101.2,
+      "X": 92,
       "Y": 159.8
     },
     "Normal": {
@@ -3787,8 +3659,8 @@
     "Falloff": "flat",
     "Location": {
       "X": 4038,
-      "Y": 2410,
-      "Z": 810
+      "Y": 3250,
+      "Z": 895
     },
     "SizeCm": {
       "X": 92,
@@ -3819,12 +3691,12 @@
     "Falloff": "flat",
     "Location": {
       "X": 4038,
-      "Y": 2990,
-      "Z": 595
+      "Y": 4050,
+      "Z": 567.5
     },
     "SizeCm": {
       "X": 92,
-      "Y": 159.8
+      "Y": 164.5
     },
     "Normal": {
       "X": 1,
@@ -3851,12 +3723,12 @@
     "Falloff": "flat",
     "Location": {
       "X": 5362,
-      "Y": 740,
-      "Z": 867.5
+      "Y": 2400,
+      "Z": 595
     },
     "SizeCm": {
       "X": 92,
-      "Y": 164.5
+      "Y": 159.8
     },
     "Normal": {
       "X": -1,
@@ -3883,8 +3755,8 @@
     "Falloff": "flat",
     "Location": {
       "X": 5362,
-      "Y": 1840,
-      "Z": 810
+      "Y": 4060,
+      "Z": 895
     },
     "SizeCm": {
       "X": 92,
@@ -3915,8 +3787,8 @@
     "Falloff": "flat",
     "Location": {
       "X": 5362,
-      "Y": 2140,
-      "Z": 595
+      "Y": 4640,
+      "Z": 510
     },
     "SizeCm": {
       "X": 92,
@@ -3947,8 +3819,8 @@
     "Falloff": "flat",
     "Location": {
       "X": 5362,
-      "Y": 2660,
-      "Z": 595
+      "Y": 4640,
+      "Z": 810
     },
     "SizeCm": {
       "X": 92,
@@ -3978,17 +3850,17 @@
     "Opacity": 0.26,
     "Falloff": "flat",
     "Location": {
-      "X": 5362,
-      "Y": 4060,
-      "Z": 595
+      "X": 710,
+      "Y": 1462,
+      "Z": 810
     },
     "SizeCm": {
       "X": 92,
       "Y": 159.8
     },
     "Normal": {
-      "X": -1,
-      "Y": 0,
+      "X": 0,
+      "Y": -1,
       "Z": 0
     },
     "Up": {
@@ -4010,17 +3882,17 @@
     "Opacity": 0.26,
     "Falloff": "flat",
     "Location": {
-      "X": 5362,
-      "Y": 3540,
-      "Z": 895
+      "X": 410,
+      "Y": 1462,
+      "Z": 810
     },
     "SizeCm": {
       "X": 92,
       "Y": 159.8
     },
     "Normal": {
-      "X": -1,
-      "Y": 0,
+      "X": 0,
+      "Y": -1,
       "Z": 0
     },
     "Up": {
@@ -4042,13 +3914,13 @@
     "Opacity": 0.26,
     "Falloff": "flat",
     "Location": {
-      "X": 6262,
-      "Y": -460,
-      "Z": 267.5
+      "X": 5362,
+      "Y": 4940,
+      "Z": 595
     },
     "SizeCm": {
       "X": 92,
-      "Y": 164.5
+      "Y": 159.8
     },
     "Normal": {
       "X": -1,
@@ -4074,13 +3946,13 @@
     "Opacity": 0.26,
     "Falloff": "flat",
     "Location": {
-      "X": 6262,
-      "Y": 60,
-      "Z": 267.5
+      "X": 5362,
+      "Y": 5200,
+      "Z": 595
     },
     "SizeCm": {
       "X": 92,
-      "Y": 164.5
+      "Y": 159.8
     },
     "Normal": {
       "X": -1,
@@ -4106,13 +3978,13 @@
     "Opacity": 0.26,
     "Falloff": "flat",
     "Location": {
-      "X": 6262,
-      "Y": 60,
-      "Z": 567.5
+      "X": 5362,
+      "Y": 5200,
+      "Z": 895
     },
     "SizeCm": {
       "X": 92,
-      "Y": 164.5
+      "Y": 159.8
     },
     "Normal": {
       "X": -1,
@@ -4138,13 +4010,13 @@
     "Opacity": 0.26,
     "Falloff": "flat",
     "Location": {
-      "X": 6262,
-      "Y": 60,
-      "Z": 867.5
+      "X": 5362,
+      "Y": 5740,
+      "Z": 510
     },
     "SizeCm": {
       "X": 92,
-      "Y": 164.5
+      "Y": 159.8
     },
     "Normal": {
       "X": -1,
@@ -4170,13 +4042,13 @@
     "Opacity": 0.26,
     "Falloff": "flat",
     "Location": {
-      "X": 6262,
-      "Y": -460,
-      "Z": 1167.5
+      "X": 5362,
+      "Y": 6040,
+      "Z": 510
     },
     "SizeCm": {
       "X": 92,
-      "Y": 164.5
+      "Y": 159.8
     },
     "Normal": {
       "X": -1,
@@ -4202,13 +4074,13 @@
     "Opacity": 0.26,
     "Falloff": "flat",
     "Location": {
-      "X": 6262,
-      "Y": 60,
-      "Z": 1167.5
+      "X": 5362,
+      "Y": 6040,
+      "Z": 810
     },
     "SizeCm": {
       "X": 92,
-      "Y": 164.5
+      "Y": 159.8
     },
     "Normal": {
       "X": -1,
@@ -4234,12 +4106,12 @@
     "Opacity": 0.26,
     "Falloff": "flat",
     "Location": {
-      "X": 6262,
-      "Y": 620,
-      "Z": 200
+      "X": 5362,
+      "Y": 5740,
+      "Z": 1110
     },
     "SizeCm": {
-      "X": 101.2,
+      "X": 92,
       "Y": 159.8
     },
     "Normal": {
@@ -4266,9 +4138,9 @@
     "Opacity": 0.26,
     "Falloff": "flat",
     "Location": {
-      "X": 710,
-      "Y": 1462,
-      "Z": 810
+      "X": 4910,
+      "Y": 6862,
+      "Z": 495
     },
     "SizeCm": {
       "X": 92,
@@ -4298,9 +4170,9 @@
     "Opacity": 0.26,
     "Falloff": "flat",
     "Location": {
-      "X": 3235,
-      "Y": 1462,
-      "Z": 810
+      "X": 1360,
+      "Y": 6662,
+      "Z": 510
     },
     "SizeCm": {
       "X": 92,
@@ -4330,17 +4202,17 @@
     "Opacity": 0.26,
     "Falloff": "flat",
     "Location": {
-      "X": 5362,
-      "Y": 6020,
-      "Z": 200
+      "X": 2690,
+      "Y": 4438,
+      "Z": 1110
     },
     "SizeCm": {
-      "X": 101.2,
+      "X": 92,
       "Y": 159.8
     },
     "Normal": {
-      "X": -1,
-      "Y": 0,
+      "X": 0,
+      "Y": 1,
       "Z": 0
     },
     "Up": {
@@ -4362,17 +4234,17 @@
     "Opacity": 0.26,
     "Falloff": "flat",
     "Location": {
-      "X": 5362,
-      "Y": 5740,
-      "Z": 810
+      "X": 2150,
+      "Y": 4438,
+      "Z": 595
     },
     "SizeCm": {
       "X": 92,
       "Y": 159.8
     },
     "Normal": {
-      "X": -1,
-      "Y": 0,
+      "X": 0,
+      "Y": 1,
       "Z": 0
     },
     "Up": {
@@ -4394,17 +4266,17 @@
     "Opacity": 0.26,
     "Falloff": "flat",
     "Location": {
-      "X": 5362,
-      "Y": 6600,
-      "Z": 595
+      "X": 1570,
+      "Y": 4438,
+      "Z": 200
     },
     "SizeCm": {
-      "X": 92,
+      "X": 101.2,
       "Y": 159.8
     },
     "Normal": {
-      "X": -1,
-      "Y": 0,
+      "X": 0,
+      "Y": 1,
       "Z": 0
     },
     "Up": {
@@ -4426,9 +4298,9 @@
     "Opacity": 0.26,
     "Falloff": "flat",
     "Location": {
-      "X": 5210,
-      "Y": 6862,
-      "Z": 495
+      "X": 1590,
+      "Y": 4438,
+      "Z": 1110
     },
     "SizeCm": {
       "X": 92,
@@ -4436,7 +4308,7 @@
     },
     "Normal": {
       "X": 0,
-      "Y": -1,
+      "Y": 1,
       "Z": 0
     },
     "Up": {
@@ -4458,17 +4330,17 @@
     "Opacity": 0.26,
     "Falloff": "flat",
     "Location": {
-      "X": 4910,
-      "Y": 6862,
-      "Z": 795
+      "X": 490,
+      "Y": 4438,
+      "Z": 567.5
     },
     "SizeCm": {
       "X": 92,
-      "Y": 159.8
+      "Y": 164.5
     },
     "Normal": {
       "X": 0,
-      "Y": -1,
+      "Y": 1,
       "Z": 0
     },
     "Up": {
@@ -4490,17 +4362,17 @@
     "Opacity": 0.26,
     "Falloff": "flat",
     "Location": {
-      "X": 4910,
-      "Y": 6862,
-      "Z": 1095
+      "X": 1010,
+      "Y": 4438,
+      "Z": 567.5
     },
     "SizeCm": {
       "X": 92,
-      "Y": 159.8
+      "Y": 164.5
     },
     "Normal": {
       "X": 0,
-      "Y": -1,
+      "Y": 1,
       "Z": 0
     },
     "Up": {
@@ -4522,12 +4394,12 @@
     "Opacity": 0.26,
     "Falloff": "flat",
     "Location": {
-      "X": 1590,
+      "X": -1625,
       "Y": 4438,
-      "Z": 510
+      "Z": 810
     },
     "SizeCm": {
-      "X": 92,
+      "X": 115,
       "Y": 159.8
     },
     "Normal": {
@@ -4554,17 +4426,17 @@
     "Opacity": 0.26,
     "Falloff": "flat",
     "Location": {
-      "X": 490,
-      "Y": 4438,
-      "Z": 567.5
+      "X": 3910,
+      "Y": 5762,
+      "Z": 895
     },
     "SizeCm": {
       "X": 92,
-      "Y": 164.5
+      "Y": 159.8
     },
     "Normal": {
       "X": 0,
-      "Y": 1,
+      "Y": -1,
       "Z": 0
     },
     "Up": {
@@ -4586,17 +4458,17 @@
     "Opacity": 0.26,
     "Falloff": "flat",
     "Location": {
-      "X": 490,
-      "Y": 4438,
-      "Z": 867.5
+      "X": 2830,
+      "Y": 5762,
+      "Z": 200
     },
     "SizeCm": {
-      "X": 92,
-      "Y": 164.5
+      "X": 101.2,
+      "Y": 159.8
     },
     "Normal": {
       "X": 0,
-      "Y": 1,
+      "Y": -1,
       "Z": 0
     },
     "Up": {
@@ -4618,17 +4490,17 @@
     "Opacity": 0.26,
     "Falloff": "flat",
     "Location": {
-      "X": 490,
-      "Y": 4438,
-      "Z": 1167.5
+      "X": 3110,
+      "Y": 5762,
+      "Z": 810
     },
     "SizeCm": {
       "X": 92,
-      "Y": 164.5
+      "Y": 159.8
     },
     "Normal": {
       "X": 0,
-      "Y": 1,
+      "Y": -1,
       "Z": 0
     },
     "Up": {
@@ -4650,17 +4522,17 @@
     "Opacity": 0.26,
     "Falloff": "flat",
     "Location": {
-      "X": 190,
-      "Y": 4438,
-      "Z": 810
+      "X": 2175,
+      "Y": 5762,
+      "Z": 567.5
     },
     "SizeCm": {
-      "X": 92,
-      "Y": 159.8
+      "X": 109.3,
+      "Y": 164.5
     },
     "Normal": {
       "X": 0,
-      "Y": 1,
+      "Y": -1,
       "Z": 0
     },
     "Up": {
@@ -4682,9 +4554,9 @@
     "Opacity": 0.26,
     "Falloff": "flat",
     "Location": {
-      "X": -390,
-      "Y": 4438,
-      "Z": 895
+      "X": 1160,
+      "Y": 5762,
+      "Z": 595
     },
     "SizeCm": {
       "X": 92,
@@ -4692,7 +4564,7 @@
     },
     "Normal": {
       "X": 0,
-      "Y": 1,
+      "Y": -1,
       "Z": 0
     },
     "Up": {
@@ -4714,17 +4586,17 @@
     "Opacity": 0.26,
     "Falloff": "flat",
     "Location": {
-      "X": -1250,
-      "Y": 4438,
-      "Z": 810
+      "X": 640,
+      "Y": 5762,
+      "Z": 895
     },
     "SizeCm": {
-      "X": 115,
+      "X": 92,
       "Y": 159.8
     },
     "Normal": {
       "X": 0,
-      "Y": 1,
+      "Y": -1,
       "Z": 0
     },
     "Up": {
@@ -4746,13 +4618,13 @@
     "Opacity": 0.26,
     "Falloff": "flat",
     "Location": {
-      "X": 3390,
+      "X": -160,
       "Y": 5762,
-      "Z": 895
+      "Z": 867.5
     },
     "SizeCm": {
       "X": 92,
-      "Y": 159.8
+      "Y": 164.5
     },
     "Normal": {
       "X": 0,
@@ -4778,13 +4650,13 @@
     "Opacity": 0.26,
     "Falloff": "flat",
     "Location": {
-      "X": 2810,
+      "X": -160,
       "Y": 5762,
-      "Z": 510
+      "Z": 1167.5
     },
     "SizeCm": {
       "X": 92,
-      "Y": 159.8
+      "Y": 164.5
     },
     "Normal": {
       "X": 0,
@@ -4810,9 +4682,9 @@
     "Opacity": 0.26,
     "Falloff": "flat",
     "Location": {
-      "X": 3110,
+      "X": -440,
       "Y": 5762,
-      "Z": 810
+      "Z": 595
     },
     "SizeCm": {
       "X": 92,
@@ -4842,9 +4714,9 @@
     "Opacity": 0.26,
     "Falloff": "flat",
     "Location": {
-      "X": 2810,
+      "X": -700,
       "Y": 5762,
-      "Z": 810
+      "Z": 595
     },
     "SizeCm": {
       "X": 92,
@@ -4874,13 +4746,13 @@
     "Opacity": 0.26,
     "Falloff": "flat",
     "Location": {
-      "X": 2175,
+      "X": -1263.3,
       "Y": 5762,
-      "Z": 567.5
+      "Z": 510
     },
     "SizeCm": {
-      "X": 109.3,
-      "Y": 164.5
+      "X": 107.3,
+      "Y": 159.8
     },
     "Normal": {
       "X": 0,
@@ -4906,13 +4778,13 @@
     "Opacity": 0.26,
     "Falloff": "flat",
     "Location": {
-      "X": 1866.3,
+      "X": -1613.3,
       "Y": 5762,
-      "Z": 567.5
+      "Z": 510
     },
     "SizeCm": {
-      "X": 109.3,
-      "Y": 164.5
+      "X": 107.3,
+      "Y": 159.8
     },
     "Normal": {
       "X": 0,
@@ -4938,17 +4810,17 @@
     "Opacity": 0.26,
     "Falloff": "flat",
     "Location": {
-      "X": 1866.3,
-      "Y": 5762,
-      "Z": 1167.5
+      "X": -1788,
+      "Y": 1690,
+      "Z": 510
     },
     "SizeCm": {
-      "X": 109.3,
-      "Y": 164.5
+      "X": 92,
+      "Y": 159.8
     },
     "Normal": {
-      "X": 0,
-      "Y": -1,
+      "X": -1,
+      "Y": 0,
       "Z": 0
     },
     "Up": {
@@ -4970,17 +4842,17 @@
     "Opacity": 0.26,
     "Falloff": "flat",
     "Location": {
-      "X": 1160,
-      "Y": 5762,
-      "Z": 895
+      "X": -1788,
+      "Y": 1690,
+      "Z": 1110
     },
     "SizeCm": {
       "X": 92,
       "Y": 159.8
     },
     "Normal": {
-      "X": 0,
-      "Y": -1,
+      "X": -1,
+      "Y": 0,
       "Z": 0
     },
     "Up": {
@@ -4998,262 +4870,6 @@
     "Id": "windows_warm",
     "Variant": "night",
     "Quad": 65,
-    "Color": "#ffb060",
-    "Opacity": 0.26,
-    "Falloff": "flat",
-    "Location": {
-      "X": 360,
-      "Y": 5762,
-      "Z": 567.5
-    },
-    "SizeCm": {
-      "X": 92,
-      "Y": 164.5
-    },
-    "Normal": {
-      "X": 0,
-      "Y": -1,
-      "Z": 0
-    },
-    "Up": {
-      "X": 0,
-      "Y": 0,
-      "Z": 1
-    },
-    "Brightness": 0.84,
-    "Note": "lamplit rooms behind curtains, upstairs along the route"
-  },
-  {
-    "Name": "curfew_route__windows_warm__night__66",
-    "OwnerKind": "set",
-    "Owner": "curfew_route",
-    "Id": "windows_warm",
-    "Variant": "night",
-    "Quad": 66,
-    "Color": "#ffb060",
-    "Opacity": 0.26,
-    "Falloff": "flat",
-    "Location": {
-      "X": 360,
-      "Y": 5762,
-      "Z": 1167.5
-    },
-    "SizeCm": {
-      "X": 92,
-      "Y": 164.5
-    },
-    "Normal": {
-      "X": 0,
-      "Y": -1,
-      "Z": 0
-    },
-    "Up": {
-      "X": 0,
-      "Y": 0,
-      "Z": 1
-    },
-    "Brightness": 0.66,
-    "Note": "lamplit rooms behind curtains, upstairs along the route"
-  },
-  {
-    "Name": "curfew_route__windows_warm__night__67",
-    "OwnerKind": "set",
-    "Owner": "curfew_route",
-    "Id": "windows_warm",
-    "Variant": "night",
-    "Quad": 67,
-    "Color": "#ffb060",
-    "Opacity": 0.26,
-    "Falloff": "flat",
-    "Location": {
-      "X": -700,
-      "Y": 5762,
-      "Z": 895
-    },
-    "SizeCm": {
-      "X": 92,
-      "Y": 159.8
-    },
-    "Normal": {
-      "X": 0,
-      "Y": -1,
-      "Z": 0
-    },
-    "Up": {
-      "X": 0,
-      "Y": 0,
-      "Z": 1
-    },
-    "Brightness": 0.98,
-    "Note": "lamplit rooms behind curtains, upstairs along the route"
-  },
-  {
-    "Name": "curfew_route__windows_warm__night__68",
-    "OwnerKind": "set",
-    "Owner": "curfew_route",
-    "Id": "windows_warm",
-    "Variant": "night",
-    "Quad": 68,
-    "Color": "#ffb060",
-    "Opacity": 0.26,
-    "Falloff": "flat",
-    "Location": {
-      "X": -960,
-      "Y": 5762,
-      "Z": 895
-    },
-    "SizeCm": {
-      "X": 92,
-      "Y": 159.8
-    },
-    "Normal": {
-      "X": 0,
-      "Y": -1,
-      "Z": 0
-    },
-    "Up": {
-      "X": 0,
-      "Y": 0,
-      "Z": 1
-    },
-    "Brightness": 0.81,
-    "Note": "lamplit rooms behind curtains, upstairs along the route"
-  },
-  {
-    "Name": "curfew_route__windows_warm__night__69",
-    "OwnerKind": "set",
-    "Owner": "curfew_route",
-    "Id": "windows_warm",
-    "Variant": "night",
-    "Quad": 69,
-    "Color": "#ffb060",
-    "Opacity": 0.26,
-    "Falloff": "flat",
-    "Location": {
-      "X": -1613.3,
-      "Y": 5762,
-      "Z": 510
-    },
-    "SizeCm": {
-      "X": 107.3,
-      "Y": 159.8
-    },
-    "Normal": {
-      "X": 0,
-      "Y": -1,
-      "Z": 0
-    },
-    "Up": {
-      "X": 0,
-      "Y": 0,
-      "Z": 1
-    },
-    "Brightness": 0.6,
-    "Note": "lamplit rooms behind curtains, upstairs along the route"
-  },
-  {
-    "Name": "curfew_route__windows_warm__night__70",
-    "OwnerKind": "set",
-    "Owner": "curfew_route",
-    "Id": "windows_warm",
-    "Variant": "night",
-    "Quad": 70,
-    "Color": "#ffb060",
-    "Opacity": 0.26,
-    "Falloff": "flat",
-    "Location": {
-      "X": -1263.3,
-      "Y": 5762,
-      "Z": 810
-    },
-    "SizeCm": {
-      "X": 107.3,
-      "Y": 159.8
-    },
-    "Normal": {
-      "X": 0,
-      "Y": -1,
-      "Z": 0
-    },
-    "Up": {
-      "X": 0,
-      "Y": 0,
-      "Z": 1
-    },
-    "Brightness": 0.95,
-    "Note": "lamplit rooms behind curtains, upstairs along the route"
-  },
-  {
-    "Name": "curfew_route__windows_warm__night__71",
-    "OwnerKind": "set",
-    "Owner": "curfew_route",
-    "Id": "windows_warm",
-    "Variant": "night",
-    "Quad": 71,
-    "Color": "#ffb060",
-    "Opacity": 0.26,
-    "Falloff": "flat",
-    "Location": {
-      "X": -1788,
-      "Y": 1970,
-      "Z": 200
-    },
-    "SizeCm": {
-      "X": 101.2,
-      "Y": 159.8
-    },
-    "Normal": {
-      "X": -1,
-      "Y": 0,
-      "Z": 0
-    },
-    "Up": {
-      "X": 0,
-      "Y": 0,
-      "Z": 1
-    },
-    "Brightness": 1,
-    "Note": "lamplit rooms behind curtains, upstairs along the route"
-  },
-  {
-    "Name": "curfew_route__windows_warm__night__72",
-    "OwnerKind": "set",
-    "Owner": "curfew_route",
-    "Id": "windows_warm",
-    "Variant": "night",
-    "Quad": 72,
-    "Color": "#ffb060",
-    "Opacity": 0.26,
-    "Falloff": "flat",
-    "Location": {
-      "X": -1788,
-      "Y": 1690,
-      "Z": 510
-    },
-    "SizeCm": {
-      "X": 92,
-      "Y": 159.8
-    },
-    "Normal": {
-      "X": -1,
-      "Y": 0,
-      "Z": 0
-    },
-    "Up": {
-      "X": 0,
-      "Y": 0,
-      "Z": 1
-    },
-    "Brightness": 0.85,
-    "Note": "lamplit rooms behind curtains, upstairs along the route"
-  },
-  {
-    "Name": "curfew_route__windows_warm__night__73",
-    "OwnerKind": "set",
-    "Owner": "curfew_route",
-    "Id": "windows_warm",
-    "Variant": "night",
-    "Quad": 73,
     "Color": "#ffb060",
     "Opacity": 0.26,
     "Falloff": "flat",
@@ -5276,80 +4892,16 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.91,
+    "Brightness": 0.84,
     "Note": "lamplit rooms behind curtains, upstairs along the route"
   },
   {
-    "Name": "curfew_route__windows_warm__night__74",
+    "Name": "curfew_route__windows_warm__night__66",
     "OwnerKind": "set",
     "Owner": "curfew_route",
     "Id": "windows_warm",
     "Variant": "night",
-    "Quad": 74,
-    "Color": "#ffb060",
-    "Opacity": 0.26,
-    "Falloff": "flat",
-    "Location": {
-      "X": -1788,
-      "Y": 2810,
-      "Z": 895
-    },
-    "SizeCm": {
-      "X": 92,
-      "Y": 159.8
-    },
-    "Normal": {
-      "X": -1,
-      "Y": 0,
-      "Z": 0
-    },
-    "Up": {
-      "X": 0,
-      "Y": 0,
-      "Z": 1
-    },
-    "Brightness": 0.64,
-    "Note": "lamplit rooms behind curtains, upstairs along the route"
-  },
-  {
-    "Name": "curfew_route__windows_warm__night__75",
-    "OwnerKind": "set",
-    "Owner": "curfew_route",
-    "Id": "windows_warm",
-    "Variant": "night",
-    "Quad": 75,
-    "Color": "#ffb060",
-    "Opacity": 0.26,
-    "Falloff": "flat",
-    "Location": {
-      "X": -1788,
-      "Y": 3090,
-      "Z": 510
-    },
-    "SizeCm": {
-      "X": 92,
-      "Y": 159.8
-    },
-    "Normal": {
-      "X": -1,
-      "Y": 0,
-      "Z": 0
-    },
-    "Up": {
-      "X": 0,
-      "Y": 0,
-      "Z": 1
-    },
-    "Brightness": 0.98,
-    "Note": "lamplit rooms behind curtains, upstairs along the route"
-  },
-  {
-    "Name": "curfew_route__windows_warm__night__76",
-    "OwnerKind": "set",
-    "Owner": "curfew_route",
-    "Id": "windows_warm",
-    "Variant": "night",
-    "Quad": 76,
+    "Quad": 66,
     "Color": "#ffb060",
     "Opacity": 0.26,
     "Falloff": "flat",
@@ -5372,6 +4924,326 @@
       "Y": 0,
       "Z": 1
     },
+    "Brightness": 0.66,
+    "Note": "lamplit rooms behind curtains, upstairs along the route"
+  },
+  {
+    "Name": "curfew_route__windows_warm__night__67",
+    "OwnerKind": "set",
+    "Owner": "curfew_route",
+    "Id": "windows_warm",
+    "Variant": "night",
+    "Quad": 67,
+    "Color": "#ffb060",
+    "Opacity": 0.26,
+    "Falloff": "flat",
+    "Location": {
+      "X": -1788,
+      "Y": -2210,
+      "Z": 895
+    },
+    "SizeCm": {
+      "X": 92,
+      "Y": 159.8
+    },
+    "Normal": {
+      "X": -1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Up": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Brightness": 0.98,
+    "Note": "lamplit rooms behind curtains, upstairs along the route"
+  },
+  {
+    "Name": "curfew_route__windows_warm__night__68",
+    "OwnerKind": "set",
+    "Owner": "curfew_route",
+    "Id": "windows_warm",
+    "Variant": "night",
+    "Quad": 68,
+    "Color": "#ffb060",
+    "Opacity": 0.26,
+    "Falloff": "flat",
+    "Location": {
+      "X": -1788,
+      "Y": -1950,
+      "Z": 895
+    },
+    "SizeCm": {
+      "X": 92,
+      "Y": 159.8
+    },
+    "Normal": {
+      "X": -1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Up": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Brightness": 0.81,
+    "Note": "lamplit rooms behind curtains, upstairs along the route"
+  },
+  {
+    "Name": "curfew_route__windows_warm__night__69",
+    "OwnerKind": "set",
+    "Owner": "curfew_route",
+    "Id": "windows_warm",
+    "Variant": "night",
+    "Quad": 69,
+    "Color": "#ffb060",
+    "Opacity": 0.26,
+    "Falloff": "flat",
+    "Location": {
+      "X": -3112,
+      "Y": -1490,
+      "Z": 510
+    },
+    "SizeCm": {
+      "X": 92,
+      "Y": 159.8
+    },
+    "Normal": {
+      "X": 1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Up": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Brightness": 0.6,
+    "Note": "lamplit rooms behind curtains, upstairs along the route"
+  },
+  {
+    "Name": "curfew_route__windows_warm__night__70",
+    "OwnerKind": "set",
+    "Owner": "curfew_route",
+    "Id": "windows_warm",
+    "Variant": "night",
+    "Quad": 70,
+    "Color": "#ffb060",
+    "Opacity": 0.26,
+    "Falloff": "flat",
+    "Location": {
+      "X": -3112,
+      "Y": -1790,
+      "Z": 510
+    },
+    "SizeCm": {
+      "X": 92,
+      "Y": 159.8
+    },
+    "Normal": {
+      "X": 1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Up": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Brightness": 0.95,
+    "Note": "lamplit rooms behind curtains, upstairs along the route"
+  },
+  {
+    "Name": "curfew_route__windows_warm__night__71",
+    "OwnerKind": "set",
+    "Owner": "curfew_route",
+    "Id": "windows_warm",
+    "Variant": "night",
+    "Quad": 71,
+    "Color": "#ffb060",
+    "Opacity": 0.26,
+    "Falloff": "flat",
+    "Location": {
+      "X": -3112,
+      "Y": -1790,
+      "Z": 1110
+    },
+    "SizeCm": {
+      "X": 92,
+      "Y": 159.8
+    },
+    "Normal": {
+      "X": 1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Up": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Brightness": 1,
+    "Note": "lamplit rooms behind curtains, upstairs along the route"
+  },
+  {
+    "Name": "curfew_route__windows_warm__night__72",
+    "OwnerKind": "set",
+    "Owner": "curfew_route",
+    "Id": "windows_warm",
+    "Variant": "night",
+    "Quad": 72,
+    "Color": "#ffb060",
+    "Opacity": 0.26,
+    "Falloff": "flat",
+    "Location": {
+      "X": -3112,
+      "Y": -690,
+      "Z": 595
+    },
+    "SizeCm": {
+      "X": 92,
+      "Y": 159.8
+    },
+    "Normal": {
+      "X": 1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Up": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Brightness": 0.85,
+    "Note": "lamplit rooms behind curtains, upstairs along the route"
+  },
+  {
+    "Name": "curfew_route__windows_warm__night__73",
+    "OwnerKind": "set",
+    "Owner": "curfew_route",
+    "Id": "windows_warm",
+    "Variant": "night",
+    "Quad": 73,
+    "Color": "#ffb060",
+    "Opacity": 0.26,
+    "Falloff": "flat",
+    "Location": {
+      "X": -3112,
+      "Y": -150,
+      "Z": 567.5
+    },
+    "SizeCm": {
+      "X": 92,
+      "Y": 164.5
+    },
+    "Normal": {
+      "X": 1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Up": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Brightness": 0.91,
+    "Note": "lamplit rooms behind curtains, upstairs along the route"
+  },
+  {
+    "Name": "curfew_route__windows_warm__night__74",
+    "OwnerKind": "set",
+    "Owner": "curfew_route",
+    "Id": "windows_warm",
+    "Variant": "night",
+    "Quad": 74,
+    "Color": "#ffb060",
+    "Opacity": 0.26,
+    "Falloff": "flat",
+    "Location": {
+      "X": -3112,
+      "Y": 110,
+      "Z": 867.5
+    },
+    "SizeCm": {
+      "X": 92,
+      "Y": 164.5
+    },
+    "Normal": {
+      "X": 1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Up": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Brightness": 0.64,
+    "Note": "lamplit rooms behind curtains, upstairs along the route"
+  },
+  {
+    "Name": "curfew_route__windows_warm__night__75",
+    "OwnerKind": "set",
+    "Owner": "curfew_route",
+    "Id": "windows_warm",
+    "Variant": "night",
+    "Quad": 75,
+    "Color": "#ffb060",
+    "Opacity": 0.26,
+    "Falloff": "flat",
+    "Location": {
+      "X": -3112,
+      "Y": -410,
+      "Z": 867.5
+    },
+    "SizeCm": {
+      "X": 92,
+      "Y": 164.5
+    },
+    "Normal": {
+      "X": 1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Up": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Brightness": 0.98,
+    "Note": "lamplit rooms behind curtains, upstairs along the route"
+  },
+  {
+    "Name": "curfew_route__windows_warm__night__76",
+    "OwnerKind": "set",
+    "Owner": "curfew_route",
+    "Id": "windows_warm",
+    "Variant": "night",
+    "Quad": 76,
+    "Color": "#ffb060",
+    "Opacity": 0.26,
+    "Falloff": "flat",
+    "Location": {
+      "X": -3112,
+      "Y": -150,
+      "Z": 1167.5
+    },
+    "SizeCm": {
+      "X": 92,
+      "Y": 164.5
+    },
+    "Normal": {
+      "X": 1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Up": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
     "Brightness": 0.67,
     "Note": "lamplit rooms behind curtains, upstairs along the route"
   },
@@ -5386,16 +5258,16 @@
     "Opacity": 0.26,
     "Falloff": "flat",
     "Location": {
-      "X": -1788,
-      "Y": -1690,
-      "Z": 595
+      "X": -3112,
+      "Y": 396.7,
+      "Z": 810
     },
     "SizeCm": {
-      "X": 92,
+      "X": 84.3,
       "Y": 159.8
     },
     "Normal": {
-      "X": -1,
+      "X": 1,
       "Y": 0,
       "Z": 0
     },
@@ -5418,16 +5290,16 @@
     "Opacity": 0.26,
     "Falloff": "flat",
     "Location": {
-      "X": -1788,
-      "Y": -1950,
-      "Z": 895
+      "X": -3112,
+      "Y": 396.7,
+      "Z": 1110
     },
     "SizeCm": {
-      "X": 92,
+      "X": 84.3,
       "Y": 159.8
     },
     "Normal": {
-      "X": -1,
+      "X": 1,
       "Y": 0,
       "Z": 0
     },
@@ -5451,8 +5323,8 @@
     "Falloff": "flat",
     "Location": {
       "X": -3112,
-      "Y": -1790,
-      "Z": 810
+      "Y": 2760,
+      "Z": 1110
     },
     "SizeCm": {
       "X": 92,
@@ -5483,7 +5355,7 @@
     "Falloff": "flat",
     "Location": {
       "X": -3112,
-      "Y": -690,
+      "Y": 3300,
       "Z": 595
     },
     "SizeCm": {
@@ -5515,7 +5387,7 @@
     "Falloff": "flat",
     "Location": {
       "X": -3112,
-      "Y": -690,
+      "Y": 3300,
       "Z": 895
     },
     "SizeCm": {
@@ -5547,7 +5419,7 @@
     "Falloff": "flat",
     "Location": {
       "X": -3112,
-      "Y": 110,
+      "Y": 3840,
       "Z": 267.5
     },
     "SizeCm": {
@@ -5579,7 +5451,7 @@
     "Falloff": "flat",
     "Location": {
       "X": -3112,
-      "Y": 110,
+      "Y": 4100,
       "Z": 567.5
     },
     "SizeCm": {
@@ -5611,7 +5483,7 @@
     "Falloff": "flat",
     "Location": {
       "X": -3112,
-      "Y": -150,
+      "Y": 3840,
       "Z": 867.5
     },
     "SizeCm": {
@@ -5643,8 +5515,8 @@
     "Falloff": "flat",
     "Location": {
       "X": -3112,
-      "Y": -410,
-      "Z": 867.5
+      "Y": 4360,
+      "Z": 1167.5
     },
     "SizeCm": {
       "X": 92,
@@ -5675,7 +5547,7 @@
     "Falloff": "flat",
     "Location": {
       "X": -3112,
-      "Y": -150,
+      "Y": 3840,
       "Z": 1167.5
     },
     "SizeCm": {
@@ -5707,11 +5579,11 @@
     "Falloff": "flat",
     "Location": {
       "X": -3112,
-      "Y": 415,
-      "Z": 200
+      "Y": 4960,
+      "Z": 510
     },
     "SizeCm": {
-      "X": 92.8,
+      "X": 92,
       "Y": 159.8
     },
     "Normal": {
@@ -5739,11 +5611,11 @@
     "Falloff": "flat",
     "Location": {
       "X": -3112,
-      "Y": 671.7,
+      "Y": 4660,
       "Z": 510
     },
     "SizeCm": {
-      "X": 84.3,
+      "X": 92,
       "Y": 159.8
     },
     "Normal": {
@@ -5771,8 +5643,8 @@
     "Falloff": "flat",
     "Location": {
       "X": -3112,
-      "Y": 2460,
-      "Z": 510
+      "Y": 5760,
+      "Z": 895
     },
     "SizeCm": {
       "X": 92,
@@ -5803,8 +5675,8 @@
     "Falloff": "flat",
     "Location": {
       "X": -3112,
-      "Y": 2760,
-      "Z": 810
+      "Y": 5500,
+      "Z": 895
     },
     "SizeCm": {
       "X": 92,
@@ -5835,11 +5707,11 @@
     "Falloff": "flat",
     "Location": {
       "X": -3112,
-      "Y": 3040,
-      "Z": 595
+      "Y": 6100,
+      "Z": 810
     },
     "SizeCm": {
-      "X": 92,
+      "X": 115,
       "Y": 159.8
     },
     "Normal": {
@@ -5866,17 +5738,17 @@
     "Opacity": 0.26,
     "Falloff": "flat",
     "Location": {
-      "X": -3112,
-      "Y": 3040,
-      "Z": 895
+      "X": -2270,
+      "Y": 6662,
+      "Z": 185
     },
     "SizeCm": {
-      "X": 92,
+      "X": 101.2,
       "Y": 159.8
     },
     "Normal": {
-      "X": 1,
-      "Y": 0,
+      "X": 0,
+      "Y": -1,
       "Z": 0
     },
     "Up": {
@@ -5898,17 +5770,17 @@
     "Opacity": 0.26,
     "Falloff": "flat",
     "Location": {
-      "X": -3112,
-      "Y": 3840,
-      "Z": 267.5
+      "X": -2290,
+      "Y": 6662,
+      "Z": 495
     },
     "SizeCm": {
       "X": 92,
-      "Y": 164.5
+      "Y": 159.8
     },
     "Normal": {
-      "X": 1,
-      "Y": 0,
+      "X": 0,
+      "Y": -1,
       "Z": 0
     },
     "Up": {
@@ -5930,17 +5802,17 @@
     "Opacity": 0.26,
     "Falloff": "flat",
     "Location": {
-      "X": -3112,
-      "Y": 4360,
-      "Z": 567.5
+      "X": -1990,
+      "Y": 6662,
+      "Z": 795
     },
     "SizeCm": {
       "X": 92,
-      "Y": 164.5
+      "Y": 159.8
     },
     "Normal": {
-      "X": 1,
-      "Y": 0,
+      "X": 0,
+      "Y": -1,
       "Z": 0
     },
     "Up": {
@@ -5962,17 +5834,17 @@
     "Opacity": 0.26,
     "Falloff": "flat",
     "Location": {
-      "X": -3112,
-      "Y": 4100,
-      "Z": 567.5
+      "X": -2290,
+      "Y": 6662,
+      "Z": 795
     },
     "SizeCm": {
       "X": 92,
-      "Y": 164.5
+      "Y": 159.8
     },
     "Normal": {
-      "X": 1,
-      "Y": 0,
+      "X": 0,
+      "Y": -1,
       "Z": 0
     },
     "Up": {
@@ -5994,17 +5866,17 @@
     "Opacity": 0.26,
     "Falloff": "flat",
     "Location": {
-      "X": -3112,
-      "Y": 5240,
-      "Z": 595
+      "X": -2850,
+      "Y": -1962,
+      "Z": 580
     },
     "SizeCm": {
       "X": 92,
       "Y": 159.8
     },
     "Normal": {
-      "X": 1,
-      "Y": 0,
+      "X": 0,
+      "Y": 1,
       "Z": 0
     },
     "Up": {
@@ -6026,17 +5898,17 @@
     "Opacity": 0.26,
     "Falloff": "flat",
     "Location": {
-      "X": -2590,
-      "Y": 6662,
-      "Z": 580
+      "X": -4112,
+      "Y": 1560,
+      "Z": 1110
     },
     "SizeCm": {
       "X": 92,
       "Y": 159.8
     },
     "Normal": {
-      "X": 0,
-      "Y": -1,
+      "X": 1,
+      "Y": 0,
       "Z": 0
     },
     "Up": {
@@ -6058,17 +5930,17 @@
     "Opacity": 0.26,
     "Falloff": "flat",
     "Location": {
-      "X": -2030,
-      "Y": -1962,
-      "Z": 185
+      "X": -4112,
+      "Y": 2460,
+      "Z": 1110
     },
     "SizeCm": {
-      "X": 101.2,
+      "X": 92,
       "Y": 159.8
     },
     "Normal": {
-      "X": 0,
-      "Y": 1,
+      "X": 1,
+      "Y": 0,
       "Z": 0
     },
     "Up": {
@@ -6090,17 +5962,17 @@
     "Opacity": 0.26,
     "Falloff": "flat",
     "Location": {
-      "X": -2310,
-      "Y": -1962,
-      "Z": 495
+      "X": -4112,
+      "Y": 2160,
+      "Z": 1110
     },
     "SizeCm": {
       "X": 92,
       "Y": 159.8
     },
     "Normal": {
-      "X": 0,
-      "Y": 1,
+      "X": 1,
+      "Y": 0,
       "Z": 0
     },
     "Up": {
@@ -6122,12 +5994,12 @@
     "Opacity": 0.26,
     "Falloff": "flat",
     "Location": {
-      "X": -2010,
-      "Y": -1962,
-      "Z": 495
+      "X": -1450,
+      "Y": -662,
+      "Z": 200
     },
     "SizeCm": {
-      "X": 92,
+      "X": 84.3,
       "Y": 159.8
     },
     "Normal": {
@@ -6154,201 +6026,9 @@
     "Opacity": 0.26,
     "Falloff": "flat",
     "Location": {
-      "X": -2310,
-      "Y": -1962,
-      "Z": 795
-    },
-    "SizeCm": {
-      "X": 92,
-      "Y": 159.8
-    },
-    "Normal": {
-      "X": 0,
-      "Y": 1,
-      "Z": 0
-    },
-    "Up": {
-      "X": 0,
-      "Y": 0,
-      "Z": 1
-    },
-    "Brightness": 0.79,
-    "Note": "lamplit rooms behind curtains, upstairs along the route"
-  },
-  {
-    "Name": "curfew_route__windows_warm__night__102",
-    "OwnerKind": "set",
-    "Owner": "curfew_route",
-    "Id": "windows_warm",
-    "Variant": "night",
-    "Quad": 102,
-    "Color": "#ffb060",
-    "Opacity": 0.26,
-    "Falloff": "flat",
-    "Location": {
-      "X": -3110,
-      "Y": -1962,
-      "Z": 880
-    },
-    "SizeCm": {
-      "X": 92,
-      "Y": 159.8
-    },
-    "Normal": {
-      "X": 0,
-      "Y": 1,
-      "Z": 0
-    },
-    "Up": {
-      "X": 0,
-      "Y": 0,
-      "Z": 1
-    },
-    "Brightness": 0.94,
-    "Note": "lamplit rooms behind curtains, upstairs along the route"
-  },
-  {
-    "Name": "curfew_route__windows_warm__night__103",
-    "OwnerKind": "set",
-    "Owner": "curfew_route",
-    "Id": "windows_warm",
-    "Variant": "night",
-    "Quad": 103,
-    "Color": "#ffb060",
-    "Opacity": 0.26,
-    "Falloff": "flat",
-    "Location": {
-      "X": -4112,
-      "Y": 1260,
-      "Z": 1110
-    },
-    "SizeCm": {
-      "X": 92,
-      "Y": 159.8
-    },
-    "Normal": {
-      "X": 1,
-      "Y": 0,
-      "Z": 0
-    },
-    "Up": {
-      "X": 0,
-      "Y": 0,
-      "Z": 1
-    },
-    "Brightness": 0.67,
-    "Note": "lamplit rooms behind curtains, upstairs along the route"
-  },
-  {
-    "Name": "curfew_route__windows_warm__night__104",
-    "OwnerKind": "set",
-    "Owner": "curfew_route",
-    "Id": "windows_warm",
-    "Variant": "night",
-    "Quad": 104,
-    "Color": "#ffb060",
-    "Opacity": 0.26,
-    "Falloff": "flat",
-    "Location": {
-      "X": -4112,
-      "Y": 1860,
-      "Z": 510
-    },
-    "SizeCm": {
-      "X": 92,
-      "Y": 159.8
-    },
-    "Normal": {
-      "X": 1,
-      "Y": 0,
-      "Z": 0
-    },
-    "Up": {
-      "X": 0,
-      "Y": 0,
-      "Z": 1
-    },
-    "Brightness": 0.93,
-    "Note": "lamplit rooms behind curtains, upstairs along the route"
-  },
-  {
-    "Name": "curfew_route__windows_warm__night__105",
-    "OwnerKind": "set",
-    "Owner": "curfew_route",
-    "Id": "windows_warm",
-    "Variant": "night",
-    "Quad": 105,
-    "Color": "#ffb060",
-    "Opacity": 0.26,
-    "Falloff": "flat",
-    "Location": {
-      "X": -4112,
-      "Y": 1560,
-      "Z": 510
-    },
-    "SizeCm": {
-      "X": 92,
-      "Y": 159.8
-    },
-    "Normal": {
-      "X": 1,
-      "Y": 0,
-      "Z": 0
-    },
-    "Up": {
-      "X": 0,
-      "Y": 0,
-      "Z": 1
-    },
-    "Brightness": 0.75,
-    "Note": "lamplit rooms behind curtains, upstairs along the route"
-  },
-  {
-    "Name": "curfew_route__windows_warm__night__106",
-    "OwnerKind": "set",
-    "Owner": "curfew_route",
-    "Id": "windows_warm",
-    "Variant": "night",
-    "Quad": 106,
-    "Color": "#ffb060",
-    "Opacity": 0.26,
-    "Falloff": "flat",
-    "Location": {
-      "X": -4112,
-      "Y": 2460,
-      "Z": 1110
-    },
-    "SizeCm": {
-      "X": 92,
-      "Y": 159.8
-    },
-    "Normal": {
-      "X": 1,
-      "Y": 0,
-      "Z": 0
-    },
-    "Up": {
-      "X": 0,
-      "Y": 0,
-      "Z": 1
-    },
-    "Brightness": 0.97,
-    "Note": "lamplit rooms behind curtains, upstairs along the route"
-  },
-  {
-    "Name": "curfew_route__windows_warm__night__107",
-    "OwnerKind": "set",
-    "Owner": "curfew_route",
-    "Id": "windows_warm",
-    "Variant": "night",
-    "Quad": 107,
-    "Color": "#ffb060",
-    "Opacity": 0.26,
-    "Falloff": "flat",
-    "Location": {
-      "X": -1433.3,
+      "X": -1683.3,
       "Y": -662,
-      "Z": 810
+      "Z": 510
     },
     "SizeCm": {
       "X": 76.7,
@@ -6364,7 +6044,7 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.69,
+    "Brightness": 0.79,
     "Note": "lamplit rooms behind curtains, upstairs along the route"
   },
   {
@@ -6475,8 +6155,8 @@
     "Falloff": "flat",
     "Location": {
       "X": 4038,
-      "Y": -790,
-      "Z": 810
+      "Y": 1310,
+      "Z": 895
     },
     "SizeCm": {
       "X": 92,
@@ -6507,12 +6187,12 @@
     "Falloff": "flat",
     "Location": {
       "X": 4038,
-      "Y": 1310,
-      "Z": 595
+      "Y": 1590,
+      "Z": 267.5
     },
     "SizeCm": {
       "X": 92,
-      "Y": 159.8
+      "Y": 164.5
     },
     "Normal": {
       "X": 1,
@@ -6539,8 +6219,8 @@
     "Falloff": "flat",
     "Location": {
       "X": 4038,
-      "Y": 2710,
-      "Z": 510
+      "Y": 3250,
+      "Z": 595
     },
     "SizeCm": {
       "X": 92,
@@ -6571,12 +6251,12 @@
     "Falloff": "flat",
     "Location": {
       "X": 4038,
-      "Y": 3250,
-      "Z": 895
+      "Y": 4310,
+      "Z": 867.5
     },
     "SizeCm": {
       "X": 92,
-      "Y": 159.8
+      "Y": 164.5
     },
     "Normal": {
       "X": 1,
@@ -6603,12 +6283,12 @@
     "Falloff": "flat",
     "Location": {
       "X": 4038,
-      "Y": 2990,
-      "Z": 895
+      "Y": 4050,
+      "Z": 867.5
     },
     "SizeCm": {
       "X": 92,
-      "Y": 159.8
+      "Y": 164.5
     },
     "Normal": {
       "X": 1,
@@ -6635,8 +6315,8 @@
     "Falloff": "flat",
     "Location": {
       "X": 4038,
-      "Y": 4050,
-      "Z": 567.5
+      "Y": 3790,
+      "Z": 1167.5
     },
     "SizeCm": {
       "X": 92,
@@ -6666,16 +6346,16 @@
     "Opacity": 0.2,
     "Falloff": "flat",
     "Location": {
-      "X": 4038,
-      "Y": 4310,
-      "Z": 1167.5
+      "X": 5362,
+      "Y": 1260,
+      "Z": 567.5
     },
     "SizeCm": {
       "X": 92,
       "Y": 164.5
     },
     "Normal": {
-      "X": 1,
+      "X": -1,
       "Y": 0,
       "Z": 0
     },
@@ -6699,11 +6379,11 @@
     "Falloff": "flat",
     "Location": {
       "X": 5362,
-      "Y": -760,
-      "Z": 810
+      "Y": 1820,
+      "Z": 200
     },
     "SizeCm": {
-      "X": 92,
+      "X": 101.2,
       "Y": 159.8
     },
     "Normal": {
@@ -6731,11 +6411,11 @@
     "Falloff": "flat",
     "Location": {
       "X": 5362,
-      "Y": 1820,
-      "Z": 200
+      "Y": 3800,
+      "Z": 595
     },
     "SizeCm": {
-      "X": 101.2,
+      "X": 92,
       "Y": 159.8
     },
     "Normal": {
@@ -6763,8 +6443,8 @@
     "Falloff": "flat",
     "Location": {
       "X": 5362,
-      "Y": 1840,
-      "Z": 1110
+      "Y": 4340,
+      "Z": 510
     },
     "SizeCm": {
       "X": 92,
@@ -6794,13 +6474,13 @@
     "Opacity": 0.2,
     "Falloff": "flat",
     "Location": {
-      "X": 6262,
-      "Y": -200,
-      "Z": 867.5
+      "X": 5362,
+      "Y": 6020,
+      "Z": 200
     },
     "SizeCm": {
-      "X": 92,
-      "Y": 164.5
+      "X": 101.2,
+      "Y": 159.8
     },
     "Normal": {
       "X": -1,
@@ -6826,9 +6506,9 @@
     "Opacity": 0.2,
     "Falloff": "flat",
     "Location": {
-      "X": 6262,
-      "Y": 340,
-      "Z": 510
+      "X": 5362,
+      "Y": 6040,
+      "Z": 1110
     },
     "SizeCm": {
       "X": 92,
@@ -6858,8 +6538,8 @@
     "Opacity": 0.2,
     "Falloff": "flat",
     "Location": {
-      "X": 2935,
-      "Y": 1462,
+      "X": 1660,
+      "Y": 6662,
       "Z": 510
     },
     "SizeCm": {
@@ -6890,17 +6570,17 @@
     "Opacity": 0.2,
     "Falloff": "flat",
     "Location": {
-      "X": 5362,
-      "Y": 5460,
-      "Z": 895
+      "X": 2990,
+      "Y": 4438,
+      "Z": 810
     },
     "SizeCm": {
       "X": 92,
       "Y": 159.8
     },
     "Normal": {
-      "X": -1,
-      "Y": 0,
+      "X": 0,
+      "Y": 1,
       "Z": 0
     },
     "Up": {
@@ -6922,7 +6602,7 @@
     "Opacity": 0.2,
     "Falloff": "flat",
     "Location": {
-      "X": 1890,
+      "X": -650,
       "Y": 4438,
       "Z": 895
     },
@@ -6954,7 +6634,7 @@
     "Opacity": 0.2,
     "Falloff": "flat",
     "Location": {
-      "X": 2150,
+      "X": -390,
       "Y": 4438,
       "Z": 895
     },
@@ -6986,17 +6666,17 @@
     "Opacity": 0.2,
     "Falloff": "flat",
     "Location": {
-      "X": 750,
-      "Y": 4438,
-      "Z": 567.5
+      "X": 3650,
+      "Y": 5762,
+      "Z": 895
     },
     "SizeCm": {
       "X": 92,
-      "Y": 164.5
+      "Y": 159.8
     },
     "Normal": {
       "X": 0,
-      "Y": 1,
+      "Y": -1,
       "Z": 0
     },
     "Up": {
@@ -7018,17 +6698,17 @@
     "Opacity": 0.2,
     "Falloff": "flat",
     "Location": {
-      "X": 1010,
-      "Y": 4438,
-      "Z": 1167.5
+      "X": 3110,
+      "Y": 5762,
+      "Z": 1110
     },
     "SizeCm": {
       "X": 92,
-      "Y": 164.5
+      "Y": 159.8
     },
     "Normal": {
       "X": 0,
-      "Y": 1,
+      "Y": -1,
       "Z": 0
     },
     "Up": {
@@ -7050,17 +6730,17 @@
     "Opacity": 0.2,
     "Falloff": "flat",
     "Location": {
-      "X": -910,
-      "Y": 4438,
-      "Z": 595
+      "X": 2175,
+      "Y": 5762,
+      "Z": 867.5
     },
     "SizeCm": {
-      "X": 92,
-      "Y": 159.8
+      "X": 109.3,
+      "Y": 164.5
     },
     "Normal": {
       "X": 0,
-      "Y": 1,
+      "Y": -1,
       "Z": 0
     },
     "Up": {
@@ -7082,17 +6762,17 @@
     "Opacity": 0.2,
     "Falloff": "flat",
     "Location": {
-      "X": -910,
-      "Y": 4438,
-      "Z": 895
+      "X": 2175,
+      "Y": 5762,
+      "Z": 1167.5
     },
     "SizeCm": {
-      "X": 92,
-      "Y": 159.8
+      "X": 109.3,
+      "Y": 164.5
     },
     "Normal": {
       "X": 0,
-      "Y": 1,
+      "Y": -1,
       "Z": 0
     },
     "Up": {
@@ -7114,17 +6794,17 @@
     "Opacity": 0.2,
     "Falloff": "flat",
     "Location": {
-      "X": -1250,
-      "Y": 4438,
-      "Z": 1110
+      "X": -160,
+      "Y": 5762,
+      "Z": 267.5
     },
     "SizeCm": {
-      "X": 115,
-      "Y": 159.8
+      "X": 92,
+      "Y": 164.5
     },
     "Normal": {
       "X": 0,
-      "Y": 1,
+      "Y": -1,
       "Z": 0
     },
     "Up": {
@@ -7146,16 +6826,16 @@
     "Opacity": 0.2,
     "Falloff": "flat",
     "Location": {
-      "X": -1788,
-      "Y": 1990,
-      "Z": 510
+      "X": -3112,
+      "Y": -950,
+      "Z": 595
     },
     "SizeCm": {
       "X": 92,
       "Y": 159.8
     },
     "Normal": {
-      "X": -1,
+      "X": 1,
       "Y": 0,
       "Z": 0
     },
@@ -7178,16 +6858,16 @@
     "Opacity": 0.2,
     "Falloff": "flat",
     "Location": {
-      "X": -1788,
-      "Y": 3090,
-      "Z": 1110
+      "X": -3112,
+      "Y": 415,
+      "Z": 200
     },
     "SizeCm": {
-      "X": 92,
+      "X": 92.8,
       "Y": 159.8
     },
     "Normal": {
-      "X": -1,
+      "X": 1,
       "Y": 0,
       "Z": 0
     },
@@ -7210,16 +6890,16 @@
     "Opacity": 0.2,
     "Falloff": "flat",
     "Location": {
-      "X": -1788,
-      "Y": 3390,
-      "Z": 1110
+      "X": -3112,
+      "Y": 671.7,
+      "Z": 510
     },
     "SizeCm": {
-      "X": 92,
+      "X": 84.3,
       "Y": 159.8
     },
     "Normal": {
-      "X": -1,
+      "X": 1,
       "Y": 0,
       "Z": 0
     },
@@ -7242,16 +6922,16 @@
     "Opacity": 0.2,
     "Falloff": "flat",
     "Location": {
-      "X": -1788,
-      "Y": -1690,
-      "Z": 895
+      "X": -3112,
+      "Y": 2480,
+      "Z": 200
     },
     "SizeCm": {
-      "X": 92,
+      "X": 101.2,
       "Y": 159.8
     },
     "Normal": {
-      "X": -1,
+      "X": 1,
       "Y": 0,
       "Z": 0
     },
@@ -7275,7 +6955,7 @@
     "Falloff": "flat",
     "Location": {
       "X": -3112,
-      "Y": -150,
+      "Y": 3840,
       "Z": 567.5
     },
     "SizeCm": {
@@ -7306,17 +6986,17 @@
     "Opacity": 0.2,
     "Falloff": "flat",
     "Location": {
-      "X": -3112,
-      "Y": 4360,
-      "Z": 267.5
+      "X": -1990,
+      "Y": 6662,
+      "Z": 495
     },
     "SizeCm": {
       "X": 92,
-      "Y": 164.5
+      "Y": 159.8
     },
     "Normal": {
-      "X": 1,
-      "Y": 0,
+      "X": 0,
+      "Y": -1,
       "Z": 0
     },
     "Up": {
@@ -7338,41 +7018,9 @@
     "Opacity": 0.2,
     "Falloff": "flat",
     "Location": {
-      "X": -3110,
-      "Y": 6662,
-      "Z": 580
-    },
-    "SizeCm": {
-      "X": 92,
-      "Y": 159.8
-    },
-    "Normal": {
-      "X": 0,
-      "Y": -1,
-      "Z": 0
-    },
-    "Up": {
-      "X": 0,
-      "Y": 0,
-      "Z": 1
-    },
-    "Brightness": 0.71,
-    "Note": "a set left on in an upstairs room: the cold blue that flickers (Halcyon's late broadcast)"
-  },
-  {
-    "Name": "curfew_route__windows_tv__night__31",
-    "OwnerKind": "set",
-    "Owner": "curfew_route",
-    "Id": "windows_tv",
-    "Variant": "night",
-    "Quad": 31,
-    "Color": "#7fa6ff",
-    "Opacity": 0.2,
-    "Falloff": "flat",
-    "Location": {
       "X": -4112,
-      "Y": 960,
-      "Z": 810
+      "Y": 2460,
+      "Z": 510
     },
     "SizeCm": {
       "X": 92,
@@ -7389,70 +7037,6 @@
       "Z": 1
     },
     "Brightness": 0.71,
-    "Note": "a set left on in an upstairs room: the cold blue that flickers (Halcyon's late broadcast)"
-  },
-  {
-    "Name": "curfew_route__windows_tv__night__32",
-    "OwnerKind": "set",
-    "Owner": "curfew_route",
-    "Id": "windows_tv",
-    "Variant": "night",
-    "Quad": 32,
-    "Color": "#7fa6ff",
-    "Opacity": 0.2,
-    "Falloff": "flat",
-    "Location": {
-      "X": -4112,
-      "Y": 2160,
-      "Z": 810
-    },
-    "SizeCm": {
-      "X": 92,
-      "Y": 159.8
-    },
-    "Normal": {
-      "X": 1,
-      "Y": 0,
-      "Z": 0
-    },
-    "Up": {
-      "X": 0,
-      "Y": 0,
-      "Z": 1
-    },
-    "Brightness": 0.59,
-    "Note": "a set left on in an upstairs room: the cold blue that flickers (Halcyon's late broadcast)"
-  },
-  {
-    "Name": "curfew_route__windows_tv__night__33",
-    "OwnerKind": "set",
-    "Owner": "curfew_route",
-    "Id": "windows_tv",
-    "Variant": "night",
-    "Quad": 33,
-    "Color": "#7fa6ff",
-    "Opacity": 0.2,
-    "Falloff": "flat",
-    "Location": {
-      "X": -1683.3,
-      "Y": -662,
-      "Z": 810
-    },
-    "SizeCm": {
-      "X": 76.7,
-      "Y": 159.8
-    },
-    "Normal": {
-      "X": 0,
-      "Y": 1,
-      "Z": 0
-    },
-    "Up": {
-      "X": 0,
-      "Y": 0,
-      "Z": 1
-    },
-    "Brightness": 0.92,
     "Note": "a set left on in an upstairs room: the cold blue that flickers (Halcyon's late broadcast)"
   },
   {
@@ -7627,8 +7211,8 @@
     "Falloff": "flat",
     "Location": {
       "X": 5362,
-      "Y": -760,
-      "Z": 1110
+      "Y": 1840,
+      "Z": 510
     },
     "SizeCm": {
       "X": 92,
@@ -7659,12 +7243,12 @@
     "Falloff": "flat",
     "Location": {
       "X": 5362,
-      "Y": 740,
-      "Z": 567.5
+      "Y": 1540,
+      "Z": 1110
     },
     "SizeCm": {
       "X": 92,
-      "Y": 164.5
+      "Y": 159.8
     },
     "Normal": {
       "X": -1,
@@ -7691,12 +7275,12 @@
     "Falloff": "flat",
     "Location": {
       "X": 5362,
-      "Y": 1260,
-      "Z": 567.5
+      "Y": 2140,
+      "Z": 595
     },
     "SizeCm": {
       "X": 92,
-      "Y": 164.5
+      "Y": 159.8
     },
     "Normal": {
       "X": -1,
@@ -7723,8 +7307,8 @@
     "Falloff": "flat",
     "Location": {
       "X": 5362,
-      "Y": 1540,
-      "Z": 510
+      "Y": 4060,
+      "Z": 595
     },
     "SizeCm": {
       "X": 92,
@@ -7755,8 +7339,8 @@
     "Falloff": "flat",
     "Location": {
       "X": 5362,
-      "Y": 2400,
-      "Z": 595
+      "Y": 4340,
+      "Z": 810
     },
     "SizeCm": {
       "X": 92,
@@ -7786,17 +7370,17 @@
     "Opacity": 0.26,
     "Falloff": "flat",
     "Location": {
-      "X": 5362,
-      "Y": 4060,
-      "Z": 895
+      "X": 410,
+      "Y": 1462,
+      "Z": 1110
     },
     "SizeCm": {
       "X": 92,
       "Y": 159.8
     },
     "Normal": {
-      "X": -1,
-      "Y": 0,
+      "X": 0,
+      "Y": -1,
       "Z": 0
     },
     "Up": {
@@ -7818,8 +7402,8 @@
     "Opacity": 0.26,
     "Falloff": "flat",
     "Location": {
-      "X": 5362,
-      "Y": 4340,
+      "X": 3235,
+      "Y": 1462,
       "Z": 1110
     },
     "SizeCm": {
@@ -7827,8 +7411,8 @@
       "Y": 159.8
     },
     "Normal": {
-      "X": -1,
-      "Y": 0,
+      "X": 0,
+      "Y": -1,
       "Z": 0
     },
     "Up": {
@@ -7850,9 +7434,9 @@
     "Opacity": 0.26,
     "Falloff": "flat",
     "Location": {
-      "X": 410,
-      "Y": 1462,
-      "Z": 810
+      "X": 5210,
+      "Y": 6862,
+      "Z": 795
     },
     "SizeCm": {
       "X": 92,
@@ -7882,9 +7466,9 @@
     "Opacity": 0.26,
     "Falloff": "flat",
     "Location": {
-      "X": 410,
-      "Y": 1462,
-      "Z": 1110
+      "X": 5210,
+      "Y": 6862,
+      "Z": 1095
     },
     "SizeCm": {
       "X": 92,
@@ -7914,17 +7498,17 @@
     "Opacity": 0.26,
     "Falloff": "flat",
     "Location": {
-      "X": 5362,
-      "Y": 4940,
-      "Z": 595
+      "X": 1360,
+      "Y": 6662,
+      "Z": 1110
     },
     "SizeCm": {
       "X": 92,
       "Y": 159.8
     },
     "Normal": {
-      "X": -1,
-      "Y": 0,
+      "X": 0,
+      "Y": -1,
       "Z": 0
     },
     "Up": {
@@ -7946,17 +7530,17 @@
     "Opacity": 0.26,
     "Falloff": "flat",
     "Location": {
-      "X": 5362,
-      "Y": 5200,
-      "Z": 595
+      "X": 2970,
+      "Y": 4438,
+      "Z": 200
     },
     "SizeCm": {
-      "X": 92,
+      "X": 101.2,
       "Y": 159.8
     },
     "Normal": {
-      "X": -1,
-      "Y": 0,
+      "X": 0,
+      "Y": 1,
       "Z": 0
     },
     "Up": {
@@ -7978,17 +7562,17 @@
     "Opacity": 0.26,
     "Falloff": "flat",
     "Location": {
-      "X": 5210,
-      "Y": 6862,
-      "Z": 795
+      "X": 1010,
+      "Y": 4438,
+      "Z": 267.5
     },
     "SizeCm": {
       "X": 92,
-      "Y": 159.8
+      "Y": 164.5
     },
     "Normal": {
       "X": 0,
-      "Y": -1,
+      "Y": 1,
       "Z": 0
     },
     "Up": {
@@ -8010,17 +7594,17 @@
     "Opacity": 0.26,
     "Falloff": "flat",
     "Location": {
-      "X": 1660,
-      "Y": 6662,
-      "Z": 510
+      "X": 750,
+      "Y": 4438,
+      "Z": 867.5
     },
     "SizeCm": {
       "X": 92,
-      "Y": 159.8
+      "Y": 164.5
     },
     "Normal": {
       "X": 0,
-      "Y": -1,
+      "Y": 1,
       "Z": 0
     },
     "Up": {
@@ -8042,17 +7626,17 @@
     "Opacity": 0.26,
     "Falloff": "flat",
     "Location": {
-      "X": 1360,
-      "Y": 6662,
-      "Z": 1110
+      "X": 170,
+      "Y": 4438,
+      "Z": 200
     },
     "SizeCm": {
-      "X": 92,
+      "X": 101.2,
       "Y": 159.8
     },
     "Normal": {
       "X": 0,
-      "Y": -1,
+      "Y": 1,
       "Z": 0
     },
     "Up": {
@@ -8074,13 +7658,13 @@
     "Opacity": 0.26,
     "Falloff": "flat",
     "Location": {
-      "X": 1866.3,
+      "X": -960,
       "Y": 5762,
-      "Z": 267.5
+      "Z": 895
     },
     "SizeCm": {
-      "X": 109.3,
-      "Y": 164.5
+      "X": 92,
+      "Y": 159.8
     },
     "Normal": {
       "X": 0,
@@ -8106,17 +7690,17 @@
     "Opacity": 0.26,
     "Falloff": "flat",
     "Location": {
-      "X": 100,
-      "Y": 5762,
-      "Z": 567.5
+      "X": -1788,
+      "Y": 2550,
+      "Z": 895
     },
     "SizeCm": {
       "X": 92,
-      "Y": 164.5
+      "Y": 159.8
     },
     "Normal": {
-      "X": 0,
-      "Y": -1,
+      "X": -1,
+      "Y": 0,
       "Z": 0
     },
     "Up": {
@@ -8138,17 +7722,17 @@
     "Opacity": 0.26,
     "Falloff": "flat",
     "Location": {
-      "X": 360,
-      "Y": 5762,
-      "Z": 867.5
+      "X": -1788,
+      "Y": 3370,
+      "Z": 200
     },
     "SizeCm": {
-      "X": 92,
-      "Y": 164.5
+      "X": 101.2,
+      "Y": 159.8
     },
     "Normal": {
-      "X": 0,
-      "Y": -1,
+      "X": -1,
+      "Y": 0,
       "Z": 0
     },
     "Up": {
@@ -8170,8 +7754,8 @@
     "Opacity": 0.26,
     "Falloff": "flat",
     "Location": {
-      "X": -960,
-      "Y": 5762,
+      "X": -1788,
+      "Y": -1950,
       "Z": 595
     },
     "SizeCm": {
@@ -8179,8 +7763,8 @@
       "Y": 159.8
     },
     "Normal": {
-      "X": 0,
-      "Y": -1,
+      "X": -1,
+      "Y": 0,
       "Z": 0
     },
     "Up": {
@@ -8202,16 +7786,16 @@
     "Opacity": 0.26,
     "Falloff": "flat",
     "Location": {
-      "X": -1788,
-      "Y": 3390,
-      "Z": 510
+      "X": -3112,
+      "Y": 110,
+      "Z": 1167.5
     },
     "SizeCm": {
       "X": 92,
-      "Y": 159.8
+      "Y": 164.5
     },
     "Normal": {
-      "X": -1,
+      "X": 1,
       "Y": 0,
       "Z": 0
     },
@@ -8234,16 +7818,16 @@
     "Opacity": 0.26,
     "Falloff": "flat",
     "Location": {
-      "X": -1788,
-      "Y": -2210,
-      "Z": 895
+      "X": -3112,
+      "Y": 671.7,
+      "Z": 1110
     },
     "SizeCm": {
-      "X": 92,
+      "X": 84.3,
       "Y": 159.8
     },
     "Normal": {
-      "X": -1,
+      "X": 1,
       "Y": 0,
       "Z": 0
     },
@@ -8267,7 +7851,7 @@
     "Falloff": "flat",
     "Location": {
       "X": -3112,
-      "Y": -1490,
+      "Y": 2460,
       "Z": 1110
     },
     "SizeCm": {
@@ -8298,17 +7882,17 @@
     "Opacity": 0.26,
     "Falloff": "flat",
     "Location": {
-      "X": -3112,
-      "Y": 4660,
-      "Z": 1110
+      "X": -2310,
+      "Y": -1962,
+      "Z": 1095
     },
     "SizeCm": {
       "X": 92,
       "Y": 159.8
     },
     "Normal": {
-      "X": 1,
-      "Y": 0,
+      "X": 0,
+      "Y": 1,
       "Z": 0
     },
     "Up": {
@@ -8330,17 +7914,17 @@
     "Opacity": 0.26,
     "Falloff": "flat",
     "Location": {
-      "X": -3112,
-      "Y": 5500,
-      "Z": 595
+      "X": -3110,
+      "Y": -1962,
+      "Z": 580
     },
     "SizeCm": {
       "X": 92,
       "Y": 159.8
     },
     "Normal": {
-      "X": 1,
-      "Y": 0,
+      "X": 0,
+      "Y": 1,
       "Z": 0
     },
     "Up": {
@@ -8362,12 +7946,12 @@
     "Opacity": 0.26,
     "Falloff": "flat",
     "Location": {
-      "X": -3112,
-      "Y": 6100,
+      "X": -4112,
+      "Y": 1260,
       "Z": 1110
     },
     "SizeCm": {
-      "X": 115,
+      "X": 92,
       "Y": 159.8
     },
     "Normal": {
@@ -8394,17 +7978,17 @@
     "Opacity": 0.26,
     "Falloff": "flat",
     "Location": {
-      "X": -3110,
-      "Y": 6662,
-      "Z": 880
+      "X": -4112,
+      "Y": 2160,
+      "Z": 810
     },
     "SizeCm": {
       "X": 92,
       "Y": 159.8
     },
     "Normal": {
-      "X": 0,
-      "Y": -1,
+      "X": 1,
+      "Y": 0,
       "Z": 0
     },
     "Up": {
@@ -8426,12 +8010,12 @@
     "Opacity": 0.26,
     "Falloff": "flat",
     "Location": {
-      "X": -3110,
-      "Y": -1962,
-      "Z": 580
+      "X": -1683.3,
+      "Y": -662,
+      "Z": 1110
     },
     "SizeCm": {
-      "X": 92,
+      "X": 76.7,
       "Y": 159.8
     },
     "Normal": {
@@ -8445,166 +8029,6 @@
       "Z": 1
     },
     "Brightness": 0.7,
-    "Note": "rooms lit until the curfew sirens: the scene puts them out as the wail starts"
-  },
-  {
-    "Name": "curfew_route__windows_curfew__night__31",
-    "OwnerKind": "set",
-    "Owner": "curfew_route",
-    "Id": "windows_curfew",
-    "Variant": "night",
-    "Quad": 31,
-    "Color": "#ffb060",
-    "Opacity": 0.26,
-    "Falloff": "flat",
-    "Location": {
-      "X": -4112,
-      "Y": 960,
-      "Z": 510
-    },
-    "SizeCm": {
-      "X": 92,
-      "Y": 159.8
-    },
-    "Normal": {
-      "X": 1,
-      "Y": 0,
-      "Z": 0
-    },
-    "Up": {
-      "X": 0,
-      "Y": 0,
-      "Z": 1
-    },
-    "Brightness": 0.8,
-    "Note": "rooms lit until the curfew sirens: the scene puts them out as the wail starts"
-  },
-  {
-    "Name": "curfew_route__windows_curfew__night__32",
-    "OwnerKind": "set",
-    "Owner": "curfew_route",
-    "Id": "windows_curfew",
-    "Variant": "night",
-    "Quad": 32,
-    "Color": "#ffb060",
-    "Opacity": 0.26,
-    "Falloff": "flat",
-    "Location": {
-      "X": -4112,
-      "Y": 1560,
-      "Z": 810
-    },
-    "SizeCm": {
-      "X": 92,
-      "Y": 159.8
-    },
-    "Normal": {
-      "X": 1,
-      "Y": 0,
-      "Z": 0
-    },
-    "Up": {
-      "X": 0,
-      "Y": 0,
-      "Z": 1
-    },
-    "Brightness": 0.73,
-    "Note": "rooms lit until the curfew sirens: the scene puts them out as the wail starts"
-  },
-  {
-    "Name": "curfew_route__windows_curfew__night__33",
-    "OwnerKind": "set",
-    "Owner": "curfew_route",
-    "Id": "windows_curfew",
-    "Variant": "night",
-    "Quad": 33,
-    "Color": "#ffb060",
-    "Opacity": 0.26,
-    "Falloff": "flat",
-    "Location": {
-      "X": -4112,
-      "Y": 2160,
-      "Z": 1110
-    },
-    "SizeCm": {
-      "X": 92,
-      "Y": 159.8
-    },
-    "Normal": {
-      "X": 1,
-      "Y": 0,
-      "Z": 0
-    },
-    "Up": {
-      "X": 0,
-      "Y": 0,
-      "Z": 1
-    },
-    "Brightness": 0.67,
-    "Note": "rooms lit until the curfew sirens: the scene puts them out as the wail starts"
-  },
-  {
-    "Name": "curfew_route__windows_curfew__night__34",
-    "OwnerKind": "set",
-    "Owner": "curfew_route",
-    "Id": "windows_curfew",
-    "Variant": "night",
-    "Quad": 34,
-    "Color": "#ffb060",
-    "Opacity": 0.26,
-    "Falloff": "flat",
-    "Location": {
-      "X": -1683.3,
-      "Y": -662,
-      "Z": 510
-    },
-    "SizeCm": {
-      "X": 76.7,
-      "Y": 159.8
-    },
-    "Normal": {
-      "X": 0,
-      "Y": 1,
-      "Z": 0
-    },
-    "Up": {
-      "X": 0,
-      "Y": 0,
-      "Z": 1
-    },
-    "Brightness": 0.77,
-    "Note": "rooms lit until the curfew sirens: the scene puts them out as the wail starts"
-  },
-  {
-    "Name": "curfew_route__windows_curfew__night__35",
-    "OwnerKind": "set",
-    "Owner": "curfew_route",
-    "Id": "windows_curfew",
-    "Variant": "night",
-    "Quad": 35,
-    "Color": "#ffb060",
-    "Opacity": 0.26,
-    "Falloff": "flat",
-    "Location": {
-      "X": -1683.3,
-      "Y": -662,
-      "Z": 1110
-    },
-    "SizeCm": {
-      "X": 76.7,
-      "Y": 159.8
-    },
-    "Normal": {
-      "X": 0,
-      "Y": 1,
-      "Z": 0
-    },
-    "Up": {
-      "X": 0,
-      "Y": 0,
-      "Z": 1
-    },
-    "Brightness": 0.75,
     "Note": "rooms lit until the curfew sirens: the scene puts them out as the wail starts"
   },
   {

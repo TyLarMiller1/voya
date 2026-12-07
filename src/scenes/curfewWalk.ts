@@ -5,16 +5,16 @@ import type { PropParts } from '../core/BaseScene';
 import type { GameContext } from '../core/Game';
 import type { AudioHandle } from '../audio/AudioSystem';
 import type { BoxCollider } from '../core/Collision';
-import type { BakeEmitterDef, SetPlacement } from '../data/schema';
+import type { BakeEmitterDef, CullZoneDef, SetPlacement } from '../data/schema';
 import { createPS1Material } from '../rendering/ps1Material';
 import { bakeEmitters } from '../rendering/lighting';
 import { CULL_STRIDE, ViewCuller, personRecord } from './blocks/viewCull';
 import type { ViewPortal, ViewZone } from './blocks/viewCull';
-import { buildingVolumes, stripHidden } from './blocks/stripHidden';
+import { buildingVolumes, stripHidden, stripUnseen } from './blocks/stripHidden';
 import { ThreatPresence } from './shared/ThreatPresence';
 import { Rain, buildGlowMeshes, flushGlow, setGlowQuad } from './curfew/nightDressing';
 import type { GlowMesh } from './curfew/nightDressing';
-import { DoorReflection } from './curfew/doorGlass';
+import { DoorReflection, REFLECT_NEAR } from './curfew/doorGlass';
 import { SCARE_ASSETS } from '../scares/ScareSystem';
 import { SUIT_ASSETS } from '../suit/SuitOverlay';
 
@@ -54,7 +54,7 @@ import { SUIT_ASSETS } from '../suit/SuitOverlay';
  *  - Peter calls (callAfterSuit later; dialogue `1_3_call`, the script's lines word for word).
  *    The line "There's a guy just standing in the alley on Harlow." waits for flag
  *    `1_3_saw_figure`.
- *  - The alley figure (mark figure_alley): at the end of the alley off Harlow, under a caged bulb,
+ *  - The alley figure (mark figure_alley; one model, `figure`, moved to mark figure_next later): at the end of the alley off Harlow, under a caged bulb,
  *    facing the wall; appears (once `1_3.figure_arm`) only while she is not looking. It never
  *    moves, never turns, whatever she does. Its static is the eaters' (ThreatPresence: curve,
  *    occlusion, step dip, snow, its own glow) but slightly off-key (figurePitch), and feeds the
@@ -141,6 +141,9 @@ const _fogNight = new THREE.Color();
 const _bgDusk = new THREE.Color();
 /** Her door faces the street (west). */
 const DOOR_NORMAL = new THREE.Vector3(-1, 0, 0);
+/** The eye's height range for stripUnseen (m, world): below a crouch to above the top of her stoop (feet 1.05 + eye). */
+const EYE_LOW = 0.5;
+const EYE_HIGH = 3.0;
 
 export default class CurfewWalk extends BaseScene {
   readonly assets = [
@@ -185,9 +188,15 @@ export default class CurfewWalk extends BaseScene {
   private leahScreens: THREE.MeshLambertMaterial[] = [];
 
   // the still figure (one eater: the alley, then the next street)
-  private figAlley!: THREE.Object3D;
-  private figNext!: THREE.Object3D;
-  private figGlass!: THREE.Object3D;
+  /** The one street figure (one model, moved from the alley's mark to the next street's while unseen). */
+  private figure!: THREE.Object3D;
+  /** Its two marks: x, y, z, yaw (radians), the alley's then the next street's. */
+  private readonly figMarks = new Float64Array(8);
+  /** The figure's meshes and the scare library's draw override on them (parked while it is in the street). */
+  private figMeshes: THREE.Mesh[] = [];
+  private figHooks: { before: THREE.Mesh['onBeforeRender']; after: THREE.Mesh['onAfterRender']; order: number }[] = [];
+  /** The figure is the door glass's now (the scare library shows and poses it; the street cull leaves it alone). */
+  private glassMode = false;
   private figCol!: BoxCollider;
   private readonly figPos = new THREE.Vector3();
   private threat!: ThreatPresence;
@@ -234,6 +243,29 @@ export default class CurfewWalk extends BaseScene {
 
   private tv(key: string, fallback: number): number {
     return (this.tune[key] ??= this.tuningValue(key, fallback));
+  }
+
+  /**
+   * The corners of every box the eye can be in (flat x, y, z) for stripUnseen: each cull zone's
+   * `stand` rects (where she can walk; else its rects) from EYE_LOW to EYE_HIGH, and the box the door glass's mirror camera can be in (the
+   * eye's reflection in the upright glass: within REFLECT_NEAR of it, behind it, at the eye's heights).
+   */
+  private eyeCorners(zones: readonly CullZoneDef[]): number[] {
+    const out: number[] = [];
+    for (const z of zones) {
+      for (const r of z.stand ?? z.rects) {
+        for (const x of [r.minX, r.maxX]) for (const zz of [r.minZ, r.maxZ]) for (const y of [EYE_LOW, EYE_HIGH]) out.push(x, y, zz);
+      }
+    }
+    const g = this.mark('door_glass').pos;
+    const tx = -DOOR_NORMAL.z;
+    const tz = DOOR_NORMAL.x;
+    for (const a of [-REFLECT_NEAR, REFLECT_NEAR]) {
+      for (const c of [0, REFLECT_NEAR]) {
+        for (const y of [EYE_LOW, EYE_HIGH]) out.push(g[0] + a * tx - c * DOOR_NORMAL.x, y, g[2] + a * tz - c * DOOR_NORMAL.z);
+      }
+    }
+    return out;
   }
 
   async load(ctx: GameContext): Promise<void> {
@@ -295,11 +327,19 @@ export default class CurfewWalk extends BaseScene {
         this.batches.push({ mesh, minX: _box.min.x, maxX: _box.max.x, minZ: _box.min.z, maxZ: _box.max.z, minY: _box.min.y, maxY: _box.max.y });
       }
     }
-    // faces nobody can see go (party walls, sides pressed into a neighbour)
+    // faces nobody can see go: party walls and sides pressed into a neighbour (stripHidden), then
+    // faces turned away from everywhere the eye can be (stripUnseen: the cull zones, the street
+    // she walks, from a crouch to the top of her stoop, and the door glass's mirror camera)
     const volumes = buildingVolumes(this.collision.boxes);
+    const eyes = this.eyeCorners(set?.cull?.zones ?? []);
     for (const b of this.batches) {
       const before = b.mesh.geometry.getAttribute('position').count / 3;
-      const geo = stripHidden(b.mesh.geometry, volumes);
+      let geo = stripHidden(b.mesh.geometry, volumes);
+      if (!b.mesh.name.endsWith(':cut')) {
+        const seen = stripUnseen(geo, eyes);
+        if (seen !== geo && geo !== b.mesh.geometry) geo.dispose();
+        geo = seen;
+      }
       if (geo !== b.mesh.geometry) {
         b.mesh.geometry.dispose();
         b.mesh.geometry = geo;
@@ -354,18 +394,18 @@ export default class CurfewWalk extends BaseScene {
     // the figures: no idle, ever; one presence (the alley's, then the next street's)
     const fa = this.mark('figure_alley');
     const fn = this.mark('figure_next');
-    const fr = this.mark('figure_reflection');
-    this.figAlley = this.addModel('model.figure', fa.pos, fa.yaw, { name: 'figure_alley' });
-    this.figNext = this.addModel('model.figure', fn.pos, fn.yaw, { name: 'figure_next' });
-    // the figure in her door's glass (the scare library poses it, masked to the glass)
-    this.figGlass = this.addModel('model.figure', fr.pos, fr.yaw, { name: 'figure_glass' });
-    for (const f of [this.figAlley, this.figNext, this.figGlass]) {
-      f.visible = false;
-      f.traverse((o) => {
-        const m = o as THREE.Mesh;
-        if (m.isMesh && (m.name === 'screen_front' || m.name === 'screen_back')) this.liveScreen(m, undefined, FIG_SCREEN_GAIN, FIG_SCREEN_TINT);
-      });
-    }
+    this.figure = this.addModel('model.figure', fa.pos, fa.yaw);
+    this.figure.name = 'figure';
+    this.figMarks.set([fa.pos[0], fa.pos[1], fa.pos[2], THREE.MathUtils.degToRad(fa.yaw), fn.pos[0], fn.pos[1], fn.pos[2], THREE.MathUtils.degToRad(fn.yaw)]);
+    // the same model is the figure in her door's glass at the end (the scare library poses it, masked to the glass)
+    this.figure.visible = false;
+    this.figure.traverse((o) => {
+      const m = o as THREE.Mesh;
+      if (m.isMesh && (m.name === 'screen_front' || m.name === 'screen_back')) this.liveScreen(m, undefined, FIG_SCREEN_GAIN, FIG_SCREEN_TINT);
+    });
+    this.figure.traverse((o) => {
+      if ((o as THREE.Mesh).isMesh) this.figMeshes.push(o as THREE.Mesh);
+    });
     this.figCol = this.collision.addBox({ min: new THREE.Vector3(0, -60, 0), max: new THREE.Vector3(0, -59, 0), name: 'figure_still' });
     this.threat = new ThreatPresence({
       owner: THREAT_OWNER, pos: this.figPos, collision: this.collision, gain: this.tv('figureGain', 1.15),
@@ -373,7 +413,8 @@ export default class CurfewWalk extends BaseScene {
     });
 
     // Leah, for her own reflection (drawn in the glass only)
-    this.leahBody = this.addModel('model.leah', [0, 0.15, 0], 0, { name: 'leah_body' });
+    this.leahBody = this.addModel('model.leah', [0, 0.15, 0], 0);
+    this.leahBody.name = 'leah_body';
     this.leahBody.visible = false;
     this.leahBody.traverse((o) => {
       const m = o as THREE.Mesh;
@@ -409,15 +450,16 @@ export default class CurfewWalk extends BaseScene {
     this.alleyArmed = this.alleyGone = this.nextArmed = this.nextPassed = this.nextGone = this.sawFigure = false;
     this.seenT = 0;
     this.winDone = 0;
-    this.figAlley.visible = this.figNext.visible = false;
+    this.figure.visible = false;
     this.hideFigureCollider();
-    this.figGlass.visible = false;
+    this.glassMode = false;
     // Jump 1's glass for the scare library: its centre a hair in front of the reflection (the mask quad never fights it)
     const gc = this.mirror?.glassCentre ?? new THREE.Vector3(...this.mark('door_glass').pos);
     ctx.scares.target(DOOR_TARGET, {
       glass: { center: gc.clone().addScaledVector(DOOR_NORMAL, 0.004), normal: DOOR_NORMAL.clone(), width: GLASS_W, height: GLASS_H },
-      figure: this.figGlass,
+      figure: this.figure,
     });
+    this.parkGlassOverride();
     for (const m of this.leahScreens) this.screenGain(m, LEAH_SCREEN_OFF);
     _fogDusk.set(this.def.environment?.fog.color ?? '#232e3c');
     _bgDusk.set(this.def.environment?.background ?? '#232e3c');
@@ -516,6 +558,15 @@ export default class CurfewWalk extends BaseScene {
     if (this.phase !== 'walk') return;
     this.phase = 'door';
     ctx.input.lock(LOCK_OWNER, { move: true, look: true });
+    // the street figure is done (gone if it was still up); the model is the glass's now
+    if (this.figAt !== 0) this.hideFigure(ctx);
+    this.alleyGone = this.nextGone = true;
+    this.figure.visible = false;
+    const fr = this.mark('figure_reflection');
+    this.figure.position.set(fr.pos[0], fr.pos[1], fr.pos[2]);
+    this.figure.rotation.y = THREE.MathUtils.degToRad(fr.yaw);
+    this.unparkGlassOverride();
+    this.glassMode = true;
     ctx.player.lookLimit = null;
     // the key; the suit drops to silence (the silence before the scare); the sirens dip
     if (!(await this.wait(this.tv('glassBeat', 1.4) * 0.45))) return;
@@ -530,7 +581,7 @@ export default class CurfewWalk extends BaseScene {
     void ctx.scares.play(DOOR_SCARE).then((ran) => {
       if (ran) this.glassShown = true;
     });
-    this.glassShown = this.figGlass.visible || this.glassShown;
+    this.glassShown = this.figure.visible || this.glassShown;
     if (!(await this.wait(this.tv('glassHold', 0.75)))) return;
     this.glassShown ||= ctx.scares.played(DOOR_SCARE);
 
@@ -654,13 +705,46 @@ export default class CurfewWalk extends BaseScene {
 
   // ---------------------------------------------------------------- the still figure
 
+  /**
+   * One figure model plays the street and the glass (a third of the graph's people saved). The
+   * scare library's reflection target is registered in enter() (so the warm-up compiles its mask
+   * quads) and puts its stencil draw override on the figure's meshes (render order, on-before /
+   * after-render, no frustum cull): kept aside here while the figure stands in the street, put
+   * back at the door (unparkGlassOverride). Plain Object3D fields; no material changes.
+   */
+  private parkGlassOverride(): void {
+    this.figHooks.length = 0;
+    for (const m of this.figMeshes) {
+      this.figHooks.push({ before: m.onBeforeRender, after: m.onAfterRender, order: m.renderOrder });
+      m.onBeforeRender = THREE.Object3D.prototype.onBeforeRender;
+      m.onAfterRender = THREE.Object3D.prototype.onAfterRender;
+      m.renderOrder = 0;
+      m.frustumCulled = true;
+    }
+  }
+
+  private unparkGlassOverride(): void {
+    for (let i = 0; i < this.figHooks.length && i < this.figMeshes.length; i++) {
+      const m = this.figMeshes[i];
+      const h = this.figHooks[i];
+      m.onBeforeRender = h.before;
+      m.onAfterRender = h.after;
+      m.renderOrder = h.order;
+      m.frustumCulled = false;
+    }
+    this.figHooks.length = 0;
+  }
+
   private hideFigureCollider(): void {
     this.figCol.min.set(0, -60, 0);
     this.figCol.max.set(0, -59, 0);
   }
 
   private showFigure(ctx: GameContext, which: 1 | 2): void {
-    const obj = which === 1 ? this.figAlley : this.figNext;
+    const obj = this.figure;
+    const k = (which - 1) * 4;
+    obj.position.set(this.figMarks[k], this.figMarks[k + 1], this.figMarks[k + 2]);
+    obj.rotation.y = this.figMarks[k + 3];
     const m = obj.position;
     this.figAt = which;
     this.figPos.set(m.x, m.y + 1.15, m.z);
@@ -691,7 +775,7 @@ export default class CurfewWalk extends BaseScene {
     const far = this.culler.far;
     // the alley: there once armed and she is not looking; gone (unseen) once she is on Cutler
     if (this.figAt === 0 && this.alleyArmed && !this.alleyGone && !this.nextArmed) {
-      _v.set(this.figAlley.position.x, this.figAlley.position.y + 1.15, this.figAlley.position.z);
+      _v.set(this.figMarks[0], this.figMarks[1] + 1.15, this.figMarks[2]);
       if (!this.seen(ctx, _v, 1.3, far)) this.showFigure(ctx, 1);
     }
     if (this.figAt === 1) {
@@ -705,7 +789,7 @@ export default class CurfewWalk extends BaseScene {
     }
     // the next street: closer
     if (this.figAt === 0 && this.nextArmed && !this.nextGone && this.alleyGone) {
-      _v.set(this.figNext.position.x, this.figNext.position.y + 1.15, this.figNext.position.z);
+      _v.set(this.figMarks[4], this.figMarks[5] + 1.15, this.figMarks[6]);
       if (!this.seen(ctx, _v, 1.3, far)) this.showFigure(ctx, 2);
     }
     if (this.figAt === 2 && this.nextPassed) {
@@ -717,7 +801,7 @@ export default class CurfewWalk extends BaseScene {
         this.hideFigure(ctx);
       } else if (unseen) {
         // she doesn't look back; the player can: whenever she is not looking it faces her
-        this.figNext.rotation.y = Math.atan2(p.x - this.figNext.position.x, p.z - this.figNext.position.z);
+        this.figure.rotation.y = Math.atan2(p.x - this.figure.position.x, p.z - this.figure.position.z);
       }
     }
     if (this.figAt !== 0) {
@@ -754,8 +838,7 @@ export default class CurfewWalk extends BaseScene {
     c.setEyeFrom(_eye, _fwd);
     const br = this.batchRec;
     for (let i = 0; i < this.batches.length; i++) this.batches[i].mesh.visible = c.boxVisible(br, i * CULL_STRIDE);
-    this.figAlley.visible = this.figAt === 1 && c.pointVisible(this.peopleRec, 0);
-    this.figNext.visible = this.figAt === 2 && c.pointVisible(this.peopleRec, CULL_STRIDE);
+    if (!this.glassMode) this.figure.visible = this.figAt !== 0 && c.pointVisible(this.peopleRec, (this.figAt - 1) * CULL_STRIDE);
   }
 
   exit(ctx: GameContext): void {

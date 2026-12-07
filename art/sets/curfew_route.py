@@ -74,6 +74,8 @@ def keep_main(p):
         return False
     if x < -12.5:
         return False  # Main west of the junction: past the fog from anywhere she can stand
+    if tag == 'lot' and z < -62:
+        return False  # the lot's back row north of Main: behind Main's north fronts from every street east of the checkpoint
     if a == 'hoarding' and abs(z - 11.6) < 0.1:
         return False  # her street's site gate: open at night (below)
     if z <= -38:
@@ -93,7 +95,35 @@ def keep_main(p):
     return True
 
 
-copied = [dict(p) for p in main if keep_main(p)]
+# Into the fog from anywhere she can stand: 1.3's fog (scenes.json 1_3 environment) is linear from
+# 7 to 32 m against a night sky of the same colour, so past FOG_GONE m (60 %) a far front is a
+# faint shape at the end of a street. A copied row whose nearest edge is farther than that from
+# every footway and road she can reach goes (Main's two houses west of her street's junction, seen
+# only from the checkpoint, and the small things past them): the street there ends in fog, and the
+# scene graph stays under 100k triangles. WALK: x0, x1, z0, z1 of the streets she can reach, the
+# cull zones' `stand` rects below (Main east of the checkpoint at x 19.5, Harlow and its alley,
+# Cutler between its ends, her street south of the checkpoint at z -12.6).
+WALK = [(19.5, 58.0, -53.5, -40.5), (44.5, 57.5, -40.5, 18.0), (57.5, 68.0, -17.0, -13.0),
+        (-19.5, 62.0, 18.0, 31.0), (-6.5, 6.5, -12.6, 18.0), (6.5, 14.5, -7.0, -4.0)]
+FOG_GONE = 22.0
+BIG = ('tenement_a', 'tenement_b', 'shopfront_pawn', 'shopfront_laundry', 'shopfront_shuttered',
+       'corner_store', 'billboard_halcyon', 'okoye_repair')
+
+
+def walk_dist(x, z):
+    best = 1e9
+    for x0, x1, z0, z1 in WALK:
+        best = min(best, math.hypot(max(x0 - x, 0.0, x - x1), max(z0 - z, 0.0, z - z1)))
+    return best
+
+
+def in_fog_range(p):
+    x, _, z = p['pos']
+    reach = 4.5 if p['asset'][len(C):] in BIG else 1.5
+    return walk_dist(x, z) - reach <= FOG_GONE
+
+
+copied = [dict(p) for p in main if keep_main(p) and in_fog_range(p)]
 for p in copied:
     rows.append(p)
 
@@ -373,10 +403,10 @@ for p in rows:
 
 cull = {
     'zones': [
-        {'id': 'main', 'rects': [{'minX': -12.5, 'maxX': 72, 'minZ': -54.5, 'maxZ': -40.5}, {'minX': -6.5, 'maxX': 6.5, 'minZ': -75, 'maxZ': -53.5}], 'note': "Main Street from past the junction (behind the checkpoint) to the east end, 1 m behind its north building line, and the vacant lot north of the junction"},
+        {'id': 'main', 'rects': [{'minX': -12.5, 'maxX': 72, 'minZ': -54.5, 'maxZ': -40.5}, {'minX': -6.5, 'maxX': 6.5, 'minZ': -75, 'maxZ': -53.5}], 'stand': [{'minX': 19.5, 'maxX': 58, 'minZ': -53.5, 'maxZ': -40.5}], 'note': "Main Street from past the junction (behind the checkpoint) to the east end, 1 m behind its north building line, and the vacant lot north of the junction"},
         {'id': 'harlow', 'rects': [{'minX': 44.5, 'maxX': 57.5, 'minZ': -40.5, 'maxZ': 18}, {'minX': 57.5, 'maxX': 68, 'minZ': -17, 'maxZ': -13}], 'note': 'Harlow Street from Main to Cutler, and the alley off its east side to the back that closes it'},
-        {'id': 'cutler', 'rects': [{'minX': -19.5, 'maxX': 66.5, 'minZ': 18, 'maxZ': 31}, {'minX': 8, 'maxX': 23, 'minZ': 31, 'maxZ': 41}], 'note': 'Cutler Street end to end, and the vacant lot behind the chain-link'},
-        {'id': 'her', 'rects': [{'minX': -6.5, 'maxX': 6.5, 'minZ': -40.5, 'maxZ': 18}, {'minX': 6.5, 'maxX': 14.5, 'minZ': -7, 'maxZ': -4}, {'minX': 6.5, 'maxX': 14.5, 'minZ': -32.5, 'maxZ': -29}], 'note': "her street from Main's junction (closed) to Cutler, and the two alleys off its east side"},
+        {'id': 'cutler', 'rects': [{'minX': -19.5, 'maxX': 66.5, 'minZ': 18, 'maxZ': 31}, {'minX': 8, 'maxX': 23, 'minZ': 31, 'maxZ': 41}], 'stand': [{'minX': -19.5, 'maxX': 62, 'minZ': 18, 'maxZ': 31}], 'note': 'Cutler Street end to end, and the vacant lot behind the chain-link'},
+        {'id': 'her', 'rects': [{'minX': -6.5, 'maxX': 6.5, 'minZ': -40.5, 'maxZ': 18}, {'minX': 6.5, 'maxX': 14.5, 'minZ': -7, 'maxZ': -4}, {'minX': 6.5, 'maxX': 14.5, 'minZ': -32.5, 'maxZ': -29}], 'stand': [{'minX': -6.5, 'maxX': 6.5, 'minZ': -12.6, 'maxZ': 18}, {'minX': 6.5, 'maxX': 14.5, 'minZ': -7, 'maxZ': -4}], 'note': "her street from Main's junction (closed) to Cutler, and the two alleys off its east side"},
     ],
     'portals': [
         {'a': 'harlow', 'b': 'main', 'z': -40.5, 'x1': 44.5, 'x2': 57.5, 'note': "Harlow's mouth on Main"},

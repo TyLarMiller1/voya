@@ -134,7 +134,7 @@ export const KNOWN_KEYS = {
   bakeGlint: ['pos', 'color', 'note'],
   bakeVolume: ['id', 'min', 'max', 'mode', 'color', 'faces', 'base', 'pos', 'radius', 'wrap', 'pow', 'note'],
   cull: ['zones', 'portals'],
-  cullZone: ['id', 'rects', 'note'],
+  cullZone: ['id', 'rects', 'stand', 'note'],
   cullRect: ['minX', 'maxX', 'minZ', 'maxZ'],
   cullPortal: ['a', 'b', 'z', 'x1', 'x2', 'note'],
   setFrame: ['offset', 'rotY', 'note'],
@@ -510,6 +510,11 @@ function checkCull(c: NonNullable<SetDef['cull']>, w: string, err: (m: string) =
     for (const r of z.rects ?? []) {
       unknownKeys(r, KNOWN_KEYS.cullRect, `${zw} rect`, err);
       if (![r.minX, r.maxX, r.minZ, r.maxZ].every(finite) || !(r.minX < r.maxX && r.minZ < r.maxZ)) err(`${zw}: a rect needs minX < maxX and minZ < maxZ (metres)`);
+    }
+    if (z.stand !== undefined && (!Array.isArray(z.stand) || !z.stand.length)) err(`${zw}: "stand" must be a list of rects (or absent)`);
+    for (const r of z.stand ?? []) {
+      unknownKeys(r, KNOWN_KEYS.cullRect, `${zw} stand rect`, err);
+      if (![r.minX, r.maxX, r.minZ, r.maxZ].every(finite) || !(r.minX < r.maxX && r.minZ < r.maxZ)) err(`${zw}: a stand rect needs minX < maxX and minZ < maxZ (metres)`);
     }
   }
   for (const p of c.portals ?? []) {

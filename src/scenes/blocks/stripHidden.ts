@@ -64,6 +64,63 @@ export function stripHidden(geo: THREE.BufferGeometry, volumes: readonly BoxColl
       kept++;
     }
   }
+  return keepTriangles(geo, keep, kept);
+}
+
+/**
+ * A batch's geometry without the triangles no eye can face: a triangle is kept if at least
+ * one of `eyes` (flat x, y, z) lies in front of its plane. Pass the corners of every box the
+ * eye can be in (where Leah can stand, from crouch to the top of a stoop, and any virtual
+ * camera such as a mirror's): a plane's front half-space holds a point of a box exactly when it
+ * holds one of its corners, so the test is exact for the union of the boxes. The city kit is
+ * built of closed pieces with both sides of a thin panel modelled (the hoarding, the netting),
+ * so a face turned away from every eye shows only its back, and that is always behind the
+ * piece's own front faces: tops of copings and cornices above head height, rear walls, the
+ * far sides of the blocks. Alpha-tested batches (cards seen from both sides) must not be passed.
+ * Non-indexed batches; returns the input when nothing is dropped.
+ *
+ * Unreal: the same as precomputed visibility / HLOD's hidden-face removal; not ported.
+ */
+export function stripUnseen(geo: THREE.BufferGeometry, eyes: ArrayLike<number>): THREE.BufferGeometry {
+  if (geo.index) return geo;
+  const pos = geo.getAttribute('position');
+  const tris = pos.count / 3;
+  const keep = new Uint8Array(tris);
+  const ne = eyes.length / 3;
+  let kept = 0;
+  for (let t = 0; t < tris; t++) {
+    const a = t * 3;
+    const ax = pos.getX(a);
+    const ay = pos.getY(a);
+    const az = pos.getZ(a);
+    const ux = pos.getX(a + 1) - ax;
+    const uy = pos.getY(a + 1) - ay;
+    const uz = pos.getZ(a + 1) - az;
+    const vx = pos.getX(a + 2) - ax;
+    const vy = pos.getY(a + 2) - ay;
+    const vz = pos.getZ(a + 2) - az;
+    const nx = uy * vz - uz * vy;
+    const ny = uz * vx - ux * vz;
+    const nz = ux * vy - uy * vx;
+    const nl = Math.hypot(nx, ny, nz);
+    let seen = nl < 1e-12; // degenerate: leave it alone
+    for (let e = 0; e < ne && !seen; e++) {
+      seen = (eyes[e * 3] - ax) * nx + (eyes[e * 3 + 1] - ay) * ny + (eyes[e * 3 + 2] - az) * nz > UNSEEN_EPS * nl;
+    }
+    if (seen) {
+      keep[t] = 1;
+      kept++;
+    }
+  }
+  return keepTriangles(geo, keep, kept);
+}
+
+/** A face is kept if some eye is in front of its plane by more than this (m): grazing faces stay. */
+const UNSEEN_EPS = -0.01;
+
+/** `geo` with only the triangles flagged in `keep` (`kept` of them); `geo` itself if all are kept. */
+function keepTriangles(geo: THREE.BufferGeometry, keep: Uint8Array, kept: number): THREE.BufferGeometry {
+  const tris = keep.length;
   if (kept === tris) return geo;
   const out = new THREE.BufferGeometry();
   for (const name of Object.keys(geo.attributes)) {

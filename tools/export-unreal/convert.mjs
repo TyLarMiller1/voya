@@ -816,6 +816,11 @@ export const SET_COLUMNS = {
   'cull.zones.rects.maxX': 'DT_CullZones.Min / DT_CullZones.Max',
   'cull.zones.rects.minZ': 'DT_CullZones.Min / DT_CullZones.Max',
   'cull.zones.rects.maxZ': 'DT_CullZones.Min / DT_CullZones.Max',
+  'cull.zones.stand': 'DT_CullZones.Stand',
+  'cull.zones.stand.minX': 'DT_CullZones.Min / DT_CullZones.Max',
+  'cull.zones.stand.maxX': 'DT_CullZones.Min / DT_CullZones.Max',
+  'cull.zones.stand.minZ': 'DT_CullZones.Min / DT_CullZones.Max',
+  'cull.zones.stand.maxZ': 'DT_CullZones.Min / DT_CullZones.Max',
   'cull.zones.note': 'DT_CullZones.Note',
   'cull.portals': 'DT_CullPortals.Index',
   'cull.portals.a': 'DT_CullPortals.A',
@@ -976,7 +981,21 @@ export function setTables(sets, assets) {
             Index: i,
             Min: { X: toCm(-r.maxZ), Y: toCm(r.minX) },
             Max: { X: toCm(-r.minZ), Y: toCm(r.maxX) },
+            Stand: false,
             Note: i === 0 ? (z.note ?? '') : '',
+          });
+        });
+        // where the eye can actually be (a subset of the rects; nav bounds / precomputed visibility cells)
+        (z.stand ?? []).forEach((r, i) => {
+          zones.push({
+            Name: `${setId}__${z.id}__stand__${i}`,
+            Set: setId,
+            Zone: z.id,
+            Index: i,
+            Min: { X: toCm(-r.maxZ), Y: toCm(r.minX) },
+            Max: { X: toCm(-r.minZ), Y: toCm(r.maxX) },
+            Stand: true,
+            Note: '',
           });
         });
       }

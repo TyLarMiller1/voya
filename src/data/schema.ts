@@ -815,6 +815,13 @@ export interface BakeModelDef {
 export interface CullZoneDef {
   id: string;
   rects: { minX: number; maxX: number; minZ: number; maxZ: number }[];
+  /**
+   * The part of the zone the eye can actually be in (where she can walk, past the barriers that
+   * close a street; the rects are also everything seen along): a scene strips the faces turned
+   * away from every stand rect (blocks/stripHidden.ts stripUnseen). Absent = `rects`.
+   * DT_CullZones rows with Stand true.
+   */
+  stand?: { minX: number; maxX: number; minZ: number; maxZ: number }[];
   note?: string;
 }
 

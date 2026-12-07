@@ -8972,6 +8972,15 @@ async function curfewWalk(browser) {
   await page.evaluate(() => {
     const g = window.__game;
     g.events.on('scare:start', (e) => window.__smokeEvent({ type: 'scare', id: e.id, jump: e.jump }));
+    g.events.on('scare:end', (e) => window.__smokeEvent({ type: 'scareEnd', id: e.id, hidden: g.scenes.current?.scene.getObjectByName('figure')?.visible !== true }));
+    // the glass figure is up for under a second: watch it on the game's own frames while the scare runs
+    g.events.on('scare:start', () => {
+      const tick = () => {
+        if (g.scenes.current?.scene.getObjectByName('figure')?.visible) window.__smokeFigSeen = true;
+        if (g.scares.isRunning()) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    });
     g.events.on('suit:power', (e) => window.__smokeEvent({ type: 'suit', on: e.on, auto: e.auto }));
   });
 
@@ -8980,7 +8989,7 @@ async function curfewWalk(browser) {
   check('1.3: the route is data: route_* marks for the chase (start, scaffold, alley, bus, fence, gate, door)', ['route_start', 'route_scaffold_n', 'route_alley', 'route_bus', 'route_fence', 'route_gate', 'route_door'].every((m) => marks.includes(m)), marks.join(','));
   const views = [
     ['scaffold_2', [46.5, 0.15, -44.5], [45.2, 2.5, -36]],
-    ['bus_burned', [40, 0.15, 19.8], [30, 1.6, 22.45]],
+    ['bus_burned', [40, 0.15, 19.8], [36, 1.6, 22.2]],
     ['lot_fence_2', [22, 0.15, 25.5], [15.5, 1.2, 31]],
   ];
   const seen = [];
@@ -9017,17 +9026,18 @@ async function curfewWalk(browser) {
   const answered = await until(page, () => window.__game.dialogue.currentLine === '1_3_010_peter', null, WAIT);
   check("1.3: Peter's call rings after the suit comes on and F answers it", ringing && answered);
   // she has not looked down the alley: the call holds before her alley line
-  await aim(page, [46.5, 0.15, -30], [46.5, 1.6, -45]);
+  await aim(page, [46.5, 0.15, -27], [46.5, 1.6, -45]);
   const held = await until(page, () => window.__game.dialogue.currentOn('phone') === '1_3_call' && window.__game.dialogue.currentLine === null && window.__game.flags.get('1_3_saw_figure') !== true && window.__game.scenes.current.figAt === 1, null, WAIT * 4);
   const before = await page.evaluate(() => window.__game.dialogue.currentLine);
+  const heldState = await page.evaluate(() => { const g = window.__game; const s = g.scenes.current; return { figAt: s.figAt, line: g.dialogue.currentLine, phone: g.dialogue.currentOn('phone'), fired: g.triggers.firedIds() }; });
   // look at the figure: the line plays; the figure has not moved
-  const fig0 = await page.evaluate(() => { const f = window.__game.scenes.current.scene.getObjectByName('figure_alley'); return [f.position.x, f.position.z, f.rotation.y]; });
+  const fig0 = await page.evaluate(() => { const f = window.__game.scenes.current.scene.getObjectByName('figure'); return [f.position.x, f.position.z, f.rotation.y]; });
   await aim(page, [53, 0.15, -15.2], [65.55, 1.3, -15.35]);
   const saw = await until(page, () => window.__game.flags.get('1_3_saw_figure') === true, null, WAIT);
   const line = await until(page, () => window.__game.dialogue.currentLine === '1_3_080_leah', null, WAIT * 2);
   await shot(page, 'curfew-alley.png');
-  const fig1 = await page.evaluate(() => { const f = window.__game.scenes.current.scene.getObjectByName('figure_alley'); return [f.position.x, f.position.z, f.rotation.y, f.visible]; });
-  check("1.3: Leah's alley line waits for the call to reach it and for her to see the figure, then plays", held && before === null && saw && line, JSON.stringify({ held, before, saw, line }));
+  const fig1 = await page.evaluate(() => { const f = window.__game.scenes.current.scene.getObjectByName('figure'); return [f.position.x, f.position.z, f.rotation.y, f.visible]; });
+  check("1.3: Leah's alley line waits for the call to reach it and for her to see the figure, then plays", held && before === null && saw && line, JSON.stringify({ held, before, saw, line, heldState }));
   check('1.3: the alley figure stands still while watched (same place and facing)', fig1[3] && fig0[0] === fig1[0] && fig0[1] === fig1[1] && fig0[2] === fig1[2], JSON.stringify({ fig0, fig1 }));
 
   // Cutler: the alley figure is gone; the figure is on the next street, closer
@@ -9042,9 +9052,11 @@ async function curfewWalk(browser) {
   await aim(page, [6.05, 1.05, 0], [6.83, 2.05, 0]);
   const prompt = await until(page, () => window.__game.interaction.target?.id === '1_3_door', null, WAIT);
   await page.keyboard.press('KeyE');
-  const glass = await until(page, () => window.__game.scenes.current.scene.getObjectByName('figure_glass')?.visible === true, null, WAIT);
+  const glass = await until(page, () => window.__smokeFigSeen === true, null, WAIT);
   await shot(page, 'curfew-door-glass.png');
-  const turned = await until(page, () => window.__game.scenes.current.scene.getObjectByName('figure_glass')?.visible === false && window.__game.scares.played('1_3_door_reflection'), null, WAIT);
+  for (let i = 0; i < 400 && !events.some((e) => e.type === 'scareEnd' && e.id === '1_3_door_reflection'); i++) await frames(page, 5);
+  const end = events.find((e) => e.type === 'scareEnd' && e.id === '1_3_door_reflection');
+  const turned = !!end && end.hidden && (await page.evaluate(() => window.__game.scares.played('1_3_door_reflection')));
   const out = await until(page, () => window.__game.scenes.current?.id !== '1_3' || window.__game.scenes.current.exitRequested !== null, null, WAIT * 2);
   const jump = events.find((e) => e.type === 'scare' && e.id === '1_3_door_reflection');
   check('1.3: at her door the figure appears in the glass (the reflection jump scare), gone when she turns, then the walk ends', prompt && glass && turned && out && !!jump && jump.jump, JSON.stringify({ prompt, glass, turned, out, jump }));
