@@ -66,7 +66,7 @@ describe('checkData', () => {
   it('validates timer triggers and scare actions', () => {
     const d = fresh();
     d.scenes.scenes.test_room.triggers = [
-      { id: 'ok', shape: 'timer', after: 12, actions: [{ do: 'scare', id: 'flicker' }] },
+      { id: 'ok', shape: 'timer', after: 12, actions: [{ do: 'scare', id: 'test_flicker' }] },
       { id: 'noAfter', shape: 'timer', after: -1, actions: [{ do: 'checkpoint' }] },
       { id: 'badScare', shape: 'timer', after: 1, actions: [{ do: 'scare', id: 'boo' as never }] },
       { id: 'badShape', shape: 'sphere' as never, actions: [{ do: 'checkpoint' }] } as never,

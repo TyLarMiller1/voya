@@ -41,7 +41,7 @@ export const CUTSCENE_EVENT_COLUMNS: Record<string, string>;
 export const FOV_KEEP: number;
 /** FadeOut / FadeIn of a scene event that gives none: the scene's own fade. */
 export const FADE_SCENE_DEFAULT: number;
-export function convertAll(data: { dialogue: unknown; subtitles: unknown; objectives: unknown; scenes: unknown; cutscenes: unknown; tuning?: unknown; sets?: unknown; assets?: unknown; audioLevels?: unknown }): Record<string, Row[]>;
+export function convertAll(data: { dialogue: unknown; subtitles: unknown; objectives: unknown; scenes: unknown; cutscenes: unknown; tuning?: unknown; sets?: unknown; assets?: unknown; audioLevels?: unknown; scares?: unknown }): Record<string, Row[]>;
 /** DT_Sounds: every audio asset (bus -> Sound Class, loop, vary, caption, placeholder and its levels). */
 export function soundTables(assets: unknown, subtitles?: unknown, levels?: unknown): Record<string, Row[]>;
 /** Every assets.json audio key -> the DT_Sounds column(s) that carry it. */
@@ -71,3 +71,9 @@ export function actionTables(scenes: unknown, dialogue: unknown): Record<string,
 export const LIGHT_REF_DISTANCE_M: number;
 export const UE_EXPOSURE_EV100: number;
 export function lightIntensityUE(l: { type: string; intensity: number; decay?: number; range?: number }): { value: number; units: 'Candelas' | 'Lux'; refCm: number };
+/** Every scares.json instance key -> its DT_Scares column. */
+export const SCARE_COLUMNS: Record<string, string>;
+/** The scare library's parameter defaults (mirror of src/scares/scareLogic.ts SCARE_DEFAULTS). */
+export const SCARE_DEFAULTS: Record<string, Record<string, unknown>>;
+/** DT_Scares (one row per scares.json instance). */
+export function scareTables(scares: unknown): Record<string, Row[]>;

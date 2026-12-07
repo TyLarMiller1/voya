@@ -10,6 +10,8 @@ import { createPS1Material } from '../rendering/ps1Material';
 import { bakeEmitters } from '../rendering/lighting';
 import type { BakeEmitterDef } from '../data/schema';
 import { createGlowMaterial, setStaticCalm, staticFlicker } from '../assets/placeholderModels';
+import { SCARE_ASSETS } from '../scares/ScareSystem';
+import { SUIT_ASSETS } from '../suit/SuitOverlay';
 
 /**
  * Test room for every system, dressed as a flooded tenement basement.
@@ -192,6 +194,11 @@ export default class TestRoom extends BaseScene {
   private tubeMat!: THREE.MeshLambertMaterial;
   private windowLight!: THREE.PointLight;
   private windowMat!: THREE.MeshLambertMaterial;
+  /** The barred window's glowing pane (it shudders when the scare library's windowSlam hits it). */
+  private windowPane!: THREE.Mesh;
+  /** The scare library's demos (scares.json test_*): a figure outside the window, one for the door's glass. */
+  private slamFigure!: THREE.Object3D;
+  private glassFigure!: THREE.Object3D;
   private red!: THREE.PointLight;
   private redMat!: THREE.MeshLambertMaterial;
   private ledMat!: THREE.MeshLambertMaterial;
@@ -361,7 +368,9 @@ export default class TestRoom extends BaseScene {
     'model.fixture.pendant', 'model.fixture.batten', 'model.fixture.batten_dead', 'model.fixture.emergency', 'model.fixture.candle',
     'sfx.footstep.concrete', 'sfx.footstep.water', 'sfx.footstep.wood', 'sfx.hum.test', 'sfx.buzz.tube', 'sfx.static.suit', 'sfx.static.tv', 'sfx.brush.fabric', 'sfx.voice.murmur', 'sfx.phone.ringback',
     'amb.rain.distant', 'sfx.siren.distant', 'sfx.drip', 'sfx.static.crackle', 'sfx.phone.ring', 'sfx.cutscene.drone',
-    'sfx.phone.pickup', 'amb.phone.line', 'sfx.scare.sting', 'amb.cine.bed', 'sfx.cine.tone',
+    'sfx.phone.pickup', 'amb.phone.line', 'amb.cine.bed', 'sfx.cine.tone',
+    // the scare library's demos and Leah's suit (Q toggles it here)
+    ...SCARE_ASSETS, ...SUIT_ASSETS,
   ];
 
   constructor(ctx: GameContext) {
@@ -760,6 +769,16 @@ export default class TestRoom extends BaseScene {
     this.figureHead = fig.getObjectByName('head') ?? null;
     if (this.figureHead) this.headRest.copy(this.figureHead.rotation);
 
+    // The scare library's demos (scares.json test_slam, test_reflection): hidden until a scare
+    // shows them. One stands outside the barred window at street level (its chest screen fills the
+    // pane, its hood cut by the frame), facing in; the other is the one in the door's wired glass
+    // (posed by the library behind Leah, mirrored). Both are masked to their glass (stencil), so
+    // the solid wall behind each pane never hides them.
+    this.slamFigure = this.addModel('model.figure', [-3.86, 0.82, 4.34], 180, { name: 'slam_figure' });
+    this.slamFigure.visible = false;
+    this.glassFigure = this.addModel('model.figure', [0, 0, 0], 0, { name: 'glass_figure' });
+    this.glassFigure.visible = false;
+
     // Leah's body, for the cutscene's third-person shots only (an actor: hidden in play)
     this.leah = this.addModel('model.leah', [0, 0, 0], 0);
     this.leah.name = 'leah';
@@ -882,6 +901,7 @@ export default class TestRoom extends BaseScene {
     pane.position.set(-3.8, 2.35, 3.995);
     pane.rotation.y = Math.PI;
     this.scene.add(pane);
+    this.windowPane = pane;
     // the cold wash: brighter but shorter than before, so it pools round the window,
     // the wall below it and the kerb, and leaves the middle of the room to the dark (light 'window')
 
@@ -1548,6 +1568,21 @@ export default class TestRoom extends BaseScene {
       ctx.cutscenes.registerActor('leah', this.leah, { atPlayer: true, idle: this.leahAnimated ? undefined : this.leahIdle });
     }
 
+    // the scare library's targets (scares.json test_*; volumes are scenes.json triggers): the bulb
+    // (its light is animated here: update() multiplies in ctx.scares.levelOf), the barred window
+    // and the figure outside it, the locked door's wired glass and the figure seen in it
+    ctx.scares.target('test_bulb', { at: this.bulbPivot.clone() });
+    ctx.scares.target('test_window', {
+      pane: this.windowPane,
+      figure: this.slamFigure,
+      at: new THREE.Vector3(-3.8, 2.35, 4.05),
+      opening: { center: new THREE.Vector3(-3.8, 2.35, 3.995), normal: new THREE.Vector3(0, 0, -1), width: 1.14, height: 0.56 },
+    });
+    ctx.scares.target('test_door_glass', {
+      glass: { center: new THREE.Vector3(4.931, 1.64, 1.5), normal: new THREE.Vector3(-1, 0, 0), width: 0.3, height: 0.36 },
+      figure: this.glassFigure,
+    });
+
     // gameplay zones live in scenes.json as box triggers; the scene only listens
     this.on('custom', ({ event, payload }) => {
       if (event === 'test_room.silence') this.startSilence();
@@ -2013,7 +2048,8 @@ export default class TestRoom extends BaseScene {
       this.bulbPivot.z - L * Math.cos(a) * Math.sin(b),
     );
     const dip = Math.sin(t * 37) * Math.sin(t * 13.3) > 0.94 ? (calm ? 0.9 : 0.45) : 1;
-    const brown = 0.96 + 0.04 * Math.sin(t * 6.1) * Math.sin(t * 2.3);
+    // the scare library's flicker (scares.json test_flicker) multiplies in: 1 when none runs
+    const brown = (0.96 + 0.04 * Math.sin(t * 6.1) * Math.sin(t * 2.3)) * ctx.scares.levelOf('test_bulb');
     this.bulb.intensity = this.bulbPower * dip * brown;
     this.bulb.target.position.set(this.bulb.position.x, 0, this.bulb.position.z);
     this.bulbMat.emissiveIntensity = 0.4 + 0.6 * dip * brown;

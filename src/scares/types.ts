@@ -1,0 +1,82 @@
+import type * as THREE from 'three';
+import type { GameContext } from '../core/Game';
+import type { ScareDef } from '../data/schema';
+
+/**
+ * What a scene registers for the scare library to act on (`ctx.scares.target(name, t)` in
+ * enter(); cleared when the scene exits). Which shape a kind needs:
+ *  - flicker: FlickerTarget (lights and/or emissive materials, or `onLevel` for a light the
+ *    scene animates itself);
+ *  - windowSlam: PaneTarget (the pane that shudders, the figure posed outside it, hidden);
+ *  - reflection: ReflectionTarget (the glass rectangle and the figure that appears in it);
+ *  - footstepsStop: PathTarget (points), when the path is not a scenes.json `paths` entry.
+ */
+export interface FlickerTarget {
+  /** Lights whose intensity follows the flicker (x their intensity when it starts). */
+  lights?: THREE.Light[];
+  /** Emissive materials (a bulb, a tube's diffuser) whose emissiveIntensity follows it. */
+  materials?: THREE.Material[];
+  /** Where its buzz sounds (default: the first light's world position). */
+  at?: THREE.Vector3;
+  /**
+   * A light the scene animates itself (its own flicker, a swing): the library calls this with the
+   * level each frame (0 dark .. 1 normal .. ~2 surge) and the scene multiplies it into its own
+   * value; also readable as `ctx.scares.levelOf(name)`. Nothing else is written then.
+   */
+  onLevel?: (k: number) => void;
+}
+
+export interface PaneTarget {
+  /** The glass (or the whole window) that shudders when hit (moved along its local z). */
+  pane: THREE.Object3D;
+  /** The figure the scene has posed outside it at its mark, hidden: shown on the hit, hidden after. */
+  figure: THREE.Object3D;
+  /** Where the slam sounds (default: the pane's world position). */
+  at?: THREE.Vector3;
+  /**
+   * The window's opening (world centre, normal into the room, size) when the wall behind the pane
+   * is solid (a glowing pane on a wall, the usual cheap window): the figure is then masked to the
+   * opening with the stencil (ReflectionSlot, unmirrored), so it shows through the glass and the
+   * bars in front still cover it. Omit when the window really is a hole.
+   */
+  opening?: { center: THREE.Vector3; normal: THREE.Vector3; width: number; height: number };
+}
+
+export interface ReflectionTarget {
+  /** The reflective glass: its centre (world), its outward normal (toward the viewer), width and height (m), its up. */
+  glass: { center: THREE.Vector3; normal: THREE.Vector3; width: number; height: number };
+  /**
+   * The figure that shows in it (a model the scene added, hidden). The library poses it at the
+   * mirror image of a point `behind` m behind Leah and masks it to the glass with the stencil
+   * (reflectionSlot.ts), so whatever is really behind the glass never hides it.
+   */
+  figure: THREE.Object3D;
+}
+
+export interface PathTarget {
+  /** World points (metres), in walking order. */
+  points: THREE.Vector3[];
+}
+
+export type ScareTarget = FlickerTarget | PaneTarget | ReflectionTarget | PathTarget;
+
+/** One running scare (src/scares/kinds/*): built by ScareSystem.play, ticked on game time. */
+export interface ScareRunner {
+  /** Advance by `dt` game seconds; true when it has finished. */
+  update(dt: number): boolean;
+  /** Put everything it changed back (finished, or cut short by a scene exit). Idempotent. */
+  stop(): void;
+}
+
+/** What a kind's runner is built with. */
+export interface ScareEnv<D extends ScareDef = ScareDef> {
+  ctx: GameContext;
+  id: string;
+  def: D;
+  /** The registered target named by def.target (null for kinds without one). */
+  target: ScareTarget | null;
+  /** Play the jump sting (only when def.jump): `{ scare: true }` audio. */
+  sting(): void;
+  /** Report a flicker target's level (ctx.scares.levelOf). */
+  setLevel(name: string, k: number): void;
+}

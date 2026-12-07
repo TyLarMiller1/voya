@@ -93,11 +93,12 @@ function tickStatic(): void {
   staticK = k;
   // indexed loops: this runs every static refresh (hard rule: no iterator per frame)
   const glow = figureGlowLevel(k);
-  for (let i = 0; i < glowInstances.length; i++) glowInstances[i].gain.value = glow * glowInstances[i].near;
-  for (let i = 0; i < staticMats.length; i++) staticMats[i].emissiveIntensity = k * (staticMats[i].userData.staticGain as number);
+  const km = k * staticMaster[0];
+  for (let i = 0; i < glowInstances.length; i++) glowInstances[i].gain.value = glow * glowInstances[i].near * staticMaster[0];
+  for (let i = 0; i < staticMats.length; i++) staticMats[i].emissiveIntensity = km * (staticMats[i].userData.staticGain as number);
   // glow halos swing harder than the screens, so the spill visibly crawls
   const g = 0.45 + (staticCalm ? 1.2 : 2.2) * (k - 0.82);
-  for (let i = 0; i < glowMats.length; i++) glowMats[i].opacity = (glowMats[i].userData.glowBase as number) * g;
+  for (let i = 0; i < glowMats.length; i++) glowMats[i].opacity = (glowMats[i].userData.glowBase as number) * g * staticMaster[0];
 }
 
 /**
@@ -112,7 +113,7 @@ function tickStatic(): void {
 export function setStaticGain(m: THREE.MeshLambertMaterial, gain: number): void {
   const g = gain > 0 ? gain : 0;
   m.userData.staticGain = g;
-  m.emissiveIntensity = staticK * g;
+  m.emissiveIntensity = staticK * g * staticMaster[0];
 }
 
 /** The gain a static material shows at (its `userData.staticGain`; 1 for anything else). */
@@ -127,6 +128,27 @@ export function isStaticMaterial(m: THREE.Material): m is THREE.MeshLambertMater
 }
 
 let staticK = 0.95;
+/** Every screen's picture at once (setStaticMaster), in a typed array: no boxed double per refresh. */
+const staticMaster = new Float32Array([1]);
+
+/**
+ * Every static screen, its glow halo and every suited figure's prelit glow at `k` (1 normal,
+ * 0 dark): the scare library's static cut-out, when every screen goes black together. Applied
+ * at once and kept by the ~15 Hz refresh; scene exit (ScareSystem) puts it back to 1.
+ */
+export function setStaticMaster(k: number): void {
+  const v = k < 0 ? 0 : k > 1 ? 1 : k;
+  if (v === staticMaster[0]) return;
+  staticMaster[0] = v;
+  for (let i = 0; i < staticMats.length; i++) staticMats[i].emissiveIntensity = staticK * v * (staticMats[i].userData.staticGain as number);
+  const glow = figureGlowLevel(staticK);
+  for (let i = 0; i < glowInstances.length; i++) glowInstances[i].gain.value = glow * glowInstances[i].near * v;
+}
+
+/** The screens' master level now (setStaticMaster). */
+export function staticMasterLevel(): number {
+  return staticMaster[0];
+}
 let glowMats: THREE.MeshLambertMaterial[] = [];
 
 /**

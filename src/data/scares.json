@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "scares": {
+    "test_cutout": { "kind": "staticCutout", "scene": "test_room", "once": "visit", "seconds": 2.6, "back": 1.4, "bedDb": -18, "note": "test room: walk past the figure into the corridor: every static source dies for 2.6 s" },
+    "test_flicker": { "kind": "flicker", "scene": "test_room", "once": "visit", "target": "test_bulb", "note": "test room: step under the bulb: it stutters and arcs" },
+    "test_slam": { "kind": "windowSlam", "scene": "test_room", "once": "visit", "jump": true, "target": "test_window", "note": "test room: walk up to the barred window: a figure slams into it (the demo's jump scares are 1.3, 1.7, 2.7)" },
+    "test_reflection": { "kind": "reflection", "scene": "test_room", "once": "visit", "jump": true, "target": "test_door_glass", "note": "test room: look into the locked door's wired glass: someone stands behind you" },
+    "test_steps": { "kind": "footstepsStop", "scene": "test_room", "once": "visit", "path": "test_stalker", "note": "test room: walk the east wall: steps follow and stop when you stop" }
+  }
+}

@@ -436,9 +436,11 @@ export const SCENE_COLUMNS = {
   'environment.ambient': 'DT_Scenes.AmbientColor / DT_Scenes.AmbientIntensity',
   'environment.ambient.color': 'DT_Scenes.AmbientColor',
   'environment.ambient.intensity': 'DT_Scenes.AmbientIntensity',
-  suit: 'DT_Scenes.SuitOn / DT_Scenes.SuitStrength',
+  suit: 'DT_Scenes.SuitOn / DT_Scenes.SuitStrength / DT_Scenes.SuitFlicker / DT_Scenes.SuitToggle',
   'suit.on': 'DT_Scenes.SuitOn',
   'suit.strength': 'DT_Scenes.SuitStrength',
+  'suit.flicker': 'DT_Scenes.SuitFlicker',
+  'suit.toggle': 'DT_Scenes.SuitToggle',
   titleView: 'DT_Scenes.HasTitleView / DT_Scenes.TitleView',
   'titleView.pos': 'DT_Scenes.TitleView',
   'titleView.look': 'DT_Scenes.TitleView',
@@ -1051,6 +1053,9 @@ export function sceneTables(scenes) {
       AmbientIntensity: env?.ambient?.intensity ?? 0,
       SuitOn: !!s.suit?.on,
       SuitStrength: s.suit?.strength ?? 0,
+      // random suit-screen flickers a minute (SuitOverlay; seeded per scene) and whether Q toggles it (Act 2)
+      SuitFlicker: s.suit?.flicker ?? 0,
+      SuitToggle: !!s.suit?.toggle,
       IsStartScene: id === scenes.startScene,
       IsTitleBackdrop: id === scenes.titleBackdrop,
       HasTitleView: !!tv,
@@ -1256,6 +1261,8 @@ export const CUTSCENE_EVENT_COLUMNS = {
   spawn: 'Spawn',
   fadeOut: 'FadeOut',
   fadeIn: 'FadeIn',
+  on: 'On',
+  auto: 'Auto',
 };
 
 /** DT_Cutscenes and DT_CutsceneEvents (one row per event, in time order; camera keys converted). */
@@ -1304,6 +1311,9 @@ export function cutsceneTables(cutscenes) {
         FadeOut: typeof e.fadeOut === 'number' ? e.fadeOut : FADE_SCENE_DEFAULT,
         FadeIn: typeof e.fadeIn === 'number' ? e.fadeIn : FADE_SCENE_DEFAULT,
         Payload: e.payload !== undefined ? json(convertPayload(e.payload)) : '',
+        // "suit": Leah's suit screen on/off (SuitOverlay), `auto` a stuttering start
+        On: e.on === true,
+        Auto: e.auto === true,
       });
     });
   }
@@ -1328,6 +1338,8 @@ export const ACTION_COLUMNS = {
   spawn: 'DT_Actions.Spawn',
   fadeOut: 'DT_Actions.FadeOut',
   fadeIn: 'DT_Actions.FadeIn',
+  on: 'DT_Actions.On',
+  auto: 'DT_Actions.Auto',
 };
 export const CONDITION_COLUMNS = {
   flag: 'DT_Conditions.Op / DT_Conditions.Flag',
@@ -1368,6 +1380,9 @@ function actionRow(ownerTable, owner, list, index, a) {
     FadeIn: a.fadeIn ?? ACTION_FADE_DEFAULT,
     // a free-form emit / scare payload: the one JSON cell (positions in it converted)
     PayloadJson: a.payload === undefined ? '' : JSON.stringify(convertPayload(a.payload)),
+    // "suit": on/off and a switched-for-her stuttering start (SuitOverlay)
+    On: a.on === true,
+    Auto: a.auto === true,
   };
 }
 
@@ -1438,6 +1453,89 @@ export function actionTables(scenes, dialogue) {
   return { DT_Actions: actions, DT_Conditions: conditions };
 }
 
+/**
+ * Every scares.json instance key (validate.ts KNOWN_KEYS.scare, all kinds) -> its DT_Scares
+ * column. tests/exportUnreal.test.ts fails on a key with no column. Distances in cm; times in
+ * seconds; dB and levels as written. A parameter an instance leaves out is written as the
+ * library's default (src/scares/scareLogic.ts SCARE_DEFAULTS, mirrored in SCARE_DEFAULTS here
+ * and checked equal by the test), so the table is complete on its own.
+ */
+export const SCARE_COLUMNS = {
+  kind: 'DT_Scares.Kind',
+  scene: 'DT_Scares.Scene',
+  jump: 'DT_Scares.Jump',
+  once: 'DT_Scares.Once',
+  note: 'DT_Scares.Note',
+  target: 'DT_Scares.Target',
+  path: 'DT_Scares.Path',
+  seconds: 'DT_Scares.Seconds',
+  back: 'DT_Scares.Back',
+  bedDb: 'DT_Scares.BedDb',
+  pattern: 'DT_Scares.Pattern',
+  rate: 'DT_Scares.Rate',
+  sound: 'DT_Scares.Sound',
+  volume: 'DT_Scares.Volume',
+  end: 'DT_Scares.EndOff',
+  hold: 'DT_Scares.Hold',
+  shudder: 'DT_Scares.ShudderCm',
+  behind: 'DT_Scares.BehindCm',
+  delay: 'DT_Scares.Delay',
+  cone: 'DT_Scares.ConeDeg',
+  range: 'DT_Scares.RangeCm',
+  distance: 'DT_Scares.DistanceCm',
+  lag: 'DT_Scares.Lag',
+  after: 'DT_Scares.After',
+  minSteps: 'DT_Scares.MinSteps',
+  maxSeconds: 'DT_Scares.MaxSeconds',
+};
+
+/** src/scares/scareLogic.ts SCARE_DEFAULTS (tests/exportUnreal.test.ts checks they match). */
+export const SCARE_DEFAULTS = {
+  staticCutout: { seconds: 2.6, back: 1.4, bedDb: -18 },
+  flicker: { pattern: 'mmamammmaamamaaaaamzmaaaaaaaammm', rate: 12, sound: 'sfx.scare.arc', volume: 0.5, end: 'on' },
+  windowSlam: { hold: 1.4, shudder: 0.014, sound: 'sfx.scare.slam', volume: 1 },
+  reflection: { behind: 1.1, delay: 0, hold: 6, cone: 24, range: 4.5 },
+  footstepsStop: { distance: 4.5, lag: 0.14, after: 1, minSteps: 6, maxSeconds: 40, sound: 'sfx.scare.step', volume: 0.55 },
+};
+
+/** DT_Scares: one row per scares.json instance (every kind's columns; the ones a kind does not use are 0 / ""). */
+export function scareTables(scares) {
+  const rows = [];
+  for (const [id, s] of Object.entries(scares?.scares ?? {})) {
+    const p = { ...(SCARE_DEFAULTS[s.kind] ?? {}), ...s };
+    rows.push({
+      Name: id,
+      Kind: s.kind,
+      Scene: s.scene,
+      Jump: !!s.jump,
+      Once: s.once ?? 'save',
+      Target: s.target ?? '',
+      Path: s.path ?? '',
+      Seconds: p.seconds ?? 0,
+      Back: p.back ?? 0,
+      BedDb: p.bedDb ?? 0,
+      Pattern: p.pattern ?? '',
+      Rate: p.rate ?? 0,
+      Sound: p.sound ?? '',
+      Volume: p.volume ?? 0,
+      EndOff: p.end === 'off',
+      Hold: p.hold ?? 0,
+      ShudderCm: toCm(p.shudder ?? 0),
+      BehindCm: toCm(p.behind ?? 0),
+      Delay: p.delay ?? 0,
+      ConeDeg: p.cone ?? 0,
+      RangeCm: toCm(p.range ?? 0),
+      DistanceCm: toCm(p.distance ?? 0),
+      Lag: p.lag ?? 0,
+      After: p.after ?? 0,
+      MinSteps: p.minSteps ?? 0,
+      MaxSeconds: p.maxSeconds ?? 0,
+      Note: s.note ?? '',
+    });
+  }
+  return { DT_Scares: rows };
+}
+
 export function convertAll(data) {
   const out = {};
   // a table two sources feed (DT_Lights, DT_BakeEmitters: scenes' then sets') concatenates
@@ -1451,6 +1549,7 @@ export function convertAll(data) {
     setTables(data.sets, data.assets),
     data.assets ? soundTables(data.assets, data.subtitles, data.audioLevels) : {},
     actionTables(data.scenes, data.dialogue),
+    data.scares ? scareTables(data.scares) : {},
   ]) {
     for (const [name, rows] of Object.entries(part)) out[name] = out[name] ? [...out[name], ...rows] : rows;
   }
