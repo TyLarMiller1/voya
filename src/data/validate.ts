@@ -564,7 +564,7 @@ export function checkLights(list: unknown, where: string, err: (m: string) => vo
 
 /** Baked fill emitters (scenes.json `bake`, sets.json `bake.<variant>`). */
 const size2 = (v: unknown): boolean => Array.isArray(v) && v.length === 2 && v.every((n) => finite(n) && n > 0);
-const GLOW_FALLOFFS = ['radial', 'flat', 'streak', 'halo', 'capsule', 'atlas'];
+const GLOW_FALLOFFS = ['radial', 'flat', 'streak', 'halo', 'capsule', 'panel', 'atlas'];
 
 /** Glow decals (GlowDef): ids unique per id + variant, a colour, opacity 0..1, quads with a size and a place. */
 export function checkGlows(list: unknown, where: string, err: (m: string) => void, assets?: AssetManifest): void {

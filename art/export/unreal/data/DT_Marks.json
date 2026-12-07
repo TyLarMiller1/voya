@@ -2730,6 +2730,32 @@
     "Note": "the suited figure off the kerb at the near edge of the lamp's pool, three floors down, face up at her window (shown unseen in the call's second half, gone when it ends); a step nearer than the far pavement and its screen bright (figureScreenGain) so from the sill it is 12+ px tall and reads (FEEL p4r1 #2)"
   },
   {
+    "Name": "1_6__leah_couch",
+    "Scene": "1_6",
+    "Mark": "leah_couch",
+    "Location": {
+      "X": 35,
+      "Y": -86,
+      "Z": 36
+    },
+    "Yaw": -90,
+    "MeshYaw": 180,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "model.leah.home",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": "Leah on the couch, clear of the blanket over its end, facing the set: the take's origin on the cushion (A_LeahHome_SitCouch: hips 5 cm over it, feet 0.42 m below on the boards)"
+  },
+  {
     "Name": "1_6__apt_door",
     "Scene": "1_6",
     "Mark": "apt_door",

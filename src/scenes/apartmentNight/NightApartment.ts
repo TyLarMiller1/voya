@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { bakeCharacterLight } from '../shared/characterLight';
 import { BaseScene } from '../../core/BaseScene';
 import type { GameContext } from '../../core/Game';
 import type { AudioHandle } from '../../audio/AudioSystem';
@@ -91,7 +92,7 @@ export abstract class NightApartmentScene extends BaseScene {
   /** Assets every night scene uses; a subclass adds its own. */
   static readonly NIGHT_ASSETS = [
     ...ApartmentSet.ASSETS,
-    'model.apt.phone', 'model.apt.tea_mug', 'model.arms.leah', 'model.leah',
+    'model.apt.phone', 'model.apt.tea_mug', 'model.arms.leah', 'model.leah.home',
     'amb.apt.room', 'amb.apt.city', 'sfx.apt.fridge', 'amb.apt.tv.hum', 'amb.apt.tv.bed', 'amb.apt.suit.standby',
     'sfx.apt.lock.bolt', 'sfx.apt.lock.knob', 'sfx.apt.lock.chain', 'sfx.apt.kettle.on', 'sfx.apt.kettle.boil', 'sfx.apt.tea.pour',
     'sfx.phone.ring', 'sfx.phone.ringback', 'sfx.phone.pickup', 'amb.phone.line', 'amb.line.steps', 'sfx.voice.murmur',
@@ -122,6 +123,8 @@ export abstract class NightApartmentScene extends BaseScene {
   private aptBake: AptBake | null = null;
   /** Leah's body for the opening's wide shot (cutscene actor `leah`, at the player; her suit is on its hook). */
   private leahBody!: THREE.Object3D;
+  /** The mark her body sits on in the opening (cast `leah.mark`), or null: where the player stands. */
+  private leahMark: string | null = null;
   private mug!: THREE.Object3D;
   private tea: THREE.Object3D | null = null;
   private kettleSteam!: SteamPlume;
@@ -235,13 +238,16 @@ export abstract class NightApartmentScene extends BaseScene {
       mesh.renderOrder = 1;
       this.scene.add(mesh);
     }
-    // Leah, out of her suit at two in the morning (it is on the charger by the door)
-    this.leahBody = this.addModel('model.leah', [0, 0, 0], 0, { name: 'leah_body' });
-    this.leahBody.traverse((o) => {
-      if (o.name === 'suit' || o.name === 'screen_front' || o.name === 'screen_back') o.visible = false;
-    });
+    // Leah at home at two in the morning (scenes.json cast `leah`: SK_LeahHome, the jumper her
+    // first-person cuffs show; coat, scarf and suit by the door), in the opening's take
+    const lc = this.castMember('leah');
+    this.leahBody = this.addModel(lc?.model ?? 'model.leah.home', [0, 0, 0], 0, { name: 'leah_body' });
+    this.leahMark = lc?.mark ?? null;
     this.leahBody.visible = false;
-    this.playIdle(this.leahBody);
+    this.playIdle(this.leahBody, lc?.takes?.open || undefined);
+    // the lamp by the couch on her (scenes.json characterLights, the cast row's `light`): a warm rim
+    // the room's four real lights cannot give her
+    if (lc?.light) bakeCharacterLight(this.leahBody, this.characterLight(lc.light), (m, g) => this.ownGeometry(m, g), (m) => this.own(m));
     const wt = this.mark('street_look');
     this.windowTarget.set(...wt.pos);
   }
@@ -272,7 +278,13 @@ export abstract class NightApartmentScene extends BaseScene {
     this.kettleLed.visible = false;
     this.phone.show('dark');
     this.leahBody.visible = false;
-    ctx.cutscenes.registerActor('leah', this.leahBody, { atPlayer: true });
+    if (this.leahMark) {
+      // on a mark of her own (1.6: on the couch); the cutscene hides her before it hands back her eyes
+      const m = this.mark(this.leahMark);
+      this.leahBody.position.set(m.pos[0], m.pos[1], m.pos[2]);
+      this.leahBody.rotation.set(0, THREE.MathUtils.degToRad(m.yaw), 0);
+      ctx.cutscenes.registerActor('leah', this.leahBody);
+    } else ctx.cutscenes.registerActor('leah', this.leahBody, { atPlayer: true });
     // the call is heard from where the phone lies
     ctx.dialogue.speakerSource = this.phone.speaker;
 

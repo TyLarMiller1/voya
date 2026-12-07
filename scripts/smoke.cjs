@@ -129,6 +129,9 @@ async function newPage(browser, label) {
     // a GL call the driver refused is reported as a warning ("WebGL: INVALID_OPERATION: readPixels: ...",
     // "GL_INVALID_..."): count it as an error, every check's "no console errors" catches it (ENG r4 #3)
     else if (/WebGL: INVALID_|GL_INVALID_/.test(m.text())) errors.push(m.text());
+    // scene code naming a data row that does not exist (BaseScene.soundAt / mark / lightDef ... warn once and
+    // fall back to a silent or dark stand-in): an error, so a renamed row never ships as a silent cue (ART p4r2 #1)
+    else if (m.type() === 'warning' && /^\[scenes\] scene "[^"]*" has no /.test(m.text())) errors.push(m.text());
     if (m.type() === 'warning' && m.text().startsWith('[data] warning')) warnings.push(m.text());
   });
   page.on('pageerror', (e) => errors.push(String(e)));
@@ -7391,6 +7394,7 @@ async function characterKits(browser) {
   const CAST = {
     'model.figure': { parts: ['screen_front', 'screen_back'], takes: ['A_SuitedFigure_Idle'] },
     'model.leah': { parts: ['suit', 'screen_front', 'screen_back'], takes: ['A_Leah_Idle', 'A_Leah_SitStep'] },
+    'model.leah.home': { parts: [], takes: ['A_LeahHome_Idle', 'A_LeahHome_HoldSelf', 'A_LeahHome_SitCouch'] },
     'model.peter': { parts: ['suit', 'badge', 'screen_front', 'screen_back'], takes: ['A_Peter_Idle', 'A_Peter_SitStep', 'A_Peter_Talk', 'A_Peter_Talk2'] },
     'model.dana': { parts: ['apron'], takes: ['A_Dana_Idle', 'A_Dana_Stir', 'A_Dana_Talk', 'A_Dana_StirTalk'] },
     'model.milo': { parts: ['screen_front', 'screen_back'], takes: ['A_Milo_Idle', 'A_Milo_Talk', 'A_Milo_Talk2'] },

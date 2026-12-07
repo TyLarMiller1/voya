@@ -10,7 +10,8 @@ import { glowQuads } from '../../rendering/lighting';
  * (scenes.json 1_7 `glows`, ids listed by the scene: a soft halo and a screen-shaped core, additive
  * decals, one draw each) whose opacity the scene drives: `level` 0..1 (the bleed rising, held,
  * cut), times a stepped 15 Hz flicker of a screen's static (a hash of the step, per source, so no
- * two breathe together; REDUCE FLASHING: a slow smooth drift instead). Sources come up staggered
+ * two breathe together; REDUCE FLASHING: a slow smooth drift instead) over a slow breath (~4.5 s,
+ * +-14 %). Their falloff is `panel` (a soft oblong: a chest screen's light through the plaster). Sources come up staggered
  * by `delay` (s, per source, from the scene's data order) so the room fills one neighbour at a time.
  * No allocation per frame. Unreal: decal actors (M_ScreenBleed: an emissive with a flicker
  * parameter) faded by the level Blueprint; DT_Glows carries their placement.
@@ -105,7 +106,9 @@ export class ScreenBleed {
       // each source comes up on its own beat (rising only: falling, they go together)
       const rising = this.target >= this.levelNow;
       const own = rising ? Math.min(this.levelNow, Math.max(0, (this.t - s.delay) * this.rate)) : this.levelNow;
-      const o = s.base * own * staticBreath(this.t, s.seed, calm);
+      // the static's 15 Hz flicker over a slow breath (someone standing behind the plaster, ~4.5 s)
+      const breath = 0.86 + 0.14 * Math.sin(this.t * 1.4 + s.seed * 2.1);
+      const o = s.base * own * staticBreath(this.t, s.seed, calm) * breath;
       s.mat.opacity = o;
       const on = o > 0.002;
       for (let k = 0; k < s.meshes.length; k++) s.meshes[k].visible = on;

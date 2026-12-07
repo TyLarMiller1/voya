@@ -12,6 +12,7 @@ edit a `.blend` by hand, the script no longer reproduces it: port the change bac
 | `SK_OkoyeYoung` (`model.okoye_young`) | `build_okoye.py -- young` | `public/assets/models/SK_OkoyeYoung.glb` | `export/unreal/SK_OkoyeYoung.fbx` | `textures/T_OkoyeYoung_D.png` |
 | `SK_Father` (`model.father`) | `build_parents.py -- father` | `public/assets/models/SK_Father.glb` | `export/unreal/SK_Father.fbx` | `textures/T_Father_D.png` |
 | `SK_Mother` (`model.mother`) | `build_parents.py -- mother` | `public/assets/models/SK_Mother.glb` | `export/unreal/SK_Mother.fbx` | `textures/T_Mother_D.png` |
+| `SK_LeahHome` (`model.leah.home`, Leah at home: jumper, jeans, slippers) | `build_leah_home.py` | `public/assets/models/SK_LeahHome.glb` | `export/unreal/SK_LeahHome.fbx` | `textures/T_LeahHome_D.png` |
 | `SK_LeahYoung` (`model.leah_young`) | `build_leah_young.py` | `public/assets/models/SK_LeahYoung.glb` | `export/unreal/SK_LeahYoung.fbx` | `textures/T_LeahYoung_D.png` |
 | `SK_LeahArms` (`model.arms.leah`, first-person arms) | `build_fp_arms.py -- rig=adult` | `public/assets/models/SK_LeahArms.glb` | `export/unreal/SK_LeahArms.fbx` | `textures/T_LeahArms_D.png` |
 | `SK_LeahYoungArms` (`model.arms.leah_young`, first-person arms) | `build_fp_arms.py -- rig=young` | `public/assets/models/SK_LeahYoungArms.glb` | `export/unreal/SK_LeahYoungArms.fbx` | `textures/T_LeahYoungArms_D.png` |
@@ -205,6 +206,7 @@ without touching the silhouette first:
 <blender python> art/build_okoye.py -- young       # SK_OkoyeYoung   A_OkoyeYoung_Idle, A_OkoyeYoung_Kneel
 <blender python> art/build_parents.py -- father    # SK_Father       A_Father_Idle, A_Father_Brace, A_Father_Strap
 <blender python> art/build_parents.py -- mother    # SK_Mother       A_Mother_Idle, A_Mother_HoldTV, A_Mother_Kneel, A_Mother_KneelOffer, A_Mother_Dread (P.1 stairwell: hand to her mouth)
+<blender python> art/build_leah_home.py            # SK_LeahHome     A_LeahHome_Idle, A_LeahHome_HoldSelf, A_LeahHome_SitCouch (1.5/1.6 openings; reuses build_leah.py's head and texture painter)
 <blender python> art/build_leah_young.py           # SK_LeahYoung    A_LeahYoung_Idle, A_LeahYoung_HoldTV, A_LeahYoung_Huddle, A_LeahYoung_HuddleLook
 <blender python> art/build_fp_arms.py -- rig=adult  # SK_LeahArms     A_LeahArms_Idle, _TurnLock, _PullChain, _TouchFrame, _TakeSuit, _PhoneRead, _TakeScreen, _GripPhone, _GripSuit, _GripCarry, _GripPlates, _GripJug (sockets SOCKET_Suit, SOCKET_Screen, SOCKET_Plates, SOCKET_Jug)
 <blender python> art/build_fp_arms.py -- rig=young  # SK_LeahYoungArms A_LeahYoungArms_Idle, A_LeahYoungArms_HoldTV (socket SOCKET_Hold)

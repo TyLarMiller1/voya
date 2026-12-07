@@ -3123,17 +3123,25 @@
     "Name": "1_8__photoFov",
     "Scene": "1_8",
     "Key": "photoFov",
-    "Value": 50,
+    "Value": 22,
     "Unit": "deg",
-    "Note": "the slow push in on her parents' photo as her look reaches it (from the player's 65)"
+    "Note": "the slow push in on her parents' photo as her look reaches it (from the player's 65): the frame ends on the photo, centred, about a fifth of the picture (ART p4r2 #3: at 50 it was 3 %)"
   },
   {
     "Name": "1_8__photoPushRate",
     "Scene": "1_8",
     "Key": "photoPushRate",
-    "Value": 1.2,
+    "Value": 0.7,
     "Unit": "Hz",
-    "Note": "how fast the push eases in (damping rate: most of it over the turn)"
+    "Note": "how fast the push eases in (damping rate: under way through the turn, still settling in the hold)"
+  },
+  {
+    "Name": "1_8__photoDrift",
+    "Scene": "1_8",
+    "Key": "photoDrift",
+    "Value": 0.18,
+    "Unit": "deg",
+    "Note": "the hold's hand-held drift: her look breathing this far around the photo (two slow incommensurate sines)"
   },
   {
     "Name": "end__black",

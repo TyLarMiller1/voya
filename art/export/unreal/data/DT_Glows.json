@@ -437,15 +437,15 @@
     "Quad": 0,
     "Color": "#a8c4d8",
     "Opacity": 0.2,
-    "Falloff": "radial",
+    "Falloff": "panel",
     "Location": {
       "X": -120,
       "Y": 297.5,
       "Z": 130
     },
     "SizeCm": {
-      "X": 90,
-      "Y": 105
+      "X": 78,
+      "Y": 60
     },
     "Normal": {
       "X": 0,
@@ -476,15 +476,15 @@
     "Quad": 0,
     "Color": "#9cb8cc",
     "Opacity": 0.17,
-    "Falloff": "radial",
+    "Falloff": "panel",
     "Location": {
       "X": -238.5,
       "Y": -80,
       "Z": 130
     },
     "SizeCm": {
-      "X": 85,
-      "Y": 100
+      "X": 74,
+      "Y": 58
     },
     "Normal": {
       "X": 1,
@@ -515,15 +515,15 @@
     "Quad": 0,
     "Color": "#b0c6d4",
     "Opacity": 0.14,
-    "Falloff": "radial",
+    "Falloff": "panel",
     "Location": {
       "X": -68,
       "Y": -298.5,
       "Z": 150
     },
     "SizeCm": {
-      "X": 80,
-      "Y": 95
+      "X": 70,
+      "Y": 54
     },
     "Normal": {
       "X": 0,
@@ -1956,17 +1956,17 @@
     "Id": "door",
     "Variant": "night",
     "Quad": 0,
-    "Color": "#d89850",
-    "Opacity": 0.12,
-    "Falloff": "radial",
+    "Color": "#ffb460",
+    "Opacity": 0.55,
+    "Falloff": "flat",
     "Location": {
-      "X": -237,
+      "X": -238.6,
       "Y": 165,
-      "Z": 0.6
+      "Z": 1.4
     },
     "SizeCm": {
-      "X": 80,
-      "Y": 12
+      "X": 78,
+      "Y": 2.8
     },
     "Normal": {
       "X": 0,
@@ -1986,7 +1986,319 @@
     },
     "AtlasCell": -1,
     "FogFloor": 0,
-    "Note": ""
+    "Note": "the landing bulb's light under the front door by night: one hard warm line along the gap (1.7 flickers it with the bulb: LandingBulb)"
+  },
+  {
+    "Name": "apartment__door_spill__night__0",
+    "OwnerKind": "set",
+    "Owner": "apartment",
+    "Id": "door_spill",
+    "Variant": "night",
+    "Quad": 0,
+    "Color": "#e8a050",
+    "Opacity": 0.2,
+    "Falloff": "streak",
+    "Location": {
+      "X": -240,
+      "Y": 165,
+      "Z": 1.5
+    },
+    "SizeCm": {
+      "X": 105,
+      "Y": 140
+    },
+    "Normal": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Up": {
+      "X": 1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Brightness": 1,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
+    "Note": "...and its fan on the boards, brightest at the gap and gone 0.7 m in (flickers with the line)"
+  },
+  {
+    "Name": "apartment__floor_lamp__night__0",
+    "OwnerKind": "set",
+    "Owner": "apartment",
+    "Id": "floor_lamp",
+    "Variant": "night",
+    "Quad": 0,
+    "Color": "#ffb060",
+    "Opacity": 0.2,
+    "Falloff": "radial",
+    "Location": {
+      "X": -105,
+      "Y": -45,
+      "Z": 1.6
+    },
+    "SizeCm": {
+      "X": 240,
+      "Y": 220
+    },
+    "Normal": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Up": {
+      "X": 1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Brightness": 1,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
+    "Note": "the floor lamp's pool on the boards round the couch's end, and the ring its open shade throws on the ceiling"
+  },
+  {
+    "Name": "apartment__floor_lamp__night__1",
+    "OwnerKind": "set",
+    "Owner": "apartment",
+    "Id": "floor_lamp",
+    "Variant": "night",
+    "Quad": 1,
+    "Color": "#ffb060",
+    "Opacity": 0.2,
+    "Falloff": "radial",
+    "Location": {
+      "X": -112,
+      "Y": -32,
+      "Z": 244.5
+    },
+    "SizeCm": {
+      "X": 150,
+      "Y": 150
+    },
+    "Normal": {
+      "X": 0,
+      "Y": 0,
+      "Z": -1
+    },
+    "Up": {
+      "X": -1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Brightness": 0.7,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
+    "Note": "the floor lamp's pool on the boards round the couch's end, and the ring its open shade throws on the ceiling"
+  },
+  {
+    "Name": "apartment__street_bars__night__0",
+    "OwnerKind": "set",
+    "Owner": "apartment",
+    "Id": "street_bars",
+    "Variant": "night",
+    "Quad": 0,
+    "Color": "#ff9c50",
+    "Opacity": 0.07,
+    "Falloff": "panel",
+    "Location": {
+      "X": 175,
+      "Y": -45,
+      "Z": 244.4
+    },
+    "SizeCm": {
+      "X": 105,
+      "Y": 20
+    },
+    "Normal": {
+      "X": 0,
+      "Y": 0,
+      "Z": -1
+    },
+    "Up": {
+      "X": -1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Brightness": 1,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
+    "Note": "the sodium lamp three floors down, through the blind's slats: its bars laid up across the ceiling, stretching and fading into the room (the light comes from below, so it lands overhead)"
+  },
+  {
+    "Name": "apartment__street_bars__night__1",
+    "OwnerKind": "set",
+    "Owner": "apartment",
+    "Id": "street_bars",
+    "Variant": "night",
+    "Quad": 1,
+    "Color": "#ff9c50",
+    "Opacity": 0.07,
+    "Falloff": "panel",
+    "Location": {
+      "X": 135,
+      "Y": -50,
+      "Z": 244.4
+    },
+    "SizeCm": {
+      "X": 110,
+      "Y": 24
+    },
+    "Normal": {
+      "X": 0,
+      "Y": 0,
+      "Z": -1
+    },
+    "Up": {
+      "X": -1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Brightness": 0.85,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
+    "Note": "the sodium lamp three floors down, through the blind's slats: its bars laid up across the ceiling, stretching and fading into the room (the light comes from below, so it lands overhead)"
+  },
+  {
+    "Name": "apartment__street_bars__night__2",
+    "OwnerKind": "set",
+    "Owner": "apartment",
+    "Id": "street_bars",
+    "Variant": "night",
+    "Quad": 2,
+    "Color": "#ff9c50",
+    "Opacity": 0.07,
+    "Falloff": "panel",
+    "Location": {
+      "X": 90,
+      "Y": -55,
+      "Z": 244.4
+    },
+    "SizeCm": {
+      "X": 115,
+      "Y": 28
+    },
+    "Normal": {
+      "X": 0,
+      "Y": 0,
+      "Z": -1
+    },
+    "Up": {
+      "X": -1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Brightness": 0.7,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
+    "Note": "the sodium lamp three floors down, through the blind's slats: its bars laid up across the ceiling, stretching and fading into the room (the light comes from below, so it lands overhead)"
+  },
+  {
+    "Name": "apartment__street_bars__night__3",
+    "OwnerKind": "set",
+    "Owner": "apartment",
+    "Id": "street_bars",
+    "Variant": "night",
+    "Quad": 3,
+    "Color": "#ff9c50",
+    "Opacity": 0.07,
+    "Falloff": "panel",
+    "Location": {
+      "X": 38,
+      "Y": -60,
+      "Z": 244.4
+    },
+    "SizeCm": {
+      "X": 120,
+      "Y": 32
+    },
+    "Normal": {
+      "X": 0,
+      "Y": 0,
+      "Z": -1
+    },
+    "Up": {
+      "X": -1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Brightness": 0.5,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
+    "Note": "the sodium lamp three floors down, through the blind's slats: its bars laid up across the ceiling, stretching and fading into the room (the light comes from below, so it lands overhead)"
+  },
+  {
+    "Name": "apartment__street_bars__night__4",
+    "OwnerKind": "set",
+    "Owner": "apartment",
+    "Id": "street_bars",
+    "Variant": "night",
+    "Quad": 4,
+    "Color": "#ff9c50",
+    "Opacity": 0.07,
+    "Falloff": "panel",
+    "Location": {
+      "X": -20,
+      "Y": -66,
+      "Z": 244.4
+    },
+    "SizeCm": {
+      "X": 125,
+      "Y": 36
+    },
+    "Normal": {
+      "X": 0,
+      "Y": 0,
+      "Z": -1
+    },
+    "Up": {
+      "X": -1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Brightness": 0.32,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
+    "Note": "the sodium lamp three floors down, through the blind's slats: its bars laid up across the ceiling, stretching and fading into the room (the light comes from below, so it lands overhead)"
   },
   {
     "Name": "apartment__lamp__morning__0",

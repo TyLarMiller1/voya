@@ -3245,6 +3245,7 @@
         ],
         "suit": {"on": false, "strength": 0},
         "characterLights": {
+            "leah_lamp": {"fill": [0.55, 0.32, 0.13], "dir": [-0.84, 0.12, -0.43], "wrap": 0.3, "body": 0.55, "faceFrom": 1.4, "faceFull": 1.52, "note": "the floor lamp by the couch on Leah (scenes.json cast leah, A_LeahHome_HoldSelf at the spawn, facing yaw 35): behind her right shoulder, a warm rim on her cheek, ear, ponytail and the jumper's shoulder against the cold room"},
           "figure_lamp": {
             "fill": [0.62, 0.38, 0.14],
             "dir": [0.15, 1, 0.55],
@@ -3261,6 +3262,7 @@
           }
         },
         "spawns": {"default": {"pos": [-1.25, 0, 1.25], "yaw": 35}},
+        "cast": {"leah": {"model": "model.leah.home", "light": "leah_lamp", "takes": {"open": "A_LeahHome_HoldSelf"}, "note": "Leah at home at 2 a.m. (her coat and scarf on the hook by the door): the opening's body where she stands (the spawn), arms folded tight across her middle"}},
         "marks": {
             "apt_door": {"pos": [2.09, 0, 2.44], "yaw": 180, "model": "model.apt.front_door", "note": "the front door's hinge (the leaf's base, hinge edge); ApartmentSet swings it"},
             "apt_lock_upper": {"pos": [1.3, 1.42, 2.393], "yaw": 180, "model": "model.apt.lock_thumb", "note": "the deadbolt's thumb turn on the leaf"},
@@ -3358,7 +3360,10 @@
         ],
         "suit": {"on": false, "strength": 0},
         "spawns": {"default": {"pos": [-1.25, 0, 1.25], "yaw": 35}},
+        "characterLights": {"leah_lamp": {"fill": [0.6, 0.35, 0.14], "dir": [0.9, 0.18, -0.33], "wrap": 0.35, "body": 0.6, "faceFrom": 1.4, "faceFull": 1.52, "note": "the floor lamp on Leah sat on the couch (mark leah_couch, facing the set): behind her left shoulder, warm on her cheek, her hair and her back; the set cold on her front"}},
+        "cast": {"leah": {"model": "model.leah.home", "light": "leah_lamp", "mark": "leah_couch", "takes": {"open": "A_LeahHome_SitCouch"}, "note": "several nights later: on the edge of the couch by the lamp, elbows on her knees, the mug on the table empty (the opening's first shot)"}},
         "marks": {
+            "leah_couch": {"pos": [-0.86, 0.36, -0.35], "yaw": -90, "model": "model.leah.home", "note": "Leah on the couch, clear of the blanket over its end, facing the set: the take's origin on the cushion (A_LeahHome_SitCouch: hips 5 cm over it, feet 0.42 m below on the boards)"},
             "apt_door": {"pos": [2.09, 0, 2.44], "yaw": 180, "model": "model.apt.front_door", "note": "the front door's hinge (the leaf's base, hinge edge); ApartmentSet swings it"},
             "apt_lock_upper": {"pos": [1.3, 1.42, 2.393], "yaw": 180, "model": "model.apt.lock_thumb", "note": "the deadbolt's thumb turn on the leaf"},
             "apt_lock_lower": {"pos": [1.3, 1.05, 2.397], "yaw": 180, "model": "model.apt.lock_thumb", "note": "the knob lock's thumb turn"},
@@ -3621,10 +3626,10 @@
           "id": "bleed_east",
           "color": "#a8c4d8",
           "opacity": 0.2,
-          "falloff": "radial",
+          "falloff": "panel",
           "quads": [
             {
-              "size": [0.9, 1.05],
+              "size": [0.78, 0.6],
               "pos": [2.975, 1.3, 1.2],
               "ry": -90
             }
@@ -3635,10 +3640,10 @@
           "id": "bleed_south",
           "color": "#9cb8cc",
           "opacity": 0.17,
-          "falloff": "radial",
+          "falloff": "panel",
           "quads": [
             {
-              "size": [0.85, 1.0],
+              "size": [0.74, 0.58],
               "pos": [-0.8, 1.3, 2.385],
               "ry": 180
             }
@@ -3649,10 +3654,10 @@
           "id": "bleed_west",
           "color": "#b0c6d4",
           "opacity": 0.14,
-          "falloff": "radial",
+          "falloff": "panel",
           "quads": [
             {
-              "size": [0.8, 0.95],
+              "size": [0.7, 0.54],
               "pos": [-2.985, 1.5, 0.68],
               "ry": 90
             }
@@ -4260,14 +4265,19 @@
           "note": "the dawn's grade: this much of the colour drained out (renderer.desaturate, added to the scene's own)"
         },
         "photoFov": {
-          "value": 50,
+          "value": 22,
           "unit": "deg",
-          "note": "the slow push in on her parents' photo as her look reaches it (from the player's 65)"
+          "note": "the slow push in on her parents' photo as her look reaches it (from the player's 65): the frame ends on the photo, centred, about a fifth of the picture (ART p4r2 #3: at 50 it was 3 %)"
         },
         "photoPushRate": {
-          "value": 1.2,
+          "value": 0.7,
           "unit": "hz",
-          "note": "how fast the push eases in (damping rate: most of it over the turn)"
+          "note": "how fast the push eases in (damping rate: under way through the turn, still settling in the hold)"
+        },
+        "photoDrift": {
+          "value": 0.18,
+          "unit": "deg",
+          "note": "the hold's hand-held drift: her look breathing this far around the photo (two slow incommensurate sines)"
         }
       }
     },

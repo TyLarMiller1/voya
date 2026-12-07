@@ -321,7 +321,7 @@ export default class LongNight extends BaseScene {
     setFigureGlow(this.slamFigure, 0.55);
     this.prepareSlamFigure();
     this.leanT = this.fallT = this.joltT = -1;
-    this.bulb = new LandingBulb(this.bulbMat, this.doorGlow());
+    this.bulb = new LandingBulb(this.bulbMat, this.doorGlows());
     this.clock.minutes = this.n.clockStart / 60;
     this.batches = [];
     this.scene.traverse((o) => {
@@ -383,11 +383,14 @@ export default class LongNight extends BaseScene {
     void this.opening(ctx);
   }
 
-  /** The apartment's line of landing light under the front door (its night glow `door`). */
-  private doorGlow(): THREE.Material | null {
-    const o = this.scene.getObjectByName('glow:door') as THREE.Mesh | undefined;
-    const m = o?.material;
-    return m && !Array.isArray(m) ? m : null;
+  /** The apartment's landing light under the front door (its night glows: `door` the line, `door_spill` its fan). */
+  private doorGlows(): THREE.Material[] {
+    const out: THREE.Material[] = [];
+    for (const name of ['glow:door', 'glow:door_spill']) {
+      const m = (this.scene.getObjectByName(name) as THREE.Mesh | undefined)?.material;
+      if (m && !Array.isArray(m)) out.push(m);
+    }
+    return out;
   }
 
   private async opening(ctx: GameContext): Promise<void> {
@@ -762,7 +765,7 @@ export default class LongNight extends BaseScene {
     if (!(await this.wait(this.n.slamFallHold))) return;
     if (!(await played) && this.alive) this.slamFigure.visible = false;
     if (!this.alive) return;
-    this.playSound('sfx.scare.slam', { position: _w.copy(win), volume: this.n.slamCutBlow });
+    this.playSound('window_slam', { position: _w.copy(win), volume: this.n.slamCutBlow });
     ctx.fade.cut(1);
     for (const b of this.beds) b.h.setVolume(0, 0.12);
     this.birds?.setVolume(0, 0.12);

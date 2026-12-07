@@ -118,5 +118,49 @@
     "ScreenGain": 1,
     "ScreenTint": "#ffffff",
     "Note": ""
+  },
+  {
+    "Name": "1_5__leah",
+    "Scene": "1_5",
+    "Character": "leah",
+    "Model": "model.leah.home",
+    "Mark": "",
+    "Light": "leah_lamp",
+    "Takes": [
+      "open=A_LeahHome_HoldSelf"
+    ],
+    "Flag": "",
+    "BodyHalfWidthCm": 0,
+    "BodyHeightCm": 0,
+    "HeadHeightCm": 0,
+    "Turn": 1,
+    "Seed": 0,
+    "Traits": [],
+    "HasScreen": false,
+    "ScreenGain": 1,
+    "ScreenTint": "#ffffff",
+    "Note": "Leah at home at 2 a.m. (her coat and scarf on the hook by the door): the opening's body where she stands (the spawn), arms folded tight across her middle"
+  },
+  {
+    "Name": "1_6__leah",
+    "Scene": "1_6",
+    "Character": "leah",
+    "Model": "model.leah.home",
+    "Mark": "leah_couch",
+    "Light": "leah_lamp",
+    "Takes": [
+      "open=A_LeahHome_SitCouch"
+    ],
+    "Flag": "",
+    "BodyHalfWidthCm": 0,
+    "BodyHeightCm": 0,
+    "HeadHeightCm": 0,
+    "Turn": 1,
+    "Seed": 0,
+    "Traits": [],
+    "HasScreen": false,
+    "ScreenGain": 1,
+    "ScreenTint": "#ffffff",
+    "Note": "several nights later: on the edge of the couch by the lamp, elbows on her knees, the mug on the table empty (the opening's first shot)"
   }
 ]

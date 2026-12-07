@@ -57,23 +57,23 @@ describe('scene code reads only data rows that exist', () => {
     objective: (n: string) => !!d.objectives.objectives[n],
   };
   const CALLS: [RegExp, keyof typeof has][] = [
-    [/\bthis\.mark\(\s*'([A-Za-z0-9_]+)'/g, 'mark'],
-    [/\bthis\.spawnPos\(\s*'([A-Za-z0-9_]+)'/g, 'spawn'],
+    [/\bthis\.mark\(\s*'([^'\n]+)'/g, 'mark'],
+    [/\bthis\.spawnPos\(\s*'([^'\n]+)'/g, 'spawn'],
     [/\bspawns\??\.([A-Za-z_][A-Za-z0-9_]*)\??\.pos\b/g, 'spawn'],
-    [/\bthis\.lightDef\(\s*'([A-Za-z0-9_]+)'/g, 'light'],
-    [/\bthis\.soundAt\(\s*'([A-Za-z0-9_]+)'/g, 'sound'],
-    [/\bthis\.tuningValue\(\s*'([A-Za-z0-9_]+)'/g, 'tuning'],
-    [/\bthis\.characterLight\(\s*'([A-Za-z0-9_]+)'/g, 'characterLight'],
-    [/\bthis\.castMember\(\s*'([A-Za-z0-9_]+)'/g, 'cast'],
+    [/\bthis\.lightDef\(\s*'([^'\n]+)'/g, 'light'],
+    [/\bthis\.soundAt\(\s*'([^'\n]+)'/g, 'sound'],
+    [/\bthis\.tuningValue\(\s*'([^'\n]+)'/g, 'tuning'],
+    [/\bthis\.characterLight\(\s*'([^'\n]+)'/g, 'characterLight'],
+    [/\bthis\.castMember\(\s*'([^'\n]+)'/g, 'cast'],
     // a scene's own tuning wrappers: this.tv / this.tune, a local t / v, always with a numeric fallback
-    [/(?:\bthis\.(?:tv|tune)|(?<![.\w])[tv])\(\s*'([A-Za-z0-9_]+)'\s*,\s*-?[0-9.]/g, 'tuning'],
-    [/\bthis\.playSound\(\s*'([A-Za-z0-9_]+)'/g, 'sound'],
-    [/\bthis\.scareTargetDef\(\s*'([A-Za-z0-9_]+)'/g, 'scareTarget'],
-    [/\bdialogue\.play\(\s*'([A-Za-z0-9_]+)'/g, 'sequence'],
+    [/(?:\bthis\.(?:tv|tune)|(?<![.\w])[tv])\(\s*'([^'\n]+)'\s*,\s*-?[0-9.]/g, 'tuning'],
+    [/\bthis\.playSound\(\s*'([^'\n]+)'/g, 'sound'],
+    [/\bthis\.scareTargetDef\(\s*'([^'\n]+)'/g, 'scareTarget'],
+    [/\bdialogue\.play\(\s*'([^'\n]+)'/g, 'sequence'],
     // dialogue line ids (`<scene>_<nnn>_<speaker>`) anywhere: case labels, playLine, onCallLine checks
     [/'((?:p\d|\d_\d+b?)_\d{3}_[a-z]+)'/g, 'line'],
-    [/\bscares\.(?:play|played|isRunning|stop)\(\s*'([A-Za-z0-9_]+)'/g, 'scare'],
-    [/\bobjectives\.set\(\s*'([A-Za-z0-9_]+)'/g, 'objective'],
+    [/\bscares\.(?:play|played|isRunning|stop)\(\s*'([^'\n]+)'/g, 'scare'],
+    [/\bobjectives\.set\(\s*'([^'\n]+)'/g, 'objective'],
   ];
   /** The `[key, fallback]` rows of a tuning table: `[string, number][] = [...]` or `for (const [k, f] of [...])`. */
   function tuningTables(src: string): string[] {
@@ -88,7 +88,7 @@ describe('scene code reads only data rows that exist', () => {
           break;
         }
       }
-      for (const t of src.slice(m.index!, end).matchAll(/\[\s*'([A-Za-z0-9_]+)'\s*,\s*-?[0-9.]+\s*\]/g)) out.push(t[1]);
+      for (const t of src.slice(m.index!, end).matchAll(/\[\s*'([^'\n]+)'\s*,\s*-?[0-9.]+\s*\]/g)) out.push(t[1]);
     }
     return out;
   }
@@ -96,14 +96,14 @@ describe('scene code reads only data rows that exist', () => {
   function soundLists(src: string): string[] {
     const out: string[] = [];
     for (const m of src.matchAll(/for \(const (\w+) of \[([^\]]*)\]\)[^;]*?this\.(?:playSound|soundAt)\(\s*\1\b/g)) {
-      for (const t of m[2].matchAll(/'([A-Za-z0-9_]+)'/g)) out.push(t[1]);
+      for (const t of m[2].matchAll(/'([^'\n]+)'/g)) out.push(t[1]);
     }
     return out;
   }
   /** Scare ids through a file constant: `const DOOR_SCARE = '…'` used as `scares.play(DOOR_SCARE)`. */
   function scareConsts(src: string): string[] {
     const consts = new Map<string, string>();
-    for (const m of src.matchAll(/\bconst ([A-Z_][A-Z0-9_]*)\s*=\s*'([A-Za-z0-9_]+)'/g)) consts.set(m[1], m[2]);
+    for (const m of src.matchAll(/\bconst ([A-Z_][A-Z0-9_]*)\s*=\s*'([^'\n]+)'/g)) consts.set(m[1], m[2]);
     const out: string[] = [];
     for (const m of src.matchAll(/\bscares\.(?:play|played|isRunning|stop)\(\s*([A-Z_][A-Z0-9_]*)\b/g)) if (consts.has(m[1])) out.push(consts.get(m[1])!);
     return out;
@@ -138,6 +138,8 @@ describe('scene code reads only data rows that exist', () => {
       [`const T: [string, number][] = [['noSuchKey', 1], ['alsoMissing', 0.5]];`, 'tuning'],
       [`for (const [k, f] of [['noSuchKey', 1]] as const) this.tv(k, f);`, 'tuning'],
       [`this.playSound('no_such_sound');`, 'sound'],
+      // an asset id where the scene's emitter name belongs (1.7's last slam blow played nothing: ART p4r2 #1)
+      [`this.playSound('sfx.scare.slam', { volume: 1 });`, 'sound'],
       [`for (const id of ['no_such_sound']) this.playSound(id, {});`, 'sound'],
       [`case '1_6_990_nobody':`, 'line'],
       [`const S = 'no_such_scare'; void ctx.scares.play(S);`, 'scare'],
@@ -161,7 +163,7 @@ describe('scene code reads only data rows that exist', () => {
     for (const { p, src } of sources) {
       const consts = new Map<string, string>();
       for (const m of src.matchAll(/\bconst ([A-Z_][A-Z0-9_]*)\s*=\s*'([a-z0-9_]+)'/g)) consts.set(m[1], m[2]);
-      for (const m of src.matchAll(/\b(?:setEntry|setPos)\(\s*(?:'([a-z0-9_]+)'|([A-Z_][A-Z0-9_]*))\s*,\s*'([A-Za-z0-9_]+)'/g)) {
+      for (const m of src.matchAll(/\b(?:setEntry|setPos)\(\s*(?:'([a-z0-9_]+)'|([A-Z_][A-Z0-9_]*))\s*,\s*'([^'\n]+)'/g)) {
         const set = m[1] ?? consts.get(m[2]);
         if (!set) continue; // a set id the scan cannot resolve (a variable): the runtime warning covers it
         n++;
