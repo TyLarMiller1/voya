@@ -104,11 +104,15 @@ const CALL_DONE_FLAG = '1_3_call_done';
 /** Index in 1_3_call of the line last started (a restore resumes there). */
 const CALL_LINE_FLAG = '1_3_call_line';
 const SAW_FLAG = '1_3_saw_figure';
+/** Set while Peter's call is connected (a line of it has started, it has not ended): her door's interactable waits on it (scenes.json 1_3_door `if`). */
+const ON_CALL_FLAG = '1_3_on_call';
 /** Jump 1 (scares.json): the reflection in her door, and the target it acts on. */
 const DOOR_SCARE = '1_3_door_reflection';
 /** Its shape (the glass: centre mark, normal, size) is scenes.json 1_3 scareTargets.1_3_door_glass. */
 const DOOR_TARGET = '1_3_door_glass';
 const LOCK_OWNER = 'scene:1_3';
+/** The objective while Peter's call waits on MISSED (objectives.json): Phone calls him back. */
+const CALL_BACK_OBJECTIVE = '1_3_call_back';
 /** Seen: the figure's chest within this much of the view's centre (NDC). */
 const SEEN_FRAME = 0.8;
 /** The alley figure's screens: colder and brighter than any citizen's (as 1.1b's figure). */
@@ -228,6 +232,17 @@ export default class CurfewWalk extends BaseScene {
   /** Peter's call has been started (debug, smoke). */
   callStarted = false;
   private sirens: { h: AudioHandle | null; vol: number }[] = [];
+  /** The street's beds the figure's nearness ducks (rain, wind, the tubes), with their own levels. */
+  private beds: { h: AudioHandle; vol: number }[] = [];
+  /** The beds' duck now (linear, 1 none) as last sent, and the tuning that shapes it. */
+  bedDuck = 1;
+  private duckDb = -9;
+  private duckFrom = 8;
+  private duckTo = 2;
+  /** Peter rang out unanswered this many times (debug, smoke). */
+  callMissed = 0;
+  /** She has turned into her own street (trigger 1_3_her_street): the next street's figure goes once unseen. */
+  private inHerStreet = false;
   private traffic: AudioHandle | null = null;
   private trafficVol = 0;
   /** The door beat's look (yaw, s): a scripted turn. */
@@ -299,6 +314,9 @@ export default class CurfewWalk extends BaseScene {
     this.skyNight = this.tv('skyNight', 0.45);
     this.seenRange = this.tv('seenRange', 26);
     this.seenHold = this.tv('seenHold', 0.45);
+    this.duckDb = this.tv('bedDuckDb', -9);
+    this.duckFrom = this.tv('bedDuckFrom', 8);
+    this.duckTo = this.tv('bedDuckTo', 2);
     this.callLines = (ctx.data.dialogue.sequences[CALL_ID]?.lines ?? []).map((l) => l.id);
     const lights = this.addLights(this.def.lights, { only: ['sky', 'alley', 'stoop'] });
     this.sky = (lights.get('sky') as THREE.HemisphereLight) ?? null;
@@ -475,6 +493,10 @@ export default class CurfewWalk extends BaseScene {
     this.progress = 0;
     this.sirensAt = this.suitOnAt = this.callAt = -1;
     this.callFrom = null;
+    this.callMissed = 0;
+    this.inHerStreet = false;
+    this.bedDuck = 1;
+    ctx.flags.set(ON_CALL_FLAG, false);
     this.suitOn = this.callStarted = this.glassShown = false;
     this.sirens = [];
     this.turnT = -1;
@@ -511,11 +533,15 @@ export default class CurfewWalk extends BaseScene {
     this.winOut.sort();
 
     // the beds: drizzle, a breath of wind, traffic far off (gone at curfew)
-    this.loop('amb.rain.distant', { volume: this.tv('rainVolume', 0.15), noCaption: true, fadeIn: 2.5, offset: Math.random() * 8 }, 0.6);
-    this.loop('amb.street.wind', { volume: this.tv('windVolume', 0.08), noCaption: true, fadeIn: 3, offset: Math.random() * 6 }, 0.6);
+    const rainVol = this.tv('rainVolume', 0.15);
+    const windVol = this.tv('windVolume', 0.08);
+    this.beds = [
+      { h: this.loop('amb.rain.distant', { volume: rainVol, noCaption: true, fadeIn: 2.5, offset: Math.random() * 8 }, 0.6), vol: rainVol },
+      { h: this.loop('amb.street.wind', { volume: windVol, noCaption: true, fadeIn: 3, offset: Math.random() * 6 }, 0.6), vol: windVol },
+    ];
     this.trafficVol = this.tv('trafficVolume', 0.07);
     this.traffic = this.loop('amb.street.traffic', { volume: this.trafficVol, noCaption: true, fadeIn: 3, offset: Math.random() * 10 }, 0.6);
-    for (const id of ['okoye_tube', 'alley_bulb', 'checkpoint_works']) this.playSound(id, { noCaption: true, offset: Math.random() * 4 }, 0.6);
+    for (const id of ['okoye_tube', 'alley_bulb', 'checkpoint_works']) this.beds.push({ h: this.playSound(id, { noCaption: true, offset: Math.random() * 4 }, 0.6), vol: this.soundAt(id).volume ?? 1 });
     this.threat.start(ctx);
 
     const entry = ctx.scenes.entry;
@@ -538,14 +564,23 @@ export default class CurfewWalk extends BaseScene {
         this.callAt = this.tv('callResumeAfter', 2.5);
       }
       this.nextArmed = spawn === 'cutler';
-      this.nextGone = spawn === 'stoop';
+      this.nextGone = this.inHerStreet = spawn === 'stoop';
       for (let i = 0; i < this.winOut.length; i++) this.winOut[i] = 0;
     }
 
     // how far into Peter's call she is (saved with a checkpoint: a restore resumes it there)
     this.on('dialogue:line', ({ id }) => {
       const i = this.callLines.indexOf(id);
-      if (i >= 0) ctx.flags.set(CALL_LINE_FLAG, i);
+      if (i < 0) return;
+      ctx.flags.set(CALL_LINE_FLAG, i);
+      // connected: her door waits for the call (it is short; Jump 1 never lands on his voice)
+      ctx.flags.set(ON_CALL_FLAG, true);
+      // a call back after a miss: the way home is the objective again
+      const home = this.def.objective;
+      if (ctx.objectives.current === CALL_BACK_OBJECTIVE && home) ctx.objectives.set(home);
+    });
+    this.on('dialogue:sequenceEnd', ({ id }) => {
+      if (id === CALL_ID) ctx.flags.set(ON_CALL_FLAG, false);
     });
 
     this.on('custom', ({ event }) => {
@@ -554,7 +589,8 @@ export default class CurfewWalk extends BaseScene {
       else if (event === '1_3.alley_passed') this.markSeen(ctx, false);
       else if (event === '1_3.cutler') this.nextArmed = true;
       else if (event === '1_3.next_passed') this.nextPassed = true;
-      else if (event === '1_3.her_street') this.nextPassed = true;
+      else if (event === '1_3.her_street') this.nextPassed = this.inHerStreet = true;
+      else if (event === '1_3.call_missed') this.callWasMissed(ctx);
       else if (event === '1_3.door') void this.doorBeat(ctx);
     });
   }
@@ -589,6 +625,18 @@ export default class CurfewWalk extends BaseScene {
     if (!quiet) this.callAt = this.t + this.tv('callAfterSuit', 4.5);
   }
 
+  /**
+   * Peter's call rang out (dialogue.json 1_3_call `onMissed`): the objective says call him back
+   * (Phone redials), and if she doesn't he rings again `callRingAgain` s later, anxious, so the
+   * call (Unity Night, the straps, "Keep walking") is never lost on the walk.
+   */
+  private callWasMissed(ctx: GameContext): void {
+    this.callMissed++;
+    if (this.phase !== 'walk') return;
+    ctx.objectives.set(CALL_BACK_OBJECTIVE);
+    this.callAt = this.t + this.tv('callRingAgain', 15);
+  }
+
   private markSeen(ctx: GameContext, looked: boolean): void {
     if (this.sawFigure) return;
     this.sawFigure = true;
@@ -604,6 +652,14 @@ export default class CurfewWalk extends BaseScene {
     if (this.phase !== 'walk') return;
     this.phase = 'door';
     ctx.input.lock(LOCK_OWNER, { move: true, look: true });
+    // an unanswered ring (or MISSED) is dropped at her door: nothing on the panel in Jump 1's frame
+    // (a connected call holds the door: scenes.json 1_3_door waits on ON_CALL_FLAG)
+    this.callAt = -1;
+    if (ctx.dialogue.currentOn('phone') === CALL_ID) {
+      ctx.dialogue.stop('phone');
+      ctx.hud.hidePhone();
+    }
+    if (ctx.objectives.current === CALL_BACK_OBJECTIVE) ctx.objectives.clear();
     // the street figure is done (gone if it was still up); the model is the glass's now
     if (this.figAt !== 0) this.hideFigure(ctx);
     this.alleyGone = this.nextGone = true;
@@ -685,7 +741,7 @@ export default class CurfewWalk extends BaseScene {
     // the door opens as she comes round and the picture goes with it: black before the glass is
     // back in front of her
     if (!(await this.wait(0.45))) return;
-    ctx.audio.play('sfx.1_3.door_open', { volume: 0.8, position: _v.set(6.85, 2.0, 0), refDistance: 2 });
+    this.playSound('door_open');
     await ctx.fade.to(1, 0.9);
     if (!this.alive) return;
     this.phase = 'out';
@@ -727,8 +783,12 @@ export default class CurfewWalk extends BaseScene {
     }
     if (this.callAt >= 0 && this.t >= this.callAt && playing && this.phase === 'walk') {
       this.callAt = -1;
-      this.callStarted = true;
-      void ctx.dialogue.play(CALL_ID, this.callFrom ? { fromLine: this.callFrom } : undefined);
+      // he rings again only if the call is not up already (she has called him back, or it rang out and still waits)
+      const up = ctx.dialogue.currentOn('phone') === CALL_ID && !ctx.dialogue.missed;
+      if (!up && ctx.flags.get(CALL_DONE_FLAG) !== true) {
+        this.callStarted = true;
+        void ctx.dialogue.play(CALL_ID, this.callFrom ? { fromLine: this.callFrom } : undefined);
+      }
     }
     if (this.turnT >= 0) {
       this.turnT += dt;
@@ -789,7 +849,8 @@ export default class CurfewWalk extends BaseScene {
       while (this.winDone < this.winOut.length && this.winOut[this.winDone] <= since) {
         setGlowQuad(win, this.winDone, 0);
         this.winDone++;
-        if (this.winDone === 3) ctx.audio.caption('sfx.1_3.windows');
+        // (a checkpoint restore puts them all out at once: no caption for what happened before it)
+        if (this.winDone === 3 && this.winOut[this.winOut.length - 1] > 0) ctx.audio.caption('sfx.1_3.windows');
       }
       flushGlow(win);
     }
@@ -893,8 +954,8 @@ export default class CurfewWalk extends BaseScene {
     if (this.figAt === 2 && this.nextPassed) {
       const unseen = !this.seen(ctx, this.figPos, 1.3, far);
       const p = ctx.player.position;
-      // in her street, unseen: gone
-      if (unseen && p.z < 17 && p.x < 7) {
+      // in her street (trigger 1_3_her_street), unseen: gone
+      if (unseen && this.inHerStreet) {
         this.nextGone = true;
         this.hideFigure(ctx);
       } else if (unseen) {
@@ -905,6 +966,26 @@ export default class CurfewWalk extends BaseScene {
     if (this.figAt !== 0) {
       this.threat.update(ctx, this.t);
     } else this.threat.release(ctx);
+    this.duckBeds();
+  }
+
+  /**
+   * The street makes room for the figure: as it nears (bedDuckFrom -> bedDuckTo m) the rain, the
+   * wind, the tubes and the sirens go down to `bedDuckDb`, so its static rises out of the street
+   * as the test room's does out of its room (the beds sat in the static's band). Walk only (the
+   * door beat sets its own levels). Sent only when it moves by more than ~0.1 dB.
+   */
+  private duckBeds(): void {
+    if (this.phase !== 'walk') return;
+    const d = this.threat.distance;
+    let k = (this.duckFrom - d) / Math.max(0.1, this.duckFrom - this.duckTo);
+    k = k < 0 ? 0 : k > 1 ? 1 : k;
+    k = k * k * (3 - 2 * k);
+    const g = Math.pow(10, (this.duckDb * k) / 20);
+    if (Math.abs(g - this.bedDuck) < 0.012 && !(g === 1 && this.bedDuck !== 1)) return;
+    this.bedDuck = g;
+    for (let i = 0; i < this.beds.length; i++) this.beds[i].h.setVolume(this.beds[i].vol * g, 0.25);
+    for (let i = 0; i < this.sirens.length; i++) this.sirens[i].h?.setVolume(this.sirens[i].vol * g, 0.25);
   }
 
   // ---------------------------------------------------------------- drawing
@@ -948,6 +1029,7 @@ export default class CurfewWalk extends BaseScene {
     this.threat.stop(ctx, 0.4);
     ctx.input.unlock(LOCK_OWNER);
     this.sirens = [];
+    this.beds = [];
     this.traffic = null;
   }
 
@@ -965,4 +1047,5 @@ const TUNING: [string, number][] = [
   ['windowsOutFrom', 2], ['windowsOutTo', 26], ['nightDim', 0.5], ['skyNight', 0.45], ['seenRange', 26], ['seenHold', 0.45],
   ['figurePitch', 0.93], ['figureGain', 1.15], ['rainOpacity', 0.2], ['rainVolume', 0.15], ['windVolume', 0.08],
   ['trafficVolume', 0.07], ['glassBeat', 1.4], ['glassHold', 0.75], ['turnSeconds', 0.34], ['emptyHold', 2.4], ['blackHold', 1.8], ['glassLean', 0.55], ['doorHushDb', -11],
+  ['callRingAgain', 15], ['bedDuckDb', -9], ['bedDuckFrom', 8], ['bedDuckTo', 2],
 ];

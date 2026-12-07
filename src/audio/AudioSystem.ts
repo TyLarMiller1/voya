@@ -1042,8 +1042,8 @@ export class AudioSystem implements System {
       }
     });
     // the objective line changed in play: a quiet worn two-note cue (not on a scene's own entry objective)
-    ctx.events.on('objective:set', () => {
-      if (this.sceneSettled && (ctx.state === 'playing' || ctx.state === 'cutscene') && ctx.assets.has(AUDIO_IDS.uiObjective)) this.play(AUDIO_IDS.uiObjective, { bus: 'voice', noCaption: true });
+    ctx.events.on('objective:set', ({ quiet }) => {
+      if (!quiet && this.sceneSettled && (ctx.state === 'playing' || ctx.state === 'cutscene') && ctx.assets.has(AUDIO_IDS.uiObjective)) this.play(AUDIO_IDS.uiObjective, { bus: 'voice', noCaption: true });
     });
     ctx.events.on('settings:changed', ({ key }) => {
       if (key === 'master' || key === 'music' || key === 'voice' || key === 'effects') this.applyVolumes(false);

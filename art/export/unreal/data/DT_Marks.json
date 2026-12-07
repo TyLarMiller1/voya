@@ -1401,7 +1401,7 @@
       "Y": 0,
       "Z": 0
     },
-    "Note": "Okoye's step: 1.3 opens here (the chase ends here); she faces east along Main, the scaffold corner ahead (spawn default yaw -120)"
+    "Note": "Okoye's step: 1.3 opens here (the chase ends here); she faces east along Main, the scaffold corner ahead (spawn default yaw -150: up the street to the lamp's pool and the scaffold corner, the parked car at the frame's edge, not in her face)"
   },
   {
     "Name": "1_3__route_main_corner",

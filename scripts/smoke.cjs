@@ -9370,6 +9370,89 @@ async function curfewRouteWalk(browser) {
 }
 
 /**
+ * Peter's 1.3 call is never lost and never overlaps Jump 1: let it ring out (MISSED: the
+ * objective becomes "Call Peter back"), he rings again `callRingAgain` s later; Phone answers,
+ * the way home is the objective again, and while he is on the line her door (the `1_3_door`
+ * interactable, Jump 1) is not offered; once the call has ended it is. Also the 1.3 spawn faces
+ * up the street (not into the parked car).
+ */
+async function curfewCallNeverLost(browser) {
+  const page = await newPage(browser, '1_3-call');
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=1_3`);
+  const loaded = await inPlay(page, WAIT * 2);
+  const yaw = await page.evaluate(() => Math.round((window.__game.player.yaw * 180) / Math.PI));
+  check('1.3 opens facing up the street toward the scaffold corner (spawn yaw -150)', loaded && yaw === -150, `yaw ${yaw}`);
+  await aim(page, [51, 0.15, -41], [51, 1.6, -30]);
+  const ringing = await until(page, () => window.__game.dialogue.currentOn('phone') === '1_3_call' && window.__game.dialogue.ringing, null, WAIT * 2);
+  // let it ring out
+  const missed = await until(page, () => window.__game.dialogue.missed && window.__game.objectives.current === '1_3_call_back', null, WAIT * 2);
+  const again = await until(page, () => window.__game.dialogue.currentOn('phone') === '1_3_call' && window.__game.dialogue.ringing, null, WAIT * 2);
+  check("1.3: Peter's call rung out reads MISSED with 'Call Peter back', and he rings again", loaded && ringing && missed && again, JSON.stringify({ ringing, missed, again }));
+  await page.keyboard.press('KeyF');
+  const answered = await until(page, () => { const g = window.__game; return g.dialogue.currentLine === '1_3_010_peter' && g.flags.get('1_3_on_call') === true; }, null, WAIT);
+  const obj = await page.evaluate(() => window.__game.objectives.current);
+  check('1.3: answering the second ring plays the call from its first line and the way home is the objective again', answered && obj !== '1_3_call_back' && !!obj, `objective ${obj}`);
+  // on the call: at her door, the key is not offered (Jump 1 never lands on his voice)
+  await aim(page, [6.05, 1.05, 0], [6.83, 2.05, 0]);
+  let offered = false;
+  for (let i = 0; i < 12 && !offered; i++) {
+    offered = await page.evaluate(() => window.__game.interaction.target?.id === '1_3_door');
+    await frames(page, 4);
+  }
+  const still = await page.evaluate(() => window.__game.dialogue.currentOn('phone') === '1_3_call');
+  check('1.3: while Peter is on the line her door is not offered', !offered && still, JSON.stringify({ offered, still }));
+  // the alley seen (as walking past it would): the call plays out, then the door is hers
+  await page.evaluate(() => window.__game.events.emit('custom', { event: '1_3.alley_passed' }));
+  const done = await until(page, () => window.__game.flags.get('1_3_call_done') === true && window.__game.flags.get('1_3_on_call') === false, null, WAIT * 2);
+  const prompt = await until(page, () => window.__game.interaction.target?.id === '1_3_door', null, WAIT);
+  check('1.3: once the call has ended her door is offered (Jump 1 follows the call)', done && prompt, JSON.stringify({ done, prompt }));
+  check('no console errors (1.3 call)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+}
+
+/**
+ * Jump 2 always comes: at dawn ("Look outside") looking at the pane from a step back (z -1.0, the
+ * review's dead spot was z -1.6) fires the slam; and anywhere in the room, facing away, the
+ * give-up (`slamGiveUpAfter`) draws her to the glass and plays it, so the night always ends. The
+ * hint comes up first (`windowHintAfter`). In the hit her eye is clear of the sash's centre bar.
+ */
+async function longNightSlamAlways(browser) {
+  const toDawn = async (page) => {
+    await page.goto(`${BASE}?debug=1&autostart=1&scene=1_7`);
+    await inPlay(page, WAIT * 2);
+    await until(page, () => window.__game.fade.level < 0.05, null, WAIT * 2);
+    await page.evaluate(() => { const g = window.__game; const s = g.scenes.current; s.stage = 'unplugged'; s.toDawn(g); });
+    return until(page, () => window.__game.scenes.current.stage === 'dawn' && window.__game.objectives.current === '1_7_window', null, WAIT * 3);
+  };
+  let page = await newPage(browser, 'long-night-slam-back');
+  const dawn = await toDawn(page);
+  const sl = await page.evaluate(() => window.__game.scenes.current.def.marks.apt_slam_look.pos);
+  await aim(page, [-0.3, 0.0, -1.0], sl);
+  const slam = await until(page, () => window.__game.scenes.current.stage === 'slam', null, WAIT);
+  const jump = await until(page, () => window.__game.scares.played('1_7_window_slam'), null, WAIT);
+  const eye = await page.evaluate(() => { const g = window.__game; const s = g.scenes.current; return { x: +g.player.camera.position.x.toFixed(2), mid: s.def.marks.apt_slam_figure.pos[0], fig: +s.slamFigure.position.x.toFixed(2) }; });
+  await shot(page, 'long-night-slam-from-back.png');
+  check('1.7: looking at the pane from a step back (z -1.0) fires Jump 2', dawn && slam && jump, JSON.stringify({ dawn, slam, jump }));
+  check('1.7: Jump 2 framing: her eye and the figure clear of the sash\'s centre bar (the face never cut in two)', Math.abs(eye.x - eye.mid) >= 0.19 && Math.abs(eye.fig - eye.x) < 0.01, JSON.stringify(eye));
+  check('no console errors (1.7 slam from a step back)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+
+  page = await newPage(browser, 'long-night-slam-giveup');
+  const dawn2 = await toDawn(page);
+  await look(page, -1.4, 0, 0.9, 180, 0);
+  const n = await page.evaluate(() => { const s = window.__game.scenes.current; return { hint: s.n.windowHintAfter, give: s.n.slamGiveUpAfter }; });
+  await page.evaluate((h) => { window.__game.scenes.current.dawnObjT = h + 0.1; }, n.hint);
+  const hinted = await until(page, () => window.__game.hud.hintShown === 'dawn_window', null, WAIT);
+  const early = await page.evaluate(() => window.__game.scenes.current.stage);
+  await page.evaluate((g) => { window.__game.scenes.current.dawnObjT = g - 0.3; }, n.give);
+  const slam2 = await until(page, () => window.__game.scenes.current.stage === 'slam', null, WAIT);
+  const on = await until(page, () => window.__game.scenes.current?.id === '1_8', null, WAIT * 2);
+  check('1.7: lingering away from the window brings the hint, then the glass draws her in and Jump 2 plays: the night always ends (1.8)', dawn2 && hinted && early === 'dawn' && slam2 && on, JSON.stringify({ dawn2, hinted, early, slam2, on }));
+  check('no console errors (1.7 slam give-up)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+}
+
+/**
  * The phone panel's states in the night scenes: 1.8's ringing DANA (PhoneDialer.incoming) labels
  * its ANSWER hint with the device in use (the Phone key, then the pad's Y once a pad button is
  * pressed) and takes the hint down when the call connects; a dropped line (DialogueSystem.dropLine,
@@ -9459,6 +9542,8 @@ async function longNight(browser) {
   await page.keyboard.press('KeyF');
   const ringing = await until(page, () => window.__game.scenes.current.dialer.state === 'ringback');
   const lcd = await page.evaluate(() => window.__game.scenes.current.dialer.screen.current);
+  const redialHint = await page.evaluate(() => window.__game.hud.hintShown);
+  check('1.7: dialling takes the REDIAL hint down (CALLING on the panel)', redialHint !== 'phone_redial' && redialHint !== 'phone_dana', `hint ${redialHint}`);
   await stop();
   await shot(page, 'long-night-calling.png');
   const rangOut = await until(page, () => window.__game.scenes.current.dialer.state === 'noAnswer');
@@ -10129,7 +10214,7 @@ const RENAMED_CHECKS = {
           await firefox.launch({ firefoxUserPrefs: { 'webgl.force-enabled': true, 'media.autoplay.default': 0 } })
         : await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
     const ONLY = process.env.SMOKE_ONLY ? process.env.SMOKE_ONLY.split(',').map((s) => s.trim()) : null;
-    const CHECKS = { browserBasics, allocationRate, testRoomViewGated, robustness, staleSaveAndFrameStats, saves, titleLoadAndHints, assetReleaseAndPadPrompt, chunkFailureAndSharedTextures, cityWindows, characterKits, characterSuitScreens, characterLightAndBreath, characterSmoothFaces, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, peterHomeStaging, peterHomeGreetings, peterHomeExchangeAndDoors, peterHomeTuningAndBackStepKey, peterHomeHallAndOpening, peterHomeBackStep, peterHomeGoals, setLayouts, setDressing, foleyPlaceholders, prologueP1, prologueP2, prologueFixes, prologueClosetToP2, walkToWork, walkToWorkFixes, walkToWorkEdges, walkToWorkSignLineAndWalkers, stayBrightWindowAndLeave, stayBrightSourceLighting, stayBrightTvAndLockRecheck, walkToWorkStillFigure, walkToWorkLookedAtLines, okoyeShop, okoyeBench, stayBright, stayBrightScare, cutscene, sceneFeelBroadcastAndDusk, fpArms, sceneDataStaging, prologueCrackAndSkip, prologueOpeningRoom, titleKeyArt, quitToTitle, quitConfirm, okoyeShopDusk, menuBackdropAndPlayTime, firstPersonHeldProps, prologueCandleCarryAndInserts, menuClockAndPauseObjective, heldPropsWarm, noCompileInCutscenes, nextScenePrefetch, stayBrightMarksAndDaylight, walkToWorkStoop, titleNoticeBenchAndEnd, prologueOpeningFraming, prologueCrackFraming, prologueOpeningGaze, pillarboxSurround, okoyeFaceKey, castFaceShading, apartmentDoorSeams, stayBrightObjectiveAfterBroadcast, streetCaptionsPaced, streetThreatCaptionsDrop, captionsClearOnSceneChange, validatorDebugOnly, closetRailVisible, controlsHintTiming, openingExamines, firstPersonHands, faceExpressions, peterHomeCountByHeading, peterHomeRound2AndCarry, peterHomeStarStickerAndCloth, peterHomeBackStepFaceFill, spawnLookAround, stayBrightNoPromptBeforeControl, interactFocusHysteresis, walkToWorkEnterShotClean, apartmentDressingForm, padGlyphFamilies, hudPlates, okoyeBurstFramed, promptClearAndHintAgain, ps1Materials, sceneTriangleBudget, benchRoute, cutsceneSkipHintAfterBlack, prologueHeldSetAndSilence, prologueDawnRise, stayBrightStareAndOneRecheck, walkToWorkSpawnAndHopscotch, longNight, morningAfter, nightTwoAmCall, nightLastCall, suitOverlay, scareLibrary, curfewWalk, nightCheckpointRestores, curfewDoorMirror, curfewRouteWalk, phonePanelStates };
+    const CHECKS = { browserBasics, allocationRate, testRoomViewGated, robustness, staleSaveAndFrameStats, saves, titleLoadAndHints, assetReleaseAndPadPrompt, chunkFailureAndSharedTextures, cityWindows, characterKits, characterSuitScreens, characterLightAndBreath, characterSmoothFaces, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, peterHomeStaging, peterHomeGreetings, peterHomeExchangeAndDoors, peterHomeTuningAndBackStepKey, peterHomeHallAndOpening, peterHomeBackStep, peterHomeGoals, setLayouts, setDressing, foleyPlaceholders, prologueP1, prologueP2, prologueFixes, prologueClosetToP2, walkToWork, walkToWorkFixes, walkToWorkEdges, walkToWorkSignLineAndWalkers, stayBrightWindowAndLeave, stayBrightSourceLighting, stayBrightTvAndLockRecheck, walkToWorkStillFigure, walkToWorkLookedAtLines, okoyeShop, okoyeBench, stayBright, stayBrightScare, cutscene, sceneFeelBroadcastAndDusk, fpArms, sceneDataStaging, prologueCrackAndSkip, prologueOpeningRoom, titleKeyArt, quitToTitle, quitConfirm, okoyeShopDusk, menuBackdropAndPlayTime, firstPersonHeldProps, prologueCandleCarryAndInserts, menuClockAndPauseObjective, heldPropsWarm, noCompileInCutscenes, nextScenePrefetch, stayBrightMarksAndDaylight, walkToWorkStoop, titleNoticeBenchAndEnd, prologueOpeningFraming, prologueCrackFraming, prologueOpeningGaze, pillarboxSurround, okoyeFaceKey, castFaceShading, apartmentDoorSeams, stayBrightObjectiveAfterBroadcast, streetCaptionsPaced, streetThreatCaptionsDrop, captionsClearOnSceneChange, validatorDebugOnly, closetRailVisible, controlsHintTiming, openingExamines, firstPersonHands, faceExpressions, peterHomeCountByHeading, peterHomeRound2AndCarry, peterHomeStarStickerAndCloth, peterHomeBackStepFaceFill, spawnLookAround, stayBrightNoPromptBeforeControl, interactFocusHysteresis, walkToWorkEnterShotClean, apartmentDressingForm, padGlyphFamilies, hudPlates, okoyeBurstFramed, promptClearAndHintAgain, ps1Materials, sceneTriangleBudget, benchRoute, cutsceneSkipHintAfterBlack, prologueHeldSetAndSilence, prologueDawnRise, stayBrightStareAndOneRecheck, walkToWorkSpawnAndHopscotch, longNight, morningAfter, nightTwoAmCall, nightLastCall, suitOverlay, scareLibrary, curfewWalk, nightCheckpointRestores, curfewDoorMirror, curfewRouteWalk, phonePanelStates, curfewCallNeverLost, longNightSlamAlways };
     try {
       if (ONLY) {
         for (const name of ONLY) {
@@ -10218,6 +10303,8 @@ const RENAMED_CHECKS = {
       await curfewDoorMirror(browser);
       await curfewRouteWalk(browser);
       await phonePanelStates(browser);
+      await curfewCallNeverLost(browser);
+      await longNightSlamAlways(browser);
       await okoyeBench(browser);
       await okoyeShopDusk(browser);
       await menuBackdropAndPlayTime(browser);

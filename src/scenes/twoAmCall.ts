@@ -58,9 +58,12 @@ export default class TwoAmCall extends NightApartmentScene {
   private stuttering = false;
   private fridgeStopped = false;
   private suitBase = 0.45;
-  private ft = { headUp: 28, neckUp: 12, suitRate: 1.07, suitGain: 0.62, fridgeStop: 2.2, screenGain: 1.5, stepsWait: 0.55 };
+  private ft = { headUp: 28, neckUp: 12, suitRate: 1.07, suitGain: 0.62, fridgeStop: 2.2, screenGain: 1.5 };
   /** The call is waiting on the window (after 1_5_080, before she has looked): his walk comes up on the line. */
   private waitingOnWindow = false;
+  /** After the call, the objective waits until the street has been held empty a beat (sleepObjectiveAfter). */
+  private sleepReady = false;
+  private sleepAfter = 3.5;
 
   constructor(ctx: GameContext) {
     super('1_5', ctx);
@@ -74,7 +77,7 @@ export default class TwoAmCall extends NightApartmentScene {
     this.ft.suitGain = v('suitGain', this.ft.suitGain);
     this.ft.fridgeStop = v('fridgeStop', this.ft.fridgeStop);
     this.ft.screenGain = v('figureScreenGain', this.ft.screenGain);
-    this.ft.stepsWait = v('lineStepsWaitVolume', this.ft.stepsWait);
+    this.sleepAfter = v('sleepObjectiveAfter', this.sleepAfter);
   }
 
   /**
@@ -90,7 +93,7 @@ export default class TwoAmCall extends NightApartmentScene {
   private lineWait(on: boolean): void {
     if (this.waitingOnWindow === on) return;
     this.waitingOnWindow = on;
-    this.steps?.setVolume(on ? this.ft.stepsWait : this.tune.stepsVolume, on ? 2.5 : 1.2);
+    this.steps?.setVolume(on ? this.tune.stepsWait : this.tune.stepsVolume, on ? 2.5 : 1.2);
   }
 
   protected override buildExtra(): void {
@@ -119,6 +122,7 @@ export default class TwoAmCall extends NightApartmentScene {
   protected override enterNight(ctx: GameContext): void {
     this.shown = this.gone = false;
     this.waitingOnWindow = false;
+    this.sleepReady = false;
     this.seenT = -1;
     this.stuttering = false;
     this.fridgeStopped = false;
@@ -159,10 +163,12 @@ export default class TwoAmCall extends NightApartmentScene {
     if (!this.shown || this.gone) {
       this.gone = true;
       this.figure.visible = false;
+      void this.sleepLater(ctx);
       return;
     }
     if (!this.streetInView()) {
       this.vanish(ctx);
+      void this.sleepLater(ctx);
       return;
     }
     this.stuttering = true;
@@ -171,7 +177,28 @@ export default class TwoAmCall extends NightApartmentScene {
       this.stuttering = false;
       // refused or cut short before its dark step: it still goes
       if (!this.gone) this.vanish(ctx);
+      void this.sleepLater(ctx);
     });
+  }
+
+  /**
+   * The call over, the street empty: the objective line stays down (no UI over the lamp's stutter
+   * and the empty pavement) for `sleepObjectiveAfter` s, then "Get some sleep" comes up without
+   * the objective cue.
+   */
+  private async sleepLater(ctx: GameContext): Promise<void> {
+    if (!(await this.wait(this.sleepAfter))) return;
+    this.sleepReady = true;
+    this.refreshObjective(ctx, true);
+  }
+
+  /** While the street is held after the call, no objective (it would land on the lamp's stutter). */
+  protected override refreshObjective(ctx: GameContext, quiet = false): void {
+    if (this.routine.callOver && !this.sleepReady) {
+      if (ctx.objectives.current) ctx.objectives.clear();
+      return;
+    }
+    super.refreshObjective(ctx, quiet);
   }
 
   /** The flicker's level each frame: the light pool, the lantern's halo and its streak on the wet road follow the lamp; the first dark step takes the figure. */

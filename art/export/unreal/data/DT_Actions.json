@@ -2794,6 +2794,28 @@
     "Auto": false
   },
   {
+    "Name": "1_3_call__OnMissed__0",
+    "OwnerTable": "DT_DialogueSequences",
+    "Owner": "1_3_call",
+    "List": "OnMissed",
+    "Index": 0,
+    "Do": "emit",
+    "Id": "",
+    "Flag": "",
+    "ValueIsNumber": false,
+    "BoolValue": false,
+    "NumberValue": 0,
+    "Event": "1_3.call_missed",
+    "Sequence": "",
+    "Asset": "",
+    "Spawn": "",
+    "FadeOut": -1,
+    "FadeIn": -1,
+    "PayloadJson": "",
+    "On": false,
+    "Auto": false
+  },
+  {
     "Name": "1_3_call__OnEnd__0",
     "OwnerTable": "DT_DialogueSequences",
     "Owner": "1_3_call",

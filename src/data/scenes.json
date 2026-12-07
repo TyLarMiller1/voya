@@ -1678,7 +1678,7 @@
             0.15,
             -52.2
           ],
-          "yaw": -120
+          "yaw": -150
         },
         "harlow": {
           "pos": [
@@ -1775,6 +1775,17 @@
           "refDistance": 2,
           "note": "Okoye's door shutting behind her as the walk opens"
         },
+        "door_open": {
+          "sound": "sfx.1_3.door_open",
+          "pos": [
+            6.85,
+            2.0,
+            0.0
+          ],
+          "volume": 0.8,
+          "refDistance": 2,
+          "note": "Jump 1's end: her street door opening as she comes round to it (its latch side, the stoop)"
+        },
         "okoye_tube": {
           "sound": "sfx.buzz.tube",
           "pos": [
@@ -1859,7 +1870,7 @@
             44.1,
             -45.7
           ],
-          "note": "Okoye's step: 1.3 opens here (the chase ends here); she faces east along Main, the scaffold corner ahead (spawn default yaw -120)"
+          "note": "Okoye's step: 1.3 opens here (the chase ends here); she faces east along Main, the scaffold corner ahead (spawn default yaw -150: up the street to the lamp's pool and the scaffold corner, the parked car at the frame's edge, not in her face)"
         },
         "route_main_corner": {
           "pos": [
@@ -2211,9 +2222,18 @@
           "arms": "A_LeahArms_TurnLock",
           "sound": "sfx.1_3.keys",
           "if": {
-            "not": {
-              "flag": "1_3_door"
-            }
+            "all": [
+              {
+                "not": {
+                  "flag": "1_3_door"
+                }
+              },
+              {
+                "not": {
+                  "flag": "1_3_on_call"
+                }
+              }
+            ]
           },
           "actions": [
             {
@@ -2350,6 +2370,26 @@
           "value": 1.8,
           "unit": "s",
           "note": "black after the door shuts behind her, before Sunday"
+        },
+        "callRingAgain": {
+          "value": 15,
+          "unit": "s",
+          "note": "Peter's call rang out unanswered (MISSED, objective 'Call Peter back'): he rings again this long after, until she answers or calls back, so his call is never lost on the walk"
+        },
+        "bedDuckDb": {
+          "value": -9,
+          "unit": "db",
+          "note": "the street's beds (rain, wind, tubes, sirens) at their lowest as the figure comes within bedDuckTo: its static rises out of the street instead of being masked by it"
+        },
+        "bedDuckFrom": {
+          "value": 8,
+          "unit": "m",
+          "note": "the beds start down when the figure is this close"
+        },
+        "bedDuckTo": {
+          "value": 2,
+          "unit": "m",
+          "note": "and are all the way down by this distance"
         }
       }
     },
@@ -3195,7 +3235,8 @@
             "figureNeckUp": {"value": 12, "unit": "deg", "note": "and its neck"},
             "suitRate": {"value": 1.07, "unit": "ratio", "note": "the suit's standby hiss rises this much (playback rate) once she has seen it"},
             "suitGain": {"value": 0.62, "unit": "ratio", "note": "the suit's chest static brightens to this (0.45 at rest)"},
-            "lineStepsWaitVolume": {"value": 0.55, "unit": "ratio", "note": "his steps and breath on the speaker while the call waits for her at the window (1_5_090 waitFor): the line stays alive"},
+            "lineStepsWaitVolume": {"value": 0.55, "unit": "ratio", "note": "his steps and breath on the speaker while the call waits for her: on the kettle (1_5_030 waitFor) and at the window (1_5_090 waitFor): the line stays alive"},
+            "sleepObjectiveAfter": {"value": 3.5, "unit": "s", "note": "after the call, the street held empty this long (the lamp's stutter, the figure gone) before 'Get some sleep' comes up, quietly"},
             "fridgeStop": {"value": 2.2, "unit": "s", "note": "after she sees it the fridge's compressor cuts out: the room goes quieter"},
             "figureScreenGain": {"value": 1.5, "unit": "ratio", "note": "the figure's chest and back static, its own bright copy: a lit box in the lamp's pool that reads from three floors up (FEEL p4r1 #2)"}
         },
@@ -3310,6 +3351,10 @@
             "freezeVignette": {"value": 1.5, "unit": "ratio", "note": "the picture narrows to this vignette as she freezes"},
             "freezeDesaturate": {"value": 0.35, "unit": "ratio", "note": "and greys to this"},
             "attackVolume": {"value": 1.1, "unit": "ratio", "note": "the attack's take out of the phone (linear)"},
+            "burstLiftDb": {"value": 1, "unit": "db", "note": "the scream turning into the static (the take's scream..drop marks), after the loudspeaker's clip: lifted by what her distance from the phone has taken off it plus this, so it is the loudest moment of 1.6 wherever she froze (over the impact, over her 'Peta?')"},
+            "burstMaxDb": {"value": 10, "unit": "db", "note": "the most that lift may be"},
+            "burstDistanceScale": {"value": 1.8, "unit": "ratio", "note": "the distance loss counted this many times over: the air and the room take more off the scream's highs than the rolloff alone (measured from the window: x1 left it 6 dB under the couch)"},
+            "lineStepsWaitVolume": {"value": 0.55, "unit": "ratio", "note": "his steps and breath on the speaker while the call waits on the kettle (1_6_030 waitFor): the line stays alive, as 1.5's"},
             "beepsVolume": {"value": 0.8, "unit": "ratio", "note": "the three beeps (linear)"},
             "holdAfter": {"value": 4, "unit": "s", "note": "she stands there this long after the beeps"},
             "fadeOutEnd": {"value": 3.5, "unit": "s", "note": "then the picture goes to black over this"}
@@ -3391,7 +3436,7 @@
         },
         "couch": {
           "pos": [-1.45, 0, 0.4],
-          "yaw": -70
+          "yaw": -108
         }
       },
       "objective": "1_7_call_peter",
@@ -3742,8 +3787,8 @@
         {
           "id": "1_7_window",
           "shape": "box",
-          "pos": [-0.3, 0.9, -1.975],
-          "size": [1.7, 1.8, 0.65],
+          "pos": [-0.3, 0.9, -1.55],
+          "size": [3.4, 1.8, 1.7],
           "once": false,
           "actions": [
             {
@@ -4049,6 +4094,51 @@
           "value": 0.45,
           "unit": "ratio",
           "note": "Jump 2: the last blow on the glass the picture cuts to black on (sfx.scare.slam's volume)"
+        },
+        "slamCutHold": {
+          "value": 1.6,
+          "unit": "s",
+          "note": "Jump 2: black after the last blow before 1.8"
+        },
+        "knockLength": {
+          "value": 2.1,
+          "unit": "s",
+          "note": "the three knocks' length (sfx.apt.knock, ~0.95 s apart): knockToLine counts from their end"
+        },
+        "redialLineAt": {
+          "value": 2.4,
+          "unit": "s",
+          "note": "'Come on, come on, come on.' this long into a redial (a ring and a half of ring-back)"
+        },
+        "windowHintAfter": {
+          "value": 20,
+          "unit": "s",
+          "note": "dawn: 'Look outside' up this long without her looking out: the hint (ui.json hints dawn_window)"
+        },
+        "slamFallbackAfter": {
+          "value": 45,
+          "unit": "s",
+          "note": "dawn: standing in the window's bay this long into 'Look outside' without looking out, the glass draws her in (the slam's lean turns her to it): Jump 2 always comes"
+        },
+        "slamGiveUpAfter": {
+          "value": 120,
+          "unit": "s",
+          "note": "dawn: anywhere in the room this long into 'Look outside', she is drawn to the window and Jump 2 plays: the night always ends"
+        },
+        "slamLeanSpeed": {
+          "value": 1.3,
+          "unit": "mps",
+          "note": "Jump 2: the lean in never covers ground faster than this (from the back of the bay, or a fallback from across the room)"
+        },
+        "slamMullionClear": {
+          "value": 0.2,
+          "unit": "m",
+          "note": "Jump 2: her eye (and the figure with it) at least this far either side of the sash's centre bar, so the bar falls beside the chest screen, not across it"
+        },
+        "slamTurnRate": {
+          "value": 150,
+          "unit": "deg",
+          "note": "Jump 2: degrees a second the lean in turns her to the pane at most (a fallback when she faced away)"
         },
         "slamJolt": {
           "value": 1.25,

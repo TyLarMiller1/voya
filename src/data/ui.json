@@ -255,6 +255,13 @@
     },
     {
       "actions": [
+        "phone"
+      ],
+      "label": "phone",
+      "pad": "{button}"
+    },
+    {
+      "actions": [
         "objective"
       ],
       "label": "objective",
@@ -320,6 +327,7 @@
     "june_seek": { "text": "Find her star. Her screen hisses louder the closer you get.", "seconds": 7 },
     "dana_table": { "text": "Plates from the counter. Squash from the fridge.", "seconds": 7 },
     "night_window": { "text": "Look down at the street.", "seconds": 6 },
+    "dawn_window": { "text": "Go to the window. Look out.", "seconds": 6 },
     "phone_redial": {
       "keys": [
         { "actions": ["phone"], "label": "REDIAL", "pad": "{button}" }

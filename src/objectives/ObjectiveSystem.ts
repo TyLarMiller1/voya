@@ -33,13 +33,14 @@ export class ObjectiveSystem implements System {
     this.clear();
   }
 
-  set(id: string): void {
+  /** Set the objective; `quiet` leaves out the objective cue (AudioSystem's `ui.objective`). */
+  set(id: string, opts?: { quiet?: boolean }): void {
     if (!this.ctx.data.objectives.objectives[id]) {
       console.warn(`[objectives] unknown objective "${id}"`);
       return;
     }
     this.current = id;
-    this.ctx.events.emit('objective:set', { id });
+    this.ctx.events.emit('objective:set', { id, quiet: opts?.quiet === true });
     this.show();
   }
 

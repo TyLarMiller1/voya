@@ -39,4 +39,4 @@ p1__p1_hall,p1,p1_hall,box,"(X=240,Y=0,Z=100)","(X=120,Y=50,Z=100)",0,True,"{""f
 1_5__1_5_window,1_5,1_5_window,box,"(X=155,Y=-30,Z=90)","(X=85,Y=170,Z=90)",0,False,,"[{""do"":""emit"",""event"":""1_5.at_window""}]",,,1,0
 1_6__1_6_open,1_6,1_6_open,timer,"(X=0,Y=0,Z=0)","(X=0,Y=0,Z=0)",0,True,,"[{""do"":""cutscene"",""id"":""1_6_open""}]",,,1,0
 1_6__1_6_window,1_6,1_6_window,box,"(X=155,Y=-30,Z=90)","(X=85,Y=170,Z=90)",0,False,,"[{""do"":""emit"",""event"":""1_6.at_window""}]",,,1,0
-1_7__1_7_window,1_7,1_7_window,box,"(X=197.5,Y=-30,Z=90)","(X=32.5,Y=85,Z=90)",0,False,,"[{""do"":""emit"",""event"":""1_7.window"",""payload"":{""near"":true}}]","[{""do"":""emit"",""event"":""1_7.window"",""payload"":{""near"":false}}]",,1,1
+1_7__1_7_window,1_7,1_7_window,box,"(X=155,Y=-30,Z=90)","(X=85,Y=170,Z=90)",0,False,,"[{""do"":""emit"",""event"":""1_7.window"",""payload"":{""near"":true}}]","[{""do"":""emit"",""event"":""1_7.window"",""payload"":{""near"":false}}]",,1,1

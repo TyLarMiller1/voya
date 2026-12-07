@@ -468,7 +468,7 @@
     "Speaker": false,
     "HangUp": true,
     "OnAnswer": "",
-    "OnMissed": "",
+    "OnMissed": "[{\"do\":\"emit\",\"event\":\"1_3.call_missed\"}]",
     "OnEnd": "[{\"do\":\"flag\",\"key\":\"1_3_call_done\",\"value\":true}]",
     "SequenceOnEnd": "",
     "LockInput": false,
