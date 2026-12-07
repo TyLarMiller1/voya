@@ -6398,8 +6398,8 @@ async function testRoomViewGated(browser) {
 
 /**
  * Engine round 6 (ENG r6 #1, #7):
- *  - a save for a scene with no file in this build (a save outliving a deploy: 1_3 before it is
- *    built) still offers CONTINUE, and CONTINUE plays the nearest earlier built scene in "order"
+ *  - a save for a scene with no file in this build (a save outliving a deploy: the first unbuilt
+ *    scene in order) still offers CONTINUE, and CONTINUE plays the nearest earlier built scene in "order"
  *    from its start (flags kept), never the title street in live play (it has no floor);
  *  - the worst-visible-frame metric (ctx.frameStats, the overlay's `vis` line) belongs to the
  *    scene that entered and counts only frames with a live picture on both sides. Its numbers
@@ -6409,19 +6409,28 @@ async function staleSaveAndFrameStats(browser) {
   const page = await newPage(browser, 'engine-r6');
   await stubPointerLock(page);
   await page.goto(`${BASE}?debug=1`);
-  await page.evaluate(() =>
-    localStorage.setItem('distortedLight.save.v1', JSON.stringify({ v: 2, scene: '1_3', spawn: 'nowhere', checkpoint: 'cp', objective: 'none_such', flags: { smokeR6: true }, savedAt: 1 })),
+  // the first scene in "order" with no file in this build that has a built scene before it
+  await until(page, () => !!window.__game?.data?.scenes?.order);
+  const stale = await page.evaluate(() => {
+    const g = window.__game;
+    const order = g?.data?.scenes?.order;
+    if (!order) return null;
+    for (let k = 1; k < order.length; k++) if (order[k] !== 'end' && !g.scenes.has(order[k]) && order.slice(0, k).some((id) => g.scenes.has(id))) return order[k];
+    return 'none';
+  });
+  await page.evaluate((id) =>
+    localStorage.setItem('distortedLight.save.v1', JSON.stringify({ v: 2, scene: id, spawn: 'nowhere', checkpoint: 'cp', objective: 'none_such', flags: { smokeR6: true }, savedAt: 1 })), stale,
   );
   await page.goto(`${BASE}?debug=1`);
   await onTitle(page);
-  const plan = await page.evaluate(() => {
+  const plan = await page.evaluate((id) => {
     const g = window.__game;
     const order = g.data.scenes.order;
     let want = null;
-    for (let k = order.indexOf('1_3') - 1; k >= 0 && !want; k--) if (g.scenes.has(order[k])) want = order[k];
-    return { built13: g.scenes.has('1_3'), want, items: [...document.querySelectorAll('#menu .items button')].map((b) => b.dataset.action) };
-  });
-  if (plan.built13) check('engine r6: 1_3 is built now: the stale-save check needs another unbuilt scene id', false, JSON.stringify(plan));
+    for (let k = order.indexOf(id) - 1; k >= 0 && !want; k--) if (g.scenes.has(order[k])) want = order[k];
+    return { stale: id, want, items: [...document.querySelectorAll('#menu .items button')].map((b) => b.dataset.action) };
+  }, stale);
+  if (stale === 'none') check('engine r6: every scene in order is built: the stale-save check needs an unbuilt scene id', false, JSON.stringify(plan));
   check('a save for a scene with no file still offers CONTINUE (it resolves to an earlier built scene)', !!plan.want && plan.items.join() === 'continue,new,settings', JSON.stringify(plan));
   await page.keyboard.press('Enter'); // CONTINUE is focused
   const playing = await inPlay(page);
@@ -6755,13 +6764,14 @@ async function walkToWorkStillFigure(browser) {
       for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) { const i = ((py + dy) * 320 + px + dx) * 4; r += buf[i]; gg += buf[i + 1]; b += buf[i + 2]; n++; }
       return { r: r / n, g: gg / n, b: b / n, l: (r + gg + b) / (3 * n) };
     };
-    // the display against what it used to be: the riser under it (lit by its spill), the laundry's dead glass next door
+    // the display against what it used to be: the riser under it (lit by its spill), and next door's pale roller shutter
+    // (unlit painted metal since round 10's shopfront swap: the window must be brighter and clearly warmer than it)
     const win = at(30.6, 1.95, -54.3), riser = at(30.0, 0.45, -53.52), dead = at(36.5, 1.7, -53.7);
     const shop = g.scenes.current.scene.getObjectByName('batch:prop:T_CityShop_D');
-    return { win: +win.l.toFixed(1), warm: +(win.r / Math.max(1, win.b)).toFixed(2), riser: +riser.l.toFixed(1), dead: +dead.l.toFixed(1), drawn: !!shop && shop.visible };
+    return { win: +win.l.toFixed(1), warm: +(win.r / Math.max(1, win.b)).toFixed(2), riser: +riser.l.toFixed(1), dead: +dead.l.toFixed(1), deadWarm: +(dead.r / Math.max(1, dead.b)).toFixed(2), drawn: !!shop && shop.visible };
   });
   await shot(page, 'walk-to-work-storefront-r5.png');
-  check('1_1b Okoye\'s window is lit from inside: the display drawn, warm (R/B > 1.2), brighter than the riser under it and 1.5x the dead shop glass next door', front.drawn && front.warm > 1.2 && front.win > front.riser && front.win > 1.5 * front.dead, JSON.stringify(front));
+  check('1_1b Okoye\'s window is lit from inside: the display drawn, warm (R/B > 1.2), brighter than the riser under it and the shutter next door, and 0.4 warmer (R/B) than that shutter', front.drawn && front.warm > 1.2 && front.win > front.riser && front.win > 1.05 * front.dead && front.warm > front.deadWarm + 0.4, JSON.stringify(front));
   // the door: a framed shot of the storefront with Leah at the door, then 1.2
   await look(page, 32.85, 0.15, -52.4, 0, 0);
   await frames(page, 4);
