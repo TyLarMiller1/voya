@@ -90,6 +90,36 @@
     "DisplaySeconds": 5
   },
   {
+    "Name": "1_7_call_peter",
+    "Text": "Call Peter back",
+    "DisplaySeconds": 5
+  },
+  {
+    "Name": "1_7_call_dana",
+    "Text": "Call Dana",
+    "DisplaySeconds": 5
+  },
+  {
+    "Name": "1_7_peephole",
+    "Text": "Look through the peephole",
+    "DisplaySeconds": 5
+  },
+  {
+    "Name": "1_7_wait",
+    "Text": "Wait for morning",
+    "DisplaySeconds": 5
+  },
+  {
+    "Name": "1_7_cord",
+    "Text": "Pull the plug",
+    "DisplaySeconds": 5
+  },
+  {
+    "Name": "1_7_window",
+    "Text": "Look outside",
+    "DisplaySeconds": 5
+  },
+  {
     "Name": "1_2_take",
     "Text": "Take Mrs. Adeyemi's suit",
     "DisplaySeconds": 5
@@ -102,6 +132,51 @@
   {
     "Name": "1_2_tune",
     "Text": "Tune the screen: match the trace",
+    "DisplaySeconds": 5
+  },
+  {
+    "Name": "1_5_tea",
+    "Text": "Put the kettle on",
+    "DisplaySeconds": 5
+  },
+  {
+    "Name": "1_5_locks",
+    "Text": "Check the locks",
+    "DisplaySeconds": 5
+  },
+  {
+    "Name": "1_5_pour",
+    "Text": "Pour the tea",
+    "DisplaySeconds": 5
+  },
+  {
+    "Name": "1_5_window",
+    "Text": "Look out of the window",
+    "DisplaySeconds": 5
+  },
+  {
+    "Name": "1_6_tea",
+    "Text": "Put the kettle on",
+    "DisplaySeconds": 5
+  },
+  {
+    "Name": "1_6_locks",
+    "Text": "Check the locks",
+    "DisplaySeconds": 5
+  },
+  {
+    "Name": "1_6_pour",
+    "Text": "Pour the tea",
+    "DisplaySeconds": 5
+  },
+  {
+    "Name": "1_6_window",
+    "Text": "Look out of the window",
+    "DisplaySeconds": 5
+  },
+  {
+    "Name": "1_5_sleep",
+    "Text": "Get some sleep",
     "DisplaySeconds": 5
   }
 ]

@@ -680,10 +680,66 @@
     "Note": "the pitch that pull rests at (a hair up: the father's screen and the hall behind him mid-frame)"
   },
   {
+    "Name": "p1__fillR",
+    "Scene": "p1",
+    "Key": "fillR",
+    "Value": 0.006,
+    "Unit": "ratio",
+    "Note": "the night's bounce floor in the flat (linear red at full height, before the candles' bake; FlatScene.prelight): bruise blue, near black, so past a candle's ~2 m the room falls to blue-black"
+  },
+  {
+    "Name": "p1__fillG",
+    "Scene": "p1",
+    "Key": "fillG",
+    "Value": 0.009,
+    "Unit": "ratio",
+    "Note": "its green"
+  },
+  {
+    "Name": "p1__fillB",
+    "Scene": "p1",
+    "Key": "fillB",
+    "Value": 0.016,
+    "Unit": "ratio",
+    "Note": "its blue"
+  },
+  {
+    "Name": "p1__glanceIn",
+    "Scene": "p1",
+    "Key": "glanceIn",
+    "Value": 0.45,
+    "Unit": "s",
+    "Note": "the opening: a parent turns their head to Leah when she turns the CRT up (her mother) or pushes the barricade (her father): turning in (flat/glance.ts; FEEL r10 #8)"
+  },
+  {
+    "Name": "p1__glanceHold",
+    "Scene": "p1",
+    "Key": "glanceHold",
+    "Value": 1.8,
+    "Unit": "s",
+    "Note": "the glance held on her"
+  },
+  {
+    "Name": "p1__glanceOut",
+    "Scene": "p1",
+    "Key": "glanceOut",
+    "Value": 0.9,
+    "Unit": "s",
+    "Note": "and back to what they were doing"
+  },
+  {
+    "Name": "p1__glanceMaxYaw",
+    "Scene": "p1",
+    "Key": "glanceMaxYaw",
+    "Value": 60,
+    "Unit": "deg",
+    "Note": "the most the head (and a third of it the neck) turns off the body"
+  },
+  {
     "Name": "p1__holdCarryPitch",
     "Scene": "p1",
     "Key": "holdCarryPitch",
-    "Value": -8,
+    "Value": -10,
     "Unit": "deg",
     "Note": "the set in her arms, turned down about her eye: its glass in the lower quarter of the frame, the battery lamp still in view (ViewArms carry; ART r7 #7)"
   },
@@ -691,9 +747,25 @@
     "Name": "p1__holdCarryYaw",
     "Scene": "p1",
     "Key": "holdCarryYaw",
-    "Value": -10,
+    "Value": -8,
     "Unit": "deg",
     "Note": "and turned a little right: the set off the frame's centre"
+  },
+  {
+    "Name": "p1__holdCarryUp",
+    "Scene": "p1",
+    "Key": "holdCarryUp",
+    "Value": 2.5,
+    "Unit": "cm",
+    "Note": "the whole carry (arms and set) raised: her hands under the set's bottom corners and her sleeves in the frame (ART r10 #1)"
+  },
+  {
+    "Name": "p1__holdCarryAhead",
+    "Scene": "p1",
+    "Key": "holdCarryAhead",
+    "Value": 7,
+    "Unit": "cm",
+    "Note": "and held out ahead of her: the set a little smaller in the frame, the arms reaching for it"
   },
   {
     "Name": "p1__walkTvRange",
@@ -862,6 +934,54 @@
     "Value": 96,
     "Unit": "deg",
     "Note": "p2.door_open: Okoye opens the left leaf this far"
+  },
+  {
+    "Name": "p2__fillR",
+    "Scene": "p2",
+    "Key": "fillR",
+    "Value": 0.07,
+    "Unit": "ratio",
+    "Note": "the dawn's bounce floor in the flat (linear red at full height, before the windows' bake; FlatScene.prelight): a dead, warm-dark room, so the windows' cold grey reads as light falling into it"
+  },
+  {
+    "Name": "p2__fillG",
+    "Scene": "p2",
+    "Key": "fillG",
+    "Value": 0.06,
+    "Unit": "ratio",
+    "Note": "its green"
+  },
+  {
+    "Name": "p2__fillB",
+    "Scene": "p2",
+    "Key": "fillB",
+    "Value": 0.05,
+    "Unit": "ratio",
+    "Note": "its blue"
+  },
+  {
+    "Name": "p2__dawnRise",
+    "Scene": "p2",
+    "Key": "dawnRise",
+    "Value": 10,
+    "Unit": "s",
+    "Note": "the dawn arriving over the first shot: the bedroom window's key and its rake on the closet doors come up over this (ART r10 #4)"
+  },
+  {
+    "Name": "p2__dawnFrom",
+    "Scene": "p2",
+    "Key": "dawnFrom",
+    "Value": 0.4,
+    "Unit": "ratio",
+    "Note": "the window key's power at first light (x its light's intensity), cold"
+  },
+  {
+    "Name": "p2__dawnTo",
+    "Scene": "p2",
+    "Key": "dawnTo",
+    "Value": 1.2,
+    "Unit": "ratio",
+    "Note": "and once up, a little warmer (p2.ts DAWN_WARM)"
   },
   {
     "Name": "p2__closetOpenTime",
@@ -1862,6 +1982,606 @@
     "Value": 0.7,
     "Unit": "ratio",
     "Note": "the family's baked face fill out on the back step (1 indoors): warm skin under the overcast"
+  },
+  {
+    "Name": "1_5__ringDelay",
+    "Scene": "1_5",
+    "Key": "ringDelay",
+    "Value": 2.2,
+    "Unit": "s",
+    "Note": "the opening's glide lands, then this long before the phone rings on the table"
+  },
+  {
+    "Name": "1_5__windowDot",
+    "Scene": "1_5",
+    "Key": "windowDot",
+    "Value": 0.965,
+    "Unit": "ratio",
+    "Note": "the window counts when her view is within this dot of the street target (about 15 deg)"
+  },
+  {
+    "Name": "1_5__windowHintAfter",
+    "Scene": "1_5",
+    "Key": "windowHintAfter",
+    "Value": 25,
+    "Unit": "s",
+    "Note": "with the window objective up this long, 'Look down at the street.' shows again"
+  },
+  {
+    "Name": "1_5__kettleSteamFrom",
+    "Scene": "1_5",
+    "Key": "kettleSteamFrom",
+    "Value": 6,
+    "Unit": "s",
+    "Note": "the kettle starts to steam this far into the boil (full at the click, KETTLE_CLICK_AT 14.6 s)"
+  },
+  {
+    "Name": "1_5__lineStepsVolume",
+    "Scene": "1_5",
+    "Key": "lineStepsVolume",
+    "Value": 0.32,
+    "Unit": "ratio",
+    "Note": "his footsteps on the line, out of the phone's loudspeaker (linear)"
+  },
+  {
+    "Name": "1_5__bedRoom",
+    "Scene": "1_5",
+    "Key": "bedRoom",
+    "Value": 0.08,
+    "Unit": "ratio",
+    "Note": "room air bed (linear)"
+  },
+  {
+    "Name": "1_5__steamKettle",
+    "Scene": "1_5",
+    "Key": "steamKettle",
+    "Value": 1,
+    "Unit": "ratio",
+    "Note": "the kettle's steam at the boil"
+  },
+  {
+    "Name": "1_5__steamMug",
+    "Scene": "1_5",
+    "Key": "steamMug",
+    "Value": 0.45,
+    "Unit": "ratio",
+    "Note": "the tea's steam"
+  },
+  {
+    "Name": "1_5__figureHeadUp",
+    "Scene": "1_5",
+    "Key": "figureHeadUp",
+    "Value": 28,
+    "Unit": "deg",
+    "Note": "the figure's head bent back toward her window"
+  },
+  {
+    "Name": "1_5__figureNeckUp",
+    "Scene": "1_5",
+    "Key": "figureNeckUp",
+    "Value": 12,
+    "Unit": "deg",
+    "Note": "and its neck"
+  },
+  {
+    "Name": "1_5__suitRate",
+    "Scene": "1_5",
+    "Key": "suitRate",
+    "Value": 1.07,
+    "Unit": "ratio",
+    "Note": "the suit's standby hiss rises this much (playback rate) once she has seen it"
+  },
+  {
+    "Name": "1_5__suitGain",
+    "Scene": "1_5",
+    "Key": "suitGain",
+    "Value": 0.62,
+    "Unit": "ratio",
+    "Note": "the suit's chest static brightens to this (0.45 at rest)"
+  },
+  {
+    "Name": "1_5__fridgeStop",
+    "Scene": "1_5",
+    "Key": "fridgeStop",
+    "Value": 2.2,
+    "Unit": "s",
+    "Note": "after she sees it the fridge's compressor cuts out: the room goes quieter"
+  },
+  {
+    "Name": "1_6__ringDelay",
+    "Scene": "1_6",
+    "Key": "ringDelay",
+    "Value": 2.2,
+    "Unit": "s",
+    "Note": "the opening's glide lands, then this long before the phone rings on the table"
+  },
+  {
+    "Name": "1_6__windowDot",
+    "Scene": "1_6",
+    "Key": "windowDot",
+    "Value": 0.965,
+    "Unit": "ratio",
+    "Note": "the window counts when her view is within this dot of the street target (about 15 deg)"
+  },
+  {
+    "Name": "1_6__windowHintAfter",
+    "Scene": "1_6",
+    "Key": "windowHintAfter",
+    "Value": 25,
+    "Unit": "s",
+    "Note": "with the window objective up this long, 'Look down at the street.' shows again"
+  },
+  {
+    "Name": "1_6__kettleSteamFrom",
+    "Scene": "1_6",
+    "Key": "kettleSteamFrom",
+    "Value": 6,
+    "Unit": "s",
+    "Note": "the kettle starts to steam this far into the boil (full at the click, KETTLE_CLICK_AT 14.6 s)"
+  },
+  {
+    "Name": "1_6__lineStepsVolume",
+    "Scene": "1_6",
+    "Key": "lineStepsVolume",
+    "Value": 0.32,
+    "Unit": "ratio",
+    "Note": "his footsteps on the line, out of the phone's loudspeaker (linear)"
+  },
+  {
+    "Name": "1_6__bedRoom",
+    "Scene": "1_6",
+    "Key": "bedRoom",
+    "Value": 0.08,
+    "Unit": "ratio",
+    "Note": "room air bed (linear)"
+  },
+  {
+    "Name": "1_6__steamKettle",
+    "Scene": "1_6",
+    "Key": "steamKettle",
+    "Value": 1,
+    "Unit": "ratio",
+    "Note": "the kettle's steam at the boil"
+  },
+  {
+    "Name": "1_6__steamMug",
+    "Scene": "1_6",
+    "Key": "steamMug",
+    "Value": 0.45,
+    "Unit": "ratio",
+    "Note": "the tea's steam"
+  },
+  {
+    "Name": "1_6__lineStatic",
+    "Scene": "1_6",
+    "Key": "lineStatic",
+    "Value": 0.07,
+    "Unit": "ratio",
+    "Note": "his suit's static on the line from the silence on (linear, through the phone's loudspeaker)"
+  },
+  {
+    "Name": "1_6__lineStepsSilence",
+    "Scene": "1_6",
+    "Key": "lineStepsSilence",
+    "Value": 1.35,
+    "Unit": "ratio",
+    "Note": "his footsteps rise by this in the silence"
+  },
+  {
+    "Name": "1_6__bedsSilence",
+    "Scene": "1_6",
+    "Key": "bedsSilence",
+    "Value": 0.6,
+    "Unit": "ratio",
+    "Note": "the room's beds fall to this in the silence (over 6 s)"
+  },
+  {
+    "Name": "1_6__bedsFreeze",
+    "Scene": "1_6",
+    "Key": "bedsFreeze",
+    "Value": 0.35,
+    "Unit": "ratio",
+    "Note": "and to this as she freezes (over 8 s)"
+  },
+  {
+    "Name": "1_6__bedsDrop",
+    "Scene": "1_6",
+    "Key": "bedsDrop",
+    "Value": 0.12,
+    "Unit": "ratio",
+    "Note": "and to this when the line drops"
+  },
+  {
+    "Name": "1_6__bendDepth",
+    "Scene": "1_6",
+    "Key": "bendDepth",
+    "Value": 0.16,
+    "Unit": "ratio",
+    "Note": "'it's bending': the static's playback rate wanders by this much"
+  },
+  {
+    "Name": "1_6__freezeMove",
+    "Scene": "1_6",
+    "Key": "freezeMove",
+    "Value": 5,
+    "Unit": "s",
+    "Note": "the walk eases to nothing over this (from 'It's still there')"
+  },
+  {
+    "Name": "1_6__freezeLook",
+    "Scene": "1_6",
+    "Key": "freezeLook",
+    "Value": 12,
+    "Unit": "s",
+    "Note": "the look slows over this ..."
+  },
+  {
+    "Name": "1_6__freezeLookFloor",
+    "Scene": "1_6",
+    "Key": "freezeLookFloor",
+    "Value": 0.12,
+    "Unit": "ratio",
+    "Note": "... to this much of itself; then the input locks"
+  },
+  {
+    "Name": "1_6__freezeVignette",
+    "Scene": "1_6",
+    "Key": "freezeVignette",
+    "Value": 1.5,
+    "Unit": "ratio",
+    "Note": "the picture narrows to this vignette as she freezes"
+  },
+  {
+    "Name": "1_6__freezeDesaturate",
+    "Scene": "1_6",
+    "Key": "freezeDesaturate",
+    "Value": 0.35,
+    "Unit": "ratio",
+    "Note": "and greys to this"
+  },
+  {
+    "Name": "1_6__attackVolume",
+    "Scene": "1_6",
+    "Key": "attackVolume",
+    "Value": 1.1,
+    "Unit": "ratio",
+    "Note": "the attack's take out of the phone (linear)"
+  },
+  {
+    "Name": "1_6__beepsVolume",
+    "Scene": "1_6",
+    "Key": "beepsVolume",
+    "Value": 0.8,
+    "Unit": "ratio",
+    "Note": "the three beeps (linear)"
+  },
+  {
+    "Name": "1_6__holdAfter",
+    "Scene": "1_6",
+    "Key": "holdAfter",
+    "Value": 4,
+    "Unit": "s",
+    "Note": "she stands there this long after the beeps"
+  },
+  {
+    "Name": "1_6__fadeOutEnd",
+    "Scene": "1_6",
+    "Key": "fadeOutEnd",
+    "Value": 3.5,
+    "Unit": "s",
+    "Note": "then the picture goes to black over this"
+  },
+  {
+    "Name": "1_7__clockStart",
+    "Scene": "1_7",
+    "Key": "clockStart",
+    "Value": 11640,
+    "Unit": "s",
+    "Note": "the decoder clock when the scene opens (3:14 AM, seconds after midnight)"
+  },
+  {
+    "Name": "1_7__clockDoze",
+    "Scene": "1_7",
+    "Key": "clockDoze",
+    "Value": 17520,
+    "Unit": "s",
+    "Note": "after the first time cut (4:52 AM)"
+  },
+  {
+    "Name": "1_7__clockDawn",
+    "Scene": "1_7",
+    "Key": "clockDawn",
+    "Value": 22020,
+    "Unit": "s",
+    "Note": "after the second (6:07 AM)"
+  },
+  {
+    "Name": "1_7__clockRate",
+    "Scene": "1_7",
+    "Key": "clockRate",
+    "Value": 0.1,
+    "Unit": "ratio",
+    "Note": "night minutes per game second between the cuts"
+  },
+  {
+    "Name": "1_7__peterRings",
+    "Scene": "1_7",
+    "Key": "peterRings",
+    "Value": 4,
+    "Unit": "count",
+    "Note": "rings before Peter's number rings out"
+  },
+  {
+    "Name": "1_7__danaRings",
+    "Scene": "1_7",
+    "Key": "danaRings",
+    "Value": 5,
+    "Unit": "count",
+    "Note": "rings before Dana's does"
+  },
+  {
+    "Name": "1_7__redialLineEvery",
+    "Scene": "1_7",
+    "Key": "redialLineEvery",
+    "Value": 1,
+    "Unit": "count",
+    "Note": "'Come on, come on, come on.' on every Nth redial after the first (1 = every one)"
+  },
+  {
+    "Name": "1_7__escalateAfter",
+    "Scene": "1_7",
+    "Key": "escalateAfter",
+    "Value": 70,
+    "Unit": "s",
+    "Note": "the escalation starts this long after the scene opens even if she never calls"
+  },
+  {
+    "Name": "1_7__callNudge",
+    "Scene": "1_7",
+    "Key": "callNudge",
+    "Value": 30,
+    "Unit": "s",
+    "Note": "re-show the call hint after this long without a call"
+  },
+  {
+    "Name": "1_7__bleedStagger",
+    "Scene": "1_7",
+    "Key": "bleedStagger",
+    "Value": 4.5,
+    "Unit": "s",
+    "Note": "between one neighbour's screen and the next"
+  },
+  {
+    "Name": "1_7__bleedStatic",
+    "Scene": "1_7",
+    "Key": "bleedStatic",
+    "Value": 0.06,
+    "Unit": "ratio",
+    "Note": "the picture's static while the walls glow (renderer, owner 1_7_bleed)"
+  },
+  {
+    "Name": "1_7__knockToLine",
+    "Scene": "1_7",
+    "Key": "knockToLine",
+    "Value": 1.6,
+    "Unit": "s",
+    "Note": "from the last knock to 'Peter?'"
+  },
+  {
+    "Name": "1_7__peepAutoBlink",
+    "Scene": "1_7",
+    "Key": "peepAutoBlink",
+    "Value": 8,
+    "Unit": "s",
+    "Note": "she blinks on her own this long into the look-through"
+  },
+  {
+    "Name": "1_7__peepFoundHold",
+    "Scene": "1_7",
+    "Key": "peepFoundHold",
+    "Value": 1.3,
+    "Unit": "s",
+    "Note": "looking at the thing this long makes her blink"
+  },
+  {
+    "Name": "1_7__peepFoundDot",
+    "Scene": "1_7",
+    "Key": "peepFoundDot",
+    "Value": 0.975,
+    "Unit": "ratio",
+    "Note": "how centred on the thing counts as looking at it (view dot)"
+  },
+  {
+    "Name": "1_7__peepAfterBlink",
+    "Scene": "1_7",
+    "Key": "peepAfterBlink",
+    "Value": 1.8,
+    "Unit": "s",
+    "Note": "the empty landing held before she steps back"
+  },
+  {
+    "Name": "1_7__dozeAfter",
+    "Scene": "1_7",
+    "Key": "dozeAfter",
+    "Value": 35,
+    "Unit": "s",
+    "Note": "the night moves on by itself this long after the peephole"
+  },
+  {
+    "Name": "1_7__timeCutBlack",
+    "Scene": "1_7",
+    "Key": "timeCutBlack",
+    "Value": 3.2,
+    "Unit": "s",
+    "Note": "black held at a time cut while the clock rolls"
+  },
+  {
+    "Name": "1_7__suitAfter",
+    "Scene": "1_7",
+    "Key": "suitAfter",
+    "Value": 9,
+    "Unit": "s",
+    "Note": "after the first time cut, her suit wakes"
+  },
+  {
+    "Name": "1_7__suitWarnToBurst",
+    "Scene": "1_7",
+    "Key": "suitWarnToBurst",
+    "Value": 1.3,
+    "Unit": "s",
+    "Note": "the crackle's warning before the screen comes on"
+  },
+  {
+    "Name": "1_7__suitPostStatic",
+    "Scene": "1_7",
+    "Key": "suitPostStatic",
+    "Value": 0.22,
+    "Unit": "ratio",
+    "Note": "the picture's static while the suit plays (halved with REDUCE FLASHING)"
+  },
+  {
+    "Name": "1_7__suitDieAfter",
+    "Scene": "1_7",
+    "Key": "suitDieAfter",
+    "Value": 3,
+    "Unit": "s",
+    "Note": "it keeps playing this long after the plug is out"
+  },
+  {
+    "Name": "1_7__dawnAfter",
+    "Scene": "1_7",
+    "Key": "dawnAfter",
+    "Value": 6,
+    "Unit": "s",
+    "Note": "the silence after it dies before the night turns"
+  },
+  {
+    "Name": "1_7__dawnRamp",
+    "Scene": "1_7",
+    "Key": "dawnRamp",
+    "Value": 7,
+    "Unit": "s",
+    "Note": "the grey coming up after the second cut"
+  },
+  {
+    "Name": "1_7__slamLookDot",
+    "Scene": "1_7",
+    "Key": "slamLookDot",
+    "Value": 0.8,
+    "Unit": "ratio",
+    "Note": "facing the window this squarely (view dot) at the sill arms the slam"
+  },
+  {
+    "Name": "1_7__slamLookHold",
+    "Scene": "1_7",
+    "Key": "slamLookHold",
+    "Value": 0.7,
+    "Unit": "s",
+    "Note": "held that long"
+  },
+  {
+    "Name": "1_7__slamToBlack",
+    "Scene": "1_7",
+    "Key": "slamToBlack",
+    "Value": 2.4,
+    "Unit": "s",
+    "Note": "after the slam: she falls back, the picture goes"
+  },
+  {
+    "Name": "1_7__windowNudge",
+    "Scene": "1_7",
+    "Key": "windowNudge",
+    "Value": 30,
+    "Unit": "s",
+    "Note": "re-show the window objective's hint after this long"
+  },
+  {
+    "Name": "1_7__bedRoom",
+    "Scene": "1_7",
+    "Key": "bedRoom",
+    "Value": 0.07,
+    "Unit": "ratio",
+    "Note": "room air at night (linear)"
+  },
+  {
+    "Name": "1_8__eyeSeated",
+    "Scene": "1_8",
+    "Key": "eyeSeated",
+    "Value": 82,
+    "Unit": "cm",
+    "Note": "her eye height sitting on the floor against the couch"
+  },
+  {
+    "Name": "1_8__openFade",
+    "Scene": "1_8",
+    "Key": "openFade",
+    "Value": 4.5,
+    "Unit": "s",
+    "Note": "the grey coming up from black"
+  },
+  {
+    "Name": "1_8__ringAfter",
+    "Scene": "1_8",
+    "Key": "ringAfter",
+    "Value": 4,
+    "Unit": "s",
+    "Note": "from the picture to the first ring"
+  },
+  {
+    "Name": "1_8__rings",
+    "Scene": "1_8",
+    "Key": "rings",
+    "Value": 3,
+    "Unit": "count",
+    "Note": "rings before she answers on her own (Phone answers sooner)"
+  },
+  {
+    "Name": "1_8__lookYawRange",
+    "Scene": "1_8",
+    "Key": "lookYawRange",
+    "Value": 70,
+    "Unit": "deg",
+    "Note": "how far she can turn her head either side while she sits"
+  },
+  {
+    "Name": "1_8__afterCall",
+    "Scene": "1_8",
+    "Key": "afterCall",
+    "Value": 2.2,
+    "Unit": "s",
+    "Note": "the silence after Dana hangs up"
+  },
+  {
+    "Name": "1_8__photoTurn",
+    "Scene": "1_8",
+    "Key": "photoTurn",
+    "Value": 3.4,
+    "Unit": "s",
+    "Note": "her look moving to the photo by the door"
+  },
+  {
+    "Name": "1_8__photoHold",
+    "Scene": "1_8",
+    "Key": "photoHold",
+    "Value": 4,
+    "Unit": "s",
+    "Note": "held on the photo"
+  },
+  {
+    "Name": "1_8__blackHold",
+    "Scene": "1_8",
+    "Key": "blackHold",
+    "Value": 2.5,
+    "Unit": "s",
+    "Note": "black after the cut, before the demo moves on"
+  },
+  {
+    "Name": "1_8__bedRoom",
+    "Scene": "1_8",
+    "Key": "bedRoom",
+    "Value": 0.06,
+    "Unit": "ratio",
+    "Note": "room air at dawn (linear)"
   },
   {
     "Name": "end__black",

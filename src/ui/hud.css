@@ -1825,10 +1825,13 @@ html:not(.pixel-font) #hud {
  * box matches the interaction prompt, a 1-pixel bar under it fills while
  * Interact is held (CutsceneSystem moves it in whole HUD pixels).
  */
+/* the card is as wide as its words (fit-content, centred), so its rules span the longest line (ART r10 #11) */
 #card .card {
   position: absolute;
   left: 0;
   right: 0;
+  margin: 0 auto;
+  width: fit-content;
   top: 50%;
   transform: translateY(-50%);
   display: flex;
@@ -1883,7 +1886,8 @@ html:not(.pixel-font) #hud {
   display: none;
 }
 #card .card .rule {
-  width: calc(var(--u) * 96);
+  align-self: stretch;
+  min-width: calc(var(--u) * 96);
   height: var(--u);
   background: var(--faint);
   box-shadow: 0 var(--u) 0 0 #000;

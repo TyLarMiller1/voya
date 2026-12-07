@@ -124,6 +124,8 @@ describe('scares.json validation', () => {
 
   it(`the demo has at most ${MAX_JUMP_SCARES} jump scares (test-room demos do not count)`, () => {
     const d = fresh();
+    // count from none: the story's own jump scares (1.7's window slam, ...) are set aside
+    for (const [k, v] of Object.entries(d.scares!.scares)) if (v.jump && v.scene !== 'test_room') delete d.scares!.scares[k];
     const story = d.scenes.order.filter((s) => s !== 'end').slice(0, 4);
     story.forEach((s, i) => (d.scares!.scares[`j${i}`] = { kind: 'staticCutout', scene: s, jump: true }));
     expect(checkData(d, sceneModuleFiles()).errors.join('\n')).toMatch(/jump scares/);

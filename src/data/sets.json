@@ -98,7 +98,11 @@
         {"id": "window", "type": "point", "color": "#3a5664", "intensity": 17, "pos": [-0.3, 2.9, -7.0], "range": 13, "variant": "night", "note": "the window by night: the street's cold glow (far out, like the morning's, so the reveals only catch a graze)"},
         {"id": "tv", "type": "point", "color": "#7aa8e8", "intensity": 4.5, "pos": [-2.25, 0.85, -0.1], "range": 3.4, "flicker": "tv", "variant": "night", "note": "the TV by night"},
         {"id": "lamp", "type": "spot", "color": "#ffb36a", "intensity": 5, "pos": [-2.38333, 0.99133, -2.15733], "socket": "model.apt.desk_lamp:Light", "range": 2.6, "target": [-2.18333, 0.76, -2.05733], "angle": 51.56620156, "penumbra": 0.6, "variant": "night", "note": "the desk lamp by night"},
-        {"id": "hood", "type": "point", "color": "#ffd29a", "intensity": 1.6, "pos": [2.55, 1.55, -1.05], "socket": "model.apt.kitchenette:Light", "offset": [0, -0.05, 0], "range": 2.2, "variant": "night", "note": "the hood light by night"}
+        {"id": "hood", "type": "point", "color": "#ffd29a", "intensity": 1.6, "pos": [2.55, 1.55, -1.05], "socket": "model.apt.kitchenette:Light", "offset": [0, -0.05, 0], "range": 2.2, "variant": "night", "note": "the hood light by night"},
+        {"id": "window", "type": "spot", "color": "#94a0ac", "intensity": 34, "pos": [-0.705, 3.13, -4.19], "target": [-0.2, 0.3, -0.6], "range": 9, "angle": 26, "penumbra": 0.9, "variant": "dawn", "note": "dawn (1.7's last minutes, 1.8): no sun yet, the sky's flat grey through the blinds, soft-edged; the same cone as the morning's, cooler and a third of it"},
+        {"id": "tv", "type": "point", "color": "#7aa4ec", "intensity": 2.2, "pos": [-2.25, 0.85, -0.1], "range": 3.2, "flicker": "tv", "variant": "dawn", "note": "the set that will not turn off, still on at dawn: a cold accent under the grey"},
+        {"id": "lamp", "type": "spot", "color": "#ffb36a", "intensity": 3.6, "pos": [-2.38333, 0.99133, -2.15733], "socket": "model.apt.desk_lamp:Light", "range": 2.6, "target": [-2.18333, 0.76, -2.05733], "angle": 51.56620156, "penumbra": 0.6, "variant": "dawn", "note": "the desk lamp left on all night, sallow against the dawn"},
+        {"id": "hood", "type": "point", "color": "#ffd29a", "intensity": 1.2, "pos": [2.55, 1.55, -1.05], "socket": "model.apt.kitchenette:Light", "offset": [0, -0.05, 0], "range": 2.2, "variant": "dawn", "note": "the hood light, still on"}
       ],
       "bake": {
         "morning": [
@@ -109,7 +113,8 @@
           {"id": "hood", "pos": [2.55, 1.5, -1.05], "radius": 2.5, "color": [0.95, 0.6, 0.26], "wrap": 0.3, "dir": [0, -1, 0], "pow": 1.5, "note": "the hood light over the hob: the counter, the tiles, the boards and the walls of the kitchen end in a warm pool"},
           {"id": "landing_line", "pos": [1.65, 0.0, 2.43], "radius": 0.55, "color": [0.55, 0.36, 0.15], "wrap": 0, "pow": 2, "note": "the landing's bulb leaking under the front door: a thin warm line on the boards..."},
           {"id": "landing_throw", "pos": [1.65, 0.03, 2.12], "radius": 1.75, "color": [0.62, 0.42, 0.2], "wrap": 0.55, "pow": 1.3, "note": "...thrown up the inside of the leaf and onto the locks off the boards it lights"},
-          {"id": "daylight_cross", "pos": [-0.3, 1.7, -2.5], "radius": 7.0, "color": [0.15, 0.152, 0.152], "wrap": 0.4, "dir": [0, 0, 1], "pow": 1.1, "note": "the overcast filling the room as far as the south wall: grey, flat, enough to read the door, the locks and the suit"},
+          {"id": "daylight_cross", "pos": [-0.3, 1.7, -2.5], "radius": 7.0, "color": [0.15, 0.152, 0.152], "wrap": 0.4, "dir": [0, 0, 1], "pow": 1.45, "note": "the overcast filling the room as far as the south wall: grey, enough to read the door, the locks and the suit, falling off faster so the corners stay starved (ART r10 #10: the morning read flat)"},
+          {"id": "window_key", "pos": [-0.35, 0.95, -1.45], "radius": 2.3, "color": [0.3, 0.29, 0.26], "wrap": 0.15, "dir": [0, -0.3304, 0.9438], "pow": 1.9, "note": "the window's soft key: the boards under the sun's bars, the couch's back and arm that face the window, so the middle of the room is the one lit thing in it (ART r10 #10)"},
           {"id": "suit_screen", "pos": [2.55, 1.41, 2.1], "radius": 1.15, "color": [0.2, 0.24, 0.24], "wrap": 0.35, "pow": 1.6, "note": "the suit's standby screen: a breath of cold static light on its straps, the wall round it, the door's edge"},
           {"id": "charger_led", "pos": [2.45, 0.34, 2.32], "radius": 0.6, "color": [0.5, 0.1, 0.05], "wrap": 0.2, "pow": 2, "note": "the charger's red LED low on the wall: the outlet, the cable, a smear on the boards"}
         ],
@@ -121,6 +126,16 @@
           {"id": "landing_throw", "pos": [1.65, 0.03, 2.12], "radius": 1.75, "color": [0.6, 0.38, 0.16], "wrap": 0.55, "pow": 1.4},
           {"id": "suit_screen", "pos": [2.55, 1.41, 2.1], "radius": 1.3, "color": [0.26, 0.3, 0.3], "wrap": 0.35, "pow": 1.5},
           {"id": "charger_led", "pos": [2.45, 0.34, 2.32], "radius": 0.7, "color": [0.6, 0.12, 0.06], "wrap": 0.2, "pow": 2}
+        ],
+        "dawn": [
+          {"id": "window", "pos": [-0.3, 1.5, -2.5], "radius": 4.6, "color": [0.16, 0.17, 0.19], "wrap": 0.55, "dir": [0, 0, 1], "pow": 1.5, "note": "dawn through the window: a cold grey on what faces it, falling off across the room"},
+          {"id": "sill", "pos": [-0.3, 0.3, -1.9], "radius": 1.6, "color": [0.1, 0.108, 0.118], "wrap": 0.3, "pow": 1.6},
+          {"id": "tv", "pos": [-2.4, 0.8, -0.1], "radius": 2.8, "color": [0.12, 0.2, 0.4], "wrap": 0.3, "dir": [1, 0, 0], "pow": 1.4},
+          {"id": "desk_lamp", "pos": [-2.62, 1.12, -2.2], "radius": 1.3, "color": [1.1, 0.62, 0.26], "wrap": 0.2, "pow": 1.8},
+          {"id": "hood", "pos": [2.55, 1.5, -1.05], "radius": 2.2, "color": [0.55, 0.36, 0.16], "wrap": 0.3, "dir": [0, -1, 0], "pow": 1.5},
+          {"id": "landing_line", "pos": [1.65, 0.0, 2.43], "radius": 0.6, "color": [0.6, 0.39, 0.16], "wrap": 0, "pow": 2},
+          {"id": "landing_throw", "pos": [1.65, 0.03, 2.12], "radius": 1.7, "color": [0.5, 0.32, 0.14], "wrap": 0.55, "pow": 1.4},
+          {"id": "daylight_cross", "pos": [-0.3, 1.7, -2.5], "radius": 7.0, "color": [0.065, 0.07, 0.078], "wrap": 0.4, "dir": [0, 0, 1], "pow": 1.1, "note": "the grey reaching the south wall: the door, the photo and the dead suit read, barely"}
         ]
       },
       "bakeModel": {
@@ -143,6 +158,16 @@
             {"id": "landing", "min": [-1000, -1000, 2.5], "max": [1000, 1000, 1000], "mode": "bulb", "base": [0.05, 0.045, 0.035], "color": [0.85, 0.58, 0.25], "pos": [1.6, 2.3, 3.25], "radius": 4.2, "wrap": 0.4, "pow": 1.5}
           ],
           "note": "blue-black bounce, flat across the room (no daylight gradient)"
+        },
+        "dawn": {
+          "room": {"min": [-3, 0, -2.4], "max": [3, 2.6, 2.4]}, "corner": 0.9, "bounce": 0.62, "bounceColor": [0.054, 0.058, 0.064], "height": [0.45, 0.55], "window": [0.45, 0.55], "faces": [0.6, 1, 1.15],
+          "glint": {"pos": [-0.3, 1.6, -2.5], "color": [0.5, 0.54, 0.6], "note": "the brass catches the grey of the window"},
+          "volumes": [
+            {"id": "street", "min": [-1000, -1000, -1000], "max": [1000, 1000, -2.62], "mode": "flat", "color": [0.25, 0.27, 0.3], "faces": [1.05, 0.82, 0.45], "note": "outside the window at dawn: the street and the tenement opposite in the first grey"},
+            {"id": "below", "min": [-1000, -1000, -1000], "max": [1000, -0.4, 1000], "mode": "flat", "color": [0.25, 0.27, 0.3], "faces": [1.05, 0.82, 0.45]},
+            {"id": "landing", "min": [-1000, -1000, 2.5], "max": [1000, 1000, 1000], "mode": "bulb", "base": [0.05, 0.045, 0.035], "color": [0.85, 0.58, 0.25], "pos": [1.6, 2.3, 3.25], "radius": 4.2, "wrap": 0.4, "pow": 1.5}
+          ],
+          "note": "dawn (1.8): the grey bounce, more toward the window, starved in the corners; the lamp and the set still on from the night"
         }
       },
       "glows": [
@@ -154,7 +179,12 @@
         {"id": "door", "color": "#d89850", "opacity": 0.07, "variant": "morning", "quads": [{"size": [0.8, 0.12], "pos": [1.65, 0.006, 2.37], "rx": -90}], "note": "the landing's light under the front door"},
         {"id": "door", "color": "#d89850", "opacity": 0.12, "variant": "night", "quads": [{"size": [0.8, 0.12], "pos": [1.65, 0.006, 2.37], "rx": -90}]},
         {"id": "lamp", "color": "#ffb060", "opacity": 0.18, "variant": "morning", "quads": [{"size": [0.7, 0.5], "pos": [-2.55, 0.772, -2.15], "rx": -90}], "note": "the desk lamp's pool on the bench top"},
-        {"id": "lamp", "color": "#ffb060", "opacity": 0.28, "variant": "night", "quads": [{"size": [0.7, 0.5], "pos": [-2.55, 0.772, -2.15], "rx": -90}]}
+        {"id": "lamp", "color": "#ffb060", "opacity": 0.28, "variant": "night", "quads": [{"size": [0.7, 0.5], "pos": [-2.55, 0.772, -2.15], "rx": -90}]},
+        {"id": "tv", "color": "#6f9fdc", "opacity": 0.15, "variant": "dawn", "quads": [{"size": [1.9, 1.7], "pos": [-1.95, 0.012, -0.1], "rx": -90}]},
+        {"id": "window", "color": "#8e9aa6", "opacity": 0.08, "variant": "dawn", "quads": [{"size": [2.0, 1.3], "pos": [-0.3, 0.008, -1.85], "rx": -90}], "note": "the grey sky's patch under the window"},
+        {"id": "blinds", "color": "#9aa6b2", "opacity": 0.1, "falloff": "flat", "variant": "dawn", "quads": [{"size": [0.49, 0.199], "pos": [-0.443, 0.004, -1.153], "rx": -90, "c": 1.0}, {"size": [0.07, 0.547], "pos": [-0.163, 0.004, -0.978], "rx": -90, "c": 1.0}, {"size": [0.065, 0.647], "pos": [-0.095, 0.004, -0.928], "rx": -90, "c": 1.0}, {"size": [0.626, 0.647], "pos": [0.28, 0.004, -0.928], "rx": -90, "c": 1.0}, {"size": [0.79, 0.05], "pos": [0.314, 0.004, 0.204], "rx": -90, "c": 0.9}, {"size": [0.72, 0.05], "pos": [0.335, 0.004, 0.104], "rx": -90, "c": 0.9}, {"size": [0.72, 0.05], "pos": [0.321, 0.004, 0.004], "rx": -90, "c": 0.9}, {"size": [0.72, 0.05], "pos": [0.307, 0.004, -0.096], "rx": -90, "c": 0.9}, {"size": [0.72, 0.05], "pos": [0.293, 0.004, -0.195], "rx": -90, "c": 0.9}, {"size": [0.72, 0.05], "pos": [0.279, 0.004, -0.295], "rx": -90, "c": 0.9}, {"size": [0.72, 0.05], "pos": [0.265, 0.004, -0.395], "rx": -90, "c": 0.9}, {"size": [0.72, 0.05], "pos": [0.251, 0.004, -0.495], "rx": -90, "c": 0.9}, {"size": [0.14, 0.05], "pos": [-0.584, 0.47, -0.387], "rx": -90, "c": 0.8}, {"size": [0.14, 0.05], "pos": [-0.598, 0.47, -0.487], "rx": -90, "c": 0.8}, {"size": [0.538, 0.263], "pos": [-0.479, 0.212, -1.035], "ry": 180, "c": 0.85}, {"size": [0.538, 0.032], "pos": [-0.479, 0.584, -1.035], "ry": 180, "c": 0.8}, {"size": [0.538, 0.039], "pos": [-0.479, 0.509, -1.035], "ry": 180, "c": 0.8}, {"size": [0.538, 0.039], "pos": [-0.479, 0.43, -1.035], "ry": 180, "c": 0.8}], "note": "dawn: the blind's bars on the boards, soft and cold (the same slats as the morning's sun, the sky's grey through them)"},
+        {"id": "door", "color": "#d89850", "opacity": 0.08, "variant": "dawn", "quads": [{"size": [0.8, 0.12], "pos": [1.65, 0.006, 2.37], "rx": -90}]},
+        {"id": "lamp", "color": "#ffb060", "opacity": 0.22, "variant": "dawn", "quads": [{"size": [0.7, 0.5], "pos": [-2.55, 0.772, -2.15], "rx": -90}]}
       ],
       "placements": [
         {"asset": "model.apt.floor", "pos": [0, 0, 0], "surface": "wood"},
@@ -190,6 +220,12 @@
         {"asset": "model.apt.console_table", "pos": [0.55, 0, 2.27], "rotY": 180},
         {"asset": "model.apt.mail_pile", "pos": [1.6, 0, 2.05], "rotY": 20, "collide": false},
         {"asset": "model.apt.ceiling_light", "pos": [0.2, 2.55, 0], "collide": false}
+      ]
+    },
+    "apartment_landing": {
+      "frame": "The landing outside Leah's front door (1.7), the apartment's room space (the hallway shell SM_Apt_Hallway runs x -1.5..5.5, z 2.55..3.95, ceiling 2.5): the fittings the night adds to it: the landing's bare bulb on its flex over her door, the one that flickers (its baked light is apartment bakeModel volume 'landing').",
+      "placements": [
+        {"asset": "model.fixture.pendant", "pos": [1.6, 2.5, 3.25], "emit": "bulb", "name": "landing_bulb"}
       ]
     },
     "peter_home": {
@@ -344,7 +380,7 @@
         {"asset": "model.city.tenement_b", "pos": [-9.5, 0.15, -40.5], "rotY": 180, "tag": "main_south"},
         {"asset": "model.city.tenement_a", "pos": [-16.5, 0.15, -40.5], "rotY": 180, "tag": "main_south"},
         {"asset": "model.city.shopfront_shuttered", "pos": [-24.5, 0.15, -40.5], "rotY": 180, "tag": "main_south"},
-        {"asset": "model.city.shopfront_laundry", "pos": [10.5, 0.15, -40.5], "rotY": 180, "tag": "main_south"},
+        {"asset": "model.city.shopfront_shuttered", "pos": [10.5, 0.15, -40.5], "rotY": 180, "tag": "main_south"},
         {"asset": "model.city.tenement_a", "pos": [18.5, 0.15, -40.5], "rotY": 180, "tag": "main_south"},
         {"asset": "model.city.tenement_b", "pos": [25.5, 0.15, -40.5], "rotY": 180, "tag": "main_south"},
         {"asset": "model.city.shopfront_shuttered", "pos": [32.5, 0.15, -40.5], "rotY": 180, "tag": "main_south"},
@@ -355,7 +391,7 @@
         {"asset": "model.city.tenement_b", "pos": [17, 0.15, -53.5], "tag": "main_north"},
         {"asset": "model.city.shopfront_pawn", "pos": [24, 0.15, -53.5], "tag": "main_north"},
         {"asset": "model.city.okoye_repair", "pos": [31, 0.15, -53.5], "emit": "sign", "name": "okoye_repair", "tag": "main_north"},
-        {"asset": "model.city.shopfront_laundry", "pos": [38, 0.15, -53.5], "tag": "main_north"},
+        {"asset": "model.city.shopfront_shuttered", "pos": [38, 0.15, -53.5], "tag": "main_north"},
         {"asset": "model.city.tenement_b", "pos": [45, 0.15, -53.5], "tag": "main_north"},
         {"asset": "model.city.billboard_halcyon", "pos": [0, 0.15, -58], "tag": "lot"},
         {"asset": "model.city.tenement_a", "pos": [-2, 0.15, -62.5], "tag": "lot"},
@@ -541,6 +577,7 @@
         {"asset": "model.city.car_sedan_b", "pos": [14.2, 0, -49.55], "tag": "furniture"},
         {"asset": "model.city.car_sedan", "pos": [38.5, 0, -49.55], "rotY": 180, "tag": "furniture"},
         {"asset": "model.city.decal_hopscotch", "pos": [5, 0.15, -25], "collide": false, "tag": "furniture"},
+        {"asset": "model.city.decal_puddle_b", "pos": [5.12, 0.156, -25.45], "rotY": 74, "collide": false, "water": [0.9, 0.4], "tag": "furniture"},
         {"asset": "model.city.decal_puddle_a", "pos": [1.6, 0, -19.5], "collide": false, "water": [1.2, 0.55], "tag": "furniture"},
         {"asset": "model.city.decal_puddle_b", "pos": [5.3, 0.15, -17.4], "collide": false, "water": [1, 0.45], "tag": "furniture"},
         {"asset": "model.city.decal_puddle_a", "pos": [-1.4, 0, -33], "rotY": 90, "collide": false, "water": [1.2, 0.55], "tag": "furniture"},
@@ -608,7 +645,7 @@
         {"asset": "model.city.tenement_b", "pos": [59, 0.15, -53.5], "tag": "far_main_east"},
         {"asset": "model.city.shopfront_pawn", "pos": [66, 0.15, -53.5], "tag": "far_main_east"},
         {"asset": "model.city.tenement_b", "pos": [47.5, 0.15, -40.5], "rotY": 180, "tag": "far_main_east"},
-        {"asset": "model.city.shopfront_laundry", "pos": [54.5, 0.15, -40.5], "rotY": 180, "tag": "far_main_east"},
+        {"asset": "model.city.shopfront_shuttered", "pos": [54.5, 0.15, -40.5], "rotY": 180, "tag": "far_main_east"},
         {"asset": "model.city.tenement_b", "pos": [61.5, 0.15, -40.5], "rotY": 180, "tag": "far_main_east"},
         {"asset": "model.city.shopfront_shuttered", "pos": [68.5, 0.15, -40.5], "rotY": 180, "tag": "far_main_east"},
         {"asset": "model.city.tenement_b", "pos": [68.5, 0, -50.5], "rotY": -90, "tag": "far_main_east"},

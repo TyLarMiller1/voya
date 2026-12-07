@@ -30,7 +30,7 @@ const { module: dsp } = await runnerImport(join(ROOT, 'src/audio/dsp.ts'), { con
 const manifest = JSON.parse(readFileSync(join(ROOT, 'src/data/assets.json'), 'utf8'));
 
 /** The placeholders redesigned as modelled foley (foley.ts) plus the ones placeholderAudio renders for them. */
-const REDESIGNED = new Set([...Object.keys(pa.SYNTH_LEVELS.foley), 'stepWood', 'tvProgramme', 'scream']);
+const REDESIGNED = new Set([...Object.keys(pa.SYNTH_LEVELS.foley), ...Object.keys(pa.SYNTH_LEVELS.night ?? {}), 'stepWood', 'tvProgramme', 'scream']);
 
 function wav(x) {
   const n = x.length;

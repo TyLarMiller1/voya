@@ -544,6 +544,86 @@
    "sha1": "86f8835f2e38e56f21904d80a809620067bf0213"
   },
   {
+   "id": "sfx.apt.knock",
+   "synth": "knockSlow",
+   "loop": false,
+   "seconds": 2.6,
+   "lufsM": -21,
+   "lufsS": -25.4,
+   "peakDb": -7.2,
+   "sha1": "0b09c80fe2facf1c72b104c00c78ad4f7fe2d5c9"
+  },
+  {
+   "id": "sfx.apt.plug.yank",
+   "synth": "plugYank",
+   "loop": false,
+   "seconds": 0.5,
+   "lufsM": -27,
+   "lufsS": -35.8,
+   "peakDb": -12.5,
+   "sha1": "652c0b54c29b3981fe932501384b6e79a82e3237"
+  },
+  {
+   "id": "sfx.apt.suit.wake",
+   "synth": "suitWarn",
+   "loop": false,
+   "seconds": 1.1,
+   "lufsM": -22,
+   "lufsS": -30.3,
+   "peakDb": -8.3,
+   "sha1": "5d60eba96f3eee7a164efb0d62610b5a5ac2b83f"
+  },
+  {
+   "id": "sfx.apt.suit.burst",
+   "synth": "suitBurst",
+   "loop": false,
+   "seconds": 1.6,
+   "lufsM": -15,
+   "lufsS": -21.7,
+   "peakDb": -7.7,
+   "sha1": "cec248620101c79d060abd296cdccad218173a1a"
+  },
+  {
+   "id": "sfx.apt.suit.dead",
+   "synth": "tvOff",
+   "loop": false,
+   "seconds": 0.55,
+   "lufsM": -22.1,
+   "lufsS": -30.9,
+   "peakDb": -7.6,
+   "sha1": "712a25920bdbeb7d7692de1c0db8fdf1b3cc4767"
+  },
+  {
+   "id": "sfx.apt.landing.buzz",
+   "synth": "tubeBuzz",
+   "loop": true,
+   "seconds": 6.7,
+   "lufsM": -15.6,
+   "lufsS": -16.1,
+   "peakDb": -12,
+   "sha1": "289cea61590ddf61d533075a87cecc13c23972ab"
+  },
+  {
+   "id": "amb.apt.dawn.birds",
+   "synth": "birdsMorning",
+   "loop": true,
+   "seconds": 19.1,
+   "lufsM": -9.5,
+   "lufsS": -15,
+   "peakDb": -4.7,
+   "sha1": "7aa74cf027a14e3d2942e67bc3ca11e1273ebd97"
+  },
+  {
+   "id": "amb.apt.night.sirens",
+   "synth": "sirenDistant",
+   "loop": true,
+   "seconds": 9.4,
+   "lufsM": -6.8,
+   "lufsS": -9.2,
+   "peakDb": -5.5,
+   "sha1": "c7d2c300ee9645f56ce8457babb8d418548cbf4b"
+  },
+  {
    "id": "sfx.apt.photo.touch",
    "synth": "photoTouch",
    "loop": false,
@@ -552,6 +632,76 @@
    "lufsS": -39.5,
    "peakDb": -14.6,
    "sha1": "a48777b1d1b5a333355bdca5eb37284dc4b9a60f"
+  },
+  {
+   "id": "sfx.apt.kettle.on",
+   "synth": "switchClick",
+   "loop": false,
+   "seconds": 0.14,
+   "lufsM": -30.1,
+   "lufsS": -38.9,
+   "peakDb": -12.6,
+   "sha1": "86f8835f2e38e56f21904d80a809620067bf0213"
+  },
+  {
+   "id": "sfx.apt.kettle.boil",
+   "synth": "kettleBoil",
+   "loop": false,
+   "seconds": 16.5,
+   "lufsM": -16.1,
+   "lufsS": -17,
+   "peakDb": -8.2,
+   "sha1": "34dbae47f70e0cf460478a9bc8cab23bab1bf2a8"
+  },
+  {
+   "id": "sfx.apt.tea.pour",
+   "synth": "teaPour",
+   "loop": false,
+   "seconds": 3.4,
+   "lufsM": -21,
+   "lufsS": -22.7,
+   "peakDb": -9.7,
+   "sha1": "89a88eaaf070994e555e9638fb64d5c0c6c1c08f"
+  },
+  {
+   "id": "amb.apt.suit.standby",
+   "synth": "screenHiss",
+   "loop": true,
+   "seconds": 6.9,
+   "lufsM": -7.9,
+   "lufsS": -8.1,
+   "peakDb": -3.6,
+   "sha1": "36819074073cf5acfff5eae30a638ab74cc0cf7e"
+  },
+  {
+   "id": "amb.line.steps",
+   "synth": "lineSteps",
+   "loop": true,
+   "seconds": 9.3,
+   "lufsM": -17.2,
+   "lufsS": -19,
+   "peakDb": -6.5,
+   "sha1": "d31d3adccac0b6e8492f87275ee0c3e14dcf7ce2"
+  },
+  {
+   "id": "sfx.line.attack",
+   "synth": "lineAttack",
+   "loop": false,
+   "seconds": 6.4,
+   "lufsM": -8.5,
+   "lufsS": -10.5,
+   "peakDb": -2.7,
+   "sha1": "8b872ca1cfe488320dc7ea8ebb3ca1dab1042797"
+  },
+  {
+   "id": "sfx.phone.ended",
+   "synth": "callEnded",
+   "loop": false,
+   "seconds": 0.87,
+   "lufsM": -21,
+   "lufsS": -27,
+   "peakDb": -19.3,
+   "sha1": "344a62d616d5db9851b160878edd846cfd62de63"
   },
   {
    "id": "amb.shop.hum",

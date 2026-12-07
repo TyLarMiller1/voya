@@ -209,6 +209,9 @@ export function dialogueTables(dialogue) {
       MaxRings: seq.phoneCall?.ring ? (ringObj(seq.phoneCall.ring).maxRings ?? 0) : 0,
       Pickup: seq.phoneCall?.ring ? (ringObj(seq.phoneCall.ring).pickup ?? 0.5) : 0,
       CallBack: seq.phoneCall?.ring ? (ringObj(seq.phoneCall.ring).callBack ?? 2.4) : 0,
+      // speakerphone (1.5 / 1.6): the call heard from the phone lying in the room; HangUp false = the far end dropped
+      Speaker: !!seq.phoneCall?.speaker,
+      HangUp: seq.phoneCall ? seq.phoneCall.hangUp !== false : false,
       OnAnswer: json(seq.phoneCall?.onAnswer ? convertActions(seq.phoneCall.onAnswer) : undefined),
       OnMissed: json(seq.phoneCall?.onMissed ? convertActions(seq.phoneCall.onMissed) : undefined),
       OnEnd: json(seq.phoneCall?.onEnd ? convertActions(seq.phoneCall.onEnd) : undefined),

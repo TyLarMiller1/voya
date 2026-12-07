@@ -71,10 +71,10 @@ export function actionTables(scenes: unknown, dialogue: unknown): Record<string,
 export const LIGHT_REF_DISTANCE_M: number;
 export const UE_EXPOSURE_EV100: number;
 export function lightIntensityUE(l: { type: string; intensity: number; decay?: number; range?: number }): { value: number; units: 'Candelas' | 'Lux'; refCm: number };
+export function toUEModelLocal(v: Vec3 | readonly number[], scale?: number): UEVector;
 /** Every scares.json instance key -> its DT_Scares column. */
 export const SCARE_COLUMNS: Record<string, string>;
 /** The scare library's parameter defaults (mirror of src/scares/scareLogic.ts SCARE_DEFAULTS). */
 export const SCARE_DEFAULTS: Record<string, Record<string, unknown>>;
 /** DT_Scares (one row per scares.json instance). */
 export function scareTables(scares: unknown): Record<string, Row[]>;
-export function toUEModelLocal(v: Vec3 | readonly number[], scale?: number): UEVector;
