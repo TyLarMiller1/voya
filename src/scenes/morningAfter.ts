@@ -17,15 +17,18 @@ import { staticBreath } from './apartmentNight/screenBleed';
  *  - She sits on the boards with her back to the couch (mark apt_floor_seat, eye at `eyeSeated`),
  *    facing the kitchen end; she cannot get up (move locked as `1_8:seated`), her head turns within
  *    `lookYawRange` (player.lookLimit). The room is ApartmentSet 'dawn' (sets.json apartment
- *    lights / bake / bakeModel / glows `dawn`: the sky's flat grey through the blind's slats, the
- *    lamp and the set still on from the night). The picture comes up out of black over `openFade`.
+ *    lights / bake / bakeModel / glows `dawn`: the sky's flat cold grey through the blind's slats
+ *    in bars on the boards and the couch, the key of the room; the lamp, the hood light and the
+ *    set still on from the night, small and sallow under it). The picture comes up out of black over `openFade`.
  *  - `ringAfter` s in, the phone in her hand rings (PhoneDialer.incoming: the bell, INCOMING and
  *    the name on the HUD panel and the phone's own LCD). Phone answers; after `rings` she answers
  *    on her own (a cinematic must not stall). The call plays as a phone call (the earpiece band,
  *    the open line) with no second ring; the LCD counts the call.
  *  - After it, `afterCall` s of silence, then her look goes to the photo by the door (move and
- *    look locked, eased over `photoTurn`), held `photoHold`, then a hard cut to black (silence
- *    under it, `blackHold`), and on.
+ *    look locked, eased over `photoTurn`) with a slow push in (the field of view to `photoFov` at
+ *    `photoPushRate`), held `photoHold`, then a hard cut to black (silence under it, `blackHold`),
+ *    and on. The photo is lit by the window's grey on the wall (sets.json bake.dawn photo_grey).
+ *  - The grade drains `dawnDesaturate` of the colour (renderer.desaturate; reset on exit).
  *
  * Unreal: L_Apartment with the dawn lighting scenario; the beat is a Level Sequence in first
  * person (the look a camera track blended from the player's view), the call BP_LeahPhone.
@@ -61,7 +64,7 @@ export default class MorningAfter extends BaseScene {
   }
 
   async load(ctx: GameContext): Promise<void> {
-    for (const [k, f] of [['eyeSeated', 0.82], ['openFade', 4.5], ['ringAfter', 4], ['rings', 3], ['lookYawRange', 70], ['afterCall', 2.2], ['photoTurn', 3.4], ['photoHold', 4], ['blackHold', 2.5], ['bedRoom', 0.06]] as const) {
+    for (const [k, f] of [['eyeSeated', 0.82], ['openFade', 4.5], ['ringAfter', 4], ['rings', 3], ['lookYawRange', 70], ['afterCall', 2.2], ['photoTurn', 3.4], ['photoHold', 4], ['blackHold', 2.5], ['bedRoom', 0.06], ['dawnDesaturate', 0.25], ['photoFov', 50], ['photoPushRate', 1.2]] as const) {
       this.n[k] = this.tuningValue(k, f);
     }
     this.set = new ApartmentSet(this, ctx, 'dawn');
@@ -89,6 +92,8 @@ export default class MorningAfter extends BaseScene {
     ctx.player.tuning.eyeCrouch = this.n.eyeSeated;
     ctx.player.pitch = -0.12;
     ctx.input.lock('1_8:seated', { move: true });
+    // the dawn's grade: the colour drained out of the room (the grey is the mood)
+    ctx.renderer.desaturate = Math.min(1, ctx.renderer.desaturate + this.n.dawnDesaturate);
     const yaw = ctx.player.yaw;
     const range = THREE.MathUtils.degToRad(this.n.lookYawRange);
     ctx.player.lookLimit = { yaw, yawRange: range, pitchMin: -0.6, pitchMax: 0.35, soft: 0.2 };
@@ -140,6 +145,9 @@ export default class MorningAfter extends BaseScene {
     this.turn.y1 = y1;
     this.turn.p1 = Math.atan2(dy, Math.hypot(dx, dz));
     this.turn.u = 0;
+    // a slow push in on the photo as her look gets there (the field of view comes back on exit)
+    ctx.player.fovTarget = this.n.photoFov;
+    ctx.player.fovRate = this.n.photoPushRate;
     if (!(await this.wait(this.n.photoTurn + this.n.photoHold))) return;
     // cut to black, the room's sound with it
     ctx.fade.cut(1);

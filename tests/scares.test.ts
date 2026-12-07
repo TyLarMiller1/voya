@@ -156,7 +156,7 @@ function rig(scares: ScaresData, sceneId = 'test_room') {
   } as unknown as GameContext;
   const sys = new ScareSystem();
   sys.init(ctx);
-  sys.onSceneEnter({ id: sceneId } as GameScene);
+  sys.prepareScene({ id: sceneId } as GameScene);
   return { sys, ctx, calls, events, flags };
 }
 
@@ -199,7 +199,7 @@ describe('ScareSystem', () => {
     expect(await sys.play('visit')).toBe(false);
     expect(flags.get(scareFlag('visit'))).toBeUndefined();
     sys.onSceneExit();
-    sys.onSceneEnter({ id: 'test_room' } as GameScene);
+    sys.prepareScene({ id: 'test_room' } as GameScene);
     const p = sys.play('visit');
     for (let i = 0; i < 60; i++) sys.update(1 / 60);
     expect(await p).toBe(true);

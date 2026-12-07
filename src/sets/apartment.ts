@@ -4,9 +4,9 @@ import type { GameContext } from '../core/Game';
 import { createPS1Material } from '../rendering/ps1Material';
 import { createGlowMaterial, createStaticMaterial } from '../assets/placeholderModels';
 import { bakePropMesh } from '../core/props';
-import type { BakeEmitterDef, BakeModelDef } from '../data/schema';
+import type { BakeEmitterDef, BakeModelDef, GlowDef } from '../data/schema';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { bakeEmitters, glowQuads } from '../rendering/lighting';
+import { bakeEmitters, glowMaterialFor, glowQuadGeometry, glowQuads } from '../rendering/lighting';
 
 /**
  * Leah's apartment: the hero set of Act 1 (1.1 by morning; 1.5-1.8 by night; 2.4/2.5).
@@ -88,8 +88,6 @@ const warnedMarks = new Set<string>();
 const clamp01 = (v: number): number => (v < 0 ? 0 : v > 1 ? 1 : v);
 
 const _inv = new THREE.Matrix4();
-const _m4 = new THREE.Matrix4();
-const _eul = new THREE.Euler();
 
 /**
  * The apartment's baked light for a time of day, all data (sets.json apartment `bakeModel.<mode>`,
@@ -254,6 +252,8 @@ export class ApartmentSet {
   tvGlow!: THREE.MeshLambertMaterial;
   /** The TV pool's opacity at rest (its glow's `opacity`): the scene's flicker scales it. */
   tvGlowBase = 0;
+  /** Every decal glow of this time of day by id with its rest opacity (a scene dims the street lamp's halo with the lamp). */
+  readonly glows = new Map<string, { mat: THREE.MeshLambertMaterial; base: number }>();
   windowLight!: THREE.PointLight;
   tvLight!: THREE.PointLight;
   /** The TV light's intensity at rest (sets.json apartment `lights` tv): the scene's flicker scales it. */
@@ -267,6 +267,14 @@ export class ApartmentSet {
    */
   streetLampMat!: THREE.MeshLambertMaterial;
   suitScreen!: THREE.MeshLambertMaterial;
+  /** The window's glass (a film over the street; 1.7 eases it from night to dawn: GLASS). */
+  glassMat!: THREE.MeshLambertMaterial;
+  /** The glass by time of day: its emissive film and opacity. */
+  static readonly GLASS: Record<ApartmentLight, { emissive: string; opacity: number }> = {
+    morning: { emissive: '#a4acae', opacity: 0.13 },
+    night: { emissive: '#1c2830', opacity: 0.35 },
+    dawn: { emissive: '#7a8088', opacity: 0.4 },
+  };
   readonly sockets = new Map<string, THREE.Vector3>();
   /** The window's glazing in world space (its `emit_glass` meshes' bounds; empty until build()): what she can see the street through. */
   readonly windowGlass = new THREE.Box3();
@@ -297,7 +305,10 @@ export class ApartmentSet {
     'model.apt.kitchenette', 'model.apt.fridge', 'model.apt.window', 'model.apt.radiator', 'model.apt.front_door',
     'model.apt.lock_thumb', 'model.apt.door_chain', 'model.apt.door_frame', 'model.apt.bathroom_door', 'model.apt.suit_hook',
     'model.apt.hung_suit', 'model.apt.photo', 'model.apt.console_table', 'model.apt.mail_pile', 'model.apt.bookshelf',
-    'model.apt.ceiling_light', 'model.apt.calendar', 'model.fixture.streetlamp', 'tex.tv.halcyon',
+    'model.apt.ceiling_light', 'model.apt.calendar', 'model.fixture.streetlamp', 'tex.tv.halcyon', 'tex.window.states',
+    // the street three floors down (sets.json apartment rows tagged street)
+    'model.city.car_sedan', 'model.city.car_sedan_b', 'model.city.trash_can', 'model.city.bin_bags', 'model.city.hydrant',
+    'model.city.decal_puddle_a', 'model.city.decal_puddle_b',
   ];
 
   private mat<T extends THREE.Material>(m: T): T {
@@ -331,7 +342,10 @@ export class ApartmentSet {
     const bulbMat = this.mat(createPS1Material({ color: '#000000', emissive: '#ffcf8a', noSnap: true }));
     // the glass: by day a thin grey film (13 %) over the street, so the tenement opposite reads through it with
     // its brick, sashes and shops (at 30 % it washed the view into a pale card)
-    const glass = this.mat(createPS1Material({ color: '#000000', emissive: day ? '#a4acae' : '#1c2830', transparent: true, opacity: day ? 0.13 : 0.35 }));
+    // at dawn a cold grey film (the overcast sky in the wet glass, ~#7a8088 where it is thickest), by night a dark one
+    const g = ApartmentSet.GLASS[this.mode];
+    const glass = this.mat(createPS1Material({ color: '#000000', emissive: g.emissive, transparent: true, opacity: g.opacity }));
+    this.glassMat = glass as THREE.MeshLambertMaterial;
     glass.emissiveMap = this.ctx.assets.getTexture('tex.tv.halcyon'); // set so placeProp leaves it; cleared below
     const hoodMat = this.mat(createPS1Material({ color: '#000000', emissive: '#ffe0b0', noSnap: true }));
     const ledMat = this.mat(createPS1Material({ color: '#000000', emissive: '#ff5030', noSnap: true }));
@@ -500,32 +514,48 @@ export class ApartmentSet {
     for (let i = 0; i < glows.length; i++) {
       const g = glows[i];
       if (g.variant !== undefined && g.variant !== this.mode) continue;
-      const m = this.mat(createGlowMaterial(g.color, g.opacity, false, g.falloff ?? 'radial'));
-      const geos: THREE.BufferGeometry[] = [];
-      for (const q of glowQuads(g)) {
-        const pg = new THREE.PlaneGeometry(q.w, q.h);
-        pg.applyMatrix4(_m4.makeRotationFromEuler(_eul.set(q.rx ?? 0, q.ry ?? 0, 0, 'YXZ')));
-        pg.translate(q.pos[0], q.pos[1], q.pos[2]);
-        pg.setAttribute('color', new THREE.BufferAttribute(new Float32Array(pg.getAttribute('position').count * 3).fill(q.c ?? 1), 3));
-        geos.push(pg);
-      }
-      if (!geos.length) continue;
-      const geo = geos.length === 1 ? geos[0] : mergeGeometries(geos, false)!;
-      if (geo !== geos[0]) for (const pg of geos) pg.dispose();
-      this.ownGeos.push(geo);
-      m.vertexColors = true;
-      const mesh = new THREE.Mesh(geo, m);
-      mesh.name = `glow:${g.id}`;
-      mesh.renderOrder = 1;
-      mesh.matrixAutoUpdate = false;
-      mesh.updateMatrix();
-      this.host.scene.add(mesh);
-      if (g.id === 'tv') {
+      const m = this.buildGlow(g, g.id);
+      if (m && g.id === 'tv') {
         this.tvGlow = m;
         this.tvGlowBase = g.opacity;
       }
     }
     this.tvGlow ??= this.mat(createGlowMaterial('#000000', 0, false));
+  }
+
+  /**
+   * Another time of day's glows by id, built dark (opacity 0) under `<variant>:<id>` in `glows`,
+   * for a scene that eases into that light (1.7: the dawn's slat bars and the sky's patch under
+   * the window come up with the grey). Load time only.
+   */
+  addGlows(variant: ApartmentLight, ids: readonly string[]): void {
+    const glows = this.ctx.data.sets?.sets.apartment?.glows ?? [];
+    for (let i = 0; i < glows.length; i++) {
+      const g = glows[i];
+      if (g.variant !== variant || !ids.includes(g.id)) continue;
+      const m = this.buildGlow(g, `${variant}:${g.id}`);
+      if (m) m.opacity = 0;
+    }
+  }
+
+  /** One glow def as a merged additive decal mesh in the scene, kept in `glows` under `key`. */
+  private buildGlow(g: GlowDef, key: string): THREE.MeshLambertMaterial | null {
+    const geos: THREE.BufferGeometry[] = [];
+    for (const q of glowQuads(g)) geos.push(glowQuadGeometry(g, q));
+    if (!geos.length) return null;
+    const m = this.mat(glowMaterialFor(g, (id) => this.ctx.assets.getTexture(id)));
+    const geo = geos.length === 1 ? geos[0] : mergeGeometries(geos, false)!;
+    if (geo !== geos[0]) for (const pg of geos) pg.dispose();
+    this.ownGeos.push(geo);
+    m.vertexColors = true;
+    const mesh = new THREE.Mesh(geo, m);
+    mesh.name = `glow:${key}`;
+    mesh.renderOrder = 1;
+    mesh.matrixAutoUpdate = false;
+    mesh.updateMatrix();
+    this.host.scene.add(mesh);
+    this.glows.set(key, { mat: m, base: g.opacity });
+    return m;
   }
 
   /** Dust turning in the window light: tiny crossed quads, moved in place each frame, seen only inside the shaft. */

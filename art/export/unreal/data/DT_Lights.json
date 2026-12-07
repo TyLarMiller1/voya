@@ -847,8 +847,8 @@
     "Variant": "",
     "Type": "hemisphere",
     "Color": "#3c5068",
-    "Intensity": 0.7,
-    "IntensityUE": 0.7,
+    "Intensity": 0.92,
+    "IntensityUE": 0.92,
     "IntensityUnits": "Lux",
     "CalibrationDistanceCm": 0,
     "Location": {
@@ -1770,9 +1770,9 @@
     "Id": "window",
     "Variant": "dawn",
     "Type": "spot",
-    "Color": "#94a0ac",
-    "Intensity": 34,
-    "IntensityUE": 62.0532,
+    "Color": "#8a949e",
+    "Intensity": 52,
+    "IntensityUE": 94.9048,
     "IntensityUnits": "Candelas",
     "CalibrationDistanceCm": 450,
     "Location": {
@@ -1793,8 +1793,8 @@
       "Yaw": 171.9928,
       "Roll": 0
     },
-    "OuterConeAngle": 26,
-    "InnerConeAngle": 2.6,
+    "OuterConeAngle": 30,
+    "InnerConeAngle": 3,
     "GroundColor": "",
     "Socket": "",
     "Offset": {
@@ -1803,7 +1803,7 @@
       "Z": 0
     },
     "Flicker": "",
-    "Note": "dawn (1.7's last minutes, 1.8): no sun yet, the sky's flat grey through the blinds, soft-edged; the same cone as the morning's, cooler and a third of it"
+    "Note": "dawn (1.7's last minutes, 1.8): no sun yet, the sky's flat cold grey through the blinds (about #7a8088 at the glass), soft-edged; the key of the room now (ART p4r1 #3: the dawn read as the night)"
   },
   {
     "Name": "apartment__tv__dawn",
@@ -1855,8 +1855,8 @@
     "Variant": "dawn",
     "Type": "spot",
     "Color": "#ffb36a",
-    "Intensity": 3.6,
-    "IntensityUE": 3.9983,
+    "Intensity": 1,
+    "IntensityUE": 1.1107,
     "IntensityUnits": "Candelas",
     "CalibrationDistanceCm": 130,
     "Location": {
@@ -1887,7 +1887,7 @@
       "Z": 0
     },
     "Flicker": "",
-    "Note": "the desk lamp left on all night, sallow against the dawn"
+    "Note": "the desk lamp left on all night, sallow against the dawn: a fifth of its night (ART p4r1 #3)"
   },
   {
     "Name": "apartment__hood__dawn",
@@ -1897,8 +1897,8 @@
     "Variant": "dawn",
     "Type": "point",
     "Color": "#ffd29a",
-    "Intensity": 1.2,
-    "IntensityUE": 1.2466,
+    "Intensity": 0.3,
+    "IntensityUE": 0.3117,
     "IntensityUnits": "Candelas",
     "CalibrationDistanceCm": 110,
     "Location": {
@@ -1929,7 +1929,7 @@
       "Z": -5
     },
     "Flicker": "",
-    "Note": "the hood light, still on"
+    "Note": "the hood light, still on: a weak yellow smear on the hob under the grey"
   },
   {
     "Name": "peter_home__window",

@@ -200,15 +200,41 @@ export function glowTexture(): THREE.DataTexture {
   return glowTex;
 }
 
-/** How a glow decal falls off across its quad. */
-export type GlowFalloff = 'radial' | 'flat' | 'streak' | 'halo' | 'capsule';
+/** How a glow decal falls off across its quad (`atlas`: the quad shows its cell of an atlas texture). */
+export type GlowFalloff = 'radial' | 'flat' | 'streak' | 'halo' | 'capsule' | 'atlas';
+
+/**
+ * Additive light in fog: a glow fades toward black with distance, never toward the fog
+ * colour (three's fog mixes toward fogColor, which an additive blend ADDS: a fogged-out
+ * window or pool stayed a pale card floating in the murk). `floor` keeps that share of
+ * it at full fog (distant lit windows stay a few dim points).
+ */
+const GLOW_FOG = /* glsl */ `
+#ifdef USE_FOG
+  #ifdef FOG_EXP2
+  float fogFactor = 1.0 - exp(- fogDensity * fogDensity * vFogDepth * vFogDepth);
+  #else
+  float fogFactor = smoothstep(fogNear, fogFar, vFogDepth);
+  #endif
+  gl_FragColor.rgb *= 1.0 - fogFactor * (1.0 - PS1_GLOW_FOG_FLOOR);
+#endif
+`;
 
 /**
  * Same 4x4 Bayer matrix as the post pass (postShader bayer4), on gl_FragCoord: the scene
  * renders at 320x240, so the decal's dither lands exactly on the PS1 pixel grid.
  */
 const GLOW_FRAG = /* glsl */ `
-#ifdef USE_EMISSIVEMAP
+#if defined(USE_EMISSIVEMAP) && PS1_GLOW == 5
+{
+  // atlas: a lit window's room drawn from its cell of the window-states atlas (nearest, the
+  // texture's own pixels: curtains, a blind, a figure's back, a TV's blue), no falloff
+  totalEmissiveRadiance *= texture2D(emissiveMap, vEmissiveMapUv).rgb;
+  #ifdef USE_COLOR
+  totalEmissiveRadiance *= vColor.rgb;
+  #endif
+}
+#elif defined(USE_EMISSIVEMAP)
 {
   vec2 gq = vEmissiveMapUv * 2.0 - 1.0;
   float gf;
@@ -269,9 +295,16 @@ const GLOW_FRAG = /* glsl */ `
  * post pass's 4x4 Bayer dither between them, tinted by `color`. If `flicker`, its
  * opacity follows the shared static so it crawls in time with the screens.
  */
-export function createGlowMaterial(color: THREE.ColorRepresentation, opacity: number, flicker = true, falloff: GlowFalloff = 'radial', aspect = 1): THREE.MeshLambertMaterial {
+export function createGlowMaterial(
+  color: THREE.ColorRepresentation,
+  opacity: number,
+  flicker = true,
+  falloff: GlowFalloff = 'radial',
+  aspect = 1,
+  opts: { atlas?: THREE.Texture; fogFloor?: number } = {},
+): THREE.MeshLambertMaterial {
   const m = createPS1Material({ color: '#000000', emissive: color, transparent: true, opacity });
-  m.emissiveMap = glowTexture();
+  m.emissiveMap = falloff === 'atlas' && opts.atlas ? opts.atlas : glowTexture();
   m.blending = THREE.AdditiveBlending;
   m.depthWrite = false;
   // decals are big single quads over finely cut, vertex-snapped floors: the snap moves
@@ -281,7 +314,13 @@ export function createGlowMaterial(color: THREE.ColorRepresentation, opacity: nu
   m.polygonOffsetFactor = -4;
   m.polygonOffsetUnits = -4;
   m.fog = true;
-  m.defines = { ...(m.defines ?? {}), PS1_GLOW: { radial: 0, flat: 1, streak: 2, halo: 3, capsule: 4 }[falloff] };
+  // an atlas glow without its texture draws flat (one warning upstream), never the falloff disc's corner
+  const kind = falloff === 'atlas' && !opts.atlas ? 'flat' : falloff;
+  m.defines = {
+    ...(m.defines ?? {}),
+    PS1_GLOW: { radial: 0, flat: 1, streak: 2, halo: 3, capsule: 4, atlas: 5 }[kind],
+    PS1_GLOW_FOG_FLOOR: Math.min(1, Math.max(0, opts.fogFloor ?? 0)).toFixed(3),
+  };
   if (falloff === 'capsule') m.defines.PS1_GLOW_ASPECT = Math.max(1, aspect).toFixed(3);
   const base = m.onBeforeCompile;
   m.onBeforeCompile = (shader, renderer) => {
@@ -290,7 +329,7 @@ export function createGlowMaterial(color: THREE.ColorRepresentation, opacity: nu
       console.warn('[placeholderModels] emissivemap_fragment not found; Three.js changed?');
       return;
     }
-    shader.fragmentShader = shader.fragmentShader.replace('#include <emissivemap_fragment>', GLOW_FRAG);
+    shader.fragmentShader = shader.fragmentShader.replace('#include <emissivemap_fragment>', GLOW_FRAG).replace('#include <fog_fragment>', GLOW_FOG);
   };
   if (flicker) {
     m.userData.glowBase = opacity;

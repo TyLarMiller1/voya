@@ -1664,6 +1664,14 @@
     "Note": "the suit coming on to Peter's call ringing"
   },
   {
+    "Name": "1_3__callResumeAfter",
+    "Scene": "1_3",
+    "Key": "callResumeAfter",
+    "Value": 2.5,
+    "Unit": "s",
+    "Note": "a checkpoint restore that cut Peter's call short: he rings again this long after the entry and the call picks up at the line she was hearing"
+  },
+  {
     "Name": "1_3__windowsOutFrom",
     "Scene": "1_3",
     "Key": "windowsOutFrom",
@@ -1683,15 +1691,15 @@
     "Name": "1_3__nightDim",
     "Scene": "1_3",
     "Key": "nightDim",
-    "Value": 0.5,
+    "Value": 0.36,
     "Unit": "ratio",
-    "Note": "fog and sky at the end of the route against the dusk at Okoye's step"
+    "Note": "fog and sky at the end of the route against the dusk at Okoye's step (the walk opens in a lilac-grey blue hour and ends in the old night)"
   },
   {
     "Name": "1_3__skyNight",
     "Scene": "1_3",
     "Key": "skyNight",
-    "Value": 0.45,
+    "Value": 0.34,
     "Unit": "ratio",
     "Note": "the sky light at night against dusk"
   },
@@ -2216,6 +2224,62 @@
     "Note": "the tea's steam"
   },
   {
+    "Name": "1_5__windowLeanFov",
+    "Scene": "1_5",
+    "Key": "windowLeanFov",
+    "Value": 52,
+    "Unit": "deg",
+    "Note": "at the window looking down at the street she leans in: the view eases to this vertical FOV (65 her own), so the pavement under the lamp reads"
+  },
+  {
+    "Name": "1_5__windowLeanDot",
+    "Scene": "1_5",
+    "Key": "windowLeanDot",
+    "Value": 0.93,
+    "Unit": "ratio",
+    "Note": "the lean starts when her view is within this dot of the street target (about 22 deg), inside the window box"
+  },
+  {
+    "Name": "1_5__windowLeanRate",
+    "Scene": "1_5",
+    "Key": "windowLeanRate",
+    "Value": 1.1,
+    "Unit": "ratio",
+    "Note": "how fast the lean eases in and out (exponential, per second)"
+  },
+  {
+    "Name": "1_5__tvCardIdent",
+    "Scene": "1_5",
+    "Key": "tvCardIdent",
+    "Value": 7.5,
+    "Unit": "s",
+    "Note": "the set that will not turn off: the channel ident card's hold, the first card of its night cycle"
+  },
+  {
+    "Name": "1_5__tvCardUnity",
+    "Scene": "1_5",
+    "Key": "tvCardUnity",
+    "Value": 6.2,
+    "Unit": "s",
+    "Note": "the Unity Night card's hold"
+  },
+  {
+    "Name": "1_5__tvCardIdentAgain",
+    "Scene": "1_5",
+    "Key": "tvCardIdentAgain",
+    "Value": 5.4,
+    "Unit": "s",
+    "Note": "the ident again, shorter (the cycle never repeats evenly)"
+  },
+  {
+    "Name": "1_5__tvCardCount",
+    "Scene": "1_5",
+    "Key": "tvCardCount",
+    "Value": 6.8,
+    "Unit": "s",
+    "Note": "the countdown card's hold, then back to the ident"
+  },
+  {
     "Name": "1_5__figureHeadUp",
     "Scene": "1_5",
     "Key": "figureHeadUp",
@@ -2254,6 +2318,14 @@
     "Value": 2.2,
     "Unit": "s",
     "Note": "after she sees it the fridge's compressor cuts out: the room goes quieter"
+  },
+  {
+    "Name": "1_5__figureScreenGain",
+    "Scene": "1_5",
+    "Key": "figureScreenGain",
+    "Value": 1.5,
+    "Unit": "ratio",
+    "Note": "the figure's chest and back static, its own bright copy: a lit box in the lamp's pool that reads from three floors up (FEEL p4r1 #2)"
   },
   {
     "Name": "1_6__ringDelay",
@@ -2318,6 +2390,62 @@
     "Value": 0.45,
     "Unit": "ratio",
     "Note": "the tea's steam"
+  },
+  {
+    "Name": "1_6__windowLeanFov",
+    "Scene": "1_6",
+    "Key": "windowLeanFov",
+    "Value": 52,
+    "Unit": "deg",
+    "Note": "at the window looking down at the street she leans in: the view eases to this vertical FOV (65 her own), so the pavement under the lamp reads"
+  },
+  {
+    "Name": "1_6__windowLeanDot",
+    "Scene": "1_6",
+    "Key": "windowLeanDot",
+    "Value": 0.93,
+    "Unit": "ratio",
+    "Note": "the lean starts when her view is within this dot of the street target (about 22 deg), inside the window box"
+  },
+  {
+    "Name": "1_6__windowLeanRate",
+    "Scene": "1_6",
+    "Key": "windowLeanRate",
+    "Value": 1.1,
+    "Unit": "ratio",
+    "Note": "how fast the lean eases in and out (exponential, per second)"
+  },
+  {
+    "Name": "1_6__tvCardIdent",
+    "Scene": "1_6",
+    "Key": "tvCardIdent",
+    "Value": 7.5,
+    "Unit": "s",
+    "Note": "the set that will not turn off: the channel ident card's hold, the first card of its night cycle"
+  },
+  {
+    "Name": "1_6__tvCardUnity",
+    "Scene": "1_6",
+    "Key": "tvCardUnity",
+    "Value": 6.2,
+    "Unit": "s",
+    "Note": "the Unity Night card's hold"
+  },
+  {
+    "Name": "1_6__tvCardIdentAgain",
+    "Scene": "1_6",
+    "Key": "tvCardIdentAgain",
+    "Value": 5.4,
+    "Unit": "s",
+    "Note": "the ident again, shorter (the cycle never repeats evenly)"
+  },
+  {
+    "Name": "1_6__tvCardCount",
+    "Scene": "1_6",
+    "Key": "tvCardCount",
+    "Value": 6.8,
+    "Unit": "s",
+    "Note": "the countdown card's hold, then back to the ident"
   },
   {
     "Name": "1_6__lineStatic",
@@ -2672,6 +2800,78 @@
     "Note": "room air at night (linear)"
   },
   {
+    "Name": "1_7__dawnDesaturate",
+    "Scene": "1_7",
+    "Key": "dawnDesaturate",
+    "Value": 0.25,
+    "Unit": "ratio",
+    "Note": "the dawn's grade: this much of the colour drained out as the grey comes up (renderer.desaturate, added to the scene's own; 1.8 starts there)"
+  },
+  {
+    "Name": "1_7__dawnLamp",
+    "Scene": "1_7",
+    "Key": "dawnLamp",
+    "Value": 0.2,
+    "Unit": "ratio",
+    "Note": "the desk lamp and the hood light at dawn, of their night (their lights and pools): small and sallow under the grey (ART p4r1 #3)"
+  },
+  {
+    "Name": "1_7__timeCutBeds",
+    "Scene": "1_7",
+    "Key": "timeCutBeds",
+    "Value": 0.35,
+    "Unit": "ratio",
+    "Note": "a time cut: the room's beds sink to this share of their levels as the picture goes to black"
+  },
+  {
+    "Name": "1_7__timeCutBedsFade",
+    "Scene": "1_7",
+    "Key": "timeCutBedsFade",
+    "Value": 2,
+    "Unit": "s",
+    "Note": "over this long"
+  },
+  {
+    "Name": "1_7__timeCutFade",
+    "Scene": "1_7",
+    "Key": "timeCutFade",
+    "Value": 2.2,
+    "Unit": "s",
+    "Note": "the fade to black into a time cut"
+  },
+  {
+    "Name": "1_7__unpluggedBeds",
+    "Scene": "1_7",
+    "Key": "unpluggedBeds",
+    "Value": 0.6,
+    "Unit": "ratio",
+    "Note": "after the suit dies: the room's beds at this share, quieter than they have been all night"
+  },
+  {
+    "Name": "1_7__unpluggedBedsFade",
+    "Scene": "1_7",
+    "Key": "unpluggedBedsFade",
+    "Value": 0.6,
+    "Unit": "s",
+    "Note": "over this long"
+  },
+  {
+    "Name": "1_7__couchPitch",
+    "Scene": "1_7",
+    "Key": "couchPitch",
+    "Value": -4.584,
+    "Unit": "deg",
+    "Note": "after the first time cut, her eyes on the room from by the couch, a little down"
+  },
+  {
+    "Name": "1_7__slamRecoil",
+    "Scene": "1_7",
+    "Key": "slamRecoil",
+    "Value": 3.438,
+    "Unit": "deg",
+    "Note": "Jump 2: her head snaps back from the glass by this much as the figure hits"
+  },
+  {
     "Name": "1_8__eyeSeated",
     "Scene": "1_8",
     "Key": "eyeSeated",
@@ -2731,9 +2931,9 @@
     "Name": "1_8__photoHold",
     "Scene": "1_8",
     "Key": "photoHold",
-    "Value": 4,
+    "Value": 2.6,
     "Unit": "s",
-    "Note": "held on the photo"
+    "Note": "held on the photo once the look is there (the push still settling), then the cut (ART p4r1 #7: about 2 s)"
   },
   {
     "Name": "1_8__blackHold",
@@ -2750,6 +2950,30 @@
     "Value": 0.06,
     "Unit": "ratio",
     "Note": "room air at dawn (linear)"
+  },
+  {
+    "Name": "1_8__dawnDesaturate",
+    "Scene": "1_8",
+    "Key": "dawnDesaturate",
+    "Value": 0.25,
+    "Unit": "ratio",
+    "Note": "the dawn's grade: this much of the colour drained out (renderer.desaturate, added to the scene's own)"
+  },
+  {
+    "Name": "1_8__photoFov",
+    "Scene": "1_8",
+    "Key": "photoFov",
+    "Value": 50,
+    "Unit": "deg",
+    "Note": "the slow push in on her parents' photo as her look reaches it (from the player's 65)"
+  },
+  {
+    "Name": "1_8__photoPushRate",
+    "Scene": "1_8",
+    "Key": "photoPushRate",
+    "Value": 1.2,
+    "Unit": "Hz",
+    "Note": "how fast the push eases in (damping rate: most of it over the turn)"
   },
   {
     "Name": "end__black",

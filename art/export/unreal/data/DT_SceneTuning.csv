@@ -207,10 +207,11 @@ p2__closetOpenTime,p2,closetOpenTime,1.3,s,over this
 1_3__sirenRise,1_3,sirenRise,5,s,the curfew sirens swell up out of the street's quiet
 1_3__suitAfterSirens,1_3,suitAfterSirens,2.8,s,the sirens' start to her suit switching itself on
 1_3__callAfterSuit,1_3,callAfterSuit,4.5,s,the suit coming on to Peter's call ringing
+1_3__callResumeAfter,1_3,callResumeAfter,2.5,s,a checkpoint restore that cut Peter's call short: he rings again this long after the entry and the call picks up at the line she was hearing
 1_3__windowsOutFrom,1_3,windowsOutFrom,2,s,"after the sirens start, the first lit window goes dark"
 1_3__windowsOutTo,1_3,windowsOutTo,26,s,and the last of the curfew windows
-1_3__nightDim,1_3,nightDim,0.5,ratio,fog and sky at the end of the route against the dusk at Okoye's step
-1_3__skyNight,1_3,skyNight,0.45,ratio,the sky light at night against dusk
+1_3__nightDim,1_3,nightDim,0.36,ratio,fog and sky at the end of the route against the dusk at Okoye's step (the walk opens in a lilac-grey blue hour and ends in the old night)
+1_3__skyNight,1_3,skyNight,0.34,ratio,the sky light at night against dusk
 1_3__seenRange,1_3,seenRange,2600,cm,the alley figure counts as seen within this distance
 1_3__seenHold,1_3,seenHold,0.45,s,held in view this long before Leah has seen it (and says so on the call)
 1_3__figurePitch,1_3,figurePitch,0.93,ratio,the eater's static runs this far under the suits' pitch: slightly off-key
@@ -276,11 +277,19 @@ p2__closetOpenTime,p2,closetOpenTime,1.3,s,over this
 1_5__bedRoom,1_5,bedRoom,0.08,ratio,room air bed (linear)
 1_5__steamKettle,1_5,steamKettle,1,ratio,the kettle's steam at the boil
 1_5__steamMug,1_5,steamMug,0.45,ratio,the tea's steam
+1_5__windowLeanFov,1_5,windowLeanFov,52,deg,"at the window looking down at the street she leans in: the view eases to this vertical FOV (65 her own), so the pavement under the lamp reads"
+1_5__windowLeanDot,1_5,windowLeanDot,0.93,ratio,"the lean starts when her view is within this dot of the street target (about 22 deg), inside the window box"
+1_5__windowLeanRate,1_5,windowLeanRate,1.1,ratio,"how fast the lean eases in and out (exponential, per second)"
+1_5__tvCardIdent,1_5,tvCardIdent,7.5,s,"the set that will not turn off: the channel ident card's hold, the first card of its night cycle"
+1_5__tvCardUnity,1_5,tvCardUnity,6.2,s,the Unity Night card's hold
+1_5__tvCardIdentAgain,1_5,tvCardIdentAgain,5.4,s,"the ident again, shorter (the cycle never repeats evenly)"
+1_5__tvCardCount,1_5,tvCardCount,6.8,s,"the countdown card's hold, then back to the ident"
 1_5__figureHeadUp,1_5,figureHeadUp,28,deg,the figure's head bent back toward her window
 1_5__figureNeckUp,1_5,figureNeckUp,12,deg,and its neck
 1_5__suitRate,1_5,suitRate,1.07,ratio,the suit's standby hiss rises this much (playback rate) once she has seen it
 1_5__suitGain,1_5,suitGain,0.62,ratio,the suit's chest static brightens to this (0.45 at rest)
 1_5__fridgeStop,1_5,fridgeStop,2.2,s,after she sees it the fridge's compressor cuts out: the room goes quieter
+1_5__figureScreenGain,1_5,figureScreenGain,1.5,ratio,"the figure's chest and back static, its own bright copy: a lit box in the lamp's pool that reads from three floors up (FEEL p4r1 #2)"
 1_6__ringDelay,1_6,ringDelay,2.2,s,"the opening's glide lands, then this long before the phone rings on the table"
 1_6__windowDot,1_6,windowDot,0.965,ratio,the window counts when her view is within this dot of the street target (about 15 deg)
 1_6__windowHintAfter,1_6,windowHintAfter,25,s,"with the window objective up this long, 'Look down at the street.' shows again"
@@ -289,6 +298,13 @@ p2__closetOpenTime,p2,closetOpenTime,1.3,s,over this
 1_6__bedRoom,1_6,bedRoom,0.08,ratio,room air bed (linear)
 1_6__steamKettle,1_6,steamKettle,1,ratio,the kettle's steam at the boil
 1_6__steamMug,1_6,steamMug,0.45,ratio,the tea's steam
+1_6__windowLeanFov,1_6,windowLeanFov,52,deg,"at the window looking down at the street she leans in: the view eases to this vertical FOV (65 her own), so the pavement under the lamp reads"
+1_6__windowLeanDot,1_6,windowLeanDot,0.93,ratio,"the lean starts when her view is within this dot of the street target (about 22 deg), inside the window box"
+1_6__windowLeanRate,1_6,windowLeanRate,1.1,ratio,"how fast the lean eases in and out (exponential, per second)"
+1_6__tvCardIdent,1_6,tvCardIdent,7.5,s,"the set that will not turn off: the channel ident card's hold, the first card of its night cycle"
+1_6__tvCardUnity,1_6,tvCardUnity,6.2,s,the Unity Night card's hold
+1_6__tvCardIdentAgain,1_6,tvCardIdentAgain,5.4,s,"the ident again, shorter (the cycle never repeats evenly)"
+1_6__tvCardCount,1_6,tvCardCount,6.8,s,"the countdown card's hold, then back to the ident"
 1_6__lineStatic,1_6,lineStatic,0.07,ratio,"his suit's static on the line from the silence on (linear, through the phone's loudspeaker)"
 1_6__lineStepsSilence,1_6,lineStepsSilence,1.35,ratio,his footsteps rise by this in the silence
 1_6__bedsSilence,1_6,bedsSilence,0.6,ratio,the room's beds fall to this in the silence (over 6 s)
@@ -333,6 +349,15 @@ p2__closetOpenTime,p2,closetOpenTime,1.3,s,over this
 1_7__slamToBlack,1_7,slamToBlack,2.4,s,"after the slam: she falls back, the picture goes"
 1_7__windowNudge,1_7,windowNudge,30,s,re-show the window objective's hint after this long
 1_7__bedRoom,1_7,bedRoom,0.07,ratio,room air at night (linear)
+1_7__dawnDesaturate,1_7,dawnDesaturate,0.25,ratio,"the dawn's grade: this much of the colour drained out as the grey comes up (renderer.desaturate, added to the scene's own; 1.8 starts there)"
+1_7__dawnLamp,1_7,dawnLamp,0.2,ratio,"the desk lamp and the hood light at dawn, of their night (their lights and pools): small and sallow under the grey (ART p4r1 #3)"
+1_7__timeCutBeds,1_7,timeCutBeds,0.35,ratio,a time cut: the room's beds sink to this share of their levels as the picture goes to black
+1_7__timeCutBedsFade,1_7,timeCutBedsFade,2,s,over this long
+1_7__timeCutFade,1_7,timeCutFade,2.2,s,the fade to black into a time cut
+1_7__unpluggedBeds,1_7,unpluggedBeds,0.6,ratio,"after the suit dies: the room's beds at this share, quieter than they have been all night"
+1_7__unpluggedBedsFade,1_7,unpluggedBedsFade,0.6,s,over this long
+1_7__couchPitch,1_7,couchPitch,-4.584,deg,"after the first time cut, her eyes on the room from by the couch, a little down"
+1_7__slamRecoil,1_7,slamRecoil,3.438,deg,Jump 2: her head snaps back from the glass by this much as the figure hits
 1_8__eyeSeated,1_8,eyeSeated,82,cm,her eye height sitting on the floor against the couch
 1_8__openFade,1_8,openFade,4.5,s,the grey coming up from black
 1_8__ringAfter,1_8,ringAfter,4,s,from the picture to the first ring
@@ -340,9 +365,12 @@ p2__closetOpenTime,p2,closetOpenTime,1.3,s,over this
 1_8__lookYawRange,1_8,lookYawRange,70,deg,how far she can turn her head either side while she sits
 1_8__afterCall,1_8,afterCall,2.2,s,the silence after Dana hangs up
 1_8__photoTurn,1_8,photoTurn,3.4,s,her look moving to the photo by the door
-1_8__photoHold,1_8,photoHold,4,s,held on the photo
+1_8__photoHold,1_8,photoHold,2.6,s,"held on the photo once the look is there (the push still settling), then the cut (ART p4r1 #7: about 2 s)"
 1_8__blackHold,1_8,blackHold,2.5,s,"black after the cut, before the demo moves on"
 1_8__bedRoom,1_8,bedRoom,0.06,ratio,room air at dawn (linear)
+1_8__dawnDesaturate,1_8,dawnDesaturate,0.25,ratio,"the dawn's grade: this much of the colour drained out (renderer.desaturate, added to the scene's own)"
+1_8__photoFov,1_8,photoFov,50,deg,the slow push in on her parents' photo as her look reaches it (from the player's 65)
+1_8__photoPushRate,1_8,photoPushRate,1.2,Hz,how fast the push eases in (damping rate: most of it over the turn)
 end__black,end,black,1.15,s,"black before the end screen (the spec's hard cut): after the hush, a full second of true silence (every bus and the reverb return at 0, no room tone)"
 end__hush,end,hush,0.12,s,"how fast the last scene's tails (reverb, breath, a ringing one-shot) are taken to silence as the black starts"
 end__musicVolume,end,musicVolume,0.3,ratio,"music.endRock on the music bus: 5 dB under the cutscene bed row it used to sit at, so it does not arrive 15 dB over the back step"

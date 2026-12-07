@@ -72,7 +72,7 @@ describe('TriggerSystem', () => {
     const ctx = { events, flags, player, scenes, save } as unknown as GameContext;
     const sys = new TriggerSystem();
     sys.init(ctx);
-    sys.onSceneEnter({ id: 'room', def: { title: 'room', module: null, triggers } } as unknown as GameScene);
+    sys.prepareScene({ id: 'room', def: { title: 'room', module: null, triggers } } as unknown as GameScene);
     const log: string[] = [];
     events.on('trigger:enter', ({ id }) => log.push(`enter:${id}`));
     events.on('trigger:exit', ({ id }) => log.push(`exit:${id}`));
@@ -185,7 +185,7 @@ describe('TriggerSystem', () => {
     const ctx = { events: new EventBus<GameEvents>(), flags, player: { position: new THREE.Vector3(0, 0, 20) }, save: { write: vi.fn() }, scenes: { changePending: false, entry: { id: 'room', restored: true, fired: ['scare', 'tick', 'cp'] } } } as unknown as GameContext;
     const again = new TriggerSystem();
     again.init(ctx);
-    again.onSceneEnter({ id: 'room', def: { triggers: defs } } as unknown as GameScene);
+    again.prepareScene({ id: 'room', def: { triggers: defs } } as unknown as GameScene);
     const fired: string[] = [];
     ctx.events.on('trigger:enter', ({ id }) => fired.push(id));
     for (const z of [20, 0, 10, 0]) {
@@ -197,7 +197,7 @@ describe('TriggerSystem', () => {
     expect(log.filter((l) => l.startsWith('enter:'))).toEqual(['enter:scare', 'enter:tick', 'enter:cp']);
     // a plain (not restored) entry re-arms everything
     (ctx.scenes as unknown as { entry: { restored: boolean } }).entry.restored = false;
-    again.onSceneEnter({ id: 'room', def: { triggers: defs } } as unknown as GameScene);
+    again.prepareScene({ id: 'room', def: { triggers: defs } } as unknown as GameScene);
     expect(again.firedIds()).toEqual([]);
   });
 

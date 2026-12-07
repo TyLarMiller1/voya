@@ -24,6 +24,11 @@ export const DIALOGUE_CHANNELS: readonly DialogueChannel[] = ['main', 'phone'];
 export interface PlayOptions {
   /** Channel to play on (default: 'phone' for a phoneCall sequence, else 'main'). */
   channel?: DialogueChannel;
+  /**
+   * Start at this line of the sequence (its id) instead of the first: a restore resuming a call
+   * cut short by a save (a call still rings and picks up first). Unknown id: from the start, warned.
+   */
+  fromLine?: string;
 }
 
 export interface PlayLineOptions {
@@ -397,7 +402,7 @@ export class DialogueSystem implements System {
   /** Seconds the gap duck is still held after a cutscene line ended, per channel (0: not held). */
   private gapT: Record<DialogueChannel, number> = { main: 0, phone: 0 };
   /** A non-progression play waiting for the progression run on its channel to end. */
-  private waiting: Record<DialogueChannel, { id: string; seq: DialogueSequence; resolve: (b: boolean) => void } | null> = { main: null, phone: null };
+  private waiting: Record<DialogueChannel, { id: string; seq: DialogueSequence; from?: number; resolve: (b: boolean) => void } | null> = { main: null, phone: null };
 
   init(ctx: GameContext): void | Promise<void> {
     this.ctx = ctx;
@@ -490,7 +495,15 @@ export class DialogueSystem implements System {
       console.warn(`[dialogue] unknown sequence "${sequenceId}"`);
       return Promise.resolve(false);
     }
-    return this.start(sequenceId, seq, opts.channel ?? DialogueSystem.channelFor(seq));
+    let from = 0;
+    if (opts.fromLine) {
+      from = seq.lines.findIndex((l) => l.id === opts.fromLine);
+      if (from < 0) {
+        console.warn(`[dialogue] "${sequenceId}" has no line "${opts.fromLine}": playing from the start`);
+        from = 0;
+      }
+    }
+    return this.start(sequenceId, seq, opts.channel ?? DialogueSystem.channelFor(seq), from);
   }
 
   /**
@@ -528,16 +541,16 @@ export class DialogueSystem implements System {
     return null;
   }
 
-  private start(id: string, seq: DialogueSequence, channel: DialogueChannel): Promise<boolean> {
+  private start(id: string, seq: DialogueSequence, channel: DialogueChannel, from = 0): Promise<boolean> {
     // a progression line on this channel is never cut by an ordinary play: that play waits for it
     if (!seq.progression && this.runs[channel]?.seq.progression) {
       this.waiting[channel]?.resolve(false);
-      return new Promise<boolean>((resolve) => (this.waiting[channel] = { id, seq, resolve }));
+      return new Promise<boolean>((resolve) => (this.waiting[channel] = { id, seq, from, resolve }));
     }
-    return this.begin(id, seq, channel);
+    return this.begin(id, seq, channel, from);
   }
 
-  private begin(id: string, seq: DialogueSequence, channel: DialogueChannel): Promise<boolean> {
+  private begin(id: string, seq: DialogueSequence, channel: DialogueChannel, from = 0): Promise<boolean> {
     const sequenceId = id;
     // preempt what plays here; the gap duck stays for the new run's first line to take over. A play
     // waiting for a progression run goes on waiting when another progression run replaces it.
@@ -554,7 +567,7 @@ export class DialogueSystem implements System {
       gen,
       id: sequenceId,
       seq,
-      index: 0,
+      index: from,
       phase: 'loading',
       t: 0,
       line: null,
@@ -1238,7 +1251,7 @@ export class DialogueSystem implements System {
     const w = this.waiting[run.channel];
     if (w && run.seq.progression && !this.runs[run.channel]) {
       this.waiting[run.channel] = null;
-      void this.begin(w.id, w.seq, run.channel).then(w.resolve);
+      void this.begin(w.id, w.seq, run.channel, w.from ?? 0).then(w.resolve);
     }
   }
 }

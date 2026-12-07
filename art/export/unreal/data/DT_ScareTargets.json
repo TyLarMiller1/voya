@@ -1,0 +1,122 @@
+[
+  {
+    "Name": "1_3__1_3_door_glass",
+    "Scene": "1_3",
+    "Target": "1_3_door_glass",
+    "Mark": "",
+    "HasLocation": false,
+    "Location": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Offset": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Pane": "",
+    "FigureMark": "figure_reflection",
+    "FigureLocation": {
+      "X": -60,
+      "Y": 475,
+      "Z": 15
+    },
+    "HasGlass": true,
+    "GlassMark": "door_glass",
+    "GlassCenter": {
+      "X": 0,
+      "Y": 682.6,
+      "Z": 255
+    },
+    "GlassNormal": {
+      "X": 0,
+      "Y": -1,
+      "Z": 0
+    },
+    "GlassWidthCm": 64,
+    "GlassHeightCm": 70,
+    "GlassInsetCm": 0.4,
+    "Note": "Jump 1 (scares.json 1_3_door_reflection): her street door's glass (SM_DoorGlass_Street emit_glass, 0.64 x 0.7 m, facing the street), its centre a hair in front of the planar reflection so the mask never fights it; the figure is posed at figure_reflection before the scare mirrors it behind her"
+  },
+  {
+    "Name": "1_7__1_7_landing_bulb",
+    "Scene": "1_7",
+    "Target": "1_7_landing_bulb",
+    "Mark": "apt_landing_bulb",
+    "HasLocation": true,
+    "Location": {
+      "X": -325,
+      "Y": 160,
+      "Z": 220
+    },
+    "Offset": {
+      "X": 0,
+      "Y": 0,
+      "Z": -30
+    },
+    "Pane": "",
+    "FigureMark": "",
+    "FigureLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "HasGlass": false,
+    "GlassMark": "",
+    "GlassCenter": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "GlassNormal": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "GlassWidthCm": 0,
+    "GlassHeightCm": 0,
+    "GlassInsetCm": 0,
+    "Note": "the landing bulb's flicker (scares.json 1_7_landing_flicker): its arc buzzes at the fitting, under the pivot; the scene animates the bulb itself and multiplies in the library's level"
+  },
+  {
+    "Name": "1_7__1_7_window",
+    "Scene": "1_7",
+    "Target": "1_7_window",
+    "Mark": "apt_slam_look",
+    "HasLocation": true,
+    "Location": {
+      "X": 250,
+      "Y": -30,
+      "Z": 145
+    },
+    "Offset": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Pane": "emit_glass",
+    "FigureMark": "apt_slam_figure",
+    "FigureLocation": {
+      "X": 266,
+      "Y": -30,
+      "Z": 12
+    },
+    "HasGlass": false,
+    "GlassMark": "",
+    "GlassCenter": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "GlassNormal": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "GlassWidthCm": 0,
+    "GlassHeightCm": 0,
+    "GlassInsetCm": 0,
+    "Note": "Jump 2 (scares.json 1_7_window_slam): the window's pane shudders, the figure posed outside it, the slam at the point she looks at"
+  }
+]

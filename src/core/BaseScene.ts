@@ -688,10 +688,15 @@ export abstract class BaseScene implements GameScene {
     return p;
   }
 
-  /** Every model the given sets place (unique), for a scene's `assets`. */
+  /** Every model the given sets place and every atlas their glows draw (unique), for a scene's `assets`. */
   protected setAssets(...setIds: string[]): string[] {
     const out = new Set<string>();
-    for (const id of setIds) for (const p of this.ctx.data.sets?.sets[id]?.placements ?? []) out.add(p.asset);
+    for (const id of setIds) {
+      const set = this.ctx.data.sets?.sets[id];
+      for (const p of set?.placements ?? []) out.add(p.asset);
+      // an atlas glow's texture (the lit windows' states) is the set's too
+      for (const g of set?.glows ?? []) if (g.atlas) out.add(g.atlas);
+    }
     return [...out];
   }
 
@@ -774,6 +779,40 @@ export abstract class BaseScene implements GameScene {
    */
   protected setPos(setId: string, name: string): Vec3Tuple {
     return this.setEntry(setId, name)?.pos ?? ORIGIN;
+  }
+
+  /**
+   * A scare target's shape (scenes.json `scareTargets`), resolved to world points once (enter()):
+   * `at` (its mark + offset), the `pane` mesh name, the `figure` mark, the `glass` rectangle (centre
+   * nudged `inset` along its normal toward the viewer). The scene adds only the live objects (the
+   * figure model, a callback) and registers it with `ctx.scares.target`. Unknown: one warning, an
+   * empty shape. Unreal: DT_ScareTargets.
+   */
+  protected scareTargetDef(name: string): {
+    at: THREE.Vector3 | null;
+    pane: string | null;
+    figure: { pos: Vec3Tuple; yaw: number } | null;
+    glass: { center: THREE.Vector3; normal: THREE.Vector3; width: number; height: number } | null;
+  } {
+    const t = this.def.scareTargets?.[name];
+    if (!t) {
+      warnOnce(`scareTarget:${this.id}:${name}`, `[scenes] scene "${this.id}" has no scareTargets "${name}"`);
+      return { at: null, pane: null, figure: null, glass: null };
+    }
+    let at: THREE.Vector3 | null = null;
+    if (t.at) {
+      at = new THREE.Vector3(...this.mark(t.at).pos);
+      if (t.offset) at.add(new THREE.Vector3(...t.offset));
+    }
+    const g = t.glass;
+    const glass = g
+      ? (() => {
+          const normal = new THREE.Vector3(...g.normal).normalize();
+          return { center: new THREE.Vector3(...this.mark(g.at).pos).addScaledVector(normal, g.inset ?? 0), normal, width: g.width, height: g.height };
+        })()
+      : null;
+    const f = t.figure ? this.mark(t.figure) : null;
+    return { at, pane: t.pane ?? null, figure: f ? { pos: f.pos, yaw: f.yaw } : null, glass };
   }
 
   /** A spawn of this scene (scenes.json `spawns`): Leah's feet. Unknown: one warning, the origin. */

@@ -24,6 +24,7 @@ edit a `.blend` by hand, the script no longer reproduces it: port the change bac
 | `SK_Citizen_C` (`model.citizen.c`) | `build_citizens.py -- variant=c` | `public/assets/models/SK_Citizen_C.glb` | `export/unreal/SK_Citizen_C.fbx` | `textures/T_Citizen_C_D.png` |
 | `SM_Shop*`, `SM_BenchLamp`... (`model.prop.shop_*` etc., Okoye's Repair) | `props/build_okoye_shop.py` | `public/assets/models/props/SM_*.glb` | `export/unreal/props/SM_*.fbx` | `textures/T_OkoyeShop_D.png` |
 | `SM_Oscilloscope`, `SM_ScopeKnob` (`model.prop.oscilloscope`, `model.prop.scope_knob`; the 1.2 bench scope) | `props/build_scope.py` | `public/assets/models/props/SM_*.glb` | `export/unreal/props/SM_*.fbx` | `textures/T_Oscilloscope_D.png` |
+| `SM_Apt_Phone`, `SM_Apt_TeaMug` (`model.apt.phone`, `model.apt.tea_mug`; the night routine's props, 1.5-1.7) | `props/build_night_props.py` | `public/assets/models/props/SM_*.glb` | `export/unreal/props/SM_*.fbx` | `textures/T_AptNightProps_D.png` |
 
 ## Rebuilding
 
@@ -215,6 +216,7 @@ without touching the silhouette first:
 <blender python> art/build_citizens.py             # SK_Citizen_A/B/C  A_Citizen_Idle, A_Citizen_Walk
 <blender python> art/props/build_cast_props.py     # SM_PortableTV (emit_screen, SOCKET_Light, SOCKET_Grip, UCX)
 <blender python> art/props/build_hung_suit.py      # SM_Apt_HungSuit (Leah's suit on its hook: emit_screen, SOCKET_Light)
+<blender python> art/props/build_night_props.py    # SM_Apt_Phone (emit_screen, SOCKET_Speaker), SM_Apt_TeaMug (emit_tea, SOCKET_Steam)
 ```
 
 Extra takes are loops/holds for cutscenes; their previews are `SK_<Name>_<Take>_*.png`.
@@ -223,6 +225,14 @@ a scene that wants live static applies the static material to it itself (P.1: `l
 `SM_Apt_HungSuit` is her suit built and painted like SK_Leah's (peoplekit `suit_crt`,
 `paint_housing`, `paint_webbing`, the Halcyon decals); `build_fp_arms.py`'s TakeSuit grips its
 chest unit at the centre the script prints (`HUNG_SUIT_CHEST` there: keep them in step).
+`props/build_night_props.py` (propkit, ~1 s) builds the pieces the 1.5-1.7 night routine moves, on one
+128 px atlas `T_AptNightProps_D` (AO in vertex colour): `SM_Apt_Phone`, Leah's candybar phone face up
+on the coffee table (the same phone as the first-person rig's; `emit_screen` the LCD quad, UV 0..1,
+where `src/scenes/apartmentNight/tablePhone.ts` draws the call; `SOCKET_Speaker` the grille the
+speakerphone call is heard from: `dialogue.speakerSource`, an Audio Component there in Unreal) and
+`SM_Apt_TeaMug`, her chipped mug by the kettle (`emit_tea` the tea's surface, hidden until she pours;
+`SOCKET_Steam` where `steam.ts` rises). Pivots at the base centre, metres; `UCX_` hulls; source
+`source/SM_AptNightProps.blend`.
 The first-person sleeves are 12-sided rings (`SLEEVE_SIDES`), the forearm in soft folds
 (`FOLDS_ADULT` / `FOLDS_YOUNG`: position, ring scale, amplitude, the fuller side's angle), the coat cuff a rolled
 lip; `paint_folds` paints the crests, troughs, elbow crease and worn elbow along the sleeve's
@@ -424,6 +434,22 @@ origin and the props placed from it.
 ```
 <blender python> art/sets/build_flat.py
 ```
+
+`sets/curfew_route.py` (plain Python, no Blender, no models) writes 1.3's route, the long way round
+one city block from Okoye's step to Leah's stoop (Main Street, Harlow and its alley, Cutler, her
+street), into `src/data/sets.json` set `curfew_route`: it tiles the city kit's footways and roads,
+fits facades to each frontage, names the chase landmarks (`scaffold_*`, `bus_burned`, `lot_fence_*`,
+`checkpoint_*`) and writes the cull zones, portals and `stand` boxes (where the eye can be; faces none
+can see are stripped at load). Its header documents the frame (the `main_street` world frame, metres,
++Y up, -Z north). Edit the script, never the rows, then:
+
+```
+python3 art/sets/curfew_route.py
+npm run export:unreal
+```
+
+`tests/curfewRoute.test.ts` runs it on a scratch copy of sets.json and fails when the output and the
+committed set differ. 2.7's chase reuses the set, marks (`route_*`) and path (`route`) as they are.
 
 `ui/build_logo.py` (plain Python + numpy) draws the title logotype `textures/T_Logo_DistortedLight.png`
 (240 x 64 at the game's pixel; copied to `public/assets/ui/`, assets.json `ui.logo`): hand-set

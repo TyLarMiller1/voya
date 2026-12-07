@@ -18,9 +18,11 @@ import { createPS1Material } from '../../rendering/ps1Material';
  * src/scares/reflectionSlot.ts) masks it onto this same glass with the stencil, over this
  * picture, at the mirror image of where it stands behind her.
  *
- * Cost: one extra scene pass, only while the glass is within REFLECT_NEAR m and in view (her
- * stoop), with the scene's culler run from the virtual eye and a 20 m far plane: a few dozen
- * draw calls, measured in `drawCalls`.
+ * Cost: one extra scene pass, only while the glass is within REFLECT_NEAR m, in front of the eye
+ * and inside the eye's view frustum (her stoop, facing the door), with the scene's culler run from
+ * the virtual eye out to REFLECT_CULL m (what the small dark glass can show; past it the fog has
+ * most of it) and a REFLECT_FAR far plane. Counted in the frame's budget (Renderer.countPass: the
+ * renderer sums every pass of a frame), measured per pass in `drawCalls`.
  *
  * Unreal: a Planar Reflection actor on the door glass (or a SceneCapture2D on a render target
  * shown by the glass material); Leah's body "Visible in Scene Capture Only".
@@ -28,7 +30,10 @@ import { createPS1Material } from '../../rendering/ps1Material';
 
 /** Drawn within this distance of the glass (m), when it is in view. */
 export const REFLECT_NEAR = 7;
-const REFLECT_FAR = 20;
+/** The mirror camera's far plane (m). */
+const REFLECT_FAR = 16;
+/** The scene's batches are drawn in the mirror only within this view depth of the virtual eye (m). */
+export const REFLECT_CULL = 14;
 /** How the glass dims and tints what it reflects (night glass over a dark hallway). */
 const GLASS_TINT = '#7d8994';
 
@@ -41,6 +46,8 @@ const _plane = new THREE.Plane();
 const _clip = new THREE.Vector4();
 const _q = new THREE.Vector4();
 const _p = new THREE.Vector3();
+const _frustum = new THREE.Frustum();
+const _vp = new THREE.Matrix4();
 
 export class DoorReflection {
   readonly target: THREE.WebGLRenderTarget;
@@ -57,6 +64,8 @@ export class DoorReflection {
   private verts = new Float32Array(0);
   private readonly centre = new THREE.Vector3();
   private readonly normal = new THREE.Vector3();
+  /** The glass's world bounds (the frustum test). */
+  private readonly bounds = new THREE.Box3();
 
   constructor(width: number, height: number) {
     this.target = new THREE.WebGLRenderTarget(width, height, {
@@ -82,7 +91,9 @@ export class DoorReflection {
     this.normal.copy(normal).normalize();
     const pos = glass.geometry.getAttribute('position');
     this.verts = new Float32Array(pos.count * 3);
+    this.bounds.makeEmpty();
     for (let i = 0; i < pos.count; i++) {
+      this.bounds.expandByPoint(_p.set(pos.getX(i), pos.getY(i), pos.getZ(i)));
       this.verts[i * 3] = pos.getX(i);
       this.verts[i * 3 + 1] = pos.getY(i);
       this.verts[i * 3 + 2] = pos.getZ(i);
@@ -108,6 +119,10 @@ export class DoorReflection {
     _view.subVectors(this.centre, _eye);
     // behind the glass, or too far for it to read
     if (_view.dot(this.normal) > 0 || _view.length() > REFLECT_NEAR) return false;
+    // not in the eye's view (she faces away): nothing to draw
+    _vp.copy(eyeCam.matrixWorld).invert().premultiply(eyeCam.projectionMatrix);
+    _frustum.setFromProjectionMatrix(_vp);
+    if (!_frustum.intersectsBox(this.bounds)) return false;
 
     // the virtual camera: the eye reflected in the glass's plane (three's Reflector)
     _view.reflect(this.normal).negate().add(this.centre);

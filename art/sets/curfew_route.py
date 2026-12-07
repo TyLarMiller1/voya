@@ -485,6 +485,10 @@ for k in ('shopfront_pawn', 'shopfront_laundry', 'shopfront_shuttered'):
     WINDOWS[k] = [(x, 3.9 + 0.35 + 3 * fl + 0.7 + 0.85, 1.0, 1.7) for fl in range(2) for x in (-2.6, 0.0, 2.6)]
 warm, tv, out = [], [], []
 wrng = random.Random(1313)
+# the window states' draws have their own stream, so the lit windows' places and levels stay as they were
+srng = random.Random(1314)
+# atlas cells of a lamplit room (6 is the TV's); the dark, cracked pane (7) one draw in ten
+LIT_CELLS = [0, 0, 1, 1, 2, 3, 3, 4, 5, 7]
 for p in rows:
     kind = p['asset'][len(C):]
     if kind not in WINDOWS or p.get('name') == 'leah_building':
@@ -498,17 +502,21 @@ for p in rows:
             continue
         wx, wz = turn(x0, z0, rot, lx * sx, -0.12)
         q = {'size': [round(w * sx * 0.92, 3), round(h * 0.94, 3)], 'pos': [round(wx, 3), round(y0 + ly, 3), round(wz, 3)], 'ry': rot, 'c': round(0.55 + 0.45 * wrng.random(), 2)}
+        # what the window shows (art/ui/build_window_states.py): its atlas cell, and +-30 % on its brightness
+        q['cell'] = 6 if r_ < 0.06 else LIT_CELLS[int(srng.random() * len(LIT_CELLS))]
+        q['c'] = round(q['c'] * (0.7 + 0.6 * srng.random()), 2)
         if r_ < 0.06:
             tv.append(q)
         elif r_ < 0.15:
             out.append(q)
         else:
             warm.append(q)
-glows.append({'id': 'windows_warm', 'color': '#ffb060', 'opacity': 0.26, 'falloff': 'flat', 'variant': 'night', 'quads': warm,
-              'note': 'lamplit rooms behind curtains, upstairs along the route'})
-glows.append({'id': 'windows_tv', 'color': '#7fa6ff', 'opacity': 0.2, 'falloff': 'flat', 'variant': 'night', 'quads': tv,
-              'note': "a set left on in an upstairs room: the cold blue that flickers (Halcyon's late broadcast)"})
-glows.append({'id': 'windows_curfew', 'color': '#ffb060', 'opacity': 0.26, 'falloff': 'flat', 'variant': 'night', 'quads': out,
+ATLAS = {'falloff': 'atlas', 'atlas': 'tex.window.states', 'grid': [4, 2], 'fogFloor': 0.35}
+glows.append({'id': 'windows_warm', 'color': '#ffe8d0', 'opacity': 0.52, **ATLAS, 'variant': 'night', 'quads': warm,
+              'note': 'lit rooms upstairs along the route, each its cell of the window-states atlas (curtains, a blind, a back, a bare bulb, lace, slats, one in ten dark and cracked); in fog they fade toward black, keeping fogFloor'})
+glows.append({'id': 'windows_tv', 'color': '#c4d4ff', 'opacity': 0.42, **ATLAS, 'variant': 'night', 'quads': tv,
+              'note': "a set left on in an upstairs room (atlas cell 6): the cold blue that flickers (Halcyon's late broadcast)"})
+glows.append({'id': 'windows_curfew', 'color': '#ffe8d0', 'opacity': 0.52, **ATLAS, 'variant': 'night', 'quads': out,
               'note': 'rooms lit until the curfew sirens: the scene puts them out as the wail starts'})
 glows.append({'id': 'stoop_pool', 'color': '#ffae60', 'opacity': 0.34, 'falloff': 'radial', 'variant': 'night',
               'quads': [{'size': [3.6, 3.0], 'pos': [4.9, 0.163, 0.0], 'rx': -90, 'ry': 90}], 'note': "the bulb over her door, on the footway at the foot of her stoop"})

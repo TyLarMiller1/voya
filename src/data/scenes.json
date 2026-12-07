@@ -1655,9 +1655,9 @@
       "fadeIn": 2.4,
       "fadeOut": 1.2,
       "environment": {
-        "background": "#232e3c",
+        "background": "#4a5062",
         "fog": {
-          "color": "#232e3c",
+          "color": "#384050",
           "near": 7.0,
           "far": 32.0
         },
@@ -1711,7 +1711,7 @@
           "id": "sky",
           "type": "hemisphere",
           "color": "#3c5068",
-          "intensity": 0.7,
+          "intensity": 0.92,
           "ground": "#15110d",
           "flicker": "nightfall",
           "note": "the blue hour going to night over the walk (the scene eases it down with her progress along the route)"
@@ -2228,6 +2228,13 @@
           ]
         }
       ],
+      "scareTargets": {
+        "1_3_door_glass": {
+          "glass": { "at": "door_glass", "normal": [-1, 0, 0], "width": 0.64, "height": 0.7, "inset": 0.004 },
+          "figure": "figure_reflection",
+          "note": "Jump 1 (scares.json 1_3_door_reflection): her street door's glass (SM_DoorGlass_Street emit_glass, 0.64 x 0.7 m, facing the street), its centre a hair in front of the planar reflection so the mask never fights it; the figure is posed at figure_reflection before the scare mirrors it behind her"
+        }
+      },
       "tuning": {
         "sirenRise": {
           "value": 5.0,
@@ -2244,6 +2251,11 @@
           "unit": "s",
           "note": "the suit coming on to Peter's call ringing"
         },
+        "callResumeAfter": {
+          "value": 2.5,
+          "unit": "s",
+          "note": "a checkpoint restore that cut Peter's call short: he rings again this long after the entry and the call picks up at the line she was hearing"
+        },
         "windowsOutFrom": {
           "value": 2.0,
           "unit": "s",
@@ -2255,12 +2267,12 @@
           "note": "and the last of the curfew windows"
         },
         "nightDim": {
-          "value": 0.5,
+          "value": 0.36,
           "unit": "ratio",
-          "note": "fog and sky at the end of the route against the dusk at Okoye's step"
+          "note": "fog and sky at the end of the route against the dusk at Okoye's step (the walk opens in a lilac-grey blue hour and ends in the old night)"
         },
         "skyNight": {
-          "value": 0.45,
+          "value": 0.34,
           "unit": "ratio",
           "note": "the sky light at night against dusk"
         },
@@ -3150,12 +3162,32 @@
             "bedRoom": {"value": 0.08, "unit": "ratio", "note": "room air bed (linear)"},
             "steamKettle": {"value": 1, "unit": "ratio", "note": "the kettle's steam at the boil"},
             "steamMug": {"value": 0.45, "unit": "ratio", "note": "the tea's steam"},
+            "windowLeanFov": {
+              "value": 52,
+              "unit": "deg",
+              "note": "at the window looking down at the street she leans in: the view eases to this vertical FOV (65 her own), so the pavement under the lamp reads"
+            },
+            "windowLeanDot": {
+              "value": 0.93,
+              "unit": "ratio",
+              "note": "the lean starts when her view is within this dot of the street target (about 22 deg), inside the window box"
+            },
+            "windowLeanRate": {
+              "value": 1.1,
+              "unit": "ratio",
+              "note": "how fast the lean eases in and out (exponential, per second)"
+            },
+            "tvCardIdent": {"value": 7.5, "unit": "s", "note": "the set that will not turn off: the channel ident card's hold, the first card of its night cycle"},
+            "tvCardUnity": {"value": 6.2, "unit": "s", "note": "the Unity Night card's hold"},
+            "tvCardIdentAgain": {"value": 5.4, "unit": "s", "note": "the ident again, shorter (the cycle never repeats evenly)"},
+            "tvCardCount": {"value": 6.8, "unit": "s", "note": "the countdown card's hold, then back to the ident"},
             "figureHeadUp": {"value": 28, "unit": "deg", "note": "the figure's head bent back toward her window"},
             "figureNeckUp": {"value": 12, "unit": "deg", "note": "and its neck"},
             "suitRate": {"value": 1.07, "unit": "ratio", "note": "the suit's standby hiss rises this much (playback rate) once she has seen it"},
             "suitGain": {"value": 0.62, "unit": "ratio", "note": "the suit's chest static brightens to this (0.45 at rest)"},
             "lineStepsWaitVolume": {"value": 0.55, "unit": "ratio", "note": "his steps and breath on the speaker while the call waits for her at the window (1_5_090 waitFor): the line stays alive"},
-            "fridgeStop": {"value": 2.2, "unit": "s", "note": "after she sees it the fridge's compressor cuts out: the room goes quieter"}
+            "fridgeStop": {"value": 2.2, "unit": "s", "note": "after she sees it the fridge's compressor cuts out: the room goes quieter"},
+            "figureScreenGain": {"value": 1.5, "unit": "ratio", "note": "the figure's chest and back static, its own bright copy: a lit box in the lamp's pool that reads from three floors up (FEEL p4r1 #2)"}
         },
         "title": "The Two A.M. Call",
         "module": "twoAmCall",
@@ -3175,6 +3207,22 @@
             {"id": "lamp_pool", "color": "#ffa04a", "opacity": 0.26, "quads": [{"size": [4.6, 3.6], "pos": [1.3, -7.835, -15.7], "rx": -90}], "note": "the street lamp's sodium pool on the far pavement (the figure stands in it in 1.5)"}
         ],
         "suit": {"on": false, "strength": 0},
+        "characterLights": {
+          "figure_lamp": {
+            "fill": [0.62, 0.38, 0.14],
+            "dir": [0.15, 1, 0.55],
+            "wrap": 0.25,
+            "body": 0.5,
+            "faceFrom": 1.3,
+            "faceFull": 1.5,
+            "screen": {
+              "at": [0, 1.25, 0.18],
+              "color": [0.13, 0.17, 0.19],
+              "reach": 0.75
+            },
+            "note": "the figure under the street lamp: the sodium head straight above it on its shoulders and its face (tipped up at her window, so the key leans to the front), the chest screen's cold glow under its chin and on its hands; from three floors up it is a face looking up, not a cut-out"
+          }
+        },
         "spawns": {"default": {"pos": [-1.25, 0, 1.25], "yaw": 35}},
         "marks": {
             "apt_door": {"pos": [2.09, 0, 2.44], "yaw": 180, "model": "model.apt.front_door", "note": "the front door's hinge (the leaf's base, hinge edge); ApartmentSet swings it"},
@@ -3190,7 +3238,7 @@
             "apt_kettle": {"pos": [2.85, 1.0, -0.9], "note": "the kettle baked into the kitchenette (SM_Apt_Kitchenette): its switch, its boil and its steam"},
             "apt_kettle_led": {"pos": [2.769, 0.935, -0.9], "yaw": -90, "note": "the kettle's power LED on the base's room side (on while it heats)"},
             "street_look": {"pos": [1.0, -7.4, -15.3], "note": "the window's look target: the sodium pool under the street lamp on the far pavement"},
-            "figure": {"pos": [0.95, -7.85, -15.35], "face": [-0.3, -2.5], "model": "model.figure", "note": "the suited figure in the lamp's pool, three floors down, face up at her window (shown unseen in the call's second half, gone when it ends)"}
+            "figure": {"pos": [1.05, -8, -14.35], "face": [-0.3, -2.5], "model": "model.figure", "note": "the suited figure off the kerb at the near edge of the lamp's pool, three floors down, face up at her window (shown unseen in the call's second half, gone when it ends); a step nearer than the far pavement and its screen bright (figureScreenGain) so from the sill it is 12+ px tall and reads (FEEL p4r1 #2)"}
         },
         "objective": null,
         "fadeIn": 0,
@@ -3219,6 +3267,25 @@
             "bedRoom": {"value": 0.08, "unit": "ratio", "note": "room air bed (linear)"},
             "steamKettle": {"value": 1, "unit": "ratio", "note": "the kettle's steam at the boil"},
             "steamMug": {"value": 0.45, "unit": "ratio", "note": "the tea's steam"},
+            "windowLeanFov": {
+              "value": 52,
+              "unit": "deg",
+              "note": "at the window looking down at the street she leans in: the view eases to this vertical FOV (65 her own), so the pavement under the lamp reads"
+            },
+            "windowLeanDot": {
+              "value": 0.93,
+              "unit": "ratio",
+              "note": "the lean starts when her view is within this dot of the street target (about 22 deg), inside the window box"
+            },
+            "windowLeanRate": {
+              "value": 1.1,
+              "unit": "ratio",
+              "note": "how fast the lean eases in and out (exponential, per second)"
+            },
+            "tvCardIdent": {"value": 7.5, "unit": "s", "note": "the set that will not turn off: the channel ident card's hold, the first card of its night cycle"},
+            "tvCardUnity": {"value": 6.2, "unit": "s", "note": "the Unity Night card's hold"},
+            "tvCardIdentAgain": {"value": 5.4, "unit": "s", "note": "the ident again, shorter (the cycle never repeats evenly)"},
+            "tvCardCount": {"value": 6.8, "unit": "s", "note": "the countdown card's hold, then back to the ident"},
             "lineStatic": {"value": 0.07, "unit": "ratio", "note": "his suit's static on the line from the silence on (linear, through the phone's loudspeaker)"},
             "lineStepsSilence": {"value": 1.35, "unit": "ratio", "note": "his footsteps rise by this in the silence"},
             "bedsSilence": {"value": 0.6, "unit": "ratio", "note": "the room's beds fall to this in the silence (over 6 s)"},
@@ -3387,6 +3454,14 @@
           "face": [-0.3, 0],
           "model": "model.figure",
           "note": "Jump 2: the figure hits the glass from outside, its chest at the pane (8 m above the street: nothing could stand there)"
+        },
+        "apt_slam_look": {
+          "pos": [-0.3, 1.45, -2.5],
+          "note": "Jump 2: the point on the window's pane she has to look at from the sill (where the body hits; the slam sound plays there too, sounds.window_slam)"
+        },
+        "apt_landing_bulb": {
+          "pos": [1.6, 2.5, 3.25],
+          "note": "the landing's bare bulb over her door (sets.json apartment_landing row landing_bulb, its pivot)"
         }
       },
       "sounds": {
@@ -3697,6 +3772,19 @@
           }
         ]
       },
+      "scareTargets": {
+        "1_7_landing_bulb": {
+          "at": "apt_landing_bulb",
+          "offset": [0, -0.3, 0],
+          "note": "the landing bulb's flicker (scares.json 1_7_landing_flicker): its arc buzzes at the fitting, under the pivot; the scene animates the bulb itself and multiplies in the library's level"
+        },
+        "1_7_window": {
+          "pane": "emit_glass",
+          "figure": "apt_slam_figure",
+          "at": "apt_slam_look",
+          "note": "Jump 2 (scares.json 1_7_window_slam): the window's pane shudders, the figure posed outside it, the slam at the point she looks at"
+        }
+      },
       "tuning": {
         "clockStart": {
           "value": 11640,
@@ -3842,6 +3930,51 @@
           "value": 0.07,
           "unit": "ratio",
           "note": "room air at night (linear)"
+        },
+        "dawnDesaturate": {
+          "value": 0.25,
+          "unit": "ratio",
+          "note": "the dawn's grade: this much of the colour drained out as the grey comes up (renderer.desaturate, added to the scene's own; 1.8 starts there)"
+        },
+        "dawnLamp": {
+          "value": 0.2,
+          "unit": "ratio",
+          "note": "the desk lamp and the hood light at dawn, of their night (their lights and pools): small and sallow under the grey (ART p4r1 #3)"
+        },
+        "timeCutBeds": {
+          "value": 0.35,
+          "unit": "ratio",
+          "note": "a time cut: the room's beds sink to this share of their levels as the picture goes to black"
+        },
+        "timeCutBedsFade": {
+          "value": 2.0,
+          "unit": "s",
+          "note": "over this long"
+        },
+        "timeCutFade": {
+          "value": 2.2,
+          "unit": "s",
+          "note": "the fade to black into a time cut"
+        },
+        "unpluggedBeds": {
+          "value": 0.6,
+          "unit": "ratio",
+          "note": "after the suit dies: the room's beds at this share, quieter than they have been all night"
+        },
+        "unpluggedBedsFade": {
+          "value": 0.6,
+          "unit": "s",
+          "note": "over this long"
+        },
+        "couchPitch": {
+          "value": -4.584,
+          "unit": "deg",
+          "note": "after the first time cut, her eyes on the room from by the couch, a little down"
+        },
+        "slamRecoil": {
+          "value": 3.438,
+          "unit": "deg",
+          "note": "Jump 2: her head snaps back from the glass by this much as the figure hits"
         }
       }
     },
@@ -3851,15 +3984,15 @@
       "roomTone": 1,
       "reverb": "small",
       "environment": {
-        "background": "#646a72",
+        "background": "#7a8088",
         "fog": {
-          "color": "#5c626a",
+          "color": "#6c727a",
           "near": 8.0,
           "far": 42.0
         },
         "ambient": {
-          "color": "#727a84",
-          "intensity": 0.24
+          "color": "#7a828c",
+          "intensity": 0.28
         }
       },
       "spawns": {
@@ -3996,9 +4129,9 @@
           "note": "her look moving to the photo by the door"
         },
         "photoHold": {
-          "value": 4,
+          "value": 2.6,
           "unit": "s",
-          "note": "held on the photo"
+          "note": "held on the photo once the look is there (the push still settling), then the cut (ART p4r1 #7: about 2 s)"
         },
         "blackHold": {
           "value": 2.5,
@@ -4009,6 +4142,21 @@
           "value": 0.06,
           "unit": "ratio",
           "note": "room air at dawn (linear)"
+        },
+        "dawnDesaturate": {
+          "value": 0.25,
+          "unit": "ratio",
+          "note": "the dawn's grade: this much of the colour drained out (renderer.desaturate, added to the scene's own)"
+        },
+        "photoFov": {
+          "value": 50,
+          "unit": "deg",
+          "note": "the slow push in on her parents' photo as her look reaches it (from the player's 65)"
+        },
+        "photoPushRate": {
+          "value": 1.2,
+          "unit": "hz",
+          "note": "how fast the push eases in (damping rate: most of it over the turn)"
         }
       }
     },

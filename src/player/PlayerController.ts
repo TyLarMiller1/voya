@@ -306,6 +306,15 @@ export class PlayerController implements System {
   lookLimit: LookLimit | null = null;
 
   /**
+   * A scene's lens push (degrees of vertical FOV), or null for the player's own 65 (SceneManager
+   * clears it on scene exit). The view eases to it at `fovRate` (1/s, exponential): a slow lean
+   * in at a window, a push onto a photo; the run's FOV kick still adds on top. Unreal: the
+   * PlayerCameraManager's FOV, interpolated (SetFOV over time).
+   */
+  fovTarget: number | null = null;
+  fovRate = 4;
+
+  /**
    * True: the body is out of play (the end card, a held title shot): no movement, gravity,
    * look, footsteps, landings or breath; the camera stays where it is. SceneManager clears
    * it on scene exit. Unreal: DisableInput + the movement component's MOVE_None.
@@ -818,8 +827,8 @@ export class PlayerController implements System {
     const pitch = THREE.MathUtils.clamp(this.pitch + nod + breathPitch + droop + driftPitch, -1.5, 1.5);
     this.camera.rotation.set(pitch, this.yaw + driftYaw, roll + lean, 'YXZ');
 
-    const fovTarget = this.fovBase + t.runFovKick * this.runBlend * k;
-    this.fov = dt > 0 ? damp(this.fov, fovTarget, 4, dt) : fovTarget;
+    const fovTarget = (this.fovTarget ?? this.fovBase) + t.runFovKick * this.runBlend * k;
+    this.fov = dt > 0 ? damp(this.fov, fovTarget, this.fovTarget === null ? 4 : this.fovRate, dt) : fovTarget;
     if (Math.abs(this.camera.fov - this.fov) > 0.01) {
       this.camera.fov = this.fov;
       this.camera.updateProjectionMatrix();

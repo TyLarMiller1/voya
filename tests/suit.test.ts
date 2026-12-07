@@ -1,4 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import { SuitOverlay } from '../src/suit/SuitOverlay';
+import type { GameContext } from '../src/core/Game';
+import type { GameScene } from '../src/core/BaseScene';
 import { FlickerClock, SUIT, SuitRandom, flickerShape, humThreatGain, powerOnCurve, powerOnLength, seedOf, shiftShape, suitLook, suitThreat } from '../src/suit/suitLogic';
 import { threatDb } from '../src/audio/threatCurve';
 import { checkData } from '../src/data/validate';
@@ -106,5 +109,46 @@ describe('suit data', () => {
     expect(src).toMatch(/if \(uSuit > 0\.0\) c = suitBand\(c, cell\);/);
     // before the dither: the band is part of the 320x240 picture
     expect(src.indexOf('suitBand(c, cell)')).toBeLessThan(src.lastIndexOf('dither'));
+  });
+});
+
+describe('SuitOverlay: a scene row before enter(), and an instant switch-on for restores', () => {
+  function overlay() {
+    const played: string[] = [];
+    const power: { on: boolean; auto: boolean }[] = [];
+    const ctx = {
+      audio: { play: (id: string) => (played.push(id), null) },
+      events: { emit: (name: string, e: { on: boolean; auto: boolean }) => name === 'suit:power' && power.push(e) },
+      renderer: { setSuit: () => {} },
+    } as unknown as GameContext;
+    const s = new SuitOverlay();
+    s.init(ctx);
+    return { s, played, power };
+  }
+  const scene = (suit: unknown) => ({ id: '1_3', def: { suit } }) as unknown as GameScene;
+
+  it("prepareScene applies the scene's row; a switchOn({ instant }) in enter() after it stands at full power, silent", () => {
+    const { s, played, power } = overlay();
+    s.prepareScene(scene({ on: false, strength: 0.35, flicker: 0.8 }));
+    expect(s.isOn).toBe(false);
+    expect(s.strengthNow).toBe(0.35);
+    // the scene's enter() on a checkpoint: already on
+    s.switchOn({ instant: true });
+    expect(s.isOn).toBe(true);
+    expect(s.powerNow).toBe(1);
+    expect(played).toEqual([]); // no sfx.suit.on (its caption with it)
+    expect(power).toEqual([{ on: true, auto: false }]);
+    expect(s.strengthNow).toBe(0.35);
+    // and no system hook after enter() puts it back off (SuitOverlay has no onSceneEnter)
+    expect((s as unknown as { onSceneEnter?: unknown }).onSceneEnter).toBeUndefined();
+  });
+
+  it('a normal switch-on still powers up over time with its sound; an auto one says so', () => {
+    const { s, played, power } = overlay();
+    s.prepareScene(scene({ on: false, strength: 0.5 }));
+    s.switchOn({ auto: true });
+    expect(s.powerNow).toBe(0);
+    expect(played).toEqual(['sfx.suit.on']);
+    expect(power).toEqual([{ on: true, auto: true }]);
   });
 });

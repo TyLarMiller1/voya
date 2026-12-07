@@ -1159,11 +1159,11 @@
       "Y": -30,
       "Z": 150
     },
-    "RadiusCm": 460,
+    "RadiusCm": 500,
     "Color": {
-      "R": 0.16,
-      "G": 0.17,
-      "B": 0.19
+      "R": 0.27,
+      "G": 0.29,
+      "B": 0.31
     },
     "Wrap": 0.55,
     "HasDirection": true,
@@ -1187,11 +1187,11 @@
       "Y": -30,
       "Z": 30
     },
-    "RadiusCm": 160,
+    "RadiusCm": 180,
     "Color": {
-      "R": 0.1,
-      "G": 0.108,
-      "B": 0.118
+      "R": 0.17,
+      "G": 0.18,
+      "B": 0.195
     },
     "Wrap": 0.3,
     "HasDirection": false,
@@ -1243,11 +1243,11 @@
       "Y": -262,
       "Z": 112
     },
-    "RadiusCm": 130,
+    "RadiusCm": 90,
     "Color": {
-      "R": 1.1,
-      "G": 0.62,
-      "B": 0.26
+      "R": 0.3,
+      "G": 0.17,
+      "B": 0.07
     },
     "Wrap": 0.2,
     "HasDirection": false,
@@ -1257,7 +1257,7 @@
       "Z": 0
     },
     "Falloff": 1.8,
-    "Note": ""
+    "Note": "the lamp left on: a small sallow spot on the bench, a fifth of the night's pool"
   },
   {
     "Name": "apartment__dawn__hood",
@@ -1271,11 +1271,11 @@
       "Y": 255,
       "Z": 150
     },
-    "RadiusCm": 220,
+    "RadiusCm": 140,
     "Color": {
-      "R": 0.55,
-      "G": 0.36,
-      "B": 0.16
+      "R": 0.16,
+      "G": 0.11,
+      "B": 0.05
     },
     "Wrap": 0.3,
     "HasDirection": true,
@@ -1285,7 +1285,7 @@
       "Z": -1
     },
     "Falloff": 1.5,
-    "Note": ""
+    "Note": "the hood light still on: only the hob and the tiles right under it"
   },
   {
     "Name": "apartment__dawn__landing_line",
@@ -1357,11 +1357,11 @@
     },
     "RadiusCm": 700,
     "Color": {
-      "R": 0.065,
-      "G": 0.07,
-      "B": 0.078
+      "R": 0.12,
+      "G": 0.13,
+      "B": 0.142
     },
-    "Wrap": 0.4,
+    "Wrap": 0.45,
     "HasDirection": true,
     "Direction": {
       "X": -1,
@@ -1369,7 +1369,35 @@
       "Z": 0
     },
     "Falloff": 1.1,
-    "Note": "the grey reaching the south wall: the door, the photo and the dead suit read, barely"
+    "Note": "the grey reaching the south wall and the kitchen end: the door, the photo and the dead suit read; the kitchen grey, not tungsten (ART p4r1 #3)"
+  },
+  {
+    "Name": "apartment__dawn__photo_grey",
+    "OwnerKind": "set",
+    "Owner": "apartment",
+    "Variant": "dawn",
+    "Index": 8,
+    "Id": "photo_grey",
+    "Location": {
+      "X": -195,
+      "Y": 55,
+      "Z": 155
+    },
+    "RadiusCm": 85,
+    "Color": {
+      "R": 0.2,
+      "G": 0.215,
+      "B": 0.23
+    },
+    "Wrap": 0.5,
+    "HasDirection": false,
+    "Direction": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Falloff": 1.4,
+    "Note": "the window's grey falling on the wall by the door: her parents' photo, the last thing she looks at, lit enough for the two faces to read (ART p4r1 #7)"
   },
   {
     "Name": "peter_home__default__window_living",

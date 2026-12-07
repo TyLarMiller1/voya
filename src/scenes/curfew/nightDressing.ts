@@ -1,15 +1,16 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { createGlowMaterial } from '../../assets/placeholderModels';
 import { createPS1Material } from '../../rendering/ps1Material';
-import { glowQuads } from '../../rendering/lighting';
+import { glowMaterialFor, glowQuadGeometry, glowQuads } from '../../rendering/lighting';
 import type { GlowDef } from '../../data/schema';
 
 /**
  * The night street's light and weather for 1.3 (and the 2.7 chase on the same route).
  *
  * Glows (sets.json curfew_route `glows`, variant "night"): every glow is merged into ONE additive
- * decal mesh (createGlowMaterial, its quads' brightness in vertex colours), so the sodium pools
+ * decal mesh (glowMaterialFor, its quads' brightness in vertex colours; the lit windows draw their
+ * cells of the window-states atlas, `tex.window.states`, and keep `fogFloor` of their light in the
+ * fog, everything else fades to black with distance), so the sodium pools
  * under 25 lamps cost one draw call, the lit windows three. A glow's quads can be dimmed one by
  * one at runtime (`GlowMesh.setQuad`: the windows put out as the curfew sirens start) by writing
  * the quad's vertex colours in place (no allocation; uploaded only when one changed).
@@ -47,26 +48,20 @@ export function buildGlowMeshes(
   variant: string,
   own: <T extends THREE.Material>(m: T) => T,
   ownGeometry: (mesh: THREE.Mesh, geo: THREE.BufferGeometry) => void,
+  texture?: (id: string) => THREE.Texture,
 ): Map<string, GlowMesh> {
   const out = new Map<string, GlowMesh>();
-  const m4 = new THREE.Matrix4();
-  const e = new THREE.Euler();
   for (const g of list) {
     if (g.variant !== undefined && g.variant !== variant) continue;
     const quads = glowQuads(g);
     if (!quads.length) continue;
-    const mat = own(createGlowMaterial(g.color, g.opacity, false, g.falloff ?? 'radial'));
+    const mat = own(glowMaterialFor(g, texture));
     mat.vertexColors = true;
     const geos: THREE.BufferGeometry[] = [];
     const c = new Float32Array(quads.length);
     for (let i = 0; i < quads.length; i++) {
-      const q = quads[i];
-      const pg = new THREE.PlaneGeometry(q.w, q.h);
-      pg.applyMatrix4(m4.makeRotationFromEuler(e.set(q.rx ?? 0, q.ry ?? 0, 0, 'YXZ')));
-      pg.translate(q.pos[0], q.pos[1], q.pos[2]);
-      c[i] = q.c ?? 1;
-      pg.setAttribute('color', new THREE.BufferAttribute(new Float32Array(pg.getAttribute('position').count * 3).fill(c[i]), 3));
-      geos.push(pg);
+      c[i] = quads[i].c ?? 1;
+      geos.push(glowQuadGeometry(g, quads[i]));
     }
     const vpq = geos[0].getAttribute('position').count;
     const geo = (geos.length === 1 ? geos[0] : mergeGeometries(geos, false))!;
