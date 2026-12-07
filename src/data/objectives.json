@@ -21,6 +21,15 @@
     "1_1_leave": { "text": "Leave for work" },
     "1_2_take": { "text": "Take Mrs. Adeyemi's suit" },
     "1_2_repair": { "text": "Take it to the bench" },
-    "1_2_tune": { "text": "Tune the screen: match the trace" }
+    "1_2_tune": { "text": "Tune the screen: match the trace" },
+    "1_5_tea": { "text": "Put the kettle on" },
+    "1_5_locks": { "text": "Check the locks" },
+    "1_5_pour": { "text": "Pour the tea" },
+    "1_5_window": { "text": "Look out of the window" },
+    "1_6_tea": { "text": "Put the kettle on" },
+    "1_6_locks": { "text": "Check the locks" },
+    "1_6_pour": { "text": "Pour the tea" },
+    "1_6_window": { "text": "Look out of the window" },
+    "1_5_sleep": { "text": "Get some sleep" }
   }
 }

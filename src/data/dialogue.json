@@ -193,6 +193,60 @@
       "lines": [
         { "id": "1_1b_040_leah", "speaker": "leah", "text": "Eighteen years, and he still hasn't fixed that R." }
       ]
+    },
+    "1_5_call": {
+      "scene": "1_5",
+      "phoneCall": {
+        "caller": "peter",
+        "speaker": true,
+        "ring": {"pattern": [0.4, 0.2, 0.4, 2.0], "pickup": 0.6, "volume": 0.9},
+        "onAnswer": [{"do": "flag", "key": "1_5_answered", "value": true}, {"do": "emit", "event": "1_5.answered"}],
+        "onEnd": [{"do": "flag", "key": "1_5_call_over", "value": true}]
+      },
+      "lines": [
+        {"id": "1_5_010_peter", "speaker": "peter", "text": "Okay, I'm passing the noodle place. Closed. Tragic. Passing the bus. Still burned. Passing the underpass.", "duration": 7.4},
+        {"id": "1_5_020_leah", "speaker": "leah", "text": "You don't have to narrate.", "duration": 2.0, "delay": 0.6},
+        {"id": "1_5_030_peter", "speaker": "peter", "text": "I do, though. That's the service. Hey, what do you call a soul eater who's bad at his job?", "duration": 5.6, "delay": 0.8, "waitFor": {"flag": "1_5_kettle_on", "timeout": 25}},
+        {"id": "1_5_040_leah", "speaker": "leah", "text": "Please don't.", "duration": 1.4, "delay": 0.5},
+        {"id": "1_5_050_peter", "speaker": "peter", "text": "A soul *nibbler*.", "duration": 1.8, "delay": 0.7},
+        {"id": "1_5_060_leah", "speaker": "leah", "text": "That's the worst one yet.", "duration": 1.9, "delay": 0.9},
+        {"id": "1_5_070_peter", "speaker": "peter", "text": "You laughed. I heard you.", "duration": 1.9, "delay": 0.4},
+        {"id": "1_5_080_leah", "speaker": "leah", "text": "I didn't.", "duration": 1.2, "delay": 0.3},
+        {"id": "1_5_090_peter", "speaker": "peter", "text": "You did. Okay. I'm at the door. Night, Lee Lee.", "duration": 3.6, "delay": 2.6, "waitFor": {"flag": "1_5_window_seen", "timeout": 150}},
+        {"id": "1_5_100_leah", "speaker": "leah", "text": "Night, Peta.", "duration": 1.5, "delay": 0.8}
+      ]
+    },
+    "1_6_call": {
+      "scene": "1_6",
+      "phoneCall": {
+        "caller": "peter",
+        "speaker": true,
+        "hangUp": false,
+        "ring": {"pattern": [0.4, 0.2, 0.4, 2.0], "pickup": 0.6, "volume": 0.9},
+        "onAnswer": [{"do": "flag", "key": "1_6_answered", "value": true}, {"do": "emit", "event": "1_6.answered"}],
+        "onEnd": [{"do": "flag", "key": "1_6_call_over", "value": true}]
+      },
+      "lines": [
+        {"id": "1_6_010_peter", "speaker": "peter", "text": "Passing the noodle place. Still closed. I'm starting to think they're never opening again.", "duration": 5.4},
+        {"id": "1_6_020_leah", "speaker": "leah", "text": "They're never opening again.", "duration": 2.0, "delay": 0.6},
+        {"id": "1_6_030_peter", "speaker": "peter", "text": "Don't say that. Passing the bus…", "duration": 2.6, "delay": 0.8, "waitFor": {"flag": "1_6_kettle_on", "timeout": 25}},
+        {"id": "1_6_040_sound", "type": "sound", "text": "[Silence on the line. Just his suit's static and footsteps]", "duration": 8.0, "delay": 0.4},
+        {"id": "1_6_050_leah", "speaker": "leah", "text": "Peta?", "duration": 1.0},
+        {"id": "1_6_060_peter", "speaker": "peter", "direction": "quieter", "text": "Yeah. Sorry. I thought… Hang on.", "duration": 3.2, "delay": 1.4, "volume": 0.6},
+        {"id": "1_6_070_leah", "speaker": "leah", "text": "What?", "duration": 0.9, "delay": 1.8},
+        {"id": "1_6_080_peter", "speaker": "peter", "text": "I think somebody's behind me. Like, back by the bus.", "duration": 3.8, "delay": 2.2, "volume": 0.7},
+        {"id": "1_6_090_leah", "speaker": "leah", "text": "Suited?", "duration": 1.0, "delay": 0.5},
+        {"id": "1_6_100_peter", "speaker": "peter", "text": "I can't… my screen's doing something weird. It's all… it's bending.", "duration": 5.0, "delay": 1.2, "volume": 0.7},
+        {"id": "1_6_110_leah", "speaker": "leah", "text": "Keep walking. Don't stop. Talk to me.", "duration": 2.6, "delay": 0.4},
+        {"id": "1_6_120_peter", "speaker": "peter", "text": "I'm walking. I'm walking. Okay. It's still there. Lee Lee, it's still…", "duration": 5.2, "delay": 1.0, "volume": 0.75, "waitFor": {"flag": "1_6_window_seen", "timeout": 45}},
+        {"id": "1_6_130_sound", "type": "sound", "text": "[His footsteps speed up]", "duration": 2.3},
+        {"id": "1_6_140_sound", "type": "sound", "text": "[A heavy impact. A scuffle]", "duration": 1.4},
+        {"id": "1_6_150_sound", "type": "sound", "text": "[A scream, or a burst of static]", "duration": 1.85},
+        {"id": "1_6_160_sound", "type": "sound", "text": "[The line drops]", "duration": 1.6},
+        {"id": "1_6_170_leah", "speaker": "leah", "text": "Peta?", "duration": 1.2, "delay": 0.4},
+        {"id": "1_6_180_leah", "speaker": "leah", "direction": "beat", "text": "Peter?", "duration": 1.4, "delay": 2.0},
+        {"id": "1_6_190_sound", "type": "sound", "text": "[Three soft beeps. Call ended]", "duration": 2.0, "delay": 1.4}
+      ]
     }
   },
   "texts": {

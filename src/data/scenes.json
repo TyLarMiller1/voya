@@ -2339,12 +2339,148 @@
       }
     },
     "1_5": {
-      "title": "The Two A.M. Call",
-      "module": null
+        "tuning": {
+            "ringDelay": {"value": 2.2, "unit": "s", "note": "the opening's glide lands, then this long before the phone rings on the table"},
+            "windowDot": {"value": 0.965, "unit": "ratio", "note": "the window counts when her view is within this dot of the street target (about 15 deg)"},
+            "windowHintAfter": {"value": 25, "unit": "s", "note": "with the window objective up this long, 'Look down at the street.' shows again"},
+            "kettleSteamFrom": {"value": 6, "unit": "s", "note": "the kettle starts to steam this far into the boil (full at the click, KETTLE_CLICK_AT 14.6 s)"},
+            "lineStepsVolume": {"value": 0.32, "unit": "ratio", "note": "his footsteps on the line, out of the phone's loudspeaker (linear)"},
+            "bedRoom": {"value": 0.08, "unit": "ratio", "note": "room air bed (linear)"},
+            "steamKettle": {"value": 1, "unit": "ratio", "note": "the kettle's steam at the boil"},
+            "steamMug": {"value": 0.45, "unit": "ratio", "note": "the tea's steam"},
+            "figureHeadUp": {"value": 28, "unit": "deg", "note": "the figure's head bent back toward her window"},
+            "figureNeckUp": {"value": 12, "unit": "deg", "note": "and its neck"},
+            "suitRate": {"value": 1.07, "unit": "ratio", "note": "the suit's standby hiss rises this much (playback rate) once she has seen it"},
+            "suitGain": {"value": 0.62, "unit": "ratio", "note": "the suit's chest static brightens to this (0.45 at rest)"},
+            "fridgeStop": {"value": 2.2, "unit": "s", "note": "after she sees it the fridge's compressor cuts out: the room goes quieter"}
+        },
+        "title": "The Two A.M. Call",
+        "module": "twoAmCall",
+        "roomTone": 1,
+        "reverb": "small",
+        "sounds": {
+            "city": {"sound": "amb.apt.city", "pos": [-0.3, 1.4, -2.6], "volume": 0.12, "refDistance": 2.2, "loop": true, "note": "the street three floors down at two in the morning, through the window glass"},
+            "fridge": {"sound": "sfx.apt.fridge", "pos": [2.39, 0.9, -2.08], "volume": 0.06, "refDistance": 1, "loop": true, "note": "the fridge's compressor"},
+            "tv_hum": {"sound": "amb.apt.tv.hum", "pos": [-2.526, 0.782, -0.1], "volume": 0.045, "refDistance": 1.2, "loop": true, "note": "the set's hiss (mark apt_tv_screen)"},
+            "tv_bed": {"sound": "amb.apt.tv.bed", "pos": [-2.526, 0.782, -0.1], "volume": 0.05, "refDistance": 1.4, "loop": true, "note": "the night programme with the sound almost all the way down"},
+            "suit": {"sound": "amb.apt.suit.standby", "pos": [2.55, 1.45, 2.24], "volume": 0.035, "refDistance": 0.7, "loop": true, "note": "the suit's chest screen hissing on its charger by the door"},
+            "kettle": {"sound": "sfx.apt.kettle.boil", "pos": [2.85, 1.0, -0.9], "volume": 0.55, "refDistance": 1.1, "note": "the kettle from the switch to the click (mark apt_kettle)"},
+            "pour": {"sound": "sfx.apt.tea.pour", "pos": [2.58, 0.98, -0.92], "volume": 0.6, "refDistance": 1, "note": "the tea poured into the mug (mark apt_mug)"}
+        },
+        "environment": {"background": "#04060a", "fog": {"color": "#080c10", "near": 10.0, "far": 36.0}, "ambient": {"color": "#26303c", "intensity": 0.16}},
+        "glows": [
+            {"id": "lamp_pool", "color": "#ffa04a", "opacity": 0.26, "quads": [{"size": [4.6, 3.6], "pos": [1.3, -7.835, -15.7], "rx": -90}], "note": "the street lamp's sodium pool on the far pavement (the figure stands in it in 1.5)"}
+        ],
+        "suit": {"on": false, "strength": 0},
+        "spawns": {"default": {"pos": [-1.25, 0, 1.25], "yaw": 35}},
+        "marks": {
+            "apt_door": {"pos": [2.09, 0, 2.44], "yaw": 180, "model": "model.apt.front_door", "note": "the front door's hinge (the leaf's base, hinge edge); ApartmentSet swings it"},
+            "apt_lock_upper": {"pos": [1.3, 1.42, 2.393], "yaw": 180, "model": "model.apt.lock_thumb", "note": "the deadbolt's thumb turn on the leaf"},
+            "apt_lock_lower": {"pos": [1.3, 1.05, 2.397], "yaw": 180, "model": "model.apt.lock_thumb", "note": "the knob lock's thumb turn"},
+            "apt_chain": {"pos": [1.14, 1.62, 2.376], "yaw": 180, "model": "model.apt.door_chain", "note": "the chain's anchor on the frame (the kit's chain runs +X: placed mirrored)"},
+            "apt_photo": {"pos": [0.6, 1.62, 2.395], "yaw": 180, "model": "model.apt.photo", "note": "the parents' photo on its nail"},
+            "apt_tv_screen": {"pos": [-2.526, 0.782, -0.1], "yaw": 90, "note": "the CRT's glass (faces +X)"},
+            "apt_couch": {"pos": [-0.65, 0, -0.1], "yaw": -90, "model": "model.apt.blanket_legs", "note": "the blankets on the couch (by night the rumpled one over its end)"},
+            "apt_suit": {"pos": [2.55, 1.79, 2.32], "yaw": 180, "model": "model.apt.hung_suit", "note": "the suit's hanger on its hook by the door, on the charger"},
+            "apt_phone": {"pos": [-1.86, 0.42, 0.2], "yaw": 105, "model": "model.apt.phone", "note": "Leah's phone face up on the coffee table, on speaker: the call is heard from its grille (DialogueSystem.speakerSource)"},
+            "apt_mug": {"pos": [2.58, 0.9, -0.92], "yaw": 160, "model": "model.apt.tea_mug", "note": "her mug on the worktop in front of the kettle, the tea bag in it (handle to the room)"},
+            "apt_kettle": {"pos": [2.85, 1.0, -0.9], "note": "the kettle baked into the kitchenette (SM_Apt_Kitchenette): its switch, its boil and its steam"},
+            "apt_kettle_led": {"pos": [2.769, 0.935, -0.9], "yaw": -90, "note": "the kettle's power LED on the base's room side (on while it heats)"},
+            "street_look": {"pos": [1.0, -7.4, -15.3], "note": "the window's look target: the sodium pool under the street lamp on the far pavement"},
+            "figure": {"pos": [0.95, -7.85, -15.35], "face": [-0.3, -2.5], "model": "model.figure", "note": "the suited figure in the lamp's pool, three floors down, face up at her window (shown unseen in the call's second half, gone when it ends)"}
+        },
+        "objective": null,
+        "fadeIn": 0,
+        "fadeOut": 0,
+        "triggers": [
+            {"id": "1_5_open", "shape": "timer", "after": 0, "once": true, "actions": [{"do": "cutscene", "id": "1_5_open"}]},
+            {"id": "1_5_window", "shape": "box", "pos": [-0.3, 0.9, -1.78], "size": [1.9, 1.8, 1.0], "once": false, "actions": [{"do": "emit", "event": "1_5.at_window"}]}
+        ],
+        "interactables": [
+            {"id": "1_5_kettle", "at": "apt_kettle", "radius": 0.12, "prompt": "Switch the kettle on", "sound": "sfx.apt.kettle.on", "if": {"all": [{"flag": "1_5_answered"}, {"not": {"flag": "1_5_kettle_on"}}]}, "actions": [{"do": "flag", "key": "1_5_kettle_on", "value": true}, {"do": "emit", "event": "1_5.kettle"}]},
+            {"id": "1_5_pour", "at": "apt_mug", "offset": [0, 0.06, 0], "radius": 0.09, "prompt": "Pour the tea", "if": {"all": [{"flag": "1_5_boiled"}, {"not": {"flag": "1_5_poured"}}]}, "actions": [{"do": "flag", "key": "1_5_poured", "value": true}, {"do": "emit", "event": "1_5.pour"}]},
+            {"id": "1_5_lock_upper", "at": "apt_lock_upper", "offset": [0, 0, -0.043], "radius": 0.05, "prompt": "Check the deadbolt", "arms": "A_LeahArms_TurnLock", "sound": "sfx.apt.lock.bolt", "if": {"all": [{"flag": "1_5_answered"}, {"not": {"flag": "1_5_lock_upper"}}]}, "actions": [{"do": "flag", "key": "1_5_lock_upper", "value": true}, {"do": "emit", "event": "1_5.lock", "payload": {"lock": "upper"}}]},
+            {"id": "1_5_lock_lower", "at": "apt_lock_lower", "offset": [0, -0.03, -0.077], "radius": 0.05, "prompt": "Check the lock", "arms": "A_LeahArms_TurnLock", "sound": "sfx.apt.lock.knob", "if": {"all": [{"flag": "1_5_answered"}, {"not": {"flag": "1_5_lock_lower"}}]}, "actions": [{"do": "flag", "key": "1_5_lock_lower", "value": true}, {"do": "emit", "event": "1_5.lock", "payload": {"lock": "lower"}}]},
+            {"id": "1_5_lock_chain", "at": "apt_chain", "offset": [0.12, 0, -0.026], "radius": 0.05, "prompt": "Check the chain", "arms": "A_LeahArms_PullChain", "sound": "sfx.apt.lock.chain", "if": {"all": [{"flag": "1_5_answered"}, {"not": {"flag": "1_5_lock_chain"}}]}, "actions": [{"do": "flag", "key": "1_5_lock_chain", "value": true}, {"do": "emit", "event": "1_5.lock", "payload": {"lock": "chain"}}]},
+            {"id": "1_5_sleep", "at": "apt_couch", "offset": [0, 0.45, 0], "radius": 0.5, "prompt": "Lie down", "if": {"flag": "1_5_call_over"}, "actions": [{"do": "emit", "event": "1_5.sleep"}]}
+        ],
+        "lightZones": [{"pos": [-2.2, 0, -0.1], "radius": 1.4}, {"pos": [-0.3, 0, -1.6], "radius": 1.6}, {"pos": [-2.4, 0, -1.9], "radius": 0.9}]
     },
     "1_6": {
-      "title": "The Last Call",
-      "module": null
+        "tuning": {
+            "ringDelay": {"value": 2.2, "unit": "s", "note": "the opening's glide lands, then this long before the phone rings on the table"},
+            "windowDot": {"value": 0.965, "unit": "ratio", "note": "the window counts when her view is within this dot of the street target (about 15 deg)"},
+            "windowHintAfter": {"value": 25, "unit": "s", "note": "with the window objective up this long, 'Look down at the street.' shows again"},
+            "kettleSteamFrom": {"value": 6, "unit": "s", "note": "the kettle starts to steam this far into the boil (full at the click, KETTLE_CLICK_AT 14.6 s)"},
+            "lineStepsVolume": {"value": 0.32, "unit": "ratio", "note": "his footsteps on the line, out of the phone's loudspeaker (linear)"},
+            "bedRoom": {"value": 0.08, "unit": "ratio", "note": "room air bed (linear)"},
+            "steamKettle": {"value": 1, "unit": "ratio", "note": "the kettle's steam at the boil"},
+            "steamMug": {"value": 0.45, "unit": "ratio", "note": "the tea's steam"},
+            "lineStatic": {"value": 0.07, "unit": "ratio", "note": "his suit's static on the line from the silence on (linear, through the phone's loudspeaker)"},
+            "lineStepsSilence": {"value": 1.35, "unit": "ratio", "note": "his footsteps rise by this in the silence"},
+            "bedsSilence": {"value": 0.6, "unit": "ratio", "note": "the room's beds fall to this in the silence (over 6 s)"},
+            "bedsFreeze": {"value": 0.35, "unit": "ratio", "note": "and to this as she freezes (over 8 s)"},
+            "bedsDrop": {"value": 0.12, "unit": "ratio", "note": "and to this when the line drops"},
+            "bendDepth": {"value": 0.16, "unit": "ratio", "note": "'it's bending': the static's playback rate wanders by this much"},
+            "freezeMove": {"value": 5, "unit": "s", "note": "the walk eases to nothing over this (from 'It's still there')"},
+            "freezeLook": {"value": 12, "unit": "s", "note": "the look slows over this ..."},
+            "freezeLookFloor": {"value": 0.12, "unit": "ratio", "note": "... to this much of itself; then the input locks"},
+            "freezeVignette": {"value": 1.5, "unit": "ratio", "note": "the picture narrows to this vignette as she freezes"},
+            "freezeDesaturate": {"value": 0.35, "unit": "ratio", "note": "and greys to this"},
+            "attackVolume": {"value": 0.9, "unit": "ratio", "note": "the attack's take out of the phone (linear)"},
+            "beepsVolume": {"value": 0.8, "unit": "ratio", "note": "the three beeps (linear)"},
+            "holdAfter": {"value": 4, "unit": "s", "note": "she stands there this long after the beeps"},
+            "fadeOutEnd": {"value": 3.5, "unit": "s", "note": "then the picture goes to black over this"}
+        },
+        "title": "The Last Call",
+        "module": "lastCall",
+        "roomTone": 1,
+        "reverb": "small",
+        "sounds": {
+            "city": {"sound": "amb.apt.city", "pos": [-0.3, 1.4, -2.6], "volume": 0.12, "refDistance": 2.2, "loop": true, "note": "the street three floors down at two in the morning, through the window glass"},
+            "fridge": {"sound": "sfx.apt.fridge", "pos": [2.39, 0.9, -2.08], "volume": 0.06, "refDistance": 1, "loop": true, "note": "the fridge's compressor"},
+            "tv_hum": {"sound": "amb.apt.tv.hum", "pos": [-2.526, 0.782, -0.1], "volume": 0.045, "refDistance": 1.2, "loop": true, "note": "the set's hiss (mark apt_tv_screen)"},
+            "tv_bed": {"sound": "amb.apt.tv.bed", "pos": [-2.526, 0.782, -0.1], "volume": 0.05, "refDistance": 1.4, "loop": true, "note": "the night programme with the sound almost all the way down"},
+            "suit": {"sound": "amb.apt.suit.standby", "pos": [2.55, 1.45, 2.24], "volume": 0.035, "refDistance": 0.7, "loop": true, "note": "the suit's chest screen hissing on its charger by the door"},
+            "kettle": {"sound": "sfx.apt.kettle.boil", "pos": [2.85, 1.0, -0.9], "volume": 0.55, "refDistance": 1.1, "note": "the kettle from the switch to the click (mark apt_kettle)"},
+            "pour": {"sound": "sfx.apt.tea.pour", "pos": [2.58, 0.98, -0.92], "volume": 0.6, "refDistance": 1, "note": "the tea poured into the mug (mark apt_mug)"}
+        },
+        "environment": {"background": "#04060a", "fog": {"color": "#080c10", "near": 10.0, "far": 36.0}, "ambient": {"color": "#26303c", "intensity": 0.16}},
+        "glows": [
+            {"id": "lamp_pool", "color": "#ffa04a", "opacity": 0.26, "quads": [{"size": [4.6, 3.6], "pos": [1.3, -7.835, -15.7], "rx": -90}], "note": "the street lamp's sodium pool on the far pavement (the figure stands in it in 1.5)"}
+        ],
+        "suit": {"on": false, "strength": 0},
+        "spawns": {"default": {"pos": [-1.25, 0, 1.25], "yaw": 35}},
+        "marks": {
+            "apt_door": {"pos": [2.09, 0, 2.44], "yaw": 180, "model": "model.apt.front_door", "note": "the front door's hinge (the leaf's base, hinge edge); ApartmentSet swings it"},
+            "apt_lock_upper": {"pos": [1.3, 1.42, 2.393], "yaw": 180, "model": "model.apt.lock_thumb", "note": "the deadbolt's thumb turn on the leaf"},
+            "apt_lock_lower": {"pos": [1.3, 1.05, 2.397], "yaw": 180, "model": "model.apt.lock_thumb", "note": "the knob lock's thumb turn"},
+            "apt_chain": {"pos": [1.14, 1.62, 2.376], "yaw": 180, "model": "model.apt.door_chain", "note": "the chain's anchor on the frame (the kit's chain runs +X: placed mirrored)"},
+            "apt_photo": {"pos": [0.6, 1.62, 2.395], "yaw": 180, "model": "model.apt.photo", "note": "the parents' photo on its nail"},
+            "apt_tv_screen": {"pos": [-2.526, 0.782, -0.1], "yaw": 90, "note": "the CRT's glass (faces +X)"},
+            "apt_couch": {"pos": [-0.65, 0, -0.1], "yaw": -90, "model": "model.apt.blanket_legs", "note": "the blankets on the couch (by night the rumpled one over its end)"},
+            "apt_suit": {"pos": [2.55, 1.79, 2.32], "yaw": 180, "model": "model.apt.hung_suit", "note": "the suit's hanger on its hook by the door, on the charger"},
+            "apt_phone": {"pos": [-1.86, 0.42, 0.2], "yaw": 105, "model": "model.apt.phone", "note": "Leah's phone face up on the coffee table, on speaker: the call is heard from its grille (DialogueSystem.speakerSource)"},
+            "apt_mug": {"pos": [2.58, 0.9, -0.92], "yaw": 160, "model": "model.apt.tea_mug", "note": "her mug on the worktop in front of the kettle, the tea bag in it (handle to the room)"},
+            "apt_kettle": {"pos": [2.85, 1.0, -0.9], "note": "the kettle baked into the kitchenette (SM_Apt_Kitchenette): its switch, its boil and its steam"},
+            "apt_kettle_led": {"pos": [2.769, 0.935, -0.9], "yaw": -90, "note": "the kettle's power LED on the base's room side (on while it heats)"},
+            "street_look": {"pos": [1.0, -7.4, -15.3], "note": "the window's look target: the sodium pool under the street lamp on the far pavement"}
+        },
+        "objective": null,
+        "fadeIn": 0,
+        "fadeOut": 0,
+        "triggers": [
+            {"id": "1_6_open", "shape": "timer", "after": 0, "once": true, "actions": [{"do": "cutscene", "id": "1_6_open"}]},
+            {"id": "1_6_window", "shape": "box", "pos": [-0.3, 0.9, -1.78], "size": [1.9, 1.8, 1.0], "once": false, "actions": [{"do": "emit", "event": "1_6.at_window"}]}
+        ],
+        "interactables": [
+            {"id": "1_6_kettle", "at": "apt_kettle", "radius": 0.12, "prompt": "Switch the kettle on", "sound": "sfx.apt.kettle.on", "if": {"all": [{"flag": "1_6_answered"}, {"not": {"flag": "1_6_kettle_on"}}]}, "actions": [{"do": "flag", "key": "1_6_kettle_on", "value": true}, {"do": "emit", "event": "1_6.kettle"}]},
+            {"id": "1_6_pour", "at": "apt_mug", "offset": [0, 0.06, 0], "radius": 0.09, "prompt": "Pour the tea", "if": {"all": [{"flag": "1_6_boiled"}, {"not": {"flag": "1_6_poured"}}]}, "actions": [{"do": "flag", "key": "1_6_poured", "value": true}, {"do": "emit", "event": "1_6.pour"}]},
+            {"id": "1_6_lock_upper", "at": "apt_lock_upper", "offset": [0, 0, -0.043], "radius": 0.05, "prompt": "Check the deadbolt", "arms": "A_LeahArms_TurnLock", "sound": "sfx.apt.lock.bolt", "if": {"all": [{"flag": "1_6_answered"}, {"not": {"flag": "1_6_lock_upper"}}]}, "actions": [{"do": "flag", "key": "1_6_lock_upper", "value": true}, {"do": "emit", "event": "1_6.lock", "payload": {"lock": "upper"}}]},
+            {"id": "1_6_lock_lower", "at": "apt_lock_lower", "offset": [0, -0.03, -0.077], "radius": 0.05, "prompt": "Check the lock", "arms": "A_LeahArms_TurnLock", "sound": "sfx.apt.lock.knob", "if": {"all": [{"flag": "1_6_answered"}, {"not": {"flag": "1_6_lock_lower"}}]}, "actions": [{"do": "flag", "key": "1_6_lock_lower", "value": true}, {"do": "emit", "event": "1_6.lock", "payload": {"lock": "lower"}}]},
+            {"id": "1_6_lock_chain", "at": "apt_chain", "offset": [0.12, 0, -0.026], "radius": 0.05, "prompt": "Check the chain", "arms": "A_LeahArms_PullChain", "sound": "sfx.apt.lock.chain", "if": {"all": [{"flag": "1_6_answered"}, {"not": {"flag": "1_6_lock_chain"}}]}, "actions": [{"do": "flag", "key": "1_6_lock_chain", "value": true}, {"do": "emit", "event": "1_6.lock", "payload": {"lock": "chain"}}]}
+        ],
+        "lightZones": [{"pos": [-2.2, 0, -0.1], "radius": 1.4}, {"pos": [-0.3, 0, -1.6], "radius": 1.6}, {"pos": [-2.4, 0, -1.9], "radius": 0.9}]
     },
     "1_7": {
       "title": "The Long Night",

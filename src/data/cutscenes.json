@@ -370,6 +370,34 @@
         { "t": 10, "do": "sound", "asset": "sfx.shop.clock", "volume": 0.62, "name": "lastTick" },
         { "t": 10.5, "do": "flag", "key": "1_2_done", "value": true }
       ]
+    },
+    "1_5_open": {
+      "lockInput": true, "skippable": true, "duration": 11.4, "actors": ["leah"],
+      "events": [
+        {"t": 0, "do": "fade", "color": "#000000", "duration": 0, "to": 1},
+        {"t": 0, "do": "actor", "id": "leah", "action": "show"},
+        {"t": 0, "name": "street", "do": "camera", "mode": "third", "from": {"pos": [-0.42, 1.58, -1.98], "lookAt": [0.9, -6.9, -15.3], "fov": 46}, "to": {"pos": [-0.36, 1.6, -2.08], "fov": 43}, "duration": 6.2, "ease": "linear"},
+        {"t": 0.3, "name": "title", "do": "card", "text": "The Two A.M. Call", "duration": 2.2},
+        {"t": 0.3, "name": "card_hit", "do": "sound", "asset": "sfx.cine.tone", "volume": 0.7},
+        {"t": 2.6, "name": "fade_in", "do": "fade", "color": "#000000", "duration": 2.0, "to": 0},
+        {"t": 5.6, "name": "cut_tone", "do": "sound", "asset": "sfx.cine.tone", "volume": 0.45},
+        {"t": 6.2, "name": "room", "do": "camera", "mode": "third", "from": {"pos": [2.45, 1.9, 1.75], "lookAt": [-1.5, 0.55, -0.2], "fov": 52}, "to": {"pos": [2.25, 1.86, 1.55], "fov": 50}, "duration": 3.8, "ease": "linear"},
+        {"t": 10, "name": "eyes", "do": "camera", "mode": "first", "duration": 1.4, "ease": "inOut"}
+      ]
+    },
+    "1_6_open": {
+      "lockInput": true, "skippable": true, "duration": 11.4, "actors": ["leah"],
+      "events": [
+        {"t": 0, "do": "fade", "color": "#000000", "duration": 0, "to": 1},
+        {"t": 0, "do": "actor", "id": "leah", "action": "show"},
+        {"t": 0, "name": "street", "do": "camera", "mode": "third", "from": {"pos": [-0.42, 1.58, -1.98], "lookAt": [0.9, -6.9, -15.3], "fov": 46}, "to": {"pos": [-0.36, 1.6, -2.08], "fov": 43}, "duration": 6.2, "ease": "linear"},
+        {"t": 0.3, "name": "later", "do": "card", "text": "Several nights later.", "duration": 2.2},
+        {"t": 0.3, "name": "card_hit", "do": "sound", "asset": "sfx.cine.tone", "volume": 0.7},
+        {"t": 2.6, "name": "fade_in", "do": "fade", "color": "#000000", "duration": 2.0, "to": 0},
+        {"t": 5.6, "name": "cut_tone", "do": "sound", "asset": "sfx.cine.tone", "volume": 0.45},
+        {"t": 6.2, "name": "room", "do": "camera", "mode": "third", "from": {"pos": [2.45, 1.9, 1.75], "lookAt": [-1.5, 0.55, -0.2], "fov": 52}, "to": {"pos": [2.25, 1.86, 1.55], "fov": 50}, "duration": 3.8, "ease": "linear"},
+        {"t": 10, "name": "eyes", "do": "camera", "mode": "first", "duration": 1.4, "ease": "inOut"}
+      ]
     }
   }
 }

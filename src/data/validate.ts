@@ -103,7 +103,7 @@ export const KNOWN_KEYS = {
   tuningDial: ['min', 'max', 'mouse', 'wheel', 'keys', 'stick', 'triggers', 'detent', 'tap', 'keysFine', 'keysRamp', 'catch'],
   speaker: ['name'],
   sequence: ['scene', 'phoneCall', 'lockInput', 'progression', 'onEnd', 'lines'],
-  phoneCall: ['caller', 'ring', 'onAnswer', 'onMissed', 'onEnd'],
+  phoneCall: ['caller', 'ring', 'onAnswer', 'onMissed', 'onEnd', 'speaker', 'hangUp'],
   phoneRing: ['pattern', 'maxRings', 'pickup', 'callBack', 'volume'],
   line: ['id', 'type', 'speaker', 'text', 'direction', 'voice', 'sound', 'delivery', 'phone', 'waitFor', 'delay', 'duration', 'volume', 'if', 'choices'],
   waitFor: ['trigger', 'event', 'flag', 'timeout'],
@@ -760,6 +760,8 @@ export function checkData(d: GameData, sceneModules: string[]): ValidationReport
       if (seq.phoneCall.onMissed?.length && !(typeof ring === 'object' && ring?.maxRings))
         warn(`dialogue ${sid}: phoneCall "onMissed" never runs: the call rings until answered (give ring.maxRings)`);
       if (!assetIds.has('sfx.phone.ring') && ring) err(`dialogue ${sid}: a ringing call needs the "sfx.phone.ring" asset`);
+      for (const k of ['speaker', 'hangUp'] as const)
+        if (seq.phoneCall[k] !== undefined && typeof seq.phoneCall[k] !== 'boolean') err(`dialogue ${sid} phoneCall.${k}: must be true or false`);
     }
     const seqLineIds = new Set((seq.lines ?? []).map((l) => l.id));
     const sceneTriggers = new Set((d.scenes.scenes[seq.scene]?.triggers ?? []).map((t) => t.id));
@@ -1446,11 +1448,18 @@ export function checkScript(dialogue: DialogueData, script: string, warn?: (msg:
       };
       let hit: ScriptLine | null = null;
       let pieces: number[] | null = null;
+      // a line said twice in a scene (1.6's "Peta?") takes the first script line not yet used
       for (const l of inScene) {
         if (!who.has(l.speaker)) continue;
-        pieces = matches(l);
-        if (pieces) {
+        const p = matches(l);
+        if (!p) continue;
+        if (!hit) {
           hit = l;
+          pieces = p;
+        }
+        if (p.some((k) => !used.has(`${l.lineNo}:${k}`))) {
+          hit = l;
+          pieces = p;
           break;
         }
       }

@@ -25,7 +25,9 @@ export type AudioSynthName =
   | 'clockTick' | 'shopBell' | 'counterBell' | 'slide' | 'setDown' | 'switchClick' | 'dialDetent' | 'tuningLock' | 'suitBurst' | 'phoneBuzz'
   | 'mainsHum' | 'tubeBuzz' | 'rainDistant' | 'sirenDistant' | 'tvHiss' | 'tvHissFlat' | 'screenHiss' | 'radioStatic' | 'radioHiss'
   | 'tuningCarrier' | 'tvWarp' | 'endDrone' | 'windStreet' | 'windHouse' | 'wires' | 'trafficStreet' | 'trafficHouse' | 'trafficShop'
-  | 'cityApt' | 'roomApt' | 'fridgeHum' | 'fridgeApt' | 'shopHum' | 'tvHum' | 'sizzle' | 'simmer' | 'clockTock' | 'suitWarn' | 'bottleDown';
+  | 'cityApt' | 'roomApt' | 'fridgeHum' | 'fridgeApt' | 'shopHum' | 'tvHum' | 'sizzle' | 'simmer' | 'clockTock' | 'suitWarn' | 'bottleDown'
+  // nightFoley.ts (NIGHT_LEVELS: 1.5 / 1.6)
+  | 'kettleBoil' | 'teaPour' | 'lineSteps' | 'lineAttack' | 'callEnded';
 /**
  * Per-play variation of a one-shot (AudioSystem.play): each play picks a playback rate
  * within 1 +- `rate` (pitch and speed; skipped when the caller passes its own rate) and a
@@ -171,6 +173,21 @@ export interface PhoneCall {
    * (a scene change, QUIT TO TITLE, another call) runs none.
    */
   onEnd?: TriggerAction[];
+  /**
+   * On speakerphone (1.5, 1.6): the phone lies in the room (DialogueSystem.speakerSource, set
+   * by the scene) and the call is heard from it: it rings there, the caller's lines, the open
+   * line and the pickup come out of its loudspeaker (AudioSystem handsetChain, 3D at the phone,
+   * a little of the room's reverb), and Leah's own lines are spoken in the room (no phone
+   * filter). Without a source the call falls back to the earpiece. Unreal: DT_DialogueSequences
+   * Speaker; the dialogue subsystem routes the caller's voice to the phone actor's Audio Component.
+   */
+  speaker?: boolean;
+  /**
+   * false: Leah does not hang up when the last line has played (the far end dropped: 1.6's line
+   * goes dead): no handset sound at the end; `onEnd` still runs. Default true. Unreal:
+   * DT_DialogueSequences HangUp.
+   */
+  hangUp?: boolean;
 }
 
 export interface DialogueData {
