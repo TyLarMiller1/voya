@@ -2123,7 +2123,7 @@
     "Name": "1_6__attackVolume",
     "Scene": "1_6",
     "Key": "attackVolume",
-    "Value": 0.9,
+    "Value": 1.1,
     "Unit": "ratio",
     "Note": "the attack's take out of the phone (linear)"
   },

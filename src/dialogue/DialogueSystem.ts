@@ -211,12 +211,13 @@ export const BROADCAST_SEND = 0.32;
  * handsetChain), 3D at the phone with SPEAKER_REF_DISTANCE and a gentle SPEAKER_ROLLOFF (a
  * small room: he stays intelligible from the window, a few dB down), a room send of
  * SPEAKER_SEND (the speaker excites the room; the earpiece does not). SPEAKER_VOLUME levels
- * the far voice at the anchor from ~1.5 m (the handset chain loses ~5 dB of the murmur's
- * low end), the open line at SPEAKER_LINE_VOLUME. Leah's own lines are spoken in the room,
+ * the far voice a little under the anchor from the couch (1.6 m: measured at the output, a
+ * placeholder line I -17.6 / M -14.9, Leah's own lines -15.6..-18), the open line at
+ * SPEAKER_LINE_VOLUME. Leah's own lines are spoken in the room,
  * dry and 2D, as any live line. Unreal: the phone actor's Audio Component (attenuation
  * Inverse, falloff as here), Sound Class "Diegetic_Phone".
  */
-export const SPEAKER_VOLUME = 1.15;
+export const SPEAKER_VOLUME = 0.6;
 export const SPEAKER_REF_DISTANCE = 1.6;
 export const SPEAKER_ROLLOFF = 0.55;
 export const SPEAKER_SEND = 0.22;

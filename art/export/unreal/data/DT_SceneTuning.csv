@@ -264,7 +264,7 @@ p2__closetOpenTime,p2,closetOpenTime,1.3,s,over this
 1_6__freezeLookFloor,1_6,freezeLookFloor,0.12,ratio,... to this much of itself; then the input locks
 1_6__freezeVignette,1_6,freezeVignette,1.5,ratio,the picture narrows to this vignette as she freezes
 1_6__freezeDesaturate,1_6,freezeDesaturate,0.35,ratio,and greys to this
-1_6__attackVolume,1_6,attackVolume,0.9,ratio,the attack's take out of the phone (linear)
+1_6__attackVolume,1_6,attackVolume,1.1,ratio,the attack's take out of the phone (linear)
 1_6__beepsVolume,1_6,beepsVolume,0.8,ratio,the three beeps (linear)
 1_6__holdAfter,1_6,holdAfter,4,s,she stands there this long after the beeps
 1_6__fadeOutEnd,1_6,fadeOutEnd,3.5,s,then the picture goes to black over this

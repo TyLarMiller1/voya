@@ -2500,7 +2500,7 @@
             "freezeLookFloor": {"value": 0.12, "unit": "ratio", "note": "... to this much of itself; then the input locks"},
             "freezeVignette": {"value": 1.5, "unit": "ratio", "note": "the picture narrows to this vignette as she freezes"},
             "freezeDesaturate": {"value": 0.35, "unit": "ratio", "note": "and greys to this"},
-            "attackVolume": {"value": 0.9, "unit": "ratio", "note": "the attack's take out of the phone (linear)"},
+            "attackVolume": {"value": 1.1, "unit": "ratio", "note": "the attack's take out of the phone (linear)"},
             "beepsVolume": {"value": 0.8, "unit": "ratio", "note": "the three beeps (linear)"},
             "holdAfter": {"value": 4, "unit": "s", "note": "she stands there this long after the beeps"},
             "fadeOutEnd": {"value": 3.5, "unit": "s", "note": "then the picture goes to black over this"}

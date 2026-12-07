@@ -62,7 +62,7 @@ export default class LastCall extends NightApartmentScene {
   private ended = false;
   private lt = {
     lineStatic: 0.07, lineStepsSilence: 1.35, bedsSilence: 0.6, bedsFreeze: 0.35, bedsDrop: 0.12, bendDepth: 0.16,
-    freezeVignette: 1.5, freezeDesaturate: 0.35, attackVolume: 0.9, beepsVolume: 0.8, holdAfter: 4, fadeOutEnd: 3.5,
+    freezeVignette: 1.5, freezeDesaturate: 0.35, attackVolume: 1.1, beepsVolume: 0.8, holdAfter: 4, fadeOutEnd: 3.5,
   };
 
   constructor(ctx: GameContext) {

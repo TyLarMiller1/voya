@@ -376,7 +376,7 @@
       "events": [
         {"t": 0, "do": "fade", "color": "#000000", "duration": 0, "to": 1},
         {"t": 0, "do": "actor", "id": "leah", "action": "show"},
-        {"t": 0, "name": "street", "do": "camera", "mode": "third", "from": {"pos": [-0.42, 1.58, -1.98], "lookAt": [0.9, -6.9, -15.3], "fov": 46}, "to": {"pos": [-0.36, 1.6, -2.08], "fov": 43}, "duration": 6.2, "ease": "linear"},
+        {"t": 0, "name": "street", "do": "camera", "mode": "third", "from": {"pos": [0.1, 1.58, -1.96], "lookAt": [1.05, -6.7, -15.5], "fov": 46}, "to": {"pos": [0.14, 1.6, -2.08], "fov": 42}, "duration": 6.2, "ease": "linear"},
         {"t": 0.3, "name": "title", "do": "card", "text": "The Two A.M. Call", "duration": 2.2},
         {"t": 0.3, "name": "card_hit", "do": "sound", "asset": "sfx.cine.tone", "volume": 0.7},
         {"t": 2.6, "name": "fade_in", "do": "fade", "color": "#000000", "duration": 2.0, "to": 0},
@@ -390,7 +390,7 @@
       "events": [
         {"t": 0, "do": "fade", "color": "#000000", "duration": 0, "to": 1},
         {"t": 0, "do": "actor", "id": "leah", "action": "show"},
-        {"t": 0, "name": "street", "do": "camera", "mode": "third", "from": {"pos": [-0.42, 1.58, -1.98], "lookAt": [0.9, -6.9, -15.3], "fov": 46}, "to": {"pos": [-0.36, 1.6, -2.08], "fov": 43}, "duration": 6.2, "ease": "linear"},
+        {"t": 0, "name": "street", "do": "camera", "mode": "third", "from": {"pos": [0.1, 1.58, -1.96], "lookAt": [1.05, -6.7, -15.5], "fov": 46}, "to": {"pos": [0.14, 1.6, -2.08], "fov": 42}, "duration": 6.2, "ease": "linear"},
         {"t": 0.3, "name": "later", "do": "card", "text": "Several nights later.", "duration": 2.2},
         {"t": 0.3, "name": "card_hit", "do": "sound", "asset": "sfx.cine.tone", "volume": 0.7},
         {"t": 2.6, "name": "fade_in", "do": "fade", "color": "#000000", "duration": 2.0, "to": 0},
