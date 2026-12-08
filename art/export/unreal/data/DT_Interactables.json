@@ -900,6 +900,66 @@
     "ActionCount": 2
   },
   {
+    "Name": "1_7__1_7_photo",
+    "Scene": "1_7",
+    "Id": "1_7_photo",
+    "Mark": "apt_photo",
+    "Location": {
+      "X": -239.5,
+      "Y": 60,
+      "Z": 147
+    },
+    "RadiusCm": 14,
+    "Prompt": "Straighten the photo",
+    "Examine": "",
+    "Sound": "",
+    "Arms": "A_LeahArms_TouchFrame",
+    "Condition": "{\"all\":[{\"flag\":\"1_7_restless\"},{\"not\":{\"flag\":\"1_7_photo_done\"}}]}",
+    "Actions": "[{\"do\":\"flag\",\"key\":\"1_7_photo_done\",\"value\":true},{\"do\":\"emit\",\"event\":\"1_7.restless\",\"payload\":{\"what\":\"photo\"}}]",
+    "ConditionRow": "1_7__1_7_photo__Condition__0",
+    "ActionCount": 2
+  },
+  {
+    "Name": "1_7__1_7_tv",
+    "Scene": "1_7",
+    "Id": "1_7_tv",
+    "Mark": "apt_tv_screen",
+    "Location": {
+      "X": 10,
+      "Y": -252.6,
+      "Z": 78.2
+    },
+    "RadiusCm": 32,
+    "Prompt": "Try the power",
+    "Examine": "",
+    "Sound": "sfx.apt.tv.power",
+    "Arms": "",
+    "Condition": "{\"all\":[{\"flag\":\"1_7_restless\"},{\"not\":{\"flag\":\"1_7_tv_done\"}}]}",
+    "Actions": "[{\"do\":\"flag\",\"key\":\"1_7_tv_done\",\"value\":true},{\"do\":\"emit\",\"event\":\"1_7.restless\",\"payload\":{\"what\":\"tv\"}}]",
+    "ConditionRow": "1_7__1_7_tv__Condition__0",
+    "ActionCount": 2
+  },
+  {
+    "Name": "1_7__1_7_locks",
+    "Scene": "1_7",
+    "Id": "1_7_locks",
+    "Mark": "apt_lock_upper",
+    "Location": {
+      "X": -233.3,
+      "Y": 127,
+      "Z": 130
+    },
+    "RadiusCm": 26,
+    "Prompt": "Check the locks",
+    "Examine": "",
+    "Sound": "sfx.apt.locks.recheck",
+    "Arms": "A_LeahArms_TurnLock",
+    "Condition": "{\"all\":[{\"flag\":\"1_7_restless\"},{\"not\":{\"flag\":\"1_7_locks_done\"}}]}",
+    "Actions": "[{\"do\":\"flag\",\"key\":\"1_7_locks_done\",\"value\":true},{\"do\":\"emit\",\"event\":\"1_7.restless\",\"payload\":{\"what\":\"locks\"}}]",
+    "ConditionRow": "1_7__1_7_locks__Condition__0",
+    "ActionCount": 2
+  },
+  {
     "Name": "1_7__1_7_peephole",
     "Scene": "1_7",
     "Id": "1_7_peephole",

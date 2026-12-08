@@ -9532,10 +9532,17 @@ async function nightDreadBeats(browser) {
     const g = window.__game, s = g.scenes.current, cam = g.player.camera;
     const p = s.figure.getWorldPosition(s.figHead.clone());
     const feet = p.clone().project(cam), top = p.clone().setY(p.y + 1.9).project(cam);
-    return { px: +(((top.y - feet.y) / 2) * 240).toFixed(1), fov: +cam.fov.toFixed(1), lean: s.lookingAt(s.windowTarget, s.tune.leanDot), counts: s.lookingAt(s.windowTarget), onScreen: Math.abs(feet.x) < 1 && Math.abs(feet.y) < 1 && Math.abs(top.y) < 1 };
+    return { px: +(((top.y - feet.y) / 2) * 240).toFixed(1), fov: +cam.fov.toFixed(1), lean: s.aimingOut(s.windowTarget, s.tune.leanDot), counts: s.lookingAt(s.windowTarget), onScreen: Math.abs(feet.x) < 1 && Math.abs(feet.y) < 1 && Math.abs(top.y) < 1 };
   });
   await shot(page, 'night-1_5-figure-in-road.png');
   check('1.5: leaning in at the glass the figure in the road stands >= 30 px tall at 320x240, whole on screen, and the window look counts (FEEL p4r3 #1)', ok && fig.px >= 30 && fig.onScreen && fig.lean && fig.counts, JSON.stringify(fig));
+  // from the back of the window box (where its trigger first admits her) the lean carries her eye
+  // over the sill and the look counts there too (FEEL p4r4 #1: it never did from 1.3 m back)
+  await aim(page, [-0.3, 0, -0.85], head);
+  const back = await until(page, () => { const s = window.__game.scenes.current; return window.__game.triggers.isInside('1_5_window') && s.lookingAt(s.windowTarget); }, null, WAIT);
+  const backLean = await page.evaluate(() => +(window.__game.player.leanTarget ?? 0).toFixed(2));
+  await shot(page, 'night-1_5-figure-from-back.png');
+  check('1.5: from the back of the window box she leans in over the sill and the look at the figure counts (FEEL p4r4 #1)', back && backLean > 0.5, JSON.stringify({ back, backLean }));
   check('no console errors (1.5 figure)', page.errors.length === 0, page.errors.join('\n'));
   await page.close();
 

@@ -42,6 +42,15 @@ describe('night routine (1.5 / 1.6)', () => {
     r.kettleOn = true;
     expect(nextStep(r, true)).toBe('locks');
   });
+
+  it('drops the chores left undone once the call is over: 1.5 goes straight to sleep', () => {
+    const r = newRoutine();
+    r.answered = true;
+    r.kettleOn = true; // the tea never made, the locks never checked
+    r.callOver = true;
+    expect(nextStep(r, true)).toBe('sleep');
+    expect(nextStep(r, false)).toBe('locks'); // 1.6 does not end on the couch: its own story names the steps
+  });
 });
 
 describe('FreezeRamp (1.6)', () => {

@@ -315,7 +315,7 @@
     "Path": "",
     "Seconds": 4.2,
     "Back": 2,
-    "BedDb": -24,
+    "BedDb": 0,
     "Pattern": "",
     "Rate": 0,
     "Sound": "",
@@ -337,7 +337,7 @@
       "X": 0,
       "Y": 0
     },
-    "Note": "1.7: the silence before the knock: every static source dies, the knocks land in it"
+    "Note": "1.7: the silence before the knock: every static source dies, the knocks land in it. The scene takes its own beds down to a faint room floor (tuning hushRoomTone); no bed cut here, so the knocks and the room's tail on them come through at full level (FEEL p4r4 #2: under a -24 dB bed cut they peaked -34 dBFS, 18 dB under her whisper)"
   },
   {
     "Name": "1_7_window_slam",

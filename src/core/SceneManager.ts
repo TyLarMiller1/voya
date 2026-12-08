@@ -648,6 +648,7 @@ export class SceneManager {
     p.fovRate = 4;
     p.leanTarget = null;
     p.leanRate = 2;
+    p.leanDrop = 0.25;
     p.frozen = false;
     // assign, don't replace: code holding the object keeps seeing the live one
     Object.assign(p.tuning, DEFAULT_TUNING);

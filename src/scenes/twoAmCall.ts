@@ -20,7 +20,10 @@ import { bakeCharacterLight } from './shared/characterLight';
  * reflection in the wet asphalt (a dark shape on the light, its chest screen the brightest cold
  * thing in the street, its spill on the road at its feet: scenes.json glows `figure_spill`; the
  * lamp's throw reaches it: `lamp_pool`'s second quad), face up toward her window, too still.
- * Leaning in at the glass (windowLeanFov, windowLeanDolly) it stands ~45 px tall at 320x240.
+ * Leaning in at the glass (windowLeanFov; the lean carries her eye to windowLeanGap short of the
+ * pane from anywhere in the window box) it stands ~45 px tall at 320x240. The look counts once it
+ * has been in view `windowSeenHold` s, and Peter's goodnight waits for that (120 s fallback), so
+ * it is held, not glimpsed.
  * Dread, not a jump scare: it is put there only while the street is out of her view (once the
  * locks are done or the tea is poured, i.e. in the second half of the call), so she finds it
  * when she goes to the window as she does every night; nothing moves, nothing sounds (it is
@@ -87,9 +90,9 @@ export default class TwoAmCall extends NightApartmentScene {
   }
 
   /**
-   * The call holds before "You laughed" until the door is locked (1_5_070 waitFor, 22 s at most) and
-   * before "I'm at the door" until she has looked down at the street (dialogue.json
-   * 1_5_090 waitFor, 40 s at most): meanwhile his steps and his breath come up on the speaker
+   * The call holds before "You laughed" until the door is locked (1_5_070 waitFor, 40 s at most) and
+   * before "I'm at the door" until she has held the figure in view (dialogue.json
+   * 1_5_090 waitFor, 120 s at most): meanwhile his steps and his breath come up on the speaker
    * (`lineStepsWaitVolume`), so the line stays alive and he is still out there walking.
    */
   protected override onCallLine(_ctx: GameContext, id: string): void {

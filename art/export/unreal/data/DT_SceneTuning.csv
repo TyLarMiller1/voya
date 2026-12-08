@@ -222,7 +222,11 @@ p2__closetOpenTime,p2,closetOpenTime,1.3,s,over this
 1_3__rainVolume,1_3,rainVolume,0.15,ratio,the rain bed
 1_3__windVolume,1_3,windVolume,0.08,ratio,the wind bed
 1_3__trafficVolume,1_3,trafficVolume,0.07,ratio,"far traffic, gone once the sirens start (curfew)"
-1_3__glassBeat,1_3,glassBeat,1.4,s,key in the lock to the figure in the glass (the drop to silence before it)
+1_3__glassBeat,1_3,glassBeat,1.4,s,"key in the lock to her eyes on the glass: her look comes up from the lock over 0.3 + 0.35 of this, the suit drops at 0.45 of it"
+1_3__stoopRailLength,1_3,stoopRailLength,190,cm,"her stoop's south railing, from its newel (mark stoop_newel_s) back to the facade, the pocket between its end and the wall included"
+1_3__stoopAssistReach,1_3,stoopAssistReach,50,cm,how far south of the railing (past her body's radius) a push north counts as pressing against it
+1_3__stoopAssist,1_3,stoopAssist,90,cm/s,"pressed against it heading north, she is eased along it to the newel at this speed, clear to turn up the steps (FEEL p4r4 #9: she stuck against its side for 2 min)"
+1_3__glassHush,1_3,glassHush,1.5,s,"then the silence before the figure (her suit dead, the street down doorHushDb, the room still faintly there): long enough to notice the hum has gone and look at the glass (FEEL p4r4 #7: 0.77 s read as a blink)"
 1_3__glassHold,1_3,glassHold,0.75,s,how long the figure is in the glass before she whips round
 1_3__turnSeconds,1_3,turnSeconds,0.34,s,her turn to face the street
 1_3__emptyHold,1_3,emptyHold,2.4,s,the empty street held before she turns back
@@ -289,7 +293,11 @@ p2__closetOpenTime,p2,closetOpenTime,1.3,s,over this
 1_5__steamKettle,1_5,steamKettle,1,ratio,the kettle's steam at the boil
 1_5__steamMug,1_5,steamMug,0.45,ratio,the tea's steam
 1_5__windowLeanFov,1_5,windowLeanFov,32,deg,"at the window looking down at the street she leans in: the view eases to this vertical FOV (65 her own), so the figure in the road reads (FEEL p4r3 #1: at 52 it was 2.5 px tall at 320x240)"
-1_5__windowLeanDolly,1_5,windowLeanDolly,30,cm,"and her eye goes this far over the radiator toward the glass (and a quarter of it down), so she can see down past the sill to the road under the window (player.leanTarget; stops 0.2 m short of the pane)"
+1_5__windowLeanDolly,1_5,windowLeanDolly,30,cm,the least her eye goes over the radiator toward the glass as she leans (and a quarter of it down; player.leanTarget): right at the glass she still leans this much
+1_5__windowLeanReach,1_5,windowLeanReach,140,cm,"the most it goes: from the back of the window box her eye is carried to windowLeanGap short of the pane, so the road under the window clears the sill from anywhere the box admits her (FEEL p4r4 #1: from 1.3 m back the sill hid it and the look never counted)"
+1_5__windowLeanGap,1_5,windowLeanGap,30,cm,how far short of the pane's room face the lean stops her eye
+1_5__windowLeanDrop,1_5,windowLeanDrop,0.08,ratio,"her eye drops this much per metre of lean (player.leanDrop; 0.25 elsewhere): a long lean from the back of the box keeps her eye up over the sill, so the road under the window is not cut off by it"
+1_5__windowSeenHold,1_5,windowSeenHold,2.5,s,"the figure held in view through the glass this long (in all) before the look counts: Peter's goodnight (1_5_090 waitFor) waits for it, so it is seen, not glimpsed"
 1_5__windowLeanDot,1_5,windowLeanDot,0.93,ratio,"the lean starts when her view is within this dot of the street target (about 22 deg), inside the window box"
 1_5__windowLeanRate,1_5,windowLeanRate,1.1,ratio,"how fast the lean eases in and out (exponential, per second)"
 1_5__tvCardIdent,1_5,tvCardIdent,7.5,s,"the set that will not turn off: the channel ident card's hold, the first card of its night cycle"
@@ -313,7 +321,11 @@ p2__closetOpenTime,p2,closetOpenTime,1.3,s,over this
 1_6__steamKettle,1_6,steamKettle,1,ratio,the kettle's steam at the boil
 1_6__steamMug,1_6,steamMug,0.45,ratio,the tea's steam
 1_6__windowLeanFov,1_6,windowLeanFov,52,deg,"at the window looking down at the street she leans in: the view eases to this vertical FOV (65 her own), so the pavement under the lamp reads"
-1_6__windowLeanDolly,1_6,windowLeanDolly,30,cm,as in 1.5: her eye goes this far over the radiator toward the glass while she leans (player.leanTarget)
+1_6__windowLeanDolly,1_6,windowLeanDolly,30,cm,as in 1.5: the least her eye goes over the radiator toward the glass while she leans (player.leanTarget)
+1_6__windowLeanReach,1_6,windowLeanReach,140,cm,"as in 1.5: the most it goes, carried to windowLeanGap short of the pane from the back of the window box"
+1_6__windowLeanGap,1_6,windowLeanGap,30,cm,how far short of the pane's room face the lean stops her eye
+1_6__windowLeanDrop,1_6,windowLeanDrop,0.08,ratio,"her eye drops this much per metre of lean (player.leanDrop; 0.25 elsewhere): a long lean from the back of the box keeps her eye up over the sill, so the road under the window is not cut off by it"
+1_6__windowSeenHold,1_6,windowSeenHold,0.6,s,the street held in view through the glass this long before the look counts (1_6_120 waits on it)
 1_6__windowLeanDot,1_6,windowLeanDot,0.93,ratio,"the lean starts when her view is within this dot of the street target (about 22 deg), inside the window box"
 1_6__windowLeanRate,1_6,windowLeanRate,1.1,ratio,"how fast the lean eases in and out (exponential, per second)"
 1_6__tvCardIdent,1_6,tvCardIdent,7.5,s,"the set that will not turn off: the channel ident card's hold, the first card of its night cycle"
@@ -351,7 +363,14 @@ p2__closetOpenTime,p2,closetOpenTime,1.3,s,over this
 1_7__bleedStagger,1_7,bleedStagger,4.5,s,between one neighbour's screen and the next
 1_7__bleedStatic,1_7,bleedStatic,0.06,ratio,"the picture's static while the walls glow (renderer, owner 1_7_bleed)"
 1_7__knockToLine,1_7,knockToLine,1.6,s,from the last knock to 'Peter?'
-1_7__peepAutoBlink,1_7,peepAutoBlink,8,s,"she blinks on her own this long after the thing was first in the lens (peepSeenDot), never before she has seen it"
+1_7__peepAutoBlink,1_7,peepAutoBlink,4.5,s,"she blinks on her own this long after the thing was first in the lens (peepSeenDot), never before she has seen it: a held stare of ~5 s, not a long look (FEEL p4r4 #5: 8 s read as 12 s of plain view)"
+1_7__peepFigureLight,1_7,peepFigureLight,0.4,ratio,"the thing at the end of the landing's body colour, of its own: out past the bulb's throw it is a shape, not a lit figure"
+1_7__peepScreenGain,1_7,peepScreenGain,0.2,ratio,"its chest screen's static, dull (a lit figure's is 1-1.5); it drops further with the bulb's dark beats"
+1_7__restlessPush,1_7,restlessPush,6,s,"each of her restless checks (the photo, the set, the locks) brings the night on this much: off the wait for the escalation (escalateAfter) in the calls, or the escalation's clock in it (FEEL p4r4 #4)"
+1_7__restlessLead,1_7,restlessLead,1.5,s,"a check never moves the escalation's clock closer than this to its next beat: the next thing answers her a beat after, never on top of her"
+1_7__photoTilt,1_7,photoTilt,4,deg,the photo by the door hangs crooked by this until she straightens it
+1_7__lockCheckStep,1_7,lockCheckStep,0.7,s,"checking the locks again: bolt, lock, chain this far apart"
+1_7__hushRoomTone,1_7,hushRoomTone,0.25,ratio,"the hush before the knock keeps this much room tone (a faint floor, ~-57 dBFS), never digital zero, which read as the audio dropping out (FEEL p4r4 #2)"
 1_7__peepFoundHold,1_7,peepFoundHold,1.3,s,looking at the thing this long makes her blink
 1_7__peepFoundDot,1_7,peepFoundDot,0.975,ratio,how centred on the thing counts as looking at it (view dot)
 1_7__peepAfterBlink,1_7,peepAfterBlink,1.8,s,the empty landing held before she steps back
@@ -410,11 +429,11 @@ p2__closetOpenTime,p2,closetOpenTime,1.3,s,over this
 1_8__lookYawRange,1_8,lookYawRange,70,deg,how far she can turn her head either side while she sits
 1_8__afterCall,1_8,afterCall,2.2,s,the silence after Dana hangs up
 1_8__photoTurn,1_8,photoTurn,3.4,s,her look moving to the photo by the door
-1_8__photoHold,1_8,photoHold,2.6,s,"held on the photo once the look is there (the push still settling), then the cut (ART p4r1 #7: about 2 s)"
-1_8__blackHold,1_8,blackHold,2.5,s,"black after the cut, before the demo moves on"
+1_8__photoHold,1_8,photoHold,3.2,s,"held on the photo once the look is there (the push still settling), then the cut: about 3 s of a readable frame (ART p4r1 #7 wanted ~2 s; FEEL p4r4 #8 a held, readable last image)"
+1_8__blackHold,1_8,blackHold,1.2,s,"black after the cut, before the demo moves on (the end scene adds its own second of black: ~3 s in all before the card, FEEL p4r4 #8: it was 5-6 s)"
 1_8__bedRoom,1_8,bedRoom,0.06,ratio,room air at dawn (linear)
 1_8__dawnDesaturate,1_8,dawnDesaturate,0.25,ratio,"the dawn's grade: this much of the colour drained out (renderer.desaturate, added to the scene's own)"
-1_8__photoFov,1_8,photoFov,22,deg,"the slow push in on her parents' photo as her look reaches it (from the player's 65): the frame ends on the photo, centred, about a fifth of the picture (ART p4r2 #3: at 50 it was 3 %)"
+1_8__photoFov,1_8,photoFov,18,deg,"the slow push in on her parents' photo as her look reaches it (from the player's 65): the frame ends on the photo, centred, its frame about 75 px tall at 320x240, a third of the picture (ART p4r2 #3: at 50 it was 3 %; FEEL p4r4 #8: at 22 ~60 px)"
 1_8__photoPushRate,1_8,photoPushRate,0.7,Hz,"how fast the push eases in (damping rate: under way through the turn, still settling in the hold)"
 1_8__photoDrift,1_8,photoDrift,0.18,deg,the hold's hand-held drift: her look breathing this far around the photo (two slow incommensurate sines)
 end__black,end,black,1.15,s,"black before the end screen (the spec's hard cut): after the hush, a full second of true silence (every bus and the reverb return at 0, no room tone)"

@@ -1638,6 +1638,32 @@
     "Note": "the open site gate at the jersey barriers (sets.json site_gate), under the scaffold bay"
   },
   {
+    "Name": "1_3__stoop_newel_s",
+    "Scene": "1_3",
+    "Mark": "stoop_newel_s",
+    "Location": {
+      "X": -88,
+      "Y": 508,
+      "Z": 15
+    },
+    "Yaw": 180,
+    "MeshYaw": 90,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": "the newel at the street end of her stoop's south railing (SM_Tenement_A's UCX railing box runs from it to the facade, +x): pressed against the railing from the footway heading north she is eased along it to here (tuning stoopAssist*)"
+  },
+  {
     "Name": "1_3__route_door",
     "Scene": "1_3",
     "Mark": "route_door",
@@ -2727,7 +2753,7 @@
       "Y": 0,
       "Z": 0
     },
-    "Note": "the suited figure in the middle of the empty road below her window, standing on the street lamp's long reflection in the wet asphalt (sets.json apartment glow street_wet), face up at her window (shown unseen in the call's second half, gone when it ends); a dark shape on the light with its chest screen the brightest cold thing in the street: leaning in at the glass (windowLeanFov 32, windowLeanDolly 0.3) it stands about 40 px tall at 320x240 (FEEL p4r3 #1: on the far pavement it was 2.5 px)"
+    "Note": "the suited figure in the middle of the empty road below her window, standing on the street lamp's long reflection in the wet asphalt (sets.json apartment glow street_wet), face up at her window (shown unseen in the call's second half, gone when it ends); a dark shape on the light with its chest screen the brightest cold thing in the street: leaning in at the glass (windowLeanFov 32, the lean to windowLeanGap short of the pane) it stands about 40 px tall at 320x240 (FEEL p4r3 #1: on the far pavement it was 2.5 px)"
   },
   {
     "Name": "1_6__leah_couch",
@@ -3332,12 +3358,12 @@
     "Scene": "1_7",
     "Mark": "apt_hall_figure",
     "Location": {
-      "X": -350,
-      "Y": 425,
+      "X": -345,
+      "Y": 500,
       "Z": 0
     },
-    "Yaw": -84.5077,
-    "MeshYaw": -174.5077,
+    "Yaw": -86.5834,
+    "MeshYaw": -176.5834,
     "HasFace": true,
     "FaceLocation": {
       "X": -325,
@@ -3351,7 +3377,7 @@
       "Y": 0,
       "Z": 0
     },
-    "Note": "the thing at the end of the landing, just past the bulb's reach, facing her door (seen only through the peephole; gone after the blink). With the eye's lean toward the landing's east end (tuning peepEndYaw) it sits ~29 deg off the lens's axis, ~40 % of the fisheye's radius, not squeezed on its rim"
+    "Note": "the thing at the end of the landing, past the bulb's throw (3.4 m from it: the landing bake has fallen to ~7 %), facing her door (seen only through the peephole; gone after the blink): a dark shape, its screen dull (tuning peepScreenGain), its body darker still (peepFigureLight). With the eye's lean toward the landing's east end (tuning peepEndYaw) it sits ~32 deg off the lens's axis, under half the fisheye's radius, not squeezed on its rim (FEEL p4r4 #5: at 4.25 m it stood mid-landing in the light)"
   },
   {
     "Name": "1_7__apt_charger",

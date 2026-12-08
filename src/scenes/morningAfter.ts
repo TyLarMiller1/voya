@@ -66,7 +66,7 @@ export default class MorningAfter extends BaseScene {
   }
 
   async load(ctx: GameContext): Promise<void> {
-    for (const [k, f] of [['eyeSeated', 0.82], ['openFade', 4.5], ['ringAfter', 4], ['rings', 3], ['lookYawRange', 70], ['afterCall', 2.2], ['photoTurn', 3.4], ['photoHold', 4], ['blackHold', 2.5], ['bedRoom', 0.06], ['dawnDesaturate', 0.25], ['photoFov', 22], ['photoPushRate', 0.7], ['photoDrift', 0.18]] as const) {
+    for (const [k, f] of [['eyeSeated', 0.82], ['openFade', 4.5], ['ringAfter', 4], ['rings', 3], ['lookYawRange', 70], ['afterCall', 2.2], ['photoTurn', 3.4], ['photoHold', 3.2], ['blackHold', 1.2], ['bedRoom', 0.06], ['dawnDesaturate', 0.25], ['photoFov', 18], ['photoPushRate', 0.7], ['photoDrift', 0.18]] as const) {
       this.n[k] = this.tuningValue(k, f);
     }
     this.set = new ApartmentSet(this, ctx, 'dawn');

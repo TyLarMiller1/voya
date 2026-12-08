@@ -1967,6 +1967,7 @@
           ],
           "note": "the open site gate at the jersey barriers (sets.json site_gate), under the scaffold bay"
         },
+        "stoop_newel_s": {"pos": [5.08, 0.15, 0.88], "note": "the newel at the street end of her stoop's south railing (SM_Tenement_A's UCX railing box runs from it to the facade, +x): pressed against the railing from the footway heading north she is eased along it to here (tuning stoopAssist*)"},
         "route_door": {
           "pos": [
             6.05,
@@ -2393,7 +2394,15 @@
         "glassBeat": {
           "value": 1.4,
           "unit": "s",
-          "note": "key in the lock to the figure in the glass (the drop to silence before it)"
+          "note": "key in the lock to her eyes on the glass: her look comes up from the lock over 0.3 + 0.35 of this, the suit drops at 0.45 of it"
+        },
+        "stoopRailLength": {"value": 1.9, "unit": "m", "note": "her stoop's south railing, from its newel (mark stoop_newel_s) back to the facade, the pocket between its end and the wall included"},
+        "stoopAssistReach": {"value": 0.5, "unit": "m", "note": "how far south of the railing (past her body's radius) a push north counts as pressing against it"},
+        "stoopAssist": {"value": 0.9, "unit": "mps", "note": "pressed against it heading north, she is eased along it to the newel at this speed, clear to turn up the steps (FEEL p4r4 #9: she stuck against its side for 2 min)"},
+        "glassHush": {
+          "value": 1.5,
+          "unit": "s",
+          "note": "then the silence before the figure (her suit dead, the street down doorHushDb, the room still faintly there): long enough to notice the hum has gone and look at the glass (FEEL p4r4 #7: 0.77 s read as a blink)"
         },
         "glassHold": {
           "value": 0.75,
@@ -3290,7 +3299,27 @@
             "windowLeanDolly": {
               "value": 0.3,
               "unit": "m",
-              "note": "and her eye goes this far over the radiator toward the glass (and a quarter of it down), so she can see down past the sill to the road under the window (player.leanTarget; stops 0.2 m short of the pane)"
+              "note": "the least her eye goes over the radiator toward the glass as she leans (and a quarter of it down; player.leanTarget): right at the glass she still leans this much"
+            },
+            "windowLeanReach": {
+              "value": 1.4,
+              "unit": "m",
+              "note": "the most it goes: from the back of the window box her eye is carried to windowLeanGap short of the pane, so the road under the window clears the sill from anywhere the box admits her (FEEL p4r4 #1: from 1.3 m back the sill hid it and the look never counted)"
+            },
+            "windowLeanGap": {
+              "value": 0.3,
+              "unit": "m",
+              "note": "how far short of the pane's room face the lean stops her eye"
+            },
+            "windowLeanDrop": {
+              "value": 0.08,
+              "unit": "ratio",
+              "note": "her eye drops this much per metre of lean (player.leanDrop; 0.25 elsewhere): a long lean from the back of the box keeps her eye up over the sill, so the road under the window is not cut off by it"
+            },
+            "windowSeenHold": {
+              "value": 2.5,
+              "unit": "s",
+              "note": "the figure held in view through the glass this long (in all) before the look counts: Peter's goodnight (1_5_090 waitFor) waits for it, so it is seen, not glimpsed"
             },
             "windowLeanDot": {
               "value": 0.93,
@@ -3367,7 +3396,7 @@
             "apt_kettle": {"pos": [2.85, 1.0, -0.9], "note": "the kettle baked into the kitchenette (SM_Apt_Kitchenette): its switch, its boil and its steam"},
             "apt_kettle_led": {"pos": [2.769, 0.935, -0.9], "yaw": -90, "note": "the kettle's power LED on the base's room side (on while it heats)"},
             "street_look": {"pos": [1.0, -7.4, -15.3], "note": "the window's look target: the sodium pool under the street lamp on the far pavement"},
-            "figure": {"pos": [1.3, -8, -10.6], "face": [-0.3, -2.5], "model": "model.figure", "note": "the suited figure in the middle of the empty road below her window, standing on the street lamp's long reflection in the wet asphalt (sets.json apartment glow street_wet), face up at her window (shown unseen in the call's second half, gone when it ends); a dark shape on the light with its chest screen the brightest cold thing in the street: leaning in at the glass (windowLeanFov 32, windowLeanDolly 0.3) it stands about 40 px tall at 320x240 (FEEL p4r3 #1: on the far pavement it was 2.5 px)"}
+            "figure": {"pos": [1.3, -8, -10.6], "face": [-0.3, -2.5], "model": "model.figure", "note": "the suited figure in the middle of the empty road below her window, standing on the street lamp's long reflection in the wet asphalt (sets.json apartment glow street_wet), face up at her window (shown unseen in the call's second half, gone when it ends); a dark shape on the light with its chest screen the brightest cold thing in the street: leaning in at the glass (windowLeanFov 32, the lean to windowLeanGap short of the pane) it stands about 40 px tall at 320x240 (FEEL p4r3 #1: on the far pavement it was 2.5 px)"}
         },
         "objective": null,
         "fadeIn": 0,
@@ -3405,7 +3434,27 @@
             "windowLeanDolly": {
               "value": 0.3,
               "unit": "m",
-              "note": "as in 1.5: her eye goes this far over the radiator toward the glass while she leans (player.leanTarget)"
+              "note": "as in 1.5: the least her eye goes over the radiator toward the glass while she leans (player.leanTarget)"
+            },
+            "windowLeanReach": {
+              "value": 1.4,
+              "unit": "m",
+              "note": "as in 1.5: the most it goes, carried to windowLeanGap short of the pane from the back of the window box"
+            },
+            "windowLeanGap": {
+              "value": 0.3,
+              "unit": "m",
+              "note": "how far short of the pane's room face the lean stops her eye"
+            },
+            "windowLeanDrop": {
+              "value": 0.08,
+              "unit": "ratio",
+              "note": "her eye drops this much per metre of lean (player.leanDrop; 0.25 elsewhere): a long lean from the back of the box keeps her eye up over the sill, so the road under the window is not cut off by it"
+            },
+            "windowSeenHold": {
+              "value": 0.6,
+              "unit": "s",
+              "note": "the street held in view through the glass this long before the look counts (1_6_120 waits on it)"
             },
             "windowLeanDot": {
               "value": 0.93,
@@ -3578,10 +3627,10 @@
           "note": "the door's peephole (the lens on the leaf's inside face, 1.55 m up): the interactable and the fisheye's eye sit here"
         },
         "apt_hall_figure": {
-          "pos": [4.25, 0, 3.5],
+          "pos": [5.0, 0, 3.45],
           "face": [1.65, 3.25],
           "model": "model.figure",
-          "note": "the thing at the end of the landing, just past the bulb's reach, facing her door (seen only through the peephole; gone after the blink). With the eye's lean toward the landing's east end (tuning peepEndYaw) it sits ~29 deg off the lens's axis, ~40 % of the fisheye's radius, not squeezed on its rim"
+          "note": "the thing at the end of the landing, past the bulb's throw (3.4 m from it: the landing bake has fallen to ~7 %), facing her door (seen only through the peephole; gone after the blink): a dark shape, its screen dull (tuning peepScreenGain), its body darker still (peepFigureLight). With the eye's lean toward the landing's east end (tuning peepEndYaw) it sits ~32 deg off the lens's axis, under half the fisheye's radius, not squeezed on its rim (FEEL p4r4 #5: at 4.25 m it stood mid-landing in the light)"
         },
         "apt_charger": {
           "pos": [2.45, 0.34, 2.33],
@@ -3655,9 +3704,9 @@
         "knock": {
           "sound": "sfx.apt.knock",
           "pos": [1.65, 1.25, 2.52],
-          "volume": 1,
+          "volume": 1.8,
           "refDistance": 1.5,
-          "note": "three slow knocks on the door's landing face"
+          "note": "three slow knocks on the door's landing face, the loudest thing in the hush: over her whispered Peter? after them (FEEL p4r4 #2: -34 dBFS peaks, 18 dB under it)"
         },
         "bleed_east": {
           "sound": "sfx.apt.neighbours",
@@ -3786,6 +3835,36 @@
         }
       ],
       "interactables": [
+        {
+          "id": "1_7_photo",
+          "at": "apt_photo",
+          "offset": [0, -0.15, 0],
+          "radius": 0.14,
+          "prompt": "Straighten the photo",
+          "arms": "A_LeahArms_TouchFrame",
+          "if": {"all": [{"flag": "1_7_restless"}, {"not": {"flag": "1_7_photo_done"}}]},
+          "actions": [{"do": "flag", "key": "1_7_photo_done", "value": true}, {"do": "emit", "event": "1_7.restless", "payload": {"what": "photo"}}]
+        },
+        {
+          "id": "1_7_tv",
+          "at": "apt_tv_screen",
+          "radius": 0.32,
+          "prompt": "Try the power",
+          "sound": "sfx.apt.tv.power",
+          "if": {"all": [{"flag": "1_7_restless"}, {"not": {"flag": "1_7_tv_done"}}]},
+          "actions": [{"do": "flag", "key": "1_7_tv_done", "value": true}, {"do": "emit", "event": "1_7.restless", "payload": {"what": "tv"}}]
+        },
+        {
+          "id": "1_7_locks",
+          "at": "apt_lock_upper",
+          "offset": [-0.03, -0.12, -0.06],
+          "radius": 0.26,
+          "prompt": "Check the locks",
+          "arms": "A_LeahArms_TurnLock",
+          "sound": "sfx.apt.locks.recheck",
+          "if": {"all": [{"flag": "1_7_restless"}, {"not": {"flag": "1_7_locks_done"}}]},
+          "actions": [{"do": "flag", "key": "1_7_locks_done", "value": true}, {"do": "emit", "event": "1_7.restless", "payload": {"what": "locks"}}]
+        },
         {
           "id": "1_7_peephole",
           "at": "apt_peephole",
@@ -3994,9 +4073,44 @@
           "note": "from the last knock to 'Peter?'"
         },
         "peepAutoBlink": {
-          "value": 8,
+          "value": 4.5,
           "unit": "s",
-          "note": "she blinks on her own this long after the thing was first in the lens (peepSeenDot), never before she has seen it"
+          "note": "she blinks on her own this long after the thing was first in the lens (peepSeenDot), never before she has seen it: a held stare of ~5 s, not a long look (FEEL p4r4 #5: 8 s read as 12 s of plain view)"
+        },
+        "peepFigureLight": {
+          "value": 0.4,
+          "unit": "ratio",
+          "note": "the thing at the end of the landing's body colour, of its own: out past the bulb's throw it is a shape, not a lit figure"
+        },
+        "peepScreenGain": {
+          "value": 0.2,
+          "unit": "ratio",
+          "note": "its chest screen's static, dull (a lit figure's is 1-1.5); it drops further with the bulb's dark beats"
+        },
+        "restlessPush": {
+          "value": 6,
+          "unit": "s",
+          "note": "each of her restless checks (the photo, the set, the locks) brings the night on this much: off the wait for the escalation (escalateAfter) in the calls, or the escalation's clock in it (FEEL p4r4 #4)"
+        },
+        "restlessLead": {
+          "value": 1.5,
+          "unit": "s",
+          "note": "a check never moves the escalation's clock closer than this to its next beat: the next thing answers her a beat after, never on top of her"
+        },
+        "photoTilt": {
+          "value": 4,
+          "unit": "deg",
+          "note": "the photo by the door hangs crooked by this until she straightens it"
+        },
+        "lockCheckStep": {
+          "value": 0.7,
+          "unit": "s",
+          "note": "checking the locks again: bolt, lock, chain this far apart"
+        },
+        "hushRoomTone": {
+          "value": 0.25,
+          "unit": "ratio",
+          "note": "the hush before the knock keeps this much room tone (a faint floor, ~-57 dBFS), never digital zero, which read as the audio dropping out (FEEL p4r4 #2)"
         },
         "peepFoundHold": {
           "value": 1.3,
@@ -4407,14 +4521,14 @@
           "note": "her look moving to the photo by the door"
         },
         "photoHold": {
-          "value": 2.6,
+          "value": 3.2,
           "unit": "s",
-          "note": "held on the photo once the look is there (the push still settling), then the cut (ART p4r1 #7: about 2 s)"
+          "note": "held on the photo once the look is there (the push still settling), then the cut: about 3 s of a readable frame (ART p4r1 #7 wanted ~2 s; FEEL p4r4 #8 a held, readable last image)"
         },
         "blackHold": {
-          "value": 2.5,
+          "value": 1.2,
           "unit": "s",
-          "note": "black after the cut, before the demo moves on"
+          "note": "black after the cut, before the demo moves on (the end scene adds its own second of black: ~3 s in all before the card, FEEL p4r4 #8: it was 5-6 s)"
         },
         "bedRoom": {
           "value": 0.06,
@@ -4427,9 +4541,9 @@
           "note": "the dawn's grade: this much of the colour drained out (renderer.desaturate, added to the scene's own)"
         },
         "photoFov": {
-          "value": 22,
+          "value": 18,
           "unit": "deg",
-          "note": "the slow push in on her parents' photo as her look reaches it (from the player's 65): the frame ends on the photo, centred, about a fifth of the picture (ART p4r2 #3: at 50 it was 3 %)"
+          "note": "the slow push in on her parents' photo as her look reaches it (from the player's 65): the frame ends on the photo, centred, its frame about 75 px tall at 320x240, a third of the picture (ART p4r2 #3: at 50 it was 3 %; FEEL p4r4 #8: at 22 ~60 px)"
         },
         "photoPushRate": {
           "value": 0.7,

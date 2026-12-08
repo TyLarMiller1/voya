@@ -61,6 +61,8 @@ export function locksDone(s: RoutineState): boolean {
  */
 export function nextStep(s: RoutineState, sleep: boolean): NightStep | null {
   if (!s.answered) return null;
+  // the goodnight ends the routine: a chore left undone is dropped (no kettle after "Night, Peta")
+  if (sleep && s.callOver) return 'sleep';
   if (!s.kettleOn) return 'tea';
   if (!locksDone(s)) return 'locks';
   if (!s.poured) return 'pour';

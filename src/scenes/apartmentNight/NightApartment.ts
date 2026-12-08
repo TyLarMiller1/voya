@@ -76,6 +76,10 @@ export interface NightTune {
   leanDot: number;
   leanRate: number;
   leanDolly: number;
+  leanReach: number;
+  leanGap: number;
+  leanDrop: number;
+  seenHold: number;
   stepsWait: number;
 }
 
@@ -86,6 +90,8 @@ const _ray = new THREE.Ray();
 const _glass = new THREE.Box3();
 /** Slack round the glazing for the window look (m): the frame and the sash bars do not hide the street. */
 const GLASS_SLACK = 0.08;
+/** The window's hint waits while her look is already this far down (rad, about -20 deg). */
+const HINT_PITCH = -0.35;
 
 /** A thumb turn tried: a twist that holds and springs back (a = seconds since the try); as 1.1. */
 function twist(a: number): number {
@@ -108,7 +114,7 @@ export abstract class NightApartmentScene extends BaseScene {
   protected routine: RoutineState = newRoutine();
   /** Whether the routine ends on the couch (1.5) or the call's end is the scene's (1.6). */
   protected abstract readonly sleeps: boolean;
-  protected tune: NightTune = { ringDelay: 2.2, windowDot: 0.965, windowHintAfter: 25, kettleSteamFrom: 6, stepsVolume: 0.32, bedRoom: 0.08, steamKettle: 1, steamMug: 0.45, leanFov: 52, leanDot: 0.93, leanRate: 1.1, leanDolly: 0, stepsWait: 0.55 };
+  protected tune: NightTune = { ringDelay: 2.2, windowDot: 0.965, windowHintAfter: 25, kettleSteamFrom: 6, stepsVolume: 0.32, bedRoom: 0.08, steamKettle: 1, steamMug: 0.45, leanFov: 52, leanDot: 0.93, leanRate: 1.1, leanDolly: 0, leanReach: 0, leanGap: 0.3, leanDrop: 0.25, seenHold: 0, stepsWait: 0.55 };
   protected t = 0;
   /** The scene's flags and events, named once (`<id>_kettle_on`, `<id>.kettle` ...). */
   protected readonly f: Record<'answered' | 'kettleOn' | 'boiled' | 'poured' | 'locksDone' | 'windowSeen' | 'callOver', string>;
@@ -142,6 +148,8 @@ export abstract class NightApartmentScene extends BaseScene {
   private cardT = 0;
   private tickerU = 0;
   private stepObjT = 0;
+  /** Seconds she has held the street in view through the glass (the look counts at `windowSeenHold`). */
+  private lookHeldT = 0;
   private lastStep: NightStep | null = null;
   /** The call's line that waits on the kettle (waitFor `<id>_kettle_on`) and the line before it (dialogue.json `<id>_call`). */
   private kettleWaitLine: string | null = null;
@@ -201,6 +209,10 @@ export abstract class NightApartmentScene extends BaseScene {
     t.leanDot = v('windowLeanDot', t.leanDot);
     t.leanRate = v('windowLeanRate', t.leanRate);
     t.leanDolly = v('windowLeanDolly', t.leanDolly);
+    t.leanReach = v('windowLeanReach', t.leanReach);
+    t.leanGap = v('windowLeanGap', t.leanGap);
+    t.leanDrop = v('windowLeanDrop', t.leanDrop);
+    t.seenHold = v('windowSeenHold', t.seenHold);
     t.stepsWait = v('lineStepsWaitVolume', t.stepsWait);
     for (let i = 0; i < NIGHT_CARDS.length; i++) this.cardHold[i] = v(NIGHT_CARDS[i][1], NIGHT_CARDS[i][2]);
     this.loadTuning();
@@ -290,6 +302,7 @@ export abstract class NightApartmentScene extends BaseScene {
     this.routine = newRoutine();
     this.boilT = -1;
     this.stepObjT = 0;
+    this.lookHeldT = 0;
     this.lastStep = null;
     this.cardIdx = this.cardT = 0;
     for (const k of NIGHT_LOCKS) this.lockAnim[k] = -1;
@@ -500,6 +513,36 @@ export abstract class NightApartmentScene extends BaseScene {
     return _fwd.dot(_v) > 0.6;
   }
 
+  /**
+   * Whether she stands in the window bay aiming out at `target`: inside the bay's box, her view within
+   * `dot` of it. No line-of-sight test: from the back of the bay the sill hides the road, and this is
+   * what starts the lean that brings her eye over it.
+   */
+  protected aimingOut(target: THREE.Vector3, dot: number): boolean {
+    if (!this.ctx.triggers.isInside(`${this.id}_window`)) return false;
+    const cam = this.ctx.activeCamera;
+    cam.getWorldPosition(_cam);
+    cam.getWorldDirection(_fwd);
+    _v.copy(target).sub(_cam).normalize();
+    return _fwd.dot(_v) >= dot;
+  }
+
+  /**
+   * How far her eye leans along her heading (m): to `windowLeanGap` short of the pane's room face
+   * (the window is in the set's north wall, -z), never less than `windowLeanDolly`, never more than
+   * `windowLeanReach`. Measured from her body (the un-leaned eye), so it settles instead of chasing itself.
+   */
+  private leanReach(ctx: GameContext): number {
+    const glass = this.set.windowGlass;
+    const min = this.tune.leanDolly;
+    const max = Math.max(min, this.tune.leanReach);
+    if (glass.isEmpty() || max <= 0) return min;
+    const cz = Math.cos(ctx.player.yaw);
+    if (cz < 0.2) return min;
+    const along = (ctx.player.position.z - glass.max.z) / cz;
+    return THREE.MathUtils.clamp(along - this.tune.leanGap, min, max);
+  }
+
   /** The window's look counts (the subclass may require more, e.g. the figure out). */
   protected windowCounts(): boolean {
     return true;
@@ -563,23 +606,29 @@ export abstract class NightApartmentScene extends BaseScene {
 
     // ---- the window: standing at it, looking down at the street
     const r = this.routine;
-    if (r.answered && !r.windowSeen && this.windowCounts() && !ctx.cutscenes.isPlaying && this.lookingAt(this.windowTarget)) {
-      r.windowSeen = true;
-      ctx.flags.set(this.f.windowSeen, true);
-      this.refreshObjective(ctx);
-      this.onRoutine(ctx, 'window');
-    }
-    // at the glass, looking down at the street: she leans in (a slow lens push), so what stands
-    // under the lamp three floors down reads; back to her own eyes when she looks away
-    const lean = !ctx.cutscenes.isPlaying && this.lookingAt(this.windowTarget, this.tune.leanDot);
+    // in the bay, looking out and down toward the street: she leans in (a slow lens push) and her
+    // eye goes over the radiator to `windowLeanGap` short of the pane (at least windowLeanDolly, at
+    // most windowLeanReach), so from anywhere in the bay the road under the window comes into view
+    // past the sill (FEEL p4r4 #1: from the back of the box the sill hid it and the look never counted)
+    const lean = !ctx.cutscenes.isPlaying && this.aimingOut(this.windowTarget, this.tune.leanDot);
     ctx.player.fovTarget = lean ? this.tune.leanFov : null;
     ctx.player.fovRate = this.tune.leanRate;
-    // and over the radiator toward the glass (windowLeanDolly m: kept short of the pane)
-    ctx.player.leanTarget = lean && this.tune.leanDolly > 0 ? this.tune.leanDolly : null;
+    ctx.player.leanTarget = lean ? this.leanReach(ctx) : null;
     ctx.player.leanRate = this.tune.leanRate;
-    // stuck on the window: the hint again
+    ctx.player.leanDrop = this.tune.leanDrop;
+    // seen: the street (what is out there) held in view through the glass for `windowSeenHold` s
+    if (r.answered && !r.windowSeen && this.windowCounts() && !ctx.cutscenes.isPlaying && this.lookingAt(this.windowTarget)) {
+      this.lookHeldT += dt;
+      if (this.lookHeldT >= this.tune.seenHold) {
+        r.windowSeen = true;
+        ctx.flags.set(this.f.windowSeen, true);
+        this.refreshObjective(ctx);
+        this.onRoutine(ctx, 'window');
+      }
+    }
+    // stuck on the window: the hint again (never while she is already looking down: FEEL p4r4 #1)
     if (this.lastStep === 'window' && !r.windowSeen && !this.windowHintHeld()) {
-      this.stepObjT += dt;
+      if (ctx.player.pitch > HINT_PITCH && !lean) this.stepObjT += dt;
       if (this.stepObjT >= this.tune.windowHintAfter) {
         this.stepObjT = 0;
         ctx.hud.hint('night_window', { again: true });

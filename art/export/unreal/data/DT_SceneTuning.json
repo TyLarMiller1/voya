@@ -1789,7 +1789,39 @@
     "Key": "glassBeat",
     "Value": 1.4,
     "Unit": "s",
-    "Note": "key in the lock to the figure in the glass (the drop to silence before it)"
+    "Note": "key in the lock to her eyes on the glass: her look comes up from the lock over 0.3 + 0.35 of this, the suit drops at 0.45 of it"
+  },
+  {
+    "Name": "1_3__stoopRailLength",
+    "Scene": "1_3",
+    "Key": "stoopRailLength",
+    "Value": 190,
+    "Unit": "cm",
+    "Note": "her stoop's south railing, from its newel (mark stoop_newel_s) back to the facade, the pocket between its end and the wall included"
+  },
+  {
+    "Name": "1_3__stoopAssistReach",
+    "Scene": "1_3",
+    "Key": "stoopAssistReach",
+    "Value": 50,
+    "Unit": "cm",
+    "Note": "how far south of the railing (past her body's radius) a push north counts as pressing against it"
+  },
+  {
+    "Name": "1_3__stoopAssist",
+    "Scene": "1_3",
+    "Key": "stoopAssist",
+    "Value": 90,
+    "Unit": "cm/s",
+    "Note": "pressed against it heading north, she is eased along it to the newel at this speed, clear to turn up the steps (FEEL p4r4 #9: she stuck against its side for 2 min)"
+  },
+  {
+    "Name": "1_3__glassHush",
+    "Scene": "1_3",
+    "Key": "glassHush",
+    "Value": 1.5,
+    "Unit": "s",
+    "Note": "then the silence before the figure (her suit dead, the street down doorHushDb, the room still faintly there): long enough to notice the hum has gone and look at the glass (FEEL p4r4 #7: 0.77 s read as a blink)"
   },
   {
     "Name": "1_3__glassHold",
@@ -2325,7 +2357,39 @@
     "Key": "windowLeanDolly",
     "Value": 30,
     "Unit": "cm",
-    "Note": "and her eye goes this far over the radiator toward the glass (and a quarter of it down), so she can see down past the sill to the road under the window (player.leanTarget; stops 0.2 m short of the pane)"
+    "Note": "the least her eye goes over the radiator toward the glass as she leans (and a quarter of it down; player.leanTarget): right at the glass she still leans this much"
+  },
+  {
+    "Name": "1_5__windowLeanReach",
+    "Scene": "1_5",
+    "Key": "windowLeanReach",
+    "Value": 140,
+    "Unit": "cm",
+    "Note": "the most it goes: from the back of the window box her eye is carried to windowLeanGap short of the pane, so the road under the window clears the sill from anywhere the box admits her (FEEL p4r4 #1: from 1.3 m back the sill hid it and the look never counted)"
+  },
+  {
+    "Name": "1_5__windowLeanGap",
+    "Scene": "1_5",
+    "Key": "windowLeanGap",
+    "Value": 30,
+    "Unit": "cm",
+    "Note": "how far short of the pane's room face the lean stops her eye"
+  },
+  {
+    "Name": "1_5__windowLeanDrop",
+    "Scene": "1_5",
+    "Key": "windowLeanDrop",
+    "Value": 0.08,
+    "Unit": "ratio",
+    "Note": "her eye drops this much per metre of lean (player.leanDrop; 0.25 elsewhere): a long lean from the back of the box keeps her eye up over the sill, so the road under the window is not cut off by it"
+  },
+  {
+    "Name": "1_5__windowSeenHold",
+    "Scene": "1_5",
+    "Key": "windowSeenHold",
+    "Value": 2.5,
+    "Unit": "s",
+    "Note": "the figure held in view through the glass this long (in all) before the look counts: Peter's goodnight (1_5_090 waitFor) waits for it, so it is seen, not glimpsed"
   },
   {
     "Name": "1_5__windowLeanDot",
@@ -2517,7 +2581,39 @@
     "Key": "windowLeanDolly",
     "Value": 30,
     "Unit": "cm",
-    "Note": "as in 1.5: her eye goes this far over the radiator toward the glass while she leans (player.leanTarget)"
+    "Note": "as in 1.5: the least her eye goes over the radiator toward the glass while she leans (player.leanTarget)"
+  },
+  {
+    "Name": "1_6__windowLeanReach",
+    "Scene": "1_6",
+    "Key": "windowLeanReach",
+    "Value": 140,
+    "Unit": "cm",
+    "Note": "as in 1.5: the most it goes, carried to windowLeanGap short of the pane from the back of the window box"
+  },
+  {
+    "Name": "1_6__windowLeanGap",
+    "Scene": "1_6",
+    "Key": "windowLeanGap",
+    "Value": 30,
+    "Unit": "cm",
+    "Note": "how far short of the pane's room face the lean stops her eye"
+  },
+  {
+    "Name": "1_6__windowLeanDrop",
+    "Scene": "1_6",
+    "Key": "windowLeanDrop",
+    "Value": 0.08,
+    "Unit": "ratio",
+    "Note": "her eye drops this much per metre of lean (player.leanDrop; 0.25 elsewhere): a long lean from the back of the box keeps her eye up over the sill, so the road under the window is not cut off by it"
+  },
+  {
+    "Name": "1_6__windowSeenHold",
+    "Scene": "1_6",
+    "Key": "windowSeenHold",
+    "Value": 0.6,
+    "Unit": "s",
+    "Note": "the street held in view through the glass this long before the look counts (1_6_120 waits on it)"
   },
   {
     "Name": "1_6__windowLeanDot",
@@ -2819,9 +2915,65 @@
     "Name": "1_7__peepAutoBlink",
     "Scene": "1_7",
     "Key": "peepAutoBlink",
-    "Value": 8,
+    "Value": 4.5,
     "Unit": "s",
-    "Note": "she blinks on her own this long after the thing was first in the lens (peepSeenDot), never before she has seen it"
+    "Note": "she blinks on her own this long after the thing was first in the lens (peepSeenDot), never before she has seen it: a held stare of ~5 s, not a long look (FEEL p4r4 #5: 8 s read as 12 s of plain view)"
+  },
+  {
+    "Name": "1_7__peepFigureLight",
+    "Scene": "1_7",
+    "Key": "peepFigureLight",
+    "Value": 0.4,
+    "Unit": "ratio",
+    "Note": "the thing at the end of the landing's body colour, of its own: out past the bulb's throw it is a shape, not a lit figure"
+  },
+  {
+    "Name": "1_7__peepScreenGain",
+    "Scene": "1_7",
+    "Key": "peepScreenGain",
+    "Value": 0.2,
+    "Unit": "ratio",
+    "Note": "its chest screen's static, dull (a lit figure's is 1-1.5); it drops further with the bulb's dark beats"
+  },
+  {
+    "Name": "1_7__restlessPush",
+    "Scene": "1_7",
+    "Key": "restlessPush",
+    "Value": 6,
+    "Unit": "s",
+    "Note": "each of her restless checks (the photo, the set, the locks) brings the night on this much: off the wait for the escalation (escalateAfter) in the calls, or the escalation's clock in it (FEEL p4r4 #4)"
+  },
+  {
+    "Name": "1_7__restlessLead",
+    "Scene": "1_7",
+    "Key": "restlessLead",
+    "Value": 1.5,
+    "Unit": "s",
+    "Note": "a check never moves the escalation's clock closer than this to its next beat: the next thing answers her a beat after, never on top of her"
+  },
+  {
+    "Name": "1_7__photoTilt",
+    "Scene": "1_7",
+    "Key": "photoTilt",
+    "Value": 4,
+    "Unit": "deg",
+    "Note": "the photo by the door hangs crooked by this until she straightens it"
+  },
+  {
+    "Name": "1_7__lockCheckStep",
+    "Scene": "1_7",
+    "Key": "lockCheckStep",
+    "Value": 0.7,
+    "Unit": "s",
+    "Note": "checking the locks again: bolt, lock, chain this far apart"
+  },
+  {
+    "Name": "1_7__hushRoomTone",
+    "Scene": "1_7",
+    "Key": "hushRoomTone",
+    "Value": 0.25,
+    "Unit": "ratio",
+    "Note": "the hush before the knock keeps this much room tone (a faint floor, ~-57 dBFS), never digital zero, which read as the audio dropping out (FEEL p4r4 #2)"
   },
   {
     "Name": "1_7__peepFoundHold",
@@ -3291,17 +3443,17 @@
     "Name": "1_8__photoHold",
     "Scene": "1_8",
     "Key": "photoHold",
-    "Value": 2.6,
+    "Value": 3.2,
     "Unit": "s",
-    "Note": "held on the photo once the look is there (the push still settling), then the cut (ART p4r1 #7: about 2 s)"
+    "Note": "held on the photo once the look is there (the push still settling), then the cut: about 3 s of a readable frame (ART p4r1 #7 wanted ~2 s; FEEL p4r4 #8 a held, readable last image)"
   },
   {
     "Name": "1_8__blackHold",
     "Scene": "1_8",
     "Key": "blackHold",
-    "Value": 2.5,
+    "Value": 1.2,
     "Unit": "s",
-    "Note": "black after the cut, before the demo moves on"
+    "Note": "black after the cut, before the demo moves on (the end scene adds its own second of black: ~3 s in all before the card, FEEL p4r4 #8: it was 5-6 s)"
   },
   {
     "Name": "1_8__bedRoom",
@@ -3323,9 +3475,9 @@
     "Name": "1_8__photoFov",
     "Scene": "1_8",
     "Key": "photoFov",
-    "Value": 22,
+    "Value": 18,
     "Unit": "deg",
-    "Note": "the slow push in on her parents' photo as her look reaches it (from the player's 65): the frame ends on the photo, centred, about a fifth of the picture (ART p4r2 #3: at 50 it was 3 %)"
+    "Note": "the slow push in on her parents' photo as her look reaches it (from the player's 65): the frame ends on the photo, centred, its frame about 75 px tall at 320x240, a third of the picture (ART p4r2 #3: at 50 it was 3 %; FEEL p4r4 #8: at 22 ~60 px)"
   },
   {
     "Name": "1_8__photoPushRate",

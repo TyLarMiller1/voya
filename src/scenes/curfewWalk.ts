@@ -321,6 +321,13 @@ export default class CurfewWalk extends BaseScene {
   /** Her door's glass (scenes.json scareTargets 1_3_door_glass), and the way it faces (the street, west). */
   private doorTarget: { center: THREE.Vector3; normal: THREE.Vector3; width: number; height: number } | null = null;
   private readonly doorNormal = new THREE.Vector3(-1, 0, 0);
+  /**
+   * Her stoop's south railing (FEEL p4r4 #9): the newel at its street end (mark `stoop_newel_s`), the
+   * railing's run back to the facade (`stoopRailLength` m, +x), how far south of it a press counts
+   * (`stoopAssistReach` m) and how fast she is eased along it to the newel (`stoopAssist` m/s).
+   */
+  private readonly stoopNewel = new THREE.Vector3();
+  private stoopRail = { len: 1.9, reach: 0.5, speed: 0.9 };
   /** Tuning read every frame, kept in fields (load). */
   private skyNight = 0.45;
   private seenRange = 26;
@@ -582,6 +589,10 @@ export default class CurfewWalk extends BaseScene {
     super.enter(ctx, spawnId);
     this.t = 0;
     this.phase = 'walk';
+    this.stoopNewel.set(...this.mark('stoop_newel_s').pos);
+    this.stoopRail.len = this.tv('stoopRailLength', 1.9);
+    this.stoopRail.reach = this.tv('stoopAssistReach', 0.5);
+    this.stoopRail.speed = this.tv('stoopAssist', 0.9);
     this.progress = 0;
     this.sirensAt = this.suitOnAt = this.callAt = -1;
     this.callFrom = null;
@@ -801,7 +812,7 @@ export default class CurfewWalk extends BaseScene {
       this.moveTo.set(p.x - this.doorNormal.x * lean, p.z - this.doorNormal.z * lean);
     }
     if (!(await this.wait(this.tv('glassBeat', 1.4) * 0.15))) return;
-    ctx.suit.drop(this.tv('glassBeat', 1.4) * 0.55 + 0.15);
+    ctx.suit.drop(this.tv('glassHush', 1.5) + 0.15);
     // the key's sound is over: its caption goes with it, so nothing is up in the glass's frame
     ctx.audio.uncaption('sfx.1_3.keys');
     // her own screen in the glass goes dark with it and stays low: the only static in the glass
@@ -812,7 +823,8 @@ export default class CurfewWalk extends BaseScene {
     // and the street with it: rain, wind, the tubes, the sirens' rest `doorHushDb` down (the bed
     // cut: her own breath and body stay), so the silence before it is felt, not a dip
     ctx.audio.setBedCut(Math.pow(10, this.tv('doorHushDb', -11) / 20), 0.4);
-    if (!(await this.wait(this.tv('glassBeat', 1.4) * 0.55))) return;
+    // a held silence (glassHush): long enough to notice the hum has gone and look at the glass (FEEL p4r4 #7: 0.77 s was a blink)
+    if (!(await this.wait(this.tv('glassHush', 1.5)))) return;
 
     // the figure is in the glass, right behind her
     // (scares.json 1_3_door_reflection: kind reflection, jump: the sting as it shows; it shows while
@@ -884,8 +896,36 @@ export default class CurfewWalk extends BaseScene {
 
   // ---------------------------------------------------------------- frame
 
+  /**
+   * Coming up her street on the footway's line, the shortest walk to her door runs into the stoop's
+   * south railing (FEEL p4r4 #9): the steps face the street, their sides are railed. Pressed against
+   * that railing from the south while heading north (for the door), she is eased along it toward its
+   * newel, the way a hand on a rail finds its end, until she is clear to turn up the steps. The
+   * railing stays solid (its collider is untouched: she slides along it, never through it); it only
+   * decides which way the slide goes (into the pocket by the wall, it stuck). Unreal: a small
+   * capsule-sweep slide bias in the player's movement component inside the volume.
+   */
+  private stoopAssist(dt: number, ctx: GameContext): void {
+    if (this.phase !== 'walk' || !ctx.input.canMove || ctx.player.frozen) return;
+    const p = ctx.player.position;
+    const n = this.stoopNewel;
+    const r = this.stoopRail;
+    const rad = ctx.player.tuning.radius;
+    if (p.x < n.x - rad || p.x > n.x + r.len || p.z < n.z || p.z > n.z + rad + r.reach) return;
+    const m = ctx.input.getMove();
+    // her wish in the world (yaw 0 faces -Z): only a push north, into the railing, counts
+    const s = Math.sin(ctx.player.yaw);
+    const c = Math.cos(ctx.player.yaw);
+    const wishZ = -m.y * c - m.x * s;
+    if (wishZ > -0.3) return;
+    const to = n.x - rad - 0.05;
+    if (p.x <= to) return;
+    p.x = Math.max(to, p.x - r.speed * dt);
+  }
+
   update(dt: number, ctx: GameContext): void {
     this.t += dt;
+    this.stoopAssist(dt, ctx);
     const cam = ctx.activeCamera;
     cam.getWorldPosition(_eye);
     cam.getWorldDirection(_fwd);
@@ -1236,6 +1276,6 @@ const TUNING: [string, number][] = [
   ['sirenRise', 5], ['suitAfterSirens', 2.8], ['callAfterSuit', 4.5], ['callResumeAfter', 2.5],
   ['windowsOutFrom', 2], ['windowsOutTo', 26], ['nightDim', 0.5], ['skyNight', 0.45], ['seenRange', 26], ['seenHold', 0.45],
   ['figurePitch', 0.93], ['figureGain', 1.15], ['rainOpacity', 0.2], ['rainVolume', 0.15], ['windVolume', 0.08],
-  ['trafficVolume', 0.07], ['glassBeat', 1.4], ['glassHold', 0.75], ['turnSeconds', 0.34], ['emptyHold', 2.4], ['blackHold', 1.8], ['glassLean', 0.55], ['doorHushDb', -11], ['glassLevel', 0.8], ['glassRim', 24], ['glassRimReach', 2.2],
+  ['trafficVolume', 0.07], ['glassBeat', 1.4], ['glassHush', 1.5], ['glassHold', 0.75], ['turnSeconds', 0.34], ['emptyHold', 2.4], ['blackHold', 1.8], ['glassLean', 0.55], ['doorHushDb', -11], ['glassLevel', 0.8], ['glassRim', 24], ['glassRimReach', 2.2],
   ['callRingAgain', 15], ['bedDuckDb', -9], ['bedDuckFrom', 8], ['bedDuckTo', 2],
 ];

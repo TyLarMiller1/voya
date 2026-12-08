@@ -117,6 +117,12 @@ p1__p1_barricade__Actions__1,DT_Interactables,p1__p1_barricade,Actions,1,emit,,,
 1_6__1_6_lock_chain__Actions__1,DT_Interactables,1_6__1_6_lock_chain,Actions,1,emit,,,False,False,0,1_6.lock,,,,-1,-1,"{""lock"":""chain""}",False,False
 1_7__1_7_window__Actions__0,DT_Triggers,1_7__1_7_window,Actions,0,emit,,,False,False,0,1_7.window,,,,-1,-1,"{""near"":true}",False,False
 1_7__1_7_window__OnExit__0,DT_Triggers,1_7__1_7_window,OnExit,0,emit,,,False,False,0,1_7.window,,,,-1,-1,"{""near"":false}",False,False
+1_7__1_7_photo__Actions__0,DT_Interactables,1_7__1_7_photo,Actions,0,flag,,1_7_photo_done,False,True,0,,,,,-1,-1,,False,False
+1_7__1_7_photo__Actions__1,DT_Interactables,1_7__1_7_photo,Actions,1,emit,,,False,False,0,1_7.restless,,,,-1,-1,"{""what"":""photo""}",False,False
+1_7__1_7_tv__Actions__0,DT_Interactables,1_7__1_7_tv,Actions,0,flag,,1_7_tv_done,False,True,0,,,,,-1,-1,,False,False
+1_7__1_7_tv__Actions__1,DT_Interactables,1_7__1_7_tv,Actions,1,emit,,,False,False,0,1_7.restless,,,,-1,-1,"{""what"":""tv""}",False,False
+1_7__1_7_locks__Actions__0,DT_Interactables,1_7__1_7_locks,Actions,0,flag,,1_7_locks_done,False,True,0,,,,,-1,-1,,False,False
+1_7__1_7_locks__Actions__1,DT_Interactables,1_7__1_7_locks,Actions,1,emit,,,False,False,0,1_7.restless,,,,-1,-1,"{""what"":""locks""}",False,False
 1_7__1_7_peephole__Actions__0,DT_Interactables,1_7__1_7_peephole,Actions,0,emit,,,False,False,0,1_7.peephole,,,,-1,-1,,False,False
 1_7__1_7_sit__Actions__0,DT_Interactables,1_7__1_7_sit,Actions,0,emit,,,False,False,0,1_7.sit,,,,-1,-1,,False,False
 1_7__1_7_plug__Actions__0,DT_Interactables,1_7__1_7_plug,Actions,0,emit,,,False,False,0,1_7.plug,,,,-1,-1,,False,False

@@ -320,7 +320,7 @@ export class PlayerController implements System {
 
   /**
    * A scene's lean (metres), or null for none (SceneManager clears it on scene exit): the eye
-   * moves this far forward along the view's heading and a quarter of it down, eased at
+   * moves this far forward along the view's heading and `leanDrop` of it down (a quarter by default), eased at
    * `leanRate` (1/s, exponential), while the body stays where it stands: Leah leaning over the
    * radiator to the glass (1.5's window). The scene keeps it short of any surface in front of
    * her eye (the camera has no collision of its own). Unreal: a camera offset on the
@@ -328,6 +328,8 @@ export class PlayerController implements System {
    */
   leanTarget: number | null = null;
   leanRate = 2;
+  /** How far the eye drops per metre of lean (0.25: a quarter of it); a long lean over a sill drops less (1.5's window). Reset on scene exit. */
+  leanDrop = 0.25;
   private leanAmt = 0;
 
   /**
@@ -893,7 +895,7 @@ export class PlayerController implements System {
     const sz = -Math.sin(this.yaw);
     this.leanAmt = dt > 0 ? damp(this.leanAmt, this.leanTarget ?? 0, this.leanRate, dt) : (this.leanTarget ?? 0);
     const ln = this.leanAmt;
-    this.camera.position.set(this.position.x + cx * sway - Math.sin(this.yaw) * ln, y - ln * 0.25, this.position.z + sz * sway - Math.cos(this.yaw) * ln);
+    this.camera.position.set(this.position.x + cx * sway - Math.sin(this.yaw) * ln, y - ln * this.leanDrop, this.position.z + sz * sway - Math.cos(this.yaw) * ln);
     const pitch = THREE.MathUtils.clamp(this.pitch + nod + breathPitch + droop + driftPitch, -1.5, 1.5);
     this.camera.rotation.set(pitch, this.yaw + driftYaw, roll + lean, 'YXZ');
 

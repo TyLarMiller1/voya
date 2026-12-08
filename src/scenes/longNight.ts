@@ -32,7 +32,10 @@ import { SUIT_ASSETS } from '../suit/SuitOverlay';
  *     the neighbours' suit screens glow through the walls one by one (ScreenBleed: scenes.json
  *     glows bleed_*, their occluded static); then every static source cuts to silence
  *     (`1_7_hush`, staticCutout: "silence before scares"), and in it three slow knocks.
- *     "Peter?" whispered. It starts by itself `escalateAfter` s in if she never calls.
+ *     "Peter?" whispered. It starts by itself `escalateAfter` s in if she never calls. Until the
+ *     knock she can do small restless things (restless()): straighten the photo by the door, try
+ *     the set's power, check the locks again; no words, and each brings the night on a step.
+ *     The hush keeps a faint room floor (`hushRoomTone`); the knocks land over it at full level.
  *  3. The peephole (interactable on mark apt_peephole): the eye to the door is a real fisheye look
  *     through the lens (Peephole: the landing drawn from the door into a small target, bent onto a
  *     disc). The landing in its flickering light, and at the far end, just past the bulb's reach,
@@ -102,6 +105,7 @@ export default class LongNight extends BaseScene {
     'sfx.apt.knock', 'sfx.apt.neighbours', 'sfx.apt.suit.wake', 'sfx.apt.suit.burst', 'sfx.apt.suit.static', 'sfx.apt.suit.dead',
     'sfx.apt.plug.yank', 'amb.apt.dawn.birds', ...SCARE_ASSETS, ...SUIT_ASSETS,
     'sfx.phone.ringback', 'sfx.phone.pickup', 'sfx.voice.murmur', 'sfx.footstep.wood',
+    'sfx.apt.tv.power', 'sfx.apt.locks.recheck', 'sfx.apt.photo.touch', 'sfx.apt.lock.bolt', 'sfx.apt.lock.knob', 'sfx.apt.lock.chain',
   ];
 
   private set!: ApartmentSet;
@@ -126,7 +130,7 @@ export default class LongNight extends BaseScene {
   /** The charger's LED on the hook (emit_led): goes out with the plug. */
   private led: THREE.Object3D | null = null;
   /** The prop batches (the landing's light while the eye is at the peephole), with their own colours. */
-  private batches: { mat: THREE.MeshLambertMaterial; base: THREE.Color }[] = [];
+  private batches: { mat: THREE.MeshLambertMaterial; base: THREE.Color; k: number }[] = [];
   private tinted = false;
 
   // ---- tuning (scenes.json 1_7 tuning, read in load)
@@ -179,6 +183,12 @@ export default class LongNight extends BaseScene {
   private bleedOn = false;
   /** The scare library's flicker level on the landing bulb (1 when none runs). */
   private scareK = 1;
+  /** Seconds her restless checks (the photo, the set, the locks) have taken off the night's wait in the calls stage. */
+  private restlessT = 0;
+  /** The photo by the door straightened (s into it, -1 not yet). */
+  private photoT = -1;
+  /** The thing at the end of the landing's chest screen (its own material: dull, dropping with the bulb). */
+  private hallScreens: THREE.MeshLambertMaterial[] = [];
   /** Where on the pane she must look for the slam (scareTargets 1_7_window `at`). */
   private readonly slamLook = new THREE.Vector3();
 
@@ -227,6 +237,8 @@ export default class LongNight extends BaseScene {
     t('knockLength', 2.1); t('redialLineAt', 2.4); t('slamCutHold', 1.6);
     t('windowHintAfter', 20); t('slamFallbackAfter', 45); t('slamGiveUpAfter', 120); t('slamLeanSpeed', 1.3); t('slamTurnRate', 150); t('slamMullionClear', 0.2);
     t('suitGlassNight', 0.7); t('suitGlassDawn', 1.8);
+    t('restlessPush', 6); t('restlessLead', 1.5); t('hushRoomTone', 0.25); t('photoTilt', 4); t('lockCheckStep', 0.7);
+    t('peepFigureLight', 0.4); t('peepScreenGain', 0.2);
 
     {
       const h = this.mark('apt_suit').pos;
@@ -262,6 +274,14 @@ export default class LongNight extends BaseScene {
     const hf = this.mark('apt_hall_figure');
     this.hallFigure = this.addModel('model.figure', hf.pos, hf.yaw);
     this.hallFigure.visible = false;
+    // its screens dull (a copy of their own): out past the bulb's throw only the box catches any light
+    this.hallScreens = [];
+    this.hallFigure.traverse((o) => {
+      const m = o as THREE.Mesh;
+      if (m.isMesh && (m.name === 'screen_front' || m.name === 'screen_back')) this.hallScreens.push(this.liveScreen(m, undefined, this.n.peepScreenGain));
+      // and no glow round it: a dull screen throws no halo and catches no glint
+      else if (m.isMesh && (m.name === 'halo' || m.name === 'glint')) m.visible = false;
+    });
     const sf = this.mark('apt_slam_figure');
     this.slamFigure = this.addModel('model.figure', sf.pos, sf.yaw);
     this.slamFigure.visible = false;
@@ -324,7 +344,13 @@ export default class LongNight extends BaseScene {
   enter(ctx: GameContext, spawnId?: string): void {
     super.enter(ctx, spawnId);
     ctx.fade.cut(1);
-    for (const f of ['1_7_knocked', '1_7_peeping', '1_7_peeped', '1_7_dozed', '1_7_suit_on', '1_7_unplugged']) ctx.flags.set(f, false);
+    for (const f of ['1_7_knocked', '1_7_peeping', '1_7_peeped', '1_7_dozed', '1_7_suit_on', '1_7_unplugged', '1_7_photo_done', '1_7_tv_done', '1_7_locks_done']) ctx.flags.set(f, false);
+    // her restless checks are there from the start, until the knock (scenes.json interactables 1_7_photo / _tv / _locks)
+    ctx.flags.set('1_7_restless', true);
+    this.restlessT = 0;
+    this.photoT = -1;
+    // the photo crooked on its nail again (she straightened it days ago, 1.1)
+    this.set.photo.rotation.z = THREE.MathUtils.degToRad(this.n.photoTilt);
     this.stage = 'calls';
     this.t = this.lastCallT = this.beatT = 0;
     this.beatIdx = 0;
@@ -353,13 +379,13 @@ export default class LongNight extends BaseScene {
     this.batches = [];
     this.scene.traverse((o) => {
       const m = (o as THREE.Mesh).material as THREE.MeshLambertMaterial | undefined;
-      if ((o as THREE.Mesh).isMesh && o.name.startsWith('batch:') && m && !Array.isArray(m)) this.batches.push({ mat: m, base: m.color.clone() });
+      if ((o as THREE.Mesh).isMesh && o.name.startsWith('batch:') && m && !Array.isArray(m)) this.batches.push({ mat: m, base: m.color.clone(), k: 1 });
     });
     // the thing at the end of the landing goes dark with the bulb too (its own glow materials,
     // setFigureGlow's per-model copies: never the cache's)
     this.hallFigure.traverse((o) => {
       const m = (o as THREE.Mesh).material as THREE.MeshLambertMaterial | undefined;
-      if ((o as THREE.Mesh).isMesh && m && !Array.isArray(m) && m.userData.instanceMaterial && m.color) this.batches.push({ mat: m, base: m.color.clone() });
+      if ((o as THREE.Mesh).isMesh && m && !Array.isArray(m) && m.color && (m.userData.instanceMaterial || this.hallScreens.includes(m))) this.batches.push({ mat: m, base: m.color.clone(), k: this.n.peepFigureLight });
     });
 
     // what the scare library acts on (scares.json 1_7_*): the landing bulb (the scene animates it:
@@ -444,6 +470,9 @@ export default class LongNight extends BaseScene {
       case '1_7.window':
         this.nearWindow = !!payload?.near;
         break;
+      case '1_7.restless':
+        void this.restless(ctx, String(payload?.what ?? ''));
+        break;
     }
   }
 
@@ -498,6 +527,38 @@ export default class LongNight extends BaseScene {
     void ctx.dialogue.playLine('1_7_010_leah');
   }
 
+  /**
+   * Her restless checks while the night closes in (FEEL p4r4 #4: ~75 s with nothing to do): the
+   * photo by the door straightened (A_LeahArms_TouchFrame, its tilt eased out as her fingers lift
+   * it), the set that will not turn off tried ("[Click. POWER LOCKED]"), the locks checked again
+   * (bolt, lock, chain, `lockCheckStep` s apart, under one caption). No words: the script has none
+   * for them. Each one brings the night on: in the calls it takes `restlessPush` s off the wait for
+   * the escalation; in the escalation it moves its clock on by as much, never closer than
+   * `restlessLead` s to the next beat (so the next thing answers her a beat after, never on top).
+   */
+  private async restless(ctx: GameContext, what: string): Promise<void> {
+    if (this.stage === 'calls') this.restlessT += this.n.restlessPush;
+    else if (this.stage === 'escalation') {
+      const beats = this.def.beats?.escalation ?? [];
+      const next = this.beatIdx < beats.length ? beats[this.beatIdx].t - this.n.restlessLead : Infinity;
+      if (this.beatT < next) this.beatT = Math.min(this.beatT + this.n.restlessPush, next);
+    }
+    if (what === 'photo') {
+      // the take's fingers reach the frame's edge (ViewArms reach 0.72 s), then it tilts level
+      if (!(await this.wait(0.72))) return;
+      this.photoT = 0;
+      const p = this.mark('apt_photo').pos;
+      ctx.audio.play('sfx.apt.photo.touch', { position: _w2b.set(p[0], p[1], p[2]), refDistance: 1, noCaption: true });
+    } else if (what === 'locks') {
+      const ids: [string, string][] = [['sfx.apt.lock.bolt', 'apt_lock_upper'], ['sfx.apt.lock.knob', 'apt_lock_lower'], ['sfx.apt.lock.chain', 'apt_chain']];
+      for (let i = 0; i < ids.length; i++) {
+        if (i > 0 && !(await this.wait(this.n.lockCheckStep))) return;
+        const p = this.mark(ids[i][1]).pos;
+        ctx.audio.play(ids[i][0], { position: _w2b.set(p[0], p[1], p[2]), refDistance: 1, volume: 0.8, noCaption: true });
+      }
+    }
+  }
+
   private startEscalation(): void {
     if (this.stage !== 'calls') return;
     this.stage = 'escalation';
@@ -548,12 +609,14 @@ export default class LongNight extends BaseScene {
     this.bleedSounds = [];
     for (const b of this.beds) b.h.setVolume(0, 0.12);
     this.buzz?.setVolume(0, 0.12);
-    ctx.audio.setRoomTone(0, 0.2);
+    // not digital zero (FEEL p4r4 #2: it read as the audio dropping out): a faint room floor stays, ~-57 dBFS
+    ctx.audio.setRoomTone(this.n.hushRoomTone, 0.2);
     ctx.renderer.setStatic('1_7_bleed', 0);
   }
 
   private async knock(ctx: GameContext): Promise<void> {
     this.stage = 'knock';
+    ctx.flags.set('1_7_restless', false);
     this.dialer.stop();
     ctx.dialogue.stop('main');
     this.playSound('knock');
@@ -874,7 +937,7 @@ export default class LongNight extends BaseScene {
         this.playSound('suit_wake');
       }
     }
-    if (this.stage === 'calls' && this.t > this.n.escalateAfter && !this.dialer.busy && !ctx.dialogue.currentOn('main')) this.startEscalation();
+    if (this.stage === 'calls' && this.t + this.restlessT > this.n.escalateAfter && !this.dialer.busy && !ctx.dialogue.currentOn('main')) this.startEscalation();
 
     // the escalation's clock runs only while nothing else is up
     if (this.stage === 'escalation' && !this.dialer.busy && !ctx.dialogue.currentOn('main')) {
@@ -892,7 +955,15 @@ export default class LongNight extends BaseScene {
     if (this.buzz && this.bulb.isFlickering && this.stage !== 'knock') this.buzz.setRate(0.97 + 0.06 * this.bulb.level, 0.03);
     if (this.tinted) {
       const k = 0.12 + 0.88 * this.bulb.level;
-      for (let i = 0; i < this.batches.length; i++) this.batches[i].mat.color.copy(this.batches[i].base).multiplyScalar(k);
+      for (let i = 0; i < this.batches.length; i++) this.batches[i].mat.color.copy(this.batches[i].base).multiplyScalar(k * this.batches[i].k);
+      // its dull screen drops with the bulb's dark beats: then you are least sure it is there
+      for (let i = 0; i < this.hallScreens.length; i++) this.screenGain(this.hallScreens[i], this.n.peepScreenGain * (0.35 + 0.65 * this.bulb.level), dt);
+    }
+    // the photo by the door: crooked until her fingers straighten it (as 1.1)
+    if (this.photoT >= 0 && this.photoT < 1) {
+      this.photoT = Math.min(1, this.photoT + dt / 0.6);
+      const a = this.photoT;
+      this.set.photo.rotation.z = THREE.MathUtils.degToRad(this.n.photoTilt) * (1 - a * a * (3 - 2 * a)) - Math.sin(a * Math.PI) * 0.01;
     }
 
     // the walls

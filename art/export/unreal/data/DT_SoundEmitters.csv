@@ -56,7 +56,7 @@ p2__birds,p2,birds,amb.p2.birds,"(X=610,Y=-260,Z=200)",0.022,300,True,"the morni
 1_7__tv_hum,1_7,tv_hum,amb.apt.tv.hum,"(X=10,Y=-252.6,Z=78.2)",0.05,120,True,"the set's hiss: it will not turn off, all night"
 1_7__sirens,1_7,sirens,amb.apt.night.sirens,"(X=3000,Y=-600,Z=400)",0.05,600,True,"curfew sirens far across the city, through the glass"
 1_7__landing_buzz,1_7,landing_buzz,sfx.apt.landing.buzz,"(X=-325,Y=160,Z=220)",0.05,120,True,the landing bulb's buzz behind the door (the flicker beat raises it)
-1_7__knock,1_7,knock,sfx.apt.knock,"(X=-252,Y=165,Z=125)",1,150,False,three slow knocks on the door's landing face
+1_7__knock,1_7,knock,sfx.apt.knock,"(X=-252,Y=165,Z=125)",1.8,150,False,"three slow knocks on the door's landing face, the loudest thing in the hush: over her whispered Peter? after them (FEEL p4r4 #2: -34 dBFS peaks, 18 dB under it)"
 1_7__bleed_east,1_7,bleed_east,sfx.apt.neighbours,"(X=-120,Y=330,Z=130)",0.05,150,True,the neighbour's suit static through the east wall (occluded)
 1_7__bleed_south,1_7,bleed_south,sfx.apt.neighbours,"(X=-275,Y=-80,Z=130)",0.045,150,True,through the landing wall
 1_7__bleed_west,1_7,bleed_west,sfx.apt.neighbours,"(X=-70,Y=-330,Z=150)",0.04,150,True,through the wall over the TV
