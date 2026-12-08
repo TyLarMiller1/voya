@@ -1,0 +1,16 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Distorted Light Data",
+	"Description": "Row structs for the DataTables exported from the DISTORTED LIGHT web prototype (art/export/unreal/data). Generated: do not edit.",
+	"Category": "DistortedLight",
+	"CanContainContent": false,
+	"Modules": [
+		{
+			"Name": "DistortedLightData",
+			"Type": "Runtime",
+			"LoadingPhase": "PreDefault"
+		}
+	]
+}

@@ -4,6 +4,9 @@ The browser demo is the playable prototype and the content source of truth. This
 each part of it to the Unreal feature that replaces it. Each system's module comment holds
 its full behaviour; this is the index.
 
+To import everything into an Unreal project in one run, see [`UNREAL_START_HERE.md`](../UNREAL_START_HERE.md)
+(`tools/unreal-import`).
+
 ## Coordinates and units
 
 | | three.js demo (`src/data`, runtime) | Blender source (`art/`) | Unreal |
