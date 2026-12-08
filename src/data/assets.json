@@ -1024,6 +1024,7 @@
     "sfx.1_3.nothing":{ "type": "audio", "bus": "sfx", "src": null, "placeholder": { "kind": "silence" } },
     "sfx.1_3.figure_near": { "type": "audio", "bus": "sfx", "src": null, "placeholder": { "kind": "silence" } },
     "sfx.1_3.harlow_static": { "type": "audio", "bus": "sfx", "src": null, "placeholder": { "kind": "silence" } },
+    "sfx.1_3.suit_shift": { "type": "audio", "bus": "sfx", "src": null, "placeholder": { "kind": "silence" } },
     "sfx.1_3.far_door": { "type": "audio", "bus": "sfx", "src": null, "vary": { "rate": 0.04, "gain": 1 }, "placeholder": { "kind": "synth", "synth": "doorStreet" } },
     "sfx.apt.knock": { "type": "audio", "src": null, "bus": "sfx", "vary": { "rate": 0.02, "gain": 0.5 }, "placeholder": { "kind": "synth", "synth": "knockSlow" } },
     "sfx.apt.plug.yank": { "type": "audio", "src": null, "bus": "sfx", "vary": { "rate": 0.04, "gain": 1 }, "placeholder": { "kind": "synth", "synth": "plugYank" } },

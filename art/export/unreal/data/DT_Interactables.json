@@ -374,7 +374,7 @@
     "Examine": "",
     "Sound": "sfx.1_3.keys",
     "Arms": "A_LeahArms_TurnLock",
-    "Condition": "{\"all\":[{\"not\":{\"flag\":\"1_3_door\"}},{\"not\":{\"flag\":\"1_3_on_call\"}}]}",
+    "Condition": "{\"all\":[{\"not\":{\"flag\":\"1_3_door\"}},{\"not\":{\"flag\":\"1_3_on_call\"}},{\"flag\":\"1_3_call_done\"}]}",
     "Actions": "[{\"do\":\"flag\",\"key\":\"1_3_door\",\"value\":true},{\"do\":\"emit\",\"event\":\"1_3.door\"}]",
     "ConditionRow": "1_3__1_3_door__Condition__0",
     "ActionCount": 2

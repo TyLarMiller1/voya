@@ -120,7 +120,23 @@ export default class LongNight extends BaseScene {
   private clock!: NightClock;
   private peep!: Peephole;
   private bleed!: ScreenBleed;
+  /**
+   * The first neighbour's light (bleed_south, on the landing wall behind her when she faces the
+   * street) caught in the dark window glass (scenes.json glow bleed_glass): a player who stayed at
+   * the window sees the escalation come up behind her in the pane (FEEL p4r7 #6). Rises with it.
+   */
+  private glassBleed!: ScreenBleed;
   private spill!: ScreenBleed;
+  /**
+   * The knocks (scenes.json sounds knock): their level is capped by her distance from the door
+   * (FEEL p4r7 #5: at the door after the restless lock check they peaked -5.3 dBFS, as hot as the
+   * jump sting): `knockNearDb` at `knockNearFull` m or closer, nothing from `knockNearFrom` m (the
+   * window keeps the level the loudness table measured). Followed while they play.
+   */
+  private knockH: AudioHandle | null = null;
+  private knockT = -1;
+  private knockGain = 1;
+  private readonly knockAt = new THREE.Vector3();
   private bulb!: LandingBulb;
   private bulbMat!: THREE.MeshLambertMaterial;
   private hallFigure!: THREE.Object3D;
@@ -253,6 +269,8 @@ export default class LongNight extends BaseScene {
     t('suitGlassNight', 0.7); t('suitGlassDawn', 1.8);
     t('restlessPush', 6); t('restlessLead', 1.5); t('hushRoomTone', 0.25); t('photoTilt', 4); t('lockCheckStep', 0.7);
     t('peepFigureLight', 0.4); t('peepScreenGain', 0.2);
+    t('suitBurstSpill', 1.8); t('suitBurstSurge', 1.4); t('suitBurstStatic', 0.5);
+    t('knockNearDb', -12); t('knockNearFrom', 3.5); t('knockNearFull', 1.5);
 
     {
       const h = this.mark('apt_suit').pos;
@@ -281,7 +299,10 @@ export default class LongNight extends BaseScene {
     // what glows through the walls, and the suit's spill (scenes.json glows)
     const glows = this.def.glows ?? [];
     const pick = (ids: string[]): GlowDef[] => ids.map((id) => glows.find((g) => g.id === id)).filter((g): g is GlowDef => !!g);
-    this.bleed = new ScreenBleed(this.scene, pick(['bleed_east', 'bleed_south', 'bleed_west']), this.n.bleedStagger);
+    // the landing wall's first (it is the one the window glass shows her: glassBleed), then east, then west
+    this.bleed = new ScreenBleed(this.scene, pick(['bleed_south', 'bleed_east', 'bleed_west']), this.n.bleedStagger);
+    this.glassBleed = new ScreenBleed(this.scene, pick(['bleed_glass']), 0);
+    this.knockAt.set(...this.soundAt('knock').pos);
     this.spill = new ScreenBleed(this.scene, pick(['suit_spill']), 0);
 
     // the thing at the end of the landing, and the thing at the glass
@@ -379,6 +400,8 @@ export default class LongNight extends BaseScene {
     this.dawnObjT = -1;
     this.windowHinted = false;
     this.bleedOn = false;
+    this.knockT = -1;
+    this.knockH = null;
     this.set.setCard('ident');
     this.set.door.rotation.y = this.set.doorYaw;
     if (this.led) this.led.visible = true;
@@ -611,8 +634,9 @@ export default class LongNight extends BaseScene {
       case 'bleed':
         this.bleedOn = true;
         this.bleed.to(1, duration || 16);
+        this.glassBleed.to(1, duration || 16);
         for (let i = 0; i < 3; i++) {
-          const name = ['bleed_east', 'bleed_south', 'bleed_west'][i];
+          const name = ['bleed_south', 'bleed_east', 'bleed_west'][i];
           const h = this.playSound(name, { occlusion: true, volume: 0, noCaption: i > 0 });
           h.setOcclusion(1, 0);
           this.bleedSounds.push(h);
@@ -637,6 +661,7 @@ export default class LongNight extends BaseScene {
   private hush(ctx: GameContext): void {
     this.bleedOn = false;
     this.bleed.cut();
+    this.glassBleed.cut();
     for (const h of this.bleedSounds) h.stop(0.05);
     this.bleedSounds = [];
     for (const b of this.beds) b.h.setVolume(0, 0.12);
@@ -646,12 +671,24 @@ export default class LongNight extends BaseScene {
     ctx.renderer.setStatic('1_7_bleed', 0);
   }
 
+  /** The knocks' gain for her distance from the door now (linear; 1 from `knockNearFrom` m). Allocation-free. */
+  private knockCap(): number {
+    this.ctx.activeCamera.getWorldPosition(_v);
+    const d = _v.distanceTo(this.knockAt);
+    const from = this.n.knockNearFrom;
+    const full = this.n.knockNearFull;
+    const k = THREE.MathUtils.clamp((from - d) / Math.max(0.01, from - full), 0, 1);
+    return Math.pow(10, (this.n.knockNearDb * k) / 20);
+  }
+
   private async knock(ctx: GameContext): Promise<void> {
     this.stage = 'knock';
     ctx.flags.set('1_7_restless', false);
     this.dialer.stop();
     ctx.dialogue.stop('main');
-    this.playSound('knock');
+    this.knockT = 0;
+    this.knockGain = this.knockCap();
+    this.knockH = this.playSound('knock', { volume: (this.soundAt('knock').volume ?? 1) * this.knockGain });
     // the three knocks (sfx.apt.knock: ~0.95 s apart), then a beat
     if (!(await this.wait(this.n.knockLength + this.n.knockToLine))) return;
     const said = await ctx.dialogue.play('1_7_knock');
@@ -791,7 +828,12 @@ export default class LongNight extends BaseScene {
     this.playSound('suit_burst');
     this.suitStatic = this.playSound('suit_static', { fadeIn: 0.12 });
     this.suitT = 0;
-    this.spill.to(1, 0.25);
+    // the moment reads (FEEL p4r7 #7: a small square by the door): its cold light floods the boards,
+    // the wall and the ceiling over `suitBurstSpill` x its rest level, and the picture's static
+    // surges (update), both settling over `suitBurstSurge` s; REDUCE FLASHING: half the surge
+    const calm = !!ctx.settings.get('reduceFlashing');
+    this.spill.to(calm ? 1 + (this.n.suitBurstSpill - 1) * 0.5 : this.n.suitBurstSpill, 0.15);
+    void this.wait(0.3).then((ok) => ok && this.suitT >= 0 && this.spill.to(1, Math.max(0.2, this.n.suitBurstSurge - 0.3)));
     ctx.flags.set('1_7_suit_on', true);
     ctx.objectives.set('1_7_cord');
   }
@@ -1028,8 +1070,23 @@ export default class LongNight extends BaseScene {
       this.set.photo.rotation.z = THREE.MathUtils.degToRad(this.n.photoTilt) * (1 - a * a * (3 - 2 * a)) - Math.sin(a * Math.PI) * 0.01;
     }
 
+    // the knocks: capped by how near the door she is, while they play
+    if (this.knockT >= 0) {
+      this.knockT += dt;
+      if (this.knockT > this.n.knockLength + 0.5) {
+        this.knockT = -1;
+        this.knockH = null;
+      } else {
+        const g = this.knockCap();
+        if (Math.abs(g - this.knockGain) > 0.01) {
+          this.knockGain = g;
+          this.knockH?.setVolume((this.soundAt('knock').volume ?? 1) * g, 0.08);
+        }
+      }
+    }
     // the walls
     this.bleed.update(dt, calm);
+    this.glassBleed.update(dt, calm);
     if (this.bleedOn) ctx.renderer.setStatic('1_7_bleed', this.n.bleedStatic * this.bleed.level);
 
     // the set that will not turn off: its light breathes with the picture
@@ -1062,7 +1119,9 @@ export default class LongNight extends BaseScene {
       this.suitT += dt;
       const k = staticBreath(this.t, 21, calm);
       if (this.suitScreen) this.screenGain(this.suitScreen, this.suitScreenBase * (3 + 1.5 * k), dt);
-      ctx.renderer.setStatic('1_7_suit', this.n.suitPostStatic * (calm ? 0.5 : 1) * (0.7 + 0.3 * k));
+      // the burst's surge over the first suitBurstSurge s, settling to the static it plays at
+      const surge = Math.max(0, 1 - this.suitT / Math.max(0.1, this.n.suitBurstSurge));
+      ctx.renderer.setStatic('1_7_suit', (this.n.suitPostStatic * (0.7 + 0.3 * k) + this.n.suitBurstStatic * surge * surge) * (calm ? 0.5 : 1));
     }
 
     // dawn coming up
@@ -1205,6 +1264,7 @@ export default class LongNight extends BaseScene {
     this.clock?.dispose();
     this.peep?.dispose();
     this.bleed?.dispose();
+    this.glassBleed?.dispose();
     this.spill?.dispose();
     super.dispose();
   }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { checkLock, locksDone, newRoutine, nextStep } from '../src/scenes/apartmentNight/routine';
+import { checkLock, locksDone, newRoutine, nextStep, passBefore, passStep } from '../src/scenes/apartmentNight/routine';
 import { FreezeRamp } from '../src/scenes/apartmentNight/freezeRamp';
 import { ATTACK_MARKS, ATTACK_SEC, KETTLE_CLICK_AT, KETTLE_SEC, NIGHT_LEVELS, synthNight } from '../src/audio/nightFoley';
 import dialogue from '../src/data/dialogue.json';
@@ -41,6 +41,42 @@ describe('night routine (1.5 / 1.6)', () => {
     expect(nextStep(r, true)).toBe('tea');
     r.kettleOn = true;
     expect(nextStep(r, true)).toBe('locks');
+  });
+
+  it('moves on past a chore the call left behind (FEEL p4r7 #3): a timed-out wait, or a later wait begun', () => {
+    // 1.6: kettle on, two locks of three, the lock wait timed out: never "Check the locks" again
+    const s = newRoutine();
+    s.answered = true;
+    s.kettleOn = true;
+    checkLock(s, 'upper');
+    checkLock(s, 'chain');
+    expect(nextStep(s, false)).toBe('locks');
+    passStep(s, 'locks');
+    expect(nextStep(s, false)).toBe('pour');
+    // 1.5: the kettle skipped (its wait timed out): the locks, then no pour (no tea), then the window
+    const k = newRoutine();
+    k.answered = true;
+    passStep(k, 'tea');
+    expect(nextStep(k, true)).toBe('locks');
+    for (const l of ['upper', 'lower', 'chain'] as const) checkLock(k, l);
+    expect(nextStep(k, true)).toBe('window');
+    // the kettle goes on late after all: the pour is named
+    k.kettleOn = true;
+    expect(nextStep(k, true)).toBe('pour');
+    // the call starts waiting on the window: everything before it is passed
+    passBefore(k, 'window');
+    expect(nextStep(k, true)).toBe('window');
+    k.windowSeen = true;
+    expect(nextStep(k, true)).toBe(null);
+  });
+
+  it('the call never sits on a chore for long (dialogue.json timeouts, FEEL p4r7 #3)', () => {
+    const lines = [...(dialogue as unknown as DialogueData).sequences['1_5_call'].lines, ...(dialogue as unknown as DialogueData).sequences['1_6_call'].lines];
+    const locks = lines.filter((l) => /_locks_done$/.test(l.waitFor?.flag ?? ''));
+    expect(locks.length).toBe(2);
+    for (const l of locks) expect(l.waitFor!.timeout!).toBeLessThanOrEqual(20);
+    const win = lines.find((l) => l.waitFor?.flag === '1_5_window_seen');
+    expect(win!.waitFor!.timeout!).toBeLessThanOrEqual(90);
   });
 
   it('drops the chores left undone once the call is over: 1.5 goes straight to sleep', () => {

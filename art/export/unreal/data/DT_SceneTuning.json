@@ -1941,7 +1941,71 @@
     "Key": "callRingAgain",
     "Value": 15,
     "Unit": "s",
-    "Note": "Peter's call rang out unanswered (MISSED, objective 'Call Peter back'): he rings again this long after, until she answers or calls back, so his call is never lost on the walk"
+    "Note": "Peter's call rang out unanswered (MISSED on the panel, Phone redials; the objective stays the way home): he rings again this long after, at most callRingsMax times on the walk"
+  },
+  {
+    "Name": "1_3__cutlerShiftAfter",
+    "Scene": "1_3",
+    "Key": "cutlerShiftAfter",
+    "Value": 9,
+    "Unit": "s",
+    "Note": "the quiet on Cutler (FEEL p4r7 #10): this long after she turns onto it, with no figure up and Peter not talking, her suit shifts as if an eater were near (SuitOverlay.forceShift), for no reason; once"
+  },
+  {
+    "Name": "1_3__cutlerShiftSeconds",
+    "Scene": "1_3",
+    "Key": "cutlerShiftSeconds",
+    "Value": 3.5,
+    "Unit": "s",
+    "Note": "how long that false shift holds (the hum's pitch up, the picture rolling)"
+  },
+  {
+    "Name": "1_3__callRingsMax",
+    "Scene": "1_3",
+    "Key": "callRingsMax",
+    "Value": 2,
+    "Unit": "count",
+    "Note": "re-rings after a miss on the walk (FEEL p4r7 #2: it rang 7 times, uncapped); then his last ring waits for her own street, where it holds her door until answered"
+  },
+  {
+    "Name": "1_3__callStoopAfter",
+    "Scene": "1_3",
+    "Key": "callStoopAfter",
+    "Value": 1.2,
+    "Unit": "s",
+    "Note": "in her own street with his call unheard and nothing ringing: he rings once more this long after (objective 'Answer the phone'); her door waits for the call"
+  },
+  {
+    "Name": "1_3__callStoopRingAgain",
+    "Scene": "1_3",
+    "Key": "callStoopRingAgain",
+    "Value": 5,
+    "Unit": "s",
+    "Note": "that last ring missed at her stoop: he rings again this long after (the door stays held)"
+  },
+  {
+    "Name": "1_3__callDoneWithin",
+    "Scene": "1_3",
+    "Key": "callDoneWithin",
+    "Value": 2,
+    "Unit": "count",
+    "Note": "a Cutler checkpoint saved on one of the call's last this-many lines counts the call as heard: CONTINUE never rings again for its last line alone (FEEL p4r7 #4); otherwise it resumes one line before the saved one"
+  },
+  {
+    "Name": "1_3__doorHintNear",
+    "Scene": "1_3",
+    "Key": "doorHintNear",
+    "Value": 220,
+    "Unit": "cm",
+    "Note": "at her door with Peter still talking: the 'still on the line' hint (ui.json hints.door_call) within this of the lock, once per approach"
+  },
+  {
+    "Name": "1_3__doorHintAway",
+    "Scene": "1_3",
+    "Key": "doorHintAway",
+    "Value": 350,
+    "Unit": "cm",
+    "Note": "stepped back this far from the lock: the door's hint may come again"
   },
   {
     "Name": "1_3__bedDuckDb",
@@ -3014,6 +3078,54 @@
     "Value": 0.2,
     "Unit": "ratio",
     "Note": "its chest screen's static, dull (a lit figure's is 1-1.5); it drops further with the bulb's dark beats"
+  },
+  {
+    "Name": "1_7__suitBurstSpill",
+    "Scene": "1_7",
+    "Key": "suitBurstSpill",
+    "Value": 1.8,
+    "Unit": "ratio",
+    "Note": "her suit switching itself on (FEEL p4r7 #7: it read small): its spill (glow suit_spill: boards, wall, ceiling) bursts to this times its rest level, settling over suitBurstSurge"
+  },
+  {
+    "Name": "1_7__suitBurstSurge",
+    "Scene": "1_7",
+    "Key": "suitBurstSurge",
+    "Value": 1.4,
+    "Unit": "s",
+    "Note": "the burst's surge of light and post static, eased back to the static it plays at"
+  },
+  {
+    "Name": "1_7__suitBurstStatic",
+    "Scene": "1_7",
+    "Key": "suitBurstStatic",
+    "Value": 0.5,
+    "Unit": "ratio",
+    "Note": "the picture's static added at the burst's first frame (over suitPostStatic), falling away over suitBurstSurge; halved under REDUCE FLASHING"
+  },
+  {
+    "Name": "1_7__knockNearDb",
+    "Scene": "1_7",
+    "Key": "knockNearDb",
+    "Value": -12,
+    "Unit": "dB",
+    "Note": "the knocks' cap close to the door (FEEL p4r7 #5: after the restless lock check, 1 m off, they peaked -5.3 dBFS, as hot as the jump sting): at the door they now land about as loud as at the window (peaks ~-9.5 dBFS); full at knockNearFull, none from knockNearFrom"
+  },
+  {
+    "Name": "1_7__knockNearFrom",
+    "Scene": "1_7",
+    "Key": "knockNearFrom",
+    "Value": 350,
+    "Unit": "cm",
+    "Note": "her eye this far or further from the knocks: their full level (the window's, as the loudness table measures it)"
+  },
+  {
+    "Name": "1_7__knockNearFull",
+    "Scene": "1_7",
+    "Key": "knockNearFull",
+    "Value": 150,
+    "Unit": "cm",
+    "Note": "this close or closer: the whole knockNearDb cap"
   },
   {
     "Name": "1_7__restlessPush",

@@ -2290,6 +2290,9 @@
                 "not": {
                   "flag": "1_3_on_call"
                 }
+              },
+              {
+                "flag": "1_3_call_done"
               }
             ]
           },
@@ -2490,7 +2493,47 @@
         "callRingAgain": {
           "value": 15,
           "unit": "s",
-          "note": "Peter's call rang out unanswered (MISSED, objective 'Call Peter back'): he rings again this long after, until she answers or calls back, so his call is never lost on the walk"
+          "note": "Peter's call rang out unanswered (MISSED on the panel, Phone redials; the objective stays the way home): he rings again this long after, at most callRingsMax times on the walk"
+        },
+        "cutlerShiftAfter": {
+          "value": 9,
+          "unit": "s",
+          "note": "the quiet on Cutler (FEEL p4r7 #10): this long after she turns onto it, with no figure up and Peter not talking, her suit shifts as if an eater were near (SuitOverlay.forceShift), for no reason; once"
+        },
+        "cutlerShiftSeconds": {
+          "value": 3.5,
+          "unit": "s",
+          "note": "how long that false shift holds (the hum's pitch up, the picture rolling)"
+        },
+        "callRingsMax": {
+          "value": 2,
+          "unit": "count",
+          "note": "re-rings after a miss on the walk (FEEL p4r7 #2: it rang 7 times, uncapped); then his last ring waits for her own street, where it holds her door until answered"
+        },
+        "callStoopAfter": {
+          "value": 1.2,
+          "unit": "s",
+          "note": "in her own street with his call unheard and nothing ringing: he rings once more this long after (objective 'Answer the phone'); her door waits for the call"
+        },
+        "callStoopRingAgain": {
+          "value": 5,
+          "unit": "s",
+          "note": "that last ring missed at her stoop: he rings again this long after (the door stays held)"
+        },
+        "callDoneWithin": {
+          "value": 2,
+          "unit": "count",
+          "note": "a Cutler checkpoint saved on one of the call's last this-many lines counts the call as heard: CONTINUE never rings again for its last line alone (FEEL p4r7 #4); otherwise it resumes one line before the saved one"
+        },
+        "doorHintNear": {
+          "value": 2.2,
+          "unit": "m",
+          "note": "at her door with Peter still talking: the 'still on the line' hint (ui.json hints.door_call) within this of the lock, once per approach"
+        },
+        "doorHintAway": {
+          "value": 3.5,
+          "unit": "m",
+          "note": "stepped back this far from the lock: the door's hint may come again"
         },
         "bedDuckDb": {
           "value": -9,
@@ -3816,7 +3859,7 @@
         {
           "id": "bleed_east",
           "color": "#a8c4d8",
-          "opacity": 0.2,
+          "opacity": 0.26,
           "falloff": "panel",
           "quads": [
             {
@@ -3830,7 +3873,7 @@
         {
           "id": "bleed_south",
           "color": "#9cb8cc",
-          "opacity": 0.17,
+          "opacity": 0.23,
           "falloff": "panel",
           "quads": [
             {
@@ -3844,7 +3887,7 @@
         {
           "id": "bleed_west",
           "color": "#b0c6d4",
-          "opacity": 0.14,
+          "opacity": 0.19,
           "falloff": "panel",
           "quads": [
             {
@@ -3856,23 +3899,42 @@
           "note": "over the TV, between the cabinet and the bookshelf: the last to come"
         },
         {
+          "id": "bleed_glass",
+          "color": "#a8c0d4",
+          "opacity": 0.3,
+          "falloff": "panel",
+          "quads": [
+            {
+              "size": [0.3, 0.24],
+              "pos": [-0.52, 1.22, -2.455],
+              "ry": 0
+            }
+          ],
+          "note": "bleed_south (the landing wall behind her as she faces the street) caught in the dark lower pane, rising with it: a player who stayed at the window sees the escalation come up behind her (FEEL p4r7 #6)"
+        },
+        {
           "id": "suit_spill",
           "color": "#b4c8d0",
           "opacity": 0.3,
           "falloff": "radial",
           "quads": [
             {
-              "size": [1.6, 1.4],
-              "pos": [2.55, 0.008, 1.75],
+              "size": [2.1, 1.8],
+              "pos": [2.35, 0.008, 1.65],
               "rx": -90
             },
             {
               "size": [1.2, 1.3],
               "pos": [2.975, 1.2, 1.9],
               "ry": -90
+            },
+            {
+              "size": [2.0, 1.7],
+              "pos": [2.3, 2.54, 1.7],
+              "rx": 90
             }
           ],
-          "note": "her suit's static thrown on the boards and the east wall by the hook while it plays"
+          "note": "her suit's static thrown on the boards, the east wall and the ceiling by the hook while it plays (seen from the couch: FEEL p4r7 #7)"
         }
       ],
       "interactables": [
@@ -4137,6 +4199,36 @@
           "value": 0.2,
           "unit": "ratio",
           "note": "its chest screen's static, dull (a lit figure's is 1-1.5); it drops further with the bulb's dark beats"
+        },
+        "suitBurstSpill": {
+          "value": 1.8,
+          "unit": "ratio",
+          "note": "her suit switching itself on (FEEL p4r7 #7: it read small): its spill (glow suit_spill: boards, wall, ceiling) bursts to this times its rest level, settling over suitBurstSurge"
+        },
+        "suitBurstSurge": {
+          "value": 1.4,
+          "unit": "s",
+          "note": "the burst's surge of light and post static, eased back to the static it plays at"
+        },
+        "suitBurstStatic": {
+          "value": 0.5,
+          "unit": "ratio",
+          "note": "the picture's static added at the burst's first frame (over suitPostStatic), falling away over suitBurstSurge; halved under REDUCE FLASHING"
+        },
+        "knockNearDb": {
+          "value": -12,
+          "unit": "db",
+          "note": "the knocks' cap close to the door (FEEL p4r7 #5: after the restless lock check, 1 m off, they peaked -5.3 dBFS, as hot as the jump sting): at the door they now land about as loud as at the window (peaks ~-9.5 dBFS); full at knockNearFull, none from knockNearFrom"
+        },
+        "knockNearFrom": {
+          "value": 3.5,
+          "unit": "m",
+          "note": "her eye this far or further from the knocks: their full level (the window's, as the loudness table measures it)"
+        },
+        "knockNearFull": {
+          "value": 1.5,
+          "unit": "m",
+          "note": "this close or closer: the whole knockNearDb cap"
         },
         "restlessPush": {
           "value": 6,

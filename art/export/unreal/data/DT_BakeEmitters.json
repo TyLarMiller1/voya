@@ -1043,7 +1043,7 @@
     "Index": 3,
     "Id": "floor_lamp",
     "Location": {
-      "X": -112,
+      "X": -75,
       "Y": -32,
       "Z": 142
     },
@@ -1061,7 +1061,7 @@
       "Z": 0
     },
     "Falloff": 1.6,
-    "Note": "the floor lamp by the couch's end, the one she turns on at night: a warm tungsten pool on the couch, the boards and the south wall's west half; the door end and the kitchen stay a cold void (ART p4r2 #5)"
+    "Note": "the floor lamp close behind the couch (moved back from the walkway, FEEL p4r7 #8: it penned 1.5/1.6's start in a nook), the one she turns on at night: a warm tungsten pool on the couch, the boards and the south wall's west half; the door end and the kitchen stay a cold void (ART p4r2 #5)"
   },
   {
     "Name": "apartment__night__floor_lamp_ceiling",
@@ -1071,7 +1071,7 @@
     "Index": 4,
     "Id": "floor_lamp_ceiling",
     "Location": {
-      "X": -112,
+      "X": -75,
       "Y": -32,
       "Z": 240
     },
@@ -1323,7 +1323,7 @@
     "Index": 4,
     "Id": "floor_lamp",
     "Location": {
-      "X": -112,
+      "X": -75,
       "Y": -32,
       "Z": 142
     },

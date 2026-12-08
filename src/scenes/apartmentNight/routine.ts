@@ -14,6 +14,10 @@
  *  6. 1.5 only: once the call is over, get some sleep (`sleep`: the couch).
  * The objective always names the first step not done, so a player who does them out of order
  * (pours before the locks, looks out early) is never told to do what is already done.
+ * A step the call has moved on without (its line's `waitFor` timed out, or the call has started
+ * waiting on a later step) is `passed` (passStep): the objective moves on past it and never comes
+ * back for it, so a skipped chore never stays up over the rest of the night (FEEL p4r7 #3). The
+ * pour is never named while the kettle is off (no tea to pour), only once it goes on after all.
  *
  * Unreal: a small UObject (UNightRoutine) on the level Blueprint: the same booleans as
  * GameplayTags, `NextStep()` as here; objective ids come from DT_Objectives.
@@ -35,10 +39,33 @@ export interface RoutineState {
   locks: number;
   windowSeen: boolean;
   callOver: boolean;
+  /** Bit per step the call moved on without (STEP_ORDER): passStep. */
+  passed: number;
+}
+
+/** The routine's chores in order (the call waits on tea, locks and window; the pour rides on the kettle). */
+export const STEP_ORDER: readonly NightStep[] = ['tea', 'locks', 'pour', 'window'];
+
+/** The call moved on without `step` (its wait timed out). Idempotent. */
+export function passStep(s: RoutineState, step: NightStep): void {
+  const i = STEP_ORDER.indexOf(step);
+  if (i >= 0) s.passed |= 1 << i;
+}
+
+/** The call is waiting on `step` now: every chore before it is passed (done or not). Idempotent. */
+export function passBefore(s: RoutineState, step: NightStep): void {
+  const i = STEP_ORDER.indexOf(step);
+  for (let k = 0; k < i; k++) s.passed |= 1 << k;
+}
+
+/** Whether the call moved on without `step` (passStep). */
+export function stepPassed(s: RoutineState, step: NightStep): boolean {
+  const i = STEP_ORDER.indexOf(step);
+  return i >= 0 && (s.passed & (1 << i)) !== 0;
 }
 
 export function newRoutine(): RoutineState {
-  return { answered: false, kettleOn: false, boiled: false, poured: false, locks: 0, windowSeen: false, callOver: false };
+  return { answered: false, kettleOn: false, boiled: false, poured: false, locks: 0, windowSeen: false, callOver: false, passed: 0 };
 }
 
 /** Mark a lock checked; returns true when this check completed the set of three. */
@@ -63,10 +90,11 @@ export function nextStep(s: RoutineState, sleep: boolean): NightStep | null {
   if (!s.answered) return null;
   // the goodnight ends the routine: a chore left undone is dropped (no kettle after "Night, Peta")
   if (sleep && s.callOver) return 'sleep';
-  if (!s.kettleOn) return 'tea';
-  if (!locksDone(s)) return 'locks';
-  if (!s.poured) return 'pour';
-  if (!s.windowSeen) return 'window';
+  if (!s.kettleOn && !stepPassed(s, 'tea')) return 'tea';
+  if (!locksDone(s) && !stepPassed(s, 'locks')) return 'locks';
+  // no tea to pour while the kettle is off; once it is on, the pour is named unless passed
+  if (!s.poured && s.kettleOn && !stepPassed(s, 'pour')) return 'pour';
+  if (!s.windowSeen && !stepPassed(s, 'window')) return 'window';
   if (sleep && s.callOver) return 'sleep';
   return null;
 }

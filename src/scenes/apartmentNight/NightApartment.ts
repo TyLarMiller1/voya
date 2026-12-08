@@ -10,7 +10,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { KETTLE_CLICK_AT } from '../../audio/nightFoley';
 import { TablePhone } from './tablePhone';
 import { SteamPlume } from './steam';
-import { checkLock, locksDone, newRoutine, nextStep, NIGHT_LOCKS, type NightLock, type NightStep, type RoutineState } from './routine';
+import { checkLock, locksDone, newRoutine, nextStep, NIGHT_LOCKS, passBefore, passStep, type NightLock, type NightStep, type RoutineState } from './routine';
 
 /**
  * NightApartmentScene: Leah's apartment at two in the morning, the night routine shared by
@@ -151,11 +151,17 @@ export abstract class NightApartmentScene extends BaseScene {
   /** Seconds she has held the street in view through the glass (the look counts at `windowSeenHold`). */
   private lookHeldT = 0;
   private lastStep: NightStep | null = null;
-  /** The call's line that waits on the kettle (waitFor `<id>_kettle_on`) and the line before it (dialogue.json `<id>_call`). */
-  private kettleWaitLine: string | null = null;
-  private kettleBeforeLine: string | null = null;
-  /** His walk is up on the line while the call waits on the kettle. */
-  private waitingOnKettle = false;
+  /**
+   * The call's lines that wait on a chore (waitFor `<id>_kettle_on` / `_locks_done` /
+   * `_window_seen`, dialogue.json `<id>_call`), the line before each and the routine step it
+   * names. While the call waits on one his walk comes up on the line (never dead air); when the
+   * line before it starts, every chore before that step is passed, and if the waiting line starts
+   * without its flag (the wait timed out) its own step is passed too (routine.ts passStep), so the
+   * objective moves on with the call (FEEL p4r7 #3).
+   */
+  private waiters: { line: string; before: string; flag: string; step: NightStep }[] = [];
+  /** The waiter the call is held on now (its index; -1: none): his walk is up on the line. */
+  private waitingOn = -1;
   /** The sodium pool under the street lamp (scenes.json glow `lamp_pool`): the subclass dims it with the lamp. */
   protected poolMat!: THREE.MeshLambertMaterial;
   protected poolBase = 0;
@@ -286,10 +292,12 @@ export abstract class NightApartmentScene extends BaseScene {
     const wt = this.mark('street_look');
     this.windowTarget.set(...wt.pos);
     const lines = this.ctx.data.dialogue.sequences[`${this.id}_call`]?.lines ?? [];
+    const stepOf: Record<string, NightStep> = { [this.f.kettleOn]: 'tea', [this.f.locksDone]: 'locks', [this.f.windowSeen]: 'window' };
+    this.waiters = [];
     for (let i = 1; i < lines.length; i++) {
-      if (lines[i].waitFor?.flag !== this.f.kettleOn) continue;
-      this.kettleWaitLine = lines[i].id;
-      this.kettleBeforeLine = lines[i - 1].id;
+      const flag = lines[i].waitFor?.flag;
+      if (!flag || !stepOf[flag]) continue;
+      this.waiters.push({ line: lines[i].id, before: lines[i - 1].id, flag, step: stepOf[flag] });
     }
   }
 
@@ -348,7 +356,7 @@ export abstract class NightApartmentScene extends BaseScene {
       [hum, this.soundAt('tv_hum').volume ?? 1], [tv, this.soundAt('tv_bed').volume ?? 1], [this.suitHiss, this.soundAt('suit').volume ?? 1],
     ];
     this.steps = null;
-    this.waitingOnKettle = false;
+    this.waitingOn = -1;
 
     this.on('custom', ({ event, payload }) => this.onCustom(ctx, event, payload as Record<string, unknown> | undefined));
     this.on('cutscene:end', ({ id }) => {
@@ -366,22 +374,43 @@ export abstract class NightApartmentScene extends BaseScene {
       }
     });
     this.on('dialogue:line', ({ id }) => {
-      this.kettleLineWait(id);
+      // the subclass's beat first (1.6's hush takes the objective down before the routine moves on)
       this.onCallLine(ctx, id);
+      this.choreLineWait(ctx, id);
     });
     this.enterNight(ctx);
   }
 
   /**
-   * The call holds on the kettle (its line's waitFor) until she has put it on: meanwhile his steps
-   * and his breath come up on the speaker (`lineStepsWaitVolume`), as they do while 1.5 waits on
-   * the window, so the line is never dead air.
+   * The call holds on a chore (its line's waitFor: the kettle, the locks, the window) until she has
+   * done it or the wait times out: meanwhile his steps and his breath come up on the speaker
+   * (`lineStepsWaitVolume`), so the line is never dead air. The routine moves on with the call:
+   * the chores before the one it waits on are passed as the line before it starts, and a chore
+   * whose wait timed out is passed as its line starts (the objective never names a step the call
+   * has left behind).
    */
-  private kettleLineWait(id: string): void {
-    const on = id === this.kettleBeforeLine && !this.routine.kettleOn;
-    if (!on && !(this.waitingOnKettle && id === this.kettleWaitLine)) return;
-    this.waitingOnKettle = on;
-    this.steps?.setVolume(on ? this.tune.stepsWait : this.tune.stepsVolume, on ? 2.5 : 1.2);
+  private choreLineWait(ctx: GameContext, id: string): void {
+    const r = this.routine;
+    let moved = false;
+    for (let i = 0; i < this.waiters.length; i++) {
+      const w = this.waiters[i];
+      if (id === w.before) {
+        passBefore(r, w.step);
+        moved = true;
+        if (ctx.flags.get(w.flag) !== true) {
+          this.waitingOn = i;
+          this.steps?.setVolume(this.tune.stepsWait, 2.5);
+        }
+      } else if (id === w.line) {
+        if (ctx.flags.get(w.flag) !== true) passStep(r, w.step);
+        moved = true;
+        if (this.waitingOn === i) {
+          this.waitingOn = -1;
+          this.steps?.setVolume(this.tune.stepsVolume, 1.2);
+        }
+      }
+    }
+    if (moved && r.answered) this.refreshObjective(ctx);
   }
 
   /** The window's hint is not re-armed (1.6: once the call has broken and she freezes there is nothing to teach). */

@@ -55,7 +55,19 @@ import { SUIT_ASSETS } from '../suit/SuitOverlay';
  *  - Peter calls (callAfterSuit later; dialogue `1_3_call`, the script's lines word for word).
  *    The line "There's a guy just standing in the alley on Harlow." waits for flag
  *    `1_3_alley_line` (ALLEY_LINE_FLAG): she has looked at the figure, or the call has waited
- *    `alleyLineFallback` s for her to.
+ *    `alleyLineFallback` s for her to. Every path through it (FEEL p4r7 #1, #2, #4):
+ *    - missed: MISSED on the panel (Phone redials), the objective stays the way home; he rings
+ *      again `callRingAgain` s later, at most `callRingsMax` times on the walk (callWasMissed);
+ *    - in her own street with the call unheard: "Answer the phone" and his last ring
+ *      (stoopCall); her door waits for the call (scenes.json 1_3_door `if`: 1_3_call_done), and
+ *      at the door while he talks a hint says why (doorHeldHint, ui.json hints.door_call);
+ *    - answered late (no line heard by the Cutler trigger or her street: LATE_FLAG): the call's
+ *      middle ("Four blocks", the suit talk) is skipped by its lines' `if`, so it goes from "Tell
+ *      me you're inside." to the alley line and "Keep walking" (script lines only);
+ *    - restored at the Cutler checkpoint: saved on one of its last `callDoneWithin` lines it
+ *      counts as heard; otherwise it resumes one line before the saved one.
+ *  - The quiet on Cutler: once, `cutlerShiftAfter` s in, her suit shifts for no reason
+ *    (updateCutlerShift).
  *  - The alley figure (mark figure_alley; one model, `figure`, moved to mark figure_next later): at the end of the alley off Harlow, under a caged bulb,
  *    facing the wall; appears (once `1_3.figure_arm`) only while she is not looking. It never
  *    moves, never turns, whatever she does. Its static is the eaters' (ThreatPresence: curve,
@@ -131,8 +143,22 @@ const DOOR_SCARE = '1_3_door_reflection';
 /** Its shape (the glass: centre mark, normal, size) is scenes.json 1_3 scareTargets.1_3_door_glass. */
 const DOOR_TARGET = '1_3_door_glass';
 const LOCK_OWNER = 'scene:1_3';
-/** The objective while Peter's call waits on MISSED (objectives.json): Phone calls him back. */
-const CALL_BACK_OBJECTIVE = '1_3_call_back';
+/**
+ * The objective once she is in her own street with Peter's call not yet heard (objectives.json):
+ * his last ring at her stoop holds the door until it is answered (FEEL p4r7 #2). Never set on the
+ * walk: a missed ring there leaves "Get home before curfew" (the panel's MISSED / REDIAL is enough).
+ */
+const ANSWER_OBJECTIVE = '1_3_answer';
+/**
+ * Set when the call connects late (FEEL p4r7 #1): no line of it heard by the time she crosses onto
+ * Cutler (trigger 1_3_cutler) or reaches her street. The call's middle (dialogue.json 1_3_020..070:
+ * "Four blocks. Sirens just started." and the suit talk) carries `if: not 1_3_call_late`, so a late
+ * answer plays "Lee Lee! Tell me you're inside." and goes straight on to the alley and "Keep
+ * walking": every line the script's, none said where it no longer fits.
+ */
+const LATE_FLAG = '1_3_call_late';
+/** The hint at her door while Peter is still talking (ui.json hints.door_call): the key waits for the call. */
+const DOOR_CALL_HINT = 'door_call';
 /** Seen: the figure's chest within this much of the view's centre (NDC). */
 const SEEN_FRAME = 0.8;
 /** The alley figure's screens: colder and brighter than any citizen's (as 1.1b's figure). */
@@ -382,6 +408,12 @@ export default class CurfewWalk extends BaseScene {
   private callLines: string[] = [];
   /** A restore resumes the call from this line (null: from the start). */
   private callFrom: string | null = null;
+  /** Seconds since she turned onto Cutler (-1: not yet), and whether its false shift has come (updateCutlerShift). */
+  private cutlerT = -1;
+  private cutlerShifted = false;
+  /** The door's held hint is up for this approach (re-armed once she steps back `doorHintAway` m). */
+  private doorHintUp = false;
+  private readonly doorAt = new THREE.Vector3();
 
   constructor(ctx: GameContext) {
     super('1_3', ctx);
@@ -648,6 +680,16 @@ export default class CurfewWalk extends BaseScene {
     this.callFrom = null;
     this.callMissed = 0;
     this.inHerStreet = false;
+    this.doorHintUp = false;
+    this.cutlerT = -1;
+    this.cutlerShifted = false;
+    this.alleyLineWait = this.alleyPassedClock = -1;
+    {
+      const door = this.def.interactables?.find((i) => i.id === '1_3_door');
+      const off = door?.offset ?? [0, 0, 0];
+      const m = this.mark('door_glass').pos;
+      this.doorAt.set(m[0] + off[0], m[1] + off[1], m[2] + off[2]);
+    }
     this.bedDuck = 1;
     ctx.flags.set(ON_CALL_FLAG, false);
     this.suitOn = this.callStarted = this.glassShown = false;
@@ -706,6 +748,11 @@ export default class CurfewWalk extends BaseScene {
     const entry = ctx.scenes.entry;
     const spawn = spawnId ?? 'default';
     if (!entry?.restored && !entry?.backdrop && spawn === 'default') this.playSound('okoye_door');
+    // a walk from the start: the call is yet to come (a flag left from an earlier visit says nothing)
+    if (spawn === 'default') {
+      ctx.flags.set(LATE_FLAG, false);
+      ctx.flags.set(CALL_LINE_FLAG, -1);
+    }
     // a checkpoint on Cutler: curfew has begun, the suit is on (already: no power-on), the alley is behind her
     if (spawn === 'cutler' || spawn === 'stoop') {
       this.startSirens(ctx, true);
@@ -717,10 +764,15 @@ export default class CurfewWalk extends BaseScene {
       if (!this.sawFigure) this.markSeen(ctx, false);
       // Peter's call, if the save cut it short: he rings again a beat after the fade-in and the call
       // picks up at the line she was hearing (flag CALL_LINE_FLAG), so no line of it is lost
+      const at = ctx.flags.get(CALL_LINE_FLAG);
+      const i = typeof at === 'number' && at >= 0 && at < this.callLines.length ? at : -1;
+      // a save made on the call's last lines (FEEL p4r7 #4: CONTINUE rang again just for "Keep
+      // walking, Lee Lee."): the call counts as heard; within `callDoneWithin` lines of its end
+      if (i >= 0 && i >= this.callLines.length - this.tv('callDoneWithin', 2)) ctx.flags.set(CALL_DONE_FLAG, true);
       if (ctx.flags.get(CALL_DONE_FLAG) !== true) {
-        const at = ctx.flags.get(CALL_LINE_FLAG);
-        const i = typeof at === 'number' && at >= 0 && at < this.callLines.length ? at : 0;
-        this.callFrom = this.callLines[i] ?? null;
+        // one line before the one she was hearing, so a reply comes back with its question
+        const from = i > 0 ? i - 1 : 0;
+        this.callFrom = this.callLines[from] ?? null;
         // a save made with her alley line already started (or past it) resumes there: its gate is open
         const alleyAt = this.callLines.indexOf('1_3_080_leah');
         if (alleyAt >= 0 && i >= alleyAt) ctx.flags.set(ALLEY_LINE_FLAG, true);
@@ -738,9 +790,9 @@ export default class CurfewWalk extends BaseScene {
       ctx.flags.set(CALL_LINE_FLAG, i);
       // connected: her door waits for the call (it is short; Jump 1 never lands on his voice)
       ctx.flags.set(ON_CALL_FLAG, true);
-      // a call back after a miss: the way home is the objective again
+      // answered at her stoop: the way home (her door) is the objective again
       const home = this.def.objective;
-      if (ctx.objectives.current === CALL_BACK_OBJECTIVE && home) ctx.objectives.set(home);
+      if (ctx.objectives.current === ANSWER_OBJECTIVE && home) ctx.objectives.set(home);
     });
     this.on('dialogue:sequenceEnd', ({ id }) => {
       if (id === CALL_ID) {
@@ -760,9 +812,15 @@ export default class CurfewWalk extends BaseScene {
         this.markSeen(ctx, false);
         if (this.alleyPassedClock < 0) this.alleyPassedClock = 0;
       }
-      else if (event === '1_3.cutler') this.nextArmed = true;
-      else if (event === '1_3.next_passed') this.nextPassed = true;
-      else if (event === '1_3.her_street') this.nextPassed = this.inHerStreet = true;
+      else if (event === '1_3.cutler') {
+        this.nextArmed = true;
+        if (this.cutlerT < 0) this.cutlerT = 0;
+        this.markLate(ctx);
+      } else if (event === '1_3.next_passed') this.nextPassed = true;
+      else if (event === '1_3.her_street') {
+        this.nextPassed = this.inHerStreet = true;
+        this.markLate(ctx);
+      }
       else if (event === '1_3.call_missed') this.callWasMissed(ctx);
       else if (event === '1_3.door') void this.doorBeat(ctx);
       else if (event === '1_3.far_door') void this.farDoor();
@@ -810,15 +868,63 @@ export default class CurfewWalk extends BaseScene {
   }
 
   /**
-   * Peter's call rang out (dialogue.json 1_3_call `onMissed`): the objective says call him back
-   * (Phone redials), and if she doesn't he rings again `callRingAgain` s later, anxious, so the
-   * call (Unity Night, the straps, "Keep walking") is never lost on the walk.
+   * Peter's call rang out (dialogue.json 1_3_call `onMissed`): the panel reads MISSED (Phone
+   * redials) and the objective stays the way home (he is the one calling: FEEL p4r7 #2). He rings
+   * again `callRingAgain` s later, at most `callRingsMax` times on the walk; after that his last
+   * ring waits for her own street (stoopCall), where it holds her door until it is answered, so
+   * the call is never skipped and never nags.
    */
-  private callWasMissed(ctx: GameContext): void {
+  private callWasMissed(_ctx: GameContext): void {
     this.callMissed++;
-    if (this.phase !== 'walk') return;
-    ctx.objectives.set(CALL_BACK_OBJECTIVE);
-    this.callAt = this.t + this.tv('callRingAgain', 15);
+    if (this.phase !== 'walk' || this.inHerStreet) return; // at her stoop: stoopCall rings again
+    if (this.callMissed <= this.tv('callRingsMax', 2)) this.callAt = this.t + this.tv('callRingAgain', 15);
+  }
+
+  /**
+   * Peter's call not yet connected when she crosses onto Cutler or into her street: it is late
+   * (LATE_FLAG; the call skips its middle). Her alley line's gate opens with it (she has long
+   * passed the alley; the call has no line before it left to wait on).
+   */
+  private markLate(ctx: GameContext): void {
+    if (ctx.flags.get(CALL_DONE_FLAG) === true || ctx.flags.get(ON_CALL_FLAG) === true) return;
+    const at = ctx.flags.get(CALL_LINE_FLAG);
+    if (typeof at === 'number' && at >= 0) return;
+    ctx.flags.set(LATE_FLAG, true);
+    ctx.flags.set(ALLEY_LINE_FLAG, true);
+  }
+
+  /**
+   * In her own street with the call not heard: "Answer the phone" (once), and if nothing rings he
+   * rings once more (`callStoopAfter` s; again `callStoopRingAgain` s after a miss there). Her door
+   * waits for the call (scenes.json 1_3_door `if`: 1_3_call_done), so its lines land before Jump 1.
+   * Per frame, allocation-free.
+   */
+  private stoopCall(ctx: GameContext): void {
+    if (!this.inHerStreet || this.phase !== 'walk' || ctx.state !== 'playing') return;
+    if (ctx.flags.get(CALL_DONE_FLAG) === true || ctx.flags.get(ON_CALL_FLAG) === true) return;
+    if (ctx.objectives.current !== ANSWER_OBJECTIVE) ctx.objectives.set(ANSWER_OBJECTIVE);
+    if (this.callAt >= 0) return;
+    const d = ctx.dialogue;
+    const rings = d.currentOn('phone') === CALL_ID && !d.missed;
+    if (rings) return;
+    this.callAt = this.t + (d.missed ? this.tv('callStoopRingAgain', 5) : this.tv('callStoopAfter', 1.2));
+  }
+
+  /**
+   * At her door while Peter is still talking: the key is not offered (Jump 1 never lands on his
+   * voice), and a hint says why (ui.json hints.door_call) once per approach. A ring there carries
+   * its own ANSWER / REDIAL hint (DialogueSystem).
+   */
+  private doorHeldHint(ctx: GameContext): void {
+    if (this.phase !== 'walk' || !this.inHerStreet) return;
+    const d = ctx.player.position.distanceTo(this.doorAt);
+    if (this.doorHintUp) {
+      if (d > this.tv('doorHintAway', 3.5)) this.doorHintUp = false;
+      return;
+    }
+    if (d > this.tv('doorHintNear', 2.2) || ctx.flags.get(ON_CALL_FLAG) !== true || ctx.flags.get(CALL_DONE_FLAG) === true) return;
+    this.doorHintUp = true;
+    ctx.hud.hint(DOOR_CALL_HINT, { again: true });
   }
 
   private markSeen(ctx: GameContext, looked: boolean): void {
@@ -867,13 +973,13 @@ export default class CurfewWalk extends BaseScene {
     this.phase = 'door';
     ctx.input.lock(LOCK_OWNER, { move: true, look: true });
     // an unanswered ring (or MISSED) is dropped at her door: nothing on the panel in Jump 1's frame
-    // (a connected call holds the door: scenes.json 1_3_door waits on ON_CALL_FLAG)
+    // (the door waits for the call: scenes.json 1_3_door, ON_CALL_FLAG and CALL_DONE_FLAG)
     this.callAt = -1;
     if (ctx.dialogue.currentOn('phone') === CALL_ID) {
       ctx.dialogue.stop('phone');
       ctx.hud.hidePhone();
     }
-    if (ctx.objectives.current === CALL_BACK_OBJECTIVE) ctx.objectives.clear();
+    if (ctx.objectives.current === ANSWER_OBJECTIVE) ctx.objectives.clear();
     // the street figure is done (gone if it was still up); the model is the glass's now
     if (this.figAt !== 0) this.hideFigure(ctx);
     this.alleyGone = this.nextGone = true;
@@ -1047,6 +1153,8 @@ export default class CurfewWalk extends BaseScene {
       this.suitOnAt = -1;
       this.switchSuitOn(ctx, false);
     }
+    this.stoopCall(ctx);
+    this.doorHeldHint(ctx);
     if (this.callAt >= 0 && this.t >= this.callAt && playing && this.phase === 'walk') {
       this.callAt = -1;
       // he rings again only if the call is not up already (she has called him back, or it rang out and still waits)
@@ -1293,6 +1401,7 @@ export default class CurfewWalk extends BaseScene {
       }
     }
     this.updateHarlow(dt, ctx, playing);
+    this.updateCutlerShift(dt, ctx, playing);
     // the next street: closer
     if (this.figAt === 0 && this.nextArmed && !this.nextGone && this.alleyGone) {
       _v.set(this.figMarks[4], this.figMarks[5] + 1.15, this.figMarks[6]);
@@ -1314,6 +1423,22 @@ export default class CurfewWalk extends BaseScene {
       this.threat.update(ctx, this.t);
     } else this.threat.release(ctx);
     this.duckBeds();
+  }
+
+  /**
+   * The quiet on Cutler (FEEL p4r7 #10: after the call a slow walker had ~60 s of nothing): once,
+   * `cutlerShiftAfter` s after she turned onto it, with no figure up, Peter not on the line and her
+   * suit on, the suit lies: its hum climbs and the picture rolls as if an eater were near
+   * (SuitOverlay.forceShift, `cutlerShiftSeconds`), captioned. Nothing is there. No sting, no line.
+   */
+  private updateCutlerShift(dt: number, ctx: GameContext, playing: boolean): void {
+    if (this.cutlerT < 0 || this.cutlerShifted || !playing || this.phase !== 'walk') return;
+    this.cutlerT += dt;
+    if (this.cutlerT < this.tv('cutlerShiftAfter', 9) || this.inHerStreet) return;
+    if (this.figAt !== 0 || !this.suitOn || ctx.flags.get(ON_CALL_FLAG) === true || ctx.dialogue.ringing) return;
+    this.cutlerShifted = true;
+    ctx.suit.forceShift(this.tv('cutlerShiftSeconds', 3.5));
+    ctx.audio.caption('sfx.1_3.suit_shift');
   }
 
   /**
@@ -1465,5 +1590,6 @@ const TUNING: [string, number][] = [
   ['windowsOutFrom', 2], ['windowsOutTo', 26], ['nightDim', 0.5], ['skyNight', 0.45], ['seenRange', 26], ['seenHold', 0.45],
   ['figurePitch', 0.93], ['figureGain', 1.15], ['rainOpacity', 0.2], ['rainVolume', 0.15], ['windVolume', 0.08],
   ['trafficVolume', 0.07], ['glassBeat', 1.4], ['glassHush', 1.5], ['glassHold', 0.75], ['turnSeconds', 0.34], ['emptyHold', 2.4], ['blackHold', 1.8], ['glassLean', 0.55], ['doorHushDb', -11], ['glassLevel', 0.8], ['glassRim', 24], ['glassRimReach', 2.2],
-  ['callRingAgain', 15], ['bedDuckDb', -9], ['bedDuckFrom', 8], ['bedDuckTo', 2],
+  ['callRingAgain', 15], ['callRingsMax', 2], ['callStoopAfter', 1.2], ['callStoopRingAgain', 5], ['callDoneWithin', 2],
+  ['cutlerShiftAfter', 9], ['cutlerShiftSeconds', 3.5], ['doorHintNear', 2.2], ['doorHintAway', 3.5], ['bedDuckDb', -9], ['bedDuckFrom', 8], ['bedDuckTo', 2],
 ];

@@ -56,18 +56,29 @@ describe('1.3: Peter\'s call can never be lost, and never overlaps Jump 1', () =
   const call = D.sequences['1_3_call'];
   const s13 = S['1_3'];
 
-  it('a missed call tells the scene (it rings again, objective "Call Peter back")', () => {
+  it('a missed call tells the scene (it rings again, capped; at her stoop "Answer the phone")', () => {
     const missed = call.phoneCall?.onMissed ?? [];
     expect(missed).toContainEqual({ do: 'emit', event: '1_3.call_missed' });
-    expect((objectives as unknown as { objectives: Record<string, { text: string }> }).objectives['1_3_call_back']?.text).toBe('Call Peter back');
+    const obj = (objectives as unknown as { objectives: Record<string, { text: string }> }).objectives;
+    expect(obj['1_3_answer']?.text).toBe('Answer the phone');
+    expect(obj['1_3_call_back']).toBeUndefined();
     const tuning = s13.tuning as Record<string, { value: number }>;
     expect(tuning.callRingAgain.value).toBeGreaterThan(0);
+    expect(tuning.callRingsMax.value).toBeGreaterThanOrEqual(1);
+    expect(tuning.callRingsMax.value).toBeLessThanOrEqual(3);
+  });
+
+  it('a late answer skips the call\'s middle (script lines only, by a flag condition)', () => {
+    const late = call.lines.filter((l) => JSON.stringify(l.if ?? null).includes('1_3_call_late')).map((l) => l.id);
+    expect(late).toEqual(['1_3_020_leah', '1_3_030_peter', '1_3_040_leah', '1_3_050_peter', '1_3_060_leah', '1_3_070_peter']);
   });
 
   it('the door (Jump 1) is not offered while the call is on the line', () => {
     const door = (s13.interactables ?? []).find((i) => i.id === '1_3_door');
     expect(door).toBeTruthy();
     expect(JSON.stringify(door!.if)).toContain('"flag":"1_3_on_call"');
+    // and waits for the call to have been heard (his last ring at her stoop holds it)
+    expect(JSON.stringify(door!.if)).toContain('{"flag":"1_3_call_done"}');
   });
 
   it('the street beds duck under the figure (data)', () => {

@@ -512,6 +512,14 @@
     "CooldownSeconds": 0
   },
   {
+    "Name": "sfx.1_3.suit_shift",
+    "Text": "[Her suit's static climbs. Nothing there]",
+    "Seconds": 3,
+    "Priority": "info",
+    "OncePerScene": true,
+    "CooldownSeconds": 0
+  },
+  {
     "Name": "sfx.1_3.far_door",
     "Text": "[A door slams, somewhere down the block]",
     "Seconds": 2.6,

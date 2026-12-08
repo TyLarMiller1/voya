@@ -1074,7 +1074,7 @@
     "WaitEvent": "",
     "WaitFlag": "",
     "WaitTimeout": 0,
-    "Condition": "",
+    "Condition": "{\"not\":{\"flag\":\"1_3_call_late\"}}",
     "Choices": ""
   },
   {
@@ -1096,7 +1096,7 @@
     "WaitEvent": "",
     "WaitFlag": "",
     "WaitTimeout": 0,
-    "Condition": "",
+    "Condition": "{\"not\":{\"flag\":\"1_3_call_late\"}}",
     "Choices": ""
   },
   {
@@ -1118,7 +1118,7 @@
     "WaitEvent": "",
     "WaitFlag": "",
     "WaitTimeout": 0,
-    "Condition": "",
+    "Condition": "{\"not\":{\"flag\":\"1_3_call_late\"}}",
     "Choices": ""
   },
   {
@@ -1140,7 +1140,7 @@
     "WaitEvent": "",
     "WaitFlag": "",
     "WaitTimeout": 0,
-    "Condition": "",
+    "Condition": "{\"not\":{\"flag\":\"1_3_call_late\"}}",
     "Choices": ""
   },
   {
@@ -1162,7 +1162,7 @@
     "WaitEvent": "",
     "WaitFlag": "",
     "WaitTimeout": 0,
-    "Condition": "",
+    "Condition": "{\"not\":{\"flag\":\"1_3_call_late\"}}",
     "Choices": ""
   },
   {
@@ -1184,7 +1184,7 @@
     "WaitEvent": "",
     "WaitFlag": "",
     "WaitTimeout": 0,
-    "Condition": "",
+    "Condition": "{\"not\":{\"flag\":\"1_3_call_late\"}}",
     "Choices": ""
   },
   {
@@ -1425,7 +1425,7 @@
     "WaitTrigger": "",
     "WaitEvent": "",
     "WaitFlag": "1_5_locks_done",
-    "WaitTimeout": 40,
+    "WaitTimeout": 20,
     "Condition": "",
     "Choices": ""
   },
@@ -1469,7 +1469,7 @@
     "WaitTrigger": "",
     "WaitEvent": "",
     "WaitFlag": "1_5_window_seen",
-    "WaitTimeout": 120,
+    "WaitTimeout": 75,
     "Condition": "",
     "Choices": ""
   },
@@ -1579,7 +1579,7 @@
     "WaitTrigger": "",
     "WaitEvent": "",
     "WaitFlag": "1_6_locks_done",
-    "WaitTimeout": 30,
+    "WaitTimeout": 15,
     "Condition": "",
     "Choices": ""
   },
