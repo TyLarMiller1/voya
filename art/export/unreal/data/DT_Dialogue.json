@@ -1204,7 +1204,7 @@
     "Volume": 1,
     "WaitTrigger": "",
     "WaitEvent": "",
-    "WaitFlag": "1_3_saw_figure",
+    "WaitFlag": "1_3_alley_line",
     "WaitTimeout": 0,
     "Condition": "",
     "Choices": ""

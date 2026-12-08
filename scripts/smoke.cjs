@@ -9649,11 +9649,18 @@ async function curfewCallNeverLost(browser) {
   }
   const still = await page.evaluate(() => window.__game.dialogue.currentOn('phone') === '1_3_call');
   check('1.3: while Peter is on the line her door is not offered', !offered && still, JSON.stringify({ offered, still }));
-  // the alley seen (as walking past it would): the call plays out, then the door is hers
+  // the alley passed unseen (as running past it would): her alley line is not said with the figure
+  // never in sight (FEEL p4r5 #4); the call waits at it, then (alleyLineFallback) goes on
   await page.evaluate(() => window.__game.events.emit('custom', { event: '1_3.alley_passed' }));
+  const waiting = await until(page, () => { const g = window.__game; return g.scenes.current.alleyLineWait >= 0 && g.dialogue.currentLine === null && g.dialogue.currentOn('phone') === '1_3_call'; }, null, WAIT * 3);
+  await frames(page, 20);
+  const heldLine = await page.evaluate(() => { const g = window.__game; return { line: g.dialogue.currentLine, gate: g.flags.get('1_3_alley_line') ?? null, saw: g.flags.get('1_3_saw_figure') ?? null, wait: +g.scenes.current.alleyLineWait.toFixed(2) }; });
+  check('1.3: passed the alley without seeing the figure, the call waits before "There\'s a guy just standing in the alley on Harlow"', waiting && heldLine.line === null && heldLine.gate !== true && heldLine.saw === true, JSON.stringify(heldLine));
+  await page.evaluate(() => { const s = window.__game.scenes.current; s.alleyLineWait = s.alleyLineFallback - 0.3; });
+  const said = await until(page, () => window.__game.dialogue.currentLine === '1_3_080_leah', null, WAIT);
   const done = await until(page, () => window.__game.flags.get('1_3_call_done') === true && window.__game.flags.get('1_3_on_call') === false, null, WAIT * 2);
   const prompt = await until(page, () => window.__game.interaction.target?.id === '1_3_door', null, WAIT);
-  check('1.3: once the call has ended her door is offered (Jump 1 follows the call)', done && prompt, JSON.stringify({ done, prompt }));
+  check('1.3: the alley line\'s fallback lets the call play out; once the call has ended her door is offered (Jump 1 follows the call)', said && done && prompt, JSON.stringify({ said, done, prompt }));
   check('no console errors (1.3 call)', page.errors.length === 0, page.errors.join('\n'));
   await page.close();
 }
@@ -10402,6 +10409,146 @@ async function curfewDoorMirror(browser) {
   await page.close();
 }
 
+/**
+ * 1.3 Jump 1 from the stoop's steps (FEEL p4r5 #1): walking up the steps to her door, Interact is
+ * pressed on the FIRST frame the "Unlock the door" prompt shows (still on the steps, below the
+ * landing). The door beat must frame the glass and the figure in it all the same: while the figure
+ * is in the glass, its chest screen (the model is posed at its mirror image behind the glass) and the
+ * glass's centre are inside the camera's frame, and the look is not pitched up at the transom.
+ */
+async function curfewDoorFromSteps(browser) {
+  const page = await newPage(browser, '1_3-door-steps');
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=1_3`);
+  const ok = await inPlay(page, WAIT * 2);
+  await page.evaluate(() => {
+    const g = window.__game;
+    window.__smokeDoor = { focus: null, use: null, frames: 0, onScreen: 0, glassOn: 0, pitch: [], ndc: [], chest: [] };
+    g.events.on('interact:focus', (e) => {
+      if (e.id === '1_3_door' && !window.__smokeDoor.focus) {
+        const p = g.player.position;
+        window.__smokeDoor.focus = [+p.x.toFixed(2), +p.y.toFixed(2), +p.z.toFixed(2)];
+      }
+    });
+    g.events.on('interact:use', (e) => {
+      if (e.id === '1_3_door') {
+        const p = g.player.position;
+        window.__smokeDoor.use = [+p.x.toFixed(2), +p.y.toFixed(2), +p.z.toFixed(2)];
+      }
+    });
+    g.events.on('scare:start', (e) => {
+      if (e.id !== '1_3_door_reflection') return;
+      const s = g.scenes.current;
+      const T = g.player.camera.position.constructor;
+      const v = new T();
+      const c = new T();
+      const tick = () => {
+        const fig = s.scene.getObjectByName('figure');
+        const d = window.__smokeDoor;
+        if (fig?.visible) {
+          const cam = g.activeCamera;
+          const tg = s.doorTarget;
+          c.copy(tg.center);
+          // the chest screen's own bounds (its node's origin is the model's, at the feet)
+          const scr = fig.getObjectByName('screen_front') ?? fig.getObjectByName('screen_back');
+          if (scr) {
+            scr.updateWorldMatrix(true, false);
+            if (!scr.geometry.boundingBox) scr.geometry.computeBoundingBox();
+            scr.geometry.boundingBox.getCenter(v).applyMatrix4(scr.matrixWorld);
+          } else {
+            fig.getWorldPosition(v);
+            v.y += 1.25;
+          }
+          if (d.chest.length < 2) d.chest.push([+v.x.toFixed(2), +v.y.toFixed(2), +v.z.toFixed(2)]);
+          // the reflection poses the model at its mirror image behind the glass (ReflectionSlot): where the player sees it
+          v.project(cam);
+          d.frames++;
+          if (Math.abs(v.x) < 0.95 && Math.abs(v.y) < 0.95 && v.z < 1) d.onScreen++;
+          if (d.ndc.length < 4) d.ndc.push([+v.x.toFixed(2), +v.y.toFixed(2)]);
+          c.project(cam);
+          if (Math.abs(c.x) < 0.95 && Math.abs(c.y) < 0.95 && c.z < 1) d.glassOn++;
+          if (d.pitch.length < 4) d.pitch.push(+((g.player.pitch * 180) / Math.PI).toFixed(1));
+        }
+        if (g.scares.isRunning('1_3_door_reflection')) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    });
+  });
+  // the foot of her stoop, facing up the steps (east): walk up and press E the moment the prompt shows
+  const land = await page.evaluate(() => window.__game.scenes.current.mark('route_door').pos);
+  await look(page, land[0] - 2.6, 0.15, land[2], -90, 0);
+  await page.keyboard.down('KeyW');
+  const prompt = await until(page, () => window.__game.interaction.target?.id === '1_3_door', null, WAIT);
+  await page.keyboard.press('KeyE');
+  await page.keyboard.up('KeyW');
+  const used = await until(page, () => !!window.__smokeDoor.use, null, WAIT);
+  const glass = await until(page, () => window.__smokeDoor.frames > 0 && !window.__game.scares.isRunning('1_3_door_reflection'), null, WAIT * 2);
+  const r = await page.evaluate((ly) => ({ ...window.__smokeDoor, landingY: ly }), land[1]);
+  console.log(`        door from the steps: ${JSON.stringify(r)}`);
+  const onSteps = !!r.use && r.use[1] < land[1] - 0.15;
+  check('1.3 door from the steps: the prompt first shows while she is still on the stoop steps, and E there starts the door beat', ok && prompt && used && onSteps, JSON.stringify(r));
+  check('1.3 door from the steps: while the figure is in the glass its chest screen and the glass are on screen every frame, the look not pitched at the transom', glass && r.frames > 0 && r.onScreen === r.frames && r.glassOn === r.frames && r.pitch.every((p) => p < 10), JSON.stringify(r));
+  check('no console errors (1.3 door from the steps)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+}
+
+/**
+ * 1.7 obeyed (FEEL p4r5 #2): a player who presses Phone again the moment each call has rung out
+ * ("Call Peter back", then "Call Dana", then Peter again) still reaches the knock in bounded game
+ * time: the escalation's clock runs through the calls (a due beat waits for a ring-back to end,
+ * `beatWaitMax` at most). "Come on, come on, come on." plays on the first redial of Peter and every
+ * `redialLineEvery`th after it, never on each one; once the night has started no call objective is up;
+ * a second Phone press while CALLING never hangs up (FEEL p4r5 #3).
+ */
+async function longNightRedialReachesKnock(browser) {
+  const page = await newPage(browser, 'long-night-redial');
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=1_7`);
+  await inPlay(page, WAIT * 2);
+  await until(page, () => window.__game.fade.level < 0.05, null, WAIT * 2);
+  await page.evaluate(() => {
+    const g = window.__game;
+    const s = g.scenes.current;
+    window.__smokeNight = { comeOn: 0, knockAt: -1, escAt: -1, callObjInEsc: 0 };
+    g.events.on('dialogue:line', (e) => { if (e.id === '1_7_010_leah') window.__smokeNight.comeOn++; });
+    const tick = () => {
+      const n = window.__smokeNight;
+      if (g.scenes.current !== s) return;
+      if (n.escAt < 0 && s.stage !== 'calls') n.escAt = +s.t.toFixed(1);
+      if (s.stage === 'escalation' && /^1_7_call_/.test(g.objectives.current ?? '')) n.callObjInEsc++;
+      if (n.knockAt < 0 && (s.stage === 'knock' || s.stage === 'knocked')) n.knockAt = +s.t.toFixed(1);
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  });
+  // a second press while it rings: the call goes on (no silent hang-up)
+  await page.keyboard.press('KeyF');
+  const ringing = await until(page, () => window.__game.scenes.current.dialer.state === 'ringback', null, WAIT);
+  await page.keyboard.press('KeyF');
+  await frames(page, 6);
+  const still = await page.evaluate(() => window.__game.scenes.current.dialer.state);
+  check('1.7: Phone pressed again while CALLING does not hang up (the ring-back goes on)', ringing && still === 'ringback', `state ${still}`);
+  // redial every time the phone is free, until the knock
+  const deadline = Date.now() + WAIT * 6;
+  let presses = 1;
+  for (;;) {
+    const st = await page.evaluate(() => { const g = window.__game; const s = g.scenes.current; return { id: s.id, stage: s.stage, idle: s.dialer.state === 'idle', main: !!g.dialogue.currentOn('main') }; });
+    if (st.id !== '1_7' || st.stage === 'knock' || st.stage === 'knocked' || Date.now() > deadline) break;
+    if (st.idle && !st.main) {
+      await page.keyboard.press('KeyF');
+      presses++;
+    }
+    await frames(page, 4);
+  }
+  const r = await page.evaluate(() => { const s = window.__game.scenes.current; return { ...window.__smokeNight, peterCalls: s.peterCalls, dana: s.danaCalled, every: s.n.redialLineEvery, t: +s.t.toFixed(1) }; });
+  r.presses = presses;
+  console.log(`        1.7 redialled throughout: ${JSON.stringify(r)}`);
+  check('1.7: redialling every time the phone is free still reaches the knock (under 150 s of game time)', r.knockAt > 0 && r.knockAt < 150 && r.dana, JSON.stringify(r));
+  const maxLines = Math.ceil(r.peterCalls / Math.max(1, r.every));
+  check('1.7: "Come on, come on, come on." on the first redial and every third, not on each', r.comeOn >= 1 && r.comeOn <= maxLines && (r.peterCalls < 2 || r.comeOn < r.peterCalls), JSON.stringify(r));
+  check('1.7: once the night has started no "Call Peter back" / "Call Dana" objective is up', r.escAt > 0 && r.callObjInEsc === 0, JSON.stringify(r));
+  check('no console errors (1.7 redial)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+}
+
 const RENAMED_CHECKS = {
   fpPropsR5: 'firstPersonHeldProps',
   peterHomeRound4: 'peterHomeGreetings',
@@ -10462,7 +10609,7 @@ const RENAMED_CHECKS = {
           await firefox.launch({ firefoxUserPrefs: { 'webgl.force-enabled': true, 'media.autoplay.default': 0 } })
         : await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
     const ONLY = process.env.SMOKE_ONLY ? process.env.SMOKE_ONLY.split(',').map((s) => s.trim()) : null;
-    const CHECKS = { browserBasics, allocationRate, testRoomViewGated, robustness, staleSaveAndFrameStats, saves, titleLoadAndHints, assetReleaseAndPadPrompt, chunkFailureAndSharedTextures, cityWindows, characterKits, characterSuitScreens, characterLightAndBreath, characterSmoothFaces, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, peterHomeStaging, peterHomeGreetings, peterHomeExchangeAndDoors, peterHomeTuningAndBackStepKey, peterHomeHallAndOpening, peterHomeBackStep, peterHomeGoals, setLayouts, setDressing, foleyPlaceholders, prologueP1, prologueP2, prologueFixes, prologueClosetToP2, walkToWork, walkToWorkFixes, walkToWorkEdges, walkToWorkSignLineAndWalkers, stayBrightWindowAndLeave, stayBrightSourceLighting, stayBrightTvAndLockRecheck, walkToWorkStillFigure, walkToWorkLookedAtLines, okoyeShop, okoyeBench, stayBright, stayBrightScare, cutscene, sceneFeelBroadcastAndDusk, fpArms, sceneDataStaging, prologueCrackAndSkip, prologueOpeningRoom, titleKeyArt, quitToTitle, quitConfirm, okoyeShopDusk, menuBackdropAndPlayTime, firstPersonHeldProps, prologueCandleCarryAndInserts, menuClockAndPauseObjective, heldPropsWarm, noCompileInCutscenes, nextScenePrefetch, stayBrightMarksAndDaylight, walkToWorkStoop, titleNoticeBenchAndEnd, prologueOpeningFraming, prologueCrackFraming, prologueOpeningGaze, pillarboxSurround, okoyeFaceKey, castFaceShading, apartmentDoorSeams, stayBrightObjectiveAfterBroadcast, streetCaptionsPaced, streetThreatCaptionsDrop, captionsClearOnSceneChange, validatorDebugOnly, closetRailVisible, controlsHintTiming, openingExamines, firstPersonHands, faceExpressions, peterHomeCountByHeading, peterHomeRound2AndCarry, peterHomeStarStickerAndCloth, peterHomeBackStepFaceFill, spawnLookAround, stayBrightNoPromptBeforeControl, interactFocusHysteresis, walkToWorkEnterShotClean, apartmentDressingForm, padGlyphFamilies, hudPlates, okoyeBurstFramed, promptClearAndHintAgain, ps1Materials, sceneTriangleBudget, benchRoute, cutsceneSkipHintAfterBlack, prologueHeldSetAndSilence, prologueDawnRise, stayBrightStareAndOneRecheck, walkToWorkSpawnAndHopscotch, longNight, morningAfter, nightTwoAmCall, nightLastCall, suitOverlay, scareLibrary, curfewWalk, nightCheckpointRestores, curfewDoorMirror, curfewRouteWalk, phonePanelStates, walkableFloodFill, curfewCallNeverLost, longNightSlamAlways, nightDreadBeats };
+    const CHECKS = { browserBasics, allocationRate, testRoomViewGated, robustness, staleSaveAndFrameStats, saves, titleLoadAndHints, assetReleaseAndPadPrompt, chunkFailureAndSharedTextures, cityWindows, characterKits, characterSuitScreens, characterLightAndBreath, characterSmoothFaces, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, peterHomeStaging, peterHomeGreetings, peterHomeExchangeAndDoors, peterHomeTuningAndBackStepKey, peterHomeHallAndOpening, peterHomeBackStep, peterHomeGoals, setLayouts, setDressing, foleyPlaceholders, prologueP1, prologueP2, prologueFixes, prologueClosetToP2, walkToWork, walkToWorkFixes, walkToWorkEdges, walkToWorkSignLineAndWalkers, stayBrightWindowAndLeave, stayBrightSourceLighting, stayBrightTvAndLockRecheck, walkToWorkStillFigure, walkToWorkLookedAtLines, okoyeShop, okoyeBench, stayBright, stayBrightScare, cutscene, sceneFeelBroadcastAndDusk, fpArms, sceneDataStaging, prologueCrackAndSkip, prologueOpeningRoom, titleKeyArt, quitToTitle, quitConfirm, okoyeShopDusk, menuBackdropAndPlayTime, firstPersonHeldProps, prologueCandleCarryAndInserts, menuClockAndPauseObjective, heldPropsWarm, noCompileInCutscenes, nextScenePrefetch, stayBrightMarksAndDaylight, walkToWorkStoop, titleNoticeBenchAndEnd, prologueOpeningFraming, prologueCrackFraming, prologueOpeningGaze, pillarboxSurround, okoyeFaceKey, castFaceShading, apartmentDoorSeams, stayBrightObjectiveAfterBroadcast, streetCaptionsPaced, streetThreatCaptionsDrop, captionsClearOnSceneChange, validatorDebugOnly, closetRailVisible, controlsHintTiming, openingExamines, firstPersonHands, faceExpressions, peterHomeCountByHeading, peterHomeRound2AndCarry, peterHomeStarStickerAndCloth, peterHomeBackStepFaceFill, spawnLookAround, stayBrightNoPromptBeforeControl, interactFocusHysteresis, walkToWorkEnterShotClean, apartmentDressingForm, padGlyphFamilies, hudPlates, okoyeBurstFramed, promptClearAndHintAgain, ps1Materials, sceneTriangleBudget, benchRoute, cutsceneSkipHintAfterBlack, prologueHeldSetAndSilence, prologueDawnRise, stayBrightStareAndOneRecheck, walkToWorkSpawnAndHopscotch, longNight, morningAfter, nightTwoAmCall, nightLastCall, suitOverlay, scareLibrary, curfewWalk, nightCheckpointRestores, curfewDoorMirror, curfewDoorFromSteps, longNightRedialReachesKnock, curfewRouteWalk, phonePanelStates, walkableFloodFill, curfewCallNeverLost, longNightSlamAlways, nightDreadBeats };
     try {
       if (ONLY) {
         for (const name of ONLY) {
@@ -10549,11 +10696,13 @@ const RENAMED_CHECKS = {
       await curfewWalk(browser);
       await nightCheckpointRestores(browser);
       await curfewDoorMirror(browser);
+      await curfewDoorFromSteps(browser);
       await curfewRouteWalk(browser);
       await walkableFloodFill(browser);
       await phonePanelStates(browser);
       await curfewCallNeverLost(browser);
       await longNightSlamAlways(browser);
+      await longNightRedialReachesKnock(browser);
       await nightDreadBeats(browser);
       await okoyeBench(browser);
       await okoyeShopDusk(browser);

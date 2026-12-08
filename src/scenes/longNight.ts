@@ -25,9 +25,13 @@ import { SUIT_ASSETS } from '../suit/SuitOverlay';
  *     Peter: it rings out every time (PhoneDialer: CALLING, the ring-back in the earpiece band,
  *     NO ANSWER; "Come on, come on, come on." on the ring-back). After the first ring-out she
  *     talks herself down ("It was the signal...") and the next call is Dana (no answer either);
- *     after that every press is Peter again. The objective follows (Call Peter back / Call Dana).
- *  2. Escalation (`beats.escalation`, its clock running only while no call or line is up, so a
- *     beat never lands on a ring-back): the landing bulb starts to flicker (its line of light under
+ *     after that every press is Peter again ("Come on..." on the first redial and every
+ *     `redialLineEvery`th). The objective follows (Call Peter back / Call Dana) until the night
+ *     takes over; Dana's call waits `danaWait` s at most.
+ *  2. Escalation (`beats.escalation`): its clock runs whatever she does, and a beat that is due
+ *     waits for a ring-back or a line to end (a ring-back `beatWaitMax` s at most, then the call is
+ *     dropped; the hush ends any call and the phone with it), so a beat never lands on her words
+ *     and the knock always comes. The call objective goes when it starts: the landing bulb starts to flicker (its line of light under
  *     the door stutters, its buzz behind the door; scare `1_7_landing_flicker`, kind flicker);
  *     the neighbours' suit screens glow through the walls one by one (ScreenBleed: scenes.json
  *     glows bleed_*, their occluded static); then every static source cuts to silence
@@ -145,6 +149,12 @@ export default class LongNight extends BaseScene {
   private lastCallT = 0;
   private beatT = 0;
   private beatIdx = 0;
+  /** Seconds the due beat has waited for a ring-back to end (beatWaitMax: then the call is dropped). */
+  private beatWaitT = 0;
+  /** The hush has fallen: no more calls (the phone dies with every other static source). */
+  private hushed = false;
+  /** When her "It was the signal" talk ended (-1: not yet): the call to Dana waits `danaWait` s at most. */
+  private signalAt = -1;
   private peepT = 0;
   private peepFoundT = 0;
   /** Seconds since the thing at the end of the landing was first in the lens (-1: not yet); the auto-blink counts from it. */
@@ -223,7 +233,7 @@ export default class LongNight extends BaseScene {
   async load(ctx: GameContext): Promise<void> {
     const t = (k: string, f: number): number => this.tune(k, f);
     t('clockStart', 11640); t('clockDoze', 17520); t('clockDawn', 22020); t('clockRate', 0.1);
-    t('peterRings', 4); t('danaRings', 5); t('redialLineEvery', 1); t('escalateAfter', 70); t('callNudge', 30);
+    t('peterRings', 4); t('danaRings', 5); t('redialLineEvery', 3); t('danaWait', 25); t('beatWaitMax', 6); t('escalateAfter', 70); t('callNudge', 30);
     t('bleedStagger', 4.5); t('bleedStatic', 0.06); t('knockToLine', 1.6);
     t('peepAutoBlink', 8); t('peepFoundHold', 1.3); t('peepFoundDot', 0.975); t('peepAfterBlink', 1.8);
     t('dozeAfter', 35); t('timeCutBlack', 3.2); t('suitAfter', 9); t('suitWarnToBurst', 1.3); t('suitPostStatic', 0.22); t('suitBurstWait', 9); t('suitViewDeg', 22); t('suitWarnAgain', 3);
@@ -494,9 +504,11 @@ export default class LongNight extends BaseScene {
       this.danaCalled = true;
       const r = await this.dialer.dial(this.speakerName('dana'), { rings: this.n.danaRings });
       if (!this.alive || r !== 'noAnswer') return;
-      if (this.stage === 'calls' || this.stage === 'escalation') ctx.objectives.set('1_7_call_peter');
       this.lastCallT = this.t;
+      // nobody answers anywhere: the night closes in (startEscalation takes the call objective
+      // down; the phone still redials Peter, it is no longer the thing to do: FEEL p4r5 #2)
       if (this.stage === 'calls') this.startEscalation();
+      else this.clearCallObjective();
       return;
     }
     this.peterCalls++;
@@ -512,11 +524,12 @@ export default class LongNight extends BaseScene {
       this.signalSaid = true;
       const done = await ctx.dialogue.play('1_7_signal');
       if (!this.alive || !done) return;
-      if (this.stage === 'calls' || this.stage === 'escalation') {
+      if (this.stage === 'calls') {
         ctx.objectives.set('1_7_call_dana');
         ctx.hud.hint('phone_dana');
       }
       this.lastCallT = this.t;
+      this.signalAt = this.t;
     }
   }
 
@@ -564,6 +577,18 @@ export default class LongNight extends BaseScene {
     this.stage = 'escalation';
     this.beatT = 0;
     this.beatIdx = 0;
+    this.beatWaitT = 0;
+    // the calls were the objective; the night takes over now (FEEL p4r5 #9: "Call Dana" stayed up
+    // through the bulb, the bleed and the hush): nothing until the knock's "Look through the peephole"
+    this.clearCallObjective();
+    const h = this.ctx.hud.hintShown;
+    if (h === 'phone_redial' || h === 'phone_dana') this.ctx.hud.hideHint();
+  }
+
+  /** Take "Call Peter back" / "Call Dana" down (only those). */
+  private clearCallObjective(): void {
+    const cur = this.ctx.objectives.current;
+    if (cur === '1_7_call_peter' || cur === '1_7_call_dana') this.ctx.objectives.clear();
   }
 
   // =====================================================================
@@ -591,7 +616,10 @@ export default class LongNight extends BaseScene {
         }
         break;
       case 'hush':
-        // every static source in the game dies (staticCutout), and the scene's own beds with it
+        // every static source in the game dies (staticCutout), and the scene's own beds with it;
+        // a ring-back dies with them, and the phone takes no more calls
+        this.hushed = true;
+        this.dialer.stop();
         void ctx.scares.play('1_7_hush');
         this.hush(ctx);
         break;
@@ -920,7 +948,10 @@ export default class LongNight extends BaseScene {
     this.dialer.screen.setClock(this.clock.minutes);
 
     // the phone: redial Peter (or Dana once) until the knock
-    const canCall = (this.stage === 'calls' || this.stage === 'escalation') && !wasBusy && !this.dialer.busy && !ctx.dialogue.currentOn('main') && ctx.fade.level < 0.9;
+    const beats = this.def.beats?.escalation ?? [];
+    const nextBeat = this.stage === 'escalation' && this.beatIdx < beats.length ? beats[this.beatIdx].t : Infinity;
+    // a beat that is due goes first: no new call on top of it
+    const canCall = (this.stage === 'calls' || this.stage === 'escalation') && !this.hushed && this.beatT < nextBeat && !wasBusy && !this.dialer.busy && !ctx.dialogue.currentOn('main') && ctx.fade.level < 0.9;
     if (canCall && ctx.input.wasPressed('phone')) void this.call(ctx);
     // the REDIAL nudge only while calling is the thing to do (not in the escalation's silences: FEEL p4r3 #7)
     if (canCall && this.stage === 'calls' && this.t - this.lastCallT > this.n.callNudge && this.t > 6) {
@@ -937,17 +968,32 @@ export default class LongNight extends BaseScene {
         this.playSound('suit_wake');
       }
     }
-    if (this.stage === 'calls' && this.t + this.restlessT > this.n.escalateAfter && !this.dialer.busy && !ctx.dialogue.currentOn('main')) this.startEscalation();
+    if (this.stage === 'calls' && !this.dialer.busy && !ctx.dialogue.currentOn('main')) {
+      // the night starts by itself `escalateAfter` s in, or `danaWait` s after "Call Dana" if she never does
+      const late = this.signalAt >= 0 && !this.danaCalled && this.t - this.signalAt > this.n.danaWait;
+      if (late || this.t + this.restlessT > this.n.escalateAfter) this.startEscalation();
+    }
 
-    // the escalation's clock runs only while nothing else is up
-    if (this.stage === 'escalation' && !this.dialer.busy && !ctx.dialogue.currentOn('main')) {
-      this.beatT += dt;
-      const beats = this.def.beats?.escalation ?? [];
-      while (this.beatIdx < beats.length && beats[this.beatIdx].t <= this.beatT) {
-        const b = beats[this.beatIdx++];
-        this.beat(ctx, b.id, b.duration ?? 0);
-        if (this.stage !== 'escalation') break;
+    // the escalation's clock runs whatever she does (FEEL p4r5 #2: it used to stop for every
+    // call, and a player redialling as told stalled the night); it holds at a beat that is due
+    // until no call or line is up, so a beat never lands on a ring-back or her words; a ring-back
+    // holds it `beatWaitMax` s at most, then the call is dropped: the knock always comes
+    if (this.stage === 'escalation' && this.beatT >= nextBeat) {
+      const lineUp = !!ctx.dialogue.currentOn('main');
+      if (this.dialer.busy) {
+        this.beatWaitT += dt;
+        if (this.beatWaitT >= this.n.beatWaitMax && !lineUp) this.dialer.stop();
       }
+      if (!this.dialer.busy && !lineUp) {
+        this.beatWaitT = 0;
+        while (this.beatIdx < beats.length && beats[this.beatIdx].t <= this.beatT) {
+          const b = beats[this.beatIdx++];
+          this.beat(ctx, b.id, b.duration ?? 0);
+          if (this.stage !== 'escalation') break;
+        }
+      }
+    } else if (this.stage === 'escalation') {
+      this.beatT = Math.min(this.beatT + dt, nextBeat);
     }
 
     // the landing bulb, its buzz and (at the peephole) the landing's light

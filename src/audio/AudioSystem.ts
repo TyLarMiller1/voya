@@ -418,6 +418,12 @@ const SCENE_LOOP_FADE = 0.25;
 /** Breath intensity at which "[Leah breathes hard]" is captioned (re-armed below BREATH_HARD_REARM). */
 const BREATH_HARD_AT = 0.65;
 const BREATH_HARD_REARM = 0.45;
+/**
+ * Her body's captions ("[Leah gasps for breath]", "[Leah breathes hard]") stand aside for words
+ * (FEEL p4r5 #5: three in 15 s piled onto Peter's call): none while a line or a call is up on
+ * either dialogue channel, and at most one every BODY_CAPTION_GAP s (audio clock: holds while paused).
+ */
+export const BODY_CAPTION_GAP = 30;
 /** Default room: a mid-sized concrete interior. */
 export const DEFAULT_REVERB: Readonly<ReverbParams> = { rt60: 0.9, wet: 1, early: 'room' };
 /**
@@ -824,6 +830,8 @@ export class AudioSystem implements System {
   private lastBreathPhase = 0;
   private wasWinded = false;
   private hardBreathArmed = true;
+  /** Audio-clock time of her body's last caption (-1: none yet). */
+  private bodyCaptionAt = -1;
   /** No regular breaths before this audio time (the recovery exhale is playing). */
   private breathHoldUntil = 0;
   private room: RoomTone | null = null;
@@ -2143,7 +2151,7 @@ export class AudioSystem implements System {
     this.lastBreathPhase = ph;
 
     const winded = ctx.player.state.winded;
-    if (winded && !this.wasWinded) this.caption(AUDIO_IDS.windedCaption);
+    if (winded && !this.wasWinded) this.bodyCaption(ctx, AUDIO_IDS.windedCaption);
     // she has her breath back: one long, audible recovery exhale says "you can run again"
     // (it replaces the regular breaths it overlaps, so it never smears into a double exhale)
     if (!winded && this.wasWinded) {
@@ -2156,7 +2164,7 @@ export class AudioSystem implements System {
     // heavy breathing is captioned once per rise (deaf players also get the screen darkening)
     if (this.hardBreathArmed && b.intensity >= BREATH_HARD_AT && !winded) {
       this.hardBreathArmed = false;
-      this.caption(AUDIO_IDS.hardBreathCaption);
+      this.bodyCaption(ctx, AUDIO_IDS.hardBreathCaption);
     } else if (!this.hardBreathArmed && b.intensity < BREATH_HARD_REARM) this.hardBreathArmed = true;
 
     if (b.intensity < 0.05) return; // calm: no audible breath. Silence is a tool.
@@ -2168,6 +2176,16 @@ export class AudioSystem implements System {
     const kind = inhaleStart ? 'in' : 'out';
     const dur = inhaleStart ? INHALE_FRACTION * period * 0.95 : (1 - INHALE_FRACTION) * period * 0.8;
     this.breathe(ctx, kind, dur, b.intensity, this.c.currentTime + 0.005);
+  }
+
+  /** A caption of her body's (breath): dropped while words are up, at most one every BODY_CAPTION_GAP s. */
+  private bodyCaption(ctx: GameContext, id: string): void {
+    const d = ctx.dialogue;
+    if (d && (d.currentOn('main') !== null || d.currentOn('phone') !== null)) return;
+    const now = this.c.currentTime;
+    if (this.bodyCaptionAt >= 0 && now - this.bodyCaptionAt < BODY_CAPTION_GAP) return;
+    this.bodyCaptionAt = now;
+    this.caption(id);
   }
 
   /** One breath: a real recording if supplied (fitted to the length within a natural range), else the synth. */

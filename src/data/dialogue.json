@@ -210,7 +210,7 @@
         { "id": "1_3_050_peter", "speaker": "peter", "text": "On on, or Leah on?", "delay": 0.25 },
         { "id": "1_3_060_leah", "speaker": "leah", "text": "It's on, Peta.", "delay": 0.6 },
         { "id": "1_3_070_peter", "speaker": "peter", "text": "That means it's on like two percent. I'm heading into work. Big night. They got us charging the new kids' models for Unity Night. Little ones with lights on the straps. Milo's gonna lose his mind.", "direction": "laughing", "delay": 0.2 },
-        { "id": "1_3_080_leah", "speaker": "leah", "text": "There's a guy just standing in the alley on Harlow.", "waitFor": { "flag": "1_3_saw_figure" }, "delay": 0.5 },
+        { "id": "1_3_080_leah", "speaker": "leah", "text": "There's a guy just standing in the alley on Harlow.", "waitFor": { "flag": "1_3_alley_line" }, "delay": 0.5 },
         { "id": "1_3_090_peter", "speaker": "peter", "text": "Suited?", "delay": 0.45 },
         { "id": "1_3_100_leah", "speaker": "leah", "text": "Yeah.", "delay": 0.5 },
         { "id": "1_3_110_peter", "speaker": "peter", "text": "Then he's fine. Probably just tired. Keep walking, Lee Lee.", "delay": 0.6 }

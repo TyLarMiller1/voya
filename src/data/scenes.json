@@ -2422,7 +2422,12 @@
         "glassLean": {
           "value": 0.55,
           "unit": "m",
-          "note": "Jump 1: as her eyes come up from the lock she leans in until her eye is this far from the door's glass (never back): the pane fills the view, the figure over her shoulder reads"
+          "note": "Jump 1: as her eyes come up from the lock she leans in until her eye is this far from the door's glass (never back): the pane fills the view, the figure over her shoulder reads; pressed from the stoop's steps the lean carries her up onto the landing and her look is re-aimed at the glass every frame from her live eye (FEEL p4r5 #1)"
+        },
+        "alleyLineFallback": {
+          "value": 30,
+          "unit": "s",
+          "note": "Peter's call waits at her line 'There's a guy just standing in the alley on Harlow' until she has looked at the figure (the alley's or the next street's: flag 1_3_alley_line, never by passing the alley unseen: FEEL p4r5 #4); after this long waiting with it never in sight the line plays anyway, so the call and her door never stall"
         },
         "doorHushDb": {
           "value": -11,
@@ -3481,6 +3486,9 @@
             "freezeLookFloor": {"value": 0.12, "unit": "ratio", "note": "... to this much of itself; then the input locks"},
             "freezeVignette": {"value": 1.5, "unit": "ratio", "note": "the picture narrows to this vignette as she freezes"},
             "freezeDesaturate": {"value": 0.35, "unit": "ratio", "note": "and greys to this"},
+            "freezeFovPush": {"value": 3, "unit": "deg", "note": "from the freeze the view pushes in this much, slowly (the frozen picture breathes: FEEL p4r5 #8)"},
+            "freezeFovSeconds": {"value": 30, "unit": "s", "note": "over this long (eased)"},
+            "freezeDrift": {"value": 0.3, "unit": "deg", "note": "once the input is locked her held eyes drift at most this much (two slow sines): a person standing very still, not a frozen frame"},
             "attackVolume": {"value": 1.1, "unit": "ratio", "note": "the attack's take out of the phone (linear)"},
             "burstLiftDb": {"value": 1, "unit": "db", "note": "the scream turning into the static (the take's scream..drop marks), after the loudspeaker's clip: lifted by what her distance from the phone has taken off it plus this, so it is the loudest moment of 1.6 wherever she froze (over the impact, over her 'Peta?')"},
             "burstMaxDb": {"value": 10, "unit": "db", "note": "the most that lift may be"},
@@ -4043,9 +4051,19 @@
           "note": "rings before Dana's does"
         },
         "redialLineEvery": {
-          "value": 1,
+          "value": 3,
           "unit": "count",
-          "note": "'Come on, come on, come on.' on every Nth redial after the first (1 = every one)"
+          "note": "'Come on, come on, come on.' on the first redial of Peter and every Nth after it (3: calls 1, 4, 7...; FEEL p4r5 #2: on every one it went stale by the third)"
+        },
+        "danaWait": {
+          "value": 25,
+          "unit": "s",
+          "note": "after her 'It was the signal' talk, the night starts by itself this long after 'Call Dana' if she never calls (FEEL p4r5 #9: the objective lingered ~100 s)"
+        },
+        "beatWaitMax": {
+          "value": 6,
+          "unit": "s",
+          "note": "an escalation beat that is due waits at most this long for a ring-back to end, then the call is dropped (the escalation's clock runs through calls: FEEL p4r5 #2, redialling as told stalled the night)"
         },
         "escalateAfter": {
           "value": 70,

@@ -15,8 +15,9 @@ import { keyLabel, padLabel, padGlyphGeneration } from '../../ui/keyLabel';
  *    through the phone's little speaker (`sfx.phone.ringback`, the phone band, in the double-ring
  *    pattern), captioned "[Ringing on the line]" while it rings. After `spec.rings` cycles nobody
  *    has picked up: the line clicks dead, NO ANSWER on the panel and the LCD (NO_ANSWER_HOLD), the
- *    phone goes down. Resolves 'noAnswer', or 'stopped' (the Phone key again hangs up, the scene
- *    exits, stop()). 1.7's redials of Peter and its call to Dana: "it rings out every time".
+ *    phone goes down. Resolves 'noAnswer', or 'stopped' (the scene
+ *    exits, stop()); the Phone key does nothing while it rings (a second press is not a hang-up,
+ *    as in DialogueSystem's redial). 1.7's redials of Peter and its call to Dana: "it rings out every time".
  *  - `incoming(name, spec)`: a call that rings in, staged by the scene (1.8's DANA): the phone in her
  *    hand rings (`sfx.phone.ring` bursts in the pattern, "[Phone ringing]"), the panel INCOMING
  *    with the ANSWER hint, the LCD's bell. The Phone key answers; after `spec.rings` cycles she
@@ -226,7 +227,8 @@ export class PhoneDialer {
       case 'idle':
         return;
       case 'lead':
-        if (ctx.input.wasPressed('phone')) return this.stop();
+        // the Phone key is ignored while the call goes through and rings (FEEL p4r5 #3: a second
+        // press silently hung up), as a redial in DialogueSystem ('dialing') ignores it
         this.t -= dt;
         if (this.t > 0) return;
         this.phase = 'ringback';
@@ -238,7 +240,6 @@ export class PhoneDialer {
         }
         return;
       case 'ringback':
-        if (ctx.input.wasPressed('phone')) return this.stop();
         if (this.stepRing(dt, true)) {
           this.rings++;
           if (this.rings >= this.spec.rings) {

@@ -263,7 +263,7 @@ r('pavement_4', (59.5, 0, -15.0), 180, 'harlow_alley', scale=[1, 1, 1.3333])
 r('pavement_4', (63.5, 0, -15.0), 180, 'harlow_alley', scale=[1, 1, 1.3333])
 r('pavement_4', (66.0, 0, -15.0), 180, 'harlow_alley', scale=[0.25, 1, 1.3333])
 r('tenement_b', (66.5, PY, -15.0), -90, 'harlow_alley', name='alley_back')
-r('bin_bags', (60.6, PY, -16.3), 20, 'harlow_alley')
+r('bin_bags', (59.55, PY, -16.35), 20, 'harlow_alley')
 r('trash_can', (62.2, PY, -16.4), 0, 'harlow_alley')
 r('bin_bags', (64.8, PY, -13.6), -60, 'harlow_alley')
 r('decal_puddle_b', (61.4, PY, -14.6), 75, 'harlow_alley', collide=False, water=[1, 0.45])
@@ -271,6 +271,11 @@ r('decal_puddle_b', (61.4, PY, -14.6), 75, 'harlow_alley', collide=False, water=
 # under its bulb, seen through the chain-link, never reached (FEEL p4r3 #2: she walked up to its back)
 r('fence_chain_link', (61.0, PY, -15.5), 90, 'harlow_alley', name='alley_fence_0')
 r('fence_chain_link', (60.92, PY, -12.6), 90, 'harlow_alley', name='alley_fence_1')
+# the site's jersey barriers along the fence's foot (knee high: the figure stays in view over them),
+# so she stops a metre short of the wire and the chain-link never fills the view in giant checks
+# (FEEL p4r5 #7: pressed to the fence its alpha-tested mesh magnified to 30-pixel squares)
+r('barrier_jersey', (60.4, PY, -16.0), 90, 'harlow_alley', name='alley_barrier_0')
+r('barrier_jersey', (60.4, PY, -14.0), 90, 'harlow_alley', name='alley_barrier_1')
 
 # west side: the corner tenement's side wall (Main's row), then fronts to Cutler's corner
 frontage(HX - 6.5, -31.5, 18.0, 'z', 90, ['tenement_b', 'shopfront_shuttered', 'tenement_b', 'tenement_a', 'tenement_b', 'shopfront_pawn', 'tenement_b'], 'harlow_west')

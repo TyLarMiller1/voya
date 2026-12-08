@@ -1853,7 +1853,15 @@
     "Key": "glassLean",
     "Value": 55,
     "Unit": "cm",
-    "Note": "Jump 1: as her eyes come up from the lock she leans in until her eye is this far from the door's glass (never back): the pane fills the view, the figure over her shoulder reads"
+    "Note": "Jump 1: as her eyes come up from the lock she leans in until her eye is this far from the door's glass (never back): the pane fills the view, the figure over her shoulder reads; pressed from the stoop's steps the lean carries her up onto the landing and her look is re-aimed at the glass every frame from her live eye (FEEL p4r5 #1)"
+  },
+  {
+    "Name": "1_3__alleyLineFallback",
+    "Scene": "1_3",
+    "Key": "alleyLineFallback",
+    "Value": 30,
+    "Unit": "s",
+    "Note": "Peter's call waits at her line 'There's a guy just standing in the alley on Harlow' until she has looked at the figure (the alley's or the next street's: flag 1_3_alley_line, never by passing the alley unseen: FEEL p4r5 #4); after this long waiting with it never in sight the line plays anyway, so the call and her door never stall"
   },
   {
     "Name": "1_3__doorHushDb",
@@ -2752,6 +2760,30 @@
     "Note": "and greys to this"
   },
   {
+    "Name": "1_6__freezeFovPush",
+    "Scene": "1_6",
+    "Key": "freezeFovPush",
+    "Value": 3,
+    "Unit": "deg",
+    "Note": "from the freeze the view pushes in this much, slowly (the frozen picture breathes: FEEL p4r5 #8)"
+  },
+  {
+    "Name": "1_6__freezeFovSeconds",
+    "Scene": "1_6",
+    "Key": "freezeFovSeconds",
+    "Value": 30,
+    "Unit": "s",
+    "Note": "over this long (eased)"
+  },
+  {
+    "Name": "1_6__freezeDrift",
+    "Scene": "1_6",
+    "Key": "freezeDrift",
+    "Value": 0.3,
+    "Unit": "deg",
+    "Note": "once the input is locked her held eyes drift at most this much (two slow sines): a person standing very still, not a frozen frame"
+  },
+  {
     "Name": "1_6__attackVolume",
     "Scene": "1_6",
     "Key": "attackVolume",
@@ -2867,9 +2899,25 @@
     "Name": "1_7__redialLineEvery",
     "Scene": "1_7",
     "Key": "redialLineEvery",
-    "Value": 1,
+    "Value": 3,
     "Unit": "count",
-    "Note": "'Come on, come on, come on.' on every Nth redial after the first (1 = every one)"
+    "Note": "'Come on, come on, come on.' on the first redial of Peter and every Nth after it (3: calls 1, 4, 7...; FEEL p4r5 #2: on every one it went stale by the third)"
+  },
+  {
+    "Name": "1_7__danaWait",
+    "Scene": "1_7",
+    "Key": "danaWait",
+    "Value": 25,
+    "Unit": "s",
+    "Note": "after her 'It was the signal' talk, the night starts by itself this long after 'Call Dana' if she never calls (FEEL p4r5 #9: the objective lingered ~100 s)"
+  },
+  {
+    "Name": "1_7__beatWaitMax",
+    "Scene": "1_7",
+    "Key": "beatWaitMax",
+    "Value": 6,
+    "Unit": "s",
+    "Note": "an escalation beat that is due waits at most this long for a ring-back to end, then the call is dropped (the escalation's clock runs through calls: FEEL p4r5 #2, redialling as told stalled the night)"
   },
   {
     "Name": "1_7__escalateAfter",

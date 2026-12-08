@@ -76,7 +76,20 @@ export default class LastCall extends NightApartmentScene {
     lineStatic: 0.07, lineStepsSilence: 1.35, bedsSilence: 0.6, bedsFreeze: 0.35, bedsDrop: 0.12, bendDepth: 0.16,
     freezeVignette: 1.5, freezeDesaturate: 0.35, attackVolume: 1.1, beepsVolume: 0.8, holdAfter: 4, fadeOutEnd: 3.5,
     burstLiftDb: 1, burstMaxDb: 10, burstDistanceScale: 1.8,
+    freezeFovPush: 3, freezeFovSeconds: 30, freezeDrift: 0.3,
   };
+  /**
+   * The frozen picture breathes (FEEL p4r5 #8: ~40 s of one identical frame): from the freeze on,
+   * a slow lens push of `freezeFovPush` degrees over `freezeFovSeconds` (the street pressing in as
+   * the steps come on), and once the input is locked a held-breath drift of her eyes, at most
+   * `freezeDrift` degrees, two slow incommensurate sines (no allocation): nothing new to see, only
+   * that she is a person standing very still. The FOV at the freeze (-1 before), the drift's clock
+   * and the offset it last added (so the drift never accumulates).
+   */
+  private freezeFov0 = -1;
+  private driftT = 0;
+  private driftYaw = 0;
+  private driftPitch = 0;
 
   constructor(ctx: GameContext) {
     super('1_6', ctx);
@@ -100,6 +113,9 @@ export default class LastCall extends NightApartmentScene {
     l.burstLiftDb = v('burstLiftDb', l.burstLiftDb);
     l.burstMaxDb = v('burstMaxDb', l.burstMaxDb);
     l.burstDistanceScale = v('burstDistanceScale', l.burstDistanceScale);
+    l.freezeFovPush = v('freezeFovPush', l.freezeFovPush);
+    l.freezeFovSeconds = v('freezeFovSeconds', l.freezeFovSeconds);
+    l.freezeDrift = v('freezeDrift', l.freezeDrift);
     this.freeze = new FreezeRamp({
       moveSeconds: v('freezeMove', 5),
       lookSeconds: v('freezeLook', 12),
@@ -113,6 +129,8 @@ export default class LastCall extends NightApartmentScene {
     this.broken = false;
     this.hushed = false;
     this.ended = false;
+    this.freezeFov0 = -1;
+    this.driftT = this.driftYaw = this.driftPitch = 0;
     this.bendT = -1;
     this.lineStatic = null;
     this.attack = null;
@@ -261,6 +279,25 @@ export default class LastCall extends NightApartmentScene {
       if (this.freeze.done && !this.frozenLocked) {
         this.frozenLocked = true;
         inp.lock('1_6:freeze', { move: true, look: true });
+      }
+      // the frozen picture breathes: the slow push in (over the window's own lean, if she is in it)
+      const p = ctx.player;
+      if (this.freezeFov0 < 0) this.freezeFov0 = p.camera.fov;
+      const u = Math.min(1, this.freeze.t / Math.max(1, this.lt.freezeFovSeconds));
+      p.fovTarget = (p.fovTarget ?? this.freezeFov0) - this.lt.freezeFovPush * u * u * (3 - 2 * u);
+      p.fovRate = 0.8;
+      // and her eyes, held, not quite still (only once the look is hers no more)
+      if (this.frozenLocked) {
+        this.driftT += dt;
+        const a = (this.lt.freezeDrift * Math.PI) / 180;
+        const tt = this.driftT;
+        const ramp = Math.min(1, tt / 4);
+        const yaw = a * ramp * (0.7 * Math.sin(tt * 0.83) + 0.3 * Math.sin(tt * 2.11 + 1.3));
+        const pitch = a * 0.6 * ramp * (0.75 * Math.sin(tt * 0.61 + 0.7) + 0.25 * Math.sin(tt * 1.73));
+        p.yaw += yaw - this.driftYaw;
+        p.pitch += pitch - this.driftPitch;
+        this.driftYaw = yaw;
+        this.driftPitch = pitch;
       }
     }
   }

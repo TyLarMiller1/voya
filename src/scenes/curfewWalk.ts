@@ -54,7 +54,8 @@ import { SUIT_ASSETS } from '../suit/SuitOverlay';
  *    captioned). ThreatPresence feeds it the figure's distance (setThreat).
  *  - Peter calls (callAfterSuit later; dialogue `1_3_call`, the script's lines word for word).
  *    The line "There's a guy just standing in the alley on Harlow." waits for flag
- *    `1_3_saw_figure`.
+ *    `1_3_alley_line` (ALLEY_LINE_FLAG): she has looked at the figure, or the call has waited
+ *    `alleyLineFallback` s for her to.
  *  - The alley figure (mark figure_alley; one model, `figure`, moved to mark figure_next later): at the end of the alley off Harlow, under a caged bulb,
  *    facing the wall; appears (once `1_3.figure_arm`) only while she is not looking. It never
  *    moves, never turns, whatever she does. Its static is the eaters' (ThreatPresence: curve,
@@ -62,7 +63,8 @@ import { SUIT_ASSETS } from '../suit/SuitOverlay';
  *    suit (`setThreat`). Seen = on screen (NDC within SEEN_FRAME), nothing solid between, within
  *    seenRange m, held seenHold s: then flag `1_3_saw_figure` (the call goes on) and "[Static
  *    down the alley, a little off-key]". Walking past without looking: `1_3.alley_passed` sets
- *    the flag anyway, so the call never stalls.
+ *    the flag anyway (the checkpoint's record), but not her line's gate: that waits until she
+ *    sees a figure (the next street's counts) or the fallback.
  *  - The next street (`1_3.cutler`, a checkpoint save): the alley figure is gone when she is not
  *    looking; the figure is closer on the next street (mark figure_next: Cutler's north footway,
  *    an arm's length off her lane, facing a blank side wall). She walks past it. "She doesn't
@@ -110,6 +112,16 @@ const CALL_DONE_FLAG = '1_3_call_done';
 /** Index in 1_3_call of the line last started (a restore resumes there). */
 const CALL_LINE_FLAG = '1_3_call_line';
 const SAW_FLAG = '1_3_saw_figure';
+/**
+ * Her alley line ("There's a guy just standing in the alley on Harlow.", dialogue.json 1_3_080_leah)
+ * waits on this (FEEL p4r5 #4): set once she has really looked at the figure (in the alley, or on
+ * the next street), never by passing the alley's trigger unseen; if the call has waited at that
+ * line `alleyLineFallback` s with the figure never in her sight, it is set anyway (the call, and
+ * her door after it, never stall).
+ */
+const ALLEY_LINE_FLAG = '1_3_alley_line';
+/** The call's line after which hers waits for her eyes (the wait's clock starts when it ends). */
+const BEFORE_ALLEY_LINE = '1_3_070_peter';
 /** Set while Peter's call is connected (a line of it has started, it has not ended): her door's interactable waits on it (scenes.json 1_3_door `if`). */
 const ON_CALL_FLAG = '1_3_on_call';
 /** Jump 1 (scares.json): the reflection in her door, and the target it acts on. */
@@ -150,6 +162,8 @@ const RIM_OUT = 0.25;
 const RIM_UP = 2.35;
 const RIM_SIDE = 0.8;
 const RIM_RATE = 9;
+/** Once the door beat's turn has landed, the look keeps on the glass at this rate (1/s) while her eye settles on the landing. */
+const GLASS_AIM_RATE = 10;
 const RIM_COLOR = '#e0a46a';
 /** Lamp lens and lightbox glow. */
 const LENS_GLOW = 1.0;
@@ -312,6 +326,20 @@ export default class CurfewWalk extends BaseScene {
   /** Pitch tween with the turn (NaN: the pitch is left alone). */
   private pitchFrom = 0;
   private pitchTo = Number.NaN;
+  /**
+   * The door beat keeps her eyes on the glass (FEEL p4r5 #1): from the first press of the prompt
+   * (on the stoop's steps or the landing) to the whip round, the turn's target is re-aimed every
+   * frame from her live eye, which rises as the lean carries her up onto the landing (and through
+   * the step-up's smoothing), so the glass and the figure in it are framed wherever she pressed.
+   */
+  private aimGlass = false;
+  /** The glass's centre the beat aims at (world). */
+  private readonly aimPoint = new THREE.Vector3();
+  /** The live aim (radians), written by aimAt (no allocation). */
+  private aimYaw = 0;
+  private aimPitch = 0;
+  /** scenes.json 1_3 tuning glassLean, kept for the per-frame aim. */
+  private glassLeanM = 0.55;
   /** The scene the door asked for (debug, smoke). */
   exitRequested: string | null = null;
   /** The figure was in the glass (debug, smoke). */
@@ -336,6 +364,9 @@ export default class CurfewWalk extends BaseScene {
   private alleyGoneNear = 6.5;
   /** She has come that close (this visit). */
   private alleyClose = false;
+  /** Seconds the call has waited at her alley line with its gate shut (-1: not waiting). */
+  private alleyLineWait = -1;
+  private alleyLineFallback = 30;
   /** Peter's call's line ids in order (dialogue.json 1_3_call), for the resume point saved in flag CALL_LINE_FLAG. */
   private callLines: string[] = [];
   /** A restore resumes the call from this line (null: from the start). */
@@ -382,6 +413,8 @@ export default class CurfewWalk extends BaseScene {
     this.seenRange = this.tv('seenRange', 26);
     this.seenHold = this.tv('seenHold', 0.45);
     this.alleyGoneNear = this.tv('alleyGoneNear', 6.5);
+    this.glassLeanM = this.tv('glassLean', 0.55);
+    this.alleyLineFallback = this.tv('alleyLineFallback', 30);
     this.duckDb = this.tv('bedDuckDb', -9);
     this.duckFrom = this.tv('bedDuckFrom', 8);
     this.duckTo = this.tv('bedDuckTo', 2);
@@ -668,6 +701,9 @@ export default class CurfewWalk extends BaseScene {
         const at = ctx.flags.get(CALL_LINE_FLAG);
         const i = typeof at === 'number' && at >= 0 && at < this.callLines.length ? at : 0;
         this.callFrom = this.callLines[i] ?? null;
+        // a save made with her alley line already started (or past it) resumes there: its gate is open
+        const alleyAt = this.callLines.indexOf('1_3_080_leah');
+        if (alleyAt >= 0 && i >= alleyAt) ctx.flags.set(ALLEY_LINE_FLAG, true);
         this.callAt = this.tv('callResumeAfter', 2.5);
       }
       this.nextArmed = spawn === 'cutler';
@@ -687,7 +723,14 @@ export default class CurfewWalk extends BaseScene {
       if (ctx.objectives.current === CALL_BACK_OBJECTIVE && home) ctx.objectives.set(home);
     });
     this.on('dialogue:sequenceEnd', ({ id }) => {
-      if (id === CALL_ID) ctx.flags.set(ON_CALL_FLAG, false);
+      if (id === CALL_ID) {
+        ctx.flags.set(ON_CALL_FLAG, false);
+        this.alleyLineWait = -1;
+      }
+    });
+    this.on('dialogue:lineEnd', ({ id }) => {
+      // the call reaches her alley line: it waits for her eyes (alleyLineGate)
+      if (id === BEFORE_ALLEY_LINE && ctx.flags.get(ALLEY_LINE_FLAG) !== true) this.alleyLineWait = 0;
     });
 
     this.on('custom', ({ event }) => {
@@ -756,10 +799,36 @@ export default class CurfewWalk extends BaseScene {
   }
 
   private markSeen(ctx: GameContext, looked: boolean): void {
+    if (looked) this.sighted(ctx);
     if (this.sawFigure) return;
     this.sawFigure = true;
     ctx.flags.set(SAW_FLAG, true);
     if (looked) ctx.audio.caption('sfx.1_3.alley_static');
+  }
+
+  /** She has looked at a figure: her alley line may come. */
+  private sighted(ctx: GameContext): void {
+    if (ctx.flags.get(ALLEY_LINE_FLAG) === true) return;
+    ctx.flags.set(ALLEY_LINE_FLAG, true);
+    this.alleyLineWait = -1;
+  }
+
+  /**
+   * The call waits at her alley line until she sees a figure (the alley's, held seenHold s:
+   * updateFigure; or the next street's, in her sight now), or for `alleyLineFallback` s of play.
+   */
+  private alleyLineGate(dt: number, ctx: GameContext, playing: boolean): void {
+    if (this.alleyLineWait < 0 || !playing) return;
+    if (ctx.flags.get(ALLEY_LINE_FLAG) === true) {
+      this.alleyLineWait = -1;
+      return;
+    }
+    if (this.figAt === 2 && this.seen(ctx, this.figPos, SEEN_FRAME, this.seenRange)) {
+      this.sighted(ctx);
+      return;
+    }
+    this.alleyLineWait += dt;
+    if (this.alleyLineWait >= this.alleyLineFallback) this.sighted(ctx);
   }
 
   /**
@@ -795,19 +864,17 @@ export default class CurfewWalk extends BaseScene {
     if (!(await this.wait(this.tv('glassBeat', 1.4) * 0.3))) return;
     {
       ctx.player.camera.getWorldPosition(_eye);
-      const gc = this.mirror?.glassCentre ?? _v.set(...this.mark('door_glass').pos);
-      const dx = gc.x - _eye.x;
-      const dz = gc.z - _eye.z;
-      let yaw = Math.atan2(-dx, -dz);
-      const cur = ctx.player.yaw;
-      yaw += Math.round((cur - yaw) / (Math.PI * 2)) * Math.PI * 2;
+      const gc = this.aimPoint.copy(this.mirror?.glassCentre ?? _v.set(...this.mark('door_glass').pos));
       // she leans in to the glass as her eyes come up: her eye `glassLean` m from it along its
-      // normal (never back), so the pane fills the view and what stands behind her reads
+      // normal (never back), so the pane fills the view and what stands behind her reads. Pressed
+      // from the steps the lean carries her up onto the landing: the aim is taken again every
+      // frame from her live eye (aimGlass, update), never only from where she pressed
       const p = ctx.player.position;
       const along = (p.x - gc.x) * this.doorNormal.x + (p.z - gc.z) * this.doorNormal.z;
       const lean = Math.max(0, along - this.tv('glassLean', 0.55));
-      const near = Math.hypot(dx, dz) - lean;
-      this.turn(ctx, yaw, this.tv('glassBeat', 1.4) * 0.35, Math.atan2(gc.y - _eye.y, Math.max(0.2, near)));
+      this.aimAt(ctx, _eye);
+      this.turn(ctx, this.aimYaw, this.tv('glassBeat', 1.4) * 0.35, this.aimPitch);
+      this.aimGlass = true;
       this.moveFrom.set(p.x, p.z);
       this.moveTo.set(p.x - this.doorNormal.x * lean, p.z - this.doorNormal.z * lean);
     }
@@ -843,6 +910,7 @@ export default class CurfewWalk extends BaseScene {
     // she whips round: nothing. The glass is empty from this frame on (the scare ends with the
     // turn, never later: turning back she must not find it there again)
     ctx.scares.stop(DOOR_SCARE);
+    this.aimGlass = false;
     this.figure.visible = false;
     setFigureGlow(this.figure, 0);
     this.rimOn = false;
@@ -882,6 +950,22 @@ export default class CurfewWalk extends BaseScene {
       void ctx.fade.to(0, 0.6);
       ctx.input.unlock(LOCK_OWNER);
     }
+  }
+
+  /**
+   * The look from `eye` to the glass's centre (aimPoint) into aimYaw / aimPitch, the yaw unwrapped
+   * next to her current one. The horizontal reach is floored at the lean's stand-off so the pitch
+   * never blows up while she is still on her way in.
+   */
+  private aimAt(ctx: GameContext, eye: THREE.Vector3): void {
+    const gc = this.aimPoint;
+    const dx = gc.x - eye.x;
+    const dz = gc.z - eye.z;
+    let yaw = Math.atan2(-dx, -dz);
+    yaw += Math.round((ctx.player.yaw - yaw) / (Math.PI * 2)) * Math.PI * 2;
+    this.aimYaw = yaw;
+    const near = Math.max(this.glassLeanM, Math.hypot(dx, dz));
+    this.aimPitch = Math.atan2(gc.y - eye.y, near);
   }
 
   private turn(ctx: GameContext, to: number, seconds: number, pitch = Number.NaN): void {
@@ -944,6 +1028,18 @@ export default class CurfewWalk extends BaseScene {
         void ctx.dialogue.play(CALL_ID, this.callFrom ? { fromLine: this.callFrom } : undefined);
       }
     }
+    if (this.aimGlass) {
+      // the door beat: the look follows her live eye to the glass (see aimGlass)
+      this.aimAt(ctx, _eye);
+      if (this.turnT >= 0) {
+        this.turnTo = this.aimYaw;
+        this.pitchTo = this.aimPitch;
+      } else {
+        const k = Math.min(1, dt * GLASS_AIM_RATE);
+        ctx.player.yaw += (this.aimYaw - ctx.player.yaw) * k;
+        ctx.player.pitch += (this.aimPitch - ctx.player.pitch) * k;
+      }
+    }
     if (this.turnT >= 0) {
       this.turnT += dt;
       const k = Math.min(1, this.turnT / this.turnDur);
@@ -958,6 +1054,7 @@ export default class CurfewWalk extends BaseScene {
     }
 
     this.updateFigure(dt, ctx, playing);
+    this.alleyLineGate(dt, ctx, playing);
     this.updateNight(dt, ctx);
     this.updateRim(dt);
     this.rain.update(dt, _eye.x, _eye.y, _eye.z);
@@ -1158,7 +1255,7 @@ export default class CurfewWalk extends BaseScene {
     if (this.figAt === 1) {
       const inView = playing && this.seen(ctx, this.figPos, SEEN_FRAME, this.seenRange);
       this.seenT = inView ? this.seenT + dt : Math.max(0, this.seenT - dt * 0.5);
-      if (!this.sawFigure && this.seenT >= this.seenHold) this.markSeen(ctx, true);
+      if (this.seenT >= this.seenHold) this.markSeen(ctx, true);
       // up to the fence across the alley: the next time she looks away it is not there any more
       // (it is waiting on the next street); and once she is on Cutler, gone either way
       if (playing && this.threat.distance <= this.alleyGoneNear) this.alleyClose = true;
