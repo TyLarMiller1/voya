@@ -70,6 +70,7 @@ type Stage = 'calls' | 'escalation' | 'knock' | 'knocked' | 'peephole' | 'waitin
 
 const _v = new THREE.Vector3();
 const _w = new THREE.Vector3();
+const _w2b = new THREE.Vector3();
 
 /** Jump 2's take on the figure (art/build_suited_figure.py slam_pose: one shot, the hit 0.1 s in). */
 const SLAM_TAKE = 'A_SuitedFigure_SlamHit';
@@ -116,6 +117,11 @@ export default class LongNight extends BaseScene {
   private slamFigure!: THREE.Object3D;
   /** The suit's chest screen on the hook (its standby static: ApartmentSet's material). */
   private suitScreen: THREE.MeshLambertMaterial | null = null;
+  /** Seconds the suit's burst has waited for her to look at the hook (-1: not waiting). */
+  private burstWaitT = -1;
+  private burstWarnT = 0;
+  /** The hung suit's chest (mark apt_suit, the screen a little under the hanger). */
+  private readonly suitHook: [number, number, number] = [0, 0, 0];
   private suitScreenBase = 0.45;
   /** The charger's LED on the hook (emit_led): goes out with the plug. */
   private led: THREE.Object3D | null = null;
@@ -210,7 +216,7 @@ export default class LongNight extends BaseScene {
     t('peterRings', 4); t('danaRings', 5); t('redialLineEvery', 1); t('escalateAfter', 70); t('callNudge', 30);
     t('bleedStagger', 4.5); t('bleedStatic', 0.06); t('knockToLine', 1.6);
     t('peepAutoBlink', 8); t('peepFoundHold', 1.3); t('peepFoundDot', 0.975); t('peepAfterBlink', 1.8);
-    t('dozeAfter', 35); t('timeCutBlack', 3.2); t('suitAfter', 9); t('suitWarnToBurst', 1.3); t('suitPostStatic', 0.22);
+    t('dozeAfter', 35); t('timeCutBlack', 3.2); t('suitAfter', 9); t('suitWarnToBurst', 1.3); t('suitPostStatic', 0.22); t('suitBurstWait', 9); t('suitViewDeg', 22); t('suitWarnAgain', 3);
     t('suitDieAfter', 3); t('dawnAfter', 6); t('dawnRamp', 7); t('slamLookDot', 0.8); t('slamLookHold', 0.7);
     t('windowNudge', 30); t('bedRoom', 0.07); t('dawnDesaturate', 0.25); t('dawnLamp', 0.2);
     t('timeCutBeds', 0.35); t('timeCutBedsFade', 2); t('timeCutFade', 2.2); t('unpluggedBeds', 0.6); t('unpluggedBedsFade', 0.6);
@@ -222,6 +228,12 @@ export default class LongNight extends BaseScene {
     t('windowHintAfter', 20); t('slamFallbackAfter', 45); t('slamGiveUpAfter', 120); t('slamLeanSpeed', 1.3); t('slamTurnRate', 150); t('slamMullionClear', 0.2);
     t('suitGlassNight', 0.7); t('suitGlassDawn', 1.8);
 
+    {
+      const h = this.mark('apt_suit').pos;
+      this.suitHook[0] = h[0];
+      this.suitHook[1] = h[1] - 0.45;
+      this.suitHook[2] = h[2];
+    }
     this.set = new ApartmentSet(this, ctx, 'night');
     this.set.build();
     this.set.addGlows('dawn', ['blinds', 'window']);
@@ -319,6 +331,7 @@ export default class LongNight extends BaseScene {
     this.peterCalls = 0;
     this.danaCalled = this.signalSaid = false;
     this.suitT = this.dawnK = -1;
+    this.burstWaitT = -1;
     this.desat0 = ctx.renderer.desaturate;
     this.applyDawn(0);
     this.nearWindow = false;
@@ -657,6 +670,27 @@ export default class LongNight extends BaseScene {
     this.playSound('suit_wake');
     if (this.suitScreen) this.screenGain(this.suitScreen, this.suitScreenBase * 2.5);
     if (!(await this.wait(this.n.suitWarnToBurst))) return;
+    // the burst waits for her eyes: the crackle by the door again every `suitWarnAgain` s until the
+    // hook is within `suitViewDeg` of her view, in the clear (she turns to it), or `suitBurstWait` s
+    // have gone (FEEL p4r3 #7: it lit up behind her, captioned, not seen); update() fires it
+    this.burstWaitT = this.burstWarnT = 0;
+  }
+
+  /** The hook in her view: within suitViewDeg of its centre, nothing solid between. Allocation-free. */
+  private hookInView(ctx: GameContext): boolean {
+    const cam = ctx.activeCamera;
+    cam.getWorldPosition(_v);
+    _w.set(...this.suitHook).sub(_v);
+    const d = _w.length();
+    if (d < 0.01) return true;
+    _w.divideScalar(d);
+    cam.getWorldDirection(_w2b);
+    if (_w.dot(_w2b) < Math.cos(THREE.MathUtils.degToRad(this.n.suitViewDeg))) return false;
+    return this.collision.raycast(_v, _w, Math.max(0, d - 0.35), true) === null;
+  }
+
+  private suitBurst(ctx: GameContext): void {
+    this.burstWaitT = -1;
     this.playSound('suit_burst');
     this.suitStatic = this.playSound('suit_static', { fadeIn: 0.12 });
     this.suitT = 0;
@@ -823,9 +857,20 @@ export default class LongNight extends BaseScene {
     // the phone: redial Peter (or Dana once) until the knock
     const canCall = (this.stage === 'calls' || this.stage === 'escalation') && !wasBusy && !this.dialer.busy && !ctx.dialogue.currentOn('main') && ctx.fade.level < 0.9;
     if (canCall && ctx.input.wasPressed('phone')) void this.call(ctx);
-    if (canCall && this.t - this.lastCallT > this.n.callNudge && this.t > 6) {
+    // the REDIAL nudge only while calling is the thing to do (not in the escalation's silences: FEEL p4r3 #7)
+    if (canCall && this.stage === 'calls' && this.t - this.lastCallT > this.n.callNudge && this.t > 6) {
       this.lastCallT = this.t;
       ctx.hud.hint(this.signalSaid && !this.danaCalled ? 'phone_dana' : 'phone_redial', { again: true });
+    }
+    // her suit's burst, held for her eyes (suitWakes)
+    if (this.burstWaitT >= 0 && this.stage === 'suit') {
+      this.burstWaitT += dt;
+      this.burstWarnT += dt;
+      if (this.hookInView(ctx) || this.burstWaitT >= this.n.suitBurstWait) this.suitBurst(ctx);
+      else if (this.burstWarnT >= this.n.suitWarnAgain) {
+        this.burstWarnT = 0;
+        this.playSound('suit_wake');
+      }
     }
     if (this.stage === 'calls' && this.t > this.n.escalateAfter && !this.dialer.busy && !ctx.dialogue.currentOn('main')) this.startEscalation();
 

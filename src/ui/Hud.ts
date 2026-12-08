@@ -604,6 +604,12 @@ export class Hud {
     return this.pushSub(kind, text, el, seconds);
   }
 
+  /** Take a sound caption down now by its text (a sound cut short by the scene); a no-op when it is not up. */
+  dropCaption(text: string): void {
+    const list = this.subs.entries;
+    for (let i = list.length - 1; i >= 0; i--) if (list[i].kind !== 'line' && list[i].text === text) this.subs.remove(list[i]);
+  }
+
   /** How many dialogue lines and sound captions are on screen (for tests and tools). */
   get subtitleCount(): { lines: number; sfx: number } {
     return { lines: this.subs.lines, sfx: this.subs.sfx };

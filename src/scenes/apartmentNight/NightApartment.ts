@@ -5,7 +5,8 @@ import type { GameContext } from '../../core/Game';
 import type { AudioHandle } from '../../audio/AudioSystem';
 import { ApartmentSet, apartmentBake, apartmentLight, type AptBake, type TvCard } from '../../sets/apartment';
 import { createGlowMaterial, staticMasterLevel } from '../../assets/placeholderModels';
-import { glowDef, glowQuads } from '../../rendering/lighting';
+import { glowDef, glowMaterialFor, glowQuadGeometry, glowQuads } from '../../rendering/lighting';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { KETTLE_CLICK_AT } from '../../audio/nightFoley';
 import { TablePhone } from './tablePhone';
 import { SteamPlume } from './steam';
@@ -43,7 +44,8 @@ import { checkLock, locksDone, newRoutine, nextStep, NIGHT_LOCKS, type NightLock
  *    flat. The window's hint ("Look down at the street.", ui.json hints `night_window`)
  *    re-arms when she has had the window objective `windowHintAfter` s without looking. At the
  *    glass, looking down within `windowLeanDot` of it, she leans in: the view eases to
- *    `windowLeanFov` (player.fovTarget, `windowLeanRate`) and back when she looks away.
+ *    `windowLeanFov` (player.fovTarget, `windowLeanRate`) and her eye over the radiator toward the
+ *    glass by `windowLeanDolly` m (player.leanTarget), and back when she looks away.
  *  - The room's sound: air, the street through the glass, the fridge, the set's hiss and its
  *    murmur, the suit hissing on its charger by the door (scenes.json `sounds`,
  *    DT_SoundEmitters). `bedsTo(k, s)` takes the room's beds down together (1.6's break).
@@ -73,6 +75,7 @@ export interface NightTune {
   leanFov: number;
   leanDot: number;
   leanRate: number;
+  leanDolly: number;
   stepsWait: number;
 }
 
@@ -105,7 +108,7 @@ export abstract class NightApartmentScene extends BaseScene {
   protected routine: RoutineState = newRoutine();
   /** Whether the routine ends on the couch (1.5) or the call's end is the scene's (1.6). */
   protected abstract readonly sleeps: boolean;
-  protected tune: NightTune = { ringDelay: 2.2, windowDot: 0.965, windowHintAfter: 25, kettleSteamFrom: 6, stepsVolume: 0.32, bedRoom: 0.08, steamKettle: 1, steamMug: 0.45, leanFov: 52, leanDot: 0.93, leanRate: 1.1, stepsWait: 0.55 };
+  protected tune: NightTune = { ringDelay: 2.2, windowDot: 0.965, windowHintAfter: 25, kettleSteamFrom: 6, stepsVolume: 0.32, bedRoom: 0.08, steamKettle: 1, steamMug: 0.45, leanFov: 52, leanDot: 0.93, leanRate: 1.1, leanDolly: 0, stepsWait: 0.55 };
   protected t = 0;
   /** The scene's flags and events, named once (`<id>_kettle_on`, `<id>.kettle` ...). */
   protected readonly f: Record<'answered' | 'kettleOn' | 'boiled' | 'poured' | 'locksDone' | 'windowSeen' | 'callOver', string>;
@@ -162,6 +165,27 @@ export abstract class NightApartmentScene extends BaseScene {
     return apartmentLight((this.aptBake ??= apartmentBake(this.ctx, 'night')), x, y, z, nx, ny, nz, out);
   }
 
+  /**
+   * One of the scene's own glows (scenes.json `glows`, by id) as one additive mesh of its quads (a
+   * quad's `c` its brightness through the vertex colour): its own material and geometry, freed with
+   * the scene. Load time only.
+   */
+  protected sceneGlow(id: string): THREE.Mesh {
+    const g = glowDef(this.def.glows, id);
+    const geos: THREE.BufferGeometry[] = [];
+    for (const q of glowQuads(g)) geos.push(glowQuadGeometry(g, q));
+    const mat = this.own(glowMaterialFor(g, (t) => this.ctx.assets.getTexture(t)));
+    mat.vertexColors = true;
+    const geo = geos.length === 1 ? geos[0] : geos.length ? mergeGeometries(geos, false)! : new THREE.BufferGeometry();
+    if (geo !== geos[0]) for (const pg of geos) pg.dispose();
+    const mesh = new THREE.Mesh(geo, mat);
+    this.ownGeometry(mesh, geo);
+    mesh.name = `glow:${id}`;
+    mesh.renderOrder = 1;
+    this.scene.add(mesh);
+    return mesh;
+  }
+
   async load(ctx: GameContext): Promise<void> {
     const v = (k: string, fb: number): number => this.tuningValue(k, fb);
     const t = this.tune;
@@ -176,6 +200,7 @@ export abstract class NightApartmentScene extends BaseScene {
     t.leanFov = v('windowLeanFov', t.leanFov);
     t.leanDot = v('windowLeanDot', t.leanDot);
     t.leanRate = v('windowLeanRate', t.leanRate);
+    t.leanDolly = v('windowLeanDolly', t.leanDolly);
     t.stepsWait = v('lineStepsWaitVolume', t.stepsWait);
     for (let i = 0; i < NIGHT_CARDS.length; i++) this.cardHold[i] = v(NIGHT_CARDS[i][1], NIGHT_CARDS[i][2]);
     this.loadTuning();
@@ -233,18 +258,9 @@ export abstract class NightApartmentScene extends BaseScene {
     this.kettleLed.visible = false;
     this.scene.add(this.kettleLed);
     // the sodium pool on the far pavement under the lamp (scenes.json glows lamp_pool)
-    const g = glowDef(this.def.glows, 'lamp_pool');
-    this.poolMat = this.own(createGlowMaterial(g.color, g.opacity, false, g.falloff ?? 'radial'));
-    this.poolBase = g.opacity;
-    for (const q of glowQuads(g)) {
-      const pg = new THREE.PlaneGeometry(q.w, q.h);
-      const mesh = new THREE.Mesh(pg, this.poolMat);
-      this.ownGeometry(mesh, pg);
-      mesh.position.set(q.pos[0], q.pos[1], q.pos[2]);
-      mesh.rotation.set(q.rx ?? 0, q.ry ?? 0, 0, 'YXZ');
-      mesh.renderOrder = 1;
-      this.scene.add(mesh);
-    }
+    const pool = this.sceneGlow('lamp_pool');
+    this.poolMat = pool.material as THREE.MeshLambertMaterial;
+    this.poolBase = this.poolMat.opacity;
     // Leah at home at two in the morning (scenes.json cast `leah`: SK_LeahHome, the jumper her
     // first-person cuffs show; coat, scarf and suit by the door), in the opening's take
     const lc = this.castMember('leah');
@@ -558,6 +574,9 @@ export abstract class NightApartmentScene extends BaseScene {
     const lean = !ctx.cutscenes.isPlaying && this.lookingAt(this.windowTarget, this.tune.leanDot);
     ctx.player.fovTarget = lean ? this.tune.leanFov : null;
     ctx.player.fovRate = this.tune.leanRate;
+    // and over the radiator toward the glass (windowLeanDolly m: kept short of the pane)
+    ctx.player.leanTarget = lean && this.tune.leanDolly > 0 ? this.tune.leanDolly : null;
+    ctx.player.leanRate = this.tune.leanRate;
     // stuck on the window: the hint again
     if (this.lastStep === 'window' && !r.windowSeen && !this.windowHintHeld()) {
       this.stepObjT += dt;

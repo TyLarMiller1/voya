@@ -1834,6 +1834,17 @@
           "loop": true,
           "note": "the checkpoint's work lamp on the road-works trailer"
         },
+        "far_door": {
+          "sound": "sfx.1_3.far_door",
+          "pos": [
+            78.0,
+            4.0,
+            12.0
+          ],
+          "volume": 1.4,
+          "refDistance": 10,
+          "note": "the long quiet after Peter's call, on Harlow before Cutler: a street door slams somewhere behind the east blocks, far off, once (trigger 1_3_far_door, then farDoorDelay s): someone else still out after curfew (FEEL p4r3 #9)"
+        },
         "siren_west": {
           "sound": "sfx.siren.distant",
           "pos": [
@@ -2152,6 +2163,27 @@
           ]
         },
         {
+          "id": "1_3_far_door",
+          "shape": "box",
+          "pos": [
+            51.0,
+            1.5,
+            6.0
+          ],
+          "size": [
+            14.0,
+            3.0,
+            4.0
+          ],
+          "once": true,
+          "actions": [
+            {
+              "do": "emit",
+              "event": "1_3.far_door"
+            }
+          ]
+        },
+        {
           "id": "1_3_cutler",
           "shape": "box",
           "pos": [
@@ -2317,6 +2349,16 @@
           "value": 0.45,
           "unit": "s",
           "note": "held in view this long before Leah has seen it (and says so on the call)"
+        },
+        "farDoorDelay": {
+          "value": 1.5,
+          "unit": "s",
+          "note": "on Harlow before Cutler (trigger 1_3_far_door), this long, then the far door slams (sounds far_door)"
+        },
+        "alleyGoneNear": {
+          "value": 6.5,
+          "unit": "m",
+          "note": "the alley figure: once she has come this close (up to the site fence across the alley, sets.json alley_fence_*, ~4.9 m from it at the nearest) it is gone the next time it is out of her view: it is waiting on the next street"
         },
         "figurePitch": {
           "value": 0.93,
@@ -3241,9 +3283,14 @@
             "steamKettle": {"value": 1, "unit": "ratio", "note": "the kettle's steam at the boil"},
             "steamMug": {"value": 0.45, "unit": "ratio", "note": "the tea's steam"},
             "windowLeanFov": {
-              "value": 52,
+              "value": 32,
               "unit": "deg",
-              "note": "at the window looking down at the street she leans in: the view eases to this vertical FOV (65 her own), so the pavement under the lamp reads"
+              "note": "at the window looking down at the street she leans in: the view eases to this vertical FOV (65 her own), so the figure in the road reads (FEEL p4r3 #1: at 52 it was 2.5 px tall at 320x240)"
+            },
+            "windowLeanDolly": {
+              "value": 0.3,
+              "unit": "m",
+              "note": "and her eye goes this far over the radiator toward the glass (and a quarter of it down), so she can see down past the sill to the road under the window (player.leanTarget; stops 0.2 m short of the pane)"
             },
             "windowLeanDot": {
               "value": 0.93,
@@ -3283,14 +3330,15 @@
         },
         "environment": {"background": "#04060a", "fog": {"color": "#080c10", "near": 10.0, "far": 36.0}, "ambient": {"color": "#26303c", "intensity": 0.16}},
         "glows": [
-            {"id": "lamp_pool", "color": "#ffa04a", "opacity": 0.26, "quads": [{"size": [4.6, 3.6], "pos": [1.3, -7.835, -15.7], "rx": -90}], "note": "the street lamp's sodium pool on the far pavement (the figure stands in it in 1.5)"}
+            {"id": "lamp_pool", "color": "#ffa04a", "opacity": 0.26, "quads": [{"size": [4.6, 3.6], "pos": [1.3, -7.835, -15.7], "rx": -90}, {"size": [3.2, 7.0], "pos": [1.35, -7.95, -12.6], "rx": -90, "c": 0.42}], "note": "the street lamp's sodium pool on the far pavement, and its throw across the wet road out to where the figure stands in 1.5 (the second quad)"},
+            {"id": "figure_spill", "color": "#b4c8e8", "opacity": 0.55, "quads": [{"size": [1.2, 1.0], "pos": [1.28, -7.975, -10.25], "rx": -90}], "note": "the figure's chest screen thrown cold on the wet asphalt at its feet (shown with it, gone with it)"}
         ],
         "suit": {"on": false, "strength": 0},
         "characterLights": {
             "leah_lamp": {"fill": [0.55, 0.32, 0.13], "dir": [-0.84, 0.12, -0.43], "wrap": 0.3, "body": 0.55, "faceFrom": 1.4, "faceFull": 1.52, "note": "the floor lamp by the couch on Leah (scenes.json cast leah, A_LeahHome_HoldSelf at the spawn, facing yaw 35): behind her right shoulder, a warm rim on her cheek, ear, ponytail and the jumper's shoulder against the cold room"},
           "figure_lamp": {
-            "fill": [0.62, 0.38, 0.14],
-            "dir": [0.15, 1, 0.55],
+            "fill": [0.78, 0.47, 0.17],
+            "dir": [0.1, 0.8, -0.6],
             "wrap": 0.25,
             "body": 0.5,
             "faceFrom": 1.3,
@@ -3300,7 +3348,7 @@
               "color": [0.13, 0.17, 0.19],
               "reach": 0.75
             },
-            "note": "the figure under the street lamp: the sodium head straight above it on its shoulders and its face (tipped up at her window, so the key leans to the front), the chest screen's cold glow under its chin and on its hands; from three floors up it is a face looking up, not a cut-out"
+            "note": "the figure in the road in front of the street lamp: the sodium head above and behind it a rim on its shoulders, the crown of its upturned head and its back (what she sees from three floors up), the chest screen's cold glow under its chin and on its hands; from three floors up it is a face looking up, not a cut-out"
           }
         },
         "spawns": {"default": {"pos": [-1.25, 0, 1.25], "yaw": 35}},
@@ -3319,7 +3367,7 @@
             "apt_kettle": {"pos": [2.85, 1.0, -0.9], "note": "the kettle baked into the kitchenette (SM_Apt_Kitchenette): its switch, its boil and its steam"},
             "apt_kettle_led": {"pos": [2.769, 0.935, -0.9], "yaw": -90, "note": "the kettle's power LED on the base's room side (on while it heats)"},
             "street_look": {"pos": [1.0, -7.4, -15.3], "note": "the window's look target: the sodium pool under the street lamp on the far pavement"},
-            "figure": {"pos": [1.05, -8, -14.35], "face": [-0.3, -2.5], "model": "model.figure", "note": "the suited figure off the kerb at the near edge of the lamp's pool, three floors down, face up at her window (shown unseen in the call's second half, gone when it ends); a step nearer than the far pavement and its screen bright (figureScreenGain) so from the sill it is 12+ px tall and reads (FEEL p4r1 #2)"}
+            "figure": {"pos": [1.3, -8, -10.6], "face": [-0.3, -2.5], "model": "model.figure", "note": "the suited figure in the middle of the empty road below her window, standing on the street lamp's long reflection in the wet asphalt (sets.json apartment glow street_wet), face up at her window (shown unseen in the call's second half, gone when it ends); a dark shape on the light with its chest screen the brightest cold thing in the street: leaning in at the glass (windowLeanFov 32, windowLeanDolly 0.3) it stands about 40 px tall at 320x240 (FEEL p4r3 #1: on the far pavement it was 2.5 px)"}
         },
         "objective": null,
         "fadeIn": 0,
@@ -3353,6 +3401,11 @@
               "value": 52,
               "unit": "deg",
               "note": "at the window looking down at the street she leans in: the view eases to this vertical FOV (65 her own), so the pavement under the lamp reads"
+            },
+            "windowLeanDolly": {
+              "value": 0.3,
+              "unit": "m",
+              "note": "as in 1.5: her eye goes this far over the radiator toward the glass while she leans (player.leanTarget)"
             },
             "windowLeanDot": {
               "value": 0.93,
@@ -3465,8 +3518,8 @@
           "yaw": 0
         },
         "couch": {
-          "pos": [-1.45, 0, 0.4],
-          "yaw": -108
+          "pos": [-1.45, 0, -0.1],
+          "yaw": -110
         }
       },
       "objective": "1_7_call_peter",
@@ -3979,6 +4032,21 @@
           "value": 1.3,
           "unit": "s",
           "note": "the crackle's warning before the screen comes on"
+        },
+        "suitBurstWait": {
+          "value": 9,
+          "unit": "s",
+          "note": "after the warning the burst waits for her to look at the hook (within suitViewDeg, in the clear) at most this long: it comes on in her view, not behind her (FEEL p4r3 #7)"
+        },
+        "suitViewDeg": {
+          "value": 22,
+          "unit": "deg",
+          "note": "the hook counts as in her view within this angle of its centre"
+        },
+        "suitWarnAgain": {
+          "value": 3,
+          "unit": "s",
+          "note": "while the burst waits, the warning crackle by the door again this often (it turns her)"
         },
         "suitPostStatic": {
           "value": 0.22,

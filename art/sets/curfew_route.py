@@ -267,6 +267,10 @@ r('bin_bags', (60.6, PY, -16.3), 20, 'harlow_alley')
 r('trash_can', (62.2, PY, -16.4), 0, 'harlow_alley')
 r('bin_bags', (64.8, PY, -13.6), -60, 'harlow_alley')
 r('decal_puddle_b', (61.4, PY, -14.6), 75, 'harlow_alley', collide=False, water=[1, 0.45])
+# a site fence across the alley 3.5 m in, two panels lapped at a post: the figure stands beyond it
+# under its bulb, seen through the chain-link, never reached (FEEL p4r3 #2: she walked up to its back)
+r('fence_chain_link', (61.0, PY, -15.5), 90, 'harlow_alley', name='alley_fence_0')
+r('fence_chain_link', (60.92, PY, -12.6), 90, 'harlow_alley', name='alley_fence_1')
 
 # west side: the corner tenement's side wall (Main's row), then fronts to Cutler's corner
 frontage(HX - 6.5, -31.5, 18.0, 'z', 90, ['tenement_b', 'shopfront_shuttered', 'tenement_b', 'tenement_a', 'tenement_b', 'shopfront_pawn', 'tenement_b'], 'harlow_west')

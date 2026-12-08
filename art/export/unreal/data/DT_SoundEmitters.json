@@ -405,6 +405,21 @@
     "Note": "the checkpoint's work lamp on the road-works trailer"
   },
   {
+    "Name": "1_3__far_door",
+    "Scene": "1_3",
+    "Id": "far_door",
+    "Sound": "sfx.1_3.far_door",
+    "Location": {
+      "X": -1200,
+      "Y": 7800,
+      "Z": 400
+    },
+    "Volume": 1.4,
+    "RefDistanceCm": 1000,
+    "Loop": false,
+    "Note": "the long quiet after Peter's call, on Harlow before Cutler: a street door slams somewhere behind the east blocks, far off, once (trigger 1_3_far_door, then farDoorDelay s): someone else still out after curfew (FEEL p4r3 #9)"
+  },
+  {
     "Name": "1_3__siren_west",
     "Scene": "1_3",
     "Id": "siren_west",

@@ -214,6 +214,8 @@ p2__closetOpenTime,p2,closetOpenTime,1.3,s,over this
 1_3__skyNight,1_3,skyNight,0.34,ratio,the sky light at night against dusk
 1_3__seenRange,1_3,seenRange,2600,cm,the alley figure counts as seen within this distance
 1_3__seenHold,1_3,seenHold,0.45,s,held in view this long before Leah has seen it (and says so on the call)
+1_3__farDoorDelay,1_3,farDoorDelay,1.5,s,"on Harlow before Cutler (trigger 1_3_far_door), this long, then the far door slams (sounds far_door)"
+1_3__alleyGoneNear,1_3,alleyGoneNear,650,cm,"the alley figure: once she has come this close (up to the site fence across the alley, sets.json alley_fence_*, ~4.9 m from it at the nearest) it is gone the next time it is out of her view: it is waiting on the next street"
 1_3__figurePitch,1_3,figurePitch,0.93,ratio,the eater's static runs this far under the suits' pitch: slightly off-key
 1_3__figureGain,1_3,figureGain,1.15,ratio,make-up over the threat curve in the street's reverb
 1_3__rainOpacity,1_3,rainOpacity,0.2,ratio,the drizzle's streaks
@@ -286,7 +288,8 @@ p2__closetOpenTime,p2,closetOpenTime,1.3,s,over this
 1_5__bedRoom,1_5,bedRoom,0.08,ratio,room air bed (linear)
 1_5__steamKettle,1_5,steamKettle,1,ratio,the kettle's steam at the boil
 1_5__steamMug,1_5,steamMug,0.45,ratio,the tea's steam
-1_5__windowLeanFov,1_5,windowLeanFov,52,deg,"at the window looking down at the street she leans in: the view eases to this vertical FOV (65 her own), so the pavement under the lamp reads"
+1_5__windowLeanFov,1_5,windowLeanFov,32,deg,"at the window looking down at the street she leans in: the view eases to this vertical FOV (65 her own), so the figure in the road reads (FEEL p4r3 #1: at 52 it was 2.5 px tall at 320x240)"
+1_5__windowLeanDolly,1_5,windowLeanDolly,30,cm,"and her eye goes this far over the radiator toward the glass (and a quarter of it down), so she can see down past the sill to the road under the window (player.leanTarget; stops 0.2 m short of the pane)"
 1_5__windowLeanDot,1_5,windowLeanDot,0.93,ratio,"the lean starts when her view is within this dot of the street target (about 22 deg), inside the window box"
 1_5__windowLeanRate,1_5,windowLeanRate,1.1,ratio,"how fast the lean eases in and out (exponential, per second)"
 1_5__tvCardIdent,1_5,tvCardIdent,7.5,s,"the set that will not turn off: the channel ident card's hold, the first card of its night cycle"
@@ -310,6 +313,7 @@ p2__closetOpenTime,p2,closetOpenTime,1.3,s,over this
 1_6__steamKettle,1_6,steamKettle,1,ratio,the kettle's steam at the boil
 1_6__steamMug,1_6,steamMug,0.45,ratio,the tea's steam
 1_6__windowLeanFov,1_6,windowLeanFov,52,deg,"at the window looking down at the street she leans in: the view eases to this vertical FOV (65 her own), so the pavement under the lamp reads"
+1_6__windowLeanDolly,1_6,windowLeanDolly,30,cm,as in 1.5: her eye goes this far over the radiator toward the glass while she leans (player.leanTarget)
 1_6__windowLeanDot,1_6,windowLeanDot,0.93,ratio,"the lean starts when her view is within this dot of the street target (about 22 deg), inside the window box"
 1_6__windowLeanRate,1_6,windowLeanRate,1.1,ratio,"how fast the lean eases in and out (exponential, per second)"
 1_6__tvCardIdent,1_6,tvCardIdent,7.5,s,"the set that will not turn off: the channel ident card's hold, the first card of its night cycle"
@@ -355,6 +359,9 @@ p2__closetOpenTime,p2,closetOpenTime,1.3,s,over this
 1_7__timeCutBlack,1_7,timeCutBlack,3.2,s,black held at a time cut while the clock rolls
 1_7__suitAfter,1_7,suitAfter,9,s,"after the first time cut, her suit wakes"
 1_7__suitWarnToBurst,1_7,suitWarnToBurst,1.3,s,the crackle's warning before the screen comes on
+1_7__suitBurstWait,1_7,suitBurstWait,9,s,"after the warning the burst waits for her to look at the hook (within suitViewDeg, in the clear) at most this long: it comes on in her view, not behind her (FEEL p4r3 #7)"
+1_7__suitViewDeg,1_7,suitViewDeg,22,deg,the hook counts as in her view within this angle of its centre
+1_7__suitWarnAgain,1_7,suitWarnAgain,3,s,"while the burst waits, the warning crackle by the door again this often (it turns her)"
 1_7__suitPostStatic,1_7,suitPostStatic,0.22,ratio,the picture's static while the suit plays (halved with REDUCE FLASHING)
 1_7__suitDieAfter,1_7,suitDieAfter,3,s,it keeps playing this long after the plug is out
 1_7__dawnAfter,1_7,dawnAfter,6,s,the silence after it dies before the night turns

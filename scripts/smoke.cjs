@@ -9353,6 +9353,8 @@ async function curfewWalk(browser) {
           window.__smokeFigSeen = true;
           // the street's beds cut for the door beat while it is in the glass
           window.__smokeBedCut = Math.min(window.__smokeBedCut ?? 1, g.audio.bedCut);
+          // nothing over the glass: the key's caption is down, the band low
+          window.__smokeGlassCaps ??= { low: g.hud.captionLow, caps: g.hud.captionsShown.map((c) => c.text) };
         }
         if (g.scares.isRunning()) requestAnimationFrame(tick);
       };
@@ -9439,6 +9441,8 @@ async function curfewWalk(browser) {
   check('1.3: at her door the figure appears in the glass (the reflection jump scare), gone when she turns, then the walk ends', prompt && glass && turned && out && !!jump && jump.jump, JSON.stringify({ prompt, glass, turned, out, jump }));
   const hush = await page.evaluate(() => ({ cut: window.__smokeBedCut ?? 1, after: window.__game.audio.bedCut }));
   check('1.3 door beat: the street beds are cut 10-12 dB while the figure is in the glass (doorHushDb), back after the turn', hush.cut < 0.32 && hush.cut > 0.25 && hush.after > 0.99, JSON.stringify(hush));
+  const gcaps = await page.evaluate(() => window.__smokeGlassCaps ?? null);
+  check('1.3 door beat: while the figure is in the glass the captions are in the low band and the key\'s caption is down (FEEL p4r3 #3)', !!gcaps && gcaps.low && !gcaps.caps.some((t) => /key turns/.test(t)), JSON.stringify(gcaps));
   check('no console errors (1.3)', page.errors.length === 0, page.errors.join('\n'));
   await page.close();
 }
@@ -9505,6 +9509,114 @@ async function curfewRouteWalk(browser) {
  * interactable, Jump 1) is not offered; once the call has ended it is. Also the 1.3 spawn faces
  * up the street (not into the parked car).
  */
+/**
+ * The nights' dread beats read (FEEL p4r3): 1.5's figure in the road, leaning in at the glass, is a
+ * real figure at 320x240 (>= 30 px tall); 1.3's alley has a site fence she cannot pass (she stops
+ * >= 4.5 m from its back) and the figure is gone once she has come up to it and looked away; 1.6's
+ * routine stops handing out chores when the line goes quiet (040) until "Hang on." (060) gives her
+ * the window; 1.7's suit bursts on in her view (held while she faces away), and no REDIAL nudge in
+ * the escalation's quiet.
+ */
+async function nightDreadBeats(browser) {
+  // ---- 1.5: the figure in the road
+  let page = await newPage(browser, 'night-dread-1_5');
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=1_5`);
+  let ok = await inPlay(page, WAIT * 2);
+  await until(page, () => window.__game.fade.level < 0.05, null, WAIT * 2);
+  await page.evaluate(() => { const s = window.__game.scenes.current; s.shown = true; s.showFigure(true); });
+  const head = await page.evaluate(() => { const s = window.__game.scenes.current; return [s.figHead.x, s.figHead.y, s.figHead.z]; });
+  await aim(page, [-0.3, 0, -1.9], head);
+  await until(page, () => window.__game.player.camera.fov < 34, null, WAIT);
+  await frames(page, 30);
+  const fig = await page.evaluate(() => {
+    const g = window.__game, s = g.scenes.current, cam = g.player.camera;
+    const p = s.figure.getWorldPosition(s.figHead.clone());
+    const feet = p.clone().project(cam), top = p.clone().setY(p.y + 1.9).project(cam);
+    return { px: +(((top.y - feet.y) / 2) * 240).toFixed(1), fov: +cam.fov.toFixed(1), lean: s.lookingAt(s.windowTarget, s.tune.leanDot), counts: s.lookingAt(s.windowTarget), onScreen: Math.abs(feet.x) < 1 && Math.abs(feet.y) < 1 && Math.abs(top.y) < 1 };
+  });
+  await shot(page, 'night-1_5-figure-in-road.png');
+  check('1.5: leaning in at the glass the figure in the road stands >= 30 px tall at 320x240, whole on screen, and the window look counts (FEEL p4r3 #1)', ok && fig.px >= 30 && fig.onScreen && fig.lean && fig.counts, JSON.stringify(fig));
+  check('no console errors (1.5 figure)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+
+  // ---- 1.3: the alley fence
+  page = await newPage(browser, 'night-dread-1_3');
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=1_3`);
+  ok = await inPlay(page, WAIT * 2);
+  await until(page, () => window.__game.fade.level < 0.05, null, WAIT * 2);
+  await page.evaluate(() => window.__game.events.emit('custom', { event: '1_3.figure_arm' }));
+  await aim(page, [56.2, 0.15, -15.2], [70, 1.6, -40]);
+  const up = await until(page, () => window.__game.scenes.current.figAt === 1, null, WAIT);
+  await aim(page, [56.2, 0.15, -15.2], [70, 1.6, -15.2]);
+  await page.keyboard.down('KeyW');
+  let last = -1;
+  for (let i = 0; i < 120; i++) {
+    await frames(page, 10);
+    const x = await page.evaluate(() => window.__game.player.position.x);
+    if (Math.abs(x - last) < 0.005) break;
+    last = x;
+  }
+  await page.keyboard.up('KeyW');
+  const at = await page.evaluate(() => { const s = window.__game.scenes.current; return { x: +window.__game.player.position.x.toFixed(2), d: +s.threat.distance.toFixed(2), figAt: s.figAt }; });
+  await shot(page, 'night-1_3-alley-fence.png');
+  check('1.3: the site fence across the alley stops her >= 4.5 m from the figure\'s back; it is still there while she looks (FEEL p4r3 #2)', ok && up && at.d >= 4.5 && at.x < 61 && at.figAt === 1, JSON.stringify(at));
+  await page.evaluate(() => { window.__game.player.yaw += Math.PI; });
+  await frames(page, 20);
+  await page.evaluate(() => { window.__game.player.yaw -= Math.PI; });
+  await frames(page, 10);
+  const gone = await page.evaluate(() => { const s = window.__game.scenes.current; return { figAt: s.figAt, gone: s.alleyGone }; });
+  check('1.3: up at the fence, she looks away and back: the alley figure is gone', gone.figAt === 0 && gone.gone, JSON.stringify(gone));
+  check('no console errors (1.3 alley fence)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+
+  // ---- 1.6: the hush holds the chores
+  page = await newPage(browser, 'night-dread-1_6');
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=1_6`);
+  ok = await inPlay(page, WAIT * 2);
+  const hush = await page.evaluate(() => {
+    const g = window.__game, s = g.scenes.current;
+    s.routine.answered = true;
+    s.refreshObjective(g);
+    const before = g.objectives.current;
+    s.onCallLine(g, '1_6_040_sound');
+    const quiet = g.objectives.current;
+    s.routine.kettleOn = true;
+    s.refreshObjective(g);
+    const still = g.objectives.current;
+    s.onCallLine(g, '1_6_060_peter');
+    return { before, quiet, still, window: g.objectives.current };
+  });
+  check('1.6: when the line goes quiet (040) the routine\'s objective goes and no chore comes up until "Hang on." gives her the window (FEEL p4r3 #5)', ok && !!hush.before && hush.quiet === null && hush.still === null && hush.window === '1_6_window', JSON.stringify(hush));
+  check('no console errors (1.6 hush)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+
+  // ---- 1.7: the suit bursts on in her view; no REDIAL nudge in the escalation
+  page = await newPage(browser, 'night-dread-1_7');
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=1_7`);
+  ok = await inPlay(page, WAIT * 2);
+  await until(page, () => window.__game.fade.level < 0.05, null, WAIT * 2);
+  const hook = await page.evaluate(() => window.__game.scenes.current.suitHook.slice());
+  await aim(page, [-1.45, 0, 0.4], [-0.3, 1.2, -2.5]);
+  await page.evaluate(() => { const g = window.__game; const s = g.scenes.current; s.stage = 'waiting'; void s.suitWakes(g); });
+  await page.waitForTimeout(2500);
+  const held = await page.evaluate(() => ({ on: window.__game.flags.get('1_7_suit_on') === true, waiting: window.__game.scenes.current.burstWaitT >= 0 }));
+  await aim(page, [-1.45, 0, -0.2], hook);
+  const burst = await until(page, () => window.__game.flags.get('1_7_suit_on') === true, null, WAIT);
+  await shot(page, 'night-1_7-suit-burst-in-view.png');
+  check('1.7: facing away her suit holds its burst (the crackle again); turned to the hook it comes on in her view (FEEL p4r3 #7)', ok && !held.on && held.waiting && burst, JSON.stringify({ held, burst }));
+  const nudge = await page.evaluate(async () => {
+    const g = window.__game, s = g.scenes.current;
+    s.stage = 'escalation';
+    s.beatIdx = 1e9;
+    s.lastCallT = -1000;
+    for (let i = 0; i < 20; i++) await new Promise((r) => requestAnimationFrame(r));
+    return { last: s.lastCallT };
+  });
+  check('1.7: no REDIAL nudge once the escalation has started', nudge.last === -1000, JSON.stringify(nudge));
+  check('no console errors (1.7 suit)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+}
+
 async function curfewCallNeverLost(browser) {
   const page = await newPage(browser, '1_3-call');
   await page.goto(`${BASE}?debug=1&autostart=1&scene=1_3`);
@@ -10343,7 +10455,7 @@ const RENAMED_CHECKS = {
           await firefox.launch({ firefoxUserPrefs: { 'webgl.force-enabled': true, 'media.autoplay.default': 0 } })
         : await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
     const ONLY = process.env.SMOKE_ONLY ? process.env.SMOKE_ONLY.split(',').map((s) => s.trim()) : null;
-    const CHECKS = { browserBasics, allocationRate, testRoomViewGated, robustness, staleSaveAndFrameStats, saves, titleLoadAndHints, assetReleaseAndPadPrompt, chunkFailureAndSharedTextures, cityWindows, characterKits, characterSuitScreens, characterLightAndBreath, characterSmoothFaces, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, peterHomeStaging, peterHomeGreetings, peterHomeExchangeAndDoors, peterHomeTuningAndBackStepKey, peterHomeHallAndOpening, peterHomeBackStep, peterHomeGoals, setLayouts, setDressing, foleyPlaceholders, prologueP1, prologueP2, prologueFixes, prologueClosetToP2, walkToWork, walkToWorkFixes, walkToWorkEdges, walkToWorkSignLineAndWalkers, stayBrightWindowAndLeave, stayBrightSourceLighting, stayBrightTvAndLockRecheck, walkToWorkStillFigure, walkToWorkLookedAtLines, okoyeShop, okoyeBench, stayBright, stayBrightScare, cutscene, sceneFeelBroadcastAndDusk, fpArms, sceneDataStaging, prologueCrackAndSkip, prologueOpeningRoom, titleKeyArt, quitToTitle, quitConfirm, okoyeShopDusk, menuBackdropAndPlayTime, firstPersonHeldProps, prologueCandleCarryAndInserts, menuClockAndPauseObjective, heldPropsWarm, noCompileInCutscenes, nextScenePrefetch, stayBrightMarksAndDaylight, walkToWorkStoop, titleNoticeBenchAndEnd, prologueOpeningFraming, prologueCrackFraming, prologueOpeningGaze, pillarboxSurround, okoyeFaceKey, castFaceShading, apartmentDoorSeams, stayBrightObjectiveAfterBroadcast, streetCaptionsPaced, streetThreatCaptionsDrop, captionsClearOnSceneChange, validatorDebugOnly, closetRailVisible, controlsHintTiming, openingExamines, firstPersonHands, faceExpressions, peterHomeCountByHeading, peterHomeRound2AndCarry, peterHomeStarStickerAndCloth, peterHomeBackStepFaceFill, spawnLookAround, stayBrightNoPromptBeforeControl, interactFocusHysteresis, walkToWorkEnterShotClean, apartmentDressingForm, padGlyphFamilies, hudPlates, okoyeBurstFramed, promptClearAndHintAgain, ps1Materials, sceneTriangleBudget, benchRoute, cutsceneSkipHintAfterBlack, prologueHeldSetAndSilence, prologueDawnRise, stayBrightStareAndOneRecheck, walkToWorkSpawnAndHopscotch, longNight, morningAfter, nightTwoAmCall, nightLastCall, suitOverlay, scareLibrary, curfewWalk, nightCheckpointRestores, curfewDoorMirror, curfewRouteWalk, phonePanelStates, walkableFloodFill, curfewCallNeverLost, longNightSlamAlways };
+    const CHECKS = { browserBasics, allocationRate, testRoomViewGated, robustness, staleSaveAndFrameStats, saves, titleLoadAndHints, assetReleaseAndPadPrompt, chunkFailureAndSharedTextures, cityWindows, characterKits, characterSuitScreens, characterLightAndBreath, characterSmoothFaces, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, peterHomeStaging, peterHomeGreetings, peterHomeExchangeAndDoors, peterHomeTuningAndBackStepKey, peterHomeHallAndOpening, peterHomeBackStep, peterHomeGoals, setLayouts, setDressing, foleyPlaceholders, prologueP1, prologueP2, prologueFixes, prologueClosetToP2, walkToWork, walkToWorkFixes, walkToWorkEdges, walkToWorkSignLineAndWalkers, stayBrightWindowAndLeave, stayBrightSourceLighting, stayBrightTvAndLockRecheck, walkToWorkStillFigure, walkToWorkLookedAtLines, okoyeShop, okoyeBench, stayBright, stayBrightScare, cutscene, sceneFeelBroadcastAndDusk, fpArms, sceneDataStaging, prologueCrackAndSkip, prologueOpeningRoom, titleKeyArt, quitToTitle, quitConfirm, okoyeShopDusk, menuBackdropAndPlayTime, firstPersonHeldProps, prologueCandleCarryAndInserts, menuClockAndPauseObjective, heldPropsWarm, noCompileInCutscenes, nextScenePrefetch, stayBrightMarksAndDaylight, walkToWorkStoop, titleNoticeBenchAndEnd, prologueOpeningFraming, prologueCrackFraming, prologueOpeningGaze, pillarboxSurround, okoyeFaceKey, castFaceShading, apartmentDoorSeams, stayBrightObjectiveAfterBroadcast, streetCaptionsPaced, streetThreatCaptionsDrop, captionsClearOnSceneChange, validatorDebugOnly, closetRailVisible, controlsHintTiming, openingExamines, firstPersonHands, faceExpressions, peterHomeCountByHeading, peterHomeRound2AndCarry, peterHomeStarStickerAndCloth, peterHomeBackStepFaceFill, spawnLookAround, stayBrightNoPromptBeforeControl, interactFocusHysteresis, walkToWorkEnterShotClean, apartmentDressingForm, padGlyphFamilies, hudPlates, okoyeBurstFramed, promptClearAndHintAgain, ps1Materials, sceneTriangleBudget, benchRoute, cutsceneSkipHintAfterBlack, prologueHeldSetAndSilence, prologueDawnRise, stayBrightStareAndOneRecheck, walkToWorkSpawnAndHopscotch, longNight, morningAfter, nightTwoAmCall, nightLastCall, suitOverlay, scareLibrary, curfewWalk, nightCheckpointRestores, curfewDoorMirror, curfewRouteWalk, phonePanelStates, walkableFloodFill, curfewCallNeverLost, longNightSlamAlways, nightDreadBeats };
     try {
       if (ONLY) {
         for (const name of ONLY) {
@@ -10435,6 +10547,7 @@ const RENAMED_CHECKS = {
       await phonePanelStates(browser);
       await curfewCallNeverLost(browser);
       await longNightSlamAlways(browser);
+      await nightDreadBeats(browser);
       await okoyeBench(browser);
       await okoyeShopDusk(browser);
       await menuBackdropAndPlayTime(browser);

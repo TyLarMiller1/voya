@@ -26,6 +26,7 @@ p2__birds,p2,birds,amb.p2.birds,"(X=610,Y=-260,Z=200)",0.022,300,True,"the morni
 1_3__alley_bulb,1_3,alley_bulb,sfx.buzz.tube,"(X=1430,Y=6610,Z=310)",0.02,150,True,the alley's caged bulb: a thinner buzz at the end of the alley
 1_3__gutter_lamp,1_3,gutter_lamp,sfx.buzz.tube,"(X=-2635,Y=2600,Z=690)",0.03,300,True,"the guttering lamp's head on Cutler (sets.json curfew_route lamp_cutler_26s): its choke buzzing, dropping out with the light and catching again (curfewWalk.ts updateGutter)"
 1_3__checkpoint_works,1_3,checkpoint_works,sfx.buzz.tube,"(X=4700,Y=1600,Z=240)",0.018,200,True,the checkpoint's work lamp on the road-works trailer
+1_3__far_door,1_3,far_door,sfx.1_3.far_door,"(X=-1200,Y=7800,Z=400)",1.4,1000,False,"the long quiet after Peter's call, on Harlow before Cutler: a street door slams somewhere behind the east blocks, far off, once (trigger 1_3_far_door, then farDoorDelay s): someone else still out after curfew (FEEL p4r3 #9)"
 1_3__siren_west,1_3,siren_west,sfx.siren.distant,"(X=2000,Y=-6000,Z=2500)",0.34,4000,True,"the curfew sirens: the nearest, west over the roofs (rolloff off, a direction only)"
 1_3__siren_north,1_3,siren_north,sfx.siren.distant,"(X=14000,Y=4000,Z=3000)",0.22,6000,True,"a second siren further north, out of phase"
 1_3__siren_south,1_3,siren_south,sfx.siren.distant,"(X=-12000,Y=9000,Z=3000)",0.15,8000,True,"the third, far south-east: the city's whole grid going off"

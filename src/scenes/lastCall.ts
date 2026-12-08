@@ -24,9 +24,10 @@ const _ear = new THREE.Vector3();
  *  - 010-030: the same narration (030 waits on the kettle, as 1.5's does).
  *  - 040, "[Silence on the line ...]": his suit's static comes up on the line
  *    (`sfx.line.static` through the phone's loudspeaker, `lineStatic`), his footsteps a little
- *    louder in the quiet (`lineStepsSilence`), the room's beds start down (`bedsSilence`).
- *  - 080 on ("somebody's behind me"): the objective drops the routine for the window
- *    (`1_6_window`); Peter's 120 waits for her there (`1_6_window_seen`, timeout in data).
+ *    louder in the quiet (`lineStepsSilence`), the room's beds start down (`bedsSilence`). The
+ *    routine's objective goes down without its cue and no further chore comes up (FEEL p4r3 #5).
+ *  - 060 on ("Hang on."): the objective is the window (`1_6_window`); Peter's 120 waits for her
+ *    there (`1_6_window_seen`, timeout in data).
  *  - 100 ("it's bending"): the static on the line bends, its rate wandering (`bendDepth`).
  *  - 120 ("It's still there. Lee Lee, it's still..."): she freezes. FreezeRamp
  *    (apartmentNight/freezeRamp.ts) takes the walk away over `freezeMove` s and slows the look
@@ -59,6 +60,8 @@ export default class LastCall extends NightApartmentScene {
   private freeze = new FreezeRamp({ moveSeconds: 5, lookSeconds: 12, lookFloor: 0.12 });
   private frozenLocked = false;
   private broken = false;
+  /** From the silence on the line (040): the routine stops handing out chores (her attention is on the phone). */
+  private hushed = false;
   private bendT = -1;
   private bendStep = 0;
   private lineStatic: AudioHandle | null = null;
@@ -108,6 +111,7 @@ export default class LastCall extends NightApartmentScene {
     this.freeze.reset();
     this.frozenLocked = false;
     this.broken = false;
+    this.hushed = false;
     this.ended = false;
     this.bendT = -1;
     this.lineStatic = null;
@@ -123,13 +127,17 @@ export default class LastCall extends NightApartmentScene {
     return this.routine.windowSeen ? null : 'window';
   }
 
-  /** The routine still decides the objective until the break; after it, nothing but the window. */
-  protected override refreshObjective(ctx: GameContext): void {
-    if (this.broken && this.routine.windowSeen) {
+  /**
+   * The routine decides the objective until the line goes quiet (040): from there no chore (the
+   * line taken down without its cue; the kettle still boils and clicks on its own), until "Hang
+   * on." (060) gives her the window; once she has looked, nothing.
+   */
+  protected override refreshObjective(ctx: GameContext, quiet = false): void {
+    if ((this.hushed && !this.broken) || (this.broken && this.routine.windowSeen)) {
       if (ctx.objectives.current) ctx.objectives.clear();
       return;
     }
-    super.refreshObjective(ctx);
+    super.refreshObjective(ctx, quiet);
   }
 
   private playAtPhone(id: string, volume: number, loop = false): AudioHandle {
@@ -145,8 +153,11 @@ export default class LastCall extends NightApartmentScene {
         this.lineStatic.setVolume(this.lt.lineStatic, 2.5);
         this.steps?.setVolume(this.tune.stepsVolume * this.lt.lineStepsSilence, 2);
         this.bedsTo(this.lt.bedsSilence, 6);
+        this.hushed = true;
+        this.refreshObjective(ctx);
         break;
-      case '1_6_080_peter':
+      case '1_6_060_peter':
+        // "Hang on.": her attention follows his, to the window
         this.broken = true;
         this.refreshObjective(ctx);
         break;

@@ -387,7 +387,85 @@
     },
     "AtlasCell": -1,
     "FogFloor": 0,
-    "Note": "the street lamp's sodium pool on the far pavement (the figure stands in it in 1.5)"
+    "Note": "the street lamp's sodium pool on the far pavement, and its throw across the wet road out to where the figure stands in 1.5 (the second quad)"
+  },
+  {
+    "Name": "1_5__lamp_pool__1",
+    "OwnerKind": "scene",
+    "Owner": "1_5",
+    "Id": "lamp_pool",
+    "Variant": "",
+    "Quad": 1,
+    "Color": "#ffa04a",
+    "Opacity": 0.26,
+    "Falloff": "radial",
+    "Location": {
+      "X": 1260,
+      "Y": 135,
+      "Z": -795
+    },
+    "SizeCm": {
+      "X": 320,
+      "Y": 700
+    },
+    "Normal": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Up": {
+      "X": 1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Brightness": 0.42,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
+    "Note": "the street lamp's sodium pool on the far pavement, and its throw across the wet road out to where the figure stands in 1.5 (the second quad)"
+  },
+  {
+    "Name": "1_5__figure_spill__0",
+    "OwnerKind": "scene",
+    "Owner": "1_5",
+    "Id": "figure_spill",
+    "Variant": "",
+    "Quad": 0,
+    "Color": "#b4c8e8",
+    "Opacity": 0.55,
+    "Falloff": "radial",
+    "Location": {
+      "X": 1025,
+      "Y": 128,
+      "Z": -797.5
+    },
+    "SizeCm": {
+      "X": 120,
+      "Y": 100
+    },
+    "Normal": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Up": {
+      "X": 1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Brightness": 1,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
+    "Note": "the figure's chest screen thrown cold on the wet asphalt at its feet (shown with it, gone with it)"
   },
   {
     "Name": "1_6__lamp_pool__0",

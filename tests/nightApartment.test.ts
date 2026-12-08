@@ -101,8 +101,8 @@ describe('1.5 / 1.6 data', () => {
         const f = l.waitFor?.flag;
         if (!f) continue;
         const set = S[sid].interactables?.some((i) => i.actions?.some((a) => a.do === 'flag' && a.key === f));
-        // the window flag is the scene's own look test (NightApartmentScene)
-        expect(set || f === `${sid}_window_seen`, `${sid} waits on ${f}`).toBe(true);
+        // the window flag is the scene's own look test, the locks flag its own lock count (NightApartmentScene)
+        expect(set || f === `${sid}_window_seen` || f === `${sid}_locks_done`, `${sid} waits on ${f}`).toBe(true);
         expect(l.waitFor?.timeout, `${l.id} has a timeout`).toBeGreaterThan(0);
       }
     }

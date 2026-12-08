@@ -1320,6 +1320,28 @@
     "Auto": false
   },
   {
+    "Name": "1_3__1_3_far_door__Actions__0",
+    "OwnerTable": "DT_Triggers",
+    "Owner": "1_3__1_3_far_door",
+    "List": "Actions",
+    "Index": 0,
+    "Do": "emit",
+    "Id": "",
+    "Flag": "",
+    "ValueIsNumber": false,
+    "BoolValue": false,
+    "NumberValue": 0,
+    "Event": "1_3.far_door",
+    "Sequence": "",
+    "Asset": "",
+    "Spawn": "",
+    "FadeOut": -1,
+    "FadeIn": -1,
+    "PayloadJson": "",
+    "On": false,
+    "Auto": false
+  },
+  {
     "Name": "1_3__1_3_cutler__Actions__0",
     "OwnerTable": "DT_Triggers",
     "Owner": "1_3__1_3_cutler",

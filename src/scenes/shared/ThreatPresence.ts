@@ -252,6 +252,6 @@ export class ThreatPresence {
     const clear = dist - 0.45;
     if (clear <= 0.05) return false;
     _dir.divideScalar(dist);
-    return this.collision.raycast(_eye, _dir, clear) !== null;
+    return this.collision.raycast(_eye, _dir, clear, true) !== null;
   }
 }

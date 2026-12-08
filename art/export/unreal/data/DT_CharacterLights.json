@@ -228,14 +228,14 @@
     "Scene": "1_5",
     "Rig": "figure_lamp",
     "Fill": {
-      "R": 0.62,
-      "G": 0.38,
-      "B": 0.14
+      "R": 0.78,
+      "G": 0.47,
+      "B": 0.17
     },
     "Direction": {
-      "X": 0.15,
-      "Y": 0.55,
-      "Z": 1
+      "X": 0.1,
+      "Y": -0.6,
+      "Z": 0.8
     },
     "Wrap": 0.25,
     "Body": 0.5,
@@ -253,7 +253,7 @@
       "B": 0.19
     },
     "ScreenReachCm": 75,
-    "Note": "the figure under the street lamp: the sodium head straight above it on its shoulders and its face (tipped up at her window, so the key leans to the front), the chest screen's cold glow under its chin and on its hands; from three floors up it is a face looking up, not a cut-out"
+    "Note": "the figure in the road in front of the street lamp: the sodium head above and behind it a rim on its shoulders, the crown of its upturned head and its back (what she sees from three floors up), the chest screen's cold glow under its chin and on its hands; from three floors up it is a face looking up, not a cut-out"
   },
   {
     "Name": "1_6__leah_lamp",

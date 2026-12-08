@@ -1720,6 +1720,22 @@
     "Note": "held in view this long before Leah has seen it (and says so on the call)"
   },
   {
+    "Name": "1_3__farDoorDelay",
+    "Scene": "1_3",
+    "Key": "farDoorDelay",
+    "Value": 1.5,
+    "Unit": "s",
+    "Note": "on Harlow before Cutler (trigger 1_3_far_door), this long, then the far door slams (sounds far_door)"
+  },
+  {
+    "Name": "1_3__alleyGoneNear",
+    "Scene": "1_3",
+    "Key": "alleyGoneNear",
+    "Value": 650,
+    "Unit": "cm",
+    "Note": "the alley figure: once she has come this close (up to the site fence across the alley, sets.json alley_fence_*, ~4.9 m from it at the nearest) it is gone the next time it is out of her view: it is waiting on the next street"
+  },
+  {
     "Name": "1_3__figurePitch",
     "Scene": "1_3",
     "Key": "figurePitch",
@@ -2299,9 +2315,17 @@
     "Name": "1_5__windowLeanFov",
     "Scene": "1_5",
     "Key": "windowLeanFov",
-    "Value": 52,
+    "Value": 32,
     "Unit": "deg",
-    "Note": "at the window looking down at the street she leans in: the view eases to this vertical FOV (65 her own), so the pavement under the lamp reads"
+    "Note": "at the window looking down at the street she leans in: the view eases to this vertical FOV (65 her own), so the figure in the road reads (FEEL p4r3 #1: at 52 it was 2.5 px tall at 320x240)"
+  },
+  {
+    "Name": "1_5__windowLeanDolly",
+    "Scene": "1_5",
+    "Key": "windowLeanDolly",
+    "Value": 30,
+    "Unit": "cm",
+    "Note": "and her eye goes this far over the radiator toward the glass (and a quarter of it down), so she can see down past the sill to the road under the window (player.leanTarget; stops 0.2 m short of the pane)"
   },
   {
     "Name": "1_5__windowLeanDot",
@@ -2486,6 +2510,14 @@
     "Value": 52,
     "Unit": "deg",
     "Note": "at the window looking down at the street she leans in: the view eases to this vertical FOV (65 her own), so the pavement under the lamp reads"
+  },
+  {
+    "Name": "1_6__windowLeanDolly",
+    "Scene": "1_6",
+    "Key": "windowLeanDolly",
+    "Value": 30,
+    "Unit": "cm",
+    "Note": "as in 1.5: her eye goes this far over the radiator toward the glass while she leans (player.leanTarget)"
   },
   {
     "Name": "1_6__windowLeanDot",
@@ -2846,6 +2878,30 @@
     "Value": 1.3,
     "Unit": "s",
     "Note": "the crackle's warning before the screen comes on"
+  },
+  {
+    "Name": "1_7__suitBurstWait",
+    "Scene": "1_7",
+    "Key": "suitBurstWait",
+    "Value": 9,
+    "Unit": "s",
+    "Note": "after the warning the burst waits for her to look at the hook (within suitViewDeg, in the clear) at most this long: it comes on in her view, not behind her (FEEL p4r3 #7)"
+  },
+  {
+    "Name": "1_7__suitViewDeg",
+    "Scene": "1_7",
+    "Key": "suitViewDeg",
+    "Value": 22,
+    "Unit": "deg",
+    "Note": "the hook counts as in her view within this angle of its centre"
+  },
+  {
+    "Name": "1_7__suitWarnAgain",
+    "Scene": "1_7",
+    "Key": "suitWarnAgain",
+    "Value": 3,
+    "Unit": "s",
+    "Note": "while the burst waits, the warning crackle by the door again this often (it turns her)"
   },
   {
     "Name": "1_7__suitPostStatic",

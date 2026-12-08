@@ -2708,12 +2708,12 @@
     "Scene": "1_5",
     "Mark": "figure",
     "Location": {
-      "X": 1435,
-      "Y": 105,
+      "X": 1060,
+      "Y": 130,
       "Z": -800
     },
-    "Yaw": -173.5007,
-    "MeshYaw": 96.4993,
+    "Yaw": -168.8262,
+    "MeshYaw": 101.1738,
     "HasFace": true,
     "FaceLocation": {
       "X": 250,
@@ -2727,7 +2727,7 @@
       "Y": 0,
       "Z": 0
     },
-    "Note": "the suited figure off the kerb at the near edge of the lamp's pool, three floors down, face up at her window (shown unseen in the call's second half, gone when it ends); a step nearer than the far pavement and its screen bright (figureScreenGain) so from the sill it is 12+ px tall and reads (FEEL p4r1 #2)"
+    "Note": "the suited figure in the middle of the empty road below her window, standing on the street lamp's long reflection in the wet asphalt (sets.json apartment glow street_wet), face up at her window (shown unseen in the call's second half, gone when it ends); a dark shape on the light with its chest screen the brightest cold thing in the street: leaning in at the glass (windowLeanFov 32, windowLeanDolly 0.3) it stands about 40 px tall at 320x240 (FEEL p4r3 #1: on the far pavement it was 2.5 px)"
   },
   {
     "Name": "1_6__leah_couch",

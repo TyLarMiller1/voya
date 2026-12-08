@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import * as THREE from 'three';
 import { FollowerSteps, SCARE_DEFAULTS, calmLevel, cutoutLevel, flickerLevel, looksAt, mirrorPoint, patternLevel, pathLength, pointOnPath, projectOnPath } from '../src/scares/scareLogic';
-import { ScareSystem, scareFlag } from '../src/scares/ScareSystem';
+import { JUMP_LOW_HOLD, ScareSystem, scareFlag } from '../src/scares/ScareSystem';
 import { EventBus } from '../src/core/EventBus';
 import type { GameEvents } from '../src/core/events';
 import { Flags } from '../src/core/Flags';
@@ -153,6 +153,12 @@ function rig(scares: ScaresData, sceneId = 'test_room') {
     },
     renderer: { setStaticCut: vi.fn(), setStatic: vi.fn() },
     settings: { get: () => false },
+    hud: {
+      captionLow: false,
+      setCaptionLow(on: boolean) {
+        this.captionLow = on;
+      },
+    },
   } as unknown as GameContext;
   const sys = new ScareSystem();
   sys.init(ctx);
@@ -235,5 +241,29 @@ describe('ScareSystem', () => {
     for (let i = 0; i < 180; i++) sys.update(1 / 60);
     expect(figure.visible).toBe(false);
     expect(pane.position.length()).toBeLessThan(1e-9);
+  });
+
+  it("a jump puts the caption band low from its hit until JUMP_LOW_HOLD s after it ends (FEEL p4r3 #3); a band a scene set low stays the scene's", async () => {
+    const jump: ScaresData = { version: 1, scares: { j: { kind: 'windowSlam', scene: 'test_room', target: 'win', jump: true, hold: 0.5 }, k: { kind: 'windowSlam', scene: 'test_room', target: 'win', jump: true, hold: 0.5 } } };
+    const { sys, ctx } = rig(jump);
+    sys.target('win', { pane: new THREE.Object3D(), figure: new THREE.Object3D() });
+    const p = sys.play('j');
+    expect(ctx.hud.captionLow).toBe(true);
+    let t = 0;
+    while (sys.isRunning('j') && t < 5) {
+      sys.update(1 / 60);
+      t += 1 / 60;
+    }
+    expect(await p).toBe(true);
+    expect(ctx.hud.captionLow).toBe(true);
+    for (let i = 0; i < Math.round((JUMP_LOW_HOLD - 0.1) * 60); i++) sys.update(1 / 60);
+    expect(ctx.hud.captionLow).toBe(true);
+    for (let i = 0; i < 12; i++) sys.update(1 / 60);
+    expect(ctx.hud.captionLow).toBe(false);
+    // the scene had it low already: left low
+    ctx.hud.setCaptionLow(true);
+    void sys.play('k');
+    for (let i = 0; i < Math.round((JUMP_LOW_HOLD + 3) * 60); i++) sys.update(1 / 60);
+    expect(ctx.hud.captionLow).toBe(true);
   });
 });

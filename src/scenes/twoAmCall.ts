@@ -16,7 +16,11 @@ import { bakeCharacterLight } from './shared/characterLight';
  * the window, `1_5_window_seen`), the kettle, the locks, the tea, the window.
  *
  * This scene adds the figure (scenes.json 1_5 mark `figure`): a suited eater standing in the
- * sodium pool on the far pavement, three floors down, face up toward her window, too still.
+ * middle of the empty road below her window, three floors down, on the street lamp's long
+ * reflection in the wet asphalt (a dark shape on the light, its chest screen the brightest cold
+ * thing in the street, its spill on the road at its feet: scenes.json glows `figure_spill`; the
+ * lamp's throw reaches it: `lamp_pool`'s second quad), face up toward her window, too still.
+ * Leaning in at the glass (windowLeanFov, windowLeanDolly) it stands ~45 px tall at 320x240.
  * Dread, not a jump scare: it is put there only while the street is out of her view (once the
  * locks are done or the tea is poured, i.e. in the second half of the call), so she finds it
  * when she goes to the window as she does every night; nothing moves, nothing sounds (it is
@@ -51,6 +55,8 @@ export default class TwoAmCall extends NightApartmentScene {
   protected readonly sleeps = true;
 
   private figure!: THREE.Object3D;
+  /** Its screen's cold spill on the wet road at its feet (scenes.json 1_5 glows figure_spill): shown and gone with it. */
+  private spill!: THREE.Mesh;
   private readonly figHead = new THREE.Vector3();
   private shown = false;
   private gone = false;
@@ -81,13 +87,16 @@ export default class TwoAmCall extends NightApartmentScene {
   }
 
   /**
-   * The call holds before "I'm at the door" until she has looked down at the street (dialogue.json
+   * The call holds before "You laughed" until the door is locked (1_5_070 waitFor, 22 s at most) and
+   * before "I'm at the door" until she has looked down at the street (dialogue.json
    * 1_5_090 waitFor, 40 s at most): meanwhile his steps and his breath come up on the speaker
    * (`lineStepsWaitVolume`), so the line stays alive and he is still out there walking.
    */
   protected override onCallLine(_ctx: GameContext, id: string): void {
     if (id === '1_5_080_leah' && !this.routine.windowSeen) this.lineWait(true);
-    else if (id === '1_5_090_peter') this.lineWait(false);
+    // "You laughed" waits on the locks (dialogue.json 1_5_070 waitFor): his walk comes up meanwhile
+    else if (id === '1_5_060_leah' && this.routine.locks !== 0b111) this.lineWait(true);
+    else if (id === '1_5_070_peter' || id === '1_5_090_peter') this.lineWait(false);
   }
 
   private lineWait(on: boolean): void {
@@ -116,6 +125,8 @@ export default class TwoAmCall extends NightApartmentScene {
       if (s.isMesh && (s.name === 'screen_front' || s.name === 'screen_back')) this.liveScreen(s, undefined, this.ft.screenGain, FIG_SCREEN_TINT);
     });
     this.figure.visible = false;
+    this.spill = this.sceneGlow('figure_spill');
+    this.spill.visible = false;
     this.figHead.set(m.pos[0], m.pos[1] + 1.55, m.pos[2]);
   }
 
@@ -126,7 +137,7 @@ export default class TwoAmCall extends NightApartmentScene {
     this.seenT = -1;
     this.stuttering = false;
     this.fridgeStopped = false;
-    this.figure.visible = false;
+    this.showFigure(false);
     this.suitBase = 0.45;
     this.set.streetLampMat.emissiveIntensity = 1;
     this.poolMat.opacity = this.poolBase;
@@ -162,7 +173,7 @@ export default class TwoAmCall extends NightApartmentScene {
   protected override onCallEnded(ctx: GameContext): void {
     if (!this.shown || this.gone) {
       this.gone = true;
-      this.figure.visible = false;
+      this.showFigure(false);
       void this.sleepLater(ctx);
       return;
     }
@@ -215,7 +226,7 @@ export default class TwoAmCall extends NightApartmentScene {
 
   private vanish(ctx: GameContext): void {
     this.gone = true;
-    this.figure.visible = false;
+    this.showFigure(false);
     this.suitHiss?.setRate(1, 2.5);
     void ctx;
   }
@@ -225,7 +236,7 @@ export default class TwoAmCall extends NightApartmentScene {
     // ---- put it there, unseen, in the second half of the call
     if (!this.shown && r.answered && !r.callOver && (r.locks === 0b111 || r.poured) && !this.streetInView()) {
       this.shown = true;
-      this.figure.visible = true;
+      this.showFigure(true);
     }
     // ---- seen: the room answers (the suit's screen, the fridge cutting out)
     if (this.seenT >= 0 && !this.gone) {
@@ -243,6 +254,11 @@ export default class TwoAmCall extends NightApartmentScene {
       this.seenT = -1;
       this.fridgeTo(1, 4);
     }
+  }
+
+  private showFigure(on: boolean): void {
+    this.figure.visible = on;
+    this.spill.visible = on;
   }
 
   private fridgeTo(k: number, s: number): void {

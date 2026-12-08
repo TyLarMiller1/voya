@@ -11,6 +11,9 @@ import { windowSlam } from './kinds/windowSlam';
 import { reflection } from './kinds/reflection';
 import { footstepsStop } from './kinds/footstepsStop';
 
+/** After a jump scare ends, its captions stay in the low band this long (s, game time) before the band comes back up. */
+export const JUMP_LOW_HOLD = 3;
+
 /** The jump sting (the one sound played with `{ scare: true }`). */
 export const SCARE_STING = 'sfx.scare.sting';
 /** Audio a scene with scares lists in its `assets` (ScareSystem plays them). */
@@ -57,6 +60,8 @@ interface Running {
  * Jump scares (`jump: true`) play the sting with `{ scare: true }` audio (the scare bus: never
  * ducked, no make-up) at the moment the kind decides (the hit, the figure appearing). The demo
  * has exactly three (1.3 reflection, 1.7 windowSlam, 2.7): validation fails over MAX_JUMP_SCARES.
+ * A jump puts the caption band low (`hud.setCaptionLow`) from its start to JUMP_LOW_HOLD s after its
+ * end, so its slam's caption never covers the hit (unless the band was low already: then it is the scene's).
  * Events: `scare:start { id, kind, jump }`, `scare:end { id, kind, completed }`.
  * Unreal: a ScareSubsystem (World Subsystem) reading DT_Scares; each kind a component or a
  * Level Sequence; the "played" set saved with the flags.
@@ -69,6 +74,9 @@ export class ScareSystem implements System {
   private readonly playedVisit = new Set<ScareId>();
   private readonly running: Running[] = [];
   private sceneId: string | null = null;
+  /** A jump scare put the caption band low (it was not already): held while it runs and JUMP_LOW_HOLD s after. */
+  private lowSet = false;
+  private lowHold = -1;
 
   init(ctx: GameContext): void {
     this.ctx = ctx;
@@ -134,6 +142,14 @@ export class ScareSystem implements System {
     if (!runner) return Promise.resolve(false);
     if ((def.once ?? 'save') === 'visit') this.playedVisit.add(id);
     else ctx.flags.set(scareFlag(id), true);
+    // a jump's captions (its slam, the scene's own) go to the low band: nothing over the hit's frame
+    if (def.jump) {
+      if (!ctx.hud.captionLow) {
+        ctx.hud.setCaptionLow(true);
+        this.lowSet = true;
+      }
+      this.lowHold = Infinity;
+    }
     return new Promise<boolean>((resolve) => {
       this.running.push({ id, def, runner, resolve });
       ctx.events.emit('scare:start', { id, kind: def.kind, jump: !!def.jump });
@@ -206,11 +222,19 @@ export class ScareSystem implements System {
     const r = this.running[i];
     this.running.splice(i, 1);
     r.runner.stop();
+    if (r.def.jump && !this.running.some((o) => o.def.jump)) this.lowHold = JUMP_LOW_HOLD;
     this.ctx.events.emit('scare:end', { id: r.id, kind: r.def.kind, completed });
     r.resolve(completed);
   }
 
   update(dt: number): void {
+    if (this.lowHold > 0 && this.lowHold !== Infinity) {
+      this.lowHold -= dt;
+      if (this.lowHold <= 0 && this.lowSet) {
+        this.lowSet = false;
+        this.ctx.hud.setCaptionLow(false);
+      }
+    }
     for (let i = this.running.length - 1; i >= 0; i--) {
       const r = this.running[i];
       if (r.runner.update(dt)) this.finish(i, true);
@@ -225,6 +249,8 @@ export class ScareSystem implements System {
 
   onSceneExit(): void {
     this.stop();
+    this.lowSet = false;
+    this.lowHold = -1;
     this.slots.forEach((s) => s.dispose());
     this.slots.clear();
     this.targets.clear();

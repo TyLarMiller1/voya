@@ -319,6 +319,18 @@ export class PlayerController implements System {
   fovRate = 4;
 
   /**
+   * A scene's lean (metres), or null for none (SceneManager clears it on scene exit): the eye
+   * moves this far forward along the view's heading and a quarter of it down, eased at
+   * `leanRate` (1/s, exponential), while the body stays where it stands: Leah leaning over the
+   * radiator to the glass (1.5's window). The scene keeps it short of any surface in front of
+   * her eye (the camera has no collision of its own). Unreal: a camera offset on the
+   * PlayerCameraManager (or the camera component's relative location), interpolated.
+   */
+  leanTarget: number | null = null;
+  leanRate = 2;
+  private leanAmt = 0;
+
+  /**
    * True: the body is out of play (the end card, a held title shot): no movement, gravity,
    * look, footsteps, landings or breath; the camera stays where it is. SceneManager clears
    * it on scene exit. Unreal: DisableInput + the movement component's MOVE_None.
@@ -407,6 +419,7 @@ export class PlayerController implements System {
     this.breathLock = 0;
     this.lastEmittedStamina = -1; // re-announce on the next update
     this.edgeFrames = 0;
+    this.leanAmt = 0;
     this.resting = true;
     this.fallNet.reset(pos[0], pos[1], pos[2]);
     this.catchT = -1;
@@ -878,7 +891,9 @@ export class PlayerController implements System {
     const y = this.position.y + this.eye + bobY + breathY + this.dip * k + this.stepOffset;
     const cx = Math.cos(this.yaw);
     const sz = -Math.sin(this.yaw);
-    this.camera.position.set(this.position.x + cx * sway, y, this.position.z + sz * sway);
+    this.leanAmt = dt > 0 ? damp(this.leanAmt, this.leanTarget ?? 0, this.leanRate, dt) : (this.leanTarget ?? 0);
+    const ln = this.leanAmt;
+    this.camera.position.set(this.position.x + cx * sway - Math.sin(this.yaw) * ln, y - ln * 0.25, this.position.z + sz * sway - Math.cos(this.yaw) * ln);
     const pitch = THREE.MathUtils.clamp(this.pitch + nod + breathPitch + droop + driftPitch, -1.5, 1.5);
     this.camera.rotation.set(pitch, this.yaw + driftYaw, roll + lean, 'YXZ');
 

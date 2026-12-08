@@ -792,6 +792,30 @@
     "OnExitCount": 0
   },
   {
+    "Name": "1_3__1_3_far_door",
+    "Scene": "1_3",
+    "Id": "1_3_far_door",
+    "Shape": "box",
+    "Location": {
+      "X": -600,
+      "Y": 5100,
+      "Z": 150
+    },
+    "BoxExtent": {
+      "X": 200,
+      "Y": 700,
+      "Z": 150
+    },
+    "After": 0,
+    "Once": true,
+    "Condition": "",
+    "Actions": "[{\"do\":\"emit\",\"event\":\"1_3.far_door\"}]",
+    "OnExit": "",
+    "ConditionRow": "",
+    "ActionCount": 1,
+    "OnExitCount": 0
+  },
+  {
     "Name": "1_3__1_3_cutler",
     "Scene": "1_3",
     "Id": "1_3_cutler",

@@ -194,6 +194,20 @@ describe('CollisionWorld', () => {
     expect(hit?.dist).toBeCloseTo(2);
     expect(w.raycast(new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 0, -1), 1)).toBeNull();
   });
+
+  it('a seeThrough box (chain-link) blocks a ray but not a line of sight (sight = true), and still blocks her body', () => {
+    const w = new CollisionWorld();
+    const fence = w.addBox(box([-1, 0, -3], [1, 2, -2.9]));
+    fence.seeThrough = true;
+    const back = w.addBox(box([-1, 0, -8], [1, 2, -7]));
+    const o = new THREE.Vector3(0, 1, 0);
+    const d = new THREE.Vector3(0, 0, -1);
+    expect(w.raycast(o, d, 10)?.box).toBe(fence);
+    expect(w.raycast(o, d, 10, true)?.box).toBe(back);
+    const p = new THREE.Vector3(0, 0, -2.7);
+    w.resolveCircle(p, 0.3, 0, 1.6, 0.3);
+    expect(p.z).toBeGreaterThan(-2.65);
+  });
 });
 
 describe('makeStateSetter (ctx.setState): a correction made inside game:state is queued, never nested (ENG r2 #7)', () => {

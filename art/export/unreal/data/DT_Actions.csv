@@ -59,6 +59,7 @@ p1__p1_barricade__Actions__1,DT_Interactables,p1__p1_barricade,Actions,1,emit,,,
 1_3__1_3_sirens_late__Actions__0,DT_Triggers,1_3__1_3_sirens_late,Actions,0,emit,,,False,False,0,1_3.sirens,,,,-1,-1,,False,False
 1_3__1_3_figure_arm__Actions__0,DT_Triggers,1_3__1_3_figure_arm,Actions,0,emit,,,False,False,0,1_3.figure_arm,,,,-1,-1,,False,False
 1_3__1_3_alley_passed__Actions__0,DT_Triggers,1_3__1_3_alley_passed,Actions,0,emit,,,False,False,0,1_3.alley_passed,,,,-1,-1,,False,False
+1_3__1_3_far_door__Actions__0,DT_Triggers,1_3__1_3_far_door,Actions,0,emit,,,False,False,0,1_3.far_door,,,,-1,-1,,False,False
 1_3__1_3_cutler__Actions__0,DT_Triggers,1_3__1_3_cutler,Actions,0,emit,,,False,False,0,1_3.cutler,,,,-1,-1,,False,False
 1_3__1_3_cutler__Actions__1,DT_Triggers,1_3__1_3_cutler,Actions,1,checkpoint,1_3_cutler,,False,False,0,,,,cutler,-1,-1,,False,False
 1_3__1_3_next_passed__Actions__0,DT_Triggers,1_3__1_3_next_passed,Actions,0,emit,,,False,False,0,1_3.next_passed,,,,-1,-1,,False,False

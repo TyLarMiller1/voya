@@ -198,7 +198,7 @@ export default class CurfewWalk extends BaseScene {
     ...this.setAssets('curfew_route'),
     'model.figure', 'model.leah',
     'amb.rain.distant', 'amb.street.wind', 'amb.street.traffic', 'sfx.siren.distant', 'sfx.buzz.tube', 'sfx.shop.door',
-    'sfx.static.suit', 'sfx.door.shut', 'sfx.1_3.keys', 'sfx.1_3.door_open',
+    'sfx.static.suit', 'sfx.door.shut', 'sfx.1_3.keys', 'sfx.1_3.door_open', 'sfx.1_3.far_door',
     'sfx.footstep.concrete', 'sfx.footstep.water', 'sfx.voice.murmur', 'sfx.phone.ring', 'sfx.phone.pickup', 'amb.phone.line',
     ...SUIT_ASSETS, ...SCARE_ASSETS,
   ];
@@ -325,6 +325,10 @@ export default class CurfewWalk extends BaseScene {
   private skyNight = 0.45;
   private seenRange = 26;
   private seenHold = 0.45;
+  /** Within this of the alley figure (the fence keeps her ~4.9 m off), it is gone the next time it is out of her view. */
+  private alleyGoneNear = 6.5;
+  /** She has come that close (this visit). */
+  private alleyClose = false;
   /** Peter's call's line ids in order (dialogue.json 1_3_call), for the resume point saved in flag CALL_LINE_FLAG. */
   private callLines: string[] = [];
   /** A restore resumes the call from this line (null: from the start). */
@@ -370,6 +374,7 @@ export default class CurfewWalk extends BaseScene {
     this.skyNight = this.tv('skyNight', 0.45);
     this.seenRange = this.tv('seenRange', 26);
     this.seenHold = this.tv('seenHold', 0.45);
+    this.alleyGoneNear = this.tv('alleyGoneNear', 6.5);
     this.duckDb = this.tv('bedDuckDb', -9);
     this.duckFrom = this.tv('bedDuckFrom', 8);
     this.duckTo = this.tv('bedDuckTo', 2);
@@ -430,6 +435,8 @@ export default class CurfewWalk extends BaseScene {
           if (p.emit === 'lamp') lenses.push(...parts.emits);
           if (p.name === 'leah_door_glass') glass = parts;
           if (!p.name) return;
+          // the site fence across the alley: the figure is seen and heard through the wire
+          if (p.name.startsWith('alley_fence')) for (const c of parts.colliders) c.seeThrough = true;
           for (const def of signLight) {
             const sep = def.socket ? def.socket.indexOf(':') : -1;
             if (sep < 0 || def.socket!.slice(0, sep) !== p.name) continue;
@@ -531,6 +538,8 @@ export default class CurfewWalk extends BaseScene {
     this.threat = new ThreatPresence({
       owner: THREAT_OWNER, pos: this.figPos, collision: this.collision, gain: this.tv('figureGain', 1.15),
       pitch: { base: this.tv('figurePitch', 0.93), rise: 0.03 },
+      // passing it at arm's length: a still figure's static close by, not the generic roar (FEEL p4r3 #8)
+      onNear: (c) => void c.audio.caption('sfx.1_3.figure_near'),
     });
 
     // Leah, for her own reflection (drawn in the glass only)
@@ -586,6 +595,7 @@ export default class CurfewWalk extends BaseScene {
     this.exitRequested = null;
     this.figAt = 0;
     this.alleyArmed = this.alleyGone = this.nextArmed = this.nextPassed = this.nextGone = this.sawFigure = false;
+    this.alleyClose = false;
     this.seenT = 0;
     this.winDone = 0;
     this.figure.visible = false;
@@ -678,10 +688,21 @@ export default class CurfewWalk extends BaseScene {
       else if (event === '1_3.her_street') this.nextPassed = this.inHerStreet = true;
       else if (event === '1_3.call_missed') this.callWasMissed(ctx);
       else if (event === '1_3.door') void this.doorBeat(ctx);
+      else if (event === '1_3.far_door') void this.farDoor();
     });
   }
 
   // ---------------------------------------------------------------- beats
+
+  /**
+   * The quiet stretch on Harlow after the call: a street door slams once, far off behind the east
+   * blocks (scenes.json sounds far_door, `farDoorDelay` s after trigger 1_3_far_door). Only while
+   * she is still walking.
+   */
+  private async farDoor(): Promise<void> {
+    if (!(await this.wait(this.tv('farDoorDelay', 1.5)))) return;
+    if (this.phase === 'walk') this.playSound('far_door');
+  }
 
   private startSirens(ctx: GameContext, quiet: boolean): void {
     if (this.sirensAt >= 0) return;
@@ -756,6 +777,8 @@ export default class CurfewWalk extends BaseScene {
     this.unparkGlassOverride();
     this.glassMode = true;
     ctx.player.lookLimit = null;
+    // Jump 1's captions in the low band, under the pane (the figure's chest screen sits in its lower third)
+    ctx.hud.setCaptionLow(true);
     // the key; her eyes come up from the lock to the glass; the suit drops to silence (the
     // silence before the scare); the sirens dip
     if (!(await this.wait(this.tv('glassBeat', 1.4) * 0.3))) return;
@@ -779,6 +802,8 @@ export default class CurfewWalk extends BaseScene {
     }
     if (!(await this.wait(this.tv('glassBeat', 1.4) * 0.15))) return;
     ctx.suit.drop(this.tv('glassBeat', 1.4) * 0.55 + 0.15);
+    // the key's sound is over: its caption goes with it, so nothing is up in the glass's frame
+    ctx.audio.uncaption('sfx.1_3.keys');
     // her own screen in the glass goes dark with it and stays low: the only static in the glass
     // is then the one over her shoulder
     for (const m of this.leahScreens) this.screenGain(m, LEAH_SCREEN_GLASS);
@@ -1079,12 +1104,13 @@ export default class CurfewWalk extends BaseScene {
     const d = _dir.length();
     if (d > range) return false;
     _dir.divideScalar(d);
-    return this.collision.raycast(_eye, _dir, Math.max(0, d - 0.5)) === null;
+    return this.collision.raycast(_eye, _dir, Math.max(0, d - 0.5), true) === null;
   }
 
   private updateFigure(dt: number, ctx: GameContext, playing: boolean): void {
     const far = this.culler.far;
-    // the alley: there once armed and she is not looking; gone (unseen) once she is on Cutler
+    // the alley: there once armed and she is not looking; gone (unseen) once she is on Cutler, or
+    // once she has come up to the fence (alleyGoneNear) and looked away
     if (this.figAt === 0 && this.alleyArmed && !this.alleyGone && !this.nextArmed) {
       _v.set(this.figMarks[0], this.figMarks[1] + 1.15, this.figMarks[2]);
       if (!this.seen(ctx, _v, 1.3, far)) this.showFigure(ctx, 1);
@@ -1093,7 +1119,10 @@ export default class CurfewWalk extends BaseScene {
       const inView = playing && this.seen(ctx, this.figPos, SEEN_FRAME, this.seenRange);
       this.seenT = inView ? this.seenT + dt : Math.max(0, this.seenT - dt * 0.5);
       if (!this.sawFigure && this.seenT >= this.seenHold) this.markSeen(ctx, true);
-      if (this.nextArmed && !this.seen(ctx, this.figPos, 1.3, far)) {
+      // up to the fence across the alley: the next time she looks away it is not there any more
+      // (it is waiting on the next street); and once she is on Cutler, gone either way
+      if (playing && this.threat.distance <= this.alleyGoneNear) this.alleyClose = true;
+      if ((this.nextArmed || (this.alleyClose && !inView)) && !this.seen(ctx, this.figPos, 1.3, far)) {
         this.alleyGone = true;
         this.hideFigure(ctx);
       }

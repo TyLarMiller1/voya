@@ -30,6 +30,12 @@ export interface BoxCollider {
    * a footfall (PlayerController emits player:brush). Its top is not ground.
    */
   soft?: boolean;
+  /**
+   * Chain-link (1.3's fence across the alley): blocks her body but not sight or sound: a raycast
+   * with `sight` passes through it (a figure seen and heard through the wire). Set by the scene on
+   * the colliders placeProp returns.
+   */
+  seeThrough?: boolean;
 }
 
 const _local = new THREE.Vector3();
@@ -71,7 +77,7 @@ export class CollisionWorld {
    * over `boxes` stay monomorphic, so reading `b.rotY` or `b.min.y` never boxes a double (the varied literal shapes made those loads megamorphic, ~0.3 KB of garbage a frame).
    */
   addBox(c: BoxCollider): BoxCollider {
-    const b: BoxCollider = { min: c.min, max: c.max, rotY: c.rotY ?? 0, surface: c.surface, name: c.name ?? '', soft: !!c.soft };
+    const b: BoxCollider = { min: c.min, max: c.max, rotY: c.rotY ?? 0, surface: c.surface, name: c.name ?? '', soft: !!c.soft, seeThrough: !!c.seeThrough };
     this.boxes.push(b);
     return b;
   }
@@ -466,9 +472,10 @@ export class CollisionWorld {
 
   /**
    * Ray against the boxes (rotated boxes are tested in their own frame). Used for
-   * interaction and view cones. Allocation-free: the returned object is reused.
+   * interaction and view cones. `sight`: a line of sight or of sound, which passes `seeThrough`
+   * boxes (chain-link). Allocation-free: the returned object is reused.
    */
-  raycast(origin: THREE.Vector3, dir: THREE.Vector3, maxDist: number): Readonly<RayHit> | null {
+  raycast(origin: THREE.Vector3, dir: THREE.Vector3, maxDist: number, sight = false): Readonly<RayHit> | null {
     let bestDist = Infinity;
     let bestBox: BoxCollider | null = null;
     this.ensureGrid();
@@ -491,6 +498,7 @@ export class CollisionWorld {
     const count = grid ? this.candLen : this.boxes.length;
     for (let ci = 0; ci < count; ci++) {
       const b = this.boxes[grid ? this.cand[ci] : ci];
+      if (sight && b.seeThrough) continue;
       _box.min.copy(b.min);
       _box.max.copy(b.max);
       if (b.rotY) {

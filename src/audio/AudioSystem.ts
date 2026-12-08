@@ -479,6 +479,16 @@ export const SCARE_DUCK_DB = -8;
 export const SCARE_DUCK_HOLD = 1.5;
 export const SCARE_DUCK_RELEASE = 1;
 /**
+ * Under a jump scare the gameplay mix (after its ceiling: the slam on the glass, her gasp and
+ * stumble, the room) also dips SCARE_GAMEPLAY_DUCK_DB for the sting's hit (SCARE_GAMEPLAY_HOLD s,
+ * back over ~SCARE_GAMEPLAY_RELEASE s): the sting goes around the gameplay ceiling, so a hit on
+ * the gameplay side summed with it reached the safety clipper (1.7's window slam peaked -1.6 dBFS:
+ * FEEL p4r3 #6).
+ */
+export const SCARE_GAMEPLAY_DUCK_DB = -9;
+export const SCARE_GAMEPLAY_HOLD = 0.5;
+export const SCARE_GAMEPLAY_RELEASE = 0.6;
+/**
  * Occlusion of a sound played with PlayOptions.occlusion
  * (AudioHandle.setOcclusion(k)): fully blocked (k = 1) it is OCCLUSION_DB lower and
  * low-passed to OCCLUSION_LP_HZ, glided over ~0.3 s. Unreal: Sound Attenuation >
@@ -758,6 +768,8 @@ export class AudioSystem implements System {
   private threatWet!: GainNode;
   /** The scare duck on the threats (SCARE_DUCK_DB), after threatPost / threatWet. */
   private threatScare!: GainNode;
+  /** The gameplay mix's dip under a jump scare's hit (SCARE_GAMEPLAY_DUCK_DB), after its ceiling. */
+  private gameplayScare!: GainNode;
   private threatScareWet!: GainNode;
   /** Every threat's static, dry and wet, cut to silence (setStaticCut: the scare library's static cut-out). */
   private threatCut!: GainNode;
@@ -907,7 +919,9 @@ export class AudioSystem implements System {
     this.reverbCut.connect(this.reverbReturn);
     // effects + reverb return -> gameplay ceiling -> master (voice and music go straight to the master)
     const ceiling = makeStepClipper(c, GAMEPLAY_KNEE_DB, GAMEPLAY_CEIL_DB);
-    ceiling.output.connect(this.master);
+    this.gameplayScare = mk();
+    ceiling.output.connect(this.gameplayScare);
+    this.gameplayScare.connect(this.master);
     this.gameplayIn = mk();
     this.gameplayIn.gain.value = this.gameplayLevel();
     this.gameplayIn.connect(ceiling.input);
@@ -1343,6 +1357,9 @@ export class AudioSystem implements System {
       glide(g, low, t, 0.01);
       g.setTargetAtTime(1, t + SCARE_DUCK_HOLD, SCARE_DUCK_RELEASE / 3);
     }
+    const gp = this.gameplayScare.gain;
+    glide(gp, 10 ** (SCARE_GAMEPLAY_DUCK_DB / 20), t, 0.004);
+    gp.setTargetAtTime(1, t + SCARE_GAMEPLAY_HOLD, SCARE_GAMEPLAY_RELEASE / 3);
   }
 
   // ------------------------------------------------------------------ playback
@@ -2175,6 +2192,12 @@ export class AudioSystem implements System {
    * demand. The HUD never stacks the same text twice (it extends it, on game
    * time, so a pause never uses a caption up).
    */
+  /** Take the caption of sound `id` down now, if it is up (a sound the scene cut short without its handle). */
+  uncaption(id: string): void {
+    const cap = this.ctx_.data.subtitles.captions[id];
+    if (cap) this.ctx_.hud.dropCaption(cap.text);
+  }
+
   caption(id: string, priority?: CaptionPriority): (() => void) | null {
     const cap = this.ctx_.data.subtitles.captions[id];
     if (!cap) return null;
