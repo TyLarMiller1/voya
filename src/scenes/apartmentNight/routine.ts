@@ -98,3 +98,14 @@ export function nextStep(s: RoutineState, sleep: boolean): NightStep | null {
   if (sleep && s.callOver) return 'sleep';
   return null;
 }
+
+/**
+ * 1.5's figure may be put in the street: in the second half of the call (the locks done or the tea
+ * poured), or as soon as the window is the step named (a player who went to the window first and
+ * did no chores: the call passes them and waits on the window, so the figure must be out there,
+ * FEEL p4r8 #1). Never before she answered, never after the goodnight.
+ */
+export function figureArmed(s: RoutineState): boolean {
+  if (!s.answered || s.callOver) return false;
+  return locksDone(s) || s.poured || nextStep(s, true) === 'window';
+}

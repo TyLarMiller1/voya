@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { checkLock, locksDone, newRoutine, nextStep, passBefore, passStep } from '../src/scenes/apartmentNight/routine';
+import { checkLock, figureArmed, locksDone, newRoutine, nextStep, passBefore, passStep } from '../src/scenes/apartmentNight/routine';
 import { FreezeRamp } from '../src/scenes/apartmentNight/freezeRamp';
 import { ATTACK_MARKS, ATTACK_SEC, KETTLE_CLICK_AT, KETTLE_SEC, NIGHT_LEVELS, synthNight } from '../src/audio/nightFoley';
 import dialogue from '../src/data/dialogue.json';
@@ -86,6 +86,24 @@ describe('night routine (1.5 / 1.6)', () => {
     r.callOver = true;
     expect(nextStep(r, true)).toBe('sleep');
     expect(nextStep(r, false)).toBe('locks'); // 1.6 does not end on the couch: its own story names the steps
+  });
+
+  it("1.5's figure is armed in the call's second half, or as soon as the window is named (FEEL p4r8 #1)", () => {
+    const r = newRoutine();
+    expect(figureArmed(r)).toBe(false); // ringing
+    r.answered = true;
+    expect(figureArmed(r)).toBe(false); // the kettle named
+    // window first, no chores: the call passes them and waits on the window
+    passBefore(r, 'window');
+    expect(nextStep(r, true)).toBe('window');
+    expect(figureArmed(r)).toBe(true);
+    const q = newRoutine();
+    q.answered = true;
+    q.kettleOn = true;
+    q.poured = true;
+    expect(figureArmed(q)).toBe(true);
+    q.callOver = true;
+    expect(figureArmed(q)).toBe(false); // never after the goodnight
   });
 });
 

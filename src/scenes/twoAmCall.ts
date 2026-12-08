@@ -3,6 +3,7 @@ import type { GameContext } from '../core/Game';
 import { NightApartmentScene } from './apartmentNight/NightApartment';
 import { SCARE_ASSETS } from '../scares/ScareSystem';
 import { bakeCharacterLight } from './shared/characterLight';
+import { figureArmed } from './apartmentNight/routine';
 
 /**
  * 1.5 "The Two A.M. Call": Leah's night routine while Peter walks home from his shift on
@@ -24,9 +25,13 @@ import { bakeCharacterLight } from './shared/characterLight';
  * pane from anywhere in the window box) it stands ~45 px tall at 320x240. The look counts once it
  * has been in view `windowSeenHold` s, and Peter's goodnight waits for that (120 s fallback), so
  * it is held, not glimpsed.
- * Dread, not a jump scare: it is put there only while the street is out of her view (once the
- * locks are done or the tea is poured, i.e. in the second half of the call), so she finds it
- * when she goes to the window as she does every night; nothing moves, nothing sounds (it is
+ * Dread, not a jump scare: it is put there while the street is out of her view (once the
+ * locks are done or the tea is poured, i.e. in the second half of the call, or as soon as the
+ * window is the step named: routine.ts figureArmed), so she finds it when she goes to the window
+ * as she does every night. A player already at the glass when it is armed (window first, no chores:
+ * FEEL p4r8 #1) sees it come in under the lamp: the scare library's flicker `1_5_lamp_arrive`
+ * stutters the sodium lamp and in its first dark step (REDUCE FLASHING: its dimmest) the figure is
+ * there, so it never pops in and the call never waits on an empty street; nothing moves, nothing sounds (it is
  * 13 m away behind glass: the eaters' static is silent past ~13 m, threatCurve.ts). The room
  * answers instead: the suit on its charger by the door hisses a little higher
  * (`suitRate`, `suitGain`), the fridge's compressor cuts out (`fridgeStop` s after she sees
@@ -65,6 +70,8 @@ export default class TwoAmCall extends NightApartmentScene {
   private gone = false;
   private seenT = -1;
   private stuttering = false;
+  /** It is coming in under the lamp's stutter (1_5_lamp_arrive) while she watches. */
+  private arriving = false;
   private fridgeStopped = false;
   private suitBase = 0.45;
   private ft = { headUp: 28, neckUp: 12, suitRate: 1.07, suitGain: 0.62, fridgeStop: 2.2, screenGain: 1.5 };
@@ -139,6 +146,7 @@ export default class TwoAmCall extends NightApartmentScene {
     this.sleepReady = false;
     this.seenT = -1;
     this.stuttering = false;
+    this.arriving = false;
     this.fridgeStopped = false;
     this.showFigure(false);
     this.suitBase = 0.45;
@@ -218,13 +226,35 @@ export default class TwoAmCall extends NightApartmentScene {
   /** The flicker's level each frame: the light pool, the lantern's halo and its streak on the wet road follow the lamp; the first dark step takes the figure. */
   private lampLevel(k: number, ctx: GameContext): void {
     const l = Math.min(1, k);
+    const dark = k < 0.1 || (!!ctx.settings.get('reduceFlashing') && k <= CALM_DARK);
     this.poolMat.opacity = this.poolBase * l;
     for (const id of LAMP_GLOWS) {
       const g = this.set.glows.get(id);
       if (g) g.mat.opacity = g.base * l;
     }
     if (this.gone) return;
-    if (k < 0.1 || (ctx.settings.get('reduceFlashing') && k <= CALM_DARK)) this.vanish(ctx);
+    if (this.arriving) {
+      // coming in: the first dark step puts it there
+      if (dark && !this.shown) this.place();
+      return;
+    }
+    if (dark && this.shown) this.vanish(ctx);
+  }
+
+  private place(): void {
+    this.shown = true;
+    this.showFigure(true);
+  }
+
+  /** Armed while she is looking out: it comes in under one stutter of the lamp (scares.json 1_5_lamp_arrive). */
+  private arrive(ctx: GameContext): void {
+    this.arriving = true;
+    void ctx.scares.play('1_5_lamp_arrive').then(() => {
+      if (!this.alive) return;
+      this.arriving = false;
+      // refused (played on an earlier visit of this save) or cut short before its dark step: it is there all the same
+      if (!this.shown && !this.gone && !this.routine.callOver) this.place();
+    });
   }
 
   private vanish(ctx: GameContext): void {
@@ -236,10 +266,11 @@ export default class TwoAmCall extends NightApartmentScene {
 
   protected override updateNight(dt: number, ctx: GameContext): void {
     const r = this.routine;
-    // ---- put it there, unseen, in the second half of the call
-    if (!this.shown && r.answered && !r.callOver && (r.locks === 0b111 || r.poured) && !this.streetInView()) {
-      this.shown = true;
-      this.showFigure(true);
+    // ---- put it there in the second half of the call or once the window is named: unseen, or
+    // under the lamp's stutter if she is already looking out (FEEL p4r8 #1)
+    if (!this.shown && !this.arriving && !this.gone && figureArmed(r)) {
+      if (!this.streetInView()) this.place();
+      else this.arrive(ctx);
     }
     // ---- seen: the room answers (the suit's screen, the fridge cutting out)
     if (this.seenT >= 0 && !this.gone) {

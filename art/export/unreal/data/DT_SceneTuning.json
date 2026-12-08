@@ -1984,6 +1984,22 @@
     "Note": "that last ring missed at her stoop: he rings again this long after (the door stays held)"
   },
   {
+    "Name": "1_3__callStoopRings",
+    "Scene": "1_3",
+    "Key": "callStoopRings",
+    "Value": 3,
+    "Unit": "count",
+    "Note": "his rings in her own street with the call unheard (FEEL p4r8 #6: it rang forever): two (callStoopAfter, callStoopRingAgain), a silence (callStoopSilence), one last ring; once that rings out he rings no more: 'Answer the phone' stays, MISSED / REDIAL on the panel, and her door's hint says to call him back"
+  },
+  {
+    "Name": "1_3__callStoopSilence",
+    "Scene": "1_3",
+    "Key": "callStoopSilence",
+    "Value": 22,
+    "Unit": "s",
+    "Note": "the silence after his second missed ring at her stoop, before his last one: the street, the rain, her suit, no ring"
+  },
+  {
     "Name": "1_3__callDoneWithin",
     "Scene": "1_3",
     "Key": "callDoneWithin",
@@ -3222,6 +3238,22 @@
     "Value": 1.3,
     "Unit": "s",
     "Note": "the crackle's warning before the screen comes on"
+  },
+  {
+    "Name": "1_7__suitLookAssist",
+    "Scene": "1_7",
+    "Key": "suitLookAssist",
+    "Value": 1.8,
+    "Unit": "s",
+    "Note": "the warning crackle with the hook out of her view: her head eases toward it for at most this long (a damped pull, faded in and out, never a lock; FEEL p4r8 #2). She also comes to from the doze facing it"
+  },
+  {
+    "Name": "1_7__suitLookRate",
+    "Scene": "1_7",
+    "Key": "suitLookRate",
+    "Value": 2.4,
+    "Unit": "Hz",
+    "Note": "how hard that pull eases her look toward the hook (1/s of the remaining angle)"
   },
   {
     "Name": "1_7__suitBurstWait",

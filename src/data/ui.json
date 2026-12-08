@@ -329,6 +329,13 @@
     "dana_table": { "text": "Plates from the counter. Squash from the fridge.", "seconds": 7 },
     "night_window": { "text": "Look down at the street.", "seconds": 6 },
     "door_call": { "text": "Peter's still on the line.", "seconds": 5 },
+    "door_callback": {
+      "keys": [
+        { "actions": ["phone"], "label": "REDIAL", "pad": "{button}" }
+      ],
+      "text": "Call Peter back.",
+      "seconds": 6
+    },
     "dawn_window": { "text": "Go to the window. Look out.", "seconds": 6 },
     "phone_redial": {
       "keys": [

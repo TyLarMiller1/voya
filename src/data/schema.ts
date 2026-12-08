@@ -1061,7 +1061,7 @@ export interface GlowDef {
   color: string;
   opacity: number;
   /** `atlas`: each quad shows its `cell` of the texture `atlas` (an asset id), laid out `grid` [cols, rows]. */
-  falloff?: 'radial' | 'flat' | 'streak' | 'halo' | 'capsule' | 'panel' | 'atlas';
+  falloff?: 'radial' | 'flat' | 'streak' | 'halo' | 'capsule' | 'panel' | 'atlas' | 'bleed';
   variant?: string;
   /** With falloff `atlas`: the texture asset id (a grid of cells, e.g. tex.window.states). */
   atlas?: string;

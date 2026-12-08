@@ -247,6 +247,8 @@ p2__closetOpenTime,p2,closetOpenTime,1.3,s,over this
 1_3__callRingsMax,1_3,callRingsMax,2,count,"re-rings after a miss on the walk (FEEL p4r7 #2: it rang 7 times, uncapped); then his last ring waits for her own street, where it holds her door until answered"
 1_3__callStoopAfter,1_3,callStoopAfter,1.2,s,in her own street with his call unheard and nothing ringing: he rings once more this long after (objective 'Answer the phone'); her door waits for the call
 1_3__callStoopRingAgain,1_3,callStoopRingAgain,5,s,that last ring missed at her stoop: he rings again this long after (the door stays held)
+1_3__callStoopRings,1_3,callStoopRings,3,count,"his rings in her own street with the call unheard (FEEL p4r8 #6: it rang forever): two (callStoopAfter, callStoopRingAgain), a silence (callStoopSilence), one last ring; once that rings out he rings no more: 'Answer the phone' stays, MISSED / REDIAL on the panel, and her door's hint says to call him back"
+1_3__callStoopSilence,1_3,callStoopSilence,22,s,"the silence after his second missed ring at her stoop, before his last one: the street, the rain, her suit, no ring"
 1_3__callDoneWithin,1_3,callDoneWithin,2,count,a Cutler checkpoint saved on one of the call's last this-many lines counts the call as heard: CONTINUE never rings again for its last line alone (FEEL p4r7 #4); otherwise it resumes one line before the saved one
 1_3__doorHintNear,1_3,doorHintNear,220,cm,"at her door with Peter still talking: the 'still on the line' hint (ui.json hints.door_call) within this of the lock, once per approach"
 1_3__doorHintAway,1_3,doorHintAway,350,cm,stepped back this far from the lock: the door's hint may come again
@@ -402,6 +404,8 @@ p2__closetOpenTime,p2,closetOpenTime,1.3,s,over this
 1_7__timeCutBlack,1_7,timeCutBlack,3.2,s,black held at a time cut while the clock rolls
 1_7__suitAfter,1_7,suitAfter,9,s,"after the first time cut, her suit wakes"
 1_7__suitWarnToBurst,1_7,suitWarnToBurst,1.3,s,the crackle's warning before the screen comes on
+1_7__suitLookAssist,1_7,suitLookAssist,1.8,s,"the warning crackle with the hook out of her view: her head eases toward it for at most this long (a damped pull, faded in and out, never a lock; FEEL p4r8 #2). She also comes to from the doze facing it"
+1_7__suitLookRate,1_7,suitLookRate,2.4,Hz,how hard that pull eases her look toward the hook (1/s of the remaining angle)
 1_7__suitBurstWait,1_7,suitBurstWait,9,s,"after the warning the burst waits for her to look at the hook (within suitViewDeg, in the clear) at most this long: it comes on in her view, not behind her (FEEL p4r3 #7)"
 1_7__suitViewDeg,1_7,suitViewDeg,22,deg,the hook counts as in her view within this angle of its centre
 1_7__suitWarnAgain,1_7,suitWarnAgain,3,s,"while the burst waits, the warning crackle by the door again this often (it turns her)"

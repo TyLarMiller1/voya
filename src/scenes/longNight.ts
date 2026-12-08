@@ -52,7 +52,9 @@ import { SUIT_ASSETS } from '../suit/SuitOverlay';
  *     `dozeAfter`): a time cut (black, the decoder's LED clock rolling from 3-something to 4:52).
  *  5. Her suit on its hook flicks on by itself (a warning crackle, then the burst): its static
  *     fills the room (the loop at the hook, the picture's static, its screen bright, the light it
- *     throws on the boards and the wall). Pull the plug (interactable at the charger, mark
+ *     throws on the boards and the wall). She comes to from the time cut facing the hook, and on
+ *     the crackle, if it is out of her view, her look eases toward it (suitLookPull: FEEL p4r8 #2,
+ *     it played off-frame), so the burst is seen. Pull the plug (interactable at the charger, mark
  *     apt_charger; the charger's LED goes out): it keeps playing for `suitDieAfter` s, then dies.
  *  6. Silence; a second time cut to 6:07 and the first grey of dawn (the window light, the sky,
  *     the fog and the ambient easing to 1.8's dawn, sets.json apartment light window `dawn`; birds).
@@ -145,6 +147,8 @@ export default class LongNight extends BaseScene {
   private suitScreen: THREE.MeshLambertMaterial | null = null;
   /** Seconds the suit's burst has waited for her to look at the hook (-1: not waiting). */
   private burstWaitT = -1;
+  /** Seconds the soft look toward the hook has run on the warning crackle (-1: none; suitLookPull). */
+  private lookAssistT = -1;
   private burstWarnT = 0;
   /** The hung suit's chest (mark apt_suit, the screen a little under the hanger). */
   private readonly suitHook: [number, number, number] = [0, 0, 0];
@@ -256,7 +260,7 @@ export default class LongNight extends BaseScene {
     t('peterRings', 4); t('danaRings', 5); t('redialLineEvery', 3); t('danaWait', 25); t('beatWaitMax', 6); t('escalateAfter', 70); t('callNudge', 30);
     t('bleedStagger', 4.5); t('bleedStatic', 0.06); t('knockToLine', 1.6);
     t('peepAutoBlink', 8); t('peepFoundHold', 1.3); t('peepFoundDot', 0.975); t('peepAfterBlink', 1.8);
-    t('dozeAfter', 35); t('timeCutBlack', 3.2); t('suitAfter', 9); t('suitWarnToBurst', 1.3); t('suitPostStatic', 0.22); t('suitBurstWait', 9); t('suitViewDeg', 22); t('suitWarnAgain', 3);
+    t('dozeAfter', 35); t('timeCutBlack', 3.2); t('suitAfter', 9); t('suitWarnToBurst', 1.3); t('suitPostStatic', 0.22); t('suitBurstWait', 9); t('suitViewDeg', 22); t('suitWarnAgain', 3); t('suitLookAssist', 1.8); t('suitLookRate', 2.4);
     t('suitDieAfter', 3); t('dawnAfter', 6); t('dawnRamp', 7); t('slamLookDot', 0.8); t('slamLookHold', 0.7);
     t('windowNudge', 30); t('bedRoom', 0.07); t('dawnDesaturate', 0.25); t('dawnLamp', 0.2);
     t('timeCutBeds', 0.35); t('timeCutBedsFade', 2); t('timeCutFade', 2.2); t('unpluggedBeds', 0.6); t('unpluggedBedsFade', 0.6);
@@ -393,6 +397,7 @@ export default class LongNight extends BaseScene {
     this.danaCalled = this.signalSaid = false;
     this.suitT = this.dawnK = -1;
     this.burstWaitT = -1;
+    this.lookAssistT = -1;
     this.desat0 = ctx.renderer.desaturate;
     this.applyDawn(0);
     this.nearWindow = false;
@@ -778,6 +783,11 @@ export default class LongNight extends BaseScene {
     const sp = this.def.spawns?.couch;
     if (sp) ctx.player.teleport(sp.pos, sp.yaw);
     ctx.player.pitch = THREE.MathUtils.degToRad(this.n.couchPitch);
+    // she comes to facing the door and her suit on its hook (FEEL p4r8 #2: she woke facing the
+    // kitchen and the suit's switch-on played behind her); the time cut is a hard cut, under black
+    _v.copy(ctx.player.position);
+    _v.y += ctx.player.tuning.eyeStand;
+    ctx.player.yaw = this.yawToHook(_v, ctx.player.yaw);
     void ctx.fade.to(0, 2.6);
     if (!(await this.wait(this.n.suitAfter))) return;
     void this.suitWakes(ctx);
@@ -803,11 +813,42 @@ export default class LongNight extends BaseScene {
     this.stage = 'suit';
     this.playSound('suit_wake');
     if (this.suitScreen) this.screenGain(this.suitScreen, this.suitScreenBase * 2.5);
+    // on the crackle her head turns toward it if it is out of her view (suitLookPull)
+    if (!this.hookInView(this.ctx)) this.lookAssistT = 0;
     if (!(await this.wait(this.n.suitWarnToBurst))) return;
     // the burst waits for her eyes: the crackle by the door again every `suitWarnAgain` s until the
     // hook is within `suitViewDeg` of her view, in the clear (she turns to it), or `suitBurstWait` s
     // have gone (FEEL p4r3 #7: it lit up behind her, captioned, not seen); update() fires it
     this.burstWaitT = this.burstWarnT = 0;
+  }
+
+  /** The yaw (radians, the player's convention, wrapped near `near`) that faces the hook from `eye`. */
+  private yawToHook(eye: THREE.Vector3, near: number): number {
+    const yaw = Math.atan2(-(this.suitHook[0] - eye.x), -(this.suitHook[2] - eye.z));
+    return yaw + Math.round((near - yaw) / (Math.PI * 2)) * Math.PI * 2;
+  }
+
+  /**
+   * The warning crackle with the hook out of her view: her head eases toward it (FEEL p4r8 #2), a
+   * damped pull at `suitLookRate` /s that fades in over 0.4 s and lets go after `suitLookAssist` s
+   * or once the hook is in view; never a snap and never a lock (her own look still turns her).
+   */
+  private suitLookPull(dt: number, ctx: GameContext): void {
+    this.lookAssistT += dt;
+    if (this.lookAssistT > this.n.suitLookAssist || this.stage !== 'suit' || !ctx.input.canLook) {
+      this.lookAssistT = -1;
+      return;
+    }
+    const p = ctx.player;
+    p.camera.getWorldPosition(_v);
+    const yaw = this.yawToHook(_v, p.yaw);
+    const horiz = Math.hypot(this.suitHook[0] - _v.x, this.suitHook[2] - _v.z);
+    const pitch = Math.atan2(this.suitHook[1] - _v.y, Math.max(0.3, horiz));
+    const fadeIn = Math.min(1, this.lookAssistT / 0.4);
+    const fadeOut = Math.min(1, (this.n.suitLookAssist - this.lookAssistT) / 0.5);
+    const k = (1 - Math.exp(-this.n.suitLookRate * dt)) * fadeIn * fadeIn * (3 - 2 * fadeIn) * Math.max(0, fadeOut);
+    p.yaw += (yaw - p.yaw) * k;
+    p.pitch += (pitch - p.pitch) * k;
   }
 
   /** The hook in her view: within suitViewDeg of its centre, nothing solid between. Allocation-free. */
@@ -1016,6 +1057,7 @@ export default class LongNight extends BaseScene {
       this.lastCallT = this.t;
       ctx.hud.hint(this.signalSaid && !this.danaCalled ? 'phone_dana' : 'phone_redial', { again: true });
     }
+    if (this.lookAssistT >= 0) this.suitLookPull(dt, ctx);
     // her suit's burst, held for her eyes (suitWakes)
     if (this.burstWaitT >= 0 && this.stage === 'suit') {
       this.burstWaitT += dt;
@@ -1024,6 +1066,8 @@ export default class LongNight extends BaseScene {
       else if (this.burstWarnT >= this.n.suitWarnAgain) {
         this.burstWarnT = 0;
         this.playSound('suit_wake');
+        // the crackle again: her look eases toward it again (still out of view, or it would have burst)
+        if (this.lookAssistT < 0) this.lookAssistT = 0;
       }
     }
     if (this.stage === 'calls' && !this.dialer.busy && !ctx.dialogue.currentOn('main')) {

@@ -710,12 +710,13 @@ def idle_pose(t):
 # it at SLAM_CONTACT m from its axis (measured and printed at build time: palms, face and the
 # chest box all within a few cm of it at the hold).
 #   0.00-0.10  anticipation: three frames still coming in (upper body 11 cm back, arms low);
-#   0.10       the hit: palms flat either side of the head, forearms up the glass, the head
-#              and the chest box on it;
+#   0.10       the hit: palms flat on the glass at shoulder height either side of the chest box,
+#              elbows low and out, the head and the chest box on it;
 #   0.10-0.40  follow-through: the weight carries on 2 cm into the glass (the head bumps), then
 #              settles back;
-#   0.40-end   the press: the palms slide a few cm down the glass, the head rolls into its
-#              listening cock, a shallow breath through the body.
+#   0.40-end   the press: the palms slide slowly down the glass (12 cm by the hold, fingers
+#              splayed, still on the pane), the head rolls into its listening cock, a shallow
+#              breath through the body (FEEL p4r8 #4: the arms went straight up, a stiff Y).
 # ---------------------------------------------------------------------------
 
 SLAM_SECONDS = 1.6
@@ -742,8 +743,10 @@ def slam_pose(t):
         over = math.exp(-s / 0.09) * math.sin(min(math.pi, s / 0.3 * math.pi)) if s < 0.3 else 0.0
     press = _ease((t - 0.4) / 1.1)  # the slow press of the hold
     br = 0.5 - 0.5 * math.cos(2 * math.pi * max(0.0, t - 0.4) / 2.2)
-    lean = 3.0 + 9.0 * k + 1.6 * over + 0.5 * press + 0.3 * br  # degrees of the upper body into the glass
-    raise_ = 70.0 + 36.0 * k - 1.5 * press  # upper arms: forward and up from hanging
+    lean = 3.0 + 9.0 * k + 1.6 * over + 0.3 * br  # degrees of the upper body into the glass
+    # upper arms forward from hanging, the elbows low and out (FEEL p4r8 #4: raised 106 deg with the
+    # forearms up, the hold read as a stiff Y); the press lowers them, the hands sliding down the pane
+    raise_ = 40.0 + 5.0 * k - 24.0 * press
     rots = [
         ('spine_01', (1, 0, 0), lean * 0.45),
         ('spine_02', (1, 0, 0), lean * 0.3),
@@ -755,11 +758,11 @@ def slam_pose(t):
         ('upperarm_r', (0, 1, 0), -A_POSE),
         ('upperarm_l', (1, 0, 0), -raise_),
         ('upperarm_r', (1, 0, 0), -raise_),
-        ('upperarm_l', (0, 0, 1), 15.0 + 17.0 * k),
-        ('upperarm_r', (0, 0, 1), -(15.0 + 17.0 * k)),
-        # forearms bent up the glass, palms turned flat to it
-        ('lowerarm_l', (1, 0, 0), -(112.0 - 44.0 * k)),
-        ('lowerarm_r', (1, 0, 0), -(112.0 - 44.0 * k)),
+        ('upperarm_l', (0, 0, 1), 5.0 + 15.0 * k),
+        ('upperarm_r', (0, 0, 1), -(5.0 + 15.0 * k)),
+        # forearms folded up to the glass, the palms flat on it at shoulder height, turned to it
+        ('lowerarm_l', (1, 0, 0), -(150.0 - 20.0 * k - 3.0 * press)),
+        ('lowerarm_r', (1, 0, 0), -(150.0 - 20.0 * k - 3.0 * press)),
         ('hand_l', (0, 0, 1), 90.0),
         ('hand_r', (0, 0, 1), -90.0),
         ('hand_l', (1, 0, 0), 14.0 * k),
@@ -861,6 +864,7 @@ def report_slam_contact(ao, body, scr):
                         w = mw @ v.co
                         reach[n] = max(reach.get(n, -9), -w.y)
                         reach[n + '_z'] = max(reach.get(n + '_z', -9), w.z)
+                        reach[n + '_x'] = max(reach.get(n + '_x', -9), w.x)
         ev.to_mesh_clear()
         es = scr.evaluated_get(dg)
         ms = es.to_mesh()

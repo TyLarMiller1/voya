@@ -201,7 +201,7 @@ export function glowTexture(): THREE.DataTexture {
 }
 
 /** How a glow decal falls off across its quad (`atlas`: the quad shows its cell of an atlas texture). */
-export type GlowFalloff = 'radial' | 'flat' | 'streak' | 'halo' | 'capsule' | 'panel' | 'atlas';
+export type GlowFalloff = 'radial' | 'flat' | 'streak' | 'halo' | 'capsule' | 'panel' | 'atlas' | 'bleed';
 
 /**
  * Additive light in fog: a glow fades toward black with distance, never toward the fog
@@ -261,6 +261,19 @@ const GLOW_FRAG = /* glsl */ `
   float gk = 1.0 - smoothstep(0.4, 0.66, gr);
   float gsk = clamp(1.0 - length(gq) / 0.98, 0.0, 1.0);
   gf = min(1.0, 0.82 * gk + 0.3 * gsk * gsk);
+  #elif PS1_GLOW == 7
+  // bleed: a chest screen's light through plaster (1.7, FEEL p4r8 #3: a 'panel' read as a flat grey
+  // card). No corners at all: an uneven blob, taller than wide, brightest a little above its middle,
+  // its rim pushed in and out by lobes so the feather is never even, gone before the quad's edge;
+  // and the screen's static in it: coarse cells (12 x 9 over the quad) re-rolled on glowStep (the
+  // owner steps it at 15 Hz; REDUCE FLASHING: slowly), each 0.62..1, so it crawls like a picture
+  float ga = atan(gq.y, gq.x);
+  vec2 gb = vec2(gq.x, (gq.y - 0.12) * 0.86);
+  float gr = length(gb) * (1.0 + 0.11 * sin(ga * 2.0 + 1.3) + 0.07 * sin(ga * 5.0 + 0.4) + 0.04 * sin(ga * 9.0 + 2.6)) / 0.8;
+  float gk = clamp((exp(-2.4 * gr * gr) - 0.0907) / 0.9093, 0.0, 1.0);
+  vec2 gcell = floor(vEmissiveMapUv * vec2(12.0, 9.0));
+  float gh = fract(sin(dot(gcell, vec2(12.9898, 78.233)) + glowStep * 7.31) * 43758.5453);
+  gf = gk * (0.62 + 0.38 * gh);
   #else
   // halo (3): round; capsule (4): a round-ended bar along the quad's y, PS1_GLOW_ASPECT = h / w.
   // A tight core over a long soft skirt that is gone by 80 % of the half-width, so the quad's
@@ -328,10 +341,13 @@ export function createGlowMaterial(
   const kind = falloff === 'atlas' && !opts.atlas ? 'flat' : falloff;
   m.defines = {
     ...(m.defines ?? {}),
-    PS1_GLOW: { radial: 0, flat: 1, streak: 2, halo: 3, capsule: 4, atlas: 5, panel: 6 }[kind],
+    PS1_GLOW: { radial: 0, flat: 1, streak: 2, halo: 3, capsule: 4, atlas: 5, panel: 6, bleed: 7 }[kind],
     PS1_GLOW_FOG_FLOOR: Math.min(1, Math.max(0, opts.fogFloor ?? 0)).toFixed(3),
   };
   if (falloff === 'capsule') m.defines.PS1_GLOW_ASPECT = Math.max(1, aspect).toFixed(3);
+  // the bleed's static cells: its owner writes `userData.glowStep.value` (glowStep(), no allocation)
+  const step = { value: 0 };
+  if (kind === 'bleed') m.userData.glowStep = step;
   const base = m.onBeforeCompile;
   m.onBeforeCompile = (shader, renderer) => {
     base.call(m, shader, renderer);
@@ -340,6 +356,10 @@ export function createGlowMaterial(
       return;
     }
     shader.fragmentShader = shader.fragmentShader.replace('#include <emissivemap_fragment>', GLOW_FRAG).replace('#include <fog_fragment>', GLOW_FOG);
+    if (kind === 'bleed') {
+      shader.uniforms.glowStep = step;
+      shader.fragmentShader = 'uniform float glowStep;\n' + shader.fragmentShader;
+    }
   };
   if (flicker) {
     m.userData.glowBase = opacity;
@@ -349,6 +369,12 @@ export function createGlowMaterial(
     });
   }
   return m;
+}
+
+/** Re-roll a `bleed` glow's static cells (createGlowMaterial): any number; the cells change when it does. */
+export function setGlowStep(m: THREE.Material, step: number): void {
+  const u = m.userData.glowStep as { value: number } | undefined;
+  if (u) u.value = step;
 }
 
 function staticTexture(): THREE.DataTexture {

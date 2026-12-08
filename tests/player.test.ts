@@ -5,7 +5,7 @@ import { EventBus } from '../src/core/EventBus';
 import type { GameEvents } from '../src/core/events';
 import type { GameContext } from '../src/core/Game';
 import { DEFAULT_SETTINGS, type SettingsData } from '../src/core/Settings';
-import { BREATH_RELEASE, BREATH_RELEASE_SHALLOW, BREATH_TAIL_RELEASE, breathRelease, LAND_MIN_GAP, landIntensity, PlayerController } from '../src/player/PlayerController';
+import { BREATH_RELEASE, BREATH_RELEASE_SHALLOW, BREATH_TAIL_RELEASE, breathRelease, DEFAULT_TUNING, LAND_MIN_GAP, landIntensity, PlayerController, staminaRegen } from '../src/player/PlayerController';
 
 /**
  * PlayerController as pure logic: a scripted input (move vector, held and
@@ -147,6 +147,25 @@ describe('PlayerController: stamina', () => {
       // meter by a few seconds (it can run again from recoverAt anyway), never as long again as the refill
       expect(settled - full).toBeLessThan(4.5);
     }
+  });
+
+  it('after an emptied run stamina refills slower until regenSlowUntil, so she cannot run again while still gasping (FEEL p4r8 #8)', () => {
+    const t = DEFAULT_TUNING;
+    expect(staminaRegen(0.2, 0.1, false, t)).toBe(0.2);
+    expect(staminaRegen(0.2, 0.1, true, t)).toBeCloseTo(0.2 * t.regenEmptiedScale);
+    expect(staminaRegen(0.2, 0.95, true, t)).toBeCloseTo(0.2);
+    for (let s = 0; s < 1; s += 0.02) expect(staminaRegen(0.2, s + 0.02, true, t)).toBeGreaterThanOrEqual(staminaRegen(0.2, s, true, t) - 1e-12);
+    // standing still after the empty: back at recoverAt (can run) no sooner than 4.5 s after the empty (was 3.85), full in 7-10.5 s (was 6.6)
+    let st = 0;
+    let at = -1;
+    let sec = 0;
+    for (; st < 1 && sec < 30; sec += 1 / 60) {
+      st = Math.min(1, st + staminaRegen(t.regenIdle, st, true, t) / 60);
+      if (at < 0 && st >= t.recoverAt) at = sec;
+    }
+    expect(at + t.staminaEmptyDelay).toBeGreaterThan(4.5); // was 3.85 s
+    expect(sec + t.staminaEmptyDelay).toBeGreaterThan(7);
+    expect(sec + t.staminaEmptyDelay).toBeLessThan(10.5);
   });
 
   it('any run over 4 s leaves a 6-8 s breath tail, however deep it went; the release follows the effort depth (P2 round 2 FEEL 8)', () => {

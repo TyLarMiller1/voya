@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import type { GlowDef } from '../../data/schema';
-import { createGlowMaterial } from '../../assets/placeholderModels';
+import { createGlowMaterial, setGlowStep } from '../../assets/placeholderModels';
 import { glowQuads } from '../../rendering/lighting';
 
 /**
@@ -11,7 +11,9 @@ import { glowQuads } from '../../rendering/lighting';
  * decals, one draw each) whose opacity the scene drives: `level` 0..1 (the bleed rising, held,
  * cut), times a stepped 15 Hz flicker of a screen's static (a hash of the step, per source, so no
  * two breathe together; REDUCE FLASHING: a slow smooth drift instead) over a slow breath (~4.5 s,
- * +-14 %). Their falloff is `panel` (a soft oblong: a chest screen's light through the plaster). Sources come up staggered
+ * +-14 %). Their falloff is `bleed` (FEEL p4r8 #3: the `panel` oblong read as a flat grey card): an
+ * uneven cornerless blob in a cold blue-green, crawling with the static's coarse cells, re-rolled on
+ * the same 15 Hz steps as the flicker (REDUCE FLASHING: twice a second). Sources come up staggered
  * by `delay` (s, per source, from the scene's data order) so the room fills one neighbour at a time.
  * No allocation per frame. Unreal: decal actors (M_ScreenBleed: an emissive with a flicker
  * parameter) faded by the level Blueprint; DT_Glows carries their placement.
@@ -110,6 +112,8 @@ export class ScreenBleed {
       const breath = 0.86 + 0.14 * Math.sin(this.t * 1.4 + s.seed * 2.1);
       const o = s.base * own * staticBreath(this.t, s.seed, calm) * breath;
       s.mat.opacity = o;
+      // the static crawling in it: its cells re-rolled with the flicker's steps (calm: slowly)
+      setGlowStep(s.mat, Math.floor(this.t * (calm ? 2 : 15)) + s.seed * 101);
       const on = o > 0.002;
       for (let k = 0; k < s.meshes.length; k++) s.meshes[k].visible = on;
     }

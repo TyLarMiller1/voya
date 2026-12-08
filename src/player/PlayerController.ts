@@ -82,6 +82,14 @@ export const DEFAULT_TUNING = {
   regenCrouch: 0.24,
   /** Once emptied, Leah can't run again until stamina is back above this. */
   recoverAt: 0.45,
+  /**
+   * After a run that emptied her, recovery runs at this share of its rate until stamina is back
+   * above regenSlowUntil (FEEL p4r8 #8: it refilled in ~5 s, so she could run again while still
+   * gasping): able to run again ~4.8 s after the empty (was 3.85), full in ~7.7 s (was 6.6), the
+   * body ready about as her breath settles (staminaRegen).
+   */
+  regenEmptiedScale: 0.7,
+  regenSlowUntil: 0.5,
   /** Below this, run speed tapers towards a stagger. */
   runFadeBelow: 0.3,
 };
@@ -106,6 +114,17 @@ const damp = (cur: number, target: number, rate: number, dt: number): number => 
  * after stamina refills, however long the run.
  */
 export const BREATH_ATTACK = 2.2;
+
+/**
+ * Stamina recovery per second (pure; unit-tested): `base` (regenIdle / regenWalk / regenCrouch),
+ * slowed to `regenEmptiedScale` after a run that emptied her (`emptied`) while stamina is under
+ * `regenSlowUntil`, eased back to full rate over the last tenth below it (no step in the breath).
+ */
+export function staminaRegen(base: number, stamina: number, emptied: boolean, t: Pick<PlayerTuning, 'regenEmptiedScale' | 'regenSlowUntil'>): number {
+  if (!emptied) return base;
+  const k = smoothstep(t.regenSlowUntil - 0.1, t.regenSlowUntil, stamina);
+  return base * (t.regenEmptiedScale + (1 - t.regenEmptiedScale) * k);
+}
 export const BREATH_RELEASE = 0.8;
 /**
  * P2 round 2: the release depends on how deep the effort went (the
@@ -354,6 +373,8 @@ export class PlayerController implements System {
   private dipVel = 0;
   private stepOffset = 0;
   private regenTimer = 0;
+  /** This bout of effort emptied her stamina (cleared once it is full again): staminaRegen slows the refill. */
+  private emptied = false;
   /** Most stamina spent (0..1) since she was last rested: sets the breath's release (breathRelease). */
   private effortDepth = 0;
   private lastEmittedStamina = -1;
@@ -418,6 +439,7 @@ export class PlayerController implements System {
     this.phaseRate = 0;
     this.breath.intensity = 0;
     this.effortDepth = 0;
+    this.emptied = false;
     this.breathLock = 0;
     this.lastEmittedStamina = -1; // re-announce on the next update
     this.edgeFrames = 0;
@@ -730,6 +752,7 @@ export class PlayerController implements System {
         if (!st.winded) {
           st.winded = true;
           this.regenTimer = t.staminaEmptyDelay;
+          this.emptied = true;
           ctx.input.rumble(200, 0.25, 0.1);
           ctx.input.cancelRun(); // a toggled run doesn't resume by itself once she has her breath back
         }
@@ -737,8 +760,9 @@ export class PlayerController implements System {
     } else {
       this.regenTimer -= dt;
       if (this.regenTimer <= 0) {
-        const regen = groundSpeed < 0.1 ? (st.crouched ? t.regenCrouch : t.regenIdle) : t.regenWalk;
-        st.stamina = Math.min(1, st.stamina + regen * dt);
+        const base = groundSpeed < 0.1 ? (st.crouched ? t.regenCrouch : t.regenIdle) : t.regenWalk;
+        st.stamina = Math.min(1, st.stamina + staminaRegen(base, st.stamina, this.emptied, t) * dt);
+        if (st.stamina >= 1) this.emptied = false;
       }
     }
     if (st.winded && st.stamina >= t.recoverAt) st.winded = false;
