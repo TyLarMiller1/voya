@@ -2600,6 +2600,22 @@
     "Note": "his steps and breath on the speaker while the call waits for her: on the kettle (1_5_030 waitFor) and at the window (1_5_090 waitFor): the line stays alive"
   },
   {
+    "Name": "1_5__choreIdleWait",
+    "Scene": "1_5",
+    "Key": "choreIdleWait",
+    "Value": 10,
+    "Unit": "s",
+    "Note": "the call waiting on the tea or the locks (its line's waitFor) moves on after this long, counted from the line before it, of her doing nothing toward the chore (further than choreNear and not walking to it): no 20 s gaps in the warm call for a player who skips them (FEEL p4r9 #5); walking to it or at it, the line's own timeout holds"
+  },
+  {
+    "Name": "1_5__choreNear",
+    "Scene": "1_5",
+    "Key": "choreNear",
+    "Value": 160,
+    "Unit": "cm",
+    "Note": "within this of the kettle or the front door she is at the chore: the idle clock stands still"
+  },
+  {
     "Name": "1_5__sleepObjectiveAfter",
     "Scene": "1_5",
     "Key": "sleepObjectiveAfter",
@@ -2622,6 +2638,22 @@
     "Value": 1.5,
     "Unit": "ratio",
     "Note": "the figure's chest and back static, its own bright copy: a lit box in the lamp's pool that reads from three floors up (FEEL p4r1 #2)"
+  },
+  {
+    "Name": "1_5__figureFrameRate",
+    "Scene": "1_5",
+    "Key": "figureFrameRate",
+    "Value": 1.6,
+    "Unit": "Hz",
+    "Note": "leaning in on the figure, how fast her look eases to frame it (street_look) in the upper middle of the view (1/s of the remaining angle; never a lock)"
+  },
+  {
+    "Name": "1_5__figureFrameDeg",
+    "Scene": "1_5",
+    "Key": "figureFrameDeg",
+    "Value": 17,
+    "Unit": "deg",
+    "Note": "the framing eases her look only while her view is within this of street_look: about half the leaned-in view (windowLeanFov 32), so whenever the figure is in the picture"
   },
   {
     "Name": "1_6__ringDelay",
@@ -2896,6 +2928,30 @@
     "Note": "once the input is locked her held eyes drift at most this much (two slow sines): a person standing very still, not a frozen frame"
   },
   {
+    "Name": "1_6__freezeLookPull",
+    "Scene": "1_6",
+    "Key": "freezeLookPull",
+    "Value": 7,
+    "Unit": "s",
+    "Note": "she freezes wherever she stands (FEEL p4r9 #1: the attack no longer waits for her at the window); away from it her head eases toward the window for at most this long from 'It's still there' (a damped pull, faded in and out, before the lock)"
+  },
+  {
+    "Name": "1_6__freezeLookPullRate",
+    "Scene": "1_6",
+    "Key": "freezeLookPullRate",
+    "Value": 0.9,
+    "Unit": "Hz",
+    "Note": "how hard that pull eases her look toward the window (1/s of the remaining angle)"
+  },
+  {
+    "Name": "1_6__freezeLookNear",
+    "Scene": "1_6",
+    "Key": "freezeLookNear",
+    "Value": 160,
+    "Unit": "cm",
+    "Note": "within this of the window's glass she is at it: no pull (the look is hers, the lean and the street)"
+  },
+  {
     "Name": "1_6__attackVolume",
     "Scene": "1_6",
     "Key": "attackVolume",
@@ -2934,6 +2990,22 @@
     "Value": 0.55,
     "Unit": "ratio",
     "Note": "his steps and breath on the speaker while the call waits on the kettle (1_6_030 waitFor): the line stays alive, as 1.5's"
+  },
+  {
+    "Name": "1_6__choreIdleWait",
+    "Scene": "1_6",
+    "Key": "choreIdleWait",
+    "Value": 10,
+    "Unit": "s",
+    "Note": "the call waiting on the tea or the locks (its line's waitFor) moves on after this long, counted from the line before it, of her doing nothing toward the chore (further than choreNear and not walking to it): no 20 s gaps in the warm call for a player who skips them (FEEL p4r9 #5); walking to it or at it, the line's own timeout holds"
+  },
+  {
+    "Name": "1_6__choreNear",
+    "Scene": "1_6",
+    "Key": "choreNear",
+    "Value": 160,
+    "Unit": "cm",
+    "Note": "within this of the kettle or the front door she is at the chore: the idle clock stands still"
   },
   {
     "Name": "1_6__beepsVolume",
@@ -3467,9 +3539,25 @@
     "Name": "1_7__slamFallAfter",
     "Scene": "1_7",
     "Key": "slamFallAfter",
-    "Value": 0.22,
+    "Value": 0.4,
     "Unit": "s",
-    "Note": "Jump 2: how long it is on the glass in front of her face before she reels back (the knock rung down)"
+    "Note": "Jump 2: how long it is on the glass in front of her face before she reels back (FEEL p4r9 #3: at 0.22 s the eye could not register it; 0.35-0.45 s of contact); the figure is gone a breath after (scares.json 1_7_window_slam hold), so the window over her on the floor is empty"
+  },
+  {
+    "Name": "1_7__slamEyeHeight",
+    "Scene": "1_7",
+    "Key": "slamEyeHeight",
+    "Value": 132,
+    "Unit": "cm",
+    "Note": "Jump 2: her eye stoops in under the blind's bottom rail to this height as she leans in, level with where the figure's face and chest screen hit the lower pane (FEEL p4r9 #3: from standing height it read as a medium shot low in the pane)"
+  },
+  {
+    "Name": "1_7__slamEyeGap",
+    "Scene": "1_7",
+    "Key": "slamEyeGap",
+    "Value": 60,
+    "Unit": "cm",
+    "Note": "Jump 2: her eye this far from where its face and screen press the glass (inches from her face: its head and chest screen fill most of the frame on the hit)"
   },
   {
     "Name": "1_7__slamFallTime",
@@ -3507,9 +3595,9 @@
     "Name": "1_7__slamFallDrop",
     "Scene": "1_7",
     "Key": "slamFallDrop",
-    "Value": 75,
+    "Value": 55,
     "Unit": "cm",
-    "Note": "Jump 2: how far her eye drops as her legs go (onto the floor, looking up at the window)"
+    "Note": "Jump 2: how far her eye drops as her legs go (onto the floor, looking up at the window; from her stoop at slamEyeHeight her eye lands ~0.8 m up, sitting)"
   },
   {
     "Name": "1_7__slamFallHold",

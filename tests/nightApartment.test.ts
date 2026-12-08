@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { checkLock, figureArmed, locksDone, newRoutine, nextStep, passBefore, passStep } from '../src/scenes/apartmentNight/routine';
+import { ChoreIdleClock, checkLock, figureArmed, locksDone, newRoutine, nextStep, passBefore, passStep } from '../src/scenes/apartmentNight/routine';
 import { FreezeRamp } from '../src/scenes/apartmentNight/freezeRamp';
 import { ATTACK_MARKS, ATTACK_SEC, KETTLE_CLICK_AT, KETTLE_SEC, NIGHT_LEVELS, synthNight } from '../src/audio/nightFoley';
 import dialogue from '../src/data/dialogue.json';
@@ -187,4 +187,41 @@ describe('1.5 / 1.6 data', () => {
       expect(pk, name).toBeGreaterThan(0.01);
     }
   }, 60000);
+});
+
+describe('the call never waits long on a chore she is not doing (FEEL p4r9 #5)', () => {
+  it('the idle clock runs only while she is away from the chore and not walking to it', () => {
+    const c = new ChoreIdleClock(1.6, 0.3);
+    // standing still across the room: idle
+    for (let i = 0; i < 60; i++) c.update(1 / 60, 5);
+    expect(c.idle).toBeCloseTo(1, 1);
+    // walking to it at 1.1 m/s: the clock stands still (after the smoothing catches up)
+    let d = 5;
+    const before = c.idle;
+    for (let i = 0; i < 120; i++) c.update(1 / 60, (d -= 1.1 / 60));
+    expect(c.idle - before).toBeLessThan(0.4);
+    // at it: still
+    const at = c.idle;
+    for (let i = 0; i < 120; i++) c.update(1 / 60, 1.0);
+    expect(c.idle).toBeCloseTo(at, 5);
+    // walking away: idle again
+    d = 2;
+    for (let i = 0; i < 60; i++) c.update(1 / 60, (d += 1 / 60));
+    expect(c.idle - at).toBeGreaterThan(0.8);
+    c.reset();
+    expect(c.idle).toBe(0);
+  });
+
+  it('1.5/1.6: the tea and locks waits cap at choreIdleWait (8-10 s idle); 1.6 never waits long for the window', () => {
+    const S = (scenes as unknown as { scenes: Record<string, SceneDef> }).scenes;
+    const D = dialogue as unknown as DialogueData;
+    for (const id of ['1_5', '1_6']) {
+      const t = S[id].tuning as Record<string, { value: number }>;
+      expect(t.choreIdleWait.value).toBeGreaterThanOrEqual(8);
+      expect(t.choreIdleWait.value).toBeLessThanOrEqual(10);
+    }
+    const w = D.sequences['1_6_call'].lines.find((l) => l.id === '1_6_120_peter')!.waitFor!;
+    expect(w.flag).toBe('1_6_window_seen');
+    expect(w.timeout).toBeLessThanOrEqual(6);
+  });
 });

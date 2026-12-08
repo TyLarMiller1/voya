@@ -82,6 +82,8 @@ const DEAD_LINE_STAGES: ReadonlySet<Stage> = new Set<Stage>(['escalation', 'knoc
 const _v = new THREE.Vector3();
 const _w = new THREE.Vector3();
 const _w2b = new THREE.Vector3();
+const _hit = new THREE.Vector3();
+const _ray = new THREE.Ray();
 
 /** Jump 2's take on the figure (art/build_suited_figure.py slam_pose: one shot, the hit 0.1 s in). */
 const SLAM_TAKE = 'A_SuitedFigure_SlamHit';
@@ -266,8 +268,8 @@ export default class LongNight extends BaseScene {
     t('timeCutBeds', 0.35); t('timeCutBedsFade', 2); t('timeCutFade', 2.2); t('unpluggedBeds', 0.6); t('unpluggedBedsFade', 0.6);
     t('couchPitch', -4.584); t('slamRecoil', 3.438);
     t('peepEndYaw', 40); t('peepSeenDot', 0.6); t('slamLean', 0.45); t('slamHeadLean', 0.02); t('slamJolt', 1.25);
-    t('slamFallAfter', 0.22); t('slamFallTime', 0.4); t('slamRecoilBack', 0.45); t('slamRecoilPitch', 10); t('slamRecoilRoll', 5);
-    t('slamFallDrop', 0.75); t('slamFallHold', 0.8); t('slamCutBlow', 0.45);
+    t('slamFallAfter', 0.4); t('slamFallTime', 0.4); t('slamRecoilBack', 0.45); t('slamRecoilPitch', 10); t('slamRecoilRoll', 5);
+    t('slamFallDrop', 0.55); t('slamEyeHeight', 1.32); t('slamEyeGap', 0.6); t('slamFallHold', 0.8); t('slamCutBlow', 0.45);
     t('knockLength', 2.1); t('redialLineAt', 2.4); t('slamCutHold', 1.6);
     t('windowHintAfter', 20); t('slamFallbackAfter', 45); t('slamGiveUpAfter', 120); t('slamLeanSpeed', 1.3); t('slamTurnRate', 150); t('slamMullionClear', 0.2);
     t('suitGlassNight', 0.7); t('suitGlassDawn', 1.8);
@@ -851,7 +853,11 @@ export default class LongNight extends BaseScene {
     p.pitch += (pitch - p.pitch) * k;
   }
 
-  /** The hook in her view: within suitViewDeg of its centre, nothing solid between. Allocation-free. */
+  /**
+   * The hook in her view: within suitViewDeg of its centre, nothing solid between, and not behind
+   * the floor lamp's shade (FEEL p4r9 #2: the shade has no collider and hid the suit's screen; the
+   * shade's bounds are ApartmentSet.lampShade). Allocation-free.
+   */
   private hookInView(ctx: GameContext): boolean {
     const cam = ctx.activeCamera;
     cam.getWorldPosition(_v);
@@ -861,7 +867,26 @@ export default class LongNight extends BaseScene {
     _w.divideScalar(d);
     cam.getWorldDirection(_w2b);
     if (_w.dot(_w2b) < Math.cos(THREE.MathUtils.degToRad(this.n.suitViewDeg))) return false;
+    if (this.hookBehindShade(_v, _w, d)) return false;
     return this.collision.raycast(_v, _w, Math.max(0, d - 0.35), true) === null;
+  }
+
+  /** Whether the line from `eye` along unit `dir` for `d` m passes through the floor lamp's shade. */
+  private hookBehindShade(eye: THREE.Vector3, dir: THREE.Vector3, d: number): boolean {
+    const shade = this.set.lampShade;
+    if (shade.isEmpty()) return false;
+    _ray.origin.copy(eye);
+    _ray.direction.copy(dir);
+    const hit = _ray.intersectBox(shade, _hit);
+    return hit !== null && hit.distanceTo(eye) < d;
+  }
+
+  /** The hook's line from where her eye is now clears the lamp's shade (smoke). */
+  hookClearOfShade(ctx: GameContext): boolean {
+    ctx.activeCamera.getWorldPosition(_v);
+    _w.set(...this.suitHook).sub(_v);
+    const d = _w.length();
+    return !this.hookBehindShade(_v, _w.divideScalar(Math.max(1e-6, d)), d);
   }
 
   private suitBurst(ctx: GameContext): void {
@@ -967,7 +992,11 @@ export default class LongNight extends BaseScene {
     const leanZ = Math.min(p.position.z, this.mark('apt_slam_lean').pos[2]);
     p.position.x = x;
     p.position.z = leanZ;
-    this.camB.set(x, this.camA.y - 0.04, Math.min(this.camA.z, leanZ) - this.n.slamHeadLean);
+    // her eye stoops in under the blind to the figure's face (FEEL p4r9 #3: from standing height ~0.7 m
+    // back it read as a medium shot low in the pane): `slamEyeHeight` m up, `slamEyeGap` m from where
+    // its face and screen press the glass, never further back than the lean would put it
+    const contactZ = fm.pos[2] + SLAM_CONTACT;
+    this.camB.set(x, this.n.slamEyeHeight, Math.min(contactZ + this.n.slamEyeGap, Math.min(this.camA.z, leanZ) - this.n.slamHeadLean));
     const yaw = Math.round(this.angA.y / (Math.PI * 2)) * Math.PI * 2; // facing -Z (the window)
     const pitch = Math.atan2(fm.pos[1] + SLAM_AIM_Y - this.camB.y, this.camB.z - (fm.pos[2] + SLAM_CONTACT));
     this.angB.set(pitch, yaw, 0);
@@ -990,7 +1019,10 @@ export default class LongNight extends BaseScene {
     const played = ctx.scares.play('1_7_window_slam');
     // she reels back and goes down: `slamFallTime` s back off the glass (`slamRecoilBack` m, her
     // head up `slamRecoilPitch`, rolled `slamRecoilRoll`), her legs going under her (`slamFallDrop`
-    // m lower, landing a beat later), looking up at the window
+    // m lower, landing a beat later), looking up at the window. Its face on the glass is held
+    // `slamFallAfter` s first (FEEL p4r9 #3: 0.22 s was too short to register); the scare's `hold`
+    // (scares.json, 0.45 s) takes the figure a breath into the reel, so the window over her on the
+    // floor is empty
     if (!(await this.wait(this.n.slamFallAfter))) return;
     const back = this.n.slamRecoilBack;
     this.camC.set(this.camB.x + 0.06, this.camB.y - this.n.slamFallDrop, this.camB.z + back);

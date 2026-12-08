@@ -9,6 +9,7 @@ import { SPEAKER_REF_DISTANCE, SPEAKER_ROLLOFF } from '../dialogue/DialogueSyste
 import * as THREE from 'three';
 
 const _ear = new THREE.Vector3();
+const _eye = new THREE.Vector3();
 
 /**
  * 1.6 "The Last Call": several nights later, the same routine, the same call, until the call
@@ -27,7 +28,8 @@ const _ear = new THREE.Vector3();
  *    louder in the quiet (`lineStepsSilence`), the room's beds start down (`bedsSilence`). The
  *    routine's objective goes down without its cue and no further chore comes up (FEEL p4r3 #5).
  *  - 060 on ("Hang on."): the objective is the window (`1_6_window`); Peter's 120 waits for her
- *    there (`1_6_window_seen`, timeout in data).
+ *    there only a breath (`1_6_window_seen`, dialogue.json timeout 5 s: FEEL p4r9 #1, a 45 s wait
+ *    stalled the attack in dead air): the call runs on its own timing wherever she is.
  *  - 100 ("it's bending"): the static on the line bends, its rate wandering (`bendDepth`).
  *  - 120 ("It's still there. Lee Lee, it's still..."): she freezes. FreezeRamp
  *    (apartmentNight/freezeRamp.ts) takes the walk away over `freezeMove` s and slows the look
@@ -35,7 +37,9 @@ const _ear = new THREE.Vector3();
  *    arrived the input is locked outright (owner `1_6:freeze`) for the rest of the scene.
  *    The picture narrows with her (vignette to `freezeVignette`, desaturate to
  *    `freezeDesaturate`, over the same look ramp). The room's beds go further down
- *    (`bedsFreeze`).
+ *    (`bedsFreeze`). She freezes wherever she stands; away from the window her head eases toward
+ *    it (freezeLookPull: a damped pull at `freezeLookPullRate` /s for `freezeLookPull` s, faded
+ *    in and out, before the lock; never a snap), and the window objective goes down.
  *  - 130-160: the attack, one designed take (`sfx.line.attack`, nightFoley.ts lineAttack, its
  *    sections ATTACK_MARKS: the four sound lines' durations match them) out of the phone's
  *    loudspeaker at `attackVolume`; the walking steps and the static stop under it.
@@ -77,7 +81,10 @@ export default class LastCall extends NightApartmentScene {
     freezeVignette: 1.5, freezeDesaturate: 0.35, attackVolume: 1.1, beepsVolume: 0.8, holdAfter: 4, fadeOutEnd: 3.5,
     burstLiftDb: 1, burstMaxDb: 10, burstDistanceScale: 1.8,
     freezeFovPush: 3, freezeFovSeconds: 30, freezeDrift: 0.3,
+    freezeLookPull: 7, freezeLookPullRate: 0.9, freezeLookNear: 1.6,
   };
+  /** Seconds the freeze's look toward the window has run (-1: none; freezeLookPull). */
+  private pullT = -1;
   /**
    * The frozen picture breathes (FEEL p4r5 #8: ~40 s of one identical frame): from the freeze on,
    * a slow lens push of `freezeFovPush` degrees over `freezeFovSeconds` (the street pressing in as
@@ -116,6 +123,9 @@ export default class LastCall extends NightApartmentScene {
     l.freezeFovPush = v('freezeFovPush', l.freezeFovPush);
     l.freezeFovSeconds = v('freezeFovSeconds', l.freezeFovSeconds);
     l.freezeDrift = v('freezeDrift', l.freezeDrift);
+    l.freezeLookPull = v('freezeLookPull', l.freezeLookPull);
+    l.freezeLookPullRate = v('freezeLookPullRate', l.freezeLookPullRate);
+    l.freezeLookNear = v('freezeLookNear', l.freezeLookNear);
     this.freeze = new FreezeRamp({
       moveSeconds: v('freezeMove', 5),
       lookSeconds: v('freezeLook', 12),
@@ -135,6 +145,7 @@ export default class LastCall extends NightApartmentScene {
     this.lineStatic = null;
     this.attack = null;
     this.froze = false;
+    this.pullT = -1;
     this.baseVignette = ctx.renderer.vignette;
     this.baseDesat = ctx.renderer.desaturate;
   }
@@ -142,7 +153,7 @@ export default class LastCall extends NightApartmentScene {
   /** From "somebody's behind me" the routine is over: the window, then nothing. */
   protected override objectiveOverride(): NightStep | null {
     if (!this.broken) return null;
-    return this.routine.windowSeen ? null : 'window';
+    return this.routine.windowSeen || this.froze ? null : 'window';
   }
 
   /**
@@ -151,7 +162,7 @@ export default class LastCall extends NightApartmentScene {
    * on." (060) gives her the window; once she has looked, nothing.
    */
   protected override refreshObjective(ctx: GameContext, quiet = false): void {
-    if ((this.hushed && !this.broken) || (this.broken && this.routine.windowSeen)) {
+    if ((this.hushed && !this.broken) || (this.broken && (this.routine.windowSeen || this.froze))) {
       if (ctx.objectives.current) ctx.objectives.clear();
       return;
     }
@@ -188,6 +199,9 @@ export default class LastCall extends NightApartmentScene {
         this.froze = true;
         this.freeze.start();
         this.bedsTo(this.lt.bedsFreeze, 8);
+        // frozen wherever she stands: the window objective goes; away from it her head turns to it
+        this.refreshObjective(ctx);
+        this.pullT = this.windowFar(ctx) ? 0 : -1;
         break;
       case '1_6_130_sound':
         // the attack: one take, out of the phone; the walking line stops under it
@@ -239,6 +253,49 @@ export default class LastCall extends NightApartmentScene {
     if (this.attack === h) h.setVolume(this.lt.attackVolume, 0.05);
   }
 
+  /**
+   * Whether she is away from the window when she freezes: further than `freezeLookNear` m from its
+   * glass (at it, the look is hers: the lean and the street). Allocation-free.
+   */
+  private windowFar(ctx: GameContext): boolean {
+    const g = this.set.windowGlass;
+    if (g.isEmpty()) return false;
+    g.getCenter(_ear);
+    const p = ctx.player.position;
+    return Math.hypot(_ear.x - p.x, _ear.z - p.z) > this.lt.freezeLookNear;
+  }
+
+  /**
+   * The freeze away from the window (FEEL p4r9 #1): her head eases toward the glass, a damped pull at
+   * `freezeLookPullRate` /s that fades in over 0.6 s and lets go after `freezeLookPull` s (before the
+   * lock's drift takes over), as 1.7's suitLookPull: never a snap. Allocation-free.
+   */
+  private freezeLookPull(dt: number, ctx: GameContext): void {
+    this.pullT += dt;
+    const dur = this.lt.freezeLookPull;
+    if (this.pullT > dur || this.frozenLocked) {
+      this.pullT = -1;
+      return;
+    }
+    const p = ctx.player;
+    this.set.windowGlass.getCenter(_ear);
+    const ex = p.position.x, ez = p.position.z;
+    const ey = p.camera.getWorldPosition(_eye).y;
+    let yaw = Math.atan2(-(_ear.x - ex), -(_ear.z - ez));
+    yaw += Math.round((p.yaw - yaw) / (Math.PI * 2)) * Math.PI * 2;
+    const pitch = Math.atan2(_ear.y - ey, Math.max(0.3, Math.hypot(_ear.x - ex, _ear.z - ez)));
+    const fadeIn = Math.min(1, this.pullT / 0.6);
+    const fadeOut = Math.max(0, Math.min(1, (dur - this.pullT) / 1));
+    const k = (1 - Math.exp(-this.lt.freezeLookPullRate * dt)) * fadeIn * fadeIn * (3 - 2 * fadeIn) * fadeOut;
+    p.yaw += (yaw - p.yaw) * k;
+    p.pitch += (pitch - p.pitch) * k;
+  }
+
+  /** The look toward the window is running (smoke). */
+  get pullingToWindow(): boolean {
+    return this.pullT >= 0;
+  }
+
   /** The burst's lift over the take (dB, debug and smoke). */
   burstDb = 0;
 
@@ -268,6 +325,7 @@ export default class LastCall extends NightApartmentScene {
       }
     }
     // ---- she freezes: the walk goes, the look slows, then nothing is left to give
+    if (this.pullT >= 0) this.freezeLookPull(dt, ctx);
     if (this.freeze.active) {
       this.freeze.update(dt);
       const inp = ctx.input;

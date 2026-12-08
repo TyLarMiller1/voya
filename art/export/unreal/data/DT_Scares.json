@@ -389,7 +389,7 @@
     "Sound": "sfx.scare.slam",
     "Volume": 0.45,
     "EndOff": false,
-    "Hold": 1.4,
+    "Hold": 0.45,
     "ShudderCm": 1.4,
     "BehindCm": 0,
     "Delay": 0,
@@ -405,6 +405,6 @@
       "X": 0,
       "Y": 0
     },
-    "Note": "1.7, Jump 2 of the demo's three: dawn just up, she leans in at the sill and something slams against the glass inches from her face (its take A_SuitedFigure_SlamHit presses palms, face and chest box to the pane: no extra lean); the slam at 0.45 (not the 0.6 default) so slam and sting together peak under -3 dBFS at the output (FEEL p4r3 #6)"
+    "Note": "1.7, Jump 2 of the demo's three: dawn just up, she leans in at the sill and something slams against the glass inches from her face (its take A_SuitedFigure_SlamHit presses palms, face and chest box to the pane: no extra lean); the slam at 0.45 (not the 0.6 default) so slam and sting together peak under -3 dBFS at the output (FEEL p4r3 #6); held 0.45 s, just past the moment she reels (1_7 tuning slamFallAfter 0.4), so the window is empty over her on the floor (FEEL p4r9 #3)"
   }
 ]

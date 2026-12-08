@@ -10,7 +10,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { KETTLE_CLICK_AT } from '../../audio/nightFoley';
 import { TablePhone } from './tablePhone';
 import { SteamPlume } from './steam';
-import { checkLock, locksDone, newRoutine, nextStep, NIGHT_LOCKS, passBefore, passStep, type NightLock, type NightStep, type RoutineState } from './routine';
+import { ChoreIdleClock, checkLock, locksDone, newRoutine, nextStep, NIGHT_LOCKS, passBefore, passStep, type NightLock, type NightStep, type RoutineState } from './routine';
 
 /**
  * NightApartmentScene: Leah's apartment at two in the morning, the night routine shared by
@@ -81,6 +81,8 @@ export interface NightTune {
   leanDrop: number;
   seenHold: number;
   stepsWait: number;
+  choreIdleWait: number;
+  choreNear: number;
 }
 
 const _v = new THREE.Vector3();
@@ -114,7 +116,7 @@ export abstract class NightApartmentScene extends BaseScene {
   protected routine: RoutineState = newRoutine();
   /** Whether the routine ends on the couch (1.5) or the call's end is the scene's (1.6). */
   protected abstract readonly sleeps: boolean;
-  protected tune: NightTune = { ringDelay: 2.2, windowDot: 0.965, windowHintAfter: 25, kettleSteamFrom: 6, stepsVolume: 0.32, bedRoom: 0.08, steamKettle: 1, steamMug: 0.45, leanFov: 52, leanDot: 0.93, leanRate: 1.1, leanDolly: 0, leanReach: 0, leanGap: 0.3, leanDrop: 0.25, seenHold: 0, stepsWait: 0.55 };
+  protected tune: NightTune = { ringDelay: 2.2, windowDot: 0.965, windowHintAfter: 25, kettleSteamFrom: 6, stepsVolume: 0.32, bedRoom: 0.08, steamKettle: 1, steamMug: 0.45, leanFov: 52, leanDot: 0.93, leanRate: 1.1, leanDolly: 0, leanReach: 0, leanGap: 0.3, leanDrop: 0.25, seenHold: 0, stepsWait: 0.55, choreIdleWait: 10, choreNear: 1.6 };
   protected t = 0;
   /** The scene's flags and events, named once (`<id>_kettle_on`, `<id>.kettle` ...). */
   protected readonly f: Record<'answered' | 'kettleOn' | 'boiled' | 'poured' | 'locksDone' | 'windowSeen' | 'callOver', string>;
@@ -162,6 +164,17 @@ export abstract class NightApartmentScene extends BaseScene {
   private waiters: { line: string; before: string; flag: string; step: NightStep }[] = [];
   /** The waiter the call is held on now (its index; -1: none): his walk is up on the line. */
   private waitingOn = -1;
+  /**
+   * How long she has done nothing toward the chore the call waits on (FEEL p4r9 #5): at
+   * `choreIdleWait` s (counted from the line before it) the call moves on without it
+   * (DialogueSystem.releaseWait), so an idle player hears no 20 s gaps; the tea and the locks only
+   * (the window is the scenes' beat: 1.5's figure, 1.6's short wait in data).
+   */
+  private readonly idleClock = new ChoreIdleClock();
+  /** Where the locks are (the front door's leaf, world): the locks chore's place. */
+  private readonly locksAt = new THREE.Vector3();
+  /** Chore waits the idle clock let go this visit (smoke). */
+  choreReleases = 0;
   /** The sodium pool under the street lamp (scenes.json glow `lamp_pool`): the subclass dims it with the lamp. */
   protected poolMat!: THREE.MeshLambertMaterial;
   protected poolBase = 0;
@@ -220,6 +233,8 @@ export abstract class NightApartmentScene extends BaseScene {
     t.leanDrop = v('windowLeanDrop', t.leanDrop);
     t.seenHold = v('windowSeenHold', t.seenHold);
     t.stepsWait = v('lineStepsWaitVolume', t.stepsWait);
+    t.choreIdleWait = v('choreIdleWait', t.choreIdleWait);
+    t.choreNear = v('choreNear', t.choreNear);
     for (let i = 0; i < NIGHT_CARDS.length; i++) this.cardHold[i] = v(NIGHT_CARDS[i][1], NIGHT_CARDS[i][2]);
     this.loadTuning();
     this.set = new ApartmentSet(this, ctx, 'night');
@@ -357,6 +372,10 @@ export abstract class NightApartmentScene extends BaseScene {
     ];
     this.steps = null;
     this.waitingOn = -1;
+    this.idleClock.reset();
+    this.choreReleases = 0;
+    this.idleClock.near = this.tune.choreNear;
+    s.door.getWorldPosition(this.locksAt);
 
     this.on('custom', ({ event, payload }) => this.onCustom(ctx, event, payload as Record<string, unknown> | undefined));
     this.on('cutscene:end', ({ id }) => {
@@ -399,6 +418,7 @@ export abstract class NightApartmentScene extends BaseScene {
         moved = true;
         if (ctx.flags.get(w.flag) !== true) {
           this.waitingOn = i;
+          this.idleClock.reset();
           this.steps?.setVolume(this.tune.stepsWait, 2.5);
         }
       } else if (id === w.line) {
@@ -663,7 +683,23 @@ export abstract class NightApartmentScene extends BaseScene {
         ctx.hud.hint('night_window', { again: true });
       }
     }
+    this.choreIdle(dt, ctx);
     this.updateNight(dt, ctx);
+  }
+
+  /**
+   * The call waiting on the tea or the locks while she does nothing toward them: after
+   * `choreIdleWait` s of that it moves on (the chore is passed as its line starts: choreLineWait),
+   * never naming it again. Per frame, allocation-free.
+   */
+  private choreIdle(dt: number, ctx: GameContext): void {
+    if (this.waitingOn < 0 || ctx.state !== 'playing') return;
+    const w = this.waiters[this.waitingOn];
+    if (w.step !== 'tea' && w.step !== 'locks') return;
+    const at = w.step === 'tea' ? this.kettleAt : this.locksAt;
+    const p = ctx.player.position;
+    const idle = this.idleClock.update(dt, Math.hypot(at.x - p.x, at.z - p.z));
+    if (idle >= this.tune.choreIdleWait && ctx.dialogue.waitingOn('phone') === w.line && ctx.dialogue.releaseWait('phone')) this.choreReleases++;
   }
 
   /** The subclass's per-frame work (no allocations). */

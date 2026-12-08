@@ -86,9 +86,10 @@ export const DEFAULT_TUNING = {
    * After a run that emptied her, recovery runs at this share of its rate until stamina is back
    * above regenSlowUntil (FEEL p4r8 #8: it refilled in ~5 s, so she could run again while still
    * gasping): able to run again ~4.8 s after the empty (was 3.85), full in ~7.7 s (was 6.6), the
-   * body ready about as her breath settles (staminaRegen).
+   * body ready about as her breath settles (staminaRegen). FEEL p4r9 #9: 0.7 -> 0.65 (the breath tail test caps it), able to run
+   * again ~5.0 s after the empty, full in ~8.0 s.
    */
-  regenEmptiedScale: 0.7,
+  regenEmptiedScale: 0.65,
   regenSlowUntil: 0.5,
   /** Below this, run speed tapers towards a stagger. */
   runFadeBelow: 0.3,

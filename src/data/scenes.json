@@ -3431,9 +3431,13 @@
             "suitRate": {"value": 1.07, "unit": "ratio", "note": "the suit's standby hiss rises this much (playback rate) once she has seen it"},
             "suitGain": {"value": 0.62, "unit": "ratio", "note": "the suit's chest static brightens to this (0.45 at rest)"},
             "lineStepsWaitVolume": {"value": 0.55, "unit": "ratio", "note": "his steps and breath on the speaker while the call waits for her: on the kettle (1_5_030 waitFor) and at the window (1_5_090 waitFor): the line stays alive"},
+            "choreIdleWait": {"value": 10, "unit": "s", "note": "the call waiting on the tea or the locks (its line's waitFor) moves on after this long, counted from the line before it, of her doing nothing toward the chore (further than choreNear and not walking to it): no 20 s gaps in the warm call for a player who skips them (FEEL p4r9 #5); walking to it or at it, the line's own timeout holds"},
+            "choreNear": {"value": 1.6, "unit": "m", "note": "within this of the kettle or the front door she is at the chore: the idle clock stands still"},
             "sleepObjectiveAfter": {"value": 3.5, "unit": "s", "note": "after the call, the street held empty this long (the lamp's stutter, the figure gone) before 'Get some sleep' comes up, quietly"},
             "fridgeStop": {"value": 2.2, "unit": "s", "note": "after she sees it the fridge's compressor cuts out: the room goes quieter"},
-            "figureScreenGain": {"value": 1.5, "unit": "ratio", "note": "the figure's chest and back static, its own bright copy: a lit box in the lamp's pool that reads from three floors up (FEEL p4r1 #2)"}
+            "figureScreenGain": {"value": 1.5, "unit": "ratio", "note": "the figure's chest and back static, its own bright copy: a lit box in the lamp's pool that reads from three floors up (FEEL p4r1 #2)"},
+            "figureFrameRate": {"value": 1.6, "unit": "hz", "note": "leaning in on the figure, how fast her look eases to frame it (street_look) in the upper middle of the view (1/s of the remaining angle; never a lock)"},
+            "figureFrameDeg": {"value": 17, "unit": "deg", "note": "the framing eases her look only while her view is within this of street_look: about half the leaned-in view (windowLeanFov 32), so whenever the figure is in the picture"}
         },
         "title": "The Two A.M. Call",
         "module": "twoAmCall",
@@ -3486,7 +3490,7 @@
             "apt_mug": {"pos": [2.58, 0.9, -0.92], "yaw": 160, "model": "model.apt.tea_mug", "note": "her mug on the worktop in front of the kettle, the tea bag in it (handle to the room)"},
             "apt_kettle": {"pos": [2.85, 1.0, -0.9], "note": "the kettle baked into the kitchenette (SM_Apt_Kitchenette): its switch, its boil and its steam"},
             "apt_kettle_led": {"pos": [2.769, 0.935, -0.9], "yaw": -90, "note": "the kettle's power LED on the base's room side (on while it heats)"},
-            "street_look": {"pos": [1.0, -7.4, -15.3], "note": "the window's look target: the sodium pool under the street lamp on the far pavement"},
+            "street_look": {"pos": [1.3, -7.55, -10.6], "note": "where her look settles leaning in at the glass once the figure is out there (just above its feet, in the road: twoAmCall frameFigure eases her pitch to it within figureFrameDeg), so it stands in the upper middle of the view, clear of the subtitle band (FEEL p4r9 #4: aimed at the lamp's pool on the far pavement it stood bottom-centre under the plates); before it is there the window's look target"},
             "figure": {"pos": [1.3, -8, -10.6], "face": [-0.3, -2.5], "model": "model.figure", "note": "the suited figure in the middle of the empty road below her window, standing on the street lamp's long reflection in the wet asphalt (sets.json apartment glow street_wet), face up at her window (shown unseen in the call's second half, gone when it ends); a dark shape on the light with its chest screen the brightest cold thing in the street: leaning in at the glass (windowLeanFov 32, the lean to windowLeanGap short of the pane) it stands about 40 px tall at 320x240 (FEEL p4r3 #1: on the far pavement it was 2.5 px)"}
         },
         "objective": null,
@@ -3575,11 +3579,16 @@
             "freezeFovPush": {"value": 3, "unit": "deg", "note": "from the freeze the view pushes in this much, slowly (the frozen picture breathes: FEEL p4r5 #8)"},
             "freezeFovSeconds": {"value": 30, "unit": "s", "note": "over this long (eased)"},
             "freezeDrift": {"value": 0.3, "unit": "deg", "note": "once the input is locked her held eyes drift at most this much (two slow sines): a person standing very still, not a frozen frame"},
+            "freezeLookPull": {"value": 7, "unit": "s", "note": "she freezes wherever she stands (FEEL p4r9 #1: the attack no longer waits for her at the window); away from it her head eases toward the window for at most this long from 'It's still there' (a damped pull, faded in and out, before the lock)"},
+            "freezeLookPullRate": {"value": 0.9, "unit": "hz", "note": "how hard that pull eases her look toward the window (1/s of the remaining angle)"},
+            "freezeLookNear": {"value": 1.6, "unit": "m", "note": "within this of the window's glass she is at it: no pull (the look is hers, the lean and the street)"},
             "attackVolume": {"value": 1.1, "unit": "ratio", "note": "the attack's take out of the phone (linear)"},
             "burstLiftDb": {"value": 1, "unit": "db", "note": "the scream turning into the static (the take's scream..drop marks), after the loudspeaker's clip: lifted by what her distance from the phone has taken off it plus this, so it is the loudest moment of 1.6 wherever she froze (over the impact, over her 'Peta?')"},
             "burstMaxDb": {"value": 10, "unit": "db", "note": "the most that lift may be"},
             "burstDistanceScale": {"value": 1.8, "unit": "ratio", "note": "the distance loss counted this many times over: the air and the room take more off the scream's highs than the rolloff alone (measured from the window: x1 left it 6 dB under the couch)"},
             "lineStepsWaitVolume": {"value": 0.55, "unit": "ratio", "note": "his steps and breath on the speaker while the call waits on the kettle (1_6_030 waitFor): the line stays alive, as 1.5's"},
+            "choreIdleWait": {"value": 10, "unit": "s", "note": "the call waiting on the tea or the locks (its line's waitFor) moves on after this long, counted from the line before it, of her doing nothing toward the chore (further than choreNear and not walking to it): no 20 s gaps in the warm call for a player who skips them (FEEL p4r9 #5); walking to it or at it, the line's own timeout holds"},
+            "choreNear": {"value": 1.6, "unit": "m", "note": "within this of the kettle or the front door she is at the chore: the idle clock stands still"},
             "beepsVolume": {"value": 0.8, "unit": "ratio", "note": "the three beeps (linear)"},
             "holdAfter": {"value": 4, "unit": "s", "note": "she stands there this long after the beeps"},
             "fadeOutEnd": {"value": 3.5, "unit": "s", "note": "then the picture goes to black over this"}
@@ -3661,8 +3670,8 @@
           "yaw": 0
         },
         "couch": {
-          "pos": [-1.45, 0, -0.1],
-          "yaw": -110
+          "pos": [-1.4, 0, -0.7],
+          "yaw": -125
         }
       },
       "objective": "1_7_call_peter",
@@ -3924,9 +3933,9 @@
         },
         {
           "id": "suit_spill",
-          "color": "#b4c8d0",
+          "color": "#a8c4cc",
           "opacity": 0.3,
-          "falloff": "radial",
+          "falloff": "bleed",
           "quads": [
             {
               "size": [2.1, 1.8],
@@ -3944,7 +3953,7 @@
               "rx": 90
             }
           ],
-          "note": "her suit's static thrown on the boards, the east wall and the ceiling by the hook while it plays (seen from the couch: FEEL p4r7 #7)"
+          "note": "her suit's static thrown on the boards, the east wall and the ceiling by the hook while it plays (seen from the couch: FEEL p4r7 #7); falloff bleed, as the neighbours' screens through the walls: an uneven cold blob crawling with the static's coarse cells on its 15 Hz steps, not a soft ellipse (FEEL p4r9 #8)"
         }
       ],
       "interactables": [
@@ -4441,9 +4450,19 @@
           "note": "Jump 2: her head on over the radiator past her feet as she leans in (her eye ~0.7 m from the glass with apt_slam_lean)"
         },
         "slamFallAfter": {
-          "value": 0.22,
+          "value": 0.4,
           "unit": "s",
-          "note": "Jump 2: how long it is on the glass in front of her face before she reels back (the knock rung down)"
+          "note": "Jump 2: how long it is on the glass in front of her face before she reels back (FEEL p4r9 #3: at 0.22 s the eye could not register it; 0.35-0.45 s of contact); the figure is gone a breath after (scares.json 1_7_window_slam hold), so the window over her on the floor is empty"
+        },
+        "slamEyeHeight": {
+          "value": 1.32,
+          "unit": "m",
+          "note": "Jump 2: her eye stoops in under the blind's bottom rail to this height as she leans in, level with where the figure's face and chest screen hit the lower pane (FEEL p4r9 #3: from standing height it read as a medium shot low in the pane)"
+        },
+        "slamEyeGap": {
+          "value": 0.6,
+          "unit": "m",
+          "note": "Jump 2: her eye this far from where its face and screen press the glass (inches from her face: its head and chest screen fill most of the frame on the hit)"
         },
         "slamFallTime": {
           "value": 0.4,
@@ -4466,9 +4485,9 @@
           "note": "Jump 2: the roll of her head as she falls"
         },
         "slamFallDrop": {
-          "value": 0.75,
+          "value": 0.55,
           "unit": "m",
-          "note": "Jump 2: how far her eye drops as her legs go (onto the floor, looking up at the window)"
+          "note": "Jump 2: how far her eye drops as her legs go (onto the floor, looking up at the window; from her stoop at slamEyeHeight her eye lands ~0.8 m up, sitting)"
         },
         "slamFallHold": {
           "value": 0.8,

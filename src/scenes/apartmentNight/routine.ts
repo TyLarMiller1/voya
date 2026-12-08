@@ -1,6 +1,6 @@
 /**
  * The night routine's rules (1.5 "The Two A.M. Call", 1.6 "The Last Call"), pure and
- * unit-tested (tests/nightRoutine.test.ts): what Leah has done of the routine she runs every
+ * unit-tested (tests/nightApartment.test.ts): what Leah has done of the routine she runs every
  * night while Peter walks home on speakerphone, and which objective names what is left.
  *
  * The routine (script.md 1.5: "make tea, check locks, look out the window"):
@@ -108,4 +108,40 @@ export function nextStep(s: RoutineState, sleep: boolean): NightStep | null {
 export function figureArmed(s: RoutineState): boolean {
   if (!s.answered || s.callOver) return false;
   return locksDone(s) || s.poured || nextStep(s, true) === 'window';
+}
+
+/**
+ * The idle clock of a chore the call waits on (FEEL p4r9 #5: a player who skipped the chores sat
+ * through 20-24 s of an open line in the warm call). It runs only while she does nothing toward the
+ * chore: further than `near` m from it and not closing on it (her approach speed, smoothed over
+ * ~0.25 s, under `approach` m/s). NightApartment lets the call move on (DialogueSystem.releaseWait)
+ * once it reaches the scene's `choreIdleWait`; a player walking to the kettle or standing at the
+ * locks keeps the line's own timeout. Pure, allocation-free (tests/nightApartment.test.ts).
+ */
+export class ChoreIdleClock {
+  /** Seconds idle since the clock was started. */
+  idle = 0;
+  /** Smoothed approach speed toward the chore (m/s, + closing). */
+  speed = 0;
+  private prev = -1;
+
+  constructor(public near = 1.6, public approach = 0.3) {}
+
+  reset(): void {
+    this.idle = 0;
+    this.speed = 0;
+    this.prev = -1;
+  }
+
+  /** Step by `dt` with her distance `dist` (m) from the chore; returns the idle seconds. */
+  update(dt: number, dist: number): number {
+    if (dt <= 0) return this.idle;
+    if (this.prev >= 0) {
+      const v = (this.prev - dist) / dt;
+      this.speed += (v - this.speed) * Math.min(1, dt * 4);
+    }
+    this.prev = dist;
+    if (dist > this.near && this.speed < this.approach) this.idle += dt;
+    return this.idle;
+  }
 }

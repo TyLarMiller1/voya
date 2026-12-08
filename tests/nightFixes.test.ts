@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import * as THREE from 'three';
 import { ThreatPresence } from '../src/scenes/shared/ThreatPresence';
+import { Flags } from '../src/core/Flags';
 import type { GameContext } from '../src/core/Game';
 import type { CollisionWorld } from '../src/core/Collision';
 import dialogue from '../src/data/dialogue.json';
@@ -71,6 +72,23 @@ describe('1.3: Peter\'s call can never be lost, and never overlaps Jump 1', () =
   it('a late answer skips the call\'s middle (script lines only, by a flag condition)', () => {
     const late = call.lines.filter((l) => JSON.stringify(l.if ?? null).includes('1_3_call_late')).map((l) => l.id);
     expect(late).toEqual(['1_3_020_leah', '1_3_030_peter', '1_3_040_leah', '1_3_050_peter', '1_3_060_leah', '1_3_070_peter']);
+  });
+
+  it('every path plays a coherent call: the alley talk only where it still fits (FEEL p4r9 #6)', () => {
+    const heard = (late: boolean, home: boolean): string[] => {
+      const f = new Flags({ emit: () => {} } as never);
+      f.set('1_3_call_late', late);
+      f.set('1_3_call_home', home);
+      return call.lines.filter((l) => f.test(l.if)).map((l) => l.id.slice(4, 7));
+    };
+    // answered on the walk: the whole call
+    expect(heard(false, false)).toEqual(['010', '020', '030', '040', '050', '060', '070', '080', '090', '100', '110']);
+    // first connected on Cutler: straight to the alley and "Keep walking" (one street on)
+    expect(heard(true, false)).toEqual(['010', '080', '090', '100', '110']);
+    // first connected at her own door: the suit talk and Unity Night; no alley talk two streets on
+    expect(heard(true, true)).toEqual(['010', '040', '050', '060', '070']);
+    // the call's end (onEnd: 1_3_call_done) comes whatever lines it skipped
+    expect(call.phoneCall?.onEnd).toContainEqual({ do: 'flag', key: '1_3_call_done', value: true });
   });
 
   it('the door (Jump 1) is not offered while the call is on the line', () => {

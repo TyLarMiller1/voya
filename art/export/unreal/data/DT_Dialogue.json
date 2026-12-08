@@ -1206,7 +1206,7 @@
     "WaitEvent": "",
     "WaitFlag": "1_3_alley_line",
     "WaitTimeout": 0,
-    "Condition": "",
+    "Condition": "{\"not\":{\"flag\":\"1_3_call_home\"}}",
     "Choices": ""
   },
   {
@@ -1228,7 +1228,7 @@
     "WaitEvent": "",
     "WaitFlag": "",
     "WaitTimeout": 0,
-    "Condition": "",
+    "Condition": "{\"not\":{\"flag\":\"1_3_call_home\"}}",
     "Choices": ""
   },
   {
@@ -1250,7 +1250,7 @@
     "WaitEvent": "",
     "WaitFlag": "",
     "WaitTimeout": 0,
-    "Condition": "",
+    "Condition": "{\"not\":{\"flag\":\"1_3_call_home\"}}",
     "Choices": ""
   },
   {
@@ -1272,7 +1272,7 @@
     "WaitEvent": "",
     "WaitFlag": "",
     "WaitTimeout": 0,
-    "Condition": "",
+    "Condition": "{\"not\":{\"flag\":\"1_3_call_home\"}}",
     "Choices": ""
   },
   {
@@ -1755,7 +1755,7 @@
     "WaitTrigger": "",
     "WaitEvent": "",
     "WaitFlag": "1_6_window_seen",
-    "WaitTimeout": 45,
+    "WaitTimeout": 5,
     "Condition": "",
     "Choices": ""
   },

@@ -283,6 +283,8 @@ export class ApartmentSet {
   readonly sockets = new Map<string, THREE.Vector3>();
   /** The window's glazing in world space (its `emit_glass` meshes' bounds; empty until build()): what she can see the street through. */
   readonly windowGlass = new THREE.Box3();
+  /** The floor lamp's shade in world space (its `emit_shade` bounds; empty until build()): it hides what stands behind it (1.7's hook-in-view test). */
+  readonly lampShade = new THREE.Box3();
   private ownMats: THREE.Material[] = [];
   private ownTex: THREE.Texture[] = [];
   private dust!: THREE.Mesh;
@@ -361,6 +363,7 @@ export class ApartmentSet {
       each: (p, parts) => {
         for (const [k, v] of parts.sockets) this.sockets.set(`${p.asset}:${k}`, v);
         if (p.asset === 'model.apt.window') for (const g of parts.emits) this.windowGlass.expandByObject(g);
+        if (p.asset === 'model.peterhome.floor_lamp') for (const g of parts.emits) this.lampShade.expandByObject(g);
       },
     });
     glass.emissiveMap = null;

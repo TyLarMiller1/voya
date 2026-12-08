@@ -2734,9 +2734,9 @@
     "Scene": "1_5",
     "Mark": "street_look",
     "Location": {
-      "X": 1530,
-      "Y": 100,
-      "Z": -740
+      "X": 1060,
+      "Y": 130,
+      "Z": -755
     },
     "Yaw": 180,
     "MeshYaw": 90,
@@ -2753,7 +2753,7 @@
       "Y": 0,
       "Z": 0
     },
-    "Note": "the window's look target: the sodium pool under the street lamp on the far pavement"
+    "Note": "where her look settles leaning in at the glass once the figure is out there (just above its feet, in the road: twoAmCall frameFigure eases her pitch to it within figureFrameDeg), so it stands in the upper middle of the view, clear of the subtitle band (FEEL p4r9 #4: aimed at the lamp's pool on the far pavement it stood bottom-centre under the plates); before it is there the window's look target"
   },
   {
     "Name": "1_5__figure",

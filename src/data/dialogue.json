@@ -210,10 +210,10 @@
         { "id": "1_3_050_peter", "speaker": "peter", "text": "On on, or Leah on?", "delay": 0.25, "if": { "any": [{ "not": { "flag": "1_3_call_late" } }, { "flag": "1_3_call_home" }] } },
         { "id": "1_3_060_leah", "speaker": "leah", "text": "It's on, Peta.", "delay": 0.6, "if": { "any": [{ "not": { "flag": "1_3_call_late" } }, { "flag": "1_3_call_home" }] } },
         { "id": "1_3_070_peter", "speaker": "peter", "text": "That means it's on like two percent. I'm heading into work. Big night. They got us charging the new kids' models for Unity Night. Little ones with lights on the straps. Milo's gonna lose his mind.", "direction": "laughing", "delay": 0.2, "if": { "any": [{ "not": { "flag": "1_3_call_late" } }, { "flag": "1_3_call_home" }] } },
-        { "id": "1_3_080_leah", "speaker": "leah", "text": "There's a guy just standing in the alley on Harlow.", "waitFor": { "flag": "1_3_alley_line" }, "delay": 0.5 },
-        { "id": "1_3_090_peter", "speaker": "peter", "text": "Suited?", "delay": 0.45 },
-        { "id": "1_3_100_leah", "speaker": "leah", "text": "Yeah.", "delay": 0.5 },
-        { "id": "1_3_110_peter", "speaker": "peter", "text": "Then he's fine. Probably just tired. Keep walking, Lee Lee.", "delay": 0.6 }
+        { "id": "1_3_080_leah", "speaker": "leah", "text": "There's a guy just standing in the alley on Harlow.", "waitFor": { "flag": "1_3_alley_line" }, "delay": 0.5, "if": { "not": { "flag": "1_3_call_home" } } },
+        { "id": "1_3_090_peter", "speaker": "peter", "text": "Suited?", "delay": 0.45, "if": { "not": { "flag": "1_3_call_home" } } },
+        { "id": "1_3_100_leah", "speaker": "leah", "text": "Yeah.", "delay": 0.5, "if": { "not": { "flag": "1_3_call_home" } } },
+        { "id": "1_3_110_peter", "speaker": "peter", "text": "Then he's fine. Probably just tired. Keep walking, Lee Lee.", "delay": 0.6, "if": { "not": { "flag": "1_3_call_home" } } }
       ]
     },
     "1_5_call": {
@@ -260,7 +260,7 @@
         {"id": "1_6_090_leah", "speaker": "leah", "text": "Suited?", "duration": 1.0, "delay": 0.5},
         {"id": "1_6_100_peter", "speaker": "peter", "text": "I can't… my screen's doing something weird. It's all… it's bending.", "duration": 5.0, "delay": 1.2, "volume": 0.8},
         {"id": "1_6_110_leah", "speaker": "leah", "text": "Keep walking. Don't stop. Talk to me.", "duration": 2.6, "delay": 0.4},
-        {"id": "1_6_120_peter", "speaker": "peter", "text": "I'm walking. I'm walking. Okay. It's still there. Lee Lee, it's still…", "duration": 5.2, "delay": 1.0, "volume": 0.85, "waitFor": {"flag": "1_6_window_seen", "timeout": 45}},
+        {"id": "1_6_120_peter", "speaker": "peter", "text": "I'm walking. I'm walking. Okay. It's still there. Lee Lee, it's still…", "duration": 5.2, "delay": 1.0, "volume": 0.85, "waitFor": {"flag": "1_6_window_seen", "timeout": 5}},
         {"id": "1_6_130_sound", "type": "sound", "text": "[His footsteps speed up]", "duration": 4.6},
         {"id": "1_6_140_sound", "type": "sound", "text": "[A heavy impact. A scuffle]", "duration": 1.4},
         {"id": "1_6_150_sound", "type": "sound", "text": "[A scream, or a burst of static]", "duration": 1.85},

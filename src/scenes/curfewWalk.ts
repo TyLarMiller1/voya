@@ -67,7 +67,8 @@ import { SUIT_ASSETS } from '../suit/SuitOverlay';
  *      Cutler, the call's middle ("Four blocks", the suit talk) is skipped by its lines' `if`, so
  *      it goes from "Tell me you're inside." to the alley line and "Keep walking"; first connected
  *      in her own street (HOME_FLAG) only "Four blocks" is skipped: the suit talk and the Unity
- *      Night line play, the door waiting for them (script lines only);
+ *      Night line play, the door waiting for them, and the alley talk does not (two streets on it no
+ *      longer fits: FEEL p4r9 #6) (script lines only);
  *    - restored at the Cutler checkpoint: saved on one of its last `callDoneWithin` lines it
  *      counts as heard; otherwise it resumes one line before the saved one.
  *  - The quiet on Cutler: once, `cutlerShiftAfter` s in, her suit shifts for no reason
@@ -164,7 +165,10 @@ const LATE_FLAG = '1_3_call_late';
 /**
  * Set when a late call first connects in her own street (FEEL p4r8 #5): her door already waits for
  * the call, so it plays whole but for "Four blocks" (1_3_020/030 keep `if: not 1_3_call_late`; the
- * suit talk and the Unity Night line 040..070 play when `any: not late, 1_3_call_home`). A call first
+ * suit talk and the Unity Night line 040..070 play when `any: not late, 1_3_call_home`). Her alley
+ * talk (080..110, "There's a guy just standing in the alley on Harlow." to "Keep walking") carries
+ * `if: not 1_3_call_home`: two streets on, at her own door, it no longer fits (FEEL p4r9 #6), so a
+ * call first heard there ends on Unity Night (its onEnd still sets 1_3_call_done). A call first
  * connected on Cutler stays short: the next street's figure has that stretch to itself.
  */
 const HOME_FLAG = '1_3_call_home';

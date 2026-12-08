@@ -382,14 +382,14 @@
     "Scene": "1_7",
     "Spawn": "couch",
     "Location": {
-      "X": 10,
-      "Y": -145,
+      "X": 70,
+      "Y": -140,
       "Z": 0
     },
-    "Yaw": 110,
+    "Yaw": 125,
     "CapsuleLocation": {
-      "X": 10,
-      "Y": -145,
+      "X": 70,
+      "Y": -140,
       "Z": 87.5
     },
     "CapsuleHalfHeightCm": 87.5,

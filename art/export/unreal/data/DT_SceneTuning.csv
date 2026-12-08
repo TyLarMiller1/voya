@@ -324,9 +324,13 @@ p2__closetOpenTime,p2,closetOpenTime,1.3,s,over this
 1_5__suitRate,1_5,suitRate,1.07,ratio,the suit's standby hiss rises this much (playback rate) once she has seen it
 1_5__suitGain,1_5,suitGain,0.62,ratio,the suit's chest static brightens to this (0.45 at rest)
 1_5__lineStepsWaitVolume,1_5,lineStepsWaitVolume,0.55,ratio,his steps and breath on the speaker while the call waits for her: on the kettle (1_5_030 waitFor) and at the window (1_5_090 waitFor): the line stays alive
+1_5__choreIdleWait,1_5,choreIdleWait,10,s,"the call waiting on the tea or the locks (its line's waitFor) moves on after this long, counted from the line before it, of her doing nothing toward the chore (further than choreNear and not walking to it): no 20 s gaps in the warm call for a player who skips them (FEEL p4r9 #5); walking to it or at it, the line's own timeout holds"
+1_5__choreNear,1_5,choreNear,160,cm,within this of the kettle or the front door she is at the chore: the idle clock stands still
 1_5__sleepObjectiveAfter,1_5,sleepObjectiveAfter,3.5,s,"after the call, the street held empty this long (the lamp's stutter, the figure gone) before 'Get some sleep' comes up, quietly"
 1_5__fridgeStop,1_5,fridgeStop,2.2,s,after she sees it the fridge's compressor cuts out: the room goes quieter
 1_5__figureScreenGain,1_5,figureScreenGain,1.5,ratio,"the figure's chest and back static, its own bright copy: a lit box in the lamp's pool that reads from three floors up (FEEL p4r1 #2)"
+1_5__figureFrameRate,1_5,figureFrameRate,1.6,Hz,"leaning in on the figure, how fast her look eases to frame it (street_look) in the upper middle of the view (1/s of the remaining angle; never a lock)"
+1_5__figureFrameDeg,1_5,figureFrameDeg,17,deg,"the framing eases her look only while her view is within this of street_look: about half the leaned-in view (windowLeanFov 32), so whenever the figure is in the picture"
 1_6__ringDelay,1_6,ringDelay,2.2,s,"the opening's glide lands, then this long before the phone rings on the table"
 1_6__windowDot,1_6,windowDot,0.965,ratio,the window counts when her view is within this dot of the street target (about 15 deg)
 1_6__windowHintAfter,1_6,windowHintAfter,25,s,"with the window objective up this long, 'Look down at the street.' shows again"
@@ -361,11 +365,16 @@ p2__closetOpenTime,p2,closetOpenTime,1.3,s,over this
 1_6__freezeFovPush,1_6,freezeFovPush,3,deg,"from the freeze the view pushes in this much, slowly (the frozen picture breathes: FEEL p4r5 #8)"
 1_6__freezeFovSeconds,1_6,freezeFovSeconds,30,s,over this long (eased)
 1_6__freezeDrift,1_6,freezeDrift,0.3,deg,"once the input is locked her held eyes drift at most this much (two slow sines): a person standing very still, not a frozen frame"
+1_6__freezeLookPull,1_6,freezeLookPull,7,s,"she freezes wherever she stands (FEEL p4r9 #1: the attack no longer waits for her at the window); away from it her head eases toward the window for at most this long from 'It's still there' (a damped pull, faded in and out, before the lock)"
+1_6__freezeLookPullRate,1_6,freezeLookPullRate,0.9,Hz,how hard that pull eases her look toward the window (1/s of the remaining angle)
+1_6__freezeLookNear,1_6,freezeLookNear,160,cm,"within this of the window's glass she is at it: no pull (the look is hers, the lean and the street)"
 1_6__attackVolume,1_6,attackVolume,1.1,ratio,the attack's take out of the phone (linear)
 1_6__burstLiftDb,1_6,burstLiftDb,1,dB,"the scream turning into the static (the take's scream..drop marks), after the loudspeaker's clip: lifted by what her distance from the phone has taken off it plus this, so it is the loudest moment of 1.6 wherever she froze (over the impact, over her 'Peta?')"
 1_6__burstMaxDb,1_6,burstMaxDb,10,dB,the most that lift may be
 1_6__burstDistanceScale,1_6,burstDistanceScale,1.8,ratio,the distance loss counted this many times over: the air and the room take more off the scream's highs than the rolloff alone (measured from the window: x1 left it 6 dB under the couch)
 1_6__lineStepsWaitVolume,1_6,lineStepsWaitVolume,0.55,ratio,"his steps and breath on the speaker while the call waits on the kettle (1_6_030 waitFor): the line stays alive, as 1.5's"
+1_6__choreIdleWait,1_6,choreIdleWait,10,s,"the call waiting on the tea or the locks (its line's waitFor) moves on after this long, counted from the line before it, of her doing nothing toward the chore (further than choreNear and not walking to it): no 20 s gaps in the warm call for a player who skips them (FEEL p4r9 #5); walking to it or at it, the line's own timeout holds"
+1_6__choreNear,1_6,choreNear,160,cm,within this of the kettle or the front door she is at the chore: the idle clock stands still
 1_6__beepsVolume,1_6,beepsVolume,0.8,ratio,the three beeps (linear)
 1_6__holdAfter,1_6,holdAfter,4,s,she stands there this long after the beeps
 1_6__fadeOutEnd,1_6,fadeOutEnd,3.5,s,then the picture goes to black over this
@@ -432,12 +441,14 @@ p2__closetOpenTime,p2,closetOpenTime,1.3,s,over this
 1_7__suitGlassNight,1_7,suitGlassNight,0.7,ratio,"the hung suit's screen glass (its dead-glass layer, setScreenGlass) at night: the room barely in it; once it is unplugged and dead it is dark glass, not a hole"
 1_7__suitGlassDawn,1_7,suitGlassDawn,1.8,ratio,"and at dawn: the window's grey caught in the dead tube's curve, a sheen and its dust"
 1_7__slamHeadLean,1_7,slamHeadLean,2,cm,Jump 2: her head on over the radiator past her feet as she leans in (her eye ~0.7 m from the glass with apt_slam_lean)
-1_7__slamFallAfter,1_7,slamFallAfter,0.22,s,Jump 2: how long it is on the glass in front of her face before she reels back (the knock rung down)
+1_7__slamFallAfter,1_7,slamFallAfter,0.4,s,"Jump 2: how long it is on the glass in front of her face before she reels back (FEEL p4r9 #3: at 0.22 s the eye could not register it; 0.35-0.45 s of contact); the figure is gone a breath after (scares.json 1_7_window_slam hold), so the window over her on the floor is empty"
+1_7__slamEyeHeight,1_7,slamEyeHeight,132,cm,"Jump 2: her eye stoops in under the blind's bottom rail to this height as she leans in, level with where the figure's face and chest screen hit the lower pane (FEEL p4r9 #3: from standing height it read as a medium shot low in the pane)"
+1_7__slamEyeGap,1_7,slamEyeGap,60,cm,Jump 2: her eye this far from where its face and screen press the glass (inches from her face: its head and chest screen fill most of the frame on the hit)
 1_7__slamFallTime,1_7,slamFallTime,0.4,s,"Jump 2: she reels back off the glass over this long (her fall lands at 1.6x it, with the thud)"
 1_7__slamRecoilBack,1_7,slamRecoilBack,45,cm,Jump 2: how far back from the glass she reels
 1_7__slamRecoilPitch,1_7,slamRecoilPitch,10,deg,Jump 2: her head thrown up by at least this much as she goes down (more if that is what it takes to keep the window in view from the floor)
 1_7__slamRecoilRoll,1_7,slamRecoilRoll,5,deg,Jump 2: the roll of her head as she falls
-1_7__slamFallDrop,1_7,slamFallDrop,75,cm,"Jump 2: how far her eye drops as her legs go (onto the floor, looking up at the window)"
+1_7__slamFallDrop,1_7,slamFallDrop,55,cm,"Jump 2: how far her eye drops as her legs go (onto the floor, looking up at the window; from her stoop at slamEyeHeight her eye lands ~0.8 m up, sitting)"
 1_7__slamFallHold,1_7,slamFallHold,0.8,s,Jump 2: held low on the floor under the empty window before the cut
 1_7__slamCutBlow,1_7,slamCutBlow,0.45,ratio,Jump 2: the last blow on the glass the picture cuts to black on (sfx.scare.slam's volume)
 1_7__slamCutHold,1_7,slamCutHold,1.6,s,Jump 2: black after the last blow before 1.8

@@ -57,6 +57,7 @@ const LAMP_GLOWS = ['street_halo', 'street_wet'] as const;
 
 /** The street figure's screen tint (the same cold static as the city's figures). */
 const FIG_SCREEN_TINT = '#dce8ff';
+const _eye = new THREE.Vector3();
 
 export default class TwoAmCall extends NightApartmentScene {
   readonly assets = [...NightApartmentScene.NIGHT_ASSETS, ...SCARE_ASSETS, 'model.figure'];
@@ -74,7 +75,13 @@ export default class TwoAmCall extends NightApartmentScene {
   private arriving = false;
   private fridgeStopped = false;
   private suitBase = 0.45;
-  private ft = { headUp: 28, neckUp: 12, suitRate: 1.07, suitGain: 0.62, fridgeStop: 2.2, screenGain: 1.5 };
+  private ft = { headUp: 28, neckUp: 12, suitRate: 1.07, suitGain: 0.62, fridgeStop: 2.2, screenGain: 1.5, frameRate: 1.6, frameDeg: 17 };
+  /**
+   * Where her look settles when she leans in on it (scenes.json 1_5 mark `street_look`, just above
+   * its feet): the figure then stands in the upper middle of the view, clear of the subtitle band
+   * (FEEL p4r9 #4: aimed at the lamp's pool it stood bottom-centre, under the plates).
+   */
+  private readonly framePt = new THREE.Vector3();
   /** The call is waiting on the window (after 1_5_080, before she has looked): his walk comes up on the line. */
   private waitingOnWindow = false;
   /** After the call, the objective waits until the street has been held empty a beat (sleepObjectiveAfter). */
@@ -93,6 +100,8 @@ export default class TwoAmCall extends NightApartmentScene {
     this.ft.suitGain = v('suitGain', this.ft.suitGain);
     this.ft.fridgeStop = v('fridgeStop', this.ft.fridgeStop);
     this.ft.screenGain = v('figureScreenGain', this.ft.screenGain);
+    this.ft.frameRate = v('figureFrameRate', this.ft.frameRate);
+    this.ft.frameDeg = v('figureFrameDeg', this.ft.frameDeg);
     this.sleepAfter = v('sleepObjectiveAfter', this.sleepAfter);
   }
 
@@ -138,6 +147,25 @@ export default class TwoAmCall extends NightApartmentScene {
     this.spill = this.sceneGlow('figure_spill');
     this.spill.visible = false;
     this.figHead.set(m.pos[0], m.pos[1] + 1.55, m.pos[2]);
+    this.framePt.set(...this.mark('street_look').pos);
+  }
+
+  /**
+   * Leaning in at the glass with the figure out there and her view within `figureFrameDeg` of it, her
+   * look eases to frame it (a damped pitch toward `framePt` at `figureFrameRate` /s; never a lock:
+   * her own look still moves her), so it reads in the upper middle of the view, over the captions.
+   * Allocation-free.
+   */
+  private frameFigure(dt: number, ctx: GameContext): void {
+    const p = ctx.player;
+    p.camera.getWorldPosition(_eye);
+    const dx = this.framePt.x - _eye.x, dz = this.framePt.z - _eye.z;
+    const pitch = Math.atan2(this.framePt.y - _eye.y, Math.max(0.3, Math.hypot(dx, dz)));
+    let yaw = Math.atan2(-dx, -dz);
+    yaw += Math.round((p.yaw - yaw) / (Math.PI * 2)) * Math.PI * 2;
+    const lim = THREE.MathUtils.degToRad(this.ft.frameDeg);
+    if (Math.abs(yaw - p.yaw) > lim || Math.abs(pitch - p.pitch) > lim) return;
+    p.pitch += (pitch - p.pitch) * (1 - Math.exp(-this.ft.frameRate * dt));
   }
 
   protected override enterNight(ctx: GameContext): void {
@@ -272,6 +300,8 @@ export default class TwoAmCall extends NightApartmentScene {
       if (!this.streetInView()) this.place();
       else this.arrive(ctx);
     }
+    // ---- leaning in on it: her look frames it over the captions
+    if (this.shown && !this.gone && ctx.player.leanTarget !== null && ctx.input.canLook && !ctx.cutscenes.isPlaying) this.frameFigure(dt, ctx);
     // ---- seen: the room answers (the suit's screen, the fridge cutting out)
     if (this.seenT >= 0 && !this.gone) {
       this.seenT += dt;

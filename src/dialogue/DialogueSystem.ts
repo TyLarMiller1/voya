@@ -905,6 +905,26 @@ export class DialogueSystem implements System {
     this.ctx.hud.showPhone(this.callerName(run.seq), 'ended');
   }
 
+  /**
+   * Let go of the `waitFor` the line on `channel` is held on now, as if its timeout had run out
+   * (the line plays at once): a scene's own rule for when waiting longer is dead air (1.5/1.6's
+   * chores: NightApartment lets the call move on after `choreIdleWait` s of her doing nothing toward
+   * the chore, FEEL p4r9 #5). Only while that line waits (not in its delay or mid-line); returns
+   * whether it did. Unreal: the dialogue subsystem's ReleaseWait(Channel).
+   */
+  releaseWait(channel: DialogueChannel): boolean {
+    const run = this.runs[channel];
+    if (!run || run.phase !== 'wait' || run.gen !== this.gens[channel]) return false;
+    run.waitDone = true;
+    return true;
+  }
+
+  /** Id of the line held on its `waitFor` on `channel` now, or null. */
+  waitingOn(channel: DialogueChannel): string | null {
+    const run = this.runs[channel];
+    return run?.phase === 'wait' && run.line ? run.line.id : null;
+  }
+
   /** True while a call that rang out waits on the MISSED panel for Phone to call back. */
   get missed(): boolean {
     return this.runs.phone?.phase === 'missed';
