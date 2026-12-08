@@ -7,8 +7,10 @@ main_street__main__1,main_street,main,1,"(X=5350,Y=-650)","(X=7500,Y=650)",False
 curfew_route__main__0,curfew_route,main,0,"(X=4050,Y=-1250)","(X=5450,Y=7200)",False,"Main Street from past the junction (behind the checkpoint) to the east end, 1 m behind its north building line, and the vacant lot north of the junction"
 curfew_route__main__1,curfew_route,main,1,"(X=5350,Y=-650)","(X=7500,Y=650)",False,
 curfew_route__main__stand__0,curfew_route,main,0,"(X=4050,Y=1950)","(X=5350,Y=5800)",True,
-curfew_route__harlow__0,curfew_route,harlow,0,"(X=-1800,Y=4450)","(X=4050,Y=5750)",False,"Harlow Street from Main to Cutler, and the alley off its east side to the back that closes it"
+curfew_route__harlow__0,curfew_route,harlow,0,"(X=-1800,Y=4450)","(X=4050,Y=5750)",False,"Harlow Street from Main to Cutler, and the alley off its east side to the back that closes it; she stands only up to the site fence 3.5 m in (alley_fence_*)"
 curfew_route__harlow__1,curfew_route,harlow,1,"(X=1300,Y=5750)","(X=1700,Y=6800)",False,
+curfew_route__harlow__stand__0,curfew_route,harlow,0,"(X=-1800,Y=4450)","(X=4050,Y=5750)",True,
+curfew_route__harlow__stand__1,curfew_route,harlow,1,"(X=1300,Y=5750)","(X=1700,Y=6090)",True,
 curfew_route__cutler__0,curfew_route,cutler,0,"(X=-3100,Y=-1950)","(X=-1800,Y=6650)",False,"Cutler Street end to end, and the vacant lot behind the chain-link"
 curfew_route__cutler__1,curfew_route,cutler,1,"(X=-4100,Y=800)","(X=-3100,Y=2300)",False,
 curfew_route__cutler__stand__0,curfew_route,cutler,0,"(X=-3100,Y=-1950)","(X=-1800,Y=6200)",True,

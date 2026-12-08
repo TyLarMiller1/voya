@@ -424,6 +424,8 @@ export default class LongNight extends BaseScene {
     if (!(await this.wait(1.2))) return;
     void ctx.fade.to(0, 3);
     if (!(await this.wait(3))) return;
+    // a player quick on Phone has already started the call: no REDIAL over CALLING
+    if (this.dialer.busy || this.lastCallT > 0) return;
     this.lastCallT = this.t;
     ctx.hud.hint('phone_redial');
   }

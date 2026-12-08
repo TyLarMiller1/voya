@@ -102,9 +102,9 @@ def keep_main(p):
 # every footway and road she can reach goes (Main's two houses west of her street's junction, seen
 # only from the checkpoint, and the small things past them): the street there ends in fog, and the
 # scene graph stays under 100k triangles. WALK: x0, x1, z0, z1 of the streets she can reach, the
-# cull zones' `stand` rects below (Main east of the checkpoint at x 19.5, Harlow and its alley,
+# cull zones' `stand` rects below (Main east of the checkpoint at x 19.5, Harlow and its alley up to its fence,
 # Cutler between its ends, her street south of the checkpoint at z -12.6).
-WALK = [(19.5, 58.0, -53.5, -40.5), (44.5, 57.5, -40.5, 18.0), (57.5, 68.0, -17.0, -13.0),
+WALK = [(19.5, 58.0, -53.5, -40.5), (44.5, 57.5, -40.5, 18.0), (57.5, 60.9, -17.0, -13.0),
         (-19.5, 62.0, 18.0, 31.0), (-6.5, 6.5, -12.6, 18.0), (6.5, 14.5, -7.0, -4.0)]
 FOG_GONE = 22.0
 BIG = ('tenement_a', 'tenement_b', 'shopfront_pawn', 'shopfront_laundry', 'shopfront_shuttered',
@@ -438,7 +438,7 @@ assert sum(p.get('emit') in ('lamp_dead', 'lamp_gutter') for p in rows) == 2
 cull = {
     'zones': [
         {'id': 'main', 'rects': [{'minX': -12.5, 'maxX': 72, 'minZ': -54.5, 'maxZ': -40.5}, {'minX': -6.5, 'maxX': 6.5, 'minZ': -75, 'maxZ': -53.5}], 'stand': [{'minX': 19.5, 'maxX': 58, 'minZ': -53.5, 'maxZ': -40.5}], 'note': "Main Street from past the junction (behind the checkpoint) to the east end, 1 m behind its north building line, and the vacant lot north of the junction"},
-        {'id': 'harlow', 'rects': [{'minX': 44.5, 'maxX': 57.5, 'minZ': -40.5, 'maxZ': 18}, {'minX': 57.5, 'maxX': 68, 'minZ': -17, 'maxZ': -13}], 'note': 'Harlow Street from Main to Cutler, and the alley off its east side to the back that closes it'},
+        {'id': 'harlow', 'rects': [{'minX': 44.5, 'maxX': 57.5, 'minZ': -40.5, 'maxZ': 18}, {'minX': 57.5, 'maxX': 68, 'minZ': -17, 'maxZ': -13}], 'stand': [{'minX': 44.5, 'maxX': 57.5, 'minZ': -40.5, 'maxZ': 18}, {'minX': 57.5, 'maxX': 60.9, 'minZ': -17, 'maxZ': -13}], 'note': 'Harlow Street from Main to Cutler, and the alley off its east side to the back that closes it; she stands only up to the site fence 3.5 m in (alley_fence_*)'},
         {'id': 'cutler', 'rects': [{'minX': -19.5, 'maxX': 66.5, 'minZ': 18, 'maxZ': 31}, {'minX': 8, 'maxX': 23, 'minZ': 31, 'maxZ': 41}], 'stand': [{'minX': -19.5, 'maxX': 62, 'minZ': 18, 'maxZ': 31}], 'note': 'Cutler Street end to end, and the vacant lot behind the chain-link'},
         {'id': 'her', 'rects': [{'minX': -6.5, 'maxX': 6.5, 'minZ': -40.5, 'maxZ': 18}, {'minX': 6.5, 'maxX': 14.5, 'minZ': -7, 'maxZ': -4}, {'minX': 6.5, 'maxX': 14.5, 'minZ': -32.5, 'maxZ': -29}], 'stand': [{'minX': -6.5, 'maxX': 6.5, 'minZ': -12.6, 'maxZ': 18}, {'minX': 6.5, 'maxX': 14.5, 'minZ': -7, 'maxZ': -4}], 'note': "her street from Main's junction (closed) to Cutler, and the two alleys off its east side"},
     ],

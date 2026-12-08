@@ -141,7 +141,7 @@
       "Y": 5750
     },
     "Stand": false,
-    "Note": "Harlow Street from Main to Cutler, and the alley off its east side to the back that closes it"
+    "Note": "Harlow Street from Main to Cutler, and the alley off its east side to the back that closes it; she stands only up to the site fence 3.5 m in (alley_fence_*)"
   },
   {
     "Name": "curfew_route__harlow__1",
@@ -157,6 +157,38 @@
       "Y": 6800
     },
     "Stand": false,
+    "Note": ""
+  },
+  {
+    "Name": "curfew_route__harlow__stand__0",
+    "Set": "curfew_route",
+    "Zone": "harlow",
+    "Index": 0,
+    "Min": {
+      "X": -1800,
+      "Y": 4450
+    },
+    "Max": {
+      "X": 4050,
+      "Y": 5750
+    },
+    "Stand": true,
+    "Note": ""
+  },
+  {
+    "Name": "curfew_route__harlow__stand__1",
+    "Set": "curfew_route",
+    "Zone": "harlow",
+    "Index": 1,
+    "Min": {
+      "X": 1300,
+      "Y": 5750
+    },
+    "Max": {
+      "X": 1700,
+      "Y": 6090
+    },
+    "Stand": true,
     "Note": ""
   },
   {
