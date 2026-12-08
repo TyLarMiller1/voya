@@ -5,8 +5,9 @@ model.arms.leah_young), the hands the player sees in her own view.
     <blender python> art/build_fp_arms.py -- [rig=adult|home|young] [no-previews]
 
 Two rigs, one script, built only from the shoulders down (a first-person arms mesh, as
-UE5's SK_Mannequin_Arms): sleeves, cuffs and hands, low poly (under 1,400 triangles a rig: the
-hands are about 390 each, segmented fingers with knuckles, the thumb rooted in the palm, nails),
+UE5's SK_Mannequin_Arms): sleeves, cuffs and hands, low poly (under 1,800 triangles a rig: the
+hands are about 580 each, eight-sided segmented fingers with knuckles and rounded pads, the thumb
+rooted in the palm with a jointed, tapering pad, nails),
 on the people's Mannequin skeleton (root, pelvis, spine_01-03, neck_01, head, clavicle /
 upperarm / lowerarm / hand, and the Mannequin's fingers: thumb_01-03, index_01-03,
 middle_01-03, ring_01-03, pinky_01-03, each side), so the takes retarget to the UE5
@@ -78,7 +79,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FLAGS, KV = ck.parse_args(sys.argv)
 FPS = 30
 A_POSE = 40.0
-TRI_BUDGET = 1400   # ART r9 #1: hands of real fingers (was 1,000)
+TRI_BUDGET = 1800   # FEEL p4r6 #2: rounder eight-sided digits with a rounded tip, a jointed thumb (was 1,400; ART r9 #1: 1,000)
 
 # atlas regions (256 px, y up)
 R_SLEEVE = (0, 0, 128, 128)
@@ -347,7 +348,13 @@ def build_arm(b):
 # The rings' lengthwise v (shared with the painter: the creases and the nail sit on the joints)
 FINGER_V = [0.0, 0.10, 0.30, 0.50, 0.74, 0.95]     # base, knuckle, mid, PIP, DIP, tip ring
 THUMB_V = [0.0, 0.26, 0.52, 0.76, 0.95]            # root, thenar, MCP, IP, tip ring
-FINGER_SIDES = 6
+# FEEL p4r6 #2 (the phone grip read as four beads and a sausage): eight sides (round, not hexagonal
+# beads) and one more ring past the tip ring on every digit, the pad rounded off into the cap
+# instead of a six-sided cone. The mesh's v (the painter's lists plus the rounding ring, under the
+# tip's cap rows): the painter's joints, creases and nails stay where they were.
+FINGER_V_MESH = FINGER_V + [0.985]
+THUMB_V_MESH = [0.0, 0.26, 0.52, 0.64, 0.76, 0.95, 0.985]   # root, thenar, MCP, the proximal's waist, IP, the pad's widest, rounding
+FINGER_SIDES = 8
 
 
 def _bump(k_back, k_side=1.0):
@@ -399,11 +406,17 @@ def build_hand(b, J):
         cs = [K - d * 0.009, K + d * 0.002, K + d * ln * f1 * 0.55, K + d * ln * f1, K + d * ln * f2, K + d * ln * 0.90]
         ws = [{'hand_l': 1.0}, {'hand_l': 0.5, f'{nm}_01_l': 0.5}, {f'{nm}_01_l': 1.0}, {f'{nm}_01_l': 0.5, f'{nm}_02_l': 0.5},
               {f'{nm}_02_l': 0.5, f'{nm}_03_l': 0.5}, {f'{nm}_03_l': 1.0}]
-        rr = [r * 1.10, r * 1.06, r * 0.90, r * 0.93, r * 0.83, r * 0.74]
-        mods = [None, _bump(1.22, 1.04), None, _bump(1.16), _bump(1.10), None]
-        frs = [Ring(cs[k], prof(FINGER_SIDES, rr[k] * 1.08, rr[k] * 0.92, rr[k] * 0.98, 2.2, mod=mods[k]), ws[k], hb, ha) for k in range(6)]
-        tip = K + d * ln * 1.0 - ha * r * 0.25    # the pad's fullness: the tip curls a little toward the palm
-        b.loft(frs, R_FINGER(i), cap_end=True, cap_point=tip, cap_rect=R_FINGER_TIP(i), v_list=FINGER_V)
+        # the rounding ring: short of the tip, narrower, its centre pulled toward the pad
+        cs.append(K + d * ln * 0.965 - ha * r * 0.12)
+        ws.append({f'{nm}_03_l': 1.0})
+        rr = [r * 1.10, r * 1.06, r * 0.90, r * 0.93, r * 0.83, r * 0.80, r * 0.58]
+        mods = [None, _bump(1.22, 1.04), None, _bump(1.16), _bump(1.10), None, None]
+        # the last two rings flatter (the pad under, the nail over): wider than deep
+        flat = [1.0, 1.0, 1.0, 1.0, 1.0, 0.86, 0.8]
+        frs = [Ring(cs[k], prof(FINGER_SIDES, rr[k] * 1.08 / flat[k] ** 0.5, rr[k] * 0.92 * flat[k], rr[k] * 0.98 * flat[k], 2.2, mod=mods[k]), ws[k], hb, ha)
+               for k in range(7)]
+        tip = K + d * ln * 0.995 - ha * r * 0.22    # the pad's fullness: the tip curls a little toward the palm
+        b.loft(frs, R_FINGER(i), cap_end=True, cap_point=tip, cap_rect=R_FINGER_TIP(i), v_list=FINGER_V_MESH)
 
     # the thumb: rooted inside the thenar (its first ring well inside the palm), the metacarpal's
     # mass, the MCP and IP joints, a broad flat tip
@@ -414,14 +427,18 @@ def build_hand(b, J):
     T0, tl = J['T0'], J['tl']
     h2 = T0 + td * tl[0]
     h3 = h2 + td * tl[1]
-    cs = [T0 - td * 0.016 * HS + ha * 0.004, T0 + td * 0.014 * HS, h2, h3, h3 + td * tl[2] * 0.82]
-    ws = [{'hand_l': 1.0}, {'hand_l': 0.45, 'thumb_01_l': 0.55}, {'thumb_01_l': 0.5, 'thumb_02_l': 0.5},
-          {'thumb_02_l': 0.5, 'thumb_03_l': 0.5}, {'thumb_03_l': 1.0}]
-    rr = [(0.0165, 0.0115), (0.0140, 0.0112), (0.0110, 0.0098), (0.0102, 0.0088), (0.0090, 0.0072)]
-    mods = [None, None, _bump(1.15), _bump(1.12), None]
-    trs = [Ring(cs[k], prof(FINGER_SIDES, rr[k][0] * HT, rr[k][1] * HT, rr[k][1] * HT * 1.05, 2.2, mod=mods[k]), ws[k], tx, tz) for k in range(5)]
-    tip = h3 + td * tl[2] * 1.0 - tz * 0.002
-    b.loft(trs, R_FINGER(4), cap_end=True, cap_point=tip, cap_rect=R_FINGER_TIP(4), v_list=THUMB_V)
+    # FEEL p4r6 #2: it read as a sausage (one width root to tip, round). Now it tapers from the
+    # thenar's mass to a waisted proximal phalanx, swells at the IP knuckle and again into a broad,
+    # flat pad, and rounds off: flatter than it is wide all along, as a thumb is
+    cs = [T0 - td * 0.016 * HS + ha * 0.004, T0 + td * 0.014 * HS, h2, h2 + td * tl[1] * 0.5, h3,
+          h3 + td * tl[2] * 0.62, h3 + td * tl[2] * 0.92 - tz * 0.0012]
+    ws = [{'hand_l': 1.0}, {'hand_l': 0.45, 'thumb_01_l': 0.55}, {'thumb_01_l': 0.5, 'thumb_02_l': 0.5}, {'thumb_02_l': 1.0},
+          {'thumb_02_l': 0.5, 'thumb_03_l': 0.5}, {'thumb_03_l': 1.0}, {'thumb_03_l': 1.0}]
+    rr = [(0.0170, 0.0120), (0.0146, 0.0112), (0.0106, 0.0086), (0.0090, 0.0074), (0.0097, 0.0078), (0.0101, 0.0066), (0.0074, 0.0046)]
+    mods = [None, None, _bump(1.18), None, _bump(1.14), None, None]
+    trs = [Ring(cs[k], prof(FINGER_SIDES, rr[k][0] * HT, rr[k][1] * HT, rr[k][1] * HT * 1.05, 2.2, mod=mods[k]), ws[k], tx, tz) for k in range(7)]
+    tip = h3 + td * tl[2] * 1.0 - tz * 0.0025
+    b.loft(trs, R_FINGER(4), cap_end=True, cap_point=tip, cap_rect=R_FINGER_TIP(4), v_list=THUMB_V_MESH)
 
 
 def quad(b, pts, uv_rect, w, flip=False):
@@ -1037,10 +1054,13 @@ DOWN_L = DOWN.mirrored()
 
 
 # where PhoneRead holds the phone's screen centre (eye frame: x right, forward, up; metres)
-PHONE_READ_AT = (0.0, 0.165, -0.022)
+# FEEL p4r6 #2: lower and to her right of centre (it sat dead centre, a sixth of the frame), so
+# the room carries 1.7's calls and 1.8's shot and the phone reads as held, not presented
+PHONE_READ_AT = (0.030, 0.170, -0.036)
 # the fingers hook round the case's left edge, the thumb lies across the keypad (flex, opposition, tip)
-PHONE_CURL = (0.4, 0.55, 0.68, 0.8)
-PHONE_THUMB = (0.9, 0.75, 0.5)
+PHONE_CURL = (0.3, 0.42, 0.52, 0.62)
+PHONE_THUMB = (0.85, 0.95, 0.7)
+PHONE_SPREAD = -0.35
 
 
 def phone_hand(screen_at, tilt=0.0):
@@ -1061,7 +1081,7 @@ def phone_hand(screen_at, tilt=0.0):
     sx, sy = PHONE_SCREEN[0], PHONE_SCREEN[1]
     c = sp - (-left) * sx - up * sy - face * (PHONE_T / 2 + 0.0008)
     w = c - left * PHONE_AT[0] - up * PHONE_AT[1] - face * PHONE_AT[2]
-    return H(tuple(w), tuple(f), tuple(n), pole=(1, -0.2, -1), curl=PHONE_CURL, thumb=PHONE_THUMB)
+    return H(tuple(w), tuple(f), tuple(n), pole=(1, -0.2, -1), curl=PHONE_CURL, thumb=PHONE_THUMB, spread=PHONE_SPREAD)
 
 
 # SM_Apt_HungSuit (art/props/build_hung_suit.py: keep in step), in its hook's frame (x its side, y up,

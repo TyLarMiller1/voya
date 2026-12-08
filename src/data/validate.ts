@@ -239,7 +239,7 @@ const UI_STRINGS: Record<string, Record<string, string[]>> = {
     padStick: ['action'],
     padNote: PAD_FILL,
   },
-  hud: { objective: [], lockHint: [], noSignalOsd: [], noSignal: [], noSignalBody: [], noSignalHint: [], faultOsd: [], fault: [], faultBody: [], faultHint: [], loadFailOsd: [], loadFail: [], loadFailBody: [], loadFailReload: [], phoneIncoming: [], phoneDialing: [], phoneConnected: [], phoneMissed: [], phoneNoAnswer: [], phoneEnded: [], phoneMessage: [], phoneLower: [], tuneHint: [], tuneKeys: ['left', 'right'], tunePad: ['stick', 'lt', 'rt'], skipHold: ['key'], phoneAnswer: [], phoneCallBack: [], endThanks: [] },
+  hud: { objective: [], lockHint: [], noSignalOsd: [], noSignal: [], noSignalBody: [], noSignalHint: [], faultOsd: [], fault: [], faultBody: [], faultHint: [], loadFailOsd: [], loadFail: [], loadFailBody: [], loadFailReload: [], phoneIncoming: [], phoneDialing: [], phoneConnected: [], phoneMissed: [], phoneNoAnswer: [], phoneEnded: [], phoneNoSignal: [], phoneMessage: [], phoneLower: [], tuneHint: [], tuneKeys: ['left', 'right'], tunePad: ['stick', 'lt', 'rt'], skipHold: ['key'], phoneAnswer: [], phoneCallBack: [], endThanks: [] },
   end: { osd: [], tease: [], playAgain: [], mainMenu: [] },
   boot: { loading: [], brand: [], webglOsd: [], webglTitle: [], webglBody: [], webglHint: [], startOsd: [], startTitle: [], startBody: [], startHint: [] },
 };

@@ -1990,6 +1990,19 @@
           "model": "model.figure",
           "note": "the still figure at the end of the alley on Harlow, facing the wall, under the caged bulb"
         },
+        "figure_harlow": {
+          "pos": [
+            49.4,
+            0.0,
+            -19.4
+          ],
+          "face": [
+            49.4,
+            0.0
+          ],
+          "model": "model.figure",
+          "note": "the look-back after Peter's call: the same figure, out of the alley now, standing in the middle of Harlow in the lamp pool she has just walked through, facing her way (appears unseen once she is tuning harlowBehindMin m past it; gone the next time she looks away after seeing it)"
+        },
         "figure_next": {
           "pos": [
             13.4,
@@ -2428,6 +2441,26 @@
           "value": 30,
           "unit": "s",
           "note": "Peter's call waits at her line 'There's a guy just standing in the alley on Harlow' until she has looked at the figure (the alley's or the next street's: flag 1_3_alley_line, never by passing the alley unseen: FEEL p4r5 #4); after this long waiting with it never in sight the line plays anyway, so the call and her door never stall"
+        },
+        "harlowBehindMin": {
+          "value": 6,
+          "unit": "m",
+          "note": "the Harlow look-back (FEEL p4r6 #5): once Peter's call is over, the figure stands at mark figure_harlow when she is this far on past it (unseen): its static surfaces behind her (the eaters' curve is audible inside ~8 m) and her suit's hum shifts, then fades as she walks on: the cue to look back"
+        },
+        "harlowBehindMax": {
+          "value": 24,
+          "unit": "m",
+          "note": "the look-back arms only while she is within this of the mark (a player already far down Harlow when the call ends gets none); walked this far + 4 m away unseen, it is gone"
+        },
+        "harlowSeenHold": {
+          "value": 0.5,
+          "unit": "s",
+          "note": "the look-back figure held in view this long counts as seen ('[Static, back up the street. Off-key]'); the next time she looks away it is gone"
+        },
+        "alleyPassedFallback": {
+          "value": 9,
+          "unit": "s",
+          "note": "the alley line's other clock: this long after she walks past the alley's mouth (trigger 1_3_alley_passed) with the figure never in sight, a call waiting at the line lets it play, so a rusher hears it within sight of Harlow, not a street later (FEEL p4r6 #6); a call reaching the line later plays it at once"
         },
         "doorHushDb": {
           "value": -11,

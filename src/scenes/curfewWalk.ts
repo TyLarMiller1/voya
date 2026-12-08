@@ -120,6 +120,8 @@ const SAW_FLAG = '1_3_saw_figure';
  * her door after it, never stall).
  */
 const ALLEY_LINE_FLAG = '1_3_alley_line';
+/** The look-back's caption, once she has seen the figure standing in the road behind her (updateHarlow). */
+const HARLOW_CAPTION = 'sfx.1_3.harlow_static';
 /** The call's line after which hers waits for her eyes (the wait's clock starts when it ends). */
 const BEFORE_ALLEY_LINE = '1_3_070_peter';
 /** Set while Peter's call is connected (a line of it has started, it has not ended): her door's interactable waits on it (scenes.json 1_3_door `if`). */
@@ -269,8 +271,8 @@ export default class CurfewWalk extends BaseScene {
   // the still figure (one eater: the alley, then the next street)
   /** The one street figure (one model, moved from the alley's mark to the next street's while unseen). */
   private figure!: THREE.Object3D;
-  /** Its two marks: x, y, z, yaw (radians), the alley's then the next street's. */
-  private readonly figMarks = new Float64Array(8);
+  /** Its three marks: x, y, z, yaw (radians), the alley's, the next street's, then Harlow's behind her. */
+  private readonly figMarks = new Float64Array(12);
   /** The figure's meshes and the scare library's draw override on them (parked while it is in the street). */
   private figMeshes: THREE.Mesh[] = [];
   private figHooks: { before: THREE.Mesh['onBeforeRender']; after: THREE.Mesh['onAfterRender']; order: number }[] = [];
@@ -279,8 +281,14 @@ export default class CurfewWalk extends BaseScene {
   private figCol!: BoxCollider;
   private readonly figPos = new THREE.Vector3();
   private threat!: ThreatPresence;
-  /** Which figure stands: 0 none, 1 the alley, 2 the next street. */
+  /** Which figure stands: 0 none, 1 the alley, 2 the next street, 3 Harlow's road behind her (the look-back). */
   figAt = 0;
+  /** The look-back on Harlow (figure_harlow): 0 not yet, 1 standing (unseen), 2 she has seen it, 3 done. */
+  harlowStage = 0;
+  private harlowSeenT = 0;
+  private harlowMin = 6;
+  private harlowMax = 24;
+  private harlowHold = 0.5;
   private alleyArmed = false;
   private alleyGone = false;
   private nextArmed = false;
@@ -367,6 +375,9 @@ export default class CurfewWalk extends BaseScene {
   /** Seconds the call has waited at her alley line with its gate shut (-1: not waiting). */
   private alleyLineWait = -1;
   private alleyLineFallback = 30;
+  /** Game seconds of play since she passed the alley's trigger (-1: not yet): the fallback's second clock. */
+  private alleyPassedClock = -1;
+  private alleyPassedFallback = 9;
   /** Peter's call's line ids in order (dialogue.json 1_3_call), for the resume point saved in flag CALL_LINE_FLAG. */
   private callLines: string[] = [];
   /** A restore resumes the call from this line (null: from the start). */
@@ -413,8 +424,12 @@ export default class CurfewWalk extends BaseScene {
     this.seenRange = this.tv('seenRange', 26);
     this.seenHold = this.tv('seenHold', 0.45);
     this.alleyGoneNear = this.tv('alleyGoneNear', 6.5);
+    this.harlowMin = this.tv('harlowBehindMin', 6);
+    this.harlowMax = this.tv('harlowBehindMax', 24);
+    this.harlowHold = this.tv('harlowSeenHold', 0.5);
     this.glassLeanM = this.tv('glassLean', 0.55);
     this.alleyLineFallback = this.tv('alleyLineFallback', 30);
+    this.alleyPassedFallback = this.tv('alleyPassedFallback', 9);
     this.duckDb = this.tv('bedDuckDb', -9);
     this.duckFrom = this.tv('bedDuckFrom', 8);
     this.duckTo = this.tv('bedDuckTo', 2);
@@ -560,11 +575,12 @@ export default class CurfewWalk extends BaseScene {
     // the figures: no idle, ever; one presence (the alley's, then the next street's)
     const fa = this.mark('figure_alley');
     const fn = this.mark('figure_next');
+    const fh = this.mark('figure_harlow');
     this.figure = this.addModel('model.figure', fa.pos, fa.yaw);
     this.figure.name = 'figure';
     // its own glow materials now (the warm-up compiles them; the door's glass lights it fully)
     setFigureGlow(this.figure, 0);
-    this.figMarks.set([fa.pos[0], fa.pos[1], fa.pos[2], THREE.MathUtils.degToRad(fa.yaw), fn.pos[0], fn.pos[1], fn.pos[2], THREE.MathUtils.degToRad(fn.yaw)]);
+    this.figMarks.set([fa.pos[0], fa.pos[1], fa.pos[2], THREE.MathUtils.degToRad(fa.yaw), fn.pos[0], fn.pos[1], fn.pos[2], THREE.MathUtils.degToRad(fn.yaw), fh.pos[0], fh.pos[1], fh.pos[2], THREE.MathUtils.degToRad(fh.yaw)]);
     // the same model is the figure in her door's glass at the end (the scare library poses it, masked to the glass)
     this.figure.visible = false;
     this.figure.traverse((o) => {
@@ -605,11 +621,12 @@ export default class CurfewWalk extends BaseScene {
     this.playIdle(this.leahBody);
     this.mirror?.extras.push(this.leahBody);
 
-    // people's cull records: the two street figures on their marks
-    this.peopleRec = new Float64Array(2 * CULL_STRIDE);
+    // people's cull records: the three street figures on their marks
+    this.peopleRec = new Float64Array(3 * CULL_STRIDE);
     const pf = this.culler.far - PEOPLE_FOG_MARGIN;
     personRecord(this.peopleRec, 0, fa.pos[0], fa.pos[2], 0.4, fa.pos[1], pf);
     personRecord(this.peopleRec, CULL_STRIDE, fn.pos[0], fn.pos[2], 0.4, fn.pos[1], pf);
+    personRecord(this.peopleRec, 2 * CULL_STRIDE, fh.pos[0], fh.pos[2], 0.4, fh.pos[1], pf);
   }
 
   /** The route's baked night light (sets.json curfew_route `bake.night`): lamp pools, Okoye's window, the stoop, the alley's bulb. */
@@ -641,6 +658,8 @@ export default class CurfewWalk extends BaseScene {
     this.alleyArmed = this.alleyGone = this.nextArmed = this.nextPassed = this.nextGone = this.sawFigure = false;
     this.alleyClose = false;
     this.seenT = 0;
+    this.harlowStage = 0;
+    this.harlowSeenT = 0;
     this.winDone = 0;
     this.figure.visible = false;
     this.hideFigureCollider();
@@ -692,6 +711,7 @@ export default class CurfewWalk extends BaseScene {
       this.startSirens(ctx, true);
       this.switchSuitOn(ctx, true);
       this.alleyArmed = this.alleyGone = true;
+      this.harlowStage = 3;
       // what she saw comes from the save; past the alley's trigger she has passed it (as that trigger marks)
       this.sawFigure = ctx.flags.get(SAW_FLAG) === true;
       if (!this.sawFigure) this.markSeen(ctx, false);
@@ -736,7 +756,10 @@ export default class CurfewWalk extends BaseScene {
     this.on('custom', ({ event }) => {
       if (event === '1_3.sirens') this.startSirens(ctx, false);
       else if (event === '1_3.figure_arm') this.alleyArmed = true;
-      else if (event === '1_3.alley_passed') this.markSeen(ctx, false);
+      else if (event === '1_3.alley_passed') {
+        this.markSeen(ctx, false);
+        if (this.alleyPassedClock < 0) this.alleyPassedClock = 0;
+      }
       else if (event === '1_3.cutler') this.nextArmed = true;
       else if (event === '1_3.next_passed') this.nextPassed = true;
       else if (event === '1_3.her_street') this.nextPassed = this.inHerStreet = true;
@@ -815,10 +838,14 @@ export default class CurfewWalk extends BaseScene {
 
   /**
    * The call waits at her alley line until she sees a figure (the alley's, held seenHold s:
-   * updateFigure; or the next street's, in her sight now), or for `alleyLineFallback` s of play.
+   * updateFigure; or the next street's, in her sight now), or for `alleyLineFallback` s of play,
+   * or until `alleyPassedFallback` s after she walked past the alley's mouth unseen (FEEL p4r6 #6:
+   * the line lands within sight of Harlow, not a street later on Cutler).
    */
   private alleyLineGate(dt: number, ctx: GameContext, playing: boolean): void {
-    if (this.alleyLineWait < 0 || !playing) return;
+    if (!playing) return;
+    if (this.alleyPassedClock >= 0) this.alleyPassedClock += dt;
+    if (this.alleyLineWait < 0) return;
     if (ctx.flags.get(ALLEY_LINE_FLAG) === true) {
       this.alleyLineWait = -1;
       return;
@@ -828,7 +855,7 @@ export default class CurfewWalk extends BaseScene {
       return;
     }
     this.alleyLineWait += dt;
-    if (this.alleyLineWait >= this.alleyLineFallback) this.sighted(ctx);
+    if (this.alleyLineWait >= this.alleyLineFallback || this.alleyPassedClock >= this.alleyPassedFallback) this.sighted(ctx);
   }
 
   /**
@@ -850,6 +877,7 @@ export default class CurfewWalk extends BaseScene {
     // the street figure is done (gone if it was still up); the model is the glass's now
     if (this.figAt !== 0) this.hideFigure(ctx);
     this.alleyGone = this.nextGone = true;
+    this.harlowStage = 3;
     this.figure.visible = false;
     const fr = this.mark('figure_reflection');
     this.figure.position.set(fr.pos[0], fr.pos[1], fr.pos[2]);
@@ -1213,7 +1241,7 @@ export default class CurfewWalk extends BaseScene {
     this.figCol.max.set(0, -59, 0);
   }
 
-  private showFigure(ctx: GameContext, which: 1 | 2): void {
+  private showFigure(ctx: GameContext, which: 1 | 2 | 3): void {
     const obj = this.figure;
     const k = (which - 1) * 4;
     obj.position.set(this.figMarks[k], this.figMarks[k + 1], this.figMarks[k + 2]);
@@ -1264,6 +1292,7 @@ export default class CurfewWalk extends BaseScene {
         this.hideFigure(ctx);
       }
     }
+    this.updateHarlow(dt, ctx, playing);
     // the next street: closer
     if (this.figAt === 0 && this.nextArmed && !this.nextGone && this.alleyGone) {
       _v.set(this.figMarks[4], this.figMarks[5] + 1.15, this.figMarks[6]);
@@ -1285,6 +1314,68 @@ export default class CurfewWalk extends BaseScene {
       this.threat.update(ctx, this.t);
     } else this.threat.release(ctx);
     this.duckBeds();
+  }
+
+  /**
+   * The look-back on Harlow (FEEL p4r6 #5: after Peter's call the leg was empty). Once the call is
+   * over (or she has missed it) and she has walked `harlowBehindMin`..`harlowBehindMax` m on past
+   * mark figure_harlow (the road under the lamp pool she just crossed), the alley's figure, unseen,
+   * is standing there in the middle of the road facing her way: its static surfaces behind her
+   * (ThreatPresence: the curve is audible inside ~8 m) and her suit's hum shifts with it, fading
+   * as she walks on: the cue to look back. Nothing else:
+   * no sting, no caption until she turns and holds it in view (then HARLOW_CAPTION). Seen for `harlowSeenHold` s, the next time she looks away it
+   * is gone; walked away from (past harlowBehindMax, or onto Cutler) it is gone unseen. Only one
+   * model: if the alley figure is still up (she never came close), it is the one that has come out.
+   */
+  private updateHarlow(dt: number, ctx: GameContext, playing: boolean): void {
+    if (this.harlowStage === 3) return;
+    const far = this.culler.far;
+    const p = ctx.player.position;
+    const fx = this.figMarks[8];
+    const fz = this.figMarks[10];
+    // how far on past the mark she is, along Harlow (south, +z), and her distance from it
+    const ahead = p.z - fz;
+    const d = Math.hypot(p.x - fx, p.z - fz);
+    if (this.harlowStage === 0) {
+      if (!playing || this.nextArmed || this.phase !== 'walk') return;
+      const callOver = ctx.flags.get(CALL_DONE_FLAG) === true || (this.callMissed > 0 && ctx.dialogue.currentOn('phone') !== CALL_ID);
+      if (!callOver || ahead < this.harlowMin || d > this.harlowMax || p.x < fx - 12) return;
+      if (this.figAt === 2) return;
+      // unseen at both places: the alley's figure is out of her sight and so is the road behind
+      _v.set(fx, this.figMarks[9] + 1.15, fz);
+      if (this.seen(ctx, _v, 1.3, far)) return;
+      if (this.figAt === 1) {
+        if (this.seen(ctx, this.figPos, 1.3, far)) return;
+        this.alleyGone = true;
+        this.hideFigure(ctx);
+      }
+      this.alleyGone = true;
+      this.showFigure(ctx, 3);
+      this.harlowStage = 1;
+      this.harlowSeenT = 0;
+      return;
+    }
+    if (this.figAt !== 3) {
+      this.harlowStage = 3;
+      return;
+    }
+    const inView = playing && this.seen(ctx, this.figPos, SEEN_FRAME, far);
+    if (this.harlowStage === 1) {
+      this.harlowSeenT = inView ? this.harlowSeenT + dt : 0;
+      if (this.harlowSeenT >= this.harlowHold) {
+        this.harlowStage = 2;
+        // she has looked at a figure (her alley line may come; the checkpoint's record), and its
+        // static is named for her now: "[Static, back up the street. Off-key]"
+        this.sighted(ctx);
+        this.markSeen(ctx, false);
+        ctx.audio.caption(HARLOW_CAPTION);
+      }
+    }
+    const gone = this.nextArmed || d > this.harlowMax + 4 || (this.harlowStage === 2 && !inView);
+    if (gone && !this.seen(ctx, this.figPos, 1.3, far)) {
+      this.harlowStage = 3;
+      this.hideFigure(ctx);
+    }
   }
 
   /**

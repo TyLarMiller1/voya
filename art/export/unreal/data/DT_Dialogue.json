@@ -1419,7 +1419,7 @@
     "Delivery": "live",
     "Voice": "S_1_5_070_peter",
     "Sound": "",
-    "Delay": 7,
+    "Delay": 2,
     "Duration": 1.9,
     "Volume": 1,
     "WaitTrigger": "",

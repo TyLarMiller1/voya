@@ -34,6 +34,7 @@
  * padLayout ('southpaw' swaps the sticks; the run latch stays on L3, the
  * Run button, whichever stick moves).
  */
+import { PadPresence } from '../menus/padPresence';
 import { PAD_ACTIONS, PAD_PAUSE_BUTTON, padSticks, resolveKeyMap, resolvePadButtons, type BindableAction, type PadAction, type PadLayout, type SettingsData } from './Settings';
 import type { EventBus } from './EventBus';
 import type { GameEvents } from './events';
@@ -159,7 +160,24 @@ export class Input {
   moveScale = 1;
   /** Scales look (same). */
   lookScale = 1;
-  lastDevice: 'kbm' | 'gamepad' = 'kbm';
+  private _lastDevice: 'kbm' | 'gamepad' = 'kbm';
+  /** A key or a real mouse move has come since load (or code said so: lastDevice = 'kbm'). */
+  private kbmUsed = false;
+  /** Whether a pad is connected (poll): a pad player sees pad prompts before their first press. */
+  private readonly presence = new PadPresence();
+  /**
+   * The device prompts and hints speak to. Assigning 'kbm' (a key, a mouse move, a menu's own key
+   * handler) also records that the keyboard/mouse has been used. Until it has, a connected pad
+   * takes the prompts at once, before its first press (FEEL p4r6 #4: "F ANSWER" until a pad press),
+   * and its going away hands them back to the keyboard.
+   */
+  get lastDevice(): 'kbm' | 'gamepad' {
+    return this._lastDevice;
+  }
+  set lastDevice(d: 'kbm' | 'gamepad') {
+    if (d === 'kbm') this.kbmUsed = true;
+    this._lastDevice = d;
+  }
   /** 'toggle': a run key press latches running until she stops, crouches or is winded. */
   runMode: 'hold' | 'toggle' = 'hold';
   /** Right-stick look multiplier (the mouse uses the `sensitivity` passed to getLook). */
@@ -435,6 +453,10 @@ export class Input {
     if (this.padDown.size) this.padDown.clear();
 
     const pads = navigator.getGamepads?.() ?? [];
+    let anyPad = false;
+    for (let pi = 0; pi < pads.length; pi++) if (pads[pi]?.connected) anyPad = true;
+    const presence = this.presence.poll(anyPad);
+    if (presence && !this.kbmUsed) this._lastDevice = presence;
     let lookMag = 0;
     // which axes move and which look (padLayout): left stick = axes 0/1, right = 2/3
     const mv = this.moveAxis;

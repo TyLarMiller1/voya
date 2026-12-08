@@ -1539,7 +1539,8 @@ def paint_cutout(path):
     p = Canvas(128, seed=77, base=(0.3, 0.3, 0.3))
     alpha = np.zeros((128, 128), np.float32)
 
-    # chain-link: galvanised diamonds 8 texels across (tiles in 64), a few links rusted
+    # chain-link: galvanised diamonds 8 texels across (tiles in 64), a few links rusted; repainted
+    # at 256 by paint_chain_fine (kept here: the rng it draws keeps every later region as it was)
     x0, y0, x1, y1 = C_CHAIN
     for y in range(y0, y1):
         for x in range(x0, x1):
@@ -1587,7 +1588,37 @@ def paint_cutout(path):
     alpha = np.repeat(np.repeat(alpha, 2, 0), 2, 1)
     paint_puddles(q, alpha)
     paint_hopscotch(q, alpha)
+    paint_chain_fine(q, alpha)
     return q.save(path, 'T_CityCutout_D', alpha=alpha)
+
+
+def paint_chain_fine(q, alpha):
+    """
+    The chain-link at the atlas's full 256 (FEEL p4r6 #1: walked up to, the doubled 128 px mesh, a
+    2-texel wire on 16-texel diamonds, i.e. 4 cm wire on 31 cm diamonds over the fence's 1.25 m
+    repeat, blew up into a full-screen checkerboard). Now a 1-texel wire (1 cm) on 8-texel diamonds
+    (7.8 cm, close to real 5-6 cm mesh: 16 across the repeat, which still tiles in the 128-texel
+    region), galvanised grey with the rust runs the 128 px paint gave it (sampled from the doubled
+    image where it ran red-brown). Painted after every other region with its own seed, so the
+    netting, the tag, the stencil, the puddles and the hopscotch are byte for byte what they were.
+    """
+    x0, y0, x1, y1 = cut(C_CHAIN)
+    w, h = x1 - x0, y1 - y0
+    rng = np.random.default_rng(7701)
+    old = q.img[y0:y1, x0:x1].copy()
+    yy, xx = np.mgrid[0:h, 0:w]
+    u, v = xx % 8, yy % 8
+    wire = (u == v) | (u == 7 - v)
+    galv = q.hex('#8a8c88')
+    shade = (0.85 + 0.3 * rng.random((h, w)))[:, :, None]
+    # the holes carry the wire's own grey (alpha 0: never drawn), so the distance mips, averaging
+    # wire and hole, keep the mesh's colour instead of darkening it
+    R = galv[None, None, :] * shade
+    # the old paint's rust runs (red over green by a margin): the wire there takes the rust's colour
+    rust = (old[:, :, 0] - old[:, :, 1]) > 0.05
+    R = np.where(rust[:, :, None], old * (0.9 + 0.2 * rng.random((h, w)))[:, :, None], R)
+    q.img[y0:y1, x0:x1] = R
+    alpha[y0:y1, x0:x1] = wire.astype(np.float32)
 
 
 # 4 x 4 ordered-dither thresholds (0..15): the same Bayer matrix as the post pass's dither, so the

@@ -105,6 +105,7 @@ sfx.1_3.door_open,,SW_Sfx_1_3_Door_Open,S_Sfx_1_3_Door_Open,sfx,SC_SFX,False,Tru
 sfx.1_3.alley_static,,SW_Sfx_1_3_Alley_Static,S_Sfx_1_3_Alley_Static,sfx,SC_SFX,False,False,0,0,sfx.1_3.alley_static,silence,,,0,0,0
 sfx.1_3.nothing,,SW_Sfx_1_3_Nothing,S_Sfx_1_3_Nothing,sfx,SC_SFX,False,False,0,0,sfx.1_3.nothing,silence,,,0,0,0
 sfx.1_3.figure_near,,SW_Sfx_1_3_Figure_Near,S_Sfx_1_3_Figure_Near,sfx,SC_SFX,False,False,0,0,sfx.1_3.figure_near,silence,,,0,0,0
+sfx.1_3.harlow_static,,SW_Sfx_1_3_Harlow_Static,S_Sfx_1_3_Harlow_Static,sfx,SC_SFX,False,False,0,0,sfx.1_3.harlow_static,silence,,,0,0,0
 sfx.1_3.far_door,,SW_Sfx_1_3_Far_Door,S_Sfx_1_3_Far_Door,sfx,SC_SFX,False,True,0.04,1,sfx.1_3.far_door,synth,doorStreet,,0,0,0
 sfx.apt.knock,,SW_Sfx_Apt_Knock,S_Sfx_Apt_Knock,sfx,SC_SFX,False,True,0.02,0.5,sfx.apt.knock,synth,knockSlow,,-21,-25.4,-7.2
 sfx.apt.plug.yank,,SW_Sfx_Apt_Plug_Yank,S_Sfx_Apt_Plug_Yank,sfx,SC_SFX,False,True,0.04,1,sfx.apt.plug.yank,synth,plugYank,,-27,-35.8,-12.5

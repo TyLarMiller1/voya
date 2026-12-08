@@ -240,7 +240,7 @@ speakerphone call is heard from: `dialogue.speakerSource`, an Audio Component th
 The first-person sleeves are 12-sided rings (`SLEEVE_SIDES`), the forearm in soft folds
 (`FOLDS_ADULT` / `FOLDS_YOUNG`: position, ring scale, amplitude, the fuller side's angle), the coat cuff a rolled
 lip; `paint_folds` paints the crests, troughs, elbow crease and worn elbow along the sleeve's
-V (`sleeve_v`). Each arms model stays under 1,400 triangles (adult 1,340, young 1,276; raised from 1,000 in round 9 for hands of segmented fingers with knuckles, a thumb rooted in the palm and painted nails, about 390 triangles a hand).
+V (`sleeve_v`). Each arms model stays under 1,800 triangles (adult and home 1,744 with the phone, young 1,680; raised from 1,000 in round 9 for hands of segmented fingers with knuckles, a thumb rooted in the palm and painted nails, then from 1,400 for FEEL p4r6 #2: eight-sided digits rounded off at the pad and a thumb that tapers through its joints into a broad flat pad, about 580 triangles a hand). The phone grip (`PHONE_READ_AT`, `PHONE_CURL`, `PHONE_THUMB`, `PHONE_SPREAD`) holds the phone low and right of centre, the fingers close together round its left edge, the thumb bent onto the keys.
 
 ### Citizens (`SK_Citizen_A/B/C`)
 

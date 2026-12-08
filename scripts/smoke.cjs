@@ -1977,8 +1977,8 @@ async function firstPersonHeldProps(browser) {
     return tris;
   });
   await shot(page, 'fp-props-1_1-suit-look.png');
-  check('fp props: 1.1 the suit (T_HungSuit_D) held up to her eye: its screen in the frame\'s middle band at the look, the arms rig under 1,400 triangles (hands of real fingers)',
-    suitTex === 'T_HungSuit_D' && held && Math.abs(held.x) < 0.3 && held.y > -0.6 && held.y < 0.35 && rigs > 0 && rigs < 1400, JSON.stringify({ suitTex, held, rigs }));
+  check('fp props: 1.1 the suit (T_HungSuit_D) held up to her eye: its screen in the frame\'s middle band at the look, the arms rig under 1,800 triangles (hands of real fingers)',
+    suitTex === 'T_HungSuit_D' && held && Math.abs(held.x) < 0.3 && held.y > -0.6 && held.y < 0.35 && rigs > 0 && rigs < 1800, JSON.stringify({ suitTex, held, rigs }));
   check('no console errors (fp props, 1.1)', page.errors.length === 0, page.errors.join('\n'));
   await page.close();
 }
@@ -2688,7 +2688,7 @@ async function peterHomeBackStep(browser) {
 
 /**
  * Leah's first-person hands (art/build_fp_arms.py): real fingers (three bones each, the thumb
- * rooted in the palm), the rig under 1,400 triangles, and the posed grips (phone, suit, carry)
+ * rooted in the palm), the rig under 1,800 triangles, and the posed grips (phone, suit, carry)
  * shipped as takes; screenshots of each grip in 1.2.
  */
 async function firstPersonHands(browser) {
@@ -2713,7 +2713,7 @@ async function firstPersonHands(browser) {
     const takes = ['A_LeahArms_GripPhone', 'A_LeahArms_GripSuit', 'A_LeahArms_GripCarry'].filter((t) => a.has(t));
     return { tris, fingerBones, takes };
   });
-  check('first-person hands: the rig is under 1,400 triangles', rig.tris > 600 && rig.tris < 1400, JSON.stringify(rig));
+  check('first-person hands: the rig is under 1,800 triangles', rig.tris > 600 && rig.tris < 1800, JSON.stringify(rig));
   check('first-person hands: every finger and thumb on both hands has three bones (30)', rig.fingerBones === 30, JSON.stringify(rig));
   check('first-person hands: the grip takes ship (GripPhone, GripSuit, GripCarry)', rig.takes.length === 3, JSON.stringify(rig));
   for (const [take, parts] of [['A_LeahArms_GripPhone', ['phone', 'phone_screen']], ['A_LeahArms_GripSuit', []], ['A_LeahArms_GripCarry', []]]) {
@@ -7977,8 +7977,8 @@ async function castFaceShading(browser) {
     }
     return out;
   });
-  const badArms = Object.entries(arms).filter(([, r]) => r.err || r.tris >= 1400 || r.sides < 12);
-  check('fp arms: the sleeves are round (>= 12 sides per forearm ring) and each arms model stays under 1,400 triangles (hands of real fingers)',
+  const badArms = Object.entries(arms).filter(([, r]) => r.err || r.tris >= 1800 || r.sides < 12);
+  check('fp arms: the sleeves are round (>= 12 sides per forearm ring) and each arms model stays under 1,800 triangles (hands of real fingers)',
     badArms.length === 0, JSON.stringify(arms));
   check('no console errors (cast faces r8)', page.errors.length === 0, page.errors.join('\n'));
   await page.close();
@@ -9650,14 +9650,18 @@ async function curfewCallNeverLost(browser) {
   const still = await page.evaluate(() => window.__game.dialogue.currentOn('phone') === '1_3_call');
   check('1.3: while Peter is on the line her door is not offered', !offered && still, JSON.stringify({ offered, still }));
   // the alley passed unseen (as running past it would): her alley line is not said with the figure
-  // never in sight (FEEL p4r5 #4); the call waits at it, then (alleyLineFallback) goes on
+  // never in sight (FEEL p4r5 #4); the call waits at it, then goes on `alleyPassedFallback` s after
+  // she passed the alley's mouth (FEEL p4r6 #6). The pass is kept fresh until the call reaches the
+  // line, as if she had just walked by it.
   await page.evaluate(() => window.__game.events.emit('custom', { event: '1_3.alley_passed' }));
-  const waiting = await until(page, () => { const g = window.__game; return g.scenes.current.alleyLineWait >= 0 && g.dialogue.currentLine === null && g.dialogue.currentOn('phone') === '1_3_call'; }, null, WAIT * 3);
+  const waiting = await until(page, () => { const g = window.__game, s = g.scenes.current; if (s.alleyLineWait < 0) s.alleyPassedClock = 0; return s.alleyLineWait >= 0 && g.dialogue.currentLine === null && g.dialogue.currentOn('phone') === '1_3_call'; }, null, WAIT * 3);
   await frames(page, 20);
   const heldLine = await page.evaluate(() => { const g = window.__game; return { line: g.dialogue.currentLine, gate: g.flags.get('1_3_alley_line') ?? null, saw: g.flags.get('1_3_saw_figure') ?? null, wait: +g.scenes.current.alleyLineWait.toFixed(2) }; });
   check('1.3: passed the alley without seeing the figure, the call waits before "There\'s a guy just standing in the alley on Harlow"', waiting && heldLine.line === null && heldLine.gate !== true && heldLine.saw === true, JSON.stringify(heldLine));
-  await page.evaluate(() => { const s = window.__game.scenes.current; s.alleyLineWait = s.alleyLineFallback - 0.3; });
+  const passed = await page.evaluate(() => { const s = window.__game.scenes.current; s.alleyPassedClock = s.alleyPassedFallback - 0.3; return { fallback: s.alleyPassedFallback, lineFallback: s.alleyLineFallback }; });
   const said = await until(page, () => window.__game.dialogue.currentLine === '1_3_080_leah', null, WAIT);
+  const early = await page.evaluate(() => +window.__game.scenes.current.alleyLineWait.toFixed(2));
+  check('1.3: the alley line goes on ~9 s after she passed the alley\'s mouth, well before its own long fallback (FEEL p4r6 #6)', said && passed.fallback >= 8 && passed.fallback <= 10 && passed.fallback < passed.lineFallback, JSON.stringify({ passed, said, early }));
   const done = await until(page, () => window.__game.flags.get('1_3_call_done') === true && window.__game.flags.get('1_3_on_call') === false, null, WAIT * 2);
   const prompt = await until(page, () => window.__game.interaction.target?.id === '1_3_door', null, WAIT);
   check('1.3: the alley line\'s fallback lets the call play out; once the call has ended her door is offered (Jump 1 follows the call)', said && done && prompt, JSON.stringify({ said, done, prompt }));
@@ -9708,6 +9712,72 @@ async function longNightSlamAlways(browser) {
 }
 
 /**
+ * 1.3's look-back on Harlow (FEEL p4r6 #5): with Peter's call over and Leah a few metres on past
+ * mark figure_harlow (walking south, the road behind her unseen), the figure stands in the road
+ * behind her, close enough that its static surfaces; looked back at, it holds and its caption names
+ * it; looked away from and back, it is gone. No sting (the jump scares stay three).
+ */
+async function curfewHarlowLookBack(browser) {
+  const page = await newPage(browser, 'curfew-lookback');
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=1_3`);
+  const ok = await inPlay(page, WAIT * 2);
+  await until(page, () => window.__game.fade.level < 0.05, null, WAIT * 2);
+  await page.evaluate(() => { const g = window.__game; g.events.emit('custom', { event: '1_3.figure_arm' }); g.flags.set('1_3_call_done', true); });
+  const mark = await page.evaluate(() => window.__game.scenes.current.mark('figure_harlow').pos);
+  await aim(page, [46.6, 0.15, mark[2] + 7.2], [46.6, 1.5, 12]);
+  const up = await until(page, () => window.__game.scenes.current.figAt === 3, null, WAIT);
+  await frames(page, 10);
+  const behind = await page.evaluate(() => { const s = window.__game.scenes.current; return { figAt: s.figAt, stage: s.harlowStage, d: +s.threat.distance.toFixed(2) }; });
+  check('1.3: after the call, a few metres on down Harlow the figure stands in the road behind her, close enough for its static (FEEL p4r6 #5)', ok && up && behind.figAt === 3 && behind.d < 8.5, JSON.stringify(behind));
+  await aim(page, [46.6, 0.15, mark[2] + 7.2], [mark[0], 1.2, mark[2]]);
+  const seen = await until(page, () => window.__game.scenes.current.harlowStage === 2, null, WAIT);
+  await frames(page, 5);
+  const cap = await page.evaluate(() => document.body.innerText.includes('[Static, back up the street. Off-key]'));
+  const scares = await page.evaluate(() => window.__game.scares.isRunning());
+  await shot(page, 'curfew-harlow-lookback.png');
+  check('1.3: she looks back: the figure stands in the lamp pool, its static captioned, no scare played', seen && cap && !scares, JSON.stringify({ seen, cap, scares }));
+  await aim(page, [46.6, 0.15, mark[2] + 7.2], [46.6, 1.5, 12]);
+  await frames(page, 10);
+  await aim(page, [46.6, 0.15, mark[2] + 7.2], [mark[0], 1.2, mark[2]]);
+  await frames(page, 6);
+  const gone = await page.evaluate(() => { const s = window.__game.scenes.current; return { figAt: s.figAt, stage: s.harlowStage, visible: s.figure.visible }; });
+  check('1.3: looked away and back, the road is empty', gone.figAt === 0 && gone.stage === 3 && !gone.visible, JSON.stringify(gone));
+  check('no console errors (1.3 look-back)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+}
+
+/**
+ * 1.7's Phone key never vanishes (FEEL p4r6 #7): pressed while her words hold the phone, the call
+ * waits and dials once they have played; pressed after the hush, a dead click and NO SIGNAL on the
+ * panel for a moment, then the panel goes.
+ */
+async function longNightDeadLine(browser) {
+  const page = await newPage(browser, 'long-night-dead-line');
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=1_7`);
+  const ok = await inPlay(page, WAIT * 2);
+  await until(page, () => { const g = window.__game, s = g.scenes.current; return g.fade.level < 0.05 && !s.dialer.busy && !g.dialogue.currentOn('main'); }, null, WAIT * 2);
+  await page.evaluate(() => void window.__game.dialogue.playLine('1_7_010_leah'));
+  await until(page, () => !!window.__game.dialogue.currentOn('main'), null, WAIT);
+  await page.keyboard.press('KeyF');
+  await frames(page, 3);
+  const held = await page.evaluate(() => { const s = window.__game.scenes.current; return { busy: s.dialer.busy, queued: s.callQueued }; });
+  const dialed = await until(page, () => window.__game.scenes.current.dialer.busy, null, WAIT);
+  check('1.7: Phone pressed while her words hold the phone waits, then dials when they end (FEEL p4r6 #7)', ok && !held.busy && held.queued && dialed, JSON.stringify({ held, dialed }));
+  await page.evaluate(() => window.__game.scenes.current.dialer.stop());
+  await until(page, () => !window.__game.dialogue.currentOn('main'), null, WAIT);
+  await page.evaluate(() => { const s = window.__game.scenes.current; s.stage = 'escalation'; s.hushed = true; });
+  await frames(page, 3);
+  await page.keyboard.press('KeyF');
+  await frames(page, 4);
+  const dead = await page.evaluate(() => { const g = window.__game, s = g.scenes.current; return { phone: g.hud.phone, word: document.querySelector('#phone .ph-status')?.textContent ?? '', busy: s.dialer.busy }; });
+  await shot(page, 'long-night-no-signal.png');
+  const down = await until(page, () => window.__game.hud.phone === null, null, WAIT);
+  check('1.7: after the hush Phone gets a dead line: NO SIGNAL on the panel a moment, no call', dead.phone === 'noSignal' && dead.word === 'NO SIGNAL' && !dead.busy && down, JSON.stringify({ dead, down }));
+  check('no console errors (1.7 dead line)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+}
+
+/**
  * The phone panel's states in the night scenes: 1.8's ringing DANA (PhoneDialer.incoming) labels
  * its ANSWER hint with the device in use (the Phone key, then the pad's Y once a pad button is
  * pressed) and takes the hint down when the call connects; a dropped line (DialogueSystem.dropLine,
@@ -9745,8 +9815,13 @@ async function phonePanelStates(browser) {
     const g = window.__game;
     return g?.scenes.current?.id === '1_8' && g.state === 'playing';
   });
-  await page.keyboard.press('KeyX'); // a key: the keyboard is the device in use
+  // a pad is connected and nothing has been pressed yet: the prompt speaks to the pad (FEEL p4r6 #4)
   const ring = await until(page, () => window.__game.scenes.current.dialer.state === 'incoming');
+  await frames(page, 3);
+  const before = await panel();
+  const beforeDev = await page.evaluate(() => window.__game.input.lastDevice);
+  check('1.8: with a pad connected and no key or mouse input yet, the ringing phone\'s ANSWER hint shows the pad glyph (Y), not F (FEEL p4r6 #4)', ring && before.state === 'incoming' && before.hint === 'Y' && beforeDev === 'gamepad', JSON.stringify({ before, beforeDev }));
+  await page.keyboard.press('KeyX'); // a key: the keyboard is the device in use
   await frames(page, 3);
   const kb = await panel();
   await tap(0); // A (not the Phone button): the pad is the device now
@@ -10609,7 +10684,7 @@ const RENAMED_CHECKS = {
           await firefox.launch({ firefoxUserPrefs: { 'webgl.force-enabled': true, 'media.autoplay.default': 0 } })
         : await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
     const ONLY = process.env.SMOKE_ONLY ? process.env.SMOKE_ONLY.split(',').map((s) => s.trim()) : null;
-    const CHECKS = { browserBasics, allocationRate, testRoomViewGated, robustness, staleSaveAndFrameStats, saves, titleLoadAndHints, assetReleaseAndPadPrompt, chunkFailureAndSharedTextures, cityWindows, characterKits, characterSuitScreens, characterLightAndBreath, characterSmoothFaces, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, peterHomeStaging, peterHomeGreetings, peterHomeExchangeAndDoors, peterHomeTuningAndBackStepKey, peterHomeHallAndOpening, peterHomeBackStep, peterHomeGoals, setLayouts, setDressing, foleyPlaceholders, prologueP1, prologueP2, prologueFixes, prologueClosetToP2, walkToWork, walkToWorkFixes, walkToWorkEdges, walkToWorkSignLineAndWalkers, stayBrightWindowAndLeave, stayBrightSourceLighting, stayBrightTvAndLockRecheck, walkToWorkStillFigure, walkToWorkLookedAtLines, okoyeShop, okoyeBench, stayBright, stayBrightScare, cutscene, sceneFeelBroadcastAndDusk, fpArms, sceneDataStaging, prologueCrackAndSkip, prologueOpeningRoom, titleKeyArt, quitToTitle, quitConfirm, okoyeShopDusk, menuBackdropAndPlayTime, firstPersonHeldProps, prologueCandleCarryAndInserts, menuClockAndPauseObjective, heldPropsWarm, noCompileInCutscenes, nextScenePrefetch, stayBrightMarksAndDaylight, walkToWorkStoop, titleNoticeBenchAndEnd, prologueOpeningFraming, prologueCrackFraming, prologueOpeningGaze, pillarboxSurround, okoyeFaceKey, castFaceShading, apartmentDoorSeams, stayBrightObjectiveAfterBroadcast, streetCaptionsPaced, streetThreatCaptionsDrop, captionsClearOnSceneChange, validatorDebugOnly, closetRailVisible, controlsHintTiming, openingExamines, firstPersonHands, faceExpressions, peterHomeCountByHeading, peterHomeRound2AndCarry, peterHomeStarStickerAndCloth, peterHomeBackStepFaceFill, spawnLookAround, stayBrightNoPromptBeforeControl, interactFocusHysteresis, walkToWorkEnterShotClean, apartmentDressingForm, padGlyphFamilies, hudPlates, okoyeBurstFramed, promptClearAndHintAgain, ps1Materials, sceneTriangleBudget, benchRoute, cutsceneSkipHintAfterBlack, prologueHeldSetAndSilence, prologueDawnRise, stayBrightStareAndOneRecheck, walkToWorkSpawnAndHopscotch, longNight, morningAfter, nightTwoAmCall, nightLastCall, suitOverlay, scareLibrary, curfewWalk, nightCheckpointRestores, curfewDoorMirror, curfewDoorFromSteps, longNightRedialReachesKnock, curfewRouteWalk, phonePanelStates, walkableFloodFill, curfewCallNeverLost, longNightSlamAlways, nightDreadBeats };
+    const CHECKS = { browserBasics, allocationRate, testRoomViewGated, robustness, staleSaveAndFrameStats, saves, titleLoadAndHints, assetReleaseAndPadPrompt, chunkFailureAndSharedTextures, cityWindows, characterKits, characterSuitScreens, characterLightAndBreath, characterSmoothFaces, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, peterHomeStaging, peterHomeGreetings, peterHomeExchangeAndDoors, peterHomeTuningAndBackStepKey, peterHomeHallAndOpening, peterHomeBackStep, peterHomeGoals, setLayouts, setDressing, foleyPlaceholders, prologueP1, prologueP2, prologueFixes, prologueClosetToP2, walkToWork, walkToWorkFixes, walkToWorkEdges, walkToWorkSignLineAndWalkers, stayBrightWindowAndLeave, stayBrightSourceLighting, stayBrightTvAndLockRecheck, walkToWorkStillFigure, walkToWorkLookedAtLines, okoyeShop, okoyeBench, stayBright, stayBrightScare, cutscene, sceneFeelBroadcastAndDusk, fpArms, sceneDataStaging, prologueCrackAndSkip, prologueOpeningRoom, titleKeyArt, quitToTitle, quitConfirm, okoyeShopDusk, menuBackdropAndPlayTime, firstPersonHeldProps, prologueCandleCarryAndInserts, menuClockAndPauseObjective, heldPropsWarm, noCompileInCutscenes, nextScenePrefetch, stayBrightMarksAndDaylight, walkToWorkStoop, titleNoticeBenchAndEnd, prologueOpeningFraming, prologueCrackFraming, prologueOpeningGaze, pillarboxSurround, okoyeFaceKey, castFaceShading, apartmentDoorSeams, stayBrightObjectiveAfterBroadcast, streetCaptionsPaced, streetThreatCaptionsDrop, captionsClearOnSceneChange, validatorDebugOnly, closetRailVisible, controlsHintTiming, openingExamines, firstPersonHands, faceExpressions, peterHomeCountByHeading, peterHomeRound2AndCarry, peterHomeStarStickerAndCloth, peterHomeBackStepFaceFill, spawnLookAround, stayBrightNoPromptBeforeControl, interactFocusHysteresis, walkToWorkEnterShotClean, apartmentDressingForm, padGlyphFamilies, hudPlates, okoyeBurstFramed, promptClearAndHintAgain, ps1Materials, sceneTriangleBudget, benchRoute, cutsceneSkipHintAfterBlack, prologueHeldSetAndSilence, prologueDawnRise, stayBrightStareAndOneRecheck, walkToWorkSpawnAndHopscotch, longNight, morningAfter, nightTwoAmCall, nightLastCall, suitOverlay, scareLibrary, curfewWalk, nightCheckpointRestores, curfewDoorMirror, curfewDoorFromSteps, longNightRedialReachesKnock, curfewRouteWalk, phonePanelStates, walkableFloodFill, curfewCallNeverLost, longNightSlamAlways, nightDreadBeats, curfewHarlowLookBack, longNightDeadLine };
     try {
       if (ONLY) {
         for (const name of ONLY) {
@@ -10704,6 +10779,8 @@ const RENAMED_CHECKS = {
       await longNightSlamAlways(browser);
       await longNightRedialReachesKnock(browser);
       await nightDreadBeats(browser);
+      await curfewHarlowLookBack(browser);
+      await longNightDeadLine(browser);
       await okoyeBench(browser);
       await okoyeShopDusk(browser);
       await menuBackdropAndPlayTime(browser);

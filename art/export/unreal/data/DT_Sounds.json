@@ -2014,6 +2014,25 @@
     "PeakDb": 0
   },
   {
+    "Name": "sfx.1_3.harlow_static",
+    "Src": "",
+    "Wave": "SW_Sfx_1_3_Harlow_Static",
+    "Cue": "S_Sfx_1_3_Harlow_Static",
+    "Bus": "sfx",
+    "SoundClass": "SC_SFX",
+    "Loop": false,
+    "HasVary": false,
+    "VaryPitch": 0,
+    "VaryGainDb": 0,
+    "CaptionId": "sfx.1_3.harlow_static",
+    "PlaceholderKind": "silence",
+    "PlaceholderSynth": "",
+    "PlaceholderParams": "",
+    "LufsM": 0,
+    "LufsS": 0,
+    "PeakDb": 0
+  },
+  {
     "Name": "sfx.1_3.far_door",
     "Src": "",
     "Wave": "SW_Sfx_1_3_Far_Door",

@@ -1864,6 +1864,38 @@
     "Note": "Peter's call waits at her line 'There's a guy just standing in the alley on Harlow' until she has looked at the figure (the alley's or the next street's: flag 1_3_alley_line, never by passing the alley unseen: FEEL p4r5 #4); after this long waiting with it never in sight the line plays anyway, so the call and her door never stall"
   },
   {
+    "Name": "1_3__harlowBehindMin",
+    "Scene": "1_3",
+    "Key": "harlowBehindMin",
+    "Value": 600,
+    "Unit": "cm",
+    "Note": "the Harlow look-back (FEEL p4r6 #5): once Peter's call is over, the figure stands at mark figure_harlow when she is this far on past it (unseen): its static surfaces behind her (the eaters' curve is audible inside ~8 m) and her suit's hum shifts, then fades as she walks on: the cue to look back"
+  },
+  {
+    "Name": "1_3__harlowBehindMax",
+    "Scene": "1_3",
+    "Key": "harlowBehindMax",
+    "Value": 2400,
+    "Unit": "cm",
+    "Note": "the look-back arms only while she is within this of the mark (a player already far down Harlow when the call ends gets none); walked this far + 4 m away unseen, it is gone"
+  },
+  {
+    "Name": "1_3__harlowSeenHold",
+    "Scene": "1_3",
+    "Key": "harlowSeenHold",
+    "Value": 0.5,
+    "Unit": "s",
+    "Note": "the look-back figure held in view this long counts as seen ('[Static, back up the street. Off-key]'); the next time she looks away it is gone"
+  },
+  {
+    "Name": "1_3__alleyPassedFallback",
+    "Scene": "1_3",
+    "Key": "alleyPassedFallback",
+    "Value": 9,
+    "Unit": "s",
+    "Note": "the alley line's other clock: this long after she walks past the alley's mouth (trigger 1_3_alley_passed) with the figure never in sight, a call waiting at the line lets it play, so a rusher hears it within sight of Harlow, not a street later (FEEL p4r6 #6); a call reaching the line later plays it at once"
+  },
+  {
     "Name": "1_3__doorHushDb",
     "Scene": "1_3",
     "Key": "doorHushDb",

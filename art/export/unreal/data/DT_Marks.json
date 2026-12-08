@@ -1716,6 +1716,32 @@
     "Note": "the still figure at the end of the alley on Harlow, facing the wall, under the caged bulb"
   },
   {
+    "Name": "1_3__figure_harlow",
+    "Scene": "1_3",
+    "Mark": "figure_harlow",
+    "Location": {
+      "X": 1940,
+      "Y": 4940,
+      "Z": 0
+    },
+    "Yaw": 180,
+    "MeshYaw": 90,
+    "HasFace": true,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 4940,
+      "Z": 0
+    },
+    "Model": "model.figure",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": "the look-back after Peter's call: the same figure, out of the alley now, standing in the middle of Harlow in the lamp pool she has just walked through, facing her way (appears unseen once she is tuning harlowBehindMin m past it; gone the next time she looks away after seeing it)"
+  },
+  {
     "Name": "1_3__figure_next",
     "Scene": "1_3",
     "Mark": "figure_next",

@@ -193,6 +193,7 @@
     "sfx.1_3.alley_static": { "text": "[Static down the alley, a little off-key]", "seconds": 3, "oncePerScene": true, "priority": "threat" },
     "sfx.1_3.nothing":{ "text": "[Sirens, far off]", "seconds": 3, "oncePerScene": true, "priority": "info" },
     "sfx.1_3.figure_near": { "text": "[Its static, close. Off-key]", "seconds": 2.5, "priority": "threat" },
+    "sfx.1_3.harlow_static": { "text": "[Static, back up the street. Off-key]", "seconds": 3, "oncePerScene": true, "priority": "threat" },
     "sfx.1_3.far_door": { "text": "[A door slams, somewhere down the block]", "seconds": 2.6, "oncePerScene": true, "priority": "ambience" },
     "sfx.apt.locks.recheck": { "text": "[Bolt, lock, chain. Still locked.]", "seconds": 2.4 },
     "sfx.apt.kettle.on": { "text": "[Click. The kettle starts to heat]", "seconds": 1.8 },

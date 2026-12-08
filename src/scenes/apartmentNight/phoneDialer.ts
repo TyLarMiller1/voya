@@ -55,6 +55,10 @@ export const NO_ANSWER_HOLD = 2.6;
 export const RINGBACK_SPEAKER = 0.55;
 /** The click of the line going dead at the ring-out (the pickup sound, softer). */
 const DEAD_LINE_CLICK = 0.35;
+/** deadLine(): NO SIGNAL held on the panel after a press that cannot call (s). */
+export const NO_SIGNAL_HOLD = 1.6;
+/** deadLine()'s click: softer still than the ring-out's (the press reaches nothing). */
+const NO_SIGNAL_CLICK = 0.22;
 
 // ---- the phone in her hand (ViewArms A_LeahArms_PhoneRead: up by 0.68 s, held, lowered from 3.45, gone by 4.4) ----
 // the take's own timings (art/build_fp_arms.py), as 1.2 holds it (okoyeShop.ts): pure animation constants
@@ -87,6 +91,8 @@ export class PhoneDialer {
   /** The device and pad-glyph generation the ANSWER hint was labelled for (null: no hint up). */
   private hintDevice: 'kbm' | 'gamepad' | null = null;
   private hintGen = -1;
+  /** Seconds left of deadLine()'s NO SIGNAL on the panel (0: none up). */
+  private deadT = 0;
 
   constructor(private readonly ctx: GameContext) {
     const hud = ctx.data.ui.hud;
@@ -134,7 +140,26 @@ export class PhoneDialer {
     return new Promise((res) => (this.resolveIn = res));
   }
 
+  /**
+   * The Phone key pressed when no call can go out (1.7 once the night has closed in: FEEL p4r6 #7,
+   * the press used to vanish): a dead click in the earpiece band and NO SIGNAL on the panel for
+   * NO_SIGNAL_HOLD s, the phone staying down. No words. A press while it is up holds it again.
+   * Ignored while a call is up (that call owns the key).
+   */
+  deadLine(name: string): void {
+    if (this.phase !== 'idle') return;
+    this.deadT = NO_SIGNAL_HOLD;
+    this.ctx.hud.showPhone(name, 'noSignal');
+    if (this.ctx.assets.has(PICKUP_SOUND)) this.ctx.audio.play(PICKUP_SOUND, { noCaption: true, phone: true, bus: 'voice', volume: NO_SIGNAL_CLICK });
+  }
+
+  /** True while deadLine()'s NO SIGNAL is on the panel. */
+  get noSignalShown(): boolean {
+    return this.deadT > 0;
+  }
+
   private begin(name: string, spec: DialSpec): void {
+    this.deadT = 0;
     this.name = name;
     this.spec = { rings: Math.max(1, spec.rings), volume: spec.volume ?? 1, pattern: spec.pattern && spec.pattern.length >= 2 ? spec.pattern : DEFAULT_RING_PATTERN };
     this.step = -1;
@@ -223,6 +248,13 @@ export class PhoneDialer {
       if (this.handUp && this.handT >= HOLD_LOOP) this.playHand(HOLD_FROM);
     }
     if (this.handT >= 0) this.screen.update(dt);
+    if (this.deadT > 0) {
+      this.deadT -= dt;
+      if (this.deadT <= 0) {
+        this.deadT = 0;
+        if (this.phase === 'idle') ctx.hud.hidePhone();
+      }
+    }
     switch (this.phase) {
       case 'idle':
         return;

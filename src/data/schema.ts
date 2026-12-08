@@ -1365,6 +1365,8 @@ export interface UiText {
     phoneNoAnswer?: string;
     /** The far end dropped mid-call (Hud.showPhone 'ended'; 1.6): beside the frozen clock, at most 3 letters wide of room. */
     phoneEnded?: string;
+    /** The Phone key pressed when no call can go out (Hud.showPhone 'noSignal'; 1.7 after the hush): held a moment with a dead click. */
+    phoneNoSignal?: string;
     /** The end scene's card (src/scenes/endCard.ts). */
     endThanks: string;
     /** The new-message word: the in-hand phone's notify page (okoyeShop) and the message plate's spoken label (Hud.showMessage). */

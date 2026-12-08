@@ -206,6 +206,7 @@
     "phoneMissed": "MISSED",
     "phoneNoAnswer": "NO ANSWER",
     "phoneEnded": "LOST",
+    "phoneNoSignal": "NO SIGNAL",
     "phoneMessage": "MESSAGE",
     "phoneLower": "PUT AWAY",
     "tuneHint": "MATCH THE TRACE",

@@ -353,8 +353,12 @@ pivots: art/README.md "Static props"). Import as the fixtures below: Static Mesh
 Import Collision on (`UCX_`), sockets from `SOCKET_` empties, Uniform Scale 1.0. Five materials, one
 per atlas: `M_CityKit`, `M_CityStreet`, `M_CitySigns`, `M_CityWreck` (the burned bus `SM_Bus_Burned`;
 opaque, BaseColor = texture x vertex colour AO) and `M_CityCutout` (**Masked**, opacity mask = the texture's alpha, clip 0.5, two-sided: the
-chain-link, scaffold netting, chalk and puddle decals; the web build alpha-tests at 0.5 and batches
-it apart). Okoye's `emit_sign` and the lamp's `emit_lamp` take `MI_CitySigns_Emit` /
+chain-link, scaffold netting, chalk and puddle decals; the web build batches it apart and cuts it in
+`ps1Material.ts` FRAG_MAP: past `CUT_NEAR` (1.2 m) its mipmapped alpha against a 4x4 screen-position
+Bayer (a fine mesh far off becomes a stable screen-door grey, not moire), inside it the alpha
+filtered between texels cut at `CUT_NEAR_EDGE` 0.47 (wire at arm's length stays a thin line, not a
+checkerboard of texel blocks). In Unreal: mipmaps on T_CityCutout_D, DitherTemporalAA off, the same
+screen-door on the far path). Okoye's `emit_sign` and the lamp's `emit_lamp` take `MI_CitySigns_Emit` /
 `MI_CityStreet_Emit` (unlit; the sign glows by day at ~0.9, the dead last R is painted dark in the
 texture). Each facade has a dark backing plane 0.95 m inside its face (web crack cover; harmless in
 Unreal, or delete it). Puddles are decals; the demo puts a 12 mm `water` (footstep surface) box

@@ -504,6 +504,14 @@
     "CooldownSeconds": 0
   },
   {
+    "Name": "sfx.1_3.harlow_static",
+    "Text": "[Static, back up the street. Off-key]",
+    "Seconds": 3,
+    "Priority": "threat",
+    "OncePerScene": true,
+    "CooldownSeconds": 0
+  },
+  {
     "Name": "sfx.1_3.far_door",
     "Text": "[A door slams, somewhere down the block]",
     "Seconds": 2.6,

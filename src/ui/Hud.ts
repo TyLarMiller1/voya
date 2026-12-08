@@ -50,8 +50,10 @@ export interface PromptOptions {
  * phoneNoAnswer / phoneEnded). 'noAnswer': a call Leah made rang out (1.7's redials); drawn like 'missed' (the word held
  * still). 'ended': the far end dropped mid-call (1.6, DialogueSystem.dropLine): the clock stops where the line died and
  * blinks beside the status word, the signal bars go dark; it stays until the scene takes the panel down.
+ * 'noSignal': the Phone key pressed when no call can go out (1.7 after the hush, PhoneDialer.deadLine);
+ * drawn like 'missed', held a moment (ui.json hud.phoneNoSignal).
  */
-export type PhoneState = 'incoming' | 'dialing' | 'connected' | 'missed' | 'noAnswer' | 'ended';
+export type PhoneState = 'incoming' | 'dialing' | 'connected' | 'missed' | 'noAnswer' | 'ended' | 'noSignal';
 
 /**
  * Integer HUD scale for a 4:3 view: CSS pixels per HUD pixel, so every
@@ -206,7 +208,7 @@ export class Hud {
   private phoneShown = -1;
   private phoneState: PhoneState | null = null;
   /** Status words by phone state, from ui.json hud. */
-  private phoneWords: Record<PhoneState, string> = { incoming: 'INCOMING', dialing: 'CALLING', connected: 'CONNECTED', missed: 'MISSED', noAnswer: 'NO ANSWER', ended: 'LOST' };
+  private phoneWords: Record<PhoneState, string> = { incoming: 'INCOMING', dialing: 'CALLING', connected: 'CONNECTED', missed: 'MISSED', noAnswer: 'NO ANSWER', ended: 'LOST', noSignal: 'NO SIGNAL' };
   /** ui.json hud.phoneMessage: how a text message is announced to a screen reader (showMessage). */
   private messageWord = 'MESSAGE';
   /** The text message's plate in the subtitle band (showMessage), its remover and its words; null when none. */
@@ -398,7 +400,7 @@ export class Hud {
     this.objLabel.textContent = ui.objective;
     this.lockHint.textContent = ui.lockHint;
     this.tuneHintText = ui.tuneHint;
-    this.phoneWords = { incoming: ui.phoneIncoming, dialing: ui.phoneDialing, connected: ui.phoneConnected, missed: ui.phoneMissed, noAnswer: ui.phoneNoAnswer ?? 'NO ANSWER', ended: ui.phoneEnded ?? 'LOST' };
+    this.phoneWords = { incoming: ui.phoneIncoming, dialing: ui.phoneDialing, connected: ui.phoneConnected, missed: ui.phoneMissed, noAnswer: ui.phoneNoAnswer ?? 'NO ANSWER', ended: ui.phoneEnded ?? 'LOST', noSignal: ui.phoneNoSignal ?? 'NO SIGNAL' };
     this.messageWord = ui.phoneMessage;
     this.phoneHintText = { answer: ui.phoneAnswer, callBack: ui.phoneCallBack };
     const [pre, post = ''] = ui.skipHold.split('{key}');
@@ -945,7 +947,7 @@ export class Hud {
     this.phoneEl.setAttribute('aria-label', `${caller}, ${word.toLowerCase()}`);
     this.phoneEl.classList.toggle('connected', connected);
     this.phoneEl.classList.toggle('ringing', state === 'incoming');
-    this.phoneEl.classList.toggle('missed', state === 'missed' || state === 'noAnswer');
+    this.phoneEl.classList.toggle('missed', state === 'missed' || state === 'noAnswer' || state === 'noSignal');
     this.phoneEl.classList.toggle('ended', ended);
     this.phoneEl.dataset.state = state;
     // the call clock exists only while connected, and frozen once the line has died (MISSED / INCOMING / CALLING show no 00:00)

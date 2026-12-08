@@ -74,6 +74,8 @@ import { SUIT_ASSETS } from '../suit/SuitOverlay';
  */
 
 type Stage = 'calls' | 'escalation' | 'knock' | 'knocked' | 'peephole' | 'waiting' | 'cut' | 'suit' | 'unplugged' | 'dawn' | 'slam';
+/** Stages (with the escalation once hushed) where the phone reaches nothing: a press gets the dead line. */
+const DEAD_LINE_STAGES: ReadonlySet<Stage> = new Set<Stage>(['escalation', 'knock', 'knocked', 'waiting', 'suit', 'unplugged', 'dawn']);
 
 const _v = new THREE.Vector3();
 const _w = new THREE.Vector3();
@@ -142,6 +144,8 @@ export default class LongNight extends BaseScene {
 
   // ---- state
   private stage: Stage = 'calls';
+  /** The Phone key was pressed while a beat or her words held the phone: it dials when they have played. */
+  private callQueued = false;
   private t = 0;
   private peterCalls = 0;
   private danaCalled = false;
@@ -952,7 +956,19 @@ export default class LongNight extends BaseScene {
     const nextBeat = this.stage === 'escalation' && this.beatIdx < beats.length ? beats[this.beatIdx].t : Infinity;
     // a beat that is due goes first: no new call on top of it
     const canCall = (this.stage === 'calls' || this.stage === 'escalation') && !this.hushed && this.beatT < nextBeat && !wasBusy && !this.dialer.busy && !ctx.dialogue.currentOn('main') && ctx.fade.level < 0.9;
-    if (canCall && ctx.input.wasPressed('phone')) void this.call(ctx);
+    // FEEL p4r6 #7: a press never vanishes. Before the hush, a press while a beat or her words hold
+    // the phone (no call up) waits and dials when they have played; from the hush on, the phone
+    // reaches nothing: a dead click and NO SIGNAL on the panel (PhoneDialer.deadLine)
+    const phonePressed = ctx.input.wasPressed('phone');
+    const beforeHush = (this.stage === 'calls' || this.stage === 'escalation') && !this.hushed;
+    if (canCall && (phonePressed || this.callQueued)) {
+      this.callQueued = false;
+      void this.call(ctx);
+    } else if (phonePressed && !wasBusy && !this.dialer.busy && ctx.fade.level < 0.9 && ctx.state === 'playing') {
+      if (beforeHush) this.callQueued = true;
+      else if (DEAD_LINE_STAGES.has(this.stage)) this.dialer.deadLine(this.speakerName('peter'));
+    }
+    if (!beforeHush) this.callQueued = false;
     // the REDIAL nudge only while calling is the thing to do (not in the escalation's silences: FEEL p4r3 #7)
     if (canCall && this.stage === 'calls' && this.t - this.lastCallT > this.n.callNudge && this.t > 6) {
       this.lastCallT = this.t;
