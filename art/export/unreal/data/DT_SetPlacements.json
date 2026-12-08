@@ -29917,45 +29917,6 @@
     "Set": "curfew_route",
     "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
     "Index": 288,
-    "Asset": "model.city.bin_bags",
-    "Mesh": "SM_BinBags",
-    "Location": {
-      "X": 1360,
-      "Y": 6480,
-      "Z": 15
-    },
-    "Rotation": {
-      "Pitch": 0,
-      "Yaw": 150,
-      "Roll": 0
-    },
-    "Scale": {
-      "X": 1,
-      "Y": 1,
-      "Z": 1
-    },
-    "Collide": true,
-    "Soft": false,
-    "Surface": "",
-    "EmitSlot": "",
-    "HasWater": false,
-    "WaterExtent": {
-      "X": 0,
-      "Y": 0
-    },
-    "HasMirror": false,
-    "MirrorZCm": 0,
-    "Variant": "",
-    "RowName": "",
-    "Tag": "harlow_alley",
-    "CullCellCm": 600,
-    "Cell": "10_-3"
-  },
-  {
-    "Name": "curfew_route_289",
-    "Set": "curfew_route",
-    "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
-    "Index": 289,
     "Asset": "model.city.decal_puddle_b",
     "Mesh": "SM_Decal_Puddle_B",
     "Location": {
@@ -29994,7 +29955,7 @@
     "Name": "curfew_route_alley_fence_0",
     "Set": "curfew_route",
     "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
-    "Index": 290,
+    "Index": 289,
     "Asset": "model.city.fence_chain_link",
     "Mesh": "SM_Fence_ChainLink",
     "Location": {
@@ -30033,7 +29994,7 @@
     "Name": "curfew_route_alley_fence_1",
     "Set": "curfew_route",
     "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
-    "Index": 291,
+    "Index": 290,
     "Asset": "model.city.fence_chain_link",
     "Mesh": "SM_Fence_ChainLink",
     "Location": {
@@ -30072,7 +30033,7 @@
     "Name": "curfew_route_alley_barrier_0",
     "Set": "curfew_route",
     "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
-    "Index": 292,
+    "Index": 291,
     "Asset": "model.city.barrier_jersey",
     "Mesh": "SM_Barrier_Jersey",
     "Location": {
@@ -30111,7 +30072,7 @@
     "Name": "curfew_route_alley_barrier_1",
     "Set": "curfew_route",
     "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
-    "Index": 293,
+    "Index": 292,
     "Asset": "model.city.barrier_jersey",
     "Mesh": "SM_Barrier_Jersey",
     "Location": {
@@ -30147,10 +30108,10 @@
     "Cell": "10_-3"
   },
   {
-    "Name": "curfew_route_294",
+    "Name": "curfew_route_293",
     "Set": "curfew_route",
     "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
-    "Index": 294,
+    "Index": 293,
     "Asset": "model.city.tenement_b",
     "Mesh": "SM_Tenement_B",
     "Location": {
@@ -30186,10 +30147,10 @@
     "Cell": "7_-5"
   },
   {
-    "Name": "curfew_route_295",
+    "Name": "curfew_route_294",
     "Set": "curfew_route",
     "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
-    "Index": 295,
+    "Index": 294,
     "Asset": "model.city.shopfront_shuttered",
     "Mesh": "SM_Shopfront_Shuttered",
     "Location": {
@@ -30225,10 +30186,10 @@
     "Cell": "7_-4"
   },
   {
-    "Name": "curfew_route_296",
+    "Name": "curfew_route_295",
     "Set": "curfew_route",
     "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
-    "Index": 296,
+    "Index": 295,
     "Asset": "model.city.tenement_b",
     "Mesh": "SM_Tenement_B",
     "Location": {
@@ -30264,10 +30225,10 @@
     "Cell": "7_-3"
   },
   {
-    "Name": "curfew_route_297",
+    "Name": "curfew_route_296",
     "Set": "curfew_route",
     "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
-    "Index": 297,
+    "Index": 296,
     "Asset": "model.city.tenement_a",
     "Mesh": "SM_Tenement_A",
     "Location": {
@@ -30303,10 +30264,10 @@
     "Cell": "7_-2"
   },
   {
-    "Name": "curfew_route_298",
+    "Name": "curfew_route_297",
     "Set": "curfew_route",
     "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
-    "Index": 298,
+    "Index": 297,
     "Asset": "model.city.tenement_b",
     "Mesh": "SM_Tenement_B",
     "Location": {
@@ -30342,10 +30303,10 @@
     "Cell": "7_-1"
   },
   {
-    "Name": "curfew_route_299",
+    "Name": "curfew_route_298",
     "Set": "curfew_route",
     "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
-    "Index": 299,
+    "Index": 298,
     "Asset": "model.city.shopfront_pawn",
     "Mesh": "SM_Shopfront_Pawn",
     "Location": {
@@ -30381,10 +30342,10 @@
     "Cell": "7_1"
   },
   {
-    "Name": "curfew_route_300",
+    "Name": "curfew_route_299",
     "Set": "curfew_route",
     "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
-    "Index": 300,
+    "Index": 299,
     "Asset": "model.city.tenement_b",
     "Mesh": "SM_Tenement_B",
     "Location": {
@@ -30420,10 +30381,10 @@
     "Cell": "7_2"
   },
   {
-    "Name": "curfew_route_301",
+    "Name": "curfew_route_300",
     "Set": "curfew_route",
     "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
-    "Index": 301,
+    "Index": 300,
     "Asset": "model.city.shopfront_shuttered",
     "Mesh": "SM_Shopfront_Shuttered",
     "Location": {
@@ -30459,10 +30420,10 @@
     "Cell": "9_-7"
   },
   {
-    "Name": "curfew_route_302",
+    "Name": "curfew_route_301",
     "Set": "curfew_route",
     "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
-    "Index": 302,
+    "Index": 301,
     "Asset": "model.city.tenement_b",
     "Mesh": "SM_Tenement_B",
     "Location": {
@@ -30498,10 +30459,10 @@
     "Cell": "9_-5"
   },
   {
-    "Name": "curfew_route_303",
+    "Name": "curfew_route_302",
     "Set": "curfew_route",
     "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
-    "Index": 303,
+    "Index": 302,
     "Asset": "model.city.tenement_a",
     "Mesh": "SM_Tenement_A",
     "Location": {
@@ -30537,10 +30498,10 @@
     "Cell": "9_-4"
   },
   {
-    "Name": "curfew_route_304",
+    "Name": "curfew_route_303",
     "Set": "curfew_route",
     "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
-    "Index": 304,
+    "Index": 303,
     "Asset": "model.city.shopfront_laundry",
     "Mesh": "SM_Shopfront_Laundry",
     "Location": {
@@ -30576,10 +30537,10 @@
     "Cell": "9_-2"
   },
   {
-    "Name": "curfew_route_305",
+    "Name": "curfew_route_304",
     "Set": "curfew_route",
     "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
-    "Index": 305,
+    "Index": 304,
     "Asset": "model.city.tenement_a",
     "Mesh": "SM_Tenement_A",
     "Location": {
@@ -30615,10 +30576,10 @@
     "Cell": "9_-1"
   },
   {
-    "Name": "curfew_route_306",
+    "Name": "curfew_route_305",
     "Set": "curfew_route",
     "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
-    "Index": 306,
+    "Index": 305,
     "Asset": "model.city.shopfront_shuttered",
     "Mesh": "SM_Shopfront_Shuttered",
     "Location": {
@@ -30654,10 +30615,10 @@
     "Cell": "9_1"
   },
   {
-    "Name": "curfew_route_307",
+    "Name": "curfew_route_306",
     "Set": "curfew_route",
     "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
-    "Index": 307,
+    "Index": 306,
     "Asset": "model.city.tenement_b",
     "Mesh": "SM_Tenement_B",
     "Location": {
@@ -30696,7 +30657,7 @@
     "Name": "curfew_route_scaffold_0",
     "Set": "curfew_route",
     "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
-    "Index": 308,
+    "Index": 307,
     "Asset": "model.city.scaffold_bay",
     "Mesh": "SM_Scaffold_Bay",
     "Location": {
@@ -30735,7 +30696,7 @@
     "Name": "curfew_route_scaffold_1",
     "Set": "curfew_route",
     "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
-    "Index": 309,
+    "Index": 308,
     "Asset": "model.city.scaffold_bay",
     "Mesh": "SM_Scaffold_Bay",
     "Location": {
@@ -30774,7 +30735,7 @@
     "Name": "curfew_route_scaffold_2",
     "Set": "curfew_route",
     "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
-    "Index": 310,
+    "Index": 309,
     "Asset": "model.city.scaffold_bay",
     "Mesh": "SM_Scaffold_Bay",
     "Location": {
@@ -30813,7 +30774,7 @@
     "Name": "curfew_route_scaffold_3",
     "Set": "curfew_route",
     "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
-    "Index": 311,
+    "Index": 310,
     "Asset": "model.city.scaffold_bay",
     "Mesh": "SM_Scaffold_Bay",
     "Location": {
@@ -30852,7 +30813,7 @@
     "Name": "curfew_route_scaffold_4",
     "Set": "curfew_route",
     "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
-    "Index": 312,
+    "Index": 311,
     "Asset": "model.city.scaffold_bay",
     "Mesh": "SM_Scaffold_Bay",
     "Location": {
@@ -30891,7 +30852,7 @@
     "Name": "curfew_route_scaffold_5",
     "Set": "curfew_route",
     "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
-    "Index": 313,
+    "Index": 312,
     "Asset": "model.city.scaffold_bay",
     "Mesh": "SM_Scaffold_Bay",
     "Location": {
@@ -30927,10 +30888,10 @@
     "Cell": "7_-5"
   },
   {
-    "Name": "curfew_route_314",
+    "Name": "curfew_route_313",
     "Set": "curfew_route",
     "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
-    "Index": 314,
+    "Index": 313,
     "Asset": "model.city.hoarding",
     "Mesh": "SM_Hoarding",
     "Location": {
@@ -30966,10 +30927,10 @@
     "Cell": "7_-5"
   },
   {
-    "Name": "curfew_route_315",
+    "Name": "curfew_route_314",
     "Set": "curfew_route",
     "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
-    "Index": 315,
+    "Index": 314,
     "Asset": "model.city.cone",
     "Mesh": "SM_Cone",
     "Location": {
@@ -31005,10 +30966,10 @@
     "Cell": "7_-5"
   },
   {
-    "Name": "curfew_route_316",
+    "Name": "curfew_route_315",
     "Set": "curfew_route",
     "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
-    "Index": 316,
+    "Index": 315,
     "Asset": "model.city.bin_bags",
     "Mesh": "SM_BinBags",
     "Location": {
@@ -31047,7 +31008,7 @@
     "Name": "curfew_route_lamp_harlow_33",
     "Set": "curfew_route",
     "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
-    "Index": 317,
+    "Index": 316,
     "Asset": "model.city.street_lamp",
     "Mesh": "SM_StreetLamp",
     "Location": {
@@ -31086,7 +31047,7 @@
     "Name": "curfew_route_lamp_harlow_20w",
     "Set": "curfew_route",
     "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
-    "Index": 318,
+    "Index": 317,
     "Asset": "model.city.street_lamp",
     "Mesh": "SM_StreetLamp",
     "Location": {
@@ -31125,7 +31086,7 @@
     "Name": "curfew_route_lamp_harlow_6",
     "Set": "curfew_route",
     "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
-    "Index": 319,
+    "Index": 318,
     "Asset": "model.city.street_lamp",
     "Mesh": "SM_StreetLamp",
     "Location": {
@@ -31164,7 +31125,7 @@
     "Name": "curfew_route_lamp_harlow_8w",
     "Set": "curfew_route",
     "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
-    "Index": 320,
+    "Index": 319,
     "Asset": "model.city.street_lamp",
     "Mesh": "SM_StreetLamp",
     "Location": {
@@ -31200,10 +31161,10 @@
     "Cell": "7_1"
   },
   {
-    "Name": "curfew_route_321",
+    "Name": "curfew_route_320",
     "Set": "curfew_route",
     "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
-    "Index": 321,
+    "Index": 320,
     "Asset": "model.city.car_sedan_b",
     "Mesh": "SM_Car_Sedan_B",
     "Location": {
@@ -31239,10 +31200,10 @@
     "Cell": "8_-5"
   },
   {
-    "Name": "curfew_route_322",
+    "Name": "curfew_route_321",
     "Set": "curfew_route",
     "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
-    "Index": 322,
+    "Index": 321,
     "Asset": "model.city.car_covered",
     "Mesh": "SM_Car_Covered",
     "Location": {
@@ -31278,10 +31239,10 @@
     "Cell": "8_-2"
   },
   {
-    "Name": "curfew_route_323",
+    "Name": "curfew_route_322",
     "Set": "curfew_route",
     "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
-    "Index": 323,
+    "Index": 322,
     "Asset": "model.city.car_sedan",
     "Mesh": "SM_Car_Sedan",
     "Location": {
@@ -31317,10 +31278,10 @@
     "Cell": "8_0"
   },
   {
-    "Name": "curfew_route_324",
+    "Name": "curfew_route_323",
     "Set": "curfew_route",
     "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
-    "Index": 324,
+    "Index": 323,
     "Asset": "model.city.car_sedan_b",
     "Mesh": "SM_Car_Sedan_B",
     "Location": {
@@ -31356,10 +31317,10 @@
     "Cell": "8_1"
   },
   {
-    "Name": "curfew_route_325",
+    "Name": "curfew_route_324",
     "Set": "curfew_route",
     "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
-    "Index": 325,
+    "Index": 324,
     "Asset": "model.city.trash_can",
     "Mesh": "SM_TrashCan",
     "Location": {
@@ -31395,10 +31356,10 @@
     "Cell": "7_-3"
   },
   {
-    "Name": "curfew_route_326",
+    "Name": "curfew_route_325",
     "Set": "curfew_route",
     "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
-    "Index": 326,
+    "Index": 325,
     "Asset": "model.city.hydrant",
     "Mesh": "SM_Hydrant",
     "Location": {
@@ -31434,10 +31395,10 @@
     "Cell": "9_-2"
   },
   {
-    "Name": "curfew_route_327",
+    "Name": "curfew_route_326",
     "Set": "curfew_route",
     "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
-    "Index": 327,
+    "Index": 326,
     "Asset": "model.city.newsbox",
     "Mesh": "SM_Newsbox",
     "Location": {
@@ -31473,10 +31434,10 @@
     "Cell": "7_-1"
   },
   {
-    "Name": "curfew_route_328",
+    "Name": "curfew_route_327",
     "Set": "curfew_route",
     "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
-    "Index": 328,
+    "Index": 327,
     "Asset": "model.city.tree_bare",
     "Mesh": "SM_Tree_Bare",
     "Location": {
@@ -31512,10 +31473,10 @@
     "Cell": "9_1"
   },
   {
-    "Name": "curfew_route_329",
+    "Name": "curfew_route_328",
     "Set": "curfew_route",
     "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
-    "Index": 329,
+    "Index": 328,
     "Asset": "model.city.bin_bags",
     "Mesh": "SM_BinBags",
     "Location": {
@@ -31551,10 +31512,10 @@
     "Cell": "9_-4"
   },
   {
-    "Name": "curfew_route_330",
+    "Name": "curfew_route_329",
     "Set": "curfew_route",
     "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
-    "Index": 330,
+    "Index": 329,
     "Asset": "model.city.bin_bags",
     "Mesh": "SM_BinBags",
     "Location": {
@@ -31590,10 +31551,10 @@
     "Cell": "7_0"
   },
   {
-    "Name": "curfew_route_331",
+    "Name": "curfew_route_330",
     "Set": "curfew_route",
     "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
-    "Index": 331,
+    "Index": 330,
     "Asset": "model.city.decal_puddle_a",
     "Mesh": "SM_Decal_Puddle_A",
     "Location": {
@@ -31629,10 +31590,10 @@
     "Cell": "8_-4"
   },
   {
-    "Name": "curfew_route_332",
+    "Name": "curfew_route_331",
     "Set": "curfew_route",
     "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
-    "Index": 332,
+    "Index": 331,
     "Asset": "model.city.decal_puddle_b",
     "Mesh": "SM_Decal_Puddle_B",
     "Location": {
@@ -31668,10 +31629,10 @@
     "Cell": "7_-2"
   },
   {
-    "Name": "curfew_route_333",
+    "Name": "curfew_route_332",
     "Set": "curfew_route",
     "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
-    "Index": 333,
+    "Index": 332,
     "Asset": "model.city.decal_puddle_a",
     "Mesh": "SM_Decal_Puddle_A",
     "Location": {
@@ -31707,10 +31668,10 @@
     "Cell": "8_1"
   },
   {
-    "Name": "curfew_route_334",
+    "Name": "curfew_route_333",
     "Set": "curfew_route",
     "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
-    "Index": 334,
+    "Index": 333,
     "Asset": "model.city.road_junction",
     "Mesh": "SM_Road_Junction",
     "Location": {
@@ -31746,15 +31707,54 @@
     "Cell": "8_4"
   },
   {
-    "Name": "curfew_route_335",
+    "Name": "curfew_route_334",
     "Set": "curfew_route",
     "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
-    "Index": 335,
+    "Index": 334,
     "Asset": "model.city.road_junction",
     "Mesh": "SM_Road_Junction",
     "Location": {
       "X": -2450,
       "Y": 0,
+      "Z": 0
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": 90,
+      "Roll": 0
+    },
+    "Scale": {
+      "X": 1,
+      "Y": 1,
+      "Z": 1
+    },
+    "Collide": true,
+    "Soft": false,
+    "Surface": "",
+    "EmitSlot": "",
+    "HasWater": false,
+    "WaterExtent": {
+      "X": 0,
+      "Y": 0
+    },
+    "HasMirror": false,
+    "MirrorZCm": 0,
+    "Variant": "",
+    "RowName": "",
+    "Tag": "cutler",
+    "CullCellCm": 600,
+    "Cell": "0_4"
+  },
+  {
+    "Name": "curfew_route_335",
+    "Set": "curfew_route",
+    "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
+    "Index": 335,
+    "Asset": "model.city.road_4",
+    "Mesh": "SM_Road_4",
+    "Location": {
+      "X": -2450,
+      "Y": 550,
       "Z": 0
     },
     "Rotation": {
@@ -31793,45 +31793,6 @@
     "Mesh": "SM_Road_4",
     "Location": {
       "X": -2450,
-      "Y": 550,
-      "Z": 0
-    },
-    "Rotation": {
-      "Pitch": 0,
-      "Yaw": 90,
-      "Roll": 0
-    },
-    "Scale": {
-      "X": 1,
-      "Y": 1,
-      "Z": 1
-    },
-    "Collide": true,
-    "Soft": false,
-    "Surface": "",
-    "EmitSlot": "",
-    "HasWater": false,
-    "WaterExtent": {
-      "X": 0,
-      "Y": 0
-    },
-    "HasMirror": false,
-    "MirrorZCm": 0,
-    "Variant": "",
-    "RowName": "",
-    "Tag": "cutler",
-    "CullCellCm": 600,
-    "Cell": "0_4"
-  },
-  {
-    "Name": "curfew_route_337",
-    "Set": "curfew_route",
-    "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
-    "Index": 337,
-    "Asset": "model.city.road_4",
-    "Mesh": "SM_Road_4",
-    "Location": {
-      "X": -2450,
       "Y": 950,
       "Z": 0
     },
@@ -31863,6 +31824,45 @@
     "Cell": "1_4"
   },
   {
+    "Name": "curfew_route_337",
+    "Set": "curfew_route",
+    "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
+    "Index": 337,
+    "Asset": "model.city.road_4",
+    "Mesh": "SM_Road_4",
+    "Location": {
+      "X": -2450,
+      "Y": 1350,
+      "Z": 0
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": 90,
+      "Roll": 0
+    },
+    "Scale": {
+      "X": 1,
+      "Y": 1,
+      "Z": 1
+    },
+    "Collide": true,
+    "Soft": false,
+    "Surface": "",
+    "EmitSlot": "",
+    "HasWater": false,
+    "WaterExtent": {
+      "X": 0,
+      "Y": 0
+    },
+    "HasMirror": false,
+    "MirrorZCm": 0,
+    "Variant": "",
+    "RowName": "",
+    "Tag": "cutler",
+    "CullCellCm": 600,
+    "Cell": "2_4"
+  },
+  {
     "Name": "curfew_route_338",
     "Set": "curfew_route",
     "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
@@ -31871,7 +31871,7 @@
     "Mesh": "SM_Road_4",
     "Location": {
       "X": -2450,
-      "Y": 1350,
+      "Y": 1750,
       "Z": 0
     },
     "Rotation": {
@@ -31910,45 +31910,6 @@
     "Mesh": "SM_Road_4",
     "Location": {
       "X": -2450,
-      "Y": 1750,
-      "Z": 0
-    },
-    "Rotation": {
-      "Pitch": 0,
-      "Yaw": 90,
-      "Roll": 0
-    },
-    "Scale": {
-      "X": 1,
-      "Y": 1,
-      "Z": 1
-    },
-    "Collide": true,
-    "Soft": false,
-    "Surface": "",
-    "EmitSlot": "",
-    "HasWater": false,
-    "WaterExtent": {
-      "X": 0,
-      "Y": 0
-    },
-    "HasMirror": false,
-    "MirrorZCm": 0,
-    "Variant": "",
-    "RowName": "",
-    "Tag": "cutler",
-    "CullCellCm": 600,
-    "Cell": "2_4"
-  },
-  {
-    "Name": "curfew_route_340",
-    "Set": "curfew_route",
-    "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
-    "Index": 340,
-    "Asset": "model.city.road_4",
-    "Mesh": "SM_Road_4",
-    "Location": {
-      "X": -2450,
       "Y": 2150,
       "Z": 0
     },
@@ -31980,15 +31941,54 @@
     "Cell": "3_4"
   },
   {
-    "Name": "curfew_route_341",
+    "Name": "curfew_route_340",
     "Set": "curfew_route",
     "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
-    "Index": 341,
+    "Index": 340,
     "Asset": "model.city.road_4_manhole",
     "Mesh": "SM_Road_4_Manhole",
     "Location": {
       "X": -2450,
       "Y": 2550,
+      "Z": 0
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": 90,
+      "Roll": 0
+    },
+    "Scale": {
+      "X": 1,
+      "Y": 1,
+      "Z": 1
+    },
+    "Collide": true,
+    "Soft": false,
+    "Surface": "",
+    "EmitSlot": "",
+    "HasWater": false,
+    "WaterExtent": {
+      "X": 0,
+      "Y": 0
+    },
+    "HasMirror": false,
+    "MirrorZCm": 0,
+    "Variant": "",
+    "RowName": "",
+    "Tag": "cutler",
+    "CullCellCm": 600,
+    "Cell": "4_4"
+  },
+  {
+    "Name": "curfew_route_341",
+    "Set": "curfew_route",
+    "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
+    "Index": 341,
+    "Asset": "model.city.road_4",
+    "Mesh": "SM_Road_4",
+    "Location": {
+      "X": -2450,
+      "Y": 2950,
       "Z": 0
     },
     "Rotation": {
@@ -32027,45 +32027,6 @@
     "Mesh": "SM_Road_4",
     "Location": {
       "X": -2450,
-      "Y": 2950,
-      "Z": 0
-    },
-    "Rotation": {
-      "Pitch": 0,
-      "Yaw": 90,
-      "Roll": 0
-    },
-    "Scale": {
-      "X": 1,
-      "Y": 1,
-      "Z": 1
-    },
-    "Collide": true,
-    "Soft": false,
-    "Surface": "",
-    "EmitSlot": "",
-    "HasWater": false,
-    "WaterExtent": {
-      "X": 0,
-      "Y": 0
-    },
-    "HasMirror": false,
-    "MirrorZCm": 0,
-    "Variant": "",
-    "RowName": "",
-    "Tag": "cutler",
-    "CullCellCm": 600,
-    "Cell": "4_4"
-  },
-  {
-    "Name": "curfew_route_343",
-    "Set": "curfew_route",
-    "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
-    "Index": 343,
-    "Asset": "model.city.road_4",
-    "Mesh": "SM_Road_4",
-    "Location": {
-      "X": -2450,
       "Y": 3350,
       "Z": 0
     },
@@ -32097,6 +32058,45 @@
     "Cell": "5_4"
   },
   {
+    "Name": "curfew_route_343",
+    "Set": "curfew_route",
+    "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
+    "Index": 343,
+    "Asset": "model.city.road_4",
+    "Mesh": "SM_Road_4",
+    "Location": {
+      "X": -2450,
+      "Y": 3750,
+      "Z": 0
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": 90,
+      "Roll": 0
+    },
+    "Scale": {
+      "X": 1,
+      "Y": 1,
+      "Z": 1
+    },
+    "Collide": true,
+    "Soft": false,
+    "Surface": "",
+    "EmitSlot": "",
+    "HasWater": false,
+    "WaterExtent": {
+      "X": 0,
+      "Y": 0
+    },
+    "HasMirror": false,
+    "MirrorZCm": 0,
+    "Variant": "",
+    "RowName": "",
+    "Tag": "cutler",
+    "CullCellCm": 600,
+    "Cell": "6_4"
+  },
+  {
     "Name": "curfew_route_344",
     "Set": "curfew_route",
     "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
@@ -32105,7 +32105,7 @@
     "Mesh": "SM_Road_4",
     "Location": {
       "X": -2450,
-      "Y": 3750,
+      "Y": 4150,
       "Z": 0
     },
     "Rotation": {
@@ -32144,45 +32144,6 @@
     "Mesh": "SM_Road_4",
     "Location": {
       "X": -2450,
-      "Y": 4150,
-      "Z": 0
-    },
-    "Rotation": {
-      "Pitch": 0,
-      "Yaw": 90,
-      "Roll": 0
-    },
-    "Scale": {
-      "X": 1,
-      "Y": 1,
-      "Z": 1
-    },
-    "Collide": true,
-    "Soft": false,
-    "Surface": "",
-    "EmitSlot": "",
-    "HasWater": false,
-    "WaterExtent": {
-      "X": 0,
-      "Y": 0
-    },
-    "HasMirror": false,
-    "MirrorZCm": 0,
-    "Variant": "",
-    "RowName": "",
-    "Tag": "cutler",
-    "CullCellCm": 600,
-    "Cell": "6_4"
-  },
-  {
-    "Name": "curfew_route_346",
-    "Set": "curfew_route",
-    "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
-    "Index": 346,
-    "Asset": "model.city.road_4",
-    "Mesh": "SM_Road_4",
-    "Location": {
-      "X": -2450,
       "Y": 4550,
       "Z": 0
     },
@@ -32214,10 +32175,10 @@
     "Cell": "7_4"
   },
   {
-    "Name": "curfew_route_347",
+    "Name": "curfew_route_346",
     "Set": "curfew_route",
     "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
-    "Index": 347,
+    "Index": 346,
     "Asset": "model.city.road_4",
     "Mesh": "SM_Road_4",
     "Location": {
@@ -32253,6 +32214,45 @@
     "Cell": "9_4"
   },
   {
+    "Name": "curfew_route_347",
+    "Set": "curfew_route",
+    "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
+    "Index": 347,
+    "Asset": "model.city.road_4",
+    "Mesh": "SM_Road_4",
+    "Location": {
+      "X": -2450,
+      "Y": 6050,
+      "Z": 0
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": 90,
+      "Roll": 0
+    },
+    "Scale": {
+      "X": 1,
+      "Y": 1,
+      "Z": 1
+    },
+    "Collide": true,
+    "Soft": false,
+    "Surface": "",
+    "EmitSlot": "",
+    "HasWater": false,
+    "WaterExtent": {
+      "X": 0,
+      "Y": 0
+    },
+    "HasMirror": false,
+    "MirrorZCm": 0,
+    "Variant": "",
+    "RowName": "",
+    "Tag": "cutler",
+    "CullCellCm": 600,
+    "Cell": "10_4"
+  },
+  {
     "Name": "curfew_route_348",
     "Set": "curfew_route",
     "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
@@ -32261,7 +32261,7 @@
     "Mesh": "SM_Road_4",
     "Location": {
       "X": -2450,
-      "Y": 6050,
+      "Y": 6450,
       "Z": 0
     },
     "Rotation": {
@@ -32300,7 +32300,7 @@
     "Mesh": "SM_Road_4",
     "Location": {
       "X": -2450,
-      "Y": 6450,
+      "Y": -1750,
       "Z": 0
     },
     "Rotation": {
@@ -32328,7 +32328,7 @@
     "RowName": "",
     "Tag": "cutler",
     "CullCellCm": 600,
-    "Cell": "10_4"
+    "Cell": "-3_4"
   },
   {
     "Name": "curfew_route_350",
@@ -32339,7 +32339,7 @@
     "Mesh": "SM_Road_4",
     "Location": {
       "X": -2450,
-      "Y": -1750,
+      "Y": -1350,
       "Z": 0
     },
     "Rotation": {
@@ -32378,45 +32378,6 @@
     "Mesh": "SM_Road_4",
     "Location": {
       "X": -2450,
-      "Y": -1350,
-      "Z": 0
-    },
-    "Rotation": {
-      "Pitch": 0,
-      "Yaw": 90,
-      "Roll": 0
-    },
-    "Scale": {
-      "X": 1,
-      "Y": 1,
-      "Z": 1
-    },
-    "Collide": true,
-    "Soft": false,
-    "Surface": "",
-    "EmitSlot": "",
-    "HasWater": false,
-    "WaterExtent": {
-      "X": 0,
-      "Y": 0
-    },
-    "HasMirror": false,
-    "MirrorZCm": 0,
-    "Variant": "",
-    "RowName": "",
-    "Tag": "cutler",
-    "CullCellCm": 600,
-    "Cell": "-3_4"
-  },
-  {
-    "Name": "curfew_route_352",
-    "Set": "curfew_route",
-    "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
-    "Index": 352,
-    "Asset": "model.city.road_4",
-    "Mesh": "SM_Road_4",
-    "Location": {
-      "X": -2450,
       "Y": -950,
       "Z": 0
     },
@@ -32448,10 +32409,10 @@
     "Cell": "-2_4"
   },
   {
-    "Name": "curfew_route_353",
+    "Name": "curfew_route_352",
     "Set": "curfew_route",
     "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
-    "Index": 353,
+    "Index": 352,
     "Asset": "model.city.road_4",
     "Mesh": "SM_Road_4",
     "Location": {
@@ -32487,10 +32448,10 @@
     "Cell": "-1_4"
   },
   {
-    "Name": "curfew_route_354",
+    "Name": "curfew_route_353",
     "Set": "curfew_route",
     "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
-    "Index": 354,
+    "Index": 353,
     "Asset": "model.city.kerb_corner",
     "Mesh": "SM_Kerb_Corner",
     "Location": {
@@ -32526,10 +32487,10 @@
     "Cell": "0_3"
   },
   {
-    "Name": "curfew_route_355",
+    "Name": "curfew_route_354",
     "Set": "curfew_route",
     "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
-    "Index": 355,
+    "Index": 354,
     "Asset": "model.city.kerb_corner",
     "Mesh": "SM_Kerb_Corner",
     "Location": {
@@ -32565,10 +32526,10 @@
     "Cell": "-1_3"
   },
   {
-    "Name": "curfew_route_356",
+    "Name": "curfew_route_355",
     "Set": "curfew_route",
     "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
-    "Index": 356,
+    "Index": 355,
     "Asset": "model.city.kerb_corner",
     "Mesh": "SM_Kerb_Corner",
     "Location": {
@@ -32604,10 +32565,10 @@
     "Cell": "7_3"
   },
   {
-    "Name": "curfew_route_357",
+    "Name": "curfew_route_356",
     "Set": "curfew_route",
     "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
-    "Index": 357,
+    "Index": 356,
     "Asset": "model.city.kerb_corner",
     "Mesh": "SM_Kerb_Corner",
     "Location": {
@@ -32643,10 +32604,10 @@
     "Cell": "9_3"
   },
   {
-    "Name": "curfew_route_358",
+    "Name": "curfew_route_357",
     "Set": "curfew_route",
     "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
-    "Index": 358,
+    "Index": 357,
     "Asset": "model.city.pavement_4",
     "Mesh": "SM_Pavement_4",
     "Location": {
@@ -32682,15 +32643,54 @@
     "Cell": "1_3"
   },
   {
-    "Name": "curfew_route_359",
+    "Name": "curfew_route_358",
     "Set": "curfew_route",
     "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
-    "Index": 359,
+    "Index": 358,
     "Asset": "model.city.pavement_4_drain",
     "Mesh": "SM_Pavement_4_Drain",
     "Location": {
       "X": -1950,
       "Y": 1250,
+      "Z": 0
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": 90,
+      "Roll": 0
+    },
+    "Scale": {
+      "X": 1,
+      "Y": 1,
+      "Z": 1
+    },
+    "Collide": true,
+    "Soft": false,
+    "Surface": "",
+    "EmitSlot": "",
+    "HasWater": false,
+    "WaterExtent": {
+      "X": 0,
+      "Y": 0
+    },
+    "HasMirror": false,
+    "MirrorZCm": 0,
+    "Variant": "",
+    "RowName": "",
+    "Tag": "cutler",
+    "CullCellCm": 600,
+    "Cell": "2_3"
+  },
+  {
+    "Name": "curfew_route_359",
+    "Set": "curfew_route",
+    "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
+    "Index": 359,
+    "Asset": "model.city.pavement_4",
+    "Mesh": "SM_Pavement_4",
+    "Location": {
+      "X": -1950,
+      "Y": 1650,
       "Z": 0
     },
     "Rotation": {
@@ -32729,45 +32729,6 @@
     "Mesh": "SM_Pavement_4",
     "Location": {
       "X": -1950,
-      "Y": 1650,
-      "Z": 0
-    },
-    "Rotation": {
-      "Pitch": 0,
-      "Yaw": 90,
-      "Roll": 0
-    },
-    "Scale": {
-      "X": 1,
-      "Y": 1,
-      "Z": 1
-    },
-    "Collide": true,
-    "Soft": false,
-    "Surface": "",
-    "EmitSlot": "",
-    "HasWater": false,
-    "WaterExtent": {
-      "X": 0,
-      "Y": 0
-    },
-    "HasMirror": false,
-    "MirrorZCm": 0,
-    "Variant": "",
-    "RowName": "",
-    "Tag": "cutler",
-    "CullCellCm": 600,
-    "Cell": "2_3"
-  },
-  {
-    "Name": "curfew_route_361",
-    "Set": "curfew_route",
-    "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
-    "Index": 361,
-    "Asset": "model.city.pavement_4",
-    "Mesh": "SM_Pavement_4",
-    "Location": {
-      "X": -1950,
       "Y": 2050,
       "Z": 0
     },
@@ -32799,15 +32760,54 @@
     "Cell": "3_3"
   },
   {
-    "Name": "curfew_route_362",
+    "Name": "curfew_route_361",
     "Set": "curfew_route",
     "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
-    "Index": 362,
+    "Index": 361,
     "Asset": "model.city.pavement_4_drain",
     "Mesh": "SM_Pavement_4_Drain",
     "Location": {
       "X": -1950,
       "Y": 2450,
+      "Z": 0
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": 90,
+      "Roll": 0
+    },
+    "Scale": {
+      "X": 1,
+      "Y": 1,
+      "Z": 1
+    },
+    "Collide": true,
+    "Soft": false,
+    "Surface": "",
+    "EmitSlot": "",
+    "HasWater": false,
+    "WaterExtent": {
+      "X": 0,
+      "Y": 0
+    },
+    "HasMirror": false,
+    "MirrorZCm": 0,
+    "Variant": "",
+    "RowName": "",
+    "Tag": "cutler",
+    "CullCellCm": 600,
+    "Cell": "4_3"
+  },
+  {
+    "Name": "curfew_route_362",
+    "Set": "curfew_route",
+    "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
+    "Index": 362,
+    "Asset": "model.city.pavement_4",
+    "Mesh": "SM_Pavement_4",
+    "Location": {
+      "X": -1950,
+      "Y": 2850,
       "Z": 0
     },
     "Rotation": {
@@ -32846,45 +32846,6 @@
     "Mesh": "SM_Pavement_4",
     "Location": {
       "X": -1950,
-      "Y": 2850,
-      "Z": 0
-    },
-    "Rotation": {
-      "Pitch": 0,
-      "Yaw": 90,
-      "Roll": 0
-    },
-    "Scale": {
-      "X": 1,
-      "Y": 1,
-      "Z": 1
-    },
-    "Collide": true,
-    "Soft": false,
-    "Surface": "",
-    "EmitSlot": "",
-    "HasWater": false,
-    "WaterExtent": {
-      "X": 0,
-      "Y": 0
-    },
-    "HasMirror": false,
-    "MirrorZCm": 0,
-    "Variant": "",
-    "RowName": "",
-    "Tag": "cutler",
-    "CullCellCm": 600,
-    "Cell": "4_3"
-  },
-  {
-    "Name": "curfew_route_364",
-    "Set": "curfew_route",
-    "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
-    "Index": 364,
-    "Asset": "model.city.pavement_4",
-    "Mesh": "SM_Pavement_4",
-    "Location": {
-      "X": -1950,
       "Y": 3250,
       "Z": 0
     },
@@ -32916,15 +32877,54 @@
     "Cell": "5_3"
   },
   {
-    "Name": "curfew_route_365",
+    "Name": "curfew_route_364",
     "Set": "curfew_route",
     "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
-    "Index": 365,
+    "Index": 364,
     "Asset": "model.city.pavement_4_drain",
     "Mesh": "SM_Pavement_4_Drain",
     "Location": {
       "X": -1950,
       "Y": 3650,
+      "Z": 0
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": 90,
+      "Roll": 0
+    },
+    "Scale": {
+      "X": 1,
+      "Y": 1,
+      "Z": 1
+    },
+    "Collide": true,
+    "Soft": false,
+    "Surface": "",
+    "EmitSlot": "",
+    "HasWater": false,
+    "WaterExtent": {
+      "X": 0,
+      "Y": 0
+    },
+    "HasMirror": false,
+    "MirrorZCm": 0,
+    "Variant": "",
+    "RowName": "",
+    "Tag": "cutler",
+    "CullCellCm": 600,
+    "Cell": "6_3"
+  },
+  {
+    "Name": "curfew_route_365",
+    "Set": "curfew_route",
+    "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
+    "Index": 365,
+    "Asset": "model.city.pavement_4",
+    "Mesh": "SM_Pavement_4",
+    "Location": {
+      "X": -1950,
+      "Y": 4050,
       "Z": 0
     },
     "Rotation": {
@@ -32963,45 +32963,6 @@
     "Mesh": "SM_Pavement_4",
     "Location": {
       "X": -1950,
-      "Y": 4050,
-      "Z": 0
-    },
-    "Rotation": {
-      "Pitch": 0,
-      "Yaw": 90,
-      "Roll": 0
-    },
-    "Scale": {
-      "X": 1,
-      "Y": 1,
-      "Z": 1
-    },
-    "Collide": true,
-    "Soft": false,
-    "Surface": "",
-    "EmitSlot": "",
-    "HasWater": false,
-    "WaterExtent": {
-      "X": 0,
-      "Y": 0
-    },
-    "HasMirror": false,
-    "MirrorZCm": 0,
-    "Variant": "",
-    "RowName": "",
-    "Tag": "cutler",
-    "CullCellCm": 600,
-    "Cell": "6_3"
-  },
-  {
-    "Name": "curfew_route_367",
-    "Set": "curfew_route",
-    "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
-    "Index": 367,
-    "Asset": "model.city.pavement_4",
-    "Mesh": "SM_Pavement_4",
-    "Location": {
-      "X": -1950,
       "Y": 4350,
       "Z": 0
     },
@@ -33033,10 +32994,10 @@
     "Cell": "7_3"
   },
   {
-    "Name": "curfew_route_368",
+    "Name": "curfew_route_367",
     "Set": "curfew_route",
     "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
-    "Index": 368,
+    "Index": 367,
     "Asset": "model.city.pavement_4",
     "Mesh": "SM_Pavement_4",
     "Location": {
@@ -33072,10 +33033,10 @@
     "Cell": "9_3"
   },
   {
-    "Name": "curfew_route_369",
+    "Name": "curfew_route_368",
     "Set": "curfew_route",
     "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
-    "Index": 369,
+    "Index": 368,
     "Asset": "model.city.pavement_4_drain",
     "Mesh": "SM_Pavement_4_Drain",
     "Location": {
@@ -33111,10 +33072,10 @@
     "Cell": "10_3"
   },
   {
-    "Name": "curfew_route_370",
+    "Name": "curfew_route_369",
     "Set": "curfew_route",
     "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
-    "Index": 370,
+    "Index": 369,
     "Asset": "model.city.pavement_4",
     "Mesh": "SM_Pavement_4",
     "Location": {
@@ -33150,10 +33111,10 @@
     "Cell": "11_3"
   },
   {
-    "Name": "curfew_route_371",
+    "Name": "curfew_route_370",
     "Set": "curfew_route",
     "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
-    "Index": 371,
+    "Index": 370,
     "Asset": "model.city.pavement_4",
     "Mesh": "SM_Pavement_4",
     "Location": {
@@ -33189,10 +33150,10 @@
     "Cell": "-3_3"
   },
   {
-    "Name": "curfew_route_372",
+    "Name": "curfew_route_371",
     "Set": "curfew_route",
     "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
-    "Index": 372,
+    "Index": 371,
     "Asset": "model.city.pavement_4_drain",
     "Mesh": "SM_Pavement_4_Drain",
     "Location": {
@@ -33228,10 +33189,10 @@
     "Cell": "-3_3"
   },
   {
-    "Name": "curfew_route_373",
+    "Name": "curfew_route_372",
     "Set": "curfew_route",
     "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
-    "Index": 373,
+    "Index": 372,
     "Asset": "model.city.pavement_4",
     "Mesh": "SM_Pavement_4",
     "Location": {
@@ -33267,10 +33228,10 @@
     "Cell": "-2_3"
   },
   {
-    "Name": "curfew_route_374",
+    "Name": "curfew_route_373",
     "Set": "curfew_route",
     "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
-    "Index": 374,
+    "Index": 373,
     "Asset": "model.city.pavement_4",
     "Mesh": "SM_Pavement_4",
     "Location": {
@@ -33306,10 +33267,10 @@
     "Cell": "-2_3"
   },
   {
-    "Name": "curfew_route_375",
+    "Name": "curfew_route_374",
     "Set": "curfew_route",
     "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
-    "Index": 375,
+    "Index": 374,
     "Asset": "model.city.pavement_4",
     "Mesh": "SM_Pavement_4",
     "Location": {
@@ -33345,10 +33306,10 @@
     "Cell": "-3_4"
   },
   {
-    "Name": "curfew_route_376",
+    "Name": "curfew_route_375",
     "Set": "curfew_route",
     "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
-    "Index": 376,
+    "Index": 375,
     "Asset": "model.city.pavement_4_drain",
     "Mesh": "SM_Pavement_4_Drain",
     "Location": {
@@ -33384,10 +33345,10 @@
     "Cell": "-3_4"
   },
   {
-    "Name": "curfew_route_377",
+    "Name": "curfew_route_376",
     "Set": "curfew_route",
     "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
-    "Index": 377,
+    "Index": 376,
     "Asset": "model.city.pavement_4",
     "Mesh": "SM_Pavement_4",
     "Location": {
@@ -33423,10 +33384,10 @@
     "Cell": "-2_4"
   },
   {
-    "Name": "curfew_route_378",
+    "Name": "curfew_route_377",
     "Set": "curfew_route",
     "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
-    "Index": 378,
+    "Index": 377,
     "Asset": "model.city.pavement_4",
     "Mesh": "SM_Pavement_4",
     "Location": {
@@ -33462,10 +33423,10 @@
     "Cell": "-1_4"
   },
   {
-    "Name": "curfew_route_379",
+    "Name": "curfew_route_378",
     "Set": "curfew_route",
     "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
-    "Index": 379,
+    "Index": 378,
     "Asset": "model.city.pavement_4_drain",
     "Mesh": "SM_Pavement_4_Drain",
     "Location": {
@@ -33501,10 +33462,10 @@
     "Cell": "-1_4"
   },
   {
-    "Name": "curfew_route_380",
+    "Name": "curfew_route_379",
     "Set": "curfew_route",
     "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
-    "Index": 380,
+    "Index": 379,
     "Asset": "model.city.pavement_4",
     "Mesh": "SM_Pavement_4",
     "Location": {
@@ -33540,10 +33501,10 @@
     "Cell": "0_4"
   },
   {
-    "Name": "curfew_route_381",
+    "Name": "curfew_route_380",
     "Set": "curfew_route",
     "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
-    "Index": 381,
+    "Index": 380,
     "Asset": "model.city.pavement_4",
     "Mesh": "SM_Pavement_4",
     "Location": {
@@ -33579,10 +33540,10 @@
     "Cell": "1_4"
   },
   {
-    "Name": "curfew_route_382",
+    "Name": "curfew_route_381",
     "Set": "curfew_route",
     "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
-    "Index": 382,
+    "Index": 381,
     "Asset": "model.city.pavement_4_drain",
     "Mesh": "SM_Pavement_4_Drain",
     "Location": {
@@ -33618,10 +33579,10 @@
     "Cell": "1_4"
   },
   {
-    "Name": "curfew_route_383",
+    "Name": "curfew_route_382",
     "Set": "curfew_route",
     "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
-    "Index": 383,
+    "Index": 382,
     "Asset": "model.city.pavement_4",
     "Mesh": "SM_Pavement_4",
     "Location": {
@@ -33657,10 +33618,10 @@
     "Cell": "2_4"
   },
   {
-    "Name": "curfew_route_384",
+    "Name": "curfew_route_383",
     "Set": "curfew_route",
     "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
-    "Index": 384,
+    "Index": 383,
     "Asset": "model.city.pavement_4",
     "Mesh": "SM_Pavement_4",
     "Location": {
@@ -33696,10 +33657,10 @@
     "Cell": "3_4"
   },
   {
-    "Name": "curfew_route_385",
+    "Name": "curfew_route_384",
     "Set": "curfew_route",
     "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
-    "Index": 385,
+    "Index": 384,
     "Asset": "model.city.pavement_4_drain",
     "Mesh": "SM_Pavement_4_Drain",
     "Location": {
@@ -33735,10 +33696,10 @@
     "Cell": "3_4"
   },
   {
-    "Name": "curfew_route_386",
+    "Name": "curfew_route_385",
     "Set": "curfew_route",
     "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
-    "Index": 386,
+    "Index": 385,
     "Asset": "model.city.pavement_4",
     "Mesh": "SM_Pavement_4",
     "Location": {
@@ -33774,10 +33735,10 @@
     "Cell": "4_4"
   },
   {
-    "Name": "curfew_route_387",
+    "Name": "curfew_route_386",
     "Set": "curfew_route",
     "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
-    "Index": 387,
+    "Index": 386,
     "Asset": "model.city.pavement_4",
     "Mesh": "SM_Pavement_4",
     "Location": {
@@ -33813,10 +33774,10 @@
     "Cell": "5_4"
   },
   {
-    "Name": "curfew_route_388",
+    "Name": "curfew_route_387",
     "Set": "curfew_route",
     "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
-    "Index": 388,
+    "Index": 387,
     "Asset": "model.city.pavement_4_drain",
     "Mesh": "SM_Pavement_4_Drain",
     "Location": {
@@ -33852,10 +33813,10 @@
     "Cell": "5_4"
   },
   {
-    "Name": "curfew_route_389",
+    "Name": "curfew_route_388",
     "Set": "curfew_route",
     "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
-    "Index": 389,
+    "Index": 388,
     "Asset": "model.city.pavement_4",
     "Mesh": "SM_Pavement_4",
     "Location": {
@@ -33891,10 +33852,10 @@
     "Cell": "6_4"
   },
   {
-    "Name": "curfew_route_390",
+    "Name": "curfew_route_389",
     "Set": "curfew_route",
     "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
-    "Index": 390,
+    "Index": 389,
     "Asset": "model.city.pavement_4",
     "Mesh": "SM_Pavement_4",
     "Location": {
@@ -33930,10 +33891,10 @@
     "Cell": "7_4"
   },
   {
-    "Name": "curfew_route_391",
+    "Name": "curfew_route_390",
     "Set": "curfew_route",
     "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
-    "Index": 391,
+    "Index": 390,
     "Asset": "model.city.pavement_4_drain",
     "Mesh": "SM_Pavement_4_Drain",
     "Location": {
@@ -33969,10 +33930,10 @@
     "Cell": "7_4"
   },
   {
-    "Name": "curfew_route_392",
+    "Name": "curfew_route_391",
     "Set": "curfew_route",
     "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
-    "Index": 392,
+    "Index": 391,
     "Asset": "model.city.pavement_4",
     "Mesh": "SM_Pavement_4",
     "Location": {
@@ -34008,10 +33969,10 @@
     "Cell": "8_4"
   },
   {
-    "Name": "curfew_route_393",
+    "Name": "curfew_route_392",
     "Set": "curfew_route",
     "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
-    "Index": 393,
+    "Index": 392,
     "Asset": "model.city.pavement_4",
     "Mesh": "SM_Pavement_4",
     "Location": {
@@ -34047,10 +34008,10 @@
     "Cell": "9_4"
   },
   {
-    "Name": "curfew_route_394",
+    "Name": "curfew_route_393",
     "Set": "curfew_route",
     "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
-    "Index": 394,
+    "Index": 393,
     "Asset": "model.city.pavement_4_drain",
     "Mesh": "SM_Pavement_4_Drain",
     "Location": {
@@ -34086,10 +34047,10 @@
     "Cell": "9_4"
   },
   {
-    "Name": "curfew_route_395",
+    "Name": "curfew_route_394",
     "Set": "curfew_route",
     "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
-    "Index": 395,
+    "Index": 394,
     "Asset": "model.city.pavement_4",
     "Mesh": "SM_Pavement_4",
     "Location": {
@@ -34125,10 +34086,10 @@
     "Cell": "10_4"
   },
   {
-    "Name": "curfew_route_396",
+    "Name": "curfew_route_395",
     "Set": "curfew_route",
     "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
-    "Index": 396,
+    "Index": 395,
     "Asset": "model.city.pavement_4",
     "Mesh": "SM_Pavement_4",
     "Location": {
@@ -34164,10 +34125,10 @@
     "Cell": "10_4"
   },
   {
-    "Name": "curfew_route_397",
+    "Name": "curfew_route_396",
     "Set": "curfew_route",
     "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
-    "Index": 397,
+    "Index": 396,
     "Asset": "model.city.tenement_b",
     "Mesh": "SM_Tenement_B",
     "Location": {
@@ -34203,10 +34164,10 @@
     "Cell": "3_3"
   },
   {
-    "Name": "curfew_route_398",
+    "Name": "curfew_route_397",
     "Set": "curfew_route",
     "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
-    "Index": 398,
+    "Index": 397,
     "Asset": "model.city.shopfront_shuttered",
     "Mesh": "SM_Shopfront_Shuttered",
     "Location": {
@@ -34242,10 +34203,10 @@
     "Cell": "4_3"
   },
   {
-    "Name": "curfew_route_399",
+    "Name": "curfew_route_398",
     "Set": "curfew_route",
     "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
-    "Index": 399,
+    "Index": 398,
     "Asset": "model.city.tenement_b",
     "Mesh": "SM_Tenement_B",
     "Location": {
@@ -34281,10 +34242,10 @@
     "Cell": "5_3"
   },
   {
-    "Name": "curfew_route_400",
+    "Name": "curfew_route_399",
     "Set": "curfew_route",
     "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
-    "Index": 400,
+    "Index": 399,
     "Asset": "model.city.shopfront_shuttered",
     "Mesh": "SM_Shopfront_Shuttered",
     "Location": {
@@ -34320,10 +34281,10 @@
     "Cell": "-4_3"
   },
   {
-    "Name": "curfew_route_401",
+    "Name": "curfew_route_400",
     "Set": "curfew_route",
     "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
-    "Index": 401,
+    "Index": 400,
     "Asset": "model.city.tenement_b",
     "Mesh": "SM_Tenement_B",
     "Location": {
@@ -34359,10 +34320,10 @@
     "Cell": "-3_5"
   },
   {
-    "Name": "curfew_route_402",
+    "Name": "curfew_route_401",
     "Set": "curfew_route",
     "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
-    "Index": 402,
+    "Index": 401,
     "Asset": "model.city.shopfront_laundry",
     "Mesh": "SM_Shopfront_Laundry",
     "Location": {
@@ -34398,10 +34359,10 @@
     "Cell": "-2_5"
   },
   {
-    "Name": "curfew_route_403",
+    "Name": "curfew_route_402",
     "Set": "curfew_route",
     "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
-    "Index": 403,
+    "Index": 402,
     "Asset": "model.city.tenement_a",
     "Mesh": "SM_Tenement_A",
     "Location": {
@@ -34437,10 +34398,10 @@
     "Cell": "-1_5"
   },
   {
-    "Name": "curfew_route_404",
+    "Name": "curfew_route_403",
     "Set": "curfew_route",
     "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
-    "Index": 404,
+    "Index": 403,
     "Asset": "model.city.tenement_b",
     "Mesh": "SM_Tenement_B",
     "Location": {
@@ -34476,10 +34437,10 @@
     "Cell": "0_5"
   },
   {
-    "Name": "curfew_route_405",
+    "Name": "curfew_route_404",
     "Set": "curfew_route",
     "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
-    "Index": 405,
+    "Index": 404,
     "Asset": "model.city.tenement_b",
     "Mesh": "SM_Tenement_B",
     "Location": {
@@ -34515,10 +34476,10 @@
     "Cell": "4_5"
   },
   {
-    "Name": "curfew_route_406",
+    "Name": "curfew_route_405",
     "Set": "curfew_route",
     "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
-    "Index": 406,
+    "Index": 405,
     "Asset": "model.city.shopfront_pawn",
     "Mesh": "SM_Shopfront_Pawn",
     "Location": {
@@ -34554,10 +34515,10 @@
     "Cell": "5_5"
   },
   {
-    "Name": "curfew_route_407",
+    "Name": "curfew_route_406",
     "Set": "curfew_route",
     "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
-    "Index": 407,
+    "Index": 406,
     "Asset": "model.city.tenement_a",
     "Mesh": "SM_Tenement_A",
     "Location": {
@@ -34593,10 +34554,10 @@
     "Cell": "6_5"
   },
   {
-    "Name": "curfew_route_408",
+    "Name": "curfew_route_407",
     "Set": "curfew_route",
     "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
-    "Index": 408,
+    "Index": 407,
     "Asset": "model.city.tenement_b",
     "Mesh": "SM_Tenement_B",
     "Location": {
@@ -34632,10 +34593,10 @@
     "Cell": "8_5"
   },
   {
-    "Name": "curfew_route_409",
+    "Name": "curfew_route_408",
     "Set": "curfew_route",
     "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
-    "Index": 409,
+    "Index": 408,
     "Asset": "model.city.shopfront_shuttered",
     "Mesh": "SM_Shopfront_Shuttered",
     "Location": {
@@ -34671,10 +34632,10 @@
     "Cell": "9_5"
   },
   {
-    "Name": "curfew_route_410",
+    "Name": "curfew_route_409",
     "Set": "curfew_route",
     "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
-    "Index": 410,
+    "Index": 409,
     "Asset": "model.city.tenement_b",
     "Mesh": "SM_Tenement_B",
     "Location": {
@@ -34710,10 +34671,10 @@
     "Cell": "10_5"
   },
   {
-    "Name": "curfew_route_411",
+    "Name": "curfew_route_410",
     "Set": "curfew_route",
     "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
-    "Index": 411,
+    "Index": 410,
     "Asset": "model.city.tenement_b",
     "Mesh": "SM_Tenement_B",
     "Location": {
@@ -34749,10 +34710,10 @@
     "Cell": "11_3"
   },
   {
-    "Name": "curfew_route_412",
+    "Name": "curfew_route_411",
     "Set": "curfew_route",
     "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
-    "Index": 412,
+    "Index": 411,
     "Asset": "model.city.shopfront_shuttered",
     "Mesh": "SM_Shopfront_Shuttered",
     "Location": {
@@ -34788,10 +34749,10 @@
     "Cell": "11_4"
   },
   {
-    "Name": "curfew_route_413",
+    "Name": "curfew_route_412",
     "Set": "curfew_route",
     "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
-    "Index": 413,
+    "Index": 412,
     "Asset": "model.city.barrier_jersey",
     "Mesh": "SM_Barrier_Jersey",
     "Location": {
@@ -34827,10 +34788,10 @@
     "Cell": "10_3"
   },
   {
-    "Name": "curfew_route_414",
+    "Name": "curfew_route_413",
     "Set": "curfew_route",
     "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
-    "Index": 414,
+    "Index": 413,
     "Asset": "model.city.barrier_jersey",
     "Mesh": "SM_Barrier_Jersey",
     "Location": {
@@ -34866,10 +34827,10 @@
     "Cell": "10_4"
   },
   {
-    "Name": "curfew_route_415",
+    "Name": "curfew_route_414",
     "Set": "curfew_route",
     "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
-    "Index": 415,
+    "Index": 414,
     "Asset": "model.city.barrier_jersey",
     "Mesh": "SM_Barrier_Jersey",
     "Location": {
@@ -34905,10 +34866,10 @@
     "Cell": "10_4"
   },
   {
-    "Name": "curfew_route_416",
+    "Name": "curfew_route_415",
     "Set": "curfew_route",
     "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
-    "Index": 416,
+    "Index": 415,
     "Asset": "model.city.tenement_b",
     "Mesh": "SM_Tenement_B",
     "Location": {
@@ -34944,10 +34905,10 @@
     "Cell": "-4_3"
   },
   {
-    "Name": "curfew_route_417",
+    "Name": "curfew_route_416",
     "Set": "curfew_route",
     "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
-    "Index": 417,
+    "Index": 416,
     "Asset": "model.city.shopfront_shuttered",
     "Mesh": "SM_Shopfront_Shuttered",
     "Location": {
@@ -34986,7 +34947,7 @@
     "Name": "curfew_route_bus_burned",
     "Set": "curfew_route",
     "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
-    "Index": 418,
+    "Index": 417,
     "Asset": "model.city.bus_burned",
     "Mesh": "SM_Bus_Burned",
     "Location": {
@@ -35022,10 +34983,10 @@
     "Cell": "5_3"
   },
   {
-    "Name": "curfew_route_419",
+    "Name": "curfew_route_418",
     "Set": "curfew_route",
     "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
-    "Index": 419,
+    "Index": 418,
     "Asset": "model.city.cone",
     "Mesh": "SM_Cone",
     "Location": {
@@ -35061,10 +35022,10 @@
     "Cell": "6_3"
   },
   {
-    "Name": "curfew_route_420",
+    "Name": "curfew_route_419",
     "Set": "curfew_route",
     "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
-    "Index": 420,
+    "Index": 419,
     "Asset": "model.city.cone",
     "Mesh": "SM_Cone",
     "Location": {
@@ -35100,10 +35061,10 @@
     "Cell": "3_3"
   },
   {
-    "Name": "curfew_route_421",
+    "Name": "curfew_route_420",
     "Set": "curfew_route",
     "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
-    "Index": 421,
+    "Index": 420,
     "Asset": "model.city.decal_puddle_a",
     "Mesh": "SM_Decal_Puddle_A",
     "Location": {
@@ -35142,7 +35103,7 @@
     "Name": "curfew_route_lot_fence_0",
     "Set": "curfew_route",
     "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
-    "Index": 422,
+    "Index": 421,
     "Asset": "model.city.fence_chain_link",
     "Mesh": "SM_Fence_ChainLink",
     "Location": {
@@ -35181,7 +35142,7 @@
     "Name": "curfew_route_lot_fence_1",
     "Set": "curfew_route",
     "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
-    "Index": 423,
+    "Index": 422,
     "Asset": "model.city.fence_chain_link",
     "Mesh": "SM_Fence_ChainLink",
     "Location": {
@@ -35220,7 +35181,7 @@
     "Name": "curfew_route_lot_fence_2",
     "Set": "curfew_route",
     "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
-    "Index": 424,
+    "Index": 423,
     "Asset": "model.city.fence_chain_link",
     "Mesh": "SM_Fence_ChainLink",
     "Location": {
@@ -35259,7 +35220,7 @@
     "Name": "curfew_route_lot_fence_3",
     "Set": "curfew_route",
     "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
-    "Index": 425,
+    "Index": 424,
     "Asset": "model.city.fence_chain_link",
     "Mesh": "SM_Fence_ChainLink",
     "Location": {
@@ -35298,7 +35259,7 @@
     "Name": "curfew_route_lot_fence_4",
     "Set": "curfew_route",
     "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
-    "Index": 426,
+    "Index": 425,
     "Asset": "model.city.fence_chain_link",
     "Mesh": "SM_Fence_ChainLink",
     "Location": {
@@ -35334,6 +35295,45 @@
     "Cell": "3_5"
   },
   {
+    "Name": "curfew_route_426",
+    "Set": "curfew_route",
+    "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
+    "Index": 426,
+    "Asset": "model.city.pavement_4",
+    "Mesh": "SM_Pavement_4",
+    "Location": {
+      "X": -3250,
+      "Y": 1000,
+      "Z": 0
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": -90,
+      "Roll": 0
+    },
+    "Scale": {
+      "X": 1,
+      "Y": 1,
+      "Z": 1
+    },
+    "Collide": true,
+    "Soft": false,
+    "Surface": "",
+    "EmitSlot": "",
+    "HasWater": false,
+    "WaterExtent": {
+      "X": 0,
+      "Y": 0
+    },
+    "HasMirror": false,
+    "MirrorZCm": 0,
+    "Variant": "",
+    "RowName": "",
+    "Tag": "lot",
+    "CullCellCm": 600,
+    "Cell": "1_5"
+  },
+  {
     "Name": "curfew_route_427",
     "Set": "curfew_route",
     "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
@@ -35341,7 +35341,7 @@
     "Asset": "model.city.pavement_4",
     "Mesh": "SM_Pavement_4",
     "Location": {
-      "X": -3250,
+      "X": -3550,
       "Y": 1000,
       "Z": 0
     },
@@ -35377,45 +35377,6 @@
     "Set": "curfew_route",
     "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
     "Index": 428,
-    "Asset": "model.city.pavement_4",
-    "Mesh": "SM_Pavement_4",
-    "Location": {
-      "X": -3550,
-      "Y": 1000,
-      "Z": 0
-    },
-    "Rotation": {
-      "Pitch": 0,
-      "Yaw": -90,
-      "Roll": 0
-    },
-    "Scale": {
-      "X": 1,
-      "Y": 1,
-      "Z": 1
-    },
-    "Collide": true,
-    "Soft": false,
-    "Surface": "",
-    "EmitSlot": "",
-    "HasWater": false,
-    "WaterExtent": {
-      "X": 0,
-      "Y": 0
-    },
-    "HasMirror": false,
-    "MirrorZCm": 0,
-    "Variant": "",
-    "RowName": "",
-    "Tag": "lot",
-    "CullCellCm": 600,
-    "Cell": "1_5"
-  },
-  {
-    "Name": "curfew_route_429",
-    "Set": "curfew_route",
-    "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
-    "Index": 429,
     "Asset": "model.city.pavement_4_drain",
     "Mesh": "SM_Pavement_4_Drain",
     "Location": {
@@ -35451,10 +35412,10 @@
     "Cell": "1_6"
   },
   {
-    "Name": "curfew_route_430",
+    "Name": "curfew_route_429",
     "Set": "curfew_route",
     "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
-    "Index": 430,
+    "Index": 429,
     "Asset": "model.city.pavement_4",
     "Mesh": "SM_Pavement_4",
     "Location": {
@@ -35490,10 +35451,10 @@
     "Cell": "2_5"
   },
   {
-    "Name": "curfew_route_431",
+    "Name": "curfew_route_430",
     "Set": "curfew_route",
     "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
-    "Index": 431,
+    "Index": 430,
     "Asset": "model.city.pavement_4_drain",
     "Mesh": "SM_Pavement_4_Drain",
     "Location": {
@@ -35529,10 +35490,10 @@
     "Cell": "2_5"
   },
   {
-    "Name": "curfew_route_432",
+    "Name": "curfew_route_431",
     "Set": "curfew_route",
     "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
-    "Index": 432,
+    "Index": 431,
     "Asset": "model.city.pavement_4",
     "Mesh": "SM_Pavement_4",
     "Location": {
@@ -35568,14 +35529,53 @@
     "Cell": "2_6"
   },
   {
-    "Name": "curfew_route_433",
+    "Name": "curfew_route_432",
     "Set": "curfew_route",
     "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
-    "Index": 433,
+    "Index": 432,
     "Asset": "model.city.pavement_4_drain",
     "Mesh": "SM_Pavement_4_Drain",
     "Location": {
       "X": -3250,
+      "Y": 1800,
+      "Z": 0
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": -90,
+      "Roll": 0
+    },
+    "Scale": {
+      "X": 1,
+      "Y": 1,
+      "Z": 1
+    },
+    "Collide": true,
+    "Soft": false,
+    "Surface": "",
+    "EmitSlot": "",
+    "HasWater": false,
+    "WaterExtent": {
+      "X": 0,
+      "Y": 0
+    },
+    "HasMirror": false,
+    "MirrorZCm": 0,
+    "Variant": "",
+    "RowName": "",
+    "Tag": "lot",
+    "CullCellCm": 600,
+    "Cell": "3_5"
+  },
+  {
+    "Name": "curfew_route_433",
+    "Set": "curfew_route",
+    "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
+    "Index": 433,
+    "Asset": "model.city.pavement_4",
+    "Mesh": "SM_Pavement_4",
+    "Location": {
+      "X": -3550,
       "Y": 1800,
       "Z": 0
     },
@@ -35614,45 +35614,6 @@
     "Asset": "model.city.pavement_4",
     "Mesh": "SM_Pavement_4",
     "Location": {
-      "X": -3550,
-      "Y": 1800,
-      "Z": 0
-    },
-    "Rotation": {
-      "Pitch": 0,
-      "Yaw": -90,
-      "Roll": 0
-    },
-    "Scale": {
-      "X": 1,
-      "Y": 1,
-      "Z": 1
-    },
-    "Collide": true,
-    "Soft": false,
-    "Surface": "",
-    "EmitSlot": "",
-    "HasWater": false,
-    "WaterExtent": {
-      "X": 0,
-      "Y": 0
-    },
-    "HasMirror": false,
-    "MirrorZCm": 0,
-    "Variant": "",
-    "RowName": "",
-    "Tag": "lot",
-    "CullCellCm": 600,
-    "Cell": "3_5"
-  },
-  {
-    "Name": "curfew_route_435",
-    "Set": "curfew_route",
-    "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
-    "Index": 435,
-    "Asset": "model.city.pavement_4",
-    "Mesh": "SM_Pavement_4",
-    "Location": {
       "X": -3850,
       "Y": 1800,
       "Z": 0
@@ -35685,6 +35646,45 @@
     "Cell": "3_6"
   },
   {
+    "Name": "curfew_route_435",
+    "Set": "curfew_route",
+    "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
+    "Index": 435,
+    "Asset": "model.city.pavement_4",
+    "Mesh": "SM_Pavement_4",
+    "Location": {
+      "X": -3250,
+      "Y": 2200,
+      "Z": 0
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": -90,
+      "Roll": 0
+    },
+    "Scale": {
+      "X": 1,
+      "Y": 1,
+      "Z": 1
+    },
+    "Collide": true,
+    "Soft": false,
+    "Surface": "",
+    "EmitSlot": "",
+    "HasWater": false,
+    "WaterExtent": {
+      "X": 0,
+      "Y": 0
+    },
+    "HasMirror": false,
+    "MirrorZCm": 0,
+    "Variant": "",
+    "RowName": "",
+    "Tag": "lot",
+    "CullCellCm": 600,
+    "Cell": "3_5"
+  },
+  {
     "Name": "curfew_route_436",
     "Set": "curfew_route",
     "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
@@ -35692,7 +35692,7 @@
     "Asset": "model.city.pavement_4",
     "Mesh": "SM_Pavement_4",
     "Location": {
-      "X": -3250,
+      "X": -3550,
       "Y": 2200,
       "Z": 0
     },
@@ -35731,45 +35731,6 @@
     "Asset": "model.city.pavement_4",
     "Mesh": "SM_Pavement_4",
     "Location": {
-      "X": -3550,
-      "Y": 2200,
-      "Z": 0
-    },
-    "Rotation": {
-      "Pitch": 0,
-      "Yaw": -90,
-      "Roll": 0
-    },
-    "Scale": {
-      "X": 1,
-      "Y": 1,
-      "Z": 1
-    },
-    "Collide": true,
-    "Soft": false,
-    "Surface": "",
-    "EmitSlot": "",
-    "HasWater": false,
-    "WaterExtent": {
-      "X": 0,
-      "Y": 0
-    },
-    "HasMirror": false,
-    "MirrorZCm": 0,
-    "Variant": "",
-    "RowName": "",
-    "Tag": "lot",
-    "CullCellCm": 600,
-    "Cell": "3_5"
-  },
-  {
-    "Name": "curfew_route_438",
-    "Set": "curfew_route",
-    "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
-    "Index": 438,
-    "Asset": "model.city.pavement_4",
-    "Mesh": "SM_Pavement_4",
-    "Location": {
       "X": -3850,
       "Y": 2200,
       "Z": 0
@@ -35805,7 +35766,7 @@
     "Name": "curfew_route_lot_billboard",
     "Set": "curfew_route",
     "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
-    "Index": 439,
+    "Index": 438,
     "Asset": "model.city.billboard_halcyon",
     "Mesh": "SM_Billboard_Halcyon",
     "Location": {
@@ -35841,10 +35802,10 @@
     "Cell": "2_6"
   },
   {
-    "Name": "curfew_route_440",
+    "Name": "curfew_route_439",
     "Set": "curfew_route",
     "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
-    "Index": 440,
+    "Index": 439,
     "Asset": "model.city.car_covered",
     "Mesh": "SM_Car_Covered",
     "Location": {
@@ -35880,10 +35841,10 @@
     "Cell": "3_5"
   },
   {
-    "Name": "curfew_route_441",
+    "Name": "curfew_route_440",
     "Set": "curfew_route",
     "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
-    "Index": 441,
+    "Index": 440,
     "Asset": "model.city.bin_bags",
     "Mesh": "SM_BinBags",
     "Location": {
@@ -35919,10 +35880,10 @@
     "Cell": "1_5"
   },
   {
-    "Name": "curfew_route_442",
+    "Name": "curfew_route_441",
     "Set": "curfew_route",
     "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
-    "Index": 442,
+    "Index": 441,
     "Asset": "model.city.bin_bags",
     "Mesh": "SM_BinBags",
     "Location": {
@@ -35958,10 +35919,10 @@
     "Cell": "2_6"
   },
   {
-    "Name": "curfew_route_443",
+    "Name": "curfew_route_442",
     "Set": "curfew_route",
     "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
-    "Index": 443,
+    "Index": 442,
     "Asset": "model.city.trash_can",
     "Mesh": "SM_TrashCan",
     "Location": {
@@ -35997,10 +35958,10 @@
     "Cell": "3_5"
   },
   {
-    "Name": "curfew_route_444",
+    "Name": "curfew_route_443",
     "Set": "curfew_route",
     "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
-    "Index": 444,
+    "Index": 443,
     "Asset": "model.city.decal_puddle_b",
     "Mesh": "SM_Decal_Puddle_B",
     "Location": {
@@ -36036,10 +35997,10 @@
     "Cell": "2_5"
   },
   {
-    "Name": "curfew_route_445",
+    "Name": "curfew_route_444",
     "Set": "curfew_route",
     "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
-    "Index": 445,
+    "Index": 444,
     "Asset": "model.city.tenement_b",
     "Mesh": "SM_Tenement_B",
     "Location": {
@@ -36075,10 +36036,10 @@
     "Cell": "1_6"
   },
   {
-    "Name": "curfew_route_446",
+    "Name": "curfew_route_445",
     "Set": "curfew_route",
     "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
-    "Index": 446,
+    "Index": 445,
     "Asset": "model.city.tenement_b",
     "Mesh": "SM_Tenement_B",
     "Location": {
@@ -36114,10 +36075,10 @@
     "Cell": "2_6"
   },
   {
-    "Name": "curfew_route_447",
+    "Name": "curfew_route_446",
     "Set": "curfew_route",
     "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
-    "Index": 447,
+    "Index": 446,
     "Asset": "model.city.tenement_b",
     "Mesh": "SM_Tenement_B",
     "Location": {
@@ -36153,10 +36114,10 @@
     "Cell": "3_6"
   },
   {
-    "Name": "curfew_route_448",
+    "Name": "curfew_route_447",
     "Set": "curfew_route",
     "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
-    "Index": 448,
+    "Index": 447,
     "Asset": "model.city.tenement_b",
     "Mesh": "SM_Tenement_B",
     "Location": {
@@ -36192,10 +36153,10 @@
     "Cell": "0_6"
   },
   {
-    "Name": "curfew_route_449",
+    "Name": "curfew_route_448",
     "Set": "curfew_route",
     "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
-    "Index": 449,
+    "Index": 448,
     "Asset": "model.city.tenement_b",
     "Mesh": "SM_Tenement_B",
     "Location": {
@@ -36234,7 +36195,7 @@
     "Name": "curfew_route_lamp_cutler_40",
     "Set": "curfew_route",
     "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
-    "Index": 450,
+    "Index": 449,
     "Asset": "model.city.street_lamp",
     "Mesh": "SM_StreetLamp",
     "Location": {
@@ -36273,7 +36234,7 @@
     "Name": "curfew_route_lamp_cutler_26s",
     "Set": "curfew_route",
     "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
-    "Index": 451,
+    "Index": 450,
     "Asset": "model.city.street_lamp",
     "Mesh": "SM_StreetLamp",
     "Location": {
@@ -36312,7 +36273,7 @@
     "Name": "curfew_route_lamp_cutler_12",
     "Set": "curfew_route",
     "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
-    "Index": 452,
+    "Index": 451,
     "Asset": "model.city.street_lamp",
     "Mesh": "SM_StreetLamp",
     "Location": {
@@ -36351,7 +36312,7 @@
     "Name": "curfew_route_lamp_cutler_m10s",
     "Set": "curfew_route",
     "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
-    "Index": 453,
+    "Index": 452,
     "Asset": "model.city.street_lamp",
     "Mesh": "SM_StreetLamp",
     "Location": {
@@ -36390,7 +36351,7 @@
     "Name": "curfew_route_lamp_cutler_60s",
     "Set": "curfew_route",
     "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
-    "Index": 454,
+    "Index": 453,
     "Asset": "model.city.street_lamp",
     "Mesh": "SM_StreetLamp",
     "Location": {
@@ -36426,10 +36387,10 @@
     "Cell": "10_4"
   },
   {
-    "Name": "curfew_route_455",
+    "Name": "curfew_route_454",
     "Set": "curfew_route",
     "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
-    "Index": 455,
+    "Index": 454,
     "Asset": "model.city.car_sedan",
     "Mesh": "SM_Car_Sedan",
     "Location": {
@@ -36465,10 +36426,10 @@
     "Cell": "7_4"
   },
   {
-    "Name": "curfew_route_456",
+    "Name": "curfew_route_455",
     "Set": "curfew_route",
     "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
-    "Index": 456,
+    "Index": 455,
     "Asset": "model.city.car_sedan_b",
     "Mesh": "SM_Car_Sedan_B",
     "Location": {
@@ -36504,10 +36465,10 @@
     "Cell": "1_4"
   },
   {
-    "Name": "curfew_route_457",
+    "Name": "curfew_route_456",
     "Set": "curfew_route",
     "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
-    "Index": 457,
+    "Index": 456,
     "Asset": "model.city.car_covered",
     "Mesh": "SM_Car_Covered",
     "Location": {
@@ -36543,10 +36504,10 @@
     "Cell": "-2_3"
   },
   {
-    "Name": "curfew_route_458",
+    "Name": "curfew_route_457",
     "Set": "curfew_route",
     "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
-    "Index": 458,
+    "Index": 457,
     "Asset": "model.city.trash_can",
     "Mesh": "SM_TrashCan",
     "Location": {
@@ -36582,10 +36543,10 @@
     "Cell": "2_3"
   },
   {
-    "Name": "curfew_route_459",
+    "Name": "curfew_route_458",
     "Set": "curfew_route",
     "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
-    "Index": 459,
+    "Index": 458,
     "Asset": "model.city.bin_bags",
     "Mesh": "SM_BinBags",
     "Location": {
@@ -36621,10 +36582,10 @@
     "Cell": "3_3"
   },
   {
-    "Name": "curfew_route_460",
+    "Name": "curfew_route_459",
     "Set": "curfew_route",
     "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
-    "Index": 460,
+    "Index": 459,
     "Asset": "model.city.hydrant",
     "Mesh": "SM_Hydrant",
     "Location": {
@@ -36660,10 +36621,10 @@
     "Cell": "5_3"
   },
   {
-    "Name": "curfew_route_461",
+    "Name": "curfew_route_460",
     "Set": "curfew_route",
     "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
-    "Index": 461,
+    "Index": 460,
     "Asset": "model.city.tree_bare",
     "Mesh": "SM_Tree_Bare",
     "Location": {
@@ -36699,10 +36660,10 @@
     "Cell": "1_4"
   },
   {
-    "Name": "curfew_route_462",
+    "Name": "curfew_route_461",
     "Set": "curfew_route",
     "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
-    "Index": 462,
+    "Index": 461,
     "Asset": "model.city.decal_puddle_b",
     "Mesh": "SM_Decal_Puddle_B",
     "Location": {
@@ -36738,10 +36699,10 @@
     "Cell": "6_3"
   },
   {
-    "Name": "curfew_route_463",
+    "Name": "curfew_route_462",
     "Set": "curfew_route",
     "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
-    "Index": 463,
+    "Index": 462,
     "Asset": "model.city.decal_puddle_a",
     "Mesh": "SM_Decal_Puddle_A",
     "Location": {
@@ -36777,10 +36738,10 @@
     "Cell": "2_3"
   },
   {
-    "Name": "curfew_route_464",
+    "Name": "curfew_route_463",
     "Set": "curfew_route",
     "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
-    "Index": 464,
+    "Index": 463,
     "Asset": "model.city.road_4",
     "Mesh": "SM_Road_4",
     "Location": {
@@ -36816,10 +36777,10 @@
     "Cell": "0_3"
   },
   {
-    "Name": "curfew_route_465",
+    "Name": "curfew_route_464",
     "Set": "curfew_route",
     "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
-    "Index": 465,
+    "Index": 464,
     "Asset": "model.city.pavement_4",
     "Mesh": "SM_Pavement_4",
     "Location": {
@@ -36855,10 +36816,10 @@
     "Cell": "0_2"
   },
   {
-    "Name": "curfew_route_466",
+    "Name": "curfew_route_465",
     "Set": "curfew_route",
     "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
-    "Index": 466,
+    "Index": 465,
     "Asset": "model.city.pavement_4",
     "Mesh": "SM_Pavement_4",
     "Location": {
@@ -36894,10 +36855,10 @@
     "Cell": "-1_2"
   },
   {
-    "Name": "curfew_route_467",
+    "Name": "curfew_route_466",
     "Set": "curfew_route",
     "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
-    "Index": 467,
+    "Index": 466,
     "Asset": "model.city.tenement_b",
     "Mesh": "SM_Tenement_B",
     "Location": {
@@ -36936,7 +36897,7 @@
     "Name": "curfew_route_site_gate",
     "Set": "curfew_route",
     "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
-    "Index": 468,
+    "Index": 467,
     "Asset": "model.city.hoarding",
     "Mesh": "SM_Hoarding",
     "Location": {
@@ -36975,7 +36936,7 @@
     "Name": "curfew_route_lamp_her_south",
     "Set": "curfew_route",
     "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
-    "Index": 469,
+    "Index": 468,
     "Asset": "model.city.street_lamp",
     "Mesh": "SM_StreetLamp",
     "Location": {
@@ -37014,7 +36975,7 @@
     "Name": "curfew_route_leah_door_glass",
     "Set": "curfew_route",
     "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
-    "Index": 470,
+    "Index": 469,
     "Asset": "model.city.door_glass_street",
     "Mesh": "SM_DoorGlass_Street",
     "Location": {

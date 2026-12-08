@@ -265,7 +265,7 @@ r('pavement_4', (66.0, 0, -15.0), 180, 'harlow_alley', scale=[0.25, 1, 1.3333])
 r('tenement_b', (66.5, PY, -15.0), -90, 'harlow_alley', name='alley_back')
 r('bin_bags', (59.55, PY, -16.35), 20, 'harlow_alley')
 r('trash_can', (62.2, PY, -16.4), 0, 'harlow_alley')
-r('bin_bags', (64.8, PY, -13.6), -60, 'harlow_alley')
+# (the second bag pile deep in the alley went for the barriers' triangles: 1.3's graph sits at the 100k cap)
 r('decal_puddle_b', (61.4, PY, -14.6), 75, 'harlow_alley', collide=False, water=[1, 0.45])
 # a site fence across the alley 3.5 m in, two panels lapped at a post: the figure stands beyond it
 # under its bulb, seen through the chain-link, never reached (FEEL p4r3 #2: she walked up to its back)

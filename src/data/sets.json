@@ -1081,7 +1081,6 @@
         {"asset": "model.city.tenement_b", "pos": [66.5, 0.15, -15.0], "rotY": -90, "name": "alley_back", "tag": "harlow_alley"},
         {"asset": "model.city.bin_bags", "pos": [59.55, 0.15, -16.35], "rotY": 20, "tag": "harlow_alley"},
         {"asset": "model.city.trash_can", "pos": [62.2, 0.15, -16.4], "tag": "harlow_alley"},
-        {"asset": "model.city.bin_bags", "pos": [64.8, 0.15, -13.6], "rotY": -60, "tag": "harlow_alley"},
         {"asset": "model.city.decal_puddle_b", "pos": [61.4, 0.15, -14.6], "rotY": 75, "collide": false, "water": [1, 0.45], "tag": "harlow_alley"},
         {"asset": "model.city.fence_chain_link", "pos": [61.0, 0.15, -15.5], "rotY": 90, "name": "alley_fence_0", "tag": "harlow_alley"},
         {"asset": "model.city.fence_chain_link", "pos": [60.92, 0.15, -12.6], "rotY": 90, "name": "alley_fence_1", "tag": "harlow_alley"},
