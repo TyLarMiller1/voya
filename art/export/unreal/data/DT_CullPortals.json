@@ -33,6 +33,17 @@
     "Note": "her street's mouth on Cutler"
   },
   {
+    "Name": "depot_nine__hall__store",
+    "Set": "depot_nine",
+    "Index": 0,
+    "A": "hall",
+    "B": "store",
+    "XCm": 2600,
+    "YMinCm": 900,
+    "YMaxCm": 2700,
+    "Note": "the store fence"
+  },
+  {
     "Name": "curfew_route__harlow__main",
     "Set": "curfew_route",
     "Index": 0,

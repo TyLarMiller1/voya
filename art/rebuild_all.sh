@@ -19,6 +19,7 @@ run() {
   grep '\[sourcestamp\]' /tmp/art-rebuild.log || true
 }
 run art/build_suited_figure.py -- no-previews
+run art/build_soul_eater.py -- no-previews
 run art/build_leah.py -- no-previews
 run art/build_peter.py -- no-previews
 run art/build_dana.py -- no-previews

@@ -2,6 +2,7 @@ Name,Set,Index,A,B,XCm,YMinCm,YMaxCm,Note
 main_street__street__main,main_street,0,street,main,4050,-650,650,the junction's mouth between the corner fronts
 peter_route__harlow__cutler,peter_route,0,harlow,cutler,-1800,4450,5750,Harlow's mouth on Cutler (barriered)
 peter_route__her__cutler,peter_route,1,her,cutler,-1800,-650,650,her street's mouth on Cutler
+depot_nine__hall__store,depot_nine,0,hall,store,2600,900,2700,the store fence
 curfew_route__harlow__main,curfew_route,0,harlow,main,4050,4450,5750,Harlow's mouth on Main
 curfew_route__harlow__cutler,curfew_route,1,harlow,cutler,-1800,4450,5750,Harlow's mouth on Cutler
 curfew_route__her__cutler,curfew_route,2,her,cutler,-1800,-650,650,her street's mouth on Cutler

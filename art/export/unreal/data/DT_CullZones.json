@@ -224,6 +224,54 @@
     "Note": ""
   },
   {
+    "Name": "depot_nine__hall__0",
+    "Set": "depot_nine",
+    "Zone": "hall",
+    "Index": 0,
+    "Min": {
+      "X": 0,
+      "Y": -200
+    },
+    "Max": {
+      "X": 2600,
+      "Y": 3800
+    },
+    "Stand": false,
+    "Note": "the charging hall, the locker room and the office inside it"
+  },
+  {
+    "Name": "depot_nine__hall__stand__0",
+    "Set": "depot_nine",
+    "Zone": "hall",
+    "Index": 0,
+    "Min": {
+      "X": 0,
+      "Y": -200
+    },
+    "Max": {
+      "X": 2600,
+      "Y": 3800
+    },
+    "Stand": true,
+    "Note": ""
+  },
+  {
+    "Name": "depot_nine__store__0",
+    "Set": "depot_nine",
+    "Zone": "store",
+    "Index": 0,
+    "Min": {
+      "X": 2600,
+      "Y": 900
+    },
+    "Max": {
+      "X": 5000,
+      "Y": 2700
+    },
+    "Stand": false,
+    "Note": "the suit store beyond the chain-link: seen, never reached (no stand box)"
+  },
+  {
     "Name": "curfew_route__main__0",
     "Set": "curfew_route",
     "Zone": "main",

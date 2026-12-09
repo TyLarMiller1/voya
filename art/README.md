@@ -25,6 +25,9 @@ edit a `.blend` by hand, the script no longer reproduces it: port the change bac
 | `SK_Citizen_B` (`model.citizen.b`) | `build_citizens.py -- variant=b` | `public/assets/models/SK_Citizen_B.glb` | `export/unreal/SK_Citizen_B.fbx` | `textures/T_Citizen_B_D.png` |
 | `SK_Citizen_C` (`model.citizen.c`) | `build_citizens.py -- variant=c` | `public/assets/models/SK_Citizen_C.glb` | `export/unreal/SK_Citizen_C.fbx` | `textures/T_Citizen_C_D.png` |
 | `SK_HalcyonRep` (`model.halcyon_rep`) | `build_citizens.py -- variant=rep` | `public/assets/models/SK_HalcyonRep.glb` | `export/unreal/SK_HalcyonRep.fbx` | `textures/T_HalcyonRep_D.png` |
+| `SK_SoulEater` (`model.soul_eater`; the eater out of its disguise, 2.6/2.7: takes A_SoulEater_Idle, A_SoulEater_Unfold) | `build_soul_eater.py` (the suited figure warped: imports `build_suited_figure.py`) | `public/assets/models/SK_SoulEater.glb` | `export/unreal/SK_SoulEater.fbx` | `textures/T_SoulEater_D.png` |
+| `SK_DepotGuard` (`model.depot_guard`; Depot 9's night guard, 2.6: takes A_DepotGuard_Idle, A_DepotGuard_Walk) | `build_citizens.py -- variant=guard` | `public/assets/models/SK_DepotGuard.glb` | `export/unreal/SK_DepotGuard.fbx` | `textures/T_DepotGuard_D.png` |
+| `SM_Depot_*`, `SM_PeterNote`, `SM_Manifests` (`model.depot.*`; Depot 9, 2.6: the hall shell, the charging rails, scanner gates, cover, lockers, the office) | `props/build_depot_kit.py` | `public/assets/models/props/depot/SM_*.glb` | `export/unreal/props/depot/SM_*.fbx` | `textures/T_DepotKit_D.png`, `T_DepotProps_D.png`, `T_DepotCutout_D.png` |
 | `SM_Shop*`, `SM_BenchLamp`... (`model.prop.shop_*` etc., Okoye's Repair) | `props/build_okoye_shop.py` | `public/assets/models/props/SM_*.glb` | `export/unreal/props/SM_*.fbx` | `textures/T_OkoyeShop_D.png` |
 | `SM_Oscilloscope`, `SM_ScopeKnob` (`model.prop.oscilloscope`, `model.prop.scope_knob`; the 1.2 bench scope) | `props/build_scope.py` | `public/assets/models/props/SM_*.glb` | `export/unreal/props/SM_*.fbx` | `textures/T_Oscilloscope_D.png` |
 | `SM_Apt_Phone`, `SM_Apt_TeaMug` (`model.apt.phone`, `model.apt.tea_mug`; the night routine's props, 1.5-1.7) | `props/build_night_props.py` | `public/assets/models/props/SM_*.glb` | `export/unreal/props/SM_*.fbx` | `textures/T_AptNightProps_D.png` |
@@ -47,7 +50,8 @@ Blender 4.2+ (built with 5.3; the `bpy` Python module or `blender --background`)
 <blender python> art/build_leah.py
 <blender python> art/build_leah.py -- no-previews      # skip the turnaround renders
 <blender python> art/build_peter.py                     # and build_dana.py, build_milo.py, build_june.py
-<blender python> art/build_citizens.py                  # the three citizens and the Rep; `-- variant=b` for one
+<blender python> art/build_citizens.py                  # the three citizens, the Rep and the depot guard; `-- variant=b` for one
+<blender python> art/build_soul_eater.py               # the eater (re-run it after build_suited_figure.py changes)
 <blender python> art/render_previews.py -- blend=art/source/SK_Leah.blend out=/tmp/leah z=1.2 dist=2 res=480x480 views=0,40,90,180
 ```
 
@@ -462,6 +466,15 @@ npm run export:unreal
 
 `tests/curfewRoute.test.ts` runs it on a scratch copy of sets.json and fails when the output and the
 committed set differ. 2.7's chase reuses the set, marks (`route_*`) and path (`route`) as they are.
+
+`sets/depot_nine.py` (plain Python, no Blender) writes 2.6's Halcyon Depot 9 into sets.json set
+`depot_nine` (just before `curfew_route`, which stays the file's last set) from the depot kit
+(`props/build_depot_kit.py`): the hall shell, eight charging rows of three rails each (`rack_<a..h><1..3>`),
+the scanner gates (`scanner_a..d`), the locker room (`locker_peter`, `peter_note`), the shipping office
+(`office_door`, `office_desk`, `manifests`, `desk_lamp`), the loading bay (`bay_light`), cover (`cover_*`)
+and the suit store beyond the north fence that carries the rows on into the fog; its header documents
+the frame. When the depot GLBs are there it also checks that every goal is reachable from the side door.
+`python3 art/sets/depot_nine.py`, then `npm run export:unreal`; `tests/depotNine.test.ts` reruns it.
 
 `ui/build_logo.py` (plain Python + numpy) draws the title logotype `textures/T_Logo_DistortedLight.png`
 (240 x 64 at the game's pixel; copied to `public/assets/ui/`, assets.json `ui.logo`): hand-set

@@ -13,6 +13,9 @@ peter_route__harlow__0,peter_route,harlow,0,"(X=-1800,Y=4450)","(X=4050,Y=5750)"
 peter_route__harlow__stand__0,peter_route,harlow,0,"(X=-1800,Y=4450)","(X=-1680,Y=5750)",True,
 peter_route__her__0,peter_route,her,0,"(X=-1800,Y=-650)","(X=4050,Y=650)",False,"her street north of Cutler: she starts at its south end, the barriers at z 11.6 behind her"
 peter_route__her__stand__0,peter_route,her,0,"(X=-1800,Y=-650)","(X=-1160,Y=650)",True,
+depot_nine__hall__0,depot_nine,hall,0,"(X=0,Y=-200)","(X=2600,Y=3800)",False,"the charging hall, the locker room and the office inside it"
+depot_nine__hall__stand__0,depot_nine,hall,0,"(X=0,Y=-200)","(X=2600,Y=3800)",True,
+depot_nine__store__0,depot_nine,store,0,"(X=2600,Y=900)","(X=5000,Y=2700)",False,"the suit store beyond the chain-link: seen, never reached (no stand box)"
 curfew_route__main__0,curfew_route,main,0,"(X=4050,Y=-1250)","(X=5450,Y=7200)",False,"Main Street from past the junction (behind the checkpoint) to the east end, 1 m behind its north building line, and the vacant lot north of the junction"
 curfew_route__main__1,curfew_route,main,1,"(X=5350,Y=-650)","(X=7500,Y=650)",False,
 curfew_route__main__stand__0,curfew_route,main,0,"(X=4050,Y=1950)","(X=5350,Y=5800)",True,

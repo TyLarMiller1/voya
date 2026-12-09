@@ -3,7 +3,7 @@ SK_Citizen_A / _B / _C: the city's people, out on the street in their distortion
 (asset ids model.citizen.a, model.citizen.b, model.citizen.c; 1.1b's pedestrians and
 every crowd after it).
 
-    <blender python> art/build_citizens.py -- [variant=a|b|c|rep] [no-previews]
+    <blender python> art/build_citizens.py -- [variant=a|b|c|rep|guard] [no-previews]
 
 One kit, three people, built from peoplekit's BodySpec bodies and its Halcyon suit (the
 same housing, screen and harness the eater, Peter and the kids wear): ordinary, tired,
@@ -25,6 +25,12 @@ consumer units with the maker's HALCYON roundel and an inspection label on the h
      no grime, its label intact. The runtime gives his screen a soft, even white (no static).
      Takes A_HalcyonRep_Idle (very still: he stands too still) and A_HalcyonRep_SitStep
      (actingtakes.sit_step at a dining chair's height: sat upright, hands clasped), no walk.
+
+  guard  SK_DepotGuard (model.depot_guard, 2.6 Depot Nine): Halcyon's night guard, 1.82 m, a
+     navy-black security blouson to the hip over uniform trousers, black boots, a dark cap; his
+     Halcyon card clipped to the chest unit's top-left corner, a long rubber torch in his right
+     hand (weighted to hand_r, lens forward: the scene hangs its spotlight on hand_r). Takes
+     A_DepotGuard_Idle and A_DepotGuard_Walk (the citizens' walk, the same WALK_SPEED).
 
 Takes (each citizen variant keys both on its own skeleton; the names are shared so one clip
 name drives every citizen): A_Citizen_Idle (8 s: a breath, the weight settling, blinks)
@@ -131,6 +137,47 @@ VARIANTS['rep'] = dict(
     housing='#c4c6c0', grime=0.0, tape=False, suit=dict(front=(0.36, 0.27, 0.125), back=(0.32, 0.24, 0.105)),
     idle=dict(breath=5.2, sway=0.2, head_bow=0.0, neck=2.0, elbow=5.0, clav_drop=2.0, blinks=(2.6, 6.8)),
 )
+
+
+# the Depot 9 night guard (2.6): a citizen's body in Halcyon's security uniform, a torch in his right hand
+VARIANTS['guard'] = dict(
+    name='DepotGuard', anim='DepotGuard', walk=True, guard=True,
+    height=1.82, body=dict(sw=0.184, neck_r=0.056, chest=(1.300, 0.170, 0.110, 0.098), waist=(1.115, 0.154, 0.104, 0.090),
+                          hip=(0.960, 0.156, 0.094, 0.102), seat=(0.870, 0.156, 0.092, 0.106), belly=0.008, arm_r=0.047, fore_r=0.041,
+                          wrist_r=0.031, thigh_r=0.072, knee_r=0.055, calf_r=0.052, ankle_r=0.041, hip_x=0.090, foot_x=0.100, stoop=0.004),
+    head=dict(s=1.02, jaw_w=1.08, cheek_w=1.0, neck_w=1.2, jaw_sq=0.35, nose=1.08, nose_w=1.1, ear=1.02, lid_open=0.22,
+              feat=dict(brow=1.4, glabella=1.2, sockets=1.2, cheekbones=1.0, chin=1.2, jawangle=1.4, hollows=1.0, upperlip=0.9, lowerlip=0.9)),
+    coat=dict(hem=None, jacket=0.90, flare=0.05, collar=(0.046, 0.012), col='#23272e', sleeve_puff=1.05),
+    hat='cap', hair=dict(style='crop', thick=0.7),
+    trousers='#1f2125', shoe='black', skin='#8c6a56', hair_col='#2a2624', grey=0.2,
+    face=dict(stubble=('#3e3630', 0.3), age=0.45, under_eye=('#4e3a44', 0.4), brow='#2c2622', brow_w=1.3, lip_up='#7a5248',
+              lip_lo='#80584e', iris='#2e2a24', forehead_lines=0.1),
+    housing='#3e4246', grime=0.3, tape=False, suit=dict(front=(0.37, 0.275, 0.128), back=(0.33, 0.245, 0.108)),
+    idle=dict(breath=5.0, sway=0.4, head_bow=1.0, neck=3.0, elbow=10.0, clav_drop=3.0, blinks=(2.1, 6.0)),
+)
+
+
+def guard_kit(b, C, front):
+    """The guard's Halcyon badge clipped to the chest unit's top-left corner, and the torch in his right hand."""
+    S = C.S
+    fr = front.front.y * -1 if hasattr(front, 'front') else front
+    cw = {'spine_03': 1.0}
+    clip = Vector((S['wf'] / 2 + 0.004, -(fr + 0.006), S['zc_f'] + S['hf'] / 2 - 0.004))
+    b.box(clip + Vector((0, -0.002, 0.0)), (0.012, 0.006, 0.022), cw, pk.R_METAL)
+    c = clip + Vector((0.006, -0.004, -0.050))
+    R = Matrix.Rotation(math.radians(-5), 3, 'Y')
+    card = pk.sub(R_BADGE, 0.0, 0.3, 1.0, 1.0)
+    plain = pk.sub(R_BADGE, 0.9, 0.95, 1.0, 1.0)
+    b.box(c, (0.054, 0.0016, 0.086), cw, card, rot=R)
+    # the torch: a long black rubber body along the hand, the head forward, its lens pale
+    w = Vector(C.J['wrist'])
+    hw = {'hand_r': 1.0}
+    p0 = Vector((-w.x, w.y + 0.06, w.z - 0.075))
+    p1 = Vector((-w.x - 0.004, w.y - 0.15, w.z - 0.09))
+    b.loft([Ring(tuple(p0), prof(8, 0.019, 0.019, 0.019, 2.0), hw, a=Vector((1, 0, 0)), b=Vector((0, 0, 1))),
+            Ring(tuple(p0.lerp(p1, 0.7)), prof(8, 0.019, 0.019, 0.019, 2.0), hw, a=Vector((1, 0, 0)), b=Vector((0, 0, 1))),
+            Ring(tuple(p1), prof(8, 0.028, 0.028, 0.028, 2.0), hw, a=Vector((1, 0, 0)), b=Vector((0, 0, 1)))],
+           R_CAP, cap_start=True, cap_end=True, cap_rect=plain, smooth=False)
 
 
 class Citizen:
@@ -293,6 +340,8 @@ def build(b, C):
     if V.get('bag'):
         shoulder_bag(b, C)
     front, back = pk.suit(b, C.S)
+    if V.get('guard'):
+        guard_kit(b, C, front)
     spots = pk.housing_sticker_spots(C.S, front, back)
     pk.sticker(b, *spots['f_tl'], 0.040, 'halcyon', 0)
     if not V.get('worn'):
@@ -319,7 +368,7 @@ def zrow(rows, z, n=128):
 
 def paint(C, path):
     V, B = C.V, C.B
-    P = ck.Painter(256, seed={'a': 11, 'b': 23, 'c': 37, 'rep': 53}[C.key])
+    P = ck.Painter(256, seed={'a': 11, 'b': 23, 'c': 37, 'rep': 53, 'guard': 71}[C.key])
     coat = V['coat']
     col = coat['col']
     # the coat / jacket round the torso
@@ -333,6 +382,11 @@ def paint(C, path):
         pk.cloth(P, R_A, col, amp=0.06, streaks=0.2, cell=8)
         pk.cloth(P, R_SLEEVE, col, amp=0.06, streaks=0.12, cell=8)
         pk.cloth(P, R_COLLAR, col, amp=0.06, streaks=0.0)
+    elif C.key == 'guard':
+        # Halcyon's security blouson: a heavy navy-black twill, worn at the cuffs
+        pk.cloth(P, R_TOP, col, amp=0.05, streaks=0.06, cell=5)
+        pk.cloth(P, R_SLEEVE, col, amp=0.05, streaks=0.04, cell=5)
+        pk.cloth(P, R_COLLAR, col, amp=0.05, streaks=0.0)
     elif C.key == 'rep':
         # a fine worsted, pressed: barely any texture, no wear
         pk.cloth(P, R_TOP, col, amp=0.03, streaks=0.0, cell=4)
@@ -360,6 +414,19 @@ def paint(C, path):
             P.rect_set(R_TOP, 64 - w, y, 64 + w, y + 1, '#e4e2dc')
             P.rect_set(R_TOP, 63, y, 65, y + 1, '#2e3034')
         P.rect_mul(R_TOP, 40, 96, 52, 97, 0.7)               # breast pocket
+    elif C.key == 'guard':
+        # his uniform trousers below the blouson's ribbed hem, the zip, two chest pocket flaps, a
+        # pale-grey HALCYON tab on the left breast (the unit covers most of it), epaulettes' seams
+        hz = zrow(C.rows, coat['jacket'] * B.k)
+        tr = ck.Painter(256, seed=73)
+        pk.cloth(tr, R_TOP, V['trousers'], amp=0.04, streaks=0.05, cell=5)
+        reg[:hz] = tr.region(R_TOP)[:hz]
+        for y in range(hz, hz + 4):
+            P.hline(R_TOP, y, 0.8 if y % 2 else 1.02)
+        P.rect_set(R_TOP, 63, hz + 4, 65, 124, '#3a3e44')
+        P.rect_mul(R_TOP, 42, 98, 56, 101, 0.7)
+        P.rect_mul(R_TOP, 72, 98, 86, 101, 0.7)
+        P.rect_set(R_TOP, 74, 104, 84, 106, '#8a8c88')
     elif C.key == 'c':
         # jeans below the jacket's hem (the trunk under it), a ribbed hem band
         hz = zrow(C.rows, coat['jacket'] * B.k)
@@ -423,7 +490,9 @@ def paint(C, path):
     P.speckle(R_BOOT, 0.25, 0.18)
     P.fill(R_CAP, '#121110')
     # hat / belt / bag strap region (R_LANYARD) and the bag (R_BADGE, 2x below)
-    if V['hat'] == 'cap':
+    if V.get('guard'):
+        pk.cloth(P, R_LANYARD, '#1c2026', amp=0.05, streaks=0.0)
+    elif V['hat'] == 'cap':
         pk.plaid(P, R_LANYARD, '#3e3a34', '#4e4840', '#2a2622', period=4, amp=0.35)
     elif V['hat'] == 'beanie':
         pk.knit(P, R_LANYARD, '#7a6230', rib=2, amp=0.1)
@@ -458,6 +527,25 @@ def paint(C, path):
         r = R2(R_BADGE)
         pk.leather(Q, r, '#4a2622')
         Q.region(r)[-6:] *= 0.7
+    if V.get('guard'):
+        # his Halcyon card (2x, like Peter's): pale card, the teal band, a photo block, SECURITY's
+        # red stripe, a barcode; the lens of his torch takes the card's plain corner
+        reg = Q.region(R2(R_BADGE))
+        Hh, Ww = reg.shape[:2]
+        card = reg[int(Hh * 0.3):]
+        ch = card.shape[0]
+        card[:] = hexa('#c4c0b2')
+        card[int(ch * 0.78):] = hexa('#2f6466')
+        card[int(ch * 0.82):int(ch * 0.9), 6:Ww - 6] = hexa('#c4c0b2')
+        card[int(ch * 0.4):int(ch * 0.72), 6:22] = hexa('#6e5a4c')
+        card[int(ch * 0.3):int(ch * 0.36), :] = hexa('#8a2a22')
+        for k, yy in enumerate((0.66, 0.58, 0.5)):
+            card[int(ch * yy):int(ch * yy) + 2, 26:Ww - 6 - 6 * k] = hexa('#3a3a36')
+        for x in range(6, Ww - 6):
+            if (x * 7) % 5 < 3:
+                card[int(ch * 0.08):int(ch * 0.24), x] = hexa('#1e1e1c')
+        card *= (1 - 0.1 * Q.value_noise(Ww, ch, 4))[..., None]
+        reg[-int(Hh * 0.05):, -int(Ww * 0.1):] = hexa('#e8e4d0')
     Q.posterize(64)
     return Q.save(path, f'T_{C.NAME}_D')
 

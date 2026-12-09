@@ -403,7 +403,12 @@ def build_rig(b):
 # texture
 # ---------------------------------------------------------------------------
 
-def paint(path):
+#: the soul eater's seam (art/build_soul_eater.py): a free corner of the atlas
+R_SEAM = (64, 240, 80, 256)
+
+
+def paint(path, name='T_SuitedFigure_D', seam=False):
+    """The figure's atlas; `seam` adds the pale seam the soul eater (same atlas layout) wears down its hood."""
     P = ck.Painter(256, seed=7)
     # coat: near-black wool, cold; hem darker and dirtier; seams; the front opening
     P.fill(R_COAT, '#16171a')
@@ -606,8 +611,14 @@ def paint(path):
     P.rect_set(R_BATTERY, 18, 10, 46, 22, '#6e6232')
     P.rect_mul(R_BATTERY, 20, 14, 44, 16, 0.45)
     P.speckle(R_BATTERY, 0.2, 0.3)
+    if seam:
+        # a cold seam of static-light, brightest down its middle, frayed at its ends
+        P.fill(R_SEAM, '#2a3a3c')
+        P.rect_set(R_SEAM, 5, 0, 11, 16, '#8fb8b4')
+        P.rect_set(R_SEAM, 7, 2, 9, 14, '#e4f4ee')
+        P.noise(R_SEAM, 2, 0.12)
     P.posterize(48)
-    return P.save(path, 'T_SuitedFigure_D')
+    return P.save(path, name)
 
 
 # ---------------------------------------------------------------------------
@@ -998,4 +1009,5 @@ def main():
     print(f'[{NAME}] done')
 
 
-main()
+if __name__ == '__main__':
+    main()
