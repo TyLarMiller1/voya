@@ -856,6 +856,14 @@
     "CooldownSeconds": 0
   },
   {
+    "Name": "sfx.2_2.frame",
+    "Text": "[Peter's screen stutters and freezes]",
+    "Seconds": 2,
+    "Priority": "threat",
+    "OncePerScene": false,
+    "CooldownSeconds": 0
+  },
+  {
     "Name": "sfx.2_2.module",
     "Text": "[The module clicks free]",
     "Seconds": 2,
@@ -901,6 +909,30 @@
     "Seconds": 3,
     "Priority": "info",
     "OncePerScene": true,
+    "CooldownSeconds": 0
+  },
+  {
+    "Name": "sfx.2_3.hum.spike",
+    "Text": "[Okoye turns up the gain. The hum spikes, loud through the speakers]",
+    "Seconds": 3,
+    "Priority": "threat",
+    "OncePerScene": false,
+    "CooldownSeconds": 0
+  },
+  {
+    "Name": "sfx.2_5.steps",
+    "Text": "[Footsteps outside, on the landing]",
+    "Seconds": 3,
+    "Priority": "threat",
+    "OncePerScene": false,
+    "CooldownSeconds": 0
+  },
+  {
+    "Name": "sfx.2_5.tin",
+    "Text": "[Something set down outside the door]",
+    "Seconds": 3,
+    "Priority": "threat",
+    "OncePerScene": false,
     "CooldownSeconds": 0
   },
   {

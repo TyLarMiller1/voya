@@ -10685,6 +10685,8 @@ async function petersRoute(browser) {
   const budgets = [];
   budgets.push({ at: 'spawn', ...(await info()) });
   const obj0 = await page.evaluate(() => window.__game.objectives.current);
+  // the underpass's hiss is out of earshot at the spawn: no loop, no caption (it starts near the water)
+  const quietSpawn = await page.evaluate(() => ({ on: window.__game.scenes.current.staticOn, cap: document.body.innerText.includes('[Static hisses from the water]') }));
   await shot(page, 'peters-route-spawn.png');
   // the bus and its clues
   await aim(page, [33.0, 0, 25.3], [33.0, 0.05, 24.3]);
@@ -10706,6 +10708,9 @@ async function petersRoute(browser) {
   await shot(page, 'peters-route-underpass.png');
   await aim(page, [72, 0, 24.5], [40, 1.6, 24.5]);
   budgets.push({ at: 'inside-back', ...(await info()) });
+  const hissNear = await until(page, () => window.__game.scenes.current.staticOn === true);
+  check('2.2 the hiss from the water waits until she is near the underpass (none at the spawn)',
+    quietSpawn.on === false && !quietSpawn.cap && hissNear, JSON.stringify({ quietSpawn, hissNear }));
   // walking into the flood: her steps splash
   await aim(page, [73.5, 0, 24.5], [80, 1.5, 24.5]);
   await page.keyboard.down('KeyW');
@@ -10725,8 +10730,20 @@ async function petersRoute(browser) {
   await until(page, () => window.__game.dialogue.currentOn('main') === null);
   await aim(page, [76.2, 0, 24.2], [77, 0.06, 23.4]);
   const prompt = await until(page, () => window.__game.interaction.target?.id === '2_2_suit');
+  await page.evaluate(() => {
+    const g = window.__game; window.__frame = { start: null, end: null, caption: false };
+    const offS = g.events.on('scare:start', ({ id, kind, jump }) => { if (id === '2_2_frozen_frame') window.__frame.start = { kind, jump, shown: g.scenes.current.picture?.image.visible ?? null }; });
+    const offE = g.events.on('scare:end', ({ id, completed }) => { if (id === '2_2_frozen_frame') { window.__frame.end = { completed }; offS(); offE(); } });
+  });
   await page.keyboard.press('KeyE');
   const cine = await until(page, () => window.__game.cutscenes.playing && window.__game.state === 'cutscene');
+  const frozen = await until(page, () => {
+    if (document.body.innerText.includes("[Peter's screen stutters and freezes]")) window.__frame.caption = true;
+    return window.__frame.end !== null;
+  }, null, WAIT);
+  const frame = await page.evaluate(() => ({ ...window.__frame, at: window.__game.scenes.current.frameAt }));
+  check('2.2 her hands reach the suit: a frozen frame on its screen (dread, no sting), held to its end, captioned',
+    frozen && frame.start?.kind === 'screenFlash' && frame.start.jump === false && frame.end?.completed === true && frame.at >= 0 && frame.caption, JSON.stringify(frame));
   const flipped = await until(page, () => window.__game.scenes.current.pose?.roll >= 1, null, WAIT);
   await shot(page, 'peters-route-insert.png');
   const module = await until(page, () => window.__game.flags.get('2_2_module') === true, null, WAIT);
@@ -10777,7 +10794,16 @@ async function theRecording(browser) {
   check('2.3 the evening shop in budget, Okoye asks, "Tune" frames the bench, the three layers solved with A/D, the signal wandering from the second',
     opened && room.calls < 150 && room.tris < 50000 && asked && prompt && live && framed && solved && layersUp === 3 && layers.length === 3 && !layers[0].drifting && layers[1].drifting,
     JSON.stringify({ room, asked, prompt, live, framed, solved, layersUp, layers }));
+  // Okoye boosts the gain: the hum spikes loud, captioned, before Peter's voice (dread, no sting)
+  const spiked = await until(page, () => {
+    if (document.body.innerText.includes('[Okoye turns up the gain. The hum spikes, loud through the speakers]')) window.__spikeCap = true;
+    return window.__game.scenes.current.spikeAt >= 0 && !!window.__spikeCap;
+  }, null, WAIT);
+  const spike = await page.evaluate(() => ({ at: window.__game.scenes.current.spikeAt, t: window.__game.scenes.current.t, line: window.__game.dialogue.currentLine, layers: window.__game.scenes.current.layers.length }));
   const voice = await until(page, () => window.__game.dialogue.currentLine === '2_3_030_peter', null, WAIT);
+  const spikeFirst = await page.evaluate(() => window.__game.scenes.current.spikeAt >= 0);
+  check('2.3 Okoye turns up the gain: the hum spikes loud with its caption, the layers still up, before Peter\'s voice',
+    spiked && spike.layers === 3 && spike.line !== '2_3_030_peter' && voice && spikeFirst, JSON.stringify({ spiked, spike, voice }));
   const cut = await until(page, () => window.__game.scenes.current.beat === 'cut', null, WAIT);
   const silent = await until(page, () => window.__game.scenes.current.layers.length === 0, null, WAIT);
   const eyes = await until(page, () => window.__game.activeCamera === window.__game.player.camera && window.__game.scenes.current.beat === 'quiet', null, WAIT);
@@ -10808,6 +10834,31 @@ async function theLure(browser) {
   const call = await until(page, () => window.__game.dialogue.currentOn('phone') === '2_5_lure');
   check('2.5 night: the phone rings PETA (objective: answer it), Phone answers the call (2_5_lure), in budget',
     opened && ring && night.obj === '2_5_answer' && night.lcd === 'incoming' && call && night.calls < 150 && night.tris < 50000, JSON.stringify({ ring, night, call }));
+  // after the call: steps on the landing, the light under the door cut by feet, something set down; then the door
+  const steps = await until(page, () => {
+    if (document.body.innerText.includes('[Footsteps outside, on the landing]')) window.__stepsCap = true;
+    if (document.body.innerText.includes('[Something set down outside the door]')) window.__tinCap = true;
+    return window.__game.scenes.current.beat === 'door';
+  }, null, WAIT * 3);
+  const left = await page.evaluate(() => ({ flag: window.__game.flags.get('2_5_tin_left'), obj: window.__game.objectives.current, steps: !!window.__stepsCap, tin: !!window.__tinCap }));
+  await aim(page, [1.45, 0, 1.35], [1.45, 1.15, 2.3]);
+  const doorPrompt = await until(page, () => window.__game.interaction.target?.id === '2_5_door');
+  await page.keyboard.press('KeyE');
+  const opening = await until(page, () => window.__game.scenes.current.beat === 'open' && window.__game.flags.get('2_5_door_open') === true);
+  await frames(page, 90);
+  await shot(page, 'the-lure-door.png');
+  const tinAt = await page.evaluate(() => window.__game.data.scenes.scenes['2_5'].marks.lunch_tin.pos);
+  const standAt = await page.evaluate(() => window.__game.data.scenes.scenes['2_5'].marks.tin_stand.pos);
+  const tinShown = await page.evaluate(() => window.__game.scenes.current.tin.visible === true);
+  await aim(page, standAt, [tinAt[0], tinAt[1] + 0.06, tinAt[2]]);
+  const tinPrompt = await until(page, () => window.__game.interaction.target?.id === '2_5_tin');
+  await page.keyboard.press('KeyE');
+  const looked = await until(page, () => window.__game.flags.get('2_5_tin_seen') === true && window.__game.scenes.current.beat === 'tin');
+  await frames(page, 30);
+  await shot(page, 'the-lure-tin.png');
+  check("2.5 after the call: steps on the landing (captioned), the tin set down, \"Check the door\"; Open swings the door onto Peter's lunch tin; Look holds on it",
+    steps && left.flag === true && left.obj === '2_5_door' && left.steps && left.tin && doorPrompt && opening && tinShown && tinPrompt && looked,
+    JSON.stringify({ steps, left, doorPrompt, opening, tinShown, tinPrompt, looked }));
   const morning = await until(page, () => { const g = window.__game; return g.scenes.current?.id === '2_5b' && g.state === 'playing'; }, null, WAIT * 3);
   await inPlay(page);
   await frames(page, 10);
@@ -10934,6 +10985,20 @@ async function theVisitChoices(browser) {
   await frames(page, 30);
   await page.keyboard.press('Digit3');
   const picked = await until(page, () => window.__game.flags.get('2_1_pushed_hard') === true);
+  // his smile on "Of course." (080): her face on his screen for a frame (dread, no sting); she looks at his chest
+  await page.evaluate(() => {
+    const g = window.__game; window.__face = { start: null, end: null };
+    const offS = g.events.on('scare:start', ({ id, kind, jump }) => { if (id === '2_1_rep_face') window.__face.start = { kind, jump, line: g.dialogue.currentLine }; });
+    const offE = g.events.on('scare:end', ({ id, completed }) => { if (id === '2_1_rep_face') { window.__face.end = { completed }; offS(); offE(); } });
+    const sc = g.scenes.current; const h = sc.screen.getWorldPosition(sc.screen.position.clone());
+    const e = g.player.camera.getWorldPosition(h.clone());
+    const dx = h.x - e.x, dz = h.z - e.z;
+    g.player.yaw = Math.atan2(-dx, -dz); g.player.pitch = Math.atan2(h.y - e.y, Math.hypot(dx, dz));
+  });
+  const faced = await until(page, () => window.__face.end !== null, null, WAIT);
+  const face = await page.evaluate(() => ({ ...window.__face, at: window.__game.scenes.current.faceAt }));
+  check('2.1 on his smile his screen shows her face for a frame (a screenFlash, no sting), on a smiling line, once',
+    faced && face.start?.kind === 'screenFlash' && face.start.jump === false && face.end?.completed === true && face.at >= 0 && ['2_1_080_rep', '2_1_110_rep'].includes(face.start.line), JSON.stringify(face));
   const eyes = await until(page, () => window.__lines.includes('2_1_090_rep'), null, WAIT);
   await frames(page, 50);
   await shot(page, 'the-visit-eyes.png');

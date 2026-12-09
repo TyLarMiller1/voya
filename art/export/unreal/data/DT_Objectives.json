@@ -220,6 +220,11 @@
     "DisplaySeconds": 5
   },
   {
+    "Name": "2_5_door",
+    "Text": "Check the door",
+    "DisplaySeconds": 5
+  },
+  {
     "Name": "2_5_take",
     "Text": "Take the dampener",
     "DisplaySeconds": 5

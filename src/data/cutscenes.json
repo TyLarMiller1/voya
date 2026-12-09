@@ -439,6 +439,7 @@
         {"t": 0, "name": "kneel", "do": "camera", "mode": "third", "to": {"pos": [76.4, 0.84, 23.52], "lookAt": [77.0, 0.02, 23.4], "fov": 52}, "duration": 1.3, "ease": "inOut"},
         {"t": 0.4, "name": "knee_left", "do": "sound", "asset": "sfx.2_2.slosh", "volume": 1.1},
         {"t": 0.95, "name": "knee_right", "do": "sound", "asset": "sfx.2_2.slosh", "volume": 0.8},
+        {"t": 1.25, "name": "frozen_frame", "do": "emit", "event": "2_2.frame"},
         {"t": 1.35, "name": "arms_turn", "do": "emit", "event": "arms.play", "payload": {"take": "A_LeahArms_TakeScreen", "pos": [77.0, 0.02, 23.4], "fade": 0.3}},
         {"t": 2.05, "name": "flip", "do": "emit", "event": "2_2.flip"},
         {"t": 2.05, "name": "flip_water", "do": "sound", "asset": "sfx.2_2.slosh", "volume": 1.5},

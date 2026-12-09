@@ -45,6 +45,7 @@
     "2_2_suit": { "text": "Turn the suit over" },
     "2_3_tune": { "text": "Pull the audio out of the static" },
     "2_5_answer": { "text": "Answer the phone" },
+    "2_5_door": { "text": "Check the door" },
     "2_5_take": { "text": "Take the dampener" }
   }
 }

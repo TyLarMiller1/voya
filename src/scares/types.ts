@@ -9,7 +9,8 @@ import type { ScareDef } from '../data/schema';
  *    scene animates itself);
  *  - windowSlam: PaneTarget (the pane that shudders, the figure posed outside it, hidden);
  *  - reflection: ReflectionTarget (the glass rectangle and the figure that appears in it);
- *  - footstepsStop: PathTarget (points), when the path is not a scenes.json `paths` entry.
+ *  - footstepsStop: PathTarget (points), when the path is not a scenes.json `paths` entry;
+ *  - screenFlash: ScreenTarget (the picture's mesh, hidden, and the screen it stands in for).
  */
 export interface FlickerTarget {
   /** Lights whose intensity follows the flicker (x their intensity when it starts). */
@@ -58,7 +59,22 @@ export interface PathTarget {
   points: THREE.Vector3[];
 }
 
-export type ScareTarget = FlickerTarget | PaneTarget | ReflectionTarget | PathTarget;
+export interface ScreenTarget {
+  /**
+   * The picture: a copy of the screen's mesh the scene made at load (same geometry, its UVs
+   * 0..1 across the glass, a PS1 material of the scene's own with the picture as its emissive
+   * map), parented beside the screen and hidden, so the warm-up compiles it. Shown for the beat.
+   */
+  image: THREE.Object3D;
+  /** What the picture stands in for (the screen meshes): hidden while it shows. */
+  hide?: THREE.Object3D[];
+  /** The picture's materials: their emissiveIntensity is scaled by the beat's level (REDUCE FLASHING dims it). */
+  materials?: THREE.MeshLambertMaterial[];
+  /** Where its sound plays (default: the picture's world position). */
+  at?: THREE.Vector3;
+}
+
+export type ScareTarget = FlickerTarget | PaneTarget | ReflectionTarget | PathTarget | ScreenTarget;
 
 /** One running scare (src/scares/kinds/*): built by ScareSystem.play, ticked on game time. */
 export interface ScareRunner {

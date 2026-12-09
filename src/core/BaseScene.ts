@@ -407,6 +407,28 @@ export abstract class BaseScene implements GameScene {
   }
 
   /**
+   * A picture for a screen (the scare library's screenFlash, ScreenTarget): a hidden copy of
+   * `mesh` beside it (the same skin, if it has one), with geometry of its own whose UVs run 0..1
+   * across the glass (`flipU` mirrors it), and a PS1 material of the scene's own showing
+   * `texture` as its emissive map at `gain`, tinted `tint`. Made at load, so the warm-up compiles
+   * it while hidden; a scare shows it in place of the screen for a beat.
+   * Unreal: the screen's dynamic material instance with its picture slot set.
+   */
+  protected screenPicture(mesh: THREE.Mesh, texture: THREE.Texture, gain = 1, tint: THREE.ColorRepresentation = '#ffffff', flipU = false): { image: THREE.Mesh; material: THREE.MeshLambertMaterial } {
+    const image = mesh.clone(false);
+    image.name = `picture_${mesh.name}`;
+    const geo = this.ownGeometry(image, mesh.geometry.clone());
+    remapUVs(geo, flipU ? [1, 0, 0, 1] : [0, 0, 1, 1]);
+    const material = this.own(createPS1Material({ color: '#000000', emissive: tint }));
+    material.emissiveMap = texture;
+    material.emissiveIntensity = gain;
+    image.material = material;
+    image.visible = false;
+    (mesh.parent ?? this.scene).add(image);
+    return { image, material };
+  }
+
+  /**
    * Set a live screen's brightness (a material from liveScreen() or createStaticMaterial):
    * `userData.staticGain`, which the shared static refresh multiplies by the tube's flicker,
    * applied at once. Called every frame with `dt` it follows `gain`; with REDUCE FLASHING on,

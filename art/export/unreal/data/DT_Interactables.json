@@ -1120,6 +1120,46 @@
     "ActionCount": 2
   },
   {
+    "Name": "2_5__2_5_door",
+    "Scene": "2_5",
+    "Id": "2_5_door",
+    "Mark": "",
+    "Location": {
+      "X": -230,
+      "Y": 145,
+      "Z": 115
+    },
+    "RadiusCm": 30,
+    "Prompt": "Open",
+    "Examine": "",
+    "Sound": "",
+    "Arms": "",
+    "Condition": "{\"all\":[{\"flag\":\"2_5_tin_left\"},{\"not\":{\"flag\":\"2_5_door_open\"}}]}",
+    "Actions": "[{\"do\":\"flag\",\"key\":\"2_5_door_open\",\"value\":true},{\"do\":\"emit\",\"event\":\"2_5.open\"}]",
+    "ConditionRow": "2_5__2_5_door__Condition__0",
+    "ActionCount": 2
+  },
+  {
+    "Name": "2_5__2_5_tin",
+    "Scene": "2_5",
+    "Id": "2_5_tin",
+    "Mark": "lunch_tin",
+    "Location": {
+      "X": -292,
+      "Y": 155,
+      "Z": 6
+    },
+    "RadiusCm": 15,
+    "Prompt": "Look",
+    "Examine": "",
+    "Sound": "",
+    "Arms": "",
+    "Condition": "{\"all\":[{\"flag\":\"2_5_door_open\"},{\"not\":{\"flag\":\"2_5_tin_seen\"}}]}",
+    "Actions": "[{\"do\":\"flag\",\"key\":\"2_5_tin_seen\",\"value\":true},{\"do\":\"emit\",\"event\":\"2_5.tin\"}]",
+    "ConditionRow": "2_5__2_5_tin__Condition__0",
+    "ActionCount": 2
+  },
+  {
     "Name": "2_5b__2_5b_take",
     "Scene": "2_5b",
     "Id": "2_5b_take",

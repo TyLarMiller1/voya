@@ -29,7 +29,12 @@ import { recordingLayerSound } from './shop/recordingLogic';
  *     second layer: `driftFrom`); each lock brings one layer of the recording up out of the
  *     noise, looping at the scope (recordingLayerSound): footsteps on wet concrete
  *     (`recSteps`), breathing, fast and scared (`recBreath`), then the low wet hum (`recHum`).
- *  3. All three locked: the minigame's sound goes, a hush (`hush`), then Peter's voice from the
+ *  3. All three locked: the minigame's sound goes, a hush (`hush`); Okoye boosts the gain (a
+ *     detent at the scope, sfx.2_3.gain) and the hum spikes suddenly loud through the speakers
+ *     (script.md Scare map, 2.3: `humSpike` x its level in `spikeAttack` s, held `spikeHold`,
+ *     ridden back over `spikeBack`; captioned by sfx.2_3.hum.spike; a jump in level, not a jump
+ *     scare: no sting, its peak under the gameplay ceiling, the recording cut stays the loudest
+ *     sound of the scene), then a breath (`spikeAfter`) and Peter's voice from the
  *     scope (2_3_recording, a broadcast line at the scope) while the hum swells under it
  *     (`humRise` times its level over the line); after it the cut (sfx.2_3.rec.cut: the hum
  *     swells into a click at REC_CUT_AT s): every layer stops dead on the click. Silence
@@ -54,6 +59,7 @@ export default class TheRecording extends ShopVisit {
     'model.prop.memory_module',
     'sfx.tuning.static', 'sfx.tuning.tone', 'sfx.tuning.tick', 'sfx.tuning.lock',
     'amb.2_3.rec.steps', 'amb.2_3.rec.breath', 'amb.2_3.rec.hum', 'sfx.2_3.rec.cut', 'amb.2_3.replay', 'sfx.2_3.pencil',
+    'sfx.2_3.gain', 'sfx.2_3.hum.spike',
     'sfx.voice.murmur',
   ];
 
@@ -81,8 +87,10 @@ export default class TheRecording extends ShopVisit {
   private pencilCaptioned = false;
   /** The bench shot the camera is on or moving to (tuning.json shots), or null. Read by the smoke test. */
   shotId: string | null = null;
-  /** The recording's beat reached (smoke): 'tune' | 'voice' | 'cut' | 'quiet' | 'numbers' | 'end'. */
+  /** The recording's beat reached (smoke): 'tune' | 'spike' | 'voice' | 'cut' | 'quiet' | 'numbers' | 'end'. */
   beat = '';
+  /** The scene time Okoye boosted the gain and the hum spiked (-1 not yet; read by the smoke test). */
+  spikeAt = -1;
 
   constructor(ctx: GameContext) {
     super('2_3', ctx);
@@ -118,6 +126,7 @@ export default class TheRecording extends ShopVisit {
     this.pencilCaptioned = false;
     this.shotId = null;
     this.beat = '';
+    this.spikeAt = -1;
     for (let i = 0; i < this.cueAt.length; i++) this.cueAt[i] = -1;
     this.registerSpeaker('okoye', this.okoye, 1.3);
     this.okoyeFace?.set('neutral');
@@ -210,10 +219,21 @@ export default class TheRecording extends ShopVisit {
     this.armCues('lock');
     if (!(await this.wait(this.n.hush))) return;
 
+    // Okoye boosts the gain to find the voice: the hum jumps, suddenly loud through the
+    // speakers, and he rides it back down (script.md Scare map, 2.3; dread, not a jump)
+    const hum = this.layers[2];
+    this.beat = 'spike';
+    this.spikeAt = this.t;
+    ctx.audio.play('sfx.2_3.gain', { volume: this.n.gainClick, position: this.scopePos, refDistance: 1.2 });
+    ctx.audio.play('sfx.2_3.hum.spike');
+    hum?.setVolume(this.n.recHum * this.n.humSpike, this.n.spikeAttack);
+    if (!(await this.wait(this.n.spikeHold))) return;
+    hum?.setVolume(this.n.recHum, this.n.spikeBack);
+    if (!(await this.wait(this.n.spikeBack + this.n.spikeAfter))) return;
+
     // Peter from the scope's speaker; the hum swells under him
     this.beat = 'voice';
     ctx.dialogue.broadcastSource = this.scopePos;
-    const hum = this.layers[2];
     const line = this.lineSeconds('2_3_030_peter');
     hum?.setVolume(this.n.recHum * this.n.humRise, line + REC_CUT_AT);
     const spoke = await ctx.dialogue.play('2_3_recording');
@@ -334,4 +354,5 @@ const TUNING: [string, number][] = [
   ['recSteps', 0.32], ['recBreath', 0.3], ['recHum', 0.26], ['humRise', 2.2], ['recCut', 0.8], ['hush', 1.4], ['afterCut', 2.4],
   ['glideBack', 1.4], ['lookTurn', 1.6], ['replay', 0.14], ['replayUnder', 0.06], ['listenHold', 5.5], ['pencilEvery', 1.1],
   ['writeFor', 4.5], ['endHold', 2.2], ['endFade', 2.6], ['driftFrom', 1],
+  ['humSpike', 3.2], ['spikeAttack', 0.03], ['spikeHold', 0.9], ['spikeBack', 0.7], ['spikeAfter', 0.5], ['gainClick', 0.7],
 ];
