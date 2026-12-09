@@ -115,7 +115,7 @@ src/rendering/              Renderer (320x240 target -> post pass; setStatic(own
                             postShader (dither, 15-bit, grain, scanlines, static, fade), proceduralTextures
 src/assets/                 AssetManager (manifest + fallbacks; GLB textures are external shared PNGs (`public/assets/textures/models/T_*_D.png`, written by `art/lib/glbkit.py finish_glb` at the end of every exporter; the PNG in a GLB must equal `art/textures/<name>.png` byte for byte or the export fails, and the plain-named shared file is overwritten, never forked to a hashed name) loaded once per URL and freed when nothing uses them; clones are userData.shared; release(keep, live) frees a scene's files on the next scene change; a loaded GLB goes through
                             convertObjectToPS1 -> prepareLoadedModel (screen_front/back get the static, `_ps1baked`
-                            gets the baked figure-glow material, `UCX_` hulls hidden once for every clone) -> poseAtIdle),
+                            gets the baked figure-glow material, `UCX_` hulls hidden once for every clone, `opt_*` meshes hidden at load: a scene shows one by name, e.g. Okoye's `opt_rig`) -> poseAtIdle),
                             placeholderModels (static: setStaticGain; setFigureGlow(model, k) per model), modelAnimation
                             (IdleAnimator: a model's A_<Name>_Idle on game time; BaseScene.playIdle(obj) starts it,
                             SceneManager runs scene.updateAnimations(dt) after update(); unkeyed bones stay free)
