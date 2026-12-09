@@ -16,6 +16,8 @@ const VAULT_LOCK = 'traverse:vault';
 /** A squeeze counts as entered past this depth (0..1) and left under SQUEEZE_OUT (hysteresis). */
 const SQUEEZE_IN = 0.5;
 const SQUEEZE_OUT = 0.3;
+/** The forward push (move input, 0..1) that counts as going on into a vault: any deliberate push, walk or run. */
+const VAULT_PUSH = 0.3;
 
 const _loc: TraversalLocal = { u: 0, v: 0 };
 const _pose: VaultPose = { along: 0, lift: 0, tuck: 0, roll: 0 };
@@ -34,9 +36,11 @@ interface Row {
  * every gap wall is a visible mesh with a collider the scene builds: this only moves her.
  *
  *  - Vault: standing within `vaultReach` m of a vault's face, inside its width, facing across it
- *    (within `vaultFaceDeg`), not crouched, with her feet free: running into it, or Interact on its
- *    `interact` interactable (its prompt), hops her over. A canned move: her feet are carried
- *    (PlayerController.carried: no collision, gravity or steps) across in `vaultTime` s on
+ *    (within `vaultFaceDeg`), not crouched, with her feet free: pushing on into it (any forward
+ *    push, VAULT_PUSH: a run, a walk, a winded stagger, or stopped against its face), or Interact
+ *    on its `interact` interactable (its prompt), hops her over. A canned move: her feet are carried
+ *    (PlayerController.carried: no collision, gravity or steps) across in `vaultTime` s (winded,
+ *    `vaultWindedTime` times that, and she lands at her winded walk) on
  *    vaultPose's arc (over the top by `vaultClear`), the eye tucked `vaultTuck` and rolled
  *    `vaultRollDeg` at the crest, feet locked as `traverse:vault` (the look stays hers), the
  *    vault's sound (hands, coat, landing); she lands `vaultLand` m past the far face on the ground
@@ -48,7 +52,7 @@ interface Row {
  * Camera motion (the roll) follows the cameraMotion setting (PlayerController scales it).
  *
  * Unreal: a traversal volume actor per row; the vault a montage with root motion (or a timeline
- * moving the capsule with collision off) triggered by an overlap + sprint or the Interact action;
+ * moving the capsule with collision off) triggered by an overlap + forward move input or the Interact action (slower montage play rate when winded);
  * the squeeze a volume that scales MaxWalkSpeed and adds a camera roll in the PlayerCameraManager.
  */
 export class Traversal {
@@ -66,6 +70,8 @@ export class Traversal {
   private y0 = 0;
   private y1 = 0;
   private exitSpeed = 0;
+  /** This hop's time (s): `vaultTime`, longer by `vaultWindedTime` when she is winded. */
+  private vaultDur = 0;
   private readonly carry = new THREE.Vector3();
   // the squeeze she is in
   private squeezeRow: Row | null = null;
@@ -150,8 +156,8 @@ export class Traversal {
     }
     if (ctx.state !== 'playing') return;
     const p = ctx.player;
-    // running into a vault point hops her over
-    if (p.state.running && !p.state.crouched && ctx.input.canMove && !p.frozen) {
+    // pushing on into a vault point (a run, a walk, a winded stagger, or pressed against it) hops her over
+    if (!p.state.crouched && ctx.input.canMove && !p.frozen && !p.carried && ctx.input.getMove().y > VAULT_PUSH) {
       const hx = -Math.sin(p.yaw);
       const hz = -Math.cos(p.yaw);
       const vx = p.velocity.x;
@@ -160,8 +166,8 @@ export class Traversal {
         const r = this.rows[i];
         if (r.def.kind !== 'vault') continue;
         const side = vaultSide(r.def, p.position.x, p.position.z, hx, hz, this.T.vaultReach, this.T.vaultFaceDeg, p.tuning.radius);
-        // and moving toward it, not just facing it
-        if (side && (vx * crossX(r.def.yaw) + vz * crossZ(r.def.yaw)) * -side > 0.5) {
+        // and not moving away from it (stopped against its face counts: the push is the intent)
+        if (side && (vx * crossX(r.def.yaw) + vz * crossZ(r.def.yaw)) * -side > -0.05) {
           this.begin(r, side);
           return;
         }
@@ -190,7 +196,9 @@ export class Traversal {
     const ez = d.pos[2] + crossZ(d.yaw) * this.u1 - crossX(d.yaw) * this.v0;
     const g = this.scene?.collision.groundAt(ex, ez, d.pos[1] + p.tuning.stepHeight, p.tuning.stepHeight * 2, p.tuning.radius);
     this.y1 = g ? g.y : d.pos[1];
-    this.exitSpeed = Math.min(p.tuning.run, Math.max(p.tuning.walk, Math.hypot(p.velocity.x, p.velocity.z)));
+    const winded = p.state.winded;
+    this.vaultDur = this.T.vaultTime * (winded ? Math.max(1, this.T.vaultWindedTime) : 1);
+    this.exitSpeed = winded ? p.tuning.walk * p.tuning.windedWalk : Math.min(p.tuning.run, Math.max(p.tuning.walk, Math.hypot(p.velocity.x, p.velocity.z)));
     this.carry.copy(p.position);
     p.carried = this.carry;
     ctx.input.lock(VAULT_LOCK, { move: true });
@@ -205,7 +213,7 @@ export class Traversal {
     const T = this.T;
     const p = ctx.player;
     this.vaultT += dt;
-    const u = Math.min(1, this.vaultT / Math.max(0.1, T.vaultTime));
+    const u = Math.min(1, this.vaultT / Math.max(0.1, this.vaultDur));
     vaultPose(u, (d.height ?? 0.8) + d.pos[1] - Math.max(this.y0, this.y1), T.vaultClear, T.vaultTuck, _pose);
     const along = this.u0 + (this.u1 - this.u0) * _pose.along;
     const ax = crossX(d.yaw);

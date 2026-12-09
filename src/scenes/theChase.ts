@@ -8,12 +8,13 @@ import { createPS1Material } from '../rendering/ps1Material';
 import { createGlowMaterial, createStaticMaterial, setFigureGlow } from '../assets/placeholderModels';
 import { bakeEmitters } from '../rendering/lighting';
 import type { BakeEmitterDef, CullZoneDef } from '../data/schema';
-import { CULL_STRIDE, ViewCuller } from './blocks/viewCull';
+import { CB_FAR, CULL_STRIDE, ViewCuller } from './blocks/viewCull';
 import type { ViewPortal, ViewZone } from './blocks/viewCull';
 import { buildingVolumes, stripBeyond, stripHidden, stripUnseen } from './blocks/stripHidden';
 import { Rain, buildGlowMeshes } from './curfew/nightDressing';
 import type { GlowMesh } from './curfew/nightDressing';
 import { Takes } from './flat/cast';
+import { bakeCharacterLight } from './shared/characterLight';
 import { FaceExpressions, faceAssetIds } from './shared/faceExpressions';
 import { CHASE_ASSETS } from '../chase/ChaseSystem';
 import { ChasePath } from '../chase/chaseLogic';
@@ -48,7 +49,12 @@ import { SCARE_ASSETS } from '../scares/ScareSystem';
  *
  * THE ENDING (shot list; scriptedAt = chase_okoye_seen):
  *  0:00 she rounds the corner; the floodlights blaze (`floodRise`), Okoye in his doorway with his
- *       rig on shouts "Leah! Run!" (A_Okoye_Shout), the music peaks. The eater is the scene's now
+ *       rig on shouts "Leah! Run!" (A_Okoye_Shout), the music peaks. He reads as a lit figure in
+ *       a lit door from the corner, ~23 m off: no parked car on the sightlines to his door
+ *       (SIGHT_CLEAR), the floods' baked key on him (characterLights okoye_flood, eased with
+ *       them), the vestibule burning amber behind him (bake okoye_vestibule, glow doorway_light),
+ *       the fog lifted toward his light (`fogLift*`), her look pulled to his door (`shoutLook*`,
+ *       eased, never a lock) and the lens pushed in (`shoutFov`). The eater is the scene's now
  *       (chase:scripted; ctx.chase.drive keeps its static and presence on it), closing to
  *       `closeGap` behind her on the path.
  *  0:03 the grab (`yankMin`..`yankMax` s after the shout, at `yankAt` m on the path if she gets
@@ -60,12 +66,16 @@ import { SCARE_ASSETS } from '../scares/ScareSystem';
  *  0:04 cutscene 2_7_ending (cutscenes.json; t = 0 here): flat on her back, the eater looming
  *       over her (A_SoulEater_Loom); at 0:06 (emit 2_7.peel) the seam splits and the head peels
  *       open (A_SoulEater_PeelOpen), its teeth rings spin (`teethSpin`), the pale static light
- *       deep in it (`mawLight`: the stoop's light, moved), wet tearing and a rising whine; at 0:10
+ *       deep in it (`mawLight`: the stoop's light, moved down the throat behind the teeth,
+ *       MAW_LIGHT_DEEP, so the teeth stay dark-edged against the core), the shot pushed in on
+ *       the maw by 0:11, wet tearing and a rising whine; at 0:10
  *       (2_7.drain) her picture drains to grey and blurs (post), pale wisps pull from her mouth to
  *       its face (Wisps: additive quads, allocation-free), muffled static and a slowing heartbeat,
  *       rain and wind down (`drainBeds`); at 0:14 (2_7.side) a hard cut to the side: her body
  *       (model.leah, A_Leah_SoulPull, the `rolled` face) with a thread of light from her mouth to
- *       its maw, held 3 s; at 0:17 (2_7.black) a hard cut to black and silence, scene `end`
+ *       its maw (a hard thin line, THREAD_WIDTH), held 3 s: framed from beside her head, the
+ *       eater's open face down over hers, the rain thinned (`sideRain`), the beacon light moved
+ *       to mark ending_fill as her face's fill (`sideFill`), the tape and bleed eased; at 0:17 (2_7.black) a hard cut to black and silence, scene `end`
  *       (its second of black, then "Thanks for playing the demo" with the rock at ~0:18, the
  *       logo at ~0:22: MenuSystem END_TIMING).
  *
@@ -129,6 +139,11 @@ const YANK_LINE = 0.5;
 /** How far past a checkpoint line a row must stand to be in the closed street, and how far either side of the line's ends the street runs (m). */
 const CLOSED_MARGIN = 0.5;
 const CLOSED_SIDE = 3;
+/** The shout's sightlines (chase_okoye_seen and chase_catch to his door): a parked car within this of either is not laid (m; one hid him to the chest). */
+const SIGHT_CLEAR = 2.6;
+const PARKED = /\.car_/;
+/** The shout's look pull lets her be when his door is further than this off her view (rad: looking back at it). */
+const SHOUT_LOOK_OFF = 1.4;
 /** Kit pieces that are the street itself (fronts, ground, lamps, fences, barriers): never cleared. */
 const STREET_FABRIC = /\.(tenement|shopfront|corner_store|pavement|road|kerb|okoye|street_lamp|fence|hoarding|barrier|decal)/;
 
@@ -166,12 +181,31 @@ const LENS_GLOW = 1.6;
 const FLOOD_GLOW = 2.2;
 const BEACON_GLOW = 1.8;
 const DOORWAY_GLOW = 1.3;
+/** How far the doorway's light stands off the vestibule's back wall toward the street (m). */
+const DOORWAY_STANDOFF = 0.3;
 const WINDOW_TINT = '#c8d4d0';
+/** A row's pivot within `half` m of the segment a-b (x z pairs). */
+function nearSegment(x: number, z: number, a: readonly number[], b: readonly number[], half: number): boolean {
+  const dx = b[0] - a[0];
+  const dz = b[2] - a[2];
+  const l2 = dx * dx + dz * dz;
+  let t = l2 > 0 ? ((x - a[0]) * dx + (z - a[2]) * dz) / l2 : 0;
+  t = t < 0 ? 0 : t > 1 ? 1 : t;
+  return Math.hypot(x - a[0] - t * dx, z - a[2] - t * dz) < half;
+}
+
 /** Okoye's chest screens (as in his shop). */
 const OKOYE_SCREEN = { gain: 0.65, tint: '#b4b8b4' };
 /** Leah's own screens in the side shot: dim, her suit nearly dead. */
 const LEAH_SCREEN = { gain: 0.3, tint: '#b8c4c8' };
 const MAW_TINT = '#d8e2ff';
+/** The side shot's fill on her face (the beacon moved to mark ending_fill). */
+const SIDE_FILL_TINT = '#9fb4d8';
+/** The thread of light from her mouth to the maw: a thin, hard, bright line (m wide; opacity). */
+const THREAD_WIDTH = 0.014;
+const THREAD_OPACITY = 0.95;
+/** How far down the throat (teeth_ring_1's local -Y, behind the rings) the maw's light sits. */
+const MAW_LIGHT_DEEP = 0.12;
 const GRAB_SCARE = '2_7_yank';
 const ENDING = '2_7_ending';
 const LOCK = '2_7:down';
@@ -218,6 +252,10 @@ export default class TheChase extends BaseScene {
   private beaconMat!: THREE.MeshLambertMaterial;
   private floodLevel = 0;
   private floodTarget = 0;
+  /** The fog's lift on the shout (0 the night's, 1 lifted toward the shop: fogLiftNear / fogLiftFar), and the night's own. */
+  private fogK = 0;
+  private fogNear0 = 6;
+  private fogFar0 = 26;
   // the cast
   private eater!: THREE.Object3D;
   private eaterTakes: Takes | null = null;
@@ -226,6 +264,8 @@ export default class TheChase extends BaseScene {
   private mawAt: THREE.Object3D | null = null;
   private okoye!: THREE.Object3D;
   private okoyeTakes: Takes | null = null;
+  /** The floods' baked key on Okoye (characterLights okoye_flood), eased with them. */
+  private readonly okoyeKey = { value: 0 };
   private leahBody!: THREE.Object3D;
   private leahTakes: Takes | null = null;
   private leahJaw: THREE.Object3D | null = null;
@@ -239,6 +279,9 @@ export default class TheChase extends BaseScene {
   private eaterS = 0;
   private gap0 = 0;
   /** The catch (chase_catch) and the way on from it to Okoye's door (unit, x z). */
+  /** Okoye's door (chase_okoye_door, x z): the shout's look pull. */
+  private doorX = 0;
+  private doorZ = 0;
   private catchX = 0;
   private catchZ = 0;
   private catchAx = 0;
@@ -366,6 +409,8 @@ export default class TheChase extends BaseScene {
 
     const route = ctx.data.sets?.sets.curfew_route;
     const fogFar = this.def.environment?.fog?.far ?? 30;
+    this.fogNear0 = this.def.environment?.fog?.near ?? 6;
+    this.fogFar0 = fogFar;
     const zones: ViewZone[] = (route?.cull?.zones ?? []).map((z) => ({ id: z.id, rects: z.rects.map((r) => ({ minX: r.minX, maxX: r.maxX, minZ: r.minZ, maxZ: r.maxZ })) }));
     const portals: ViewPortal[] = (route?.cull?.portals ?? []).map((p) => ({ a: p.a, b: p.b, z: p.z, x1: p.x1, x2: p.x2 }));
     this.culler = new ViewCuller(zones, portals, fogFar);
@@ -400,9 +445,15 @@ export default class TheChase extends BaseScene {
       c[which].add(i);
     };
     const closed = this.closedStreets();
+    // the shout: no parked car between the corner and his door (he is seen whole in his light)
+    const door = this.mark('chase_okoye_door').pos;
+    const seen = this.mark('chase_okoye_seen').pos;
+    const catchAt = this.mark('chase_catch').pos;
+    const onSight = (r: SetPlacement) => PARKED.test(r.asset)
+      && (nearSegment(r.pos[0], r.pos[2], seen, door, SIGHT_CLEAR) || nearSegment(r.pos[0], r.pos[2], catchAt, door, SIGHT_CLEAR));
     for (let i = 0; i < rows.length; i++) {
       const r = rows[i];
-      if (r.name ? CHASE_DROPS.has(r.name) : clutterIn(r, closed)) continue;
+      if (r.name ? CHASE_DROPS.has(r.name) : clutterIn(r, closed) || onSight(r)) continue;
       bucket(r, i, 'a');
     }
     for (let i = 0; i < extra.length; i++) bucket(extra[i], i, 'b');
@@ -417,7 +468,16 @@ export default class TheChase extends BaseScene {
           if (p.name?.startsWith('alley_fence')) for (const col of parts.colliders) col.seeThrough = true;
         },
       });
-      this.placeSet('chase_route', { filter: (_p, i) => c.b.has(i), emit });
+      this.placeSet('chase_route', {
+        filter: (_p, i) => c.b.has(i),
+        emit,
+        each: (p, parts) => {
+          // the shop's light in the vestibule: stood off its back wall (2 cm in the kit: the wall won the depth test)
+          if (p.emit !== 'doorway') return;
+          const ry = THREE.MathUtils.degToRad(p.rotY ?? 0);
+          for (const m of parts.emits) { m.position.x += Math.sin(ry) * DOORWAY_STANDOFF; m.position.z += Math.cos(ry) * DOORWAY_STANDOFF; }
+        },
+      });
       for (const mesh of this.flushProps()) this.batch(mesh);
     }
     // faces nobody can see go (as 1.3): pressed into a neighbour (stripHidden), turned away from
@@ -509,6 +569,8 @@ export default class TheChase extends BaseScene {
       if (m.name === 'opt_rig') m.visible = true;
       if (m.name === 'screen_front' || m.name === 'screen_back') this.liveScreen(m, undefined, OKOYE_SCREEN.gain, OKOYE_SCREEN.tint);
     });
+    // the floods' key on him (its gain follows them: applyFlood), so he reads lit in his doorway from the corner
+    bakeCharacterLight(this.okoye, this.characterLight('okoye_flood'), (mesh, g) => this.ownGeometry(mesh, g), (mat) => this.own(mat), this.okoyeKey);
     this.okoyeTakes = new Takes(this.okoye);
     // her body for the side shot, flat on her back at the catch (hidden until the cut)
     const lm = this.mark('ending_leah');
@@ -538,7 +600,7 @@ export default class TheChase extends BaseScene {
       this.wispMats.push(mat);
       this.wispSide[i] = ((i * 0.618) % 1) * 2 - 1;
     }
-    const tm = this.own(createGlowMaterial('#eef3ff', 0.6, false, 'radial', 8));
+    const tm = this.own(createGlowMaterial('#f4f8ff', THREAD_OPACITY, false, 'flat'));
     const tg = new THREE.PlaneGeometry(1, 1);
     tg.translate(0, 0.5, 0);
     this.thread = new THREE.Mesh(tg, tm);
@@ -553,6 +615,8 @@ export default class TheChase extends BaseScene {
     const dm = this.mark('chase_okoye_door').pos;
     this.catchX = cm[0];
     this.catchZ = cm[2];
+    this.doorX = dm[0];
+    this.doorZ = dm[2];
     const al = Math.hypot(dm[0] - cm[0], dm[2] - cm[2]) || 1;
     this.catchAx = (dm[0] - cm[0]) / al;
     this.catchAz = (dm[2] - cm[2]) / al;
@@ -618,6 +682,9 @@ export default class TheChase extends BaseScene {
     this.grabAt = -1;
     this.floodLevel = this.floodTarget = this.n.floodIdle;
     this.applyFlood();
+    this.fogK = 0;
+    this.applyFog();
+    for (let i = 0; i < this.batches.length; i++) this.batchRec[i * CULL_STRIDE + CB_FAR] = this.fogFar0;
     // she ran out of the depot with Okoye's dampener in her pocket
     ctx.flags.set('2_5_has_dampener', true);
     this.eater.visible = false;
@@ -633,6 +700,14 @@ export default class TheChase extends BaseScene {
       const def = (this.def.lights ?? []).find((l) => l.id === 'stoop');
       if (def?.pos) this.stoop.position.set(def.pos[0], def.pos[1], def.pos[2]);
     }
+    if (this.beacon) {
+      const def = this.lightDef('beacon');
+      if (def.pos) this.beacon.position.set(def.pos[0], def.pos[1], def.pos[2]);
+      this.beacon.color.set(def.color);
+      this.beacon.distance = def.range ?? 8;
+      this.beaconBase = def.intensity;
+    }
+    if (this.rain) this.rain.material.opacity = this.n.rainOpacity;
     ctx.cutscenes.registerActor('leah', this.leahBody);
     ctx.chase.bind(this.eater);
     ctx.scares.target('2_7_grab', { onHit: () => this.hit(ctx) });
@@ -683,9 +758,14 @@ export default class TheChase extends BaseScene {
     this.phase = 'final';
     this.phaseT = 0;
     this.floodTarget = 1;
+    // the street opens to the light: what the lifted fog shows is drawn (each batch's cull far, once)
+    const br = this.batchRec;
+    for (let i = 0; i < this.batches.length; i++) br[i * CULL_STRIDE + CB_FAR] = this.n.fogLiftFar;
     ctx.chase.setPeak(1, 0.6);
     void ctx.dialogue.play('2_7_run');
     this.okoyeTakes?.play('A_Okoye_Shout', 0.2, 0, true);
+    ctx.player.fovTarget = this.n.shoutFov;
+    ctx.player.fovRate = this.n.shoutFovRate;
     this.eaterS = ctx.chase.eaterProgress;
     const p = ctx.player.position;
     this.herS = this.path ? this.path.project(p.x, p.z, ctx.chase.progress, 6) : 0;
@@ -768,6 +848,17 @@ export default class TheChase extends BaseScene {
     this.leahBody.visible = true;
     this.leahTakes?.play('A_Leah_SoulPull', 0, 0.4);
     if (this.thread) this.thread.visible = true;
+    // the rain thinned out of the picture (the pair, not the weather, is the shot)
+    if (this.rain) this.rain.material.opacity = this.n.rainOpacity * this.n.sideRain;
+    // the cordon's beacon, long out of sight, becomes the shot's face fill: a cold soft light low on
+    // the camera's side of her face (the key is the maw's light over her)
+    if (this.beacon) {
+      const m = this.mark('ending_fill');
+      this.beacon.position.set(m.pos[0], m.pos[1], m.pos[2]);
+      this.beacon.color.set(SIDE_FILL_TINT);
+      this.beacon.distance = this.n.sideFillReach;
+      this.beaconBase = this.n.sideFill;
+    }
   }
 
   /** 0:17 the hard cut: black, and every sound gone at once. */
@@ -790,10 +881,20 @@ export default class TheChase extends BaseScene {
     const k = this.floodLevel;
     if (this.flood) this.flood.intensity = this.floodBase * k;
     this.floodMat.emissiveIntensity = FLOOD_GLOW * k;
+    this.okoyeKey.value = k;
     const pool = this.glows.get('flood_pool');
     if (pool) pool.mat.opacity = pool.base * k;
     const face = this.glows.get('flood_facade');
     if (face) face.mat.opacity = face.base * k;
+  }
+
+  /** The scene's fog between the night's and the lifted (fogK, eased). */
+  private applyFog(): void {
+    const f = this.scene.fog as THREE.Fog | null;
+    if (!f) return;
+    const k = smooth(this.fogK);
+    f.near = this.fogNear0 + (this.n.fogLiftNear - this.fogNear0) * k;
+    f.far = this.fogFar0 + (this.n.fogLiftFar - this.fogFar0) * k;
   }
 
   update(dt: number, ctx: GameContext): void {
@@ -811,9 +912,15 @@ export default class TheChase extends BaseScene {
         this.floodMat.emissiveIntensity *= k;
       }
     }
+    // the shout: the fog thins toward the floods (the street to his door opens up), over fogLift s
+    if (this.phase !== 'run' && this.fogK < 1) {
+      this.fogK = Math.min(1, this.fogK + dt / Math.max(0.05, this.n.fogLift));
+      this.applyFog();
+    }
     // the cordon's beacons turning (steady under REDUCE FLASHING)
     const b = calm ? 0.8 : 0.55 + 0.45 * Math.max(0, Math.sin(this.t * Math.PI * 2 * this.n.beaconRate));
-    if (this.beacon) this.beacon.intensity = this.beaconBase * b;
+    // (in the side shot the light is her face's fill: steady)
+    if (this.beacon) this.beacon.intensity = this.side ? this.beaconBase : this.beaconBase * b;
     this.beaconMat.emissiveIntensity = BEACON_GLOW * b;
     const bg = this.glows.get('cordon_beacon');
     if (bg) bg.mat.opacity = bg.base * b;
@@ -881,6 +988,18 @@ export default class TheChase extends BaseScene {
       this.eater.rotation.x = 0.26;
       this.eater.rotation.z = 0.05 * Math.sin(this.t * 8);
     }
+    // the voice turns her head: a short pull of her look onto his doorway (eased in and out over
+    // `shoutLook` s, never a lock, not when she is looking back over her shoulder) and a lens push
+    // (`shoutFov`), so he is seen, a lit figure in his door, at the moment he shouts
+    if (ctx.input.canLook && this.phaseT < this.n.shoutLook) {
+      const want = Math.atan2(-(this.doorX - p.x), -(this.doorZ - p.z));
+      let d = want - ctx.player.yaw;
+      d = Math.atan2(Math.sin(d), Math.cos(d));
+      if (Math.abs(d) < SHOUT_LOOK_OFF) {
+        const w = Math.sin(Math.PI * Math.min(1, this.phaseT / this.n.shoutLook));
+        ctx.player.yaw += d * (1 - Math.exp(-this.n.shoutLookRate * dt)) * w;
+      }
+    }
     // the grab: at the latest `yankMax` s after the shout; from `yankMin` on as soon as she reaches the
     // catch (along the path, or across its line toward the light by another way)
     const cx = p.x - this.catchX;
@@ -928,7 +1047,10 @@ export default class TheChase extends BaseScene {
       if (this.mawScreen) this.screenGain(this.mawScreen, 0.9 * k, dt);
       setFigureGlow(this.eater, 0.6 * k);
       if (this.stoop) {
-        this.stoop.position.copy(this.mawPos);
+        // deep in the throat, behind the teeth: it lights what is in front of the maw (her), not the
+        // rim and the teeth's faces (lit from the front they washed out to a pale oval)
+        if (this.mawAt) this.mawAt.localToWorld(this.stoop.position.set(0, -MAW_LIGHT_DEEP, 0));
+        else this.stoop.position.copy(this.mawPos);
         this.stoop.color.set(MAW_TINT);
         this.stoop.distance = this.n.mawReach;
         const flick = calm ? 1 : 0.85 + 0.15 * Math.sin(this.t * 31) * Math.sin(this.t * 13);
@@ -966,8 +1088,8 @@ export default class TheChase extends BaseScene {
       _v3.crossVectors(_v, _v2);
       _m.makeBasis(_v3, _v, _v2);
       th.quaternion.setFromRotationMatrix(_m);
-      th.scale.set(0.03, len, 1);
-      this.threadMat.opacity = 0.42 * (calm ? 1 : 0.85 + 0.15 * Math.sin(this.t * 9));
+      th.scale.set(THREAD_WIDTH, len, 1);
+      this.threadMat.opacity = THREAD_OPACITY * (calm ? 1 : 0.88 + 0.12 * Math.sin(this.t * 9));
     }
   }
 
@@ -1036,7 +1158,8 @@ export default class TheChase extends BaseScene {
 const TUNING: [string, number][] = [
   ['startDelay', 0.5], ['rainOpacity', 0.26], ['rainVolume', 0.2], ['windVolume', 0.07], ['beaconRate', 0.8],
   ['windowSuitGain', 0.75], ['windowCull', 26], ['peakFrom', 30], ['peakHarlow', 0.45], ['floodIdle', 0.35], ['floodRise', 0.45],
-  ['yankMin', 2.6], ['yankMax', 3.2], ['yankAt', 162], ['closeGap', 1.3], ['dropSeconds', 0.85], ['downHold', 0.15],
+  ['yankMin', 2.6], ['yankMax', 3.2], ['yankAt', 157.9], ['closeGap', 1.3], ['dropSeconds', 0.85], ['downHold', 0.15],
   ['humVolume', 0.55], ['mawLight', 3.4], ['mawReach', 4], ['teethSpin', 220], ['drainBeds', 0.25], ['drainFade', 3],
-  ['wispRise', 1.4], ['wispCount', 7], ['blackHush', 0.05],
+  ['wispRise', 1.4], ['wispCount', 7], ['blackHush', 0.05], ['sideRain', 0.3], ['sideFill', 1.6], ['sideFillReach', 3], ['fogLiftNear', 14], ['fogLiftFar', 40], ['fogLift', 1.4],
+  ['shoutFov', 52], ['shoutFovRate', 2.5], ['shoutLook', 1.6], ['shoutLookRate', 3.5],
 ];

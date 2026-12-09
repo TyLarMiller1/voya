@@ -48,6 +48,8 @@ export const CHASE_DEFAULTS = {
   chaseFadeOut: 0.7,
   /** Her stamina drains at this share of its usual rate while the chase runs (fear keeps her going). */
   chaseStamina: 0.75,
+  /** And comes back this many times faster (her regen rates walking, standing, crouched): winded spells are short, still slower than it. */
+  chaseRegen: 1,
   /** Within this many metres of the path's end (no scripted point) she has escaped. */
   chaseEndMargin: 1.5,
   /** How far along the path (m) her progress is searched from where it was last frame. */
@@ -60,6 +62,8 @@ export const CHASE_DEFAULTS = {
   vaultTime: 0.75,
   vaultReach: 0.9,
   vaultLand: 0.55,
+  /** Winded (stamina emptied), the hop takes this many times `vaultTime`: a heavy scramble, not a vault. */
+  vaultWindedTime: 1.45,
   /** She must face across the obstacle within this angle (deg) to vault it. */
   vaultFaceDeg: 55,
   /** Clearance (m) of her feet over the obstacle's top at the hop's crest, and how far the eye tucks down (m). */
@@ -95,6 +99,7 @@ export const CHASE_TUNING_UNITS: Record<keyof ChaseTuning, 'm' | 's' | 'deg' | '
   chaseCaughtHold: 's',
   chaseFadeOut: 's',
   chaseStamina: 'ratio',
+  chaseRegen: 'ratio',
   chaseEndMargin: 'm',
   chaseProjectWindow: 'm',
   chaseMusicVolume: 'ratio',
@@ -102,6 +107,7 @@ export const CHASE_TUNING_UNITS: Record<keyof ChaseTuning, 'm' | 's' | 'deg' | '
   vaultTime: 's',
   vaultReach: 'm',
   vaultLand: 'm',
+  vaultWindedTime: 'ratio',
   vaultFaceDeg: 'deg',
   vaultClear: 'm',
   vaultTuck: 'm',

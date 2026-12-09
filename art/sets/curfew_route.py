@@ -767,6 +767,9 @@ chase_bake = [
     {'id': 'flood_w', 'pos': [28.8, 4.0, -52.3], 'radius': 16.0, 'color': [1.35, 1.2, 0.92], 'wrap': 0.2, 'pow': 1.4},
     {'id': 'flood_e', 'pos': [33.2, 4.0, -52.3], 'radius': 16.0, 'color': [1.35, 1.2, 0.92], 'wrap': 0.2, 'pow': 1.4},
     {'id': 'okoye_doorway', 'pos': [32.85, 1.3, -52.6], 'radius': 4.5, 'color': [0.95, 0.66, 0.34], 'wrap': 0.3, 'pow': 1.8},
+    # the shop's light inside the open door: the vestibule's walls and the swung leaf burn amber
+    # behind Okoye on his step, so from the corner he stands against a lit doorway
+    {'id': 'okoye_vestibule', 'pos': [33.15, 1.5, -54.45], 'radius': 3.4, 'color': [3.4, 2.1, 0.95], 'wrap': 0.2, 'pow': 0.8, 'dir': [-0.958, 0.0, -0.287]},
     {'id': 'cordon_beacons', 'pos': [19.0, 1.4, 24.5], 'radius': 7.0, 'color': [0.22, 0.32, 0.85], 'wrap': 0.3, 'pow': 1.6},
 ]
 chase_glows = [
@@ -781,6 +784,9 @@ chase_glows = [
     {'id': 'doorway_spill', 'color': '#ffb060', 'opacity': 0.42, 'falloff': 'radial', 'variant': 'night',
      'quads': [{'size': [1.8, 2.2], 'pos': [32.85, 0.163, -52.6], 'rx': -90}],
      'note': 'the shop light through the open door on the step and the footway'},
+    {'id': 'doorway_light', 'color': '#ffb060', 'opacity': 0.85, 'falloff': 'panel', 'variant': 'night', 'fogFloor': 0.5,
+     'quads': [{'size': [0.6, 2.0], 'pos': [32.52, 1.16, -54.1], 'ry': 43}],
+     'note': "the shop's light in the open door, turned to the corner: the lit doorway Okoye stands in when he shouts"},
     {'id': 'cordon_beacon', 'color': '#5a7cff', 'opacity': 0.28, 'falloff': 'radial', 'variant': 'night',
      'quads': [{'size': [5.0, 9.0], 'pos': [18.6, 0.012, 24.5], 'rx': -90},
                {'size': [4.0, 3.0], 'pos': [18.6, 0.163, 19.5], 'rx': -90, 'c': 0.7},

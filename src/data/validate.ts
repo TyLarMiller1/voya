@@ -171,7 +171,7 @@ export const KNOWN_KEYS = {
     box: ['id', 'shape', 'once', 'if', 'actions', 'pos', 'size', 'onExit'],
     timer: ['id', 'shape', 'once', 'if', 'actions', 'after'],
   } as Record<string, string[]>,
-  interactable: ['id', 'pos', 'at', 'offset', 'radius', 'prompt', 'examine', 'sound', 'arms', 'if', 'actions'],
+  interactable: ['id', 'pos', 'at', 'offset', 'radius', 'height', 'prompt', 'examine', 'sound', 'arms', 'if', 'actions'],
   action: {
     emit: ['event', 'payload'],
     flag: ['key', 'value'],
@@ -1197,6 +1197,7 @@ export function checkData(d: GameData, sceneModules: string[]): ValidationReport
       dupe('interactable', it.id);
       unknownKeys(it, KNOWN_KEYS.interactable, `scene ${id} interactable ${it.id}`, err);
       if (!(it.radius > 0)) err(`scene ${id} interactable ${it.id}: radius must be positive`);
+      if (it.height !== undefined && !(it.height >= 0 && it.height <= 3)) err(`scene ${id} interactable ${it.id}: height must be 0..3 m`);
       // where it is: its own pos, or a mark of the scene (`at`) plus `offset`
       if (it.at !== undefined) {
         if (!s.marks?.[it.at]) err(`scene ${id} interactable ${it.id}: "at" names no mark of the scene ("${it.at}"; marks: ${Object.keys(s.marks ?? {}).join(', ') || 'none'})`);

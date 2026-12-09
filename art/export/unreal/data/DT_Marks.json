@@ -5148,6 +5148,32 @@
     "Note": "the eater straddling her, facing her head: its opened face right over hers (A_SoulEater_Loom, then PeelOpen)"
   },
   {
+    "Name": "2_7__ending_fill",
+    "Scene": "2_7",
+    "Mark": "ending_fill",
+    "Location": {
+      "X": 4150,
+      "Y": 4795,
+      "Z": 85
+    },
+    "Yaw": 180,
+    "MeshYaw": 90,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": "the side shot's fill (theChase.ts: the beacon light moved here on the cut, cold and steady, tuning sideFill / sideFillReach): low on the camera's side of her face, the maw's light over her the key"
+  },
+  {
     "Name": "2_7__window_suit_her_w",
     "Scene": "2_7",
     "Mark": "window_suit_her_w",

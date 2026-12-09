@@ -524,6 +524,7 @@ export const SCENE_COLUMNS = {
   'interactables.at': 'DT_Interactables.Mark / DT_Interactables.Location',
   'interactables.offset': 'DT_Interactables.Location',
   'interactables.radius': 'DT_Interactables.RadiusCm',
+  'interactables.height': 'DT_Interactables.HeightCm',
   'interactables.prompt': 'DT_Interactables.Prompt',
   'interactables.examine': 'DT_Interactables.Examine',
   'interactables.if': 'DT_Interactables.Condition',
@@ -1457,6 +1458,8 @@ export function sceneTables(scenes) {
         Mark: it.at ?? '',
         Location: toUELocation(pos),
         RadiusCm: toCm(it.radius),
+        // a tall object's look target: a vertical span from Location up (0 = the point alone)
+        HeightCm: toCm(it.height ?? 0),
         Prompt: it.prompt,
         Examine: it.examine ?? '',
         Sound: it.sound ?? '',

@@ -5265,6 +5265,45 @@
     "Note": "the shop light through the open door on the step and the footway"
   },
   {
+    "Name": "chase_route__doorway_light__night__0",
+    "OwnerKind": "set",
+    "Owner": "chase_route",
+    "Id": "doorway_light",
+    "Variant": "night",
+    "Quad": 0,
+    "Color": "#ffb060",
+    "Opacity": 0.85,
+    "Falloff": "panel",
+    "Location": {
+      "X": 5410,
+      "Y": 3252,
+      "Z": 116
+    },
+    "SizeCm": {
+      "X": 60,
+      "Y": 200
+    },
+    "Normal": {
+      "X": -0.7314,
+      "Y": 0.682,
+      "Z": 0
+    },
+    "Up": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Brightness": 1,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0.5,
+    "Note": "the shop's light in the open door, turned to the corner: the lit doorway Okoye stands in when he shouts"
+  },
+  {
     "Name": "chase_route__cordon_beacon__night__0",
     "OwnerKind": "set",
     "Owner": "chase_route",

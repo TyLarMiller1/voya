@@ -66,6 +66,9 @@ const USE = { id: '' };
  *   the item's centre hides it: no examining through walls or closed doors.
  *   `radius` (the object's rough size) keeps its own collider, or the crate
  *   it sits on, from hiding it.
+ * - A tall item (`height`, scenes.json: 2.7's lot wall) is a vertical span from `pos` up: the cone
+ *   aims at the point of the span level with the view ray, so it prompts looking level pressed
+ *   against it and looking down from a step back alike.
  * - The prompt's key is the key bound to Interact right now
  *   (settings.binding('interact')), or the pad button (ui.json
  *   controls.pad.interact) when the gamepad was used last. It is rewritten
@@ -146,7 +149,17 @@ export class InteractionSystem implements System {
     let bestAng = LOOK_ANGLE;
     for (let i = 0; i < items.length; i++) {
       const def = items[i];
-      _to.set(def.pos[0] - eye.x, def.pos[1] - eye.y, def.pos[2] - eye.z);
+      // a tall object (`height`): aim at the point of its span level with the view ray
+      let ty = def.pos[1];
+      const h = def.height ?? 0;
+      if (h > 0) {
+        const hx = def.pos[0] - eye.x;
+        const hz = def.pos[2] - eye.z;
+        const flat = Math.hypot(fwd.x, fwd.z);
+        const ray = flat > 1e-4 ? eye.y + (fwd.y / flat) * Math.hypot(hx, hz) : fwd.y > 0 ? Infinity : -Infinity;
+        ty = ray < ty ? ty : ray > ty + h ? ty + h : ray;
+      }
+      _to.set(def.pos[0] - eye.x, ty - eye.y, def.pos[2] - eye.z);
       const d = _to.length();
       if (d > INTERACT_RANGE || d < 1e-4) continue;
       const raw = Math.acos(Math.min(1, _to.dot(fwd) / d));

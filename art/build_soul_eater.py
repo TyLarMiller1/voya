@@ -35,11 +35,12 @@ Takes (30 fps):
 The head's opening (2.7):
   peel       the hood's front, split from the body along the seam (x = 0, between PEEL_Z): two
              halves, double-sided (M_SoulEater_Peel), the inside dark flesh.
-  maw        the throat (a funnel into the head), the gums, three rings of teeth (12, 10, 8
-             teeth) on bones teeth_ring_0..2 (parent head; local +Y out of the face: the runtime
+  maw        the throat (a near-black funnel into the head), the gums, three rings of jagged
+             bone-white teeth (16, 13, 10, filling the hole's width, tips swept round into a
+             spiral, TOOTH_JAG / TOOTH_SWEEP) on bones teeth_ring_0..2 (parent head; local +Y out of the face: the runtime
              spins them about it, no take keys them), four inner petals; double-sided
              (M_SoulEater_Maw, T_SoulEaterMaw_D: teeth, gum, flesh, throat).
-  maw_glow   a 10-triangle disc deep in the throat at GLOW_Y, its own light baked in
+  maw_glow   a 10-triangle disc deep in the throat at GLOW_Y (GLOW_SCALE of the rim: a small hot core), its own light baked in
              (`_ps1baked`: setFigureGlow lights it with the screens); the maw's vertex colours
              carry the light falling from it (bright at the throat, dark at the lips).
 
@@ -265,7 +266,10 @@ PEEL_HINGE_X = 0.056           # the outer halves' hinges, at the hood's cheeks
 PEEL_HINGE_Y = -0.05
 MAW_C = Vector((0.0, -0.06, 2.066))   # the opening's centre (the throat's axis runs back +Y from it)
 THROAT = [(-0.034, 0.92), (0.0, 0.74), (0.03, 0.5)]   # (y, scale of the rim) rings behind the rim
-RINGS = [(-0.046, 0.043, 12, 0.026), (-0.018, 0.035, 10, 0.022), (0.012, 0.026, 8, 0.016)]   # (y, radius, teeth, length)
+RINGS = [(-0.046, 0.052, 16, 0.03), (-0.02, 0.04, 13, 0.026), (0.008, 0.028, 10, 0.02)]   # (y, radius, teeth, length): they fill the hole's width
+TOOTH_JAG = (1.0, 0.68, 1.22, 0.84, 1.1, 0.74)   # each tooth's length, round a ring (a jagged, uneven bite)
+TOOTH_SWEEP = 0.85   # the tips swept round the ring (alternate rings the other way): a spiral into the throat
+GLOW_SCALE = 0.3     # the light's disc, of the hole's rim: a small hot core down the throat, not a lid
 GLOW_Y = 0.036
 
 
@@ -386,8 +390,8 @@ def rim_at(rim, a):
 
 def paint_maw(path):
     P = ck.Painter(MAW_TEX, seed=27)
-    # teeth: ivory going grey-brown at the root (v 0 is the root), hairline cracks
-    P.gradient_v(M_TEETH, '#d8d2bc', '#5a4e40')
+    # teeth: bone white going grey-brown at the root (v 0 is the root), hairline cracks
+    P.gradient_v(M_TEETH, '#ece6d2', '#4a4034')
     P.noise(M_TEETH, 3, 0.12)
     for x in range(2, 64, 5):
         P.vline(M_TEETH, x, 0.75, 1, 4, 26)
@@ -408,9 +412,9 @@ def paint_maw(path):
             if 0 <= xx < w and P.rng.random() < 0.85:
                 reg[y, xx] *= 0.62
     P.speckle(M_FLESH, 0.06, 0.5)
-    # the throat: black at the rim, a cold pale glow down its depth
-    P.gradient_v(M_THROAT, '#c8dcd8', '#0c0c0e')
-    P.noise(M_THROAT, 4, 0.15)
+    # the throat: near black, a little cold near the light (the teeth and the core carry the picture)
+    P.gradient_v(M_THROAT, '#1e2626', '#040405')
+    P.noise(M_THROAT, 4, 0.1)
     P.posterize(48)
     return P.save(path, 'T_SoulEaterMaw_D')
 
@@ -443,16 +447,16 @@ def build_maw(rim):
     for k, (y, rad, n, ln) in enumerate(RINGS):
         bone = f'teeth_ring_{k}'
         W = {bone: 1.0}
-        sweep = 0.5 if k % 2 == 0 else -0.5
+        sweep = TOOTH_SWEEP if k % 2 == 0 else -TOOTH_SWEEP
         g_in, g_out = [], []
-        for j in range(n * 2):
-            a = j / (n * 2) * 2 * math.pi
+        for j in range(n):
+            a = j / n * 2 * math.pi
             d = Vector((math.sin(a), 0, math.cos(a)))
             g_in.append(b.vert(C + Vector((0, y - C.y, 0)) + d * (rad - 0.004), W))
-            g_out.append(b.vert(C + Vector((0, y - C.y + 0.006, 0)) + d * (rad + 0.004), W))
-        for j in range(n * 2):
-            j1 = (j + 1) % (n * 2)
-            b.face([g_out[j], g_out[j1], g_in[j1], g_in[j]], [b.uv(M_GUM, j / (2 * n), 0), b.uv(M_GUM, (j + 1) / (2 * n), 0), b.uv(M_GUM, (j + 1) / (2 * n), 1), b.uv(M_GUM, j / (2 * n), 1)])
+            g_out.append(b.vert(C + Vector((0, y - C.y + 0.006, 0)) + d * (rad + 0.008), W))
+        for j in range(n):
+            j1 = (j + 1) % n
+            b.face([g_out[j], g_out[j1], g_in[j1], g_in[j]], [b.uv(M_GUM, j / n, 0), b.uv(M_GUM, (j + 1) / n, 0), b.uv(M_GUM, (j + 1) / n, 1), b.uv(M_GUM, j / n, 1)])
         for j in range(n):
             a = (j + 0.5) / n * 2 * math.pi
             d = Vector((math.sin(a), 0, math.cos(a)))
@@ -462,7 +466,8 @@ def build_maw(rim):
             b1 = b.vert(base - t * wd, W)
             b2 = b.vert(base + t * wd, W)
             b3 = b.vert(base + Vector((0, 0.007, 0)), W)
-            tip = b.vert(base - d * ln + t * (ln * sweep) + Vector((0, 0.006, 0)), W)
+            jl = ln * TOOTH_JAG[(j + 2 * k) % len(TOOTH_JAG)]
+            tip = b.vert(base - d * jl + t * (jl * sweep) + Vector((0, 0.006, 0)), W)
             u0 = (j % 4) / 4
             for q in ((b1, b2, tip), (b2, b3, tip), (b3, b1, tip)):
                 b.face(q, [b.uv(M_TEETH, u0, 0), b.uv(M_TEETH, u0 + 0.25, 0), b.uv(M_TEETH, u0 + 0.125, 1)])
@@ -486,7 +491,7 @@ def build_maw(rim):
     # the glow disc at the bottom of the throat, facing out (UVs 0..1: the scene's static)
     g = ck.Builder(atlas=MAW_TEX)
     cen = g.vert(C + Vector((0, GLOW_Y - C.y, 0)), {'head': 1.0})
-    sc = THROAT[-1][1] * 1.05
+    sc = GLOW_SCALE
     ring = []
     for j in range(10):
         a = j / 10 * 2 * math.pi
