@@ -801,17 +801,80 @@ def _turn_to(ao, bone, target, k):
 SLAM_SPLAY = {'index': -0.26, 'middle': -0.08, 'ring': 0.09, 'pinky': 0.27}
 
 
+#: where each wrist lands on the glass at the hit (armature space, the figure's left = +x; y is
+#: in front of the axis, the palm's skin a couple of cm further on, at SLAM_CONTACT): beside its
+#: hood at head height, the classic body-against-glass silhouette (FEEL p4r10 #2: the palms sat
+#: edge-on to the pane, forearms straight up either side: "hands up", not slammed)
+SLAM_WRIST = (0.27, -0.315, 1.60)
+#: the wrists come in from here (anticipation) and slide this far down the pane over the press
+SLAM_WRIST_FROM = (0.30, -0.12, 1.40)
+SLAM_SLIDE = 0.12
+#: the elbows' side of the two-bone reach: low, out and a little forward (toward the glass)
+SLAM_POLE = (0.75, -0.25, -0.6)
+#: the hand's line on the glass from the wrist: up and out (radians off vertical)
+SLAM_HAND_FAN = 0.38
+
+
+def _place_arm(ao, side, wrist, pole):
+    """Two-bone reach: turn upperarm and lowerarm so the wrist lands on `wrist`, the elbow toward `pole`."""
+    bpy.context.view_layer.update()
+    up = ao.pose.bones[f'upperarm_{side}']
+    lo = ao.pose.bones[f'lowerarm_{side}']
+    S = up.head.copy()
+    L1 = (up.tail - up.head).length
+    L2 = (lo.tail - lo.head).length
+    W = Vector(wrist)
+    d_vec = W - S
+    d = min(d_vec.length, (L1 + L2) * 0.999)
+    u = d_vec.normalized()
+    a = (L1 * L1 - L2 * L2 + d * d) / (2 * d)
+    h = math.sqrt(max(0.0, L1 * L1 - a * a))
+    p = Vector(pole)
+    p = (p - u * p.dot(u)).normalized()
+    E = S + u * a + p * h
+    _turn_to(ao, f'upperarm_{side}', E - S, 1.0)
+    bpy.context.view_layer.update()
+    _turn_to(ao, f'lowerarm_{side}', W - lo.head, 1.0)
+
+
+def _roll_palm_to_glass(ao, side, sx):
+    """Roll the hand about its own line so the palm lies flat on the glass (knuckle line in the pane's plane), thumb toward the head."""
+    bpy.context.view_layer.update()
+    hand = ao.pose.bones[f'hand_{side}']
+    a = (hand.tail - hand.head).normalized()
+    kn = ao.pose.bones[f'pinky_01_{side}'].head - ao.pose.bones[f'index_01_{side}'].head
+    kn = (kn - a * kn.dot(a)).normalized()
+    c = a.cross(kn)
+    th = math.atan2(-kn.y, c.y)
+    after = kn * math.cos(th) + c * math.sin(th)
+    if after.x * sx < 0:  # the pinky outward, the thumb in toward the hood: the palm faces the pane
+        th += math.pi
+    ck.pose_rotate(ao, f'hand_{side}', tuple(a), math.degrees(th))
+
+
 def slam_hands(ao, t):
     """
-    After slam_pose: the gloved hands open flat on the glass as they hit. Every finger
-    straightens from its authored curl along the hand's line (wrist to knuckles) and fans out
-    across the knuckle line (SLAM_SPLAY), the thumb swings out square from the index: palms
-    pressed to the pane, fingers spread, the way a hand lands on glass to stop a body. Measured
-    on the posed bones, so it holds whatever the arm does; the anticipation frames show them
-    still half curled, opening into the hit (the press's slow slide keeps them open).
+    After slam_pose: the arms reach for the glass and the gloved hands open flat on it as they
+    hit. A two-bone reach puts each wrist on SLAM_WRIST (from SLAM_WRIST_FROM in the
+    anticipation, sliding SLAM_SLIDE down over the press), elbows bent low and out; the hand lies
+    along the pane, up and out (SLAM_HAND_FAN), rolled so the palm is flat on the glass with the
+    thumb toward the hood. Every finger straightens from its authored curl along the hand's line
+    and fans out across the knuckle line (SLAM_SPLAY), the thumb swings out square from the index:
+    palms pressed to the pane, fingers spread, the way a hand lands on glass to stop a body.
+    Measured on the posed bones, so it holds whatever the body does.
     """
     k = _contact(t)
-    for side in ('l', 'r'):
+    press = _ease((t - 0.4) / 1.1)
+    for side, sx in (('l', 1.0), ('r', -1.0)):
+        w = [SLAM_WRIST_FROM[i] + (SLAM_WRIST[i] - SLAM_WRIST_FROM[i]) * k for i in range(3)]
+        w[2] -= SLAM_SLIDE * press
+        w[0] *= sx
+        _place_arm(ao, side, w, (SLAM_POLE[0] * sx, SLAM_POLE[1], SLAM_POLE[2]))
+        bpy.context.view_layer.update()
+        hand = ao.pose.bones[f'hand_{side}']
+        line = Vector((math.sin(SLAM_HAND_FAN) * sx, -0.08 * k, math.cos(SLAM_HAND_FAN)))
+        _turn_to(ao, f'hand_{side}', line, 0.35 + 0.65 * k)
+        _roll_palm_to_glass(ao, side, sx)
         bpy.context.view_layer.update()
         hand = ao.pose.bones[f'hand_{side}']
         along = (hand.tail - hand.head).normalized()

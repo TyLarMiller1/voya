@@ -65,6 +65,7 @@ const NIGHT_CARDS: readonly [TvCard, string, number][] = [['ident', 'tvCardIdent
 
 export interface NightTune {
   ringDelay: number;
+  ringAgainAfter: number;
   windowDot: number;
   windowHintAfter: number;
   kettleSteamFrom: number;
@@ -83,6 +84,7 @@ export interface NightTune {
   stepsWait: number;
   choreIdleWait: number;
   choreNear: number;
+  choreNearRate: number;
 }
 
 const _v = new THREE.Vector3();
@@ -116,11 +118,11 @@ export abstract class NightApartmentScene extends BaseScene {
   protected routine: RoutineState = newRoutine();
   /** Whether the routine ends on the couch (1.5) or the call's end is the scene's (1.6). */
   protected abstract readonly sleeps: boolean;
-  protected tune: NightTune = { ringDelay: 2.2, windowDot: 0.965, windowHintAfter: 25, kettleSteamFrom: 6, stepsVolume: 0.32, bedRoom: 0.08, steamKettle: 1, steamMug: 0.45, leanFov: 52, leanDot: 0.93, leanRate: 1.1, leanDolly: 0, leanReach: 0, leanGap: 0.3, leanDrop: 0.25, seenHold: 0, stepsWait: 0.55, choreIdleWait: 10, choreNear: 1.6 };
+  protected tune: NightTune = { ringDelay: 2.2, ringAgainAfter: 10, windowDot: 0.965, windowHintAfter: 25, kettleSteamFrom: 6, stepsVolume: 0.32, bedRoom: 0.08, steamKettle: 1, steamMug: 0.45, leanFov: 52, leanDot: 0.93, leanRate: 1.1, leanDolly: 0, leanReach: 0, leanGap: 0.3, leanDrop: 0.25, seenHold: 0, stepsWait: 0.55, choreIdleWait: 10, choreNear: 1.6, choreNearRate: 0 };
   protected t = 0;
   /** The scene's flags and events, named once (`<id>_kettle_on`, `<id>.kettle` ...). */
   protected readonly f: Record<'answered' | 'kettleOn' | 'boiled' | 'poured' | 'locksDone' | 'windowSeen' | 'callOver', string>;
-  protected readonly ev: Record<'kettle' | 'pour' | 'lock' | 'answered' | 'callOver' | 'sleep', string>;
+  protected readonly ev: Record<'kettle' | 'pour' | 'lock' | 'answered' | 'missed' | 'callOver' | 'sleep', string>;
   /** His footsteps on the line (through the phone). */
   protected steps: AudioHandle | null = null;
   /** The room's beds with the level each was started at (bedsTo scales them together). */
@@ -185,7 +187,7 @@ export abstract class NightApartmentScene extends BaseScene {
       answered: `${id}_answered`, kettleOn: `${id}_kettle_on`, boiled: `${id}_boiled`, poured: `${id}_poured`,
       locksDone: `${id}_locks_done`, windowSeen: `${id}_window_seen`, callOver: `${id}_call_over`,
     };
-    this.ev = { kettle: `${id}.kettle`, pour: `${id}.pour`, lock: `${id}.lock`, answered: `${id}.answered`, callOver: `${id}.call_over`, sleep: `${id}.sleep` };
+    this.ev = { kettle: `${id}.kettle`, pour: `${id}.pour`, lock: `${id}.lock`, answered: `${id}.answered`, missed: `${id}.missed`, callOver: `${id}.call_over`, sleep: `${id}.sleep` };
   }
 
   protected override prelight(x: number, y: number, z: number, nx: number, ny: number, nz: number, out: THREE.Vector3): THREE.Vector3 {
@@ -217,6 +219,7 @@ export abstract class NightApartmentScene extends BaseScene {
     const v = (k: string, fb: number): number => this.tuningValue(k, fb);
     const t = this.tune;
     t.ringDelay = v('ringDelay', t.ringDelay);
+    t.ringAgainAfter = v('ringAgainAfter', t.ringAgainAfter);
     t.windowDot = v('windowDot', t.windowDot);
     t.windowHintAfter = v('windowHintAfter', t.windowHintAfter);
     t.kettleSteamFrom = v('kettleSteamFrom', t.kettleSteamFrom);
@@ -235,6 +238,7 @@ export abstract class NightApartmentScene extends BaseScene {
     t.stepsWait = v('lineStepsWaitVolume', t.stepsWait);
     t.choreIdleWait = v('choreIdleWait', t.choreIdleWait);
     t.choreNear = v('choreNear', t.choreNear);
+    t.choreNearRate = v('choreNearIdleRate', t.choreNearRate);
     for (let i = 0; i < NIGHT_CARDS.length; i++) this.cardHold[i] = v(NIGHT_CARDS[i][1], NIGHT_CARDS[i][2]);
     this.loadTuning();
     this.set = new ApartmentSet(this, ctx, 'night');
@@ -375,6 +379,7 @@ export abstract class NightApartmentScene extends BaseScene {
     this.idleClock.reset();
     this.choreReleases = 0;
     this.idleClock.near = this.tune.choreNear;
+    this.idleClock.nearRate = this.tune.choreNearRate;
     s.door.getWorldPosition(this.locksAt);
 
     this.on('custom', ({ event, payload }) => this.onCustom(ctx, event, payload as Record<string, unknown> | undefined));
@@ -454,6 +459,19 @@ export abstract class NightApartmentScene extends BaseScene {
     void ctx.dialogue.play(`${this.id}_call`);
   }
 
+  /**
+   * His ring ran out unanswered (dialogue.json `ring.maxRings`, FEEL p4r10 #9: it used to ring
+   * forever): the phone on the table goes dark (Phone still calls him back: REDIAL), and if she has
+   * not, he rings again `ringAgainAfter` s later. Never a dead end.
+   */
+  private async rangOut(ctx: GameContext): Promise<void> {
+    this.phone.show('dark');
+    if (!(await this.wait(this.tune.ringAgainAfter))) return;
+    if (this.routine.answered || !ctx.dialogue.missed || ctx.dialogue.currentOn('phone') !== `${this.id}_call`) return;
+    this.phone.show('ringing');
+    void ctx.dialogue.play(`${this.id}_call`);
+  }
+
   private onCustom(ctx: GameContext, event: string, payload: Record<string, unknown> | undefined): void {
     const r = this.routine;
     if (event === this.ev.answered) {
@@ -466,6 +484,8 @@ export abstract class NightApartmentScene extends BaseScene {
       );
       this.refreshObjective(ctx);
       this.onRoutine(ctx, 'answered');
+    } else if (event === this.ev.missed) {
+      void this.rangOut(ctx);
     } else if (event === this.ev.kettle) {
       if (r.kettleOn) return;
       r.kettleOn = true;

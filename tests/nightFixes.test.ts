@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import * as THREE from 'three';
 import { ThreatPresence } from '../src/scenes/shared/ThreatPresence';
 import { Flags } from '../src/core/Flags';
+import { callResume } from '../src/scenes/curfew/callResume';
 import type { GameContext } from '../src/core/Game';
 import type { CollisionWorld } from '../src/core/Collision';
 import dialogue from '../src/data/dialogue.json';
@@ -85,10 +86,47 @@ describe('1.3: Peter\'s call can never be lost, and never overlaps Jump 1', () =
     expect(heard(false, false)).toEqual(['010', '020', '030', '040', '050', '060', '070', '080', '090', '100', '110']);
     // first connected on Cutler: straight to the alley and "Keep walking" (one street on)
     expect(heard(true, false)).toEqual(['010', '080', '090', '100', '110']);
-    // first connected at her own door: the suit talk and Unity Night; no alley talk two streets on
-    expect(heard(true, true)).toEqual(['010', '040', '050', '060', '070']);
+    // first connected at her own door: the whole middle (FEEL p4r10 #1); no alley talk two streets on
+    expect(heard(true, true)).toEqual(['010', '020', '030', '040', '050', '060', '070']);
     // the call's end (onEnd: 1_3_call_done) comes whatever lines it skipped
     expect(call.phoneCall?.onEnd).toContainEqual({ do: 'flag', key: '1_3_call_done', value: true });
+  });
+
+  it('no line is heard without the line it answers, on every path and every resume (FEEL p4r10 #1)', () => {
+    // each reply and the line it answers (the script's order); 010 and her alley line open an exchange
+    const ANSWERS: Record<string, string> = {
+      '020': '010', '030': '020', '040': '030', '050': '040', '060': '050', '070': '060',
+      '090': '080', '100': '090', '110': '100',
+    };
+    const ids = call.lines.map((l) => l.id);
+    const play = (late: boolean, home: boolean, from: string | null): string[] => {
+      const f = new Flags({ emit: () => {} } as never);
+      f.set('1_3_call_late', late);
+      f.set('1_3_call_home', home);
+      const start = from ? ids.indexOf(from) : 0;
+      return call.lines.slice(start).filter((l) => f.test(l.if)).map((l) => l.id.slice(4, 7));
+    };
+    const coherent = (heard: string[]): boolean => heard.every((n, k) => !ANSWERS[n] || (k > 0 && heard[k - 1] === ANSWERS[n]));
+    const doneWithin = (S['1_3'].tuning as Record<string, { value: number }>).callDoneWithin?.value ?? 2;
+    // walk, late on Cutler, home / redial at the door
+    const paths: Array<[boolean, boolean]> = [[false, false], [true, false], [true, true]];
+    for (const [late, home] of paths) {
+      const heard = play(late, home, null);
+      expect(coherent(heard), `path late=${late} home=${home}: ${heard.join()}`).toBe(true);
+      // a checkpoint restore cut it short on any line of that path: the redial
+      for (let k = 0; k < heard.length; k++) {
+        const at = ids.findIndex((id) => id.slice(4, 7) === heard[k]);
+        const r = callResume(ids, at, doneWithin, '1_3_080_leah');
+        if (r.done) continue;
+        const again = play(late || r.late, home && !r.late, r.from);
+        expect(coherent(again), `resume at ${heard[k]} (late=${late} home=${home}): ${again.join()}`).toBe(true);
+        expect(again[0]).toBe('010');
+        // what she had not heard yet is still heard
+        for (const rest of heard.slice(k + 1)) expect(again).toContain(rest);
+      }
+    }
+    // nothing saved: the whole call
+    expect(callResume(ids, -1, doneWithin, '1_3_080_leah')).toEqual({ from: ids[0], done: false, late: false, alleyOpen: false });
   });
 
   it('the door (Jump 1) is not offered while the call is on the line', () => {

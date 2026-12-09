@@ -137,8 +137,10 @@ test_call__OnEnd__0,DT_DialogueSequences,test_call,OnEnd,0,objective,test_done,,
 1_3_call__OnEnd__0,DT_DialogueSequences,1_3_call,OnEnd,0,flag,,1_3_call_done,False,True,0,,,,,-1,-1,,False,False
 1_5_call__OnAnswer__0,DT_DialogueSequences,1_5_call,OnAnswer,0,flag,,1_5_answered,False,True,0,,,,,-1,-1,,False,False
 1_5_call__OnAnswer__1,DT_DialogueSequences,1_5_call,OnAnswer,1,emit,,,False,False,0,1_5.answered,,,,-1,-1,,False,False
+1_5_call__OnMissed__0,DT_DialogueSequences,1_5_call,OnMissed,0,emit,,,False,False,0,1_5.missed,,,,-1,-1,,False,False
 1_5_call__OnEnd__0,DT_DialogueSequences,1_5_call,OnEnd,0,flag,,1_5_call_over,False,True,0,,,,,-1,-1,,False,False
 1_6_call__OnAnswer__0,DT_DialogueSequences,1_6_call,OnAnswer,0,flag,,1_6_answered,False,True,0,,,,,-1,-1,,False,False
 1_6_call__OnAnswer__1,DT_DialogueSequences,1_6_call,OnAnswer,1,emit,,,False,False,0,1_6.answered,,,,-1,-1,,False,False
+1_6_call__OnMissed__0,DT_DialogueSequences,1_6_call,OnMissed,0,emit,,,False,False,0,1_6.missed,,,,-1,-1,,False,False
 1_6_call__OnEnd__0,DT_DialogueSequences,1_6_call,OnEnd,0,flag,,1_6_call_over,False,True,0,,,,,-1,-1,,False,False
 1_8_dana_call__OnEnd__0,DT_DialogueSequences,1_8_dana_call,OnEnd,0,emit,,,False,False,0,1_8.call_end,,,,-1,-1,,False,False

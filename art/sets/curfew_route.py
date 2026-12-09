@@ -487,6 +487,11 @@ bake.append({'id': 'alley_bulb', 'pos': [66.0, 3.1, -14.3], 'radius': 5.0, 'colo
 bake.append({'id': 'checkpoint', 'pos': [16.0, 2.4, -47.0], 'radius': 7.0, 'color': [0.95, 0.5, 0.18], 'wrap': 0.3, 'pow': 1.5, 'note': "the road-works trailer's amber lamp at the checkpoint"})
 # the billboard's tubes over the lot
 bake.append({'id': 'billboard', 'pos': [15.5, 7.0, 39.4], 'radius': 9.0, 'color': [0.35, 0.42, 0.5], 'wrap': 0.3, 'dir': [0, 0, -1], 'pow': 1.4, 'note': "Halcyon's billboard lit over the lot: a cold wash on the fence and the footway"})
+# the jersey barriers across Main at x 42.6 (1.1b's line, kept across the road and the north footway):
+# lamp_37_43's light thrown on along the road catches their faces (FEEL p4r10 #5: unlit, the line
+# read as an invisible wall at night), so the slab reads as a lit barrier before she reaches it
+bake.append({'id': 'barrier_main', 'pos': [39.6, 1.8, -46.9], 'radius': 5.0, 'color': [1.05, 0.58, 0.22], 'wrap': 0.4, 'dir': [1, 0, 0], 'pow': 1.0,
+             'note': "lamp_37_43's sodium carried on down Main onto the jersey barriers' west faces and tops (and the road at their feet)"})
 
 # ---------------------------------------------------------------- glow decals (night)
 
@@ -585,6 +590,36 @@ glows.append({'id': 'stoop_pool', 'color': '#ffae60', 'opacity': 0.34, 'falloff'
               'quads': [{'size': [3.6, 3.0], 'pos': [4.9, 0.163, 0.0], 'rx': -90, 'ry': 90}], 'note': "the bulb over her door, on the footway at the foot of her stoop"})
 glows.append({'id': 'alley_pool', 'color': '#bfe0c4', 'opacity': 0.26, 'falloff': 'radial', 'variant': 'night',
               'quads': [{'size': [3.4, 3.0], 'pos': [65.2, 0.163, -15.0], 'rx': -90}], 'note': "the alley's caged bulb on the slabs where the figure stands"})
+# the jersey barriers across Main (x 42.6, z -50.6..-43.2): a hazard band of red and white
+# retroreflective blocks along their west faces at knee height (touching, alternating, as road-works boards are),
+# catching the lamps, and the sodium pool carried on to their feet, so the line reads as a barrier
+# from either side, never as a lane marking or nothing (FEEL p4r10 #5)
+band_w, band_r = [], []
+for p in rows:
+    if p['asset'] != C + 'barrier_jersey' or abs(p['pos'][0] - 42.6) > 0.01:
+        continue
+    _, _, z0 = p['pos']
+    # the west faces only (the side she walks up to: past the line is out of bounds), four blocks a
+    # slab: 32 triangles in all, so 1.3's graph stays under its 100k cap
+    fx = 42.6 - 0.18
+    for k in range(4):
+        dz = -0.72 + k * 0.48
+        q = {'size': [0.48, 0.14], 'pos': [round(fx, 3), 0.55, round(z0 + dz, 3)], 'ry': -90}
+        (band_w if k % 2 == 0 else band_r).append(q)
+glows.append({'id': 'barrier_band', 'color': '#ffd9a0', 'opacity': 0.26, 'falloff': 'flat', 'variant': 'night', 'quads': band_w,
+              'note': "the white strips of the hazard band on the jersey barriers across Main (west faces): the lamps catch them, so the line reads as a barrier in the dark"})
+glows.append({'id': 'barrier_band_red', 'color': '#ff3a1c', 'opacity': 0.7, 'falloff': 'flat', 'variant': 'night', 'quads': band_r,
+              'note': "the red strips between them"})
+glows.append({'id': 'barrier_pool', 'color': '#ff9c48', 'opacity': 0.22, 'falloff': 'radial', 'variant': 'night',
+              'quads': [{'size': [3.4, 6.4], 'pos': [41.4, 0.012, -46.9], 'rx': -90}], 'note': "lamp_37_43's sodium on the wet road at the barriers' feet"})
+# the alley figure's own chest screen on the wall it faces, a step in front of it (figure_alley at
+# x 65.55 facing the back wall at x 66.5): a cold, uneven wash round its silhouette, so from the
+# alley mouth (~20 m) its dark back cuts against light instead of sinking into the dark wall
+# (FEEL p4r10 #4: it read as a lamp). The scene shows it only while the figure stands there.
+glows.append({'id': 'alley_wash', 'color': '#a6d6cc', 'opacity': 0.5, 'falloff': 'radial', 'variant': 'night',
+              'quads': [{'size': [1.9, 2.3], 'pos': [66.43, 1.3, -15.35], 'ry': -90},
+                        {'size': [1.2, 0.9], 'pos': [66.0, 0.163, -15.35], 'rx': -90, 'c': 0.6}],
+              'note': "the alley figure's chest screen on the back wall it faces and on the slabs at its feet: its silhouette against cold light from the alley mouth (shown while it stands there)"})
 glows.append({'id': 'billboard_wash', 'color': '#a8c0d8', 'opacity': 0.12, 'falloff': 'radial', 'variant': 'night',
               'quads': [{'size': [12.0, 6.0], 'pos': [15.5, 0.163, 36.5], 'rx': -90}], 'note': "Halcyon's billboard tubes on the lot's slabs"})
 

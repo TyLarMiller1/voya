@@ -125,7 +125,7 @@
     "Timeline": "escalation",
     "Order": 1,
     "Beat": "bleed",
-    "Time": 15,
+    "Time": 12,
     "Duration": 16,
     "Note": "the neighbours' suit screens come up through the walls, one by one"
   },
@@ -135,7 +135,7 @@
     "Timeline": "escalation",
     "Order": 2,
     "Beat": "hush",
-    "Time": 40,
+    "Time": 34,
     "Duration": 2.6,
     "Note": "every static source cuts to silence (the silence before)"
   },
@@ -145,7 +145,7 @@
     "Timeline": "escalation",
     "Order": 3,
     "Beat": "knock",
-    "Time": 42.6,
+    "Time": 36.6,
     "Duration": 0,
     "Note": "three slow knocks; 'Peter?' after them"
   }

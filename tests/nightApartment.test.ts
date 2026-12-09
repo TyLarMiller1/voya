@@ -212,6 +212,18 @@ describe('the call never waits long on a chore she is not doing (FEEL p4r9 #5)',
     expect(c.idle).toBe(0);
   });
 
+  it('standing at the chore without doing it counts too, at nearRate (FEEL p4r10 #7)', () => {
+    const c = new ChoreIdleClock(1.6, 0.3, 0.75);
+    for (let i = 0; i < 600; i++) c.update(1 / 60, 1.0);
+    expect(c.idle).toBeCloseTo(7.5, 1);
+    // the scenes' data: the call moves on within ~15 s of a player parked at the locks
+    for (const id of ['1_5', '1_6']) {
+      const t = S[id].tuning as Record<string, { value: number }>;
+      expect(t.choreNearIdleRate.value).toBeGreaterThan(0.5);
+      expect(t.choreIdleWait.value / t.choreNearIdleRate.value).toBeLessThanOrEqual(15);
+    }
+  });
+
   it('1.5/1.6: the tea and locks waits cap at choreIdleWait (8-10 s idle); 1.6 never waits long for the window', () => {
     const S = (scenes as unknown as { scenes: Record<string, SceneDef> }).scenes;
     const D = dialogue as unknown as DialogueData;

@@ -9692,11 +9692,11 @@ async function curfewCallPaths(browser) {
   const hinted = await until(page, () => window.__game.hud.hintShown === 'door_call', null, WAIT);
   const first = await until(page, () => window.__cp.lines.length >= 2, null, WAIT);
   const at = await page.evaluate(() => ({ lines: window.__cp.lines.slice(), obj: window.__game.objectives.current, late: window.__game.flags.get('1_3_call_late'), home: window.__game.flags.get('1_3_call_home') }));
-  check('1.3 late at her door: answered, the call goes from "Tell me you\'re inside" to the suit talk (no "Four blocks"); the way home is the objective; a hint says Peter is on the line', hinted && first && at.lines[0] === '1_3_010_peter' && at.lines[1] === '1_3_040_leah' && at.late === true && at.home === true && at.obj === '1_3_get_home', JSON.stringify({ hinted, ...at }));
+  check('1.3 late at her door: answered, the call goes from "Tell me you\'re inside" to "Four blocks" (FEEL p4r10 #1: "It\'s on." needs its question); the way home is the objective; a hint says Peter is on the line', hinted && first && at.lines[0] === '1_3_010_peter' && at.lines[1] === '1_3_020_leah' && at.late === true && at.home === true && at.obj === '1_3_get_home', JSON.stringify({ hinted, ...at }));
   const done = await until(page, () => window.__game.flags.get('1_3_call_done') === true, null, WAIT * 2);
   const prompt = await until(page, () => window.__game.interaction.target?.id === '1_3_door', null, WAIT);
   const heard = await page.evaluate(() => window.__cp.lines.slice());
-  check('1.3 late at her door: the call plays the suit talk and Unity Night (FEEL p4r8 #5) but not "Four blocks" nor the alley talk two streets on (FEEL p4r9 #6: 080-110 carry `if: not 1_3_call_home`); it ends, 1_3_call_done, her door is offered', done && prompt && heard.join() === '1_3_010_peter,1_3_040_leah,1_3_050_peter,1_3_060_leah,1_3_070_peter', JSON.stringify({ done, prompt, heard }));
+  check('1.3 late at her door: the call plays "Four blocks", the suit talk and Unity Night (FEEL p4r10 #1, p4r8 #5) but not the alley talk two streets on (FEEL p4r9 #6: 080-110 carry `if: not 1_3_call_home`); it ends, 1_3_call_done, her door is offered', done && prompt && heard.join() === '1_3_010_peter,1_3_020_leah,1_3_030_peter,1_3_040_leah,1_3_050_peter,1_3_060_leah,1_3_070_peter', JSON.stringify({ done, prompt, heard }));
   check('no console errors (1.3 call ignored)', page.errors.length === 0, page.errors.join('\n'));
   await page.close();
 
@@ -10003,6 +10003,14 @@ async function longNightSlamFraming(browser) {
         w.hitT = s.t;
         w.hit = { head: ndc(head), chest: ndc(chest), eye: +cam.position.y.toFixed(2), gap: +(cam.position.z - s.slamFigure.position.z).toFixed(2) };
       }
+      // a beat into the press (FEEL p4r10 #2): the wrists at the glass (the palms' skin ~3 cm on), level with its head, wide of it
+      if (w.hitT >= 0 && !w.palms && s.t - w.hitT >= 0.15) {
+        const glassZ = s.slamFigure.position.z + 0.35;
+        const hv = s.slamFigure.getObjectByName('head').getWorldPosition(new V());
+        const pl = ['l', 'r'].map((k) => s.slamFigure.getObjectByName('hand_' + k).getWorldPosition(new V()));
+        w.palms = { gap: pl.map((p) => +(glassZ - p.z).toFixed(3)), up: pl.map((p) => +(p.y - (hv.y - 0.25)).toFixed(2)), apart: +Math.abs(pl[0].x - pl[1].x).toFixed(2) };
+      }
+      if (w.goneT >= 0 && !w.smear) w.smear = { placed: s.smear.placed, shown: s.smear.meshes.filter((m) => m.visible).length, opacity: +s.smear.material.opacity.toFixed(2) };
       if (w.hitT >= 0 && w.reelT < 0 && s.fallT >= 0) w.reelT = s.t;
       if (w.hitT >= 0 && w.goneT < 0 && !s.slamFigure.visible) w.goneT = s.t;
       if (s.fallT >= 0 && cam.position.y < 1.0 && s.slamFigure.visible) w.visibleLow++;
@@ -10021,7 +10029,129 @@ async function longNightSlamFraming(browser) {
   check('1.7 Jump 2 framing: on the hit her eye is stooped in under the blind, its head in the upper half of the frame and its chest below it filling most of the height (FEEL p4r9 #3)',
     ok && hit && r.hit && r.hit.head > 0.05 && r.hit.head < 0.5 && r.hit.chest > 0.45 && r.hit.chest < 0.95 && span > 0.35, JSON.stringify(r.hit));
   check('1.7 Jump 2: its face held on the glass 0.35-0.45 s before she reels; gone as she goes down, the window empty over her on the floor', cut && hold >= 0.33 && hold <= 0.5 && r.goneT > 0 && r.visibleLow === 0, JSON.stringify({ hold: +hold.toFixed(2), gone: +(r.goneT - r.hitT).toFixed(2), visibleLow: r.visibleLow }));
+  check('1.7 Jump 2: its palms flat on the glass at its head\'s height either side of it, not raised in the air (FEEL p4r10 #2), and its palm prints and face mist left on the pane after it is gone',
+    !!r.palms && r.palms.gap.every((g) => g > 0 && g < 0.08) && r.palms.up.every((u) => u > -0.2) && r.palms.apart > 0.35 && !!r.smear && r.smear.placed && r.smear.shown === 3 && r.smear.opacity > 0.5, JSON.stringify({ palms: r.palms, smear: r.smear }));
   check('no console errors (1.7 slam framing)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+}
+
+/**
+ * 1.3's jersey barriers across Main at x 42.6 (FEEL p4r10 #5: unlit, the line read as an invisible
+ * wall at night): from the road west of them their faces carry the reflective band (sets.json
+ * curfew_route glows barrier_band, their west faces) and the lamp's light (bake barrier_main), so the
+ * barrier's face reads lighter than with the band off, and is not near-black.
+ */
+async function curfewBarrierLit(browser) {
+  const page = await newPage(browser, '1_3-barrier-lit');
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=1_3`);
+  const ok = await inPlay(page, WAIT * 2);
+  await until(page, () => window.__game.fade.level < 0.05, null, WAIT * 2);
+  const data = await page.evaluate(() => {
+    const set = window.__game.data.sets.sets.curfew_route;
+    const band = set.glows.find((g) => g.id === 'barrier_band');
+    const bake = (set.bake.night ?? []).find((b) => b.id === 'barrier_main');
+    const s = window.__game.scenes.current;
+    const red = set.glows.find((g) => g.id === 'barrier_band_red');
+    return { quads: (band?.quads.length ?? 0) + (red?.quads.length ?? 0), bake: !!bake, mesh: !!s.glows.get('barrier_band') };
+  });
+  await look(page, 36, 0, -47, -90, -4);
+  await frames(page, 4);
+  const sample = () => page.evaluate(async () => {
+    const g = window.__game;
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    const R = g.renderer, cam = g.activeCamera;
+    const buf = new Uint8Array(320 * 240 * 4);
+    R.webgl.readRenderTargetPixels(R.ps1Target, 0, 0, 320, 240, buf);
+    const V = cam.position.constructor;
+    let sum = 0, n = 0;
+    for (const z of [-49.6, -47.75, -45.9, -44.2]) {
+      const v = new V(42.42, 0.55, z).project(cam);
+      const px = Math.round((v.x * 0.5 + 0.5) * 320), py = Math.round((v.y * 0.5 + 0.5) * 240);
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -2; dx <= 2; dx++) {
+        const x = px + dx, y = py + dy;
+        if (x < 0 || y < 0 || x >= 320 || y >= 240) continue;
+        const i = (y * 320 + x) * 4;
+        sum += 0.299 * buf[i] + 0.587 * buf[i + 1] + 0.114 * buf[i + 2];
+        n++;
+      }
+    }
+    return n ? +(sum / n).toFixed(1) : -1;
+  });
+  const lit = await sample();
+  await page.evaluate(() => { const s = window.__game.scenes.current; s.glows.get('barrier_band').mesh.visible = false; s.glows.get('barrier_band_red').mesh.visible = false; });
+  const bare = await sample();
+  await page.evaluate(() => { const s = window.__game.scenes.current; s.glows.get('barrier_band').mesh.visible = true; s.glows.get('barrier_band_red').mesh.visible = true; });
+  await shot(page, 'curfew-barrier-lit.png');
+  check('1.3 the jersey barriers across Main read as a barrier at night (FEEL p4r10 #5): a red and white hazard band along their west faces (16 blocks), the lamp\'s light baked on them, their faces lighter with it than without and not near-black',
+    ok && data.quads === 16 && data.bake && data.mesh && lit >= bare + 4 && lit >= 18, JSON.stringify({ ...data, lit, bare }));
+  // the alley figure's screen on its wall (FEEL p4r10 #4): shown with the figure only
+  await page.evaluate(() => window.__game.events.emit('custom', { event: '1_3.figure_arm' }));
+  await aim(page, [56.2, 0.15, -15.2], [70, 1.6, -40]);
+  const up = await until(page, () => window.__game.scenes.current.figAt === 1, null, WAIT);
+  await aim(page, [46.5, 0.15, -15.3], [65.55, 1.2, -15.35]);
+  await frames(page, 4);
+  const wash = await page.evaluate(() => { const s = window.__game.scenes.current; return { figAt: s.figAt, wash: s.alleyWash?.mesh.visible === true }; });
+  await shot(page, 'curfew-alley-figure-wash.png');
+  check('1.3 the alley figure stands against its own screen\'s wash on the wall it faces (FEEL p4r10 #4: it read as a lamp), shown with it', up && wash.figAt === 1 && wash.wash, JSON.stringify(wash));
+  check('no console errors (1.3 barrier and alley wash)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+}
+
+/**
+ * The nights' pacing (FEEL p4r10 #6, #9, #11): 1.7's night starts by itself `escalateAfter` (<= 35 s)
+ * in for a player who never calls, and with her at the window the flicker beat eases her look round
+ * to the door; a Phone press under 1.7's fade-in is not lost (it dials as the picture comes up).
+ * 1.5's speakerphone call left ringing rings out (MISSED) and rings again after `ringAgainAfter` s.
+ */
+async function nightPacing(browser) {
+  let page = await newPage(browser, 'night-pacing-1_7');
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=1_7`);
+  // a Phone press as soon as play starts, under the fade-in
+  await until(page, () => window.__game?.scenes.current?.id === '1_7' && window.__game.state === 'playing', null, WAIT * 2);
+  const fadeAtPress = await page.evaluate(() => window.__game.fade.level);
+  await page.keyboard.press('KeyF');
+  const dialled = await until(page, () => window.__game.scenes.current.dialer?.busy === true, null, WAIT);
+  check('1.7 a Phone press under the fade-in is kept and dials as the picture comes up (FEEL p4r10 #11)', dialled, JSON.stringify({ fadeAtPress, dialled }));
+  await page.close();
+
+  page = await newPage(browser, 'night-pacing-1_7b');
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=1_7`);
+  let ok = await inPlay(page, WAIT * 2);
+  await until(page, () => window.__game.fade.level < 0.05, null, WAIT * 2);
+  const esc = await page.evaluate(() => window.__game.scenes.current.n.escalateAfter);
+  // at the window, facing out (the door behind her); the clock a second short of the night
+  await look(page, -0.3, 0, -1.6, 0, 0);
+  const yaw0 = await page.evaluate(() => window.__game.player.yaw);
+  await page.evaluate(() => { const s = window.__game.scenes.current; s.t = s.n.escalateAfter - 1; });
+  const started = await until(page, () => window.__game.scenes.current.stage === 'escalation', null, WAIT);
+  const turned = await until(page, (y0) => Math.abs(window.__game.player.yaw - y0) > (70 * Math.PI) / 180, yaw0, WAIT);
+  const yaw1 = await page.evaluate(() => window.__game.player.yaw);
+  await shot(page, 'night-1_7-flicker-look.png');
+  check('1.7 the night starts by itself within 35 s for a player who never calls, and at the window the flicker eases her look round toward the door (FEEL p4r10 #6)',
+    ok && esc <= 35 && started && turned, JSON.stringify({ esc, started, turned, yaw0: +yaw0.toFixed(2), yaw1: +yaw1.toFixed(2) }));
+  check('no console errors (1.7 pacing)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+
+  page = await newPage(browser, 'night-pacing-1_5');
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=1_5`);
+  await until(page, () => window.__game?.scenes.current?.id === '1_5' && window.__game.cutscenes.playing === '1_5_open', null, WAIT * 2);
+  const data = await page.evaluate(() => {
+    const g = window.__game;
+    const call = g.data.dialogue.sequences['1_5_call'].phoneCall;
+    const r = { maxRings: call.ring.maxRings, again: g.scenes.current.tune.ringAgainAfter, missed: (call.onMissed ?? []).length };
+    // quicker for the test: one ring cycle, a 2 s pause
+    call.ring.maxRings = 1;
+    g.scenes.current.tune.ringAgainAfter = 2;
+    return r;
+  });
+  await page.evaluate(() => window.__game.cutscenes.skip());
+  ok = await inPlay(page);
+  const rang = await until(page, () => window.__game.dialogue.ringing, null, WAIT * 2);
+  const missed = await until(page, () => window.__game.dialogue.missed, null, WAIT * 2);
+  const again = await until(page, () => window.__game.dialogue.ringing, null, WAIT * 2);
+  check('1.5 his speakerphone call left ringing rings out after ring.maxRings (MISSED) and rings again ringAgainAfter s later: never a ring forever, never a dead end (FEEL p4r10 #9)',
+    ok && data.maxRings >= 3 && data.maxRings <= 6 && data.again > 0 && data.missed > 0 && rang && missed && again, JSON.stringify({ ...data, rang, missed, again }));
+  check('no console errors (1.5 ring out)', page.errors.length === 0, page.errors.join('\n'));
   await page.close();
 }
 
@@ -10988,14 +11118,14 @@ async function nightCheckpointRestores(browser) {
   const later = await page.evaluate(() => ({ isOn: window.__game.suit.isOn, power: window.__game.suit.powerNow, level: window.__game.suit.level }));
   check('night restores: the suit stays on after the fade-in (the systems did not reset it after enter)', later.isOn && later.power === 1 && later.level > 0, JSON.stringify(later));
   check('night restores: what she saw comes back from the save (1_3_saw_figure)', at.saw === true, JSON.stringify(at));
-  // Peter rings again; the call picks up at the line she was hearing and runs to its end
-  // one line before the one she was hearing (a reply comes back with its question: FEEL p4r7 #4)
-  const want = await page.evaluate((i) => window.__game.data.dialogue.sequences['1_3_call'].lines[Math.max(0, i - 1)].id, save.line ?? 0);
+  // Peter rings again; the call opens on his first line (a fresh ring: no reply ever comes back
+  // without its question, FEEL p4r7 #4, p4r10 #1) and runs to its end
+  const want = '1_3_010_peter';
   const rings = await until(page, () => window.__game.dialogue.currentOn('phone') === '1_3_call' && window.__game.dialogue.ringing, null, WAIT * 2);
   await page.keyboard.press('KeyF');
   const first = await until(page, (w) => window.__game.dialogue.currentLine !== null, want, WAIT);
   const firstLine = await page.evaluate(() => window.__game.dialogue.currentLine);
-  check("night restores: Peter rings again after the restore and the call resumes one line before the saved one", rings && first && firstLine === want, JSON.stringify({ rings, firstLine, want }));
+  check("night restores: Peter rings again after the restore and the call opens on his first line (no reply without its question)", rings && first && firstLine === want, JSON.stringify({ rings, firstLine, want }));
   const done = await until(page, () => window.__game.flags.get('1_3_call_done') === true, null, WAIT * 4);
   check('night restores: the resumed call plays to its end (1_3_call_done)', done);
   check('no console errors (night restores, 1.3)', page.errors.length === 0, page.errors.join('\n'));
@@ -11267,7 +11397,7 @@ const RENAMED_CHECKS = {
           await firefox.launch({ firefoxUserPrefs: { 'webgl.force-enabled': true, 'media.autoplay.default': 0 } })
         : await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
     const ONLY = process.env.SMOKE_ONLY ? process.env.SMOKE_ONLY.split(',').map((s) => s.trim()) : null;
-    const CHECKS = { browserBasics, allocationRate, testRoomViewGated, robustness, staleSaveAndFrameStats, saves, titleLoadAndHints, assetReleaseAndPadPrompt, chunkFailureAndSharedTextures, cityWindows, characterKits, characterSuitScreens, characterLightAndBreath, characterSmoothFaces, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, peterHomeStaging, peterHomeGreetings, peterHomeExchangeAndDoors, peterHomeTuningAndBackStepKey, peterHomeHallAndOpening, peterHomeBackStep, peterHomeGoals, setLayouts, setDressing, foleyPlaceholders, prologueP1, prologueP2, prologueFixes, prologueClosetToP2, walkToWork, walkToWorkFixes, walkToWorkEdges, walkToWorkSignLineAndWalkers, stayBrightWindowAndLeave, stayBrightSourceLighting, stayBrightTvAndLockRecheck, walkToWorkStillFigure, walkToWorkLookedAtLines, okoyeShop, okoyeBench, stayBright, stayBrightScare, cutscene, sceneFeelBroadcastAndDusk, fpArms, sceneDataStaging, prologueCrackAndSkip, prologueOpeningRoom, titleKeyArt, quitToTitle, quitConfirm, okoyeShopDusk, menuBackdropAndPlayTime, firstPersonHeldProps, prologueCandleCarryAndInserts, menuClockAndPauseObjective, heldPropsWarm, noCompileInCutscenes, nextScenePrefetch, stayBrightMarksAndDaylight, walkToWorkStoop, titleNoticeBenchAndEnd, prologueOpeningFraming, prologueCrackFraming, prologueOpeningGaze, pillarboxSurround, okoyeFaceKey, castFaceShading, apartmentDoorSeams, stayBrightObjectiveAfterBroadcast, streetCaptionsPaced, streetThreatCaptionsDrop, captionsClearOnSceneChange, validatorDebugOnly, closetRailVisible, controlsHintTiming, openingExamines, firstPersonHands, faceExpressions, peterHomeCountByHeading, peterHomeRound2AndCarry, peterHomeStarStickerAndCloth, peterHomeBackStepFaceFill, spawnLookAround, stayBrightNoPromptBeforeControl, interactFocusHysteresis, walkToWorkEnterShotClean, apartmentDressingForm, padGlyphFamilies, hudPlates, okoyeBurstFramed, promptClearAndHintAgain, ps1Materials, sceneTriangleBudget, benchRoute, cutsceneSkipHintAfterBlack, prologueHeldSetAndSilence, prologueDawnRise, stayBrightStareAndOneRecheck, walkToWorkSpawnAndHopscotch, longNight, morningAfter, nightTwoAmCall, nightLastCall, suitOverlay, scareLibrary, curfewWalk, nightCheckpointRestores, curfewDoorMirror, curfewDoorFromSteps, longNightRedialReachesKnock, curfewRouteWalk, phonePanelStates, walkableFloodFill, curfewCallNeverLost, longNightSlamAlways, nightDreadBeats, curfewHarlowLookBack, longNightDeadLine, curfewCallPaths, nightSkippedChores, longNightKnockAndGlass, curfewStoopRingsSettle, nightWindowFirstFigure, nightLastCallFreezeAnywhere, nightIdleChoreWaits, nightWindowFigureFramed, longNightSuitHookClear, longNightSlamFraming };
+    const CHECKS = { browserBasics, allocationRate, testRoomViewGated, robustness, staleSaveAndFrameStats, saves, titleLoadAndHints, assetReleaseAndPadPrompt, chunkFailureAndSharedTextures, cityWindows, characterKits, characterSuitScreens, characterLightAndBreath, characterSmoothFaces, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, peterHomeStaging, peterHomeGreetings, peterHomeExchangeAndDoors, peterHomeTuningAndBackStepKey, peterHomeHallAndOpening, peterHomeBackStep, peterHomeGoals, setLayouts, setDressing, foleyPlaceholders, prologueP1, prologueP2, prologueFixes, prologueClosetToP2, walkToWork, walkToWorkFixes, walkToWorkEdges, walkToWorkSignLineAndWalkers, stayBrightWindowAndLeave, stayBrightSourceLighting, stayBrightTvAndLockRecheck, walkToWorkStillFigure, walkToWorkLookedAtLines, okoyeShop, okoyeBench, stayBright, stayBrightScare, cutscene, sceneFeelBroadcastAndDusk, fpArms, sceneDataStaging, prologueCrackAndSkip, prologueOpeningRoom, titleKeyArt, quitToTitle, quitConfirm, okoyeShopDusk, menuBackdropAndPlayTime, firstPersonHeldProps, prologueCandleCarryAndInserts, menuClockAndPauseObjective, heldPropsWarm, noCompileInCutscenes, nextScenePrefetch, stayBrightMarksAndDaylight, walkToWorkStoop, titleNoticeBenchAndEnd, prologueOpeningFraming, prologueCrackFraming, prologueOpeningGaze, pillarboxSurround, okoyeFaceKey, castFaceShading, apartmentDoorSeams, stayBrightObjectiveAfterBroadcast, streetCaptionsPaced, streetThreatCaptionsDrop, captionsClearOnSceneChange, validatorDebugOnly, closetRailVisible, controlsHintTiming, openingExamines, firstPersonHands, faceExpressions, peterHomeCountByHeading, peterHomeRound2AndCarry, peterHomeStarStickerAndCloth, peterHomeBackStepFaceFill, spawnLookAround, stayBrightNoPromptBeforeControl, interactFocusHysteresis, walkToWorkEnterShotClean, apartmentDressingForm, padGlyphFamilies, hudPlates, okoyeBurstFramed, promptClearAndHintAgain, ps1Materials, sceneTriangleBudget, benchRoute, cutsceneSkipHintAfterBlack, prologueHeldSetAndSilence, prologueDawnRise, stayBrightStareAndOneRecheck, walkToWorkSpawnAndHopscotch, longNight, morningAfter, nightTwoAmCall, nightLastCall, suitOverlay, scareLibrary, curfewWalk, nightCheckpointRestores, curfewDoorMirror, curfewDoorFromSteps, longNightRedialReachesKnock, curfewRouteWalk, phonePanelStates, walkableFloodFill, curfewCallNeverLost, longNightSlamAlways, nightDreadBeats, curfewHarlowLookBack, longNightDeadLine, curfewCallPaths, nightSkippedChores, longNightKnockAndGlass, curfewStoopRingsSettle, nightWindowFirstFigure, nightLastCallFreezeAnywhere, nightIdleChoreWaits, nightWindowFigureFramed, longNightSuitHookClear, longNightSlamFraming, curfewBarrierLit, nightPacing };
     try {
       if (ONLY) {
         for (const name of ONLY) {
@@ -11374,6 +11504,8 @@ const RENAMED_CHECKS = {
       await nightWindowFigureFramed(browser);
       await longNightSuitHookClear(browser);
       await longNightSlamFraming(browser);
+      await curfewBarrierLit(browser);
+      await nightPacing(browser);
       await okoyeBench(browser);
       await okoyeShopDusk(browser);
       await menuBackdropAndPlayTime(browser);

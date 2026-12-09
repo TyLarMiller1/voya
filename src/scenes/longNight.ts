@@ -12,6 +12,7 @@ import { NightClock } from './apartmentNight/nightClock';
 import { Peephole } from './apartmentNight/peephole';
 import { ScreenBleed, staticBreath } from './apartmentNight/screenBleed';
 import { LandingBulb } from './apartmentNight/landingBulb';
+import { GlassSmear } from './apartmentNight/glassSmear';
 import { SCARE_ASSETS } from '../scares/ScareSystem';
 import { SUIT_ASSETS } from '../suit/SuitOverlay';
 
@@ -53,7 +54,7 @@ import { SUIT_ASSETS } from '../suit/SuitOverlay';
  *  5. Her suit on its hook flicks on by itself (a warning crackle, then the burst): its static
  *     fills the room (the loop at the hook, the picture's static, its screen bright, the light it
  *     throws on the boards and the wall). She comes to from the time cut facing the hook, and on
- *     the crackle, if it is out of her view, her look eases toward it (suitLookPull: FEEL p4r8 #2,
+ *     the crackle, if it is out of her view, her look eases toward it (lookPull: FEEL p4r8 #2,
  *     it played off-frame), so the burst is seen. Pull the plug (interactable at the charger, mark
  *     apt_charger; the charger's LED goes out): it keeps playing for `suitDieAfter` s, then dies.
  *  6. Silence; a second time cut to 6:07 and the first grey of dawn (the window light, the sky,
@@ -115,6 +116,7 @@ export default class LongNight extends BaseScene {
     'sfx.apt.knock', 'sfx.apt.neighbours', 'sfx.apt.suit.wake', 'sfx.apt.suit.burst', 'sfx.apt.suit.static', 'sfx.apt.suit.dead',
     'sfx.apt.plug.yank', 'amb.apt.dawn.birds', ...SCARE_ASSETS, ...SUIT_ASSETS,
     'sfx.phone.ringback', 'sfx.phone.pickup', 'sfx.voice.murmur', 'sfx.footstep.wood',
+    'tex.glass.smear',
     'sfx.apt.tv.power', 'sfx.apt.locks.recheck', 'sfx.apt.photo.touch', 'sfx.apt.lock.bolt', 'sfx.apt.lock.knob', 'sfx.apt.lock.chain',
   ];
 
@@ -145,12 +147,20 @@ export default class LongNight extends BaseScene {
   private bulbMat!: THREE.MeshLambertMaterial;
   private hallFigure!: THREE.Object3D;
   private slamFigure!: THREE.Object3D;
+  private smear!: GlassSmear;
   /** The suit's chest screen on the hook (its standby static: ApartmentSet's material). */
   private suitScreen: THREE.MeshLambertMaterial | null = null;
   /** Seconds the suit's burst has waited for her to look at the hook (-1: not waiting). */
   private burstWaitT = -1;
-  /** Seconds the soft look toward the hook has run on the warning crackle (-1: none; suitLookPull). */
+  /** Seconds the soft look assist has run (-1: none; lookPull): the hook on the warning crackle, the door on the flicker, the wall on the bleed. */
   private lookAssistT = -1;
+  /** What the look assist eases her toward (the suit's hook; the door on the flicker; the bleed's wall). */
+  private readonly lookAt = new THREE.Vector3();
+  /** The look assist's length and rate this time (suitLookAssist / beatLookAssist ...). */
+  private lookDur = 0;
+  private lookRate = 0;
+  /** The stage the look assist belongs to: it lets go when the stage moves on. */
+  private lookStage: Stage = 'suit';
   private burstWarnT = 0;
   /** The hung suit's chest (mark apt_suit, the screen a little under the hanger). */
   private readonly suitHook: [number, number, number] = [0, 0, 0];
@@ -277,6 +287,8 @@ export default class LongNight extends BaseScene {
     t('peepFigureLight', 0.4); t('peepScreenGain', 0.2);
     t('suitBurstSpill', 1.8); t('suitBurstSurge', 1.4); t('suitBurstStatic', 0.5);
     t('knockNearDb', -12); t('knockNearFrom', 3.5); t('knockNearFull', 1.5);
+    t('smearAfter', 0.12); t('smearFadeIn', 0.25); t('slamGlow', 1.6);
+    t('beatLookAssist', 1.6); t('beatLookRate', 2.2); t('beatLookDeg', 60);
 
     {
       const h = this.mark('apt_suit').pos;
@@ -326,6 +338,10 @@ export default class LongNight extends BaseScene {
     const sf = this.mark('apt_slam_figure');
     this.slamFigure = this.addModel('model.figure', sf.pos, sf.yaw);
     this.slamFigure.visible = false;
+    // what it leaves on the glass (FEEL p4r10 #2): its palm prints and the mist of its face
+    this.smear = new GlassSmear(this.scene, ctx.assets.getTexture('tex.glass.smear'), this.n.smearFadeIn);
+    this.own(this.smear.material);
+    for (let i = 0; i < this.smear.meshes.length; i++) this.ownGeometry(this.smear.meshes[i], this.smear.meshes[i].geometry as THREE.BufferGeometry);
 
     this.dialer = new PhoneDialer(ctx);
 
@@ -637,9 +653,19 @@ export default class LongNight extends BaseScene {
         this.bulb.flicker(true);
         this.buzz?.setVolume(this.buzzVol * 2.2, 1.5);
         this.caption('sfx.apt.landing.buzz');
+        // the light under the door: if she is turned away, her head comes round to it
+        {
+          const d = this.mark('apt_peephole').pos;
+          this.beatLook(ctx, d[0], d[1] - 0.45, d[2]);
+        }
         break;
       case 'bleed':
         this.bleedOn = true;
+        // the landing wall's glow (its first quad): turned away, her head comes round to it
+        {
+          const q = (this.def.glows ?? []).find((g) => g.id === 'bleed_south')?.quads?.[0]?.pos;
+          if (q) this.beatLook(ctx, q[0], q[1], q[2]);
+        }
         this.bleed.to(1, duration || 16);
         this.glassBleed.to(1, duration || 16);
         for (let i = 0; i < 3; i++) {
@@ -815,8 +841,8 @@ export default class LongNight extends BaseScene {
     this.stage = 'suit';
     this.playSound('suit_wake');
     if (this.suitScreen) this.screenGain(this.suitScreen, this.suitScreenBase * 2.5);
-    // on the crackle her head turns toward it if it is out of her view (suitLookPull)
-    if (!this.hookInView(this.ctx)) this.lookAssistT = 0;
+    // on the crackle her head turns toward it if it is out of her view (lookPull)
+    if (!this.hookInView(this.ctx)) this.startLookAssist(this.suitHook[0], this.suitHook[1], this.suitHook[2], this.n.suitLookAssist, this.n.suitLookRate);
     if (!(await this.wait(this.n.suitWarnToBurst))) return;
     // the burst waits for her eyes: the crackle by the door again every `suitWarnAgain` s until the
     // hook is within `suitViewDeg` of her view, in the clear (she turns to it), or `suitBurstWait` s
@@ -831,24 +857,51 @@ export default class LongNight extends BaseScene {
   }
 
   /**
-   * The warning crackle with the hook out of her view: her head eases toward it (FEEL p4r8 #2), a
-   * damped pull at `suitLookRate` /s that fades in over 0.4 s and lets go after `suitLookAssist` s
-   * or once the hook is in view; never a snap and never a lock (her own look still turns her).
+   * Ease her look toward (x, y, z) for `dur` s at `rate` (1/s of the remaining angle) in this stage:
+   * the suit's warning crackle with the hook out of view (FEEL p4r8 #2), and the escalation's
+   * flicker and bleed with the door behind her (FEEL p4r10 #6: a window-watcher saw them only as a
+   * faint blob in the glass). Allocation-free.
    */
-  private suitLookPull(dt: number, ctx: GameContext): void {
+  private startLookAssist(x: number, y: number, z: number, dur: number, rate: number): void {
+    this.lookAt.set(x, y, z);
+    this.lookDur = dur;
+    this.lookRate = rate;
+    this.lookStage = this.stage;
+    this.lookAssistT = 0;
+  }
+
+  /** An escalation beat behind her (more than `beatLookDeg` off her view): her head eases round to it. */
+  private beatLook(ctx: GameContext, x: number, y: number, z: number): void {
+    ctx.player.camera.getWorldPosition(_v);
+    ctx.player.camera.getWorldDirection(_w2b);
+    _w.set(x - _v.x, 0, z - _v.z).normalize();
+    _w2b.y = 0;
+    _w2b.normalize();
+    if (_w.dot(_w2b) > Math.cos(THREE.MathUtils.degToRad(this.n.beatLookDeg))) return;
+    this.startLookAssist(x, y, z, this.n.beatLookAssist, this.n.beatLookRate);
+  }
+
+  /**
+   * The look assist: a damped pull that fades in over 0.4 s and lets go after its length, once the
+   * stage moves on, or while her look is locked; never a snap and never a lock (her own look still
+   * turns her).
+   */
+  private lookPull(dt: number, ctx: GameContext): void {
     this.lookAssistT += dt;
-    if (this.lookAssistT > this.n.suitLookAssist || this.stage !== 'suit' || !ctx.input.canLook) {
+    if (this.lookAssistT > this.lookDur || this.stage !== this.lookStage || !ctx.input.canLook) {
       this.lookAssistT = -1;
       return;
     }
     const p = ctx.player;
     p.camera.getWorldPosition(_v);
-    const yaw = this.yawToHook(_v, p.yaw);
-    const horiz = Math.hypot(this.suitHook[0] - _v.x, this.suitHook[2] - _v.z);
-    const pitch = Math.atan2(this.suitHook[1] - _v.y, Math.max(0.3, horiz));
+    const a = this.lookAt;
+    let yaw = Math.atan2(-(a.x - _v.x), -(a.z - _v.z));
+    yaw += Math.round((p.yaw - yaw) / (Math.PI * 2)) * Math.PI * 2;
+    const horiz = Math.hypot(a.x - _v.x, a.z - _v.z);
+    const pitch = Math.atan2(a.y - _v.y, Math.max(0.3, horiz));
     const fadeIn = Math.min(1, this.lookAssistT / 0.4);
-    const fadeOut = Math.min(1, (this.n.suitLookAssist - this.lookAssistT) / 0.5);
-    const k = (1 - Math.exp(-this.n.suitLookRate * dt)) * fadeIn * fadeIn * (3 - 2 * fadeIn) * Math.max(0, fadeOut);
+    const fadeOut = Math.min(1, (this.lookDur - this.lookAssistT) / 0.5);
+    const k = (1 - Math.exp(-this.lookRate * dt)) * fadeIn * fadeIn * (3 - 2 * fadeIn) * Math.max(0, fadeOut);
     p.yaw += (yaw - p.yaw) * k;
     p.pitch += (pitch - p.pitch) * k;
   }
@@ -1009,6 +1062,9 @@ export default class LongNight extends BaseScene {
     if (!(await this.wait(this.leanDur))) return;
     // Jump 2 (scares.json 1_7_window_slam): the figure hits the pane (its take from the top), the
     // shudder, the slam, the sting; the hit knocks through her view
+    // pressed to the glass its screen's spill and the dawn behind it catch its outline harder
+    // (the hood's rim, the shoulders: FEEL p4r10 #2, the head read as a featureless hole)
+    setFigureGlow(fig, this.n.slamGlow);
     if (this.slamTake) {
       this.slamTake.action.reset().play();
       this.slamTake.mixer.update(0);
@@ -1023,7 +1079,12 @@ export default class LongNight extends BaseScene {
     // `slamFallAfter` s first (FEEL p4r9 #3: 0.22 s was too short to register); the scare's `hold`
     // (scares.json, 0.45 s) takes the figure a breath into the reel, so the window over her on the
     // floor is empty
-    if (!(await this.wait(this.n.slamFallAfter))) return;
+    // its palms and face print the glass where they pressed (from its own bones, a beat into
+    // the press), and the prints stay after it is gone
+    const smearAt = Math.min(this.n.smearAfter, this.n.slamFallAfter);
+    if (!(await this.wait(smearAt))) return;
+    this.smear.place(fig, fm.pos[2] + SLAM_CONTACT + 0.004);
+    if (!(await this.wait(this.n.slamFallAfter - smearAt))) return;
     const back = this.n.slamRecoilBack;
     this.camC.set(this.camB.x + 0.06, this.camB.y - this.n.slamFallDrop, this.camB.z + back);
     const win = this.slamLook;
@@ -1062,6 +1123,7 @@ export default class LongNight extends BaseScene {
     const calm = !!ctx.settings.get('reduceFlashing');
     const wasBusy = this.dialer.busy;
     this.dialer.update(dt);
+    this.smear.update(dt);
     this.clock.calm = calm;
     this.clock.update(dt);
     this.dialer.screen.setClock(this.clock.minutes);
@@ -1079,9 +1141,10 @@ export default class LongNight extends BaseScene {
     if (canCall && (phonePressed || this.callQueued)) {
       this.callQueued = false;
       void this.call(ctx);
-    } else if (phonePressed && !wasBusy && !this.dialer.busy && ctx.fade.level < 0.9 && ctx.state === 'playing') {
+    } else if (phonePressed && !wasBusy && !this.dialer.busy && ctx.state === 'playing') {
+      // (a press under the fade-in waits too: it dials as the picture comes up, FEEL p4r10 #11)
       if (beforeHush) this.callQueued = true;
-      else if (DEAD_LINE_STAGES.has(this.stage)) this.dialer.deadLine(this.speakerName('peter'));
+      else if (DEAD_LINE_STAGES.has(this.stage) && ctx.fade.level < 0.9) this.dialer.deadLine(this.speakerName('peter'));
     }
     if (!beforeHush) this.callQueued = false;
     // the REDIAL nudge only while calling is the thing to do (not in the escalation's silences: FEEL p4r3 #7)
@@ -1089,7 +1152,7 @@ export default class LongNight extends BaseScene {
       this.lastCallT = this.t;
       ctx.hud.hint(this.signalSaid && !this.danaCalled ? 'phone_dana' : 'phone_redial', { again: true });
     }
-    if (this.lookAssistT >= 0) this.suitLookPull(dt, ctx);
+    if (this.lookAssistT >= 0) this.lookPull(dt, ctx);
     // her suit's burst, held for her eyes (suitWakes)
     if (this.burstWaitT >= 0 && this.stage === 'suit') {
       this.burstWaitT += dt;
@@ -1099,7 +1162,7 @@ export default class LongNight extends BaseScene {
         this.burstWarnT = 0;
         this.playSound('suit_wake');
         // the crackle again: her look eases toward it again (still out of view, or it would have burst)
-        if (this.lookAssistT < 0) this.lookAssistT = 0;
+        if (this.lookAssistT < 0) this.startLookAssist(this.suitHook[0], this.suitHook[1], this.suitHook[2], this.n.suitLookAssist, this.n.suitLookRate);
       }
     }
     if (this.stage === 'calls' && !this.dialer.busy && !ctx.dialogue.currentOn('main')) {
