@@ -74,9 +74,20 @@ p2__birds,p2,birds,amb.p2.birds,"(X=610,Y=-260,Z=200)",0.022,300,True,"the morni
 2_1__fridge,2_1,fridge,amb.1_4.fridge_hum,"(X=150,Y=340,Z=40)",0.07,80,True,the fridge's hum: the loudest thing in the house
 2_1__kids_tv,2_1,kids_tv,amb.1_4.tv,"(X=-140,Y=470,Z=100)",0.05,120,True,"the kids' set behind their door (east of the hall), turned right down"
 2_1__clock,2_1,clock,sfx.shop.clock,"(X=-312,Y=160,Z=145)",0.3,120,False,"the hall clock's tick (tock: sfx.shop.clock.tock), one a second under the talk"
+2_2__suit_static,2_2,suit_static,sfx.2_2.suit.static,"(X=-2340,Y=7700,Z=10)",0.2,140,True,"Peter's suit hissing in the water: heard from the underpass's mouth, the reason she walks in"
+2_2__drip,2_2,drip,sfx.drip,"(X=-2260,Y=7450,Z=400)",0.35,250,False,the soffit's leak dripping into the flood (the scene plays it every few seconds)
+2_2__tube,2_2,tube,sfx.buzz.tube,"(X=-2450,Y=7650,Z=390)",0.05,200,True,the live fitting's buzz
+2_3__hum,2_3,hum,amb.shop.hum,"(X=160,Y=-50,Z=160)",1,300,True,"the shop's fluorescent hum, from the batten"
+2_3__street,2_3,street,amb.shop.street,"(X=-420,Y=-90,Z=140)",1,300,True,the street through the window glass at the blue hour (occluded)
 2_4__city,2_4,city,amb.apt.city,"(X=260,Y=-30,Z=140)",0.12,220,True,"the street three floors down at two in the morning, through the window glass"
 2_4__fridge,2_4,fridge,sfx.apt.fridge,"(X=208,Y=239,Z=90)",0.06,100,True,the fridge's compressor
 2_4__tv_hum,2_4,tv_hum,amb.apt.tv.hum,"(X=10,Y=-252.6,Z=78.2)",0.045,120,True,the set's hiss (mark apt_tv_screen)
 2_4__suit,2_4,suit,amb.apt.suit.standby,"(X=-224,Y=255,Z=145)",0.035,70,True,the suit's chest screen hissing on its charger by the door
 2_4__sirens,2_4,sirens,amb.apt.night.sirens,"(X=3000,Y=-600,Z=400)",0.04,600,True,"curfew sirens far across the city, through the glass"
 2_4__suit_dead,2_4,suit_dead,sfx.apt.suit.dead,"(X=-230,Y=255,Z=145)",0.7,140,False,the suit's screen dying as she switches it off at the wall
+2_5__city,2_5,city,amb.apt.city,"(X=260,Y=-30,Z=140)",0.12,220,True,"the street three floors down at two in the morning, through the window glass"
+2_5__fridge,2_5,fridge,sfx.apt.fridge,"(X=208,Y=239,Z=90)",0.06,100,True,the fridge's compressor
+2_5__tv_hum,2_5,tv_hum,amb.apt.tv.hum,"(X=10,Y=-252.6,Z=78.2)",0.045,120,True,the set's hiss (mark apt_tv_screen)
+2_5__tv_bed,2_5,tv_bed,amb.apt.tv.bed,"(X=10,Y=-252.6,Z=78.2)",0.05,140,True,the night programme with the sound almost all the way down
+2_5b__hum,2_5b,hum,amb.shop.hum,"(X=160,Y=-50,Z=160)",1,300,True,"the shop's fluorescent hum, from the batten (OKOYE_MIX.hum)"
+2_5b__street,2_5b,street,amb.shop.street,"(X=-420,Y=-90,Z=140)",1,300,True,the street through the window glass (occluded; OKOYE_MIX.street)

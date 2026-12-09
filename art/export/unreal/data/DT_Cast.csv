@@ -8,4 +8,6 @@ Name,Scene,Character,Model,Mark,Light,Takes,Flag,BodyHalfWidthCm,BodyHeightCm,He
 1_6__leah,1_6,leah,model.leah.home,leah_couch,leah_lamp,"(""open=A_LeahHome_SitCouch"")",,0,0,0,1,0,(),False,1,#ffffff,"several nights later: on the edge of the couch by the lamp, elbows on her knees, the mug on the table empty (the opening's first shot)"
 2_1__dana,2_1,dana,model.dana,dana_couch,dana_window,"(""base=A_Dana_SitCouch"")",,0,0,152,1,3.1,(),False,1,#ffffff,"Dana on the couch, apron off (2.1: script.md 'Dana on the couch')"
 2_1__rep,2_1,rep,model.halcyon_rep,rep_seat,rep_window,"(""base=A_HalcyonRep_SitStep"")",,0,0,166,1,5.3,(),True,0.6,#dfe6e4,"the Halcyon Rep (SK_HalcyonRep, art/build_citizens.py variant rep): spotless grey suit, his screen a soft, even white (no static)"
+2_3__okoye,2_3,okoye,model.okoye,okoye_bench,okoye_bench,(),,0,0,0,1,0,(),False,1,#ffffff,"at her shoulder by the bench, the module in front of them; his screens on, turned well down"
 2_4__leah,2_4,leah,model.leah.home,,leah_lamp,"(""open=A_LeahHome_HoldSelf"")",,0,0,0,1,0,(),False,1,#ffffff,"Leah at home, two weeks on: the opening's body where she stands (the spawn), arms folded across her middle"
+2_5b__okoye,2_5b,okoye,model.okoye,okoye,okoye,(),,0,0,0,1,0,(),False,1,#ffffff,"behind his counter, the morning after the call"

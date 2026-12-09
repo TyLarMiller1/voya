@@ -14,3 +14,6 @@ Name,Puzzle,Index,On,Line,Delay,Shot,Move,Ease,Dial,Emit
 1_2_adeyemi_cue12,1_2_adeyemi,12,burstEnd,,0,1_2_adeyemi_tune,1.1,inOut,free,
 1_2_adeyemi_cue13,1_2_adeyemi,13,lock,,0,1_2_adeyemi_bench,1.6,inOut,,
 1_2_adeyemi_cue14,1_2_adeyemi,14,text,,0,1_2_adeyemi_text,5.5,out,,
+2_3_recording_cue00,2_3_recording,0,start,,0,2_3_recording_bench,1.4,inOut,,
+2_3_recording_cue01,2_3_recording,1,start,,1.6,2_3_recording_tune,3.5,inOut,start,
+2_3_recording_cue02,2_3_recording,2,lock,,0.4,2_3_recording_listen,5,out,,

@@ -18,6 +18,7 @@
     "2_3",
     "2_4",
     "2_5",
+    "2_5b",
     "2_6",
     "2_7",
     "end"
@@ -5024,11 +5025,693 @@
     },
     "2_2": {
       "title": "Peter's Route",
-      "module": null
+      "module": "petersRoute",
+      "roomTone": 0.35,
+      "reverb": "street",
+      "fadeIn": 2.2,
+      "fadeOut": 0.8,
+      "environment": {
+        "background": "#8a9194",
+        "fog": {
+          "color": "#8a9194",
+          "near": 10.0,
+          "far": 40.0
+        },
+        "ambient": {
+          "color": "#8e989c",
+          "intensity": 0.66
+        }
+      },
+      "suit": {
+        "on": false,
+        "strength": 0.5,
+        "toggle": true
+      },
+      "spawns": {
+        "default": {
+          "pos": [
+            2.0,
+            0,
+            14.2
+          ],
+          "yaw": -150
+        }
+      },
+      "objective": "2_2_walk",
+      "lights": [
+        {
+          "id": "sky",
+          "type": "hemisphere",
+          "color": "#aab3b6",
+          "intensity": 1.2,
+          "ground": "#56504a",
+          "note": "flat grey overcast (1.1b's day)"
+        },
+        {
+          "id": "sun",
+          "type": "directional",
+          "color": "#c8cdcc",
+          "intensity": 0.65,
+          "pos": [
+            -12,
+            30,
+            34
+          ],
+          "target": [
+            20,
+            0,
+            24
+          ],
+          "note": "the sun behind the overcast: barely a direction"
+        },
+        {
+          "id": "tube",
+          "type": "point",
+          "color": "#bcd0cc",
+          "intensity": 6,
+          "pos": [
+            76.5,
+            3.75,
+            24.5
+          ],
+          "range": 8,
+          "note": "the underpass's one live fitting (SM_Underpass SOCKET_Tube), cold over the flood"
+        },
+        {
+          "id": "suit_glow",
+          "type": "point",
+          "color": "#a8bccc",
+          "intensity": 1.4,
+          "pos": [
+            77.0,
+            0.4,
+            23.4
+          ],
+          "range": 2.4,
+          "note": "Peter's screen, face-up in the water, still playing static: its light on the water and the walls (the scene breathes it with the static)"
+        }
+      ],
+      "sounds": {
+        "suit_static": {
+          "sound": "sfx.2_2.suit.static",
+          "pos": [
+            77.0,
+            0.1,
+            23.4
+          ],
+          "volume": 0.2,
+          "refDistance": 1.4,
+          "loop": true,
+          "note": "Peter's suit hissing in the water: heard from the underpass's mouth, the reason she walks in"
+        },
+        "drip": {
+          "sound": "sfx.drip",
+          "pos": [
+            74.5,
+            4.0,
+            22.6
+          ],
+          "volume": 0.35,
+          "refDistance": 2.5,
+          "note": "the soffit's leak dripping into the flood (the scene plays it every few seconds)"
+        },
+        "tube": {
+          "sound": "sfx.buzz.tube",
+          "pos": [
+            76.5,
+            3.9,
+            24.5
+          ],
+          "volume": 0.05,
+          "refDistance": 2,
+          "loop": true,
+          "note": "the live fitting's buzz"
+        }
+      },
+      "marks": {
+        "peter_suit": {
+          "pos": [
+            77.0,
+            -0.12,
+            23.4
+          ],
+          "yaw": 35,
+          "model": "model.prop.peter_suit_flooded",
+          "note": "Peter's suit where it fell, halfway through the underpass in the flood, screen up (the floor of the dip at -0.12, the water at -0.08)"
+        }
+      },
+      "triggers": [
+        {
+          "id": "2_2_noodle",
+          "shape": "box",
+          "pos": [
+            22.5,
+            1.5,
+            24.5
+          ],
+          "size": [
+            6.0,
+            3.0,
+            13.0
+          ],
+          "once": true,
+          "actions": [
+            {
+              "do": "dialogue",
+              "sequence": "2_2_noodle"
+            }
+          ]
+        },
+        {
+          "id": "2_2_bus",
+          "shape": "box",
+          "pos": [
+            33.5,
+            1.5,
+            24.5
+          ],
+          "size": [
+            4.0,
+            3.0,
+            13.0
+          ],
+          "once": true,
+          "actions": [
+            {
+              "do": "dialogue",
+              "sequence": "2_2_behind"
+            }
+          ]
+        },
+        {
+          "id": "2_2_underpass",
+          "shape": "box",
+          "pos": [
+            71.0,
+            1.5,
+            24.5
+          ],
+          "size": [
+            7.0,
+            3.0,
+            7.0
+          ],
+          "once": true,
+          "actions": [
+            {
+              "do": "emit",
+              "event": "2_2.underpass"
+            }
+          ]
+        }
+      ],
+      "interactables": [
+        {
+          "id": "2_2_scuffs",
+          "pos": [33.0, 0.05, 24.3],
+          "radius": 0.8,
+          "prompt": "Look",
+          "if": {
+            "not": {
+              "flag": "2_2_scuffs"
+            }
+          },
+          "actions": [
+            {
+              "do": "flag",
+              "key": "2_2_scuffs",
+              "value": true
+            },
+            {
+              "do": "emit",
+              "event": "2_2.clue",
+              "payload": {
+                "at": "scuffs"
+              }
+            }
+          ]
+        },
+        {
+          "id": "2_2_clip",
+          "pos": [36.6, 0.02, 24.1],
+          "radius": 0.25,
+          "prompt": "Look",
+          "if": {
+            "not": {
+              "flag": "2_2_clip"
+            }
+          },
+          "actions": [
+            {
+              "do": "flag",
+              "key": "2_2_clip",
+              "value": true
+            },
+            {
+              "do": "emit",
+              "event": "2_2.clue",
+              "payload": {
+                "at": "clip"
+              }
+            }
+          ]
+        },
+        {
+          "id": "2_2_suit",
+          "at": "peter_suit",
+          "offset": [
+            0.0,
+            0.18,
+            0.0
+          ],
+          "radius": 0.3,
+          "prompt": "Turn it over",
+          "if": {
+            "all": [
+              {
+                "flag": "2_2_saw_suit"
+              },
+              {
+                "not": {
+                  "flag": "2_2_module"
+                }
+              },
+              {
+                "not": {
+                  "flag": "2_2_turning"
+                }
+              }
+            ]
+          },
+          "actions": [
+            {
+              "do": "flag",
+              "key": "2_2_turning",
+              "value": true
+            },
+            {
+              "do": "cutscene",
+              "id": "2_2_suit"
+            }
+          ]
+        }
+      ],
+      "tuning": {
+        "underpassShade": {
+          "value": 0.5,
+          "unit": "ratio",
+          "note": "the underpass's own batches darkened by this (its concrete out of the daylight: the hemisphere and the sun light it like the street otherwise)"
+        },
+        "seeRange": {
+          "value": 9,
+          "unit": "m",
+          "note": "how far off she sees the suit in the water (the look that plays \"Oh, Peta.\")"
+        },
+        "seeDeg": {
+          "value": 14,
+          "unit": "deg",
+          "note": "the suit counts as looked at within this of the centre of her view"
+        },
+        "sawNear": {
+          "value": 2.6,
+          "unit": "m",
+          "note": "this close she has seen it whatever her look (the line never waits on a look at her feet)"
+        },
+        "clueFov": {
+          "value": 40,
+          "unit": "deg",
+          "note": "the push in on a clue as she looks (from the player's 65)"
+        },
+        "clueHold": {
+          "value": 2.4,
+          "unit": "s",
+          "note": "how long the push holds on a clue before it eases back"
+        },
+        "clueRate": {
+          "value": 2.2,
+          "unit": "ratio",
+          "note": "the push's ease rate (player.fovRate)"
+        },
+        "bedWind": {
+          "value": 0.1,
+          "unit": "ratio",
+          "note": "the street wind bed (linear)"
+        },
+        "bedWires": {
+          "value": 0.05,
+          "unit": "ratio",
+          "note": "the wires singing in the wind (linear)"
+        },
+        "bedTraffic": {
+          "value": 0.06,
+          "unit": "ratio",
+          "note": "traffic streets away (linear)"
+        },
+        "tunnelBeds": {
+          "value": 0.4,
+          "unit": "ratio",
+          "note": "the street beds inside the underpass (the share left: its walls cut them)"
+        },
+        "dripEvery": {
+          "value": 3.4,
+          "unit": "s",
+          "note": "the leak dripping into the flood about this often"
+        },
+        "suitScreenGain": {
+          "value": 0.85,
+          "unit": "ratio",
+          "note": "Peter's screen's static brightness in the water"
+        },
+        "flipSeconds": {
+          "value": 0.9,
+          "unit": "s",
+          "note": "the suit turned over in her hands, screen down"
+        },
+        "pullSeconds": {
+          "value": 0.7,
+          "unit": "s",
+          "note": "the memory module drawn out of its bay"
+        },
+        "endHold": {
+          "value": 1.6,
+          "unit": "s",
+          "note": "held after the module is in her hand, before the fade"
+        },
+        "endFade": {
+          "value": 2.4,
+          "unit": "s",
+          "note": "the fade to black before 2.3"
+        }
+      }
     },
     "2_3": {
       "title": "The Recording",
-      "module": null
+      "module": "theRecording",
+      "roomTone": 1,
+      "reverb": "small",
+      "fadeIn": 1.8,
+      "fadeOut": 0.8,
+      "environment": {
+        "background": "#1e2a46",
+        "fog": {
+          "color": "#1e2a46",
+          "near": 7.0,
+          "far": 30.0
+        },
+        "ambient": {
+          "color": "#40424c",
+          "intensity": 0.3
+        }
+      },
+      "suit": {
+        "on": false,
+        "strength": 0
+      },
+      "spawns": {
+        "default": {
+          "pos": [
+            -1.45,
+            0,
+            -2.2
+          ],
+          "yaw": 0
+        }
+      },
+      "objective": null,
+      "lights": [
+        {
+          "id": "window",
+          "type": "spot",
+          "color": "#5a6ca8",
+          "intensity": 6,
+          "pos": [
+            -0.9,
+            2.6,
+            4.9
+          ],
+          "range": 13,
+          "target": [
+            -0.6,
+            0.7,
+            -2.2
+          ],
+          "angle": 44.69070802,
+          "penumbra": 0.85,
+          "note": "the blue hour through the window: the last of the daylight, cold, low (the evening after the underpass)"
+        },
+        {
+          "id": "batten",
+          "type": "point",
+          "color": "#ffc890",
+          "intensity": 7.5,
+          "pos": [
+            -1.0,
+            2.55,
+            0.15
+          ],
+          "range": 6.5,
+          "note": "the shop's batten, warm against the blue outside"
+        },
+        {
+          "id": "lamp",
+          "type": "point",
+          "color": "#ffb468",
+          "intensity": 2.2,
+          "pos": [
+            -2.06844,
+            1.3,
+            -2.65016
+          ],
+          "socket": "bench_lamp:Light",
+          "range": 2.2,
+          "note": "the bench lamp's warm pool on the bench: the key of the evening"
+        },
+        {
+          "id": "street_lamp",
+          "type": "point",
+          "color": "#ff9a40",
+          "intensity": 30,
+          "pos": [
+            -8,
+            6.6,
+            12.3
+          ],
+          "range": 11,
+          "note": "the sodium lamp across the road, lit for the evening (its pool on the far footway)"
+        }
+      ],
+      "sounds": {
+        "hum": {
+          "sound": "amb.shop.hum",
+          "pos": [
+            -0.5,
+            1.6,
+            -1.6
+          ],
+          "refDistance": 3,
+          "loop": true,
+          "note": "the shop's fluorescent hum, from the batten"
+        },
+        "street": {
+          "sound": "amb.shop.street",
+          "pos": [
+            -0.9,
+            1.4,
+            4.2
+          ],
+          "refDistance": 3,
+          "loop": true,
+          "note": "the street through the window glass at the blue hour (occluded)"
+        }
+      },
+      "cast": {
+        "okoye": {
+          "model": "model.okoye",
+          "mark": "okoye_bench",
+          "light": "okoye_bench",
+          "note": "at her shoulder by the bench, the module in front of them; his screens on, turned well down"
+        }
+      },
+      "characterLights": {
+        "okoye_bench": {
+          "fill": [
+            0.46,
+            0.32,
+            0.17
+          ],
+          "dir": [
+            0.25,
+            0.25,
+            1
+          ],
+          "wrap": 0.6,
+          "body": 0.3,
+          "faceFrom": 1.42,
+          "faceFull": 1.54,
+          "note": "the bench lamp in front of him and a little to his left, warm, under the batten"
+        }
+      },
+      "marks": {
+        "okoye_bench": {
+          "pos": [
+            -0.42,
+            0,
+            -1.92
+          ],
+          "face": [
+            -1.55,
+            -3.0
+          ],
+          "model": "model.okoye",
+          "note": "Okoye standing at her right shoulder by the bench, turned to the scope"
+        },
+        "module_bench": {
+          "pos": [
+            -1.3,
+            0.9,
+            -2.86
+          ],
+          "yaw": 20,
+          "model": "model.prop.memory_module",
+          "note": "Peter's memory module on the bench, its lead clipped to the scope"
+        }
+      },
+      "triggers": [
+        {
+          "id": "2_3_where",
+          "shape": "timer",
+          "after": 1.8,
+          "actions": [
+            {
+              "do": "dialogue",
+              "sequence": "2_3_where"
+            }
+          ]
+        }
+      ],
+      "interactables": [
+        {
+          "id": "2_3_scope",
+          "pos": [
+            -1.72,
+            1.12,
+            -2.98
+          ],
+          "radius": 0.3,
+          "prompt": "Tune",
+          "sound": "sfx.shop.set_down",
+          "if": {
+            "all": [
+              {
+                "flag": "2_3_asked"
+              },
+              {
+                "not": {
+                  "flag": "2_3_tuning"
+                }
+              }
+            ]
+          },
+          "actions": [
+            {
+              "do": "flag",
+              "key": "2_3_tuning",
+              "value": true
+            },
+            {
+              "do": "emit",
+              "event": "2_3.tune"
+            }
+          ]
+        }
+      ],
+      "tuning": {
+        "recSteps": {
+          "value": 0.32,
+          "unit": "ratio",
+          "note": "Peter's footsteps on the recording at the scope (linear; the first layer's lock brings them up)"
+        },
+        "recBreath": {
+          "value": 0.3,
+          "unit": "ratio",
+          "note": "his breathing on the recording (the second layer)"
+        },
+        "recHum": {
+          "value": 0.26,
+          "unit": "ratio",
+          "note": "the low wet hum under the static (the third layer), at its quietest"
+        },
+        "humRise": {
+          "value": 2.2,
+          "unit": "ratio",
+          "note": "the hum swells to this times its level over the last line"
+        },
+        "recCut": {
+          "value": 0.8,
+          "unit": "ratio",
+          "note": "the swell and the cut (linear)"
+        },
+        "hush": {
+          "value": 1.4,
+          "unit": "s",
+          "note": "the minigame hushes this long after the last lock, before his voice"
+        },
+        "afterCut": {
+          "value": 2.4,
+          "unit": "s",
+          "note": "dead silence after the recording cuts"
+        },
+        "glideBack": {
+          "value": 1.4,
+          "unit": "s",
+          "note": "the bench camera's glide back into her eyes"
+        },
+        "lookTurn": {
+          "value": 1.6,
+          "unit": "s",
+          "note": "her look easing round to Okoye"
+        },
+        "replay": {
+          "value": 0.14,
+          "unit": "ratio",
+          "note": "the static played again (linear)"
+        },
+        "replayUnder": {
+          "value": 0.06,
+          "unit": "ratio",
+          "note": "the static under his explanation (linear)"
+        },
+        "listenHold": {
+          "value": 5.5,
+          "unit": "s",
+          "note": "Okoye listening to the static before he writes"
+        },
+        "pencilEvery": {
+          "value": 1.1,
+          "unit": "s",
+          "note": "his pencil on the scrap about this often while he writes"
+        },
+        "writeFor": {
+          "value": 4.5,
+          "unit": "s",
+          "note": "how long he writes numbers before he speaks"
+        },
+        "endHold": {
+          "value": 2.2,
+          "unit": "s",
+          "note": "held after his last line, before the fade"
+        },
+        "endFade": {
+          "value": 2.6,
+          "unit": "s",
+          "note": "the fade to black before 2.4"
+        },
+        "driftFrom": {
+          "value": 1,
+          "unit": "count",
+          "note": "the signal wanders from this layer on (0-based): the breathing and the hum drift, the footsteps hold"
+        }
+      }
     },
     "2_4": {
       "armsRig": "home",
@@ -5402,8 +6085,474 @@
       }
     },
     "2_5": {
+      "armsRig": "home",
       "title": "The Lure",
-      "module": null
+      "module": "theLure",
+      "roomTone": 1,
+      "reverb": "small",
+      "fadeIn": 0,
+      "fadeOut": 0,
+      "environment": {
+        "background": "#04060a",
+        "fog": {
+          "color": "#080c10",
+          "near": 10.0,
+          "far": 36.0
+        },
+        "ambient": {
+          "color": "#26303c",
+          "intensity": 0.16
+        }
+      },
+      "suit": {
+        "on": false,
+        "strength": 0
+      },
+      "spawns": {
+        "default": {
+          "pos": [
+            -1.25,
+            0,
+            1.25
+          ],
+          "yaw": 35
+        }
+      },
+      "objective": null,
+      "sounds": {
+        "city": {
+          "sound": "amb.apt.city",
+          "pos": [
+            -0.3,
+            1.4,
+            -2.6
+          ],
+          "volume": 0.12,
+          "refDistance": 2.2,
+          "loop": true,
+          "note": "the street three floors down at two in the morning, through the window glass"
+        },
+        "fridge": {
+          "sound": "sfx.apt.fridge",
+          "pos": [
+            2.39,
+            0.9,
+            -2.08
+          ],
+          "volume": 0.06,
+          "refDistance": 1,
+          "loop": true,
+          "note": "the fridge's compressor"
+        },
+        "tv_hum": {
+          "sound": "amb.apt.tv.hum",
+          "pos": [
+            -2.526,
+            0.782,
+            -0.1
+          ],
+          "volume": 0.045,
+          "refDistance": 1.2,
+          "loop": true,
+          "note": "the set's hiss (mark apt_tv_screen)"
+        },
+        "tv_bed": {
+          "sound": "amb.apt.tv.bed",
+          "pos": [
+            -2.526,
+            0.782,
+            -0.1
+          ],
+          "volume": 0.05,
+          "refDistance": 1.4,
+          "loop": true,
+          "note": "the night programme with the sound almost all the way down"
+        }
+      },
+      "marks": {
+        "apt_door": {
+          "pos": [
+            2.09,
+            0,
+            2.44
+          ],
+          "yaw": 180,
+          "model": "model.apt.front_door",
+          "note": "the front door's hinge (the leaf's base, hinge edge); ApartmentSet swings it"
+        },
+        "apt_lock_upper": {
+          "pos": [
+            1.3,
+            1.42,
+            2.393
+          ],
+          "yaw": 180,
+          "model": "model.apt.lock_thumb",
+          "note": "the deadbolt's thumb turn on the leaf"
+        },
+        "apt_lock_lower": {
+          "pos": [
+            1.3,
+            1.05,
+            2.397
+          ],
+          "yaw": 180,
+          "model": "model.apt.lock_thumb",
+          "note": "the knob lock's thumb turn"
+        },
+        "apt_chain": {
+          "pos": [
+            1.14,
+            1.62,
+            2.376
+          ],
+          "yaw": 180,
+          "model": "model.apt.door_chain",
+          "note": "the chain's anchor on the frame (the kit's chain runs +X: placed mirrored)"
+        },
+        "apt_photo": {
+          "pos": [
+            0.6,
+            1.62,
+            2.395
+          ],
+          "yaw": 180,
+          "model": "model.apt.photo",
+          "note": "the parents' photo on its nail"
+        },
+        "apt_tv_screen": {
+          "pos": [
+            -2.526,
+            0.782,
+            -0.1
+          ],
+          "yaw": 90,
+          "note": "the CRT's glass (faces +X)"
+        },
+        "apt_couch": {
+          "pos": [
+            -0.65,
+            0,
+            -0.1
+          ],
+          "yaw": -90,
+          "model": "model.apt.blanket_legs",
+          "note": "the blankets on the couch (by night the rumpled one over its end)"
+        },
+        "apt_suit": {
+          "pos": [
+            2.55,
+            1.79,
+            2.32
+          ],
+          "yaw": 180,
+          "model": "model.apt.hung_suit",
+          "note": "the suit's hanger on its hook by the door, on the charger"
+        }
+      },
+      "tuning": {
+        "openFade": {
+          "value": 3.5,
+          "unit": "s",
+          "note": "the room coming up out of black: three nights later"
+        },
+        "ringAfter": {
+          "value": 4.5,
+          "unit": "s",
+          "note": "from the picture to the first ring"
+        },
+        "rings": {
+          "value": 9,
+          "unit": "count",
+          "note": "rings before she answers on her own (Phone answers it: the player answers)"
+        },
+        "afterCall": {
+          "value": 2.6,
+          "unit": "s",
+          "note": "the silence after the line goes dead, the phone still at her ear"
+        },
+        "blackFade": {
+          "value": 2.4,
+          "unit": "s",
+          "note": "the fade to black after the call"
+        },
+        "blackHold": {
+          "value": 1.0,
+          "unit": "s",
+          "note": "black before the next morning"
+        },
+        "bedRoom": {
+          "value": 0.07,
+          "unit": "ratio",
+          "note": "room air at night (linear)"
+        }
+      }
+    },
+    "2_5b": {
+      "title": "The Lure (morning)",
+      "module": "theLureMorning",
+      "roomTone": 1,
+      "reverb": "small",
+      "fadeIn": 2.4,
+      "fadeOut": 0.8,
+      "environment": {
+        "background": "#7d8283",
+        "fog": {
+          "color": "#7d8283",
+          "near": 7.0,
+          "far": 30.0
+        },
+        "ambient": {
+          "color": "#5c646c",
+          "intensity": 0.5
+        }
+      },
+      "suit": {
+        "on": false,
+        "strength": 0
+      },
+      "spawns": {
+        "default": {
+          "pos": [
+            -0.62,
+            0,
+            1.2
+          ],
+          "yaw": 4
+        }
+      },
+      "objective": null,
+      "lights": [
+        {
+          "id": "window",
+          "type": "spot",
+          "color": "#c4ccd0",
+          "intensity": 44,
+          "pos": [
+            -0.9,
+            2.6,
+            4.9
+          ],
+          "range": 13,
+          "target": [
+            -0.6,
+            0.7,
+            -2.2
+          ],
+          "angle": 44.69070802,
+          "penumbra": 0.85,
+          "note": "the daylight: a wide spot outside the glass aimed into the shop (to 13 at dusk, warming)"
+        },
+        {
+          "id": "batten",
+          "type": "point",
+          "color": "#d8e0d0",
+          "intensity": 5,
+          "pos": [
+            -1.0,
+            2.55,
+            0.15
+          ],
+          "range": 6.5,
+          "note": "the shop's fluorescent batten (x1.5 at dusk)"
+        },
+        {
+          "id": "lamp",
+          "type": "point",
+          "color": "#ffb468",
+          "intensity": 1.8,
+          "pos": [
+            -2.06844,
+            1.3,
+            -2.65016
+          ],
+          "socket": "bench_lamp:Light",
+          "range": 2.2,
+          "note": "the bench lamp's warm pool on the bench"
+        },
+        {
+          "id": "street_lamp",
+          "type": "point",
+          "color": "#ff9a40",
+          "intensity": 30,
+          "pos": [
+            -8,
+            6.6,
+            12.3
+          ],
+          "range": 11,
+          "note": "the lamp across the road whose pool the figure stands in at dusk: off by day, comes on as dusk falls (this is its lit power)"
+        }
+      ],
+      "sounds": {
+        "hum": {
+          "sound": "amb.shop.hum",
+          "pos": [
+            -0.5,
+            1.6,
+            -1.6
+          ],
+          "refDistance": 3,
+          "loop": true,
+          "note": "the shop's fluorescent hum, from the batten (OKOYE_MIX.hum)"
+        },
+        "street": {
+          "sound": "amb.shop.street",
+          "pos": [
+            -0.9,
+            1.4,
+            4.2
+          ],
+          "refDistance": 3,
+          "loop": true,
+          "note": "the street through the window glass (occluded; OKOYE_MIX.street)"
+        }
+      },
+      "cast": {
+        "okoye": {
+          "model": "model.okoye",
+          "mark": "okoye",
+          "light": "okoye",
+          "note": "behind his counter, the morning after the call"
+        }
+      },
+      "characterLights": {
+        "okoye": {
+          "fill": [
+            0.5,
+            0.33,
+            0.16
+          ],
+          "dir": [
+            0.7,
+            0.1,
+            1
+          ],
+          "wrap": 0.6,
+          "body": 0.3,
+          "faceFrom": 1.42,
+          "faceFull": 1.54,
+          "note": "the warm spill of the radio on the counter at his left hand (sets.json okoye_shop row radio); tuning okoyeKeyRadioOff when he clicks it off"
+        }
+      },
+      "marks": {
+        "okoye": {
+          "pos": [
+            -0.42,
+            0,
+            -0.42
+          ],
+          "yaw": 0,
+          "model": "model.okoye"
+        },
+        "badge_counter": {
+          "pos": [
+            -0.66,
+            0.957,
+            0.55
+          ],
+          "yaw": 12,
+          "model": "model.peterhome.badge",
+          "note": "Peter's Depot Nine badge under her hand on the counter, face up"
+        },
+        "dampener_from": {
+          "pos": [
+            -0.46,
+            0.955,
+            0.02
+          ],
+          "yaw": -25,
+          "model": "model.prop.dampener",
+          "note": "the dampener in Okoye's hand on his side of the counter"
+        },
+        "dampener_to": {
+          "pos": [
+            -0.5,
+            0.955,
+            0.42
+          ],
+          "yaw": 8,
+          "model": "model.prop.dampener",
+          "note": "where he sets it down in front of her"
+        }
+      },
+      "triggers": [
+        {
+          "id": "2_5b_trap",
+          "shape": "timer",
+          "after": 1.8,
+          "actions": [
+            {
+              "do": "dialogue",
+              "sequence": "2_5b_trap"
+            }
+          ]
+        }
+      ],
+      "interactables": [
+        {
+          "id": "2_5b_take",
+          "at": "dampener_to",
+          "offset": [
+            0.0,
+            0.03,
+            0.0
+          ],
+          "radius": 0.15,
+          "prompt": "Take",
+          "sound": "sfx.shop.set_down",
+          "if": {
+            "all": [
+              {
+                "flag": "2_5b_slid"
+              },
+              {
+                "not": {
+                  "flag": "2_5_has_dampener"
+                }
+              }
+            ]
+          },
+          "actions": [
+            {
+              "do": "flag",
+              "key": "2_5_has_dampener",
+              "value": true
+            },
+            {
+              "do": "emit",
+              "event": "2_5b.taken"
+            }
+          ]
+        }
+      ],
+      "tuning": {
+        "badgeLook": {
+          "value": -34,
+          "unit": "deg",
+          "note": "her look at the start: down at the badge on the counter (pitch)"
+        },
+        "slideSeconds": {
+          "value": 1.3,
+          "unit": "s",
+          "note": "the dampener slid across the counter to her"
+        },
+        "slideAt": {
+          "value": 1.6,
+          "unit": "s",
+          "note": "into Okoye's dampener line: it comes across the counter here"
+        },
+        "endHold": {
+          "value": 1.8,
+          "unit": "s",
+          "note": "held after she takes it, before the fade"
+        },
+        "endFade": {
+          "value": 2.2,
+          "unit": "s",
+          "note": "the fade to black, then on"
+        }
+      }
     },
     "2_6": {
       "title": "Depot Nine",

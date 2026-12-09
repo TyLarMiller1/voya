@@ -18720,6 +18720,864 @@
     "Cell": "10_-9"
   },
   {
+    "Name": "peter_route_underpass",
+    "Set": "peter_route",
+    "SetFrame": "Scene 2.2's additions to the curfew route by day (main_street's world frame, the same as curfew_route: metres, +Y up, -Z north, footway top 0.15, road 0). 2.2 lays curfew_route down from her street's south end along Cutler Street (rows north of z -36 and the far end's facades and barriers at x 62..66.5 left out) and these rows on top: the underpass on Fifth where Cutler runs out east (its portal on x 66.5, the tunnel to x 85.5, the flood in its dip x 70..82), the noodle place's sign on the shuttered shopfront at x 25.5, the scuffs and the lanyard's clip by the burned bus, the scrape marks from the bus to the underpass, and the barriers that close Harlow Street's mouth and her street's footway behind her.",
+    "Index": 0,
+    "Asset": "model.prop.underpass",
+    "Mesh": "SM_Underpass",
+    "Location": {
+      "X": -2450,
+      "Y": 6650,
+      "Z": 0
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": 180,
+      "Roll": 0
+    },
+    "Scale": {
+      "X": 1,
+      "Y": 1,
+      "Z": 1
+    },
+    "Collide": true,
+    "Soft": false,
+    "Surface": "",
+    "EmitSlot": "underpass",
+    "HasWater": false,
+    "WaterExtent": {
+      "X": 0,
+      "Y": 0
+    },
+    "HasMirror": false,
+    "MirrorZCm": 0,
+    "Variant": "",
+    "RowName": "underpass",
+    "Tag": "underpass",
+    "CullCellCm": 600,
+    "Cell": "11_4"
+  },
+  {
+    "Name": "peter_route_flood",
+    "Set": "peter_route",
+    "SetFrame": "Scene 2.2's additions to the curfew route by day (main_street's world frame, the same as curfew_route: metres, +Y up, -Z north, footway top 0.15, road 0). 2.2 lays curfew_route down from her street's south end along Cutler Street (rows north of z -36 and the far end's facades and barriers at x 62..66.5 left out) and these rows on top: the underpass on Fifth where Cutler runs out east (its portal on x 66.5, the tunnel to x 85.5, the flood in its dip x 70..82), the noodle place's sign on the shuttered shopfront at x 25.5, the scuffs and the lanyard's clip by the burned bus, the scrape marks from the bus to the underpass, and the barriers that close Harlow Street's mouth and her street's footway behind her.",
+    "Index": 1,
+    "Asset": "model.prop.underpass_water",
+    "Mesh": "SM_Underpass_Water",
+    "Location": {
+      "X": -2450,
+      "Y": 7600,
+      "Z": -8
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": 180,
+      "Roll": 0
+    },
+    "Scale": {
+      "X": 1,
+      "Y": 1,
+      "Z": 1
+    },
+    "Collide": false,
+    "Soft": false,
+    "Surface": "",
+    "EmitSlot": "",
+    "HasWater": true,
+    "WaterExtent": {
+      "X": 350,
+      "Y": 600
+    },
+    "HasMirror": false,
+    "MirrorZCm": 0,
+    "Variant": "",
+    "RowName": "flood",
+    "Tag": "underpass",
+    "CullCellCm": 600,
+    "Cell": "12_4"
+  },
+  {
+    "Name": "peter_route_002",
+    "Set": "peter_route",
+    "SetFrame": "Scene 2.2's additions to the curfew route by day (main_street's world frame, the same as curfew_route: metres, +Y up, -Z north, footway top 0.15, road 0). 2.2 lays curfew_route down from her street's south end along Cutler Street (rows north of z -36 and the far end's facades and barriers at x 62..66.5 left out) and these rows on top: the underpass on Fifth where Cutler runs out east (its portal on x 66.5, the tunnel to x 85.5, the flood in its dip x 70..82), the noodle place's sign on the shuttered shopfront at x 25.5, the scuffs and the lanyard's clip by the burned bus, the scrape marks from the bus to the underpass, and the barriers that close Harlow Street's mouth and her street's footway behind her.",
+    "Index": 2,
+    "Asset": "model.prop.scrape_a",
+    "Mesh": "SM_Decal_Scrape_A",
+    "Location": {
+      "X": -2460,
+      "Y": 6860,
+      "Z": 0
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": 88,
+      "Roll": 0
+    },
+    "Scale": {
+      "X": 1,
+      "Y": 1,
+      "Z": 1
+    },
+    "Collide": false,
+    "Soft": false,
+    "Surface": "",
+    "EmitSlot": "",
+    "HasWater": false,
+    "WaterExtent": {
+      "X": 0,
+      "Y": 0
+    },
+    "HasMirror": false,
+    "MirrorZCm": 0,
+    "Variant": "",
+    "RowName": "",
+    "Tag": "underpass",
+    "CullCellCm": 600,
+    "Cell": "11_4"
+  },
+  {
+    "Name": "peter_route_noodle_sign",
+    "Set": "peter_route",
+    "SetFrame": "Scene 2.2's additions to the curfew route by day (main_street's world frame, the same as curfew_route: metres, +Y up, -Z north, footway top 0.15, road 0). 2.2 lays curfew_route down from her street's south end along Cutler Street (rows north of z -36 and the far end's facades and barriers at x 62..66.5 left out) and these rows on top: the underpass on Fifth where Cutler runs out east (its portal on x 66.5, the tunnel to x 85.5, the flood in its dip x 70..82), the noodle place's sign on the shuttered shopfront at x 25.5, the scuffs and the lanyard's clip by the burned bus, the scrape marks from the bus to the underpass, and the barriers that close Harlow Street's mouth and her street's footway behind her.",
+    "Index": 3,
+    "Asset": "model.prop.noodle_sign",
+    "Mesh": "SM_NoodleSign",
+    "Location": {
+      "X": -1800,
+      "Y": 2330,
+      "Z": 15
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": 90,
+      "Roll": 0
+    },
+    "Scale": {
+      "X": 1,
+      "Y": 1,
+      "Z": 1
+    },
+    "Collide": true,
+    "Soft": false,
+    "Surface": "",
+    "EmitSlot": "",
+    "HasWater": false,
+    "WaterExtent": {
+      "X": 0,
+      "Y": 0
+    },
+    "HasMirror": false,
+    "MirrorZCm": 0,
+    "Variant": "",
+    "RowName": "noodle_sign",
+    "Tag": "noodle",
+    "CullCellCm": 600,
+    "Cell": "3_3"
+  },
+  {
+    "Name": "peter_route_scuffs",
+    "Set": "peter_route",
+    "SetFrame": "Scene 2.2's additions to the curfew route by day (main_street's world frame, the same as curfew_route: metres, +Y up, -Z north, footway top 0.15, road 0). 2.2 lays curfew_route down from her street's south end along Cutler Street (rows north of z -36 and the far end's facades and barriers at x 62..66.5 left out) and these rows on top: the underpass on Fifth where Cutler runs out east (its portal on x 66.5, the tunnel to x 85.5, the flood in its dip x 70..82), the noodle place's sign on the shuttered shopfront at x 25.5, the scuffs and the lanyard's clip by the burned bus, the scrape marks from the bus to the underpass, and the barriers that close Harlow Street's mouth and her street's footway behind her.",
+    "Index": 4,
+    "Asset": "model.prop.scrape_b",
+    "Mesh": "SM_Decal_Scrape_B",
+    "Location": {
+      "X": -2430,
+      "Y": 3300,
+      "Z": 0
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": 82,
+      "Roll": 0
+    },
+    "Scale": {
+      "X": 1,
+      "Y": 1,
+      "Z": 1
+    },
+    "Collide": false,
+    "Soft": false,
+    "Surface": "",
+    "EmitSlot": "",
+    "HasWater": false,
+    "WaterExtent": {
+      "X": 0,
+      "Y": 0
+    },
+    "HasMirror": false,
+    "MirrorZCm": 0,
+    "Variant": "",
+    "RowName": "scuffs",
+    "Tag": "clues",
+    "CullCellCm": 600,
+    "Cell": "5_4"
+  },
+  {
+    "Name": "peter_route_lanyard_clip",
+    "Set": "peter_route",
+    "SetFrame": "Scene 2.2's additions to the curfew route by day (main_street's world frame, the same as curfew_route: metres, +Y up, -Z north, footway top 0.15, road 0). 2.2 lays curfew_route down from her street's south end along Cutler Street (rows north of z -36 and the far end's facades and barriers at x 62..66.5 left out) and these rows on top: the underpass on Fifth where Cutler runs out east (its portal on x 66.5, the tunnel to x 85.5, the flood in its dip x 70..82), the noodle place's sign on the shuttered shopfront at x 25.5, the scuffs and the lanyard's clip by the burned bus, the scrape marks from the bus to the underpass, and the barriers that close Harlow Street's mouth and her street's footway behind her.",
+    "Index": 5,
+    "Asset": "model.prop.lanyard_clip",
+    "Mesh": "SM_LanyardClip",
+    "Location": {
+      "X": -2410,
+      "Y": 3660,
+      "Z": 0
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": 55,
+      "Roll": 0
+    },
+    "Scale": {
+      "X": 1,
+      "Y": 1,
+      "Z": 1
+    },
+    "Collide": false,
+    "Soft": false,
+    "Surface": "",
+    "EmitSlot": "",
+    "HasWater": false,
+    "WaterExtent": {
+      "X": 0,
+      "Y": 0
+    },
+    "HasMirror": false,
+    "MirrorZCm": 0,
+    "Variant": "",
+    "RowName": "lanyard_clip",
+    "Tag": "clues",
+    "CullCellCm": 600,
+    "Cell": "6_4"
+  },
+  {
+    "Name": "peter_route_006",
+    "Set": "peter_route",
+    "SetFrame": "Scene 2.2's additions to the curfew route by day (main_street's world frame, the same as curfew_route: metres, +Y up, -Z north, footway top 0.15, road 0). 2.2 lays curfew_route down from her street's south end along Cutler Street (rows north of z -36 and the far end's facades and barriers at x 62..66.5 left out) and these rows on top: the underpass on Fifth where Cutler runs out east (its portal on x 66.5, the tunnel to x 85.5, the flood in its dip x 70..82), the noodle place's sign on the shuttered shopfront at x 25.5, the scuffs and the lanyard's clip by the burned bus, the scrape marks from the bus to the underpass, and the barriers that close Harlow Street's mouth and her street's footway behind her.",
+    "Index": 6,
+    "Asset": "model.city.cone",
+    "Mesh": "SM_Cone",
+    "Location": {
+      "X": -2160,
+      "Y": 3640,
+      "Z": 0
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": 20,
+      "Roll": 0
+    },
+    "Scale": {
+      "X": 1,
+      "Y": 1,
+      "Z": 1
+    },
+    "Collide": true,
+    "Soft": false,
+    "Surface": "",
+    "EmitSlot": "",
+    "HasWater": false,
+    "WaterExtent": {
+      "X": 0,
+      "Y": 0
+    },
+    "HasMirror": false,
+    "MirrorZCm": 0,
+    "Variant": "",
+    "RowName": "",
+    "Tag": "clues",
+    "CullCellCm": 600,
+    "Cell": "6_3"
+  },
+  {
+    "Name": "peter_route_007",
+    "Set": "peter_route",
+    "SetFrame": "Scene 2.2's additions to the curfew route by day (main_street's world frame, the same as curfew_route: metres, +Y up, -Z north, footway top 0.15, road 0). 2.2 lays curfew_route down from her street's south end along Cutler Street (rows north of z -36 and the far end's facades and barriers at x 62..66.5 left out) and these rows on top: the underpass on Fifth where Cutler runs out east (its portal on x 66.5, the tunnel to x 85.5, the flood in its dip x 70..82), the noodle place's sign on the shuttered shopfront at x 25.5, the scuffs and the lanyard's clip by the burned bus, the scrape marks from the bus to the underpass, and the barriers that close Harlow Street's mouth and her street's footway behind her.",
+    "Index": 7,
+    "Asset": "model.prop.scrape_a",
+    "Mesh": "SM_Decal_Scrape_A",
+    "Location": {
+      "X": -2320,
+      "Y": 3860,
+      "Z": 0
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": 86,
+      "Roll": 0
+    },
+    "Scale": {
+      "X": 1,
+      "Y": 1,
+      "Z": 1
+    },
+    "Collide": false,
+    "Soft": false,
+    "Surface": "",
+    "EmitSlot": "",
+    "HasWater": false,
+    "WaterExtent": {
+      "X": 0,
+      "Y": 0
+    },
+    "HasMirror": false,
+    "MirrorZCm": 0,
+    "Variant": "",
+    "RowName": "",
+    "Tag": "marks",
+    "CullCellCm": 600,
+    "Cell": "6_3"
+  },
+  {
+    "Name": "peter_route_008",
+    "Set": "peter_route",
+    "SetFrame": "Scene 2.2's additions to the curfew route by day (main_street's world frame, the same as curfew_route: metres, +Y up, -Z north, footway top 0.15, road 0). 2.2 lays curfew_route down from her street's south end along Cutler Street (rows north of z -36 and the far end's facades and barriers at x 62..66.5 left out) and these rows on top: the underpass on Fifth where Cutler runs out east (its portal on x 66.5, the tunnel to x 85.5, the flood in its dip x 70..82), the noodle place's sign on the shuttered shopfront at x 25.5, the scuffs and the lanyard's clip by the burned bus, the scrape marks from the bus to the underpass, and the barriers that close Harlow Street's mouth and her street's footway behind her.",
+    "Index": 8,
+    "Asset": "model.prop.scrape_a",
+    "Mesh": "SM_Decal_Scrape_A",
+    "Location": {
+      "X": -2360,
+      "Y": 4320,
+      "Z": 0
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": 93,
+      "Roll": 0
+    },
+    "Scale": {
+      "X": 1,
+      "Y": 1,
+      "Z": 1
+    },
+    "Collide": false,
+    "Soft": false,
+    "Surface": "",
+    "EmitSlot": "",
+    "HasWater": false,
+    "WaterExtent": {
+      "X": 0,
+      "Y": 0
+    },
+    "HasMirror": false,
+    "MirrorZCm": 0,
+    "Variant": "",
+    "RowName": "",
+    "Tag": "marks",
+    "CullCellCm": 600,
+    "Cell": "7_3"
+  },
+  {
+    "Name": "peter_route_009",
+    "Set": "peter_route",
+    "SetFrame": "Scene 2.2's additions to the curfew route by day (main_street's world frame, the same as curfew_route: metres, +Y up, -Z north, footway top 0.15, road 0). 2.2 lays curfew_route down from her street's south end along Cutler Street (rows north of z -36 and the far end's facades and barriers at x 62..66.5 left out) and these rows on top: the underpass on Fifth where Cutler runs out east (its portal on x 66.5, the tunnel to x 85.5, the flood in its dip x 70..82), the noodle place's sign on the shuttered shopfront at x 25.5, the scuffs and the lanyard's clip by the burned bus, the scrape marks from the bus to the underpass, and the barriers that close Harlow Street's mouth and her street's footway behind her.",
+    "Index": 9,
+    "Asset": "model.prop.scrape_a",
+    "Mesh": "SM_Decal_Scrape_A",
+    "Location": {
+      "X": -2390,
+      "Y": 4780,
+      "Z": 0
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": 85,
+      "Roll": 0
+    },
+    "Scale": {
+      "X": 1,
+      "Y": 1,
+      "Z": 1
+    },
+    "Collide": false,
+    "Soft": false,
+    "Surface": "",
+    "EmitSlot": "",
+    "HasWater": false,
+    "WaterExtent": {
+      "X": 0,
+      "Y": 0
+    },
+    "HasMirror": false,
+    "MirrorZCm": 0,
+    "Variant": "",
+    "RowName": "",
+    "Tag": "marks",
+    "CullCellCm": 600,
+    "Cell": "7_3"
+  },
+  {
+    "Name": "peter_route_010",
+    "Set": "peter_route",
+    "SetFrame": "Scene 2.2's additions to the curfew route by day (main_street's world frame, the same as curfew_route: metres, +Y up, -Z north, footway top 0.15, road 0). 2.2 lays curfew_route down from her street's south end along Cutler Street (rows north of z -36 and the far end's facades and barriers at x 62..66.5 left out) and these rows on top: the underpass on Fifth where Cutler runs out east (its portal on x 66.5, the tunnel to x 85.5, the flood in its dip x 70..82), the noodle place's sign on the shuttered shopfront at x 25.5, the scuffs and the lanyard's clip by the burned bus, the scrape marks from the bus to the underpass, and the barriers that close Harlow Street's mouth and her street's footway behind her.",
+    "Index": 10,
+    "Asset": "model.prop.scrape_a",
+    "Mesh": "SM_Decal_Scrape_A",
+    "Location": {
+      "X": -2420,
+      "Y": 5240,
+      "Z": 0
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": 92,
+      "Roll": 0
+    },
+    "Scale": {
+      "X": 1,
+      "Y": 1,
+      "Z": 1
+    },
+    "Collide": false,
+    "Soft": false,
+    "Surface": "",
+    "EmitSlot": "",
+    "HasWater": false,
+    "WaterExtent": {
+      "X": 0,
+      "Y": 0
+    },
+    "HasMirror": false,
+    "MirrorZCm": 0,
+    "Variant": "",
+    "RowName": "",
+    "Tag": "marks",
+    "CullCellCm": 600,
+    "Cell": "8_4"
+  },
+  {
+    "Name": "peter_route_011",
+    "Set": "peter_route",
+    "SetFrame": "Scene 2.2's additions to the curfew route by day (main_street's world frame, the same as curfew_route: metres, +Y up, -Z north, footway top 0.15, road 0). 2.2 lays curfew_route down from her street's south end along Cutler Street (rows north of z -36 and the far end's facades and barriers at x 62..66.5 left out) and these rows on top: the underpass on Fifth where Cutler runs out east (its portal on x 66.5, the tunnel to x 85.5, the flood in its dip x 70..82), the noodle place's sign on the shuttered shopfront at x 25.5, the scuffs and the lanyard's clip by the burned bus, the scrape marks from the bus to the underpass, and the barriers that close Harlow Street's mouth and her street's footway behind her.",
+    "Index": 11,
+    "Asset": "model.prop.scrape_b",
+    "Mesh": "SM_Decal_Scrape_B",
+    "Location": {
+      "X": -2400,
+      "Y": 5530,
+      "Z": 0
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": 104,
+      "Roll": 0
+    },
+    "Scale": {
+      "X": 1,
+      "Y": 1,
+      "Z": 1
+    },
+    "Collide": false,
+    "Soft": false,
+    "Surface": "",
+    "EmitSlot": "",
+    "HasWater": false,
+    "WaterExtent": {
+      "X": 0,
+      "Y": 0
+    },
+    "HasMirror": false,
+    "MirrorZCm": 0,
+    "Variant": "",
+    "RowName": "",
+    "Tag": "marks",
+    "CullCellCm": 600,
+    "Cell": "9_4"
+  },
+  {
+    "Name": "peter_route_012",
+    "Set": "peter_route",
+    "SetFrame": "Scene 2.2's additions to the curfew route by day (main_street's world frame, the same as curfew_route: metres, +Y up, -Z north, footway top 0.15, road 0). 2.2 lays curfew_route down from her street's south end along Cutler Street (rows north of z -36 and the far end's facades and barriers at x 62..66.5 left out) and these rows on top: the underpass on Fifth where Cutler runs out east (its portal on x 66.5, the tunnel to x 85.5, the flood in its dip x 70..82), the noodle place's sign on the shuttered shopfront at x 25.5, the scuffs and the lanyard's clip by the burned bus, the scrape marks from the bus to the underpass, and the barriers that close Harlow Street's mouth and her street's footway behind her.",
+    "Index": 12,
+    "Asset": "model.prop.scrape_a",
+    "Mesh": "SM_Decal_Scrape_A",
+    "Location": {
+      "X": -2410,
+      "Y": 5800,
+      "Z": 0
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": 87,
+      "Roll": 0
+    },
+    "Scale": {
+      "X": 1,
+      "Y": 1,
+      "Z": 1
+    },
+    "Collide": false,
+    "Soft": false,
+    "Surface": "",
+    "EmitSlot": "",
+    "HasWater": false,
+    "WaterExtent": {
+      "X": 0,
+      "Y": 0
+    },
+    "HasMirror": false,
+    "MirrorZCm": 0,
+    "Variant": "",
+    "RowName": "",
+    "Tag": "marks",
+    "CullCellCm": 600,
+    "Cell": "9_4"
+  },
+  {
+    "Name": "peter_route_013",
+    "Set": "peter_route",
+    "SetFrame": "Scene 2.2's additions to the curfew route by day (main_street's world frame, the same as curfew_route: metres, +Y up, -Z north, footway top 0.15, road 0). 2.2 lays curfew_route down from her street's south end along Cutler Street (rows north of z -36 and the far end's facades and barriers at x 62..66.5 left out) and these rows on top: the underpass on Fifth where Cutler runs out east (its portal on x 66.5, the tunnel to x 85.5, the flood in its dip x 70..82), the noodle place's sign on the shuttered shopfront at x 25.5, the scuffs and the lanyard's clip by the burned bus, the scrape marks from the bus to the underpass, and the barriers that close Harlow Street's mouth and her street's footway behind her.",
+    "Index": 13,
+    "Asset": "model.prop.scrape_a",
+    "Mesh": "SM_Decal_Scrape_A",
+    "Location": {
+      "X": -2440,
+      "Y": 6240,
+      "Z": 0
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": 94,
+      "Roll": 0
+    },
+    "Scale": {
+      "X": 1,
+      "Y": 1,
+      "Z": 1
+    },
+    "Collide": false,
+    "Soft": false,
+    "Surface": "",
+    "EmitSlot": "",
+    "HasWater": false,
+    "WaterExtent": {
+      "X": 0,
+      "Y": 0
+    },
+    "HasMirror": false,
+    "MirrorZCm": 0,
+    "Variant": "",
+    "RowName": "",
+    "Tag": "marks",
+    "CullCellCm": 600,
+    "Cell": "10_4"
+  },
+  {
+    "Name": "peter_route_014",
+    "Set": "peter_route",
+    "SetFrame": "Scene 2.2's additions to the curfew route by day (main_street's world frame, the same as curfew_route: metres, +Y up, -Z north, footway top 0.15, road 0). 2.2 lays curfew_route down from her street's south end along Cutler Street (rows north of z -36 and the far end's facades and barriers at x 62..66.5 left out) and these rows on top: the underpass on Fifth where Cutler runs out east (its portal on x 66.5, the tunnel to x 85.5, the flood in its dip x 70..82), the noodle place's sign on the shuttered shopfront at x 25.5, the scuffs and the lanyard's clip by the burned bus, the scrape marks from the bus to the underpass, and the barriers that close Harlow Street's mouth and her street's footway behind her.",
+    "Index": 14,
+    "Asset": "model.prop.scrape_a",
+    "Mesh": "SM_Decal_Scrape_A",
+    "Location": {
+      "X": -2450,
+      "Y": 6520,
+      "Z": 0
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": 89,
+      "Roll": 0
+    },
+    "Scale": {
+      "X": 1,
+      "Y": 1,
+      "Z": 1
+    },
+    "Collide": false,
+    "Soft": false,
+    "Surface": "",
+    "EmitSlot": "",
+    "HasWater": false,
+    "WaterExtent": {
+      "X": 0,
+      "Y": 0
+    },
+    "HasMirror": false,
+    "MirrorZCm": 0,
+    "Variant": "",
+    "RowName": "",
+    "Tag": "marks",
+    "CullCellCm": 600,
+    "Cell": "10_4"
+  },
+  {
+    "Name": "peter_route_harlow_barrier_0",
+    "Set": "peter_route",
+    "SetFrame": "Scene 2.2's additions to the curfew route by day (main_street's world frame, the same as curfew_route: metres, +Y up, -Z north, footway top 0.15, road 0). 2.2 lays curfew_route down from her street's south end along Cutler Street (rows north of z -36 and the far end's facades and barriers at x 62..66.5 left out) and these rows on top: the underpass on Fifth where Cutler runs out east (its portal on x 66.5, the tunnel to x 85.5, the flood in its dip x 70..82), the noodle place's sign on the shuttered shopfront at x 25.5, the scuffs and the lanyard's clip by the burned bus, the scrape marks from the bus to the underpass, and the barriers that close Harlow Street's mouth and her street's footway behind her.",
+    "Index": 15,
+    "Asset": "model.city.barrier_jersey",
+    "Mesh": "SM_Barrier_Jersey",
+    "Location": {
+      "X": -1680,
+      "Y": 4840,
+      "Z": 0
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": 90,
+      "Roll": 0
+    },
+    "Scale": {
+      "X": 1,
+      "Y": 1,
+      "Z": 1
+    },
+    "Collide": true,
+    "Soft": false,
+    "Surface": "",
+    "EmitSlot": "",
+    "HasWater": false,
+    "WaterExtent": {
+      "X": 0,
+      "Y": 0
+    },
+    "HasMirror": false,
+    "MirrorZCm": 0,
+    "Variant": "",
+    "RowName": "harlow_barrier_0",
+    "Tag": "closed",
+    "CullCellCm": 600,
+    "Cell": "8_2"
+  },
+  {
+    "Name": "peter_route_harlow_barrier_1",
+    "Set": "peter_route",
+    "SetFrame": "Scene 2.2's additions to the curfew route by day (main_street's world frame, the same as curfew_route: metres, +Y up, -Z north, footway top 0.15, road 0). 2.2 lays curfew_route down from her street's south end along Cutler Street (rows north of z -36 and the far end's facades and barriers at x 62..66.5 left out) and these rows on top: the underpass on Fifth where Cutler runs out east (its portal on x 66.5, the tunnel to x 85.5, the flood in its dip x 70..82), the noodle place's sign on the shuttered shopfront at x 25.5, the scuffs and the lanyard's clip by the burned bus, the scrape marks from the bus to the underpass, and the barriers that close Harlow Street's mouth and her street's footway behind her.",
+    "Index": 16,
+    "Asset": "model.city.barrier_jersey",
+    "Mesh": "SM_Barrier_Jersey",
+    "Location": {
+      "X": -1680,
+      "Y": 5025,
+      "Z": 0
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": 87,
+      "Roll": 0
+    },
+    "Scale": {
+      "X": 1,
+      "Y": 1,
+      "Z": 1
+    },
+    "Collide": true,
+    "Soft": false,
+    "Surface": "",
+    "EmitSlot": "",
+    "HasWater": false,
+    "WaterExtent": {
+      "X": 0,
+      "Y": 0
+    },
+    "HasMirror": false,
+    "MirrorZCm": 0,
+    "Variant": "",
+    "RowName": "harlow_barrier_1",
+    "Tag": "closed",
+    "CullCellCm": 600,
+    "Cell": "8_2"
+  },
+  {
+    "Name": "peter_route_harlow_barrier_2",
+    "Set": "peter_route",
+    "SetFrame": "Scene 2.2's additions to the curfew route by day (main_street's world frame, the same as curfew_route: metres, +Y up, -Z north, footway top 0.15, road 0). 2.2 lays curfew_route down from her street's south end along Cutler Street (rows north of z -36 and the far end's facades and barriers at x 62..66.5 left out) and these rows on top: the underpass on Fifth where Cutler runs out east (its portal on x 66.5, the tunnel to x 85.5, the flood in its dip x 70..82), the noodle place's sign on the shuttered shopfront at x 25.5, the scuffs and the lanyard's clip by the burned bus, the scrape marks from the bus to the underpass, and the barriers that close Harlow Street's mouth and her street's footway behind her.",
+    "Index": 17,
+    "Asset": "model.city.barrier_jersey",
+    "Mesh": "SM_Barrier_Jersey",
+    "Location": {
+      "X": -1680,
+      "Y": 5210,
+      "Z": 0
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": 92,
+      "Roll": 0
+    },
+    "Scale": {
+      "X": 1,
+      "Y": 1,
+      "Z": 1
+    },
+    "Collide": true,
+    "Soft": false,
+    "Surface": "",
+    "EmitSlot": "",
+    "HasWater": false,
+    "WaterExtent": {
+      "X": 0,
+      "Y": 0
+    },
+    "HasMirror": false,
+    "MirrorZCm": 0,
+    "Variant": "",
+    "RowName": "harlow_barrier_2",
+    "Tag": "closed",
+    "CullCellCm": 600,
+    "Cell": "8_2"
+  },
+  {
+    "Name": "peter_route_harlow_barrier_3",
+    "Set": "peter_route",
+    "SetFrame": "Scene 2.2's additions to the curfew route by day (main_street's world frame, the same as curfew_route: metres, +Y up, -Z north, footway top 0.15, road 0). 2.2 lays curfew_route down from her street's south end along Cutler Street (rows north of z -36 and the far end's facades and barriers at x 62..66.5 left out) and these rows on top: the underpass on Fifth where Cutler runs out east (its portal on x 66.5, the tunnel to x 85.5, the flood in its dip x 70..82), the noodle place's sign on the shuttered shopfront at x 25.5, the scuffs and the lanyard's clip by the burned bus, the scrape marks from the bus to the underpass, and the barriers that close Harlow Street's mouth and her street's footway behind her.",
+    "Index": 18,
+    "Asset": "model.city.barrier_jersey",
+    "Mesh": "SM_Barrier_Jersey",
+    "Location": {
+      "X": -1680,
+      "Y": 5395,
+      "Z": 0
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": 90,
+      "Roll": 0
+    },
+    "Scale": {
+      "X": 1,
+      "Y": 1,
+      "Z": 1
+    },
+    "Collide": true,
+    "Soft": false,
+    "Surface": "",
+    "EmitSlot": "",
+    "HasWater": false,
+    "WaterExtent": {
+      "X": 0,
+      "Y": 0
+    },
+    "HasMirror": false,
+    "MirrorZCm": 0,
+    "Variant": "",
+    "RowName": "harlow_barrier_3",
+    "Tag": "closed",
+    "CullCellCm": 600,
+    "Cell": "8_2"
+  },
+  {
+    "Name": "peter_route_harlow_crowd_w",
+    "Set": "peter_route",
+    "SetFrame": "Scene 2.2's additions to the curfew route by day (main_street's world frame, the same as curfew_route: metres, +Y up, -Z north, footway top 0.15, road 0). 2.2 lays curfew_route down from her street's south end along Cutler Street (rows north of z -36 and the far end's facades and barriers at x 62..66.5 left out) and these rows on top: the underpass on Fifth where Cutler runs out east (its portal on x 66.5, the tunnel to x 85.5, the flood in its dip x 70..82), the noodle place's sign on the shuttered shopfront at x 25.5, the scuffs and the lanyard's clip by the burned bus, the scrape marks from the bus to the underpass, and the barriers that close Harlow Street's mouth and her street's footway behind her.",
+    "Index": 19,
+    "Asset": "model.city.barrier_crowd",
+    "Mesh": "SM_Barrier_Crowd",
+    "Location": {
+      "X": -1680,
+      "Y": 4600,
+      "Z": 15
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": 90,
+      "Roll": 0
+    },
+    "Scale": {
+      "X": 1,
+      "Y": 1,
+      "Z": 1
+    },
+    "Collide": true,
+    "Soft": false,
+    "Surface": "",
+    "EmitSlot": "",
+    "HasWater": false,
+    "WaterExtent": {
+      "X": 0,
+      "Y": 0
+    },
+    "HasMirror": false,
+    "MirrorZCm": 0,
+    "Variant": "",
+    "RowName": "harlow_crowd_w",
+    "Tag": "closed",
+    "CullCellCm": 600,
+    "Cell": "7_2"
+  },
+  {
+    "Name": "peter_route_harlow_crowd_e",
+    "Set": "peter_route",
+    "SetFrame": "Scene 2.2's additions to the curfew route by day (main_street's world frame, the same as curfew_route: metres, +Y up, -Z north, footway top 0.15, road 0). 2.2 lays curfew_route down from her street's south end along Cutler Street (rows north of z -36 and the far end's facades and barriers at x 62..66.5 left out) and these rows on top: the underpass on Fifth where Cutler runs out east (its portal on x 66.5, the tunnel to x 85.5, the flood in its dip x 70..82), the noodle place's sign on the shuttered shopfront at x 25.5, the scuffs and the lanyard's clip by the burned bus, the scrape marks from the bus to the underpass, and the barriers that close Harlow Street's mouth and her street's footway behind her.",
+    "Index": 20,
+    "Asset": "model.city.barrier_crowd",
+    "Mesh": "SM_Barrier_Crowd",
+    "Location": {
+      "X": -1680,
+      "Y": 5600,
+      "Z": 15
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": 90,
+      "Roll": 0
+    },
+    "Scale": {
+      "X": 1,
+      "Y": 1,
+      "Z": 1
+    },
+    "Collide": true,
+    "Soft": false,
+    "Surface": "",
+    "EmitSlot": "",
+    "HasWater": false,
+    "WaterExtent": {
+      "X": 0,
+      "Y": 0
+    },
+    "HasMirror": false,
+    "MirrorZCm": 0,
+    "Variant": "",
+    "RowName": "harlow_crowd_e",
+    "Tag": "closed",
+    "CullCellCm": 600,
+    "Cell": "9_2"
+  },
+  {
+    "Name": "peter_route_her_street_crowd",
+    "Set": "peter_route",
+    "SetFrame": "Scene 2.2's additions to the curfew route by day (main_street's world frame, the same as curfew_route: metres, +Y up, -Z north, footway top 0.15, road 0). 2.2 lays curfew_route down from her street's south end along Cutler Street (rows north of z -36 and the far end's facades and barriers at x 62..66.5 left out) and these rows on top: the underpass on Fifth where Cutler runs out east (its portal on x 66.5, the tunnel to x 85.5, the flood in its dip x 70..82), the noodle place's sign on the shuttered shopfront at x 25.5, the scuffs and the lanyard's clip by the burned bus, the scrape marks from the bus to the underpass, and the barriers that close Harlow Street's mouth and her street's footway behind her.",
+    "Index": 21,
+    "Asset": "model.city.barrier_crowd",
+    "Mesh": "SM_Barrier_Crowd",
+    "Location": {
+      "X": -1160,
+      "Y": 515,
+      "Z": 15
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": 90,
+      "Roll": 0
+    },
+    "Scale": {
+      "X": 1,
+      "Y": 1,
+      "Z": 1
+    },
+    "Collide": true,
+    "Soft": false,
+    "Surface": "",
+    "EmitSlot": "",
+    "HasWater": false,
+    "WaterExtent": {
+      "X": 0,
+      "Y": 0
+    },
+    "HasMirror": false,
+    "MirrorZCm": 0,
+    "Variant": "",
+    "RowName": "her_street_crowd",
+    "Tag": "closed",
+    "CullCellCm": 600,
+    "Cell": "0_1"
+  },
+  {
     "Name": "curfew_route_000",
     "Set": "curfew_route",
     "SetFrame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",

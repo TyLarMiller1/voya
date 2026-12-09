@@ -1125,6 +1125,81 @@
     "Note": "the hall clock's tick (tock: sfx.shop.clock.tock), one a second under the talk"
   },
   {
+    "Name": "2_2__suit_static",
+    "Scene": "2_2",
+    "Id": "suit_static",
+    "Sound": "sfx.2_2.suit.static",
+    "Location": {
+      "X": -2340,
+      "Y": 7700,
+      "Z": 10
+    },
+    "Volume": 0.2,
+    "RefDistanceCm": 140,
+    "Loop": true,
+    "Note": "Peter's suit hissing in the water: heard from the underpass's mouth, the reason she walks in"
+  },
+  {
+    "Name": "2_2__drip",
+    "Scene": "2_2",
+    "Id": "drip",
+    "Sound": "sfx.drip",
+    "Location": {
+      "X": -2260,
+      "Y": 7450,
+      "Z": 400
+    },
+    "Volume": 0.35,
+    "RefDistanceCm": 250,
+    "Loop": false,
+    "Note": "the soffit's leak dripping into the flood (the scene plays it every few seconds)"
+  },
+  {
+    "Name": "2_2__tube",
+    "Scene": "2_2",
+    "Id": "tube",
+    "Sound": "sfx.buzz.tube",
+    "Location": {
+      "X": -2450,
+      "Y": 7650,
+      "Z": 390
+    },
+    "Volume": 0.05,
+    "RefDistanceCm": 200,
+    "Loop": true,
+    "Note": "the live fitting's buzz"
+  },
+  {
+    "Name": "2_3__hum",
+    "Scene": "2_3",
+    "Id": "hum",
+    "Sound": "amb.shop.hum",
+    "Location": {
+      "X": 160,
+      "Y": -50,
+      "Z": 160
+    },
+    "Volume": 1,
+    "RefDistanceCm": 300,
+    "Loop": true,
+    "Note": "the shop's fluorescent hum, from the batten"
+  },
+  {
+    "Name": "2_3__street",
+    "Scene": "2_3",
+    "Id": "street",
+    "Sound": "amb.shop.street",
+    "Location": {
+      "X": -420,
+      "Y": -90,
+      "Z": 140
+    },
+    "Volume": 1,
+    "RefDistanceCm": 300,
+    "Loop": true,
+    "Note": "the street through the window glass at the blue hour (occluded)"
+  },
+  {
     "Name": "2_4__city",
     "Scene": "2_4",
     "Id": "city",
@@ -1213,5 +1288,95 @@
     "RefDistanceCm": 140,
     "Loop": false,
     "Note": "the suit's screen dying as she switches it off at the wall"
+  },
+  {
+    "Name": "2_5__city",
+    "Scene": "2_5",
+    "Id": "city",
+    "Sound": "amb.apt.city",
+    "Location": {
+      "X": 260,
+      "Y": -30,
+      "Z": 140
+    },
+    "Volume": 0.12,
+    "RefDistanceCm": 220,
+    "Loop": true,
+    "Note": "the street three floors down at two in the morning, through the window glass"
+  },
+  {
+    "Name": "2_5__fridge",
+    "Scene": "2_5",
+    "Id": "fridge",
+    "Sound": "sfx.apt.fridge",
+    "Location": {
+      "X": 208,
+      "Y": 239,
+      "Z": 90
+    },
+    "Volume": 0.06,
+    "RefDistanceCm": 100,
+    "Loop": true,
+    "Note": "the fridge's compressor"
+  },
+  {
+    "Name": "2_5__tv_hum",
+    "Scene": "2_5",
+    "Id": "tv_hum",
+    "Sound": "amb.apt.tv.hum",
+    "Location": {
+      "X": 10,
+      "Y": -252.6,
+      "Z": 78.2
+    },
+    "Volume": 0.045,
+    "RefDistanceCm": 120,
+    "Loop": true,
+    "Note": "the set's hiss (mark apt_tv_screen)"
+  },
+  {
+    "Name": "2_5__tv_bed",
+    "Scene": "2_5",
+    "Id": "tv_bed",
+    "Sound": "amb.apt.tv.bed",
+    "Location": {
+      "X": 10,
+      "Y": -252.6,
+      "Z": 78.2
+    },
+    "Volume": 0.05,
+    "RefDistanceCm": 140,
+    "Loop": true,
+    "Note": "the night programme with the sound almost all the way down"
+  },
+  {
+    "Name": "2_5b__hum",
+    "Scene": "2_5b",
+    "Id": "hum",
+    "Sound": "amb.shop.hum",
+    "Location": {
+      "X": 160,
+      "Y": -50,
+      "Z": 160
+    },
+    "Volume": 1,
+    "RefDistanceCm": 300,
+    "Loop": true,
+    "Note": "the shop's fluorescent hum, from the batten (OKOYE_MIX.hum)"
+  },
+  {
+    "Name": "2_5b__street",
+    "Scene": "2_5b",
+    "Id": "street",
+    "Sound": "amb.shop.street",
+    "Location": {
+      "X": -420,
+      "Y": -90,
+      "Z": 140
+    },
+    "Volume": 1,
+    "RefDistanceCm": 300,
+    "Loop": true,
+    "Note": "the street through the window glass (occluded; OKOYE_MIX.street)"
   }
 ]

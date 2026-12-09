@@ -28,7 +28,9 @@ export type AudioSynthName =
   | 'cityApt' | 'roomApt' | 'fridgeHum' | 'fridgeApt' | 'shopHum' | 'tvHum' | 'sizzle' | 'simmer' | 'clockTock' | 'suitWarn' | 'bottleDown'
   | 'suitHum' | 'suitOn' | 'glassSlam' | 'stalkerStep' | 'arcBuzz' | 'knockSlow' | 'plugYank'
   // nightFoley.ts (NIGHT_LEVELS: 1.5 / 1.6)
-  | 'kettleBoil' | 'teaPour' | 'lineSteps' | 'lineAttack' | 'callEnded';
+  | 'kettleBoil' | 'teaPour' | 'lineSteps' | 'lineAttack' | 'callEnded'
+  // recordingFoley.ts (REC_LEVELS: 2.3)
+  | 'recBreath' | 'recHum' | 'recCut';
 /**
  * Per-play variation of a one-shot (AudioSystem.play): each play picks a playback rate
  * within 1 +- `rate` (pitch and speed; skipped when the caller passes its own rate) and a

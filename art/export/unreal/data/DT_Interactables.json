@@ -1020,6 +1020,86 @@
     "ActionCount": 1
   },
   {
+    "Name": "2_2__2_2_scuffs",
+    "Scene": "2_2",
+    "Id": "2_2_scuffs",
+    "Mark": "",
+    "Location": {
+      "X": -2430,
+      "Y": 3300,
+      "Z": 5
+    },
+    "RadiusCm": 80,
+    "Prompt": "Look",
+    "Examine": "",
+    "Sound": "",
+    "Arms": "",
+    "Condition": "{\"not\":{\"flag\":\"2_2_scuffs\"}}",
+    "Actions": "[{\"do\":\"flag\",\"key\":\"2_2_scuffs\",\"value\":true},{\"do\":\"emit\",\"event\":\"2_2.clue\",\"payload\":{\"at\":\"scuffs\"}}]",
+    "ConditionRow": "2_2__2_2_scuffs__Condition__0",
+    "ActionCount": 2
+  },
+  {
+    "Name": "2_2__2_2_clip",
+    "Scene": "2_2",
+    "Id": "2_2_clip",
+    "Mark": "",
+    "Location": {
+      "X": -2410,
+      "Y": 3660,
+      "Z": 2
+    },
+    "RadiusCm": 25,
+    "Prompt": "Look",
+    "Examine": "",
+    "Sound": "",
+    "Arms": "",
+    "Condition": "{\"not\":{\"flag\":\"2_2_clip\"}}",
+    "Actions": "[{\"do\":\"flag\",\"key\":\"2_2_clip\",\"value\":true},{\"do\":\"emit\",\"event\":\"2_2.clue\",\"payload\":{\"at\":\"clip\"}}]",
+    "ConditionRow": "2_2__2_2_clip__Condition__0",
+    "ActionCount": 2
+  },
+  {
+    "Name": "2_2__2_2_suit",
+    "Scene": "2_2",
+    "Id": "2_2_suit",
+    "Mark": "peter_suit",
+    "Location": {
+      "X": -2340,
+      "Y": 7700,
+      "Z": 6
+    },
+    "RadiusCm": 30,
+    "Prompt": "Turn it over",
+    "Examine": "",
+    "Sound": "",
+    "Arms": "",
+    "Condition": "{\"all\":[{\"flag\":\"2_2_saw_suit\"},{\"not\":{\"flag\":\"2_2_module\"}},{\"not\":{\"flag\":\"2_2_turning\"}}]}",
+    "Actions": "[{\"do\":\"flag\",\"key\":\"2_2_turning\",\"value\":true},{\"do\":\"cutscene\",\"id\":\"2_2_suit\"}]",
+    "ConditionRow": "2_2__2_2_suit__Condition__0",
+    "ActionCount": 2
+  },
+  {
+    "Name": "2_3__2_3_scope",
+    "Scene": "2_3",
+    "Id": "2_3_scope",
+    "Mark": "",
+    "Location": {
+      "X": 298,
+      "Y": -172,
+      "Z": 112
+    },
+    "RadiusCm": 30,
+    "Prompt": "Tune",
+    "Examine": "",
+    "Sound": "sfx.shop.set_down",
+    "Arms": "",
+    "Condition": "{\"all\":[{\"flag\":\"2_3_asked\"},{\"not\":{\"flag\":\"2_3_tuning\"}}]}",
+    "Actions": "[{\"do\":\"flag\",\"key\":\"2_3_tuning\",\"value\":true},{\"do\":\"emit\",\"event\":\"2_3.tune\"}]",
+    "ConditionRow": "2_3__2_3_scope__Condition__0",
+    "ActionCount": 2
+  },
+  {
     "Name": "2_4__2_4_switch",
     "Scene": "2_4",
     "Id": "2_4_switch",
@@ -1037,6 +1117,26 @@
     "Condition": "{\"all\":[{\"flag\":\"2_4_end_beat\"},{\"not\":{\"flag\":\"2_4_switched\"}}]}",
     "Actions": "[{\"do\":\"flag\",\"key\":\"2_4_switched\",\"value\":true},{\"do\":\"emit\",\"event\":\"2_4.switch_off\"}]",
     "ConditionRow": "2_4__2_4_switch__Condition__0",
+    "ActionCount": 2
+  },
+  {
+    "Name": "2_5b__2_5b_take",
+    "Scene": "2_5b",
+    "Id": "2_5b_take",
+    "Mark": "dampener_to",
+    "Location": {
+      "X": -42,
+      "Y": -50,
+      "Z": 98.5
+    },
+    "RadiusCm": 15,
+    "Prompt": "Take",
+    "Examine": "",
+    "Sound": "sfx.shop.set_down",
+    "Arms": "",
+    "Condition": "{\"all\":[{\"flag\":\"2_5b_slid\"},{\"not\":{\"flag\":\"2_5_has_dampener\"}}]}",
+    "Actions": "[{\"do\":\"flag\",\"key\":\"2_5_has_dampener\",\"value\":true},{\"do\":\"emit\",\"event\":\"2_5b.taken\"}]",
+    "ConditionRow": "2_5b__2_5b_take__Condition__0",
     "ActionCount": 2
   }
 ]

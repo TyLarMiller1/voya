@@ -41,3 +41,8 @@ p1__p1_hall,p1,p1_hall,box,"(X=240,Y=0,Z=100)","(X=120,Y=50,Z=100)",0,True,"{""f
 1_6__1_6_open,1_6,1_6_open,timer,"(X=0,Y=0,Z=0)","(X=0,Y=0,Z=0)",0,True,,"[{""do"":""cutscene"",""id"":""1_6_open""}]",,,1,0
 1_6__1_6_window,1_6,1_6_window,box,"(X=155,Y=-30,Z=90)","(X=85,Y=170,Z=90)",0,False,,"[{""do"":""emit"",""event"":""1_6.at_window""}]",,,1,0
 1_7__1_7_window,1_7,1_7_window,box,"(X=155,Y=-30,Z=90)","(X=85,Y=170,Z=90)",0,False,,"[{""do"":""emit"",""event"":""1_7.window"",""payload"":{""near"":true}}]","[{""do"":""emit"",""event"":""1_7.window"",""payload"":{""near"":false}}]",,1,1
+2_2__2_2_noodle,2_2,2_2_noodle,box,"(X=-2450,Y=2250,Z=150)","(X=650,Y=300,Z=150)",0,True,,"[{""do"":""dialogue"",""sequence"":""2_2_noodle""}]",,,1,0
+2_2__2_2_bus,2_2,2_2_bus,box,"(X=-2450,Y=3350,Z=150)","(X=650,Y=200,Z=150)",0,True,,"[{""do"":""dialogue"",""sequence"":""2_2_behind""}]",,,1,0
+2_2__2_2_underpass,2_2,2_2_underpass,box,"(X=-2450,Y=7100,Z=150)","(X=350,Y=350,Z=150)",0,True,,"[{""do"":""emit"",""event"":""2_2.underpass""}]",,,1,0
+2_3__2_3_where,2_3,2_3_where,timer,"(X=0,Y=0,Z=0)","(X=0,Y=0,Z=0)",1.8,False,,"[{""do"":""dialogue"",""sequence"":""2_3_where""}]",,,1,0
+2_5b__2_5b_trap,2_5b,2_5b_trap,timer,"(X=0,Y=0,Z=0)","(X=0,Y=0,Z=0)",1.8,False,,"[{""do"":""dialogue"",""sequence"":""2_5b_trap""}]",,,1,0

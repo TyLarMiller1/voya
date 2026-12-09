@@ -732,6 +732,45 @@
         {"asset": "model.city.trash_can", "pos": [63.6, 0.15, -52.7], "tag": "far_main_east"}
       ]
     },
+    "peter_route": {
+      "frame": "Scene 2.2's additions to the curfew route by day (main_street's world frame, the same as curfew_route: metres, +Y up, -Z north, footway top 0.15, road 0). 2.2 lays curfew_route down from her street's south end along Cutler Street (rows north of z -36 and the far end's facades and barriers at x 62..66.5 left out) and these rows on top: the underpass on Fifth where Cutler runs out east (its portal on x 66.5, the tunnel to x 85.5, the flood in its dip x 70..82), the noodle place's sign on the shuttered shopfront at x 25.5, the scuffs and the lanyard's clip by the burned bus, the scrape marks from the bus to the underpass, and the barriers that close Harlow Street's mouth and her street's footway behind her.",
+      "cullCell": 6,
+      "cull": {
+        "zones": [
+          {"id": "cutler", "rects": [{"minX": -19.5, "maxX": 66.5, "minZ": 18, "maxZ": 31}, {"minX": 8, "maxX": 23, "minZ": 31, "maxZ": 41}, {"minX": 66.5, "maxX": 85.5, "minZ": 21, "maxZ": 28}], "stand": [{"minX": -19.5, "maxX": 66.5, "minZ": 18, "maxZ": 31}, {"minX": 66.5, "maxX": 85.5, "minZ": 21, "maxZ": 28}], "note": "Cutler Street end to end, the vacant lot behind the chain-link, and the underpass to its closure"},
+          {"id": "harlow", "rects": [{"minX": 44.5, "maxX": 57.5, "minZ": -40.5, "maxZ": 18}], "stand": [{"minX": 44.5, "maxX": 57.5, "minZ": 16.8, "maxZ": 18}], "note": "Harlow Street north of its mouth on Cutler, seen past the barriers (she stands only at them)"},
+          {"id": "her", "rects": [{"minX": -6.5, "maxX": 6.5, "minZ": -40.5, "maxZ": 18}], "stand": [{"minX": -6.5, "maxX": 6.5, "minZ": 11.6, "maxZ": 18}], "note": "her street north of Cutler: she starts at its south end, the barriers at z 11.6 behind her"}
+        ],
+        "portals": [
+          {"a": "harlow", "b": "cutler", "z": 18, "x1": 44.5, "x2": 57.5, "note": "Harlow's mouth on Cutler (barriered)"},
+          {"a": "her", "b": "cutler", "z": 18, "x1": -6.5, "x2": 6.5, "note": "her street's mouth on Cutler"}
+        ]
+      },
+      "placements": [
+        {"asset": "model.prop.underpass", "pos": [66.5, 0, 24.5], "rotY": -90, "emit": "underpass", "name": "underpass", "tag": "underpass"},
+        {"asset": "model.prop.underpass_water", "pos": [76.0, -0.08, 24.5], "rotY": -90, "collide": false, "water": [3.5, 6.0], "name": "flood", "tag": "underpass"},
+        {"asset": "model.prop.scrape_a", "pos": [68.6, 0, 24.6], "rotY": 2, "collide": false, "tag": "underpass"},
+        {"asset": "model.prop.noodle_sign", "pos": [23.3, 0.15, 18.0], "name": "noodle_sign", "tag": "noodle"},
+        {"asset": "model.prop.scrape_b", "pos": [33.0, 0, 24.3], "rotY": 8, "collide": false, "name": "scuffs", "tag": "clues"},
+        {"asset": "model.prop.lanyard_clip", "pos": [36.6, 0, 24.1], "rotY": 35, "collide": false, "name": "lanyard_clip", "tag": "clues"},
+        {"asset": "model.city.cone", "pos": [36.4, 0, 21.6], "rotY": 70, "tag": "clues"},
+        {"asset": "model.prop.scrape_a", "pos": [38.6, 0, 23.2], "rotY": 4, "collide": false, "tag": "marks"},
+        {"asset": "model.prop.scrape_a", "pos": [43.2, 0, 23.6], "rotY": -3, "collide": false, "tag": "marks"},
+        {"asset": "model.prop.scrape_a", "pos": [47.8, 0, 23.9], "rotY": 5, "collide": false, "tag": "marks"},
+        {"asset": "model.prop.scrape_a", "pos": [52.4, 0, 24.2], "rotY": -2, "collide": false, "tag": "marks"},
+        {"asset": "model.prop.scrape_b", "pos": [55.3, 0, 24.0], "rotY": -14, "collide": false, "tag": "marks"},
+        {"asset": "model.prop.scrape_a", "pos": [58.0, 0, 24.1], "rotY": 3, "collide": false, "tag": "marks"},
+        {"asset": "model.prop.scrape_a", "pos": [62.4, 0, 24.4], "rotY": -4, "collide": false, "tag": "marks"},
+        {"asset": "model.prop.scrape_a", "pos": [65.2, 0, 24.5], "rotY": 1, "collide": false, "tag": "marks"},
+        {"asset": "model.city.barrier_jersey", "pos": [48.4, 0, 16.8], "name": "harlow_barrier_0", "tag": "closed"},
+        {"asset": "model.city.barrier_jersey", "pos": [50.25, 0, 16.8], "rotY": 3, "name": "harlow_barrier_1", "tag": "closed"},
+        {"asset": "model.city.barrier_jersey", "pos": [52.1, 0, 16.8], "rotY": -2, "name": "harlow_barrier_2", "tag": "closed"},
+        {"asset": "model.city.barrier_jersey", "pos": [53.95, 0, 16.8], "name": "harlow_barrier_3", "tag": "closed"},
+        {"asset": "model.city.barrier_crowd", "pos": [46.0, 0.15, 16.8], "name": "harlow_crowd_w", "tag": "closed"},
+        {"asset": "model.city.barrier_crowd", "pos": [56.0, 0.15, 16.8], "name": "harlow_crowd_e", "tag": "closed"},
+        {"asset": "model.city.barrier_crowd", "pos": [5.15, 0.15, 11.6], "name": "her_street_crowd", "tag": "closed"}
+      ]
+    },
     "curfew_route": {
       "frame": "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
       "cullCell": 6,

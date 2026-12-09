@@ -208,6 +208,26 @@
     "Note": "the Halcyon Rep (SK_HalcyonRep, art/build_citizens.py variant rep): spotless grey suit, his screen a soft, even white (no static)"
   },
   {
+    "Name": "2_3__okoye",
+    "Scene": "2_3",
+    "Character": "okoye",
+    "Model": "model.okoye",
+    "Mark": "okoye_bench",
+    "Light": "okoye_bench",
+    "Takes": [],
+    "Flag": "",
+    "BodyHalfWidthCm": 0,
+    "BodyHeightCm": 0,
+    "HeadHeightCm": 0,
+    "Turn": 1,
+    "Seed": 0,
+    "Traits": [],
+    "HasScreen": false,
+    "ScreenGain": 1,
+    "ScreenTint": "#ffffff",
+    "Note": "at her shoulder by the bench, the module in front of them; his screens on, turned well down"
+  },
+  {
     "Name": "2_4__leah",
     "Scene": "2_4",
     "Character": "leah",
@@ -228,5 +248,25 @@
     "ScreenGain": 1,
     "ScreenTint": "#ffffff",
     "Note": "Leah at home, two weeks on: the opening's body where she stands (the spawn), arms folded across her middle"
+  },
+  {
+    "Name": "2_5b__okoye",
+    "Scene": "2_5b",
+    "Character": "okoye",
+    "Model": "model.okoye",
+    "Mark": "okoye",
+    "Light": "okoye",
+    "Takes": [],
+    "Flag": "",
+    "BodyHalfWidthCm": 0,
+    "BodyHeightCm": 0,
+    "HeadHeightCm": 0,
+    "Turn": 1,
+    "Seed": 0,
+    "Traits": [],
+    "HasScreen": false,
+    "ScreenGain": 1,
+    "ScreenTint": "#ffffff",
+    "Note": "behind his counter, the morning after the call"
   }
 ]

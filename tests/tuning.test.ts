@@ -352,7 +352,7 @@ describe('tuning: data', () => {
   const base = (): TuningData => ({ version: 1, puzzles: { p: puzzle() } });
   const errs = (t: TuningData) => {
     const out: string[] = [];
-    checkTuning(t, new Set(['test_room', '1_2']), (m) => out.push(m));
+    checkTuning(t, new Set(['test_room', '1_2', '2_3']), (m) => out.push(m));
     return out;
   };
 
@@ -497,7 +497,11 @@ describe('tuning: data', () => {
     expect(okoye.Camera.Location.Z).toBeCloseTo(def.pos[1] * 100, 6);
     expect(okoye.Camera.FovV).toBe(def.fov);
     expect(DT_TuningCues[0]).toMatchObject({ Name: '1_2_adeyemi_cue00', On: 'start', Shot: '1_2_adeyemi_bench', Move: 1.5 });
-    expect(DT_TuningCues.map((r) => r.Index)).toEqual(DT_TuningCues.map((_, i) => i));
+    // each puzzle's cues are numbered in order from 0 (1.2's, then 2.3's)
+    for (const id of Object.keys(readGameData().tuning!.puzzles)) {
+      const own = DT_TuningCues.filter((r) => String(r.Name).startsWith(`${id}_cue`));
+      expect(own.map((r) => r.Index)).toEqual(own.map((_, i) => i));
+    }
   });
 
   it('DT_Tuning: one row per puzzle, layers in order, seconds and dial units as authored', () => {

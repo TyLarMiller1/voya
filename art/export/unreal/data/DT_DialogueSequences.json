@@ -734,5 +734,225 @@
       "2_4_110_peta",
       "2_4_120_leah"
     ]
+  },
+  {
+    "Name": "2_2_noodle",
+    "Scene": "2_2",
+    "PhoneCaller": "",
+    "PhoneRing": false,
+    "RingPattern": [],
+    "MaxRings": 0,
+    "Pickup": 0,
+    "CallBack": 0,
+    "Speaker": false,
+    "HangUp": false,
+    "OnAnswer": "",
+    "OnMissed": "",
+    "OnEnd": "",
+    "SequenceOnEnd": "",
+    "LockInput": false,
+    "Progression": false,
+    "Lines": [
+      "2_2_010_leah"
+    ]
+  },
+  {
+    "Name": "2_2_behind",
+    "Scene": "2_2",
+    "PhoneCaller": "",
+    "PhoneRing": false,
+    "RingPattern": [],
+    "MaxRings": 0,
+    "Pickup": 0,
+    "CallBack": 0,
+    "Speaker": false,
+    "HangUp": false,
+    "OnAnswer": "",
+    "OnMissed": "",
+    "OnEnd": "",
+    "SequenceOnEnd": "[{\"do\":\"objective\",\"id\":\"2_2_search\"}]",
+    "LockInput": false,
+    "Progression": false,
+    "Lines": [
+      "2_2_020_leah"
+    ]
+  },
+  {
+    "Name": "2_2_peta",
+    "Scene": "2_2",
+    "PhoneCaller": "",
+    "PhoneRing": false,
+    "RingPattern": [],
+    "MaxRings": 0,
+    "Pickup": 0,
+    "CallBack": 0,
+    "Speaker": false,
+    "HangUp": false,
+    "OnAnswer": "",
+    "OnMissed": "",
+    "OnEnd": "",
+    "SequenceOnEnd": "[{\"do\":\"objective\",\"id\":\"2_2_suit\"}]",
+    "LockInput": false,
+    "Progression": false,
+    "Lines": [
+      "2_2_030_leah"
+    ]
+  },
+  {
+    "Name": "2_3_where",
+    "Scene": "2_3",
+    "PhoneCaller": "",
+    "PhoneRing": false,
+    "RingPattern": [],
+    "MaxRings": 0,
+    "Pickup": 0,
+    "CallBack": 0,
+    "Speaker": false,
+    "HangUp": false,
+    "OnAnswer": "",
+    "OnMissed": "",
+    "OnEnd": "",
+    "SequenceOnEnd": "[{\"do\":\"flag\",\"key\":\"2_3_asked\",\"value\":true},{\"do\":\"objective\",\"id\":\"2_3_tune\"}]",
+    "LockInput": false,
+    "Progression": true,
+    "Lines": [
+      "2_3_010_okoye",
+      "2_3_020_leah"
+    ]
+  },
+  {
+    "Name": "2_3_recording",
+    "Scene": "2_3",
+    "PhoneCaller": "",
+    "PhoneRing": false,
+    "RingPattern": [],
+    "MaxRings": 0,
+    "Pickup": 0,
+    "CallBack": 0,
+    "Speaker": false,
+    "HangUp": false,
+    "OnAnswer": "",
+    "OnMissed": "",
+    "OnEnd": "",
+    "SequenceOnEnd": "",
+    "LockInput": false,
+    "Progression": false,
+    "Lines": [
+      "2_3_030_peter"
+    ]
+  },
+  {
+    "Name": "2_3_quiet",
+    "Scene": "2_3",
+    "PhoneCaller": "",
+    "PhoneRing": false,
+    "RingPattern": [],
+    "MaxRings": 0,
+    "Pickup": 0,
+    "CallBack": 0,
+    "Speaker": false,
+    "HangUp": false,
+    "OnAnswer": "",
+    "OnMissed": "",
+    "OnEnd": "",
+    "SequenceOnEnd": "",
+    "LockInput": false,
+    "Progression": false,
+    "Lines": [
+      "2_3_040_okoye"
+    ]
+  },
+  {
+    "Name": "2_3_numbers",
+    "Scene": "2_3",
+    "PhoneCaller": "",
+    "PhoneRing": false,
+    "RingPattern": [],
+    "MaxRings": 0,
+    "Pickup": 0,
+    "CallBack": 0,
+    "Speaker": false,
+    "HangUp": false,
+    "OnAnswer": "",
+    "OnMissed": "",
+    "OnEnd": "",
+    "SequenceOnEnd": "",
+    "LockInput": false,
+    "Progression": false,
+    "Lines": [
+      "2_3_050_okoye",
+      "2_3_060_leah",
+      "2_3_070_okoye",
+      "2_3_080_okoye"
+    ]
+  },
+  {
+    "Name": "2_5_lure",
+    "Scene": "2_5",
+    "PhoneCaller": "peta",
+    "PhoneRing": false,
+    "RingPattern": [],
+    "MaxRings": 0,
+    "Pickup": 0,
+    "CallBack": 0,
+    "Speaker": false,
+    "HangUp": true,
+    "OnAnswer": "",
+    "OnMissed": "",
+    "OnEnd": "[{\"do\":\"emit\",\"event\":\"2_5.call_end\"}]",
+    "SequenceOnEnd": "",
+    "LockInput": false,
+    "Progression": false,
+    "Lines": [
+      "2_5_010_peta"
+    ]
+  },
+  {
+    "Name": "2_5b_trap",
+    "Scene": "2_5b",
+    "PhoneCaller": "",
+    "PhoneRing": false,
+    "RingPattern": [],
+    "MaxRings": 0,
+    "Pickup": 0,
+    "CallBack": 0,
+    "Speaker": false,
+    "HangUp": false,
+    "OnAnswer": "",
+    "OnMissed": "",
+    "OnEnd": "",
+    "SequenceOnEnd": "",
+    "LockInput": false,
+    "Progression": true,
+    "Lines": [
+      "2_5b_010_okoye",
+      "2_5b_020_leah",
+      "2_5b_030_okoye",
+      "2_5b_040_leah",
+      "2_5b_050_leah"
+    ]
+  },
+  {
+    "Name": "2_5b_dampener",
+    "Scene": "2_5b",
+    "PhoneCaller": "",
+    "PhoneRing": false,
+    "RingPattern": [],
+    "MaxRings": 0,
+    "Pickup": 0,
+    "CallBack": 0,
+    "Speaker": false,
+    "HangUp": false,
+    "OnAnswer": "",
+    "OnMissed": "",
+    "OnEnd": "",
+    "SequenceOnEnd": "[{\"do\":\"objective\",\"id\":\"2_5_take\"}]",
+    "LockInput": false,
+    "Progression": true,
+    "Lines": [
+      "2_5b_060_okoye",
+      "2_5b_070_leah",
+      "2_5b_080_okoye"
+    ]
   }
 ]

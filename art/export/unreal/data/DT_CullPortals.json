@@ -11,6 +11,28 @@
     "Note": "the junction's mouth between the corner fronts"
   },
   {
+    "Name": "peter_route__harlow__cutler",
+    "Set": "peter_route",
+    "Index": 0,
+    "A": "harlow",
+    "B": "cutler",
+    "XCm": -1800,
+    "YMinCm": 4450,
+    "YMaxCm": 5750,
+    "Note": "Harlow's mouth on Cutler (barriered)"
+  },
+  {
+    "Name": "peter_route__her__cutler",
+    "Set": "peter_route",
+    "Index": 1,
+    "A": "her",
+    "B": "cutler",
+    "XCm": -1800,
+    "YMinCm": -650,
+    "YMaxCm": 650,
+    "Note": "her street's mouth on Cutler"
+  },
+  {
     "Name": "curfew_route__harlow__main",
     "Set": "curfew_route",
     "Index": 0,

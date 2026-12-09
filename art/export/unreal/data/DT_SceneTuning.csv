@@ -495,6 +495,40 @@ p2__closetOpenTime,p2,closetOpenTime,1.3,s,over this
 2_1__endHold,2_1,endHold,2.4,s,"after 'Stay bright.', the Rep's look still on her, before the fade"
 2_1__clockPeriod,2_1,clockPeriod,1,s,"the hall clock's beat (tick, then tock)"
 2_1__desaturate,2_1,desaturate,0.18,ratio,the day's flat grey: this much of the colour drained (renderer.desaturate)
+2_2__underpassShade,2_2,underpassShade,0.5,ratio,the underpass's own batches darkened by this (its concrete out of the daylight: the hemisphere and the sun light it like the street otherwise)
+2_2__seeRange,2_2,seeRange,900,cm,"how far off she sees the suit in the water (the look that plays ""Oh, Peta."")"
+2_2__seeDeg,2_2,seeDeg,14,deg,the suit counts as looked at within this of the centre of her view
+2_2__sawNear,2_2,sawNear,260,cm,this close she has seen it whatever her look (the line never waits on a look at her feet)
+2_2__clueFov,2_2,clueFov,40,deg,the push in on a clue as she looks (from the player's 65)
+2_2__clueHold,2_2,clueHold,2.4,s,how long the push holds on a clue before it eases back
+2_2__clueRate,2_2,clueRate,2.2,ratio,the push's ease rate (player.fovRate)
+2_2__bedWind,2_2,bedWind,0.1,ratio,the street wind bed (linear)
+2_2__bedWires,2_2,bedWires,0.05,ratio,the wires singing in the wind (linear)
+2_2__bedTraffic,2_2,bedTraffic,0.06,ratio,traffic streets away (linear)
+2_2__tunnelBeds,2_2,tunnelBeds,0.4,ratio,the street beds inside the underpass (the share left: its walls cut them)
+2_2__dripEvery,2_2,dripEvery,3.4,s,the leak dripping into the flood about this often
+2_2__suitScreenGain,2_2,suitScreenGain,0.85,ratio,Peter's screen's static brightness in the water
+2_2__flipSeconds,2_2,flipSeconds,0.9,s,"the suit turned over in her hands, screen down"
+2_2__pullSeconds,2_2,pullSeconds,0.7,s,the memory module drawn out of its bay
+2_2__endHold,2_2,endHold,1.6,s,"held after the module is in her hand, before the fade"
+2_2__endFade,2_2,endFade,2.4,s,the fade to black before 2.3
+2_3__recSteps,2_3,recSteps,0.32,ratio,Peter's footsteps on the recording at the scope (linear; the first layer's lock brings them up)
+2_3__recBreath,2_3,recBreath,0.3,ratio,his breathing on the recording (the second layer)
+2_3__recHum,2_3,recHum,0.26,ratio,"the low wet hum under the static (the third layer), at its quietest"
+2_3__humRise,2_3,humRise,2.2,ratio,the hum swells to this times its level over the last line
+2_3__recCut,2_3,recCut,0.8,ratio,the swell and the cut (linear)
+2_3__hush,2_3,hush,1.4,s,"the minigame hushes this long after the last lock, before his voice"
+2_3__afterCut,2_3,afterCut,2.4,s,dead silence after the recording cuts
+2_3__glideBack,2_3,glideBack,1.4,s,the bench camera's glide back into her eyes
+2_3__lookTurn,2_3,lookTurn,1.6,s,her look easing round to Okoye
+2_3__replay,2_3,replay,0.14,ratio,the static played again (linear)
+2_3__replayUnder,2_3,replayUnder,0.06,ratio,the static under his explanation (linear)
+2_3__listenHold,2_3,listenHold,5.5,s,Okoye listening to the static before he writes
+2_3__pencilEvery,2_3,pencilEvery,1.1,s,his pencil on the scrap about this often while he writes
+2_3__writeFor,2_3,writeFor,4.5,s,how long he writes numbers before he speaks
+2_3__endHold,2_3,endHold,2.2,s,"held after his last line, before the fade"
+2_3__endFade,2_3,endFade,2.6,s,the fade to black before 2.4
+2_3__driftFrom,2_3,driftFrom,1,count,"the signal wanders from this layer on (0-based): the breathing and the hum drift, the footsteps hold"
 2_4__ringAfter,2_4,ringAfter,1.6,s,from the hand-over to the phone lighting up in her hand
 2_4__rings,2_4,rings,5,count,ring cycles before PETA rings out unanswered (MISSED)
 2_4__ringAgainAfter,2_4,ringAgainAfter,6,s,"after a missed call, the dark before it rings again"
@@ -510,6 +544,18 @@ p2__closetOpenTime,p2,closetOpenTime,1.3,s,over this
 2_4__deadAfter,2_4,deadAfter,0.35,s,from the switch to the suit's screen dying
 2_4__endHold,2_4,endHold,2.6,s,"the room after the suit dies, quieter, before the cut to black"
 2_4__blackHold,2_4,blackHold,1.2,s,black before the demo moves on
+2_5__openFade,2_5,openFade,3.5,s,the room coming up out of black: three nights later
+2_5__ringAfter,2_5,ringAfter,4.5,s,from the picture to the first ring
+2_5__rings,2_5,rings,9,count,rings before she answers on her own (Phone answers it: the player answers)
+2_5__afterCall,2_5,afterCall,2.6,s,"the silence after the line goes dead, the phone still at her ear"
+2_5__blackFade,2_5,blackFade,2.4,s,the fade to black after the call
+2_5__blackHold,2_5,blackHold,1,s,black before the next morning
+2_5__bedRoom,2_5,bedRoom,0.07,ratio,room air at night (linear)
+2_5b__badgeLook,2_5b,badgeLook,-34,deg,her look at the start: down at the badge on the counter (pitch)
+2_5b__slideSeconds,2_5b,slideSeconds,1.3,s,the dampener slid across the counter to her
+2_5b__slideAt,2_5b,slideAt,1.6,s,into Okoye's dampener line: it comes across the counter here
+2_5b__endHold,2_5b,endHold,1.8,s,"held after she takes it, before the fade"
+2_5b__endFade,2_5b,endFade,2.2,s,"the fade to black, then on"
 end__black,end,black,1.15,s,"black before the end screen (the spec's hard cut): after the hush, a full second of true silence (every bus and the reverb return at 0, no room tone)"
 end__hush,end,hush,0.12,s,"how fast the last scene's tails (reverb, breath, a ringing one-shot) are taken to silence as the black starts"
 end__musicVolume,end,musicVolume,0.3,ratio,"music.endRock on the music bus: 5 dB under the cutscene bed row it used to sit at, so it does not arrive 15 dB over the back step"

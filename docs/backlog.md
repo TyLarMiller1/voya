@@ -14,6 +14,17 @@ Known issues that are not blockers. Fix them during playtesting or in Phase 8 (p
 
 No score threshold and no repeated review rounds.
 
+## Phase 5 (Act 2): open items (2.2, 2.3, 2.5)
+
+- 2.3 is staged at the shop's bench; the script's back workshop room is not built.
+- 2.3: Okoye writing has no take and no paper prop (only the pencil sound); his look follows the beat only by his idle.
+- 2.2: the kneel and the hands in the suit cutscene use the existing TakeScreen take; a kneel take and a two-handed turn/pull take are needed.
+- 2.2: the suit's screen in the water reads small from the shore; the underpass darkness is a batch tint (`underpassShade`), not its own bake.
+- 2.2: no people on the day street (the route is empty by day); walkers from 1.1b's `paths` could be added within the triangle budget.
+- 2.5b: the badge lies on the counter under her hand; a badge-in-hand grip take for the arms is needed.
+- 2.5b: Okoye's hand-over is a slide across the counter (no reach take for him).
+- 2.5: the night apartment has no 2.5-specific dressing (three nights on: dishes, the suit on its hook).
+
 ## Phase 4 (Act 1 nights): open items
 
 ### From the FEEL reviews (rounds 8-10)
