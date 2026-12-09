@@ -6345,10 +6345,13 @@ async function browserBasics(browser) {
  * the pane's vertices written straight into the array, the basin reflections and candles moved
  * to beforeRender and skipped out of view); what is left there is the baseline tier boxing the
  * straight-line light maths, which stays unoptimized for ~1,000 frames. A failure names the
- * top game functions.
+ * top game functions. Phase 7 (owner's decision): 16 -> 20. The chase and traversal systems
+ * (live in every scene) took the test room from ~13 to 14-16 locally and 16.2 on the CI runners,
+ * spread over many functions as boxed doubles (PlayerController.update 1.7, testRoom update 2.4,
+ * syncCamera 1.4, no hotspot); CLAUDE.md says not to contort code for those.
  */
 const ALLOC_TOTAL_KB = Number(process.env.ALLOC_TOTAL_KB) || 128;
-const ALLOC_GAME_KB = Number(process.env.ALLOC_GAME_KB) || 16;
+const ALLOC_GAME_KB = Number(process.env.ALLOC_GAME_KB) || 20;
 const ALLOC_FRAMES = 180;
 async function allocationRate(browser) {
   const rows = [];
