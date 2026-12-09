@@ -125,7 +125,10 @@ describe('face expressions', () => {
     for (const e of FACE_EXPRESSIONS) expect(FACE_LIDS[e]).toBeGreaterThan(0);
     expect(FACE_LIDS.fear).toBeGreaterThan(1);
     expect(FACE_LIDS.sad).toBeLessThan(1);
-    expect(faceAssetIds('leah')).toEqual(['tex.face.leah.sad', 'tex.face.leah.smile', 'tex.face.leah.fear']);
+    expect(FACE_LIDS.rolled).toBeLessThan(1);
+    expect(faceAssetIds('leah')).toEqual(['tex.face.leah.sad', 'tex.face.leah.smile', 'tex.face.leah.fear', 'tex.face.leah.rolled']);
+    // rolled is Leah's only (2.7's soul pull)
+    expect(faceAssetIds('peter')).toEqual(['tex.face.peter.sad', 'tex.face.peter.smile', 'tex.face.peter.fear']);
   });
 
   it('every variant asset is in assets.json, ships, and equals its art/textures source', () => {

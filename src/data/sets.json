@@ -771,6 +771,46 @@
         {"asset": "model.city.barrier_crowd", "pos": [5.15, 0.15, 11.6], "name": "her_street_crowd", "tag": "closed"}
       ]
     },
+    "chase_route": {
+      "frame": "Scene 2.7's chase, laid over curfew_route (same frame: main_street's world frame, metres, +Y up, -Z north, footway top 0.15, road 0) after dropping its rows scaffold_4, scaffold_5, lot_fence_1, lot_fence_4, okoye_repair: the cordon across Cutler at the bus (chase_cordon_*), the lot fence cut (chase_fence_torn, the squeeze 0.75 x 1.9 m), the lot's party wall (chase_lot_wall, the vault at 0.85 m), the scaffold down across Harlow (chase_scaffold_collapsed, the crawl 1.2 m wide, 1.25 m high), Okoye's door open under two floodlights (chase_okoye_open, chase_flood_*). Written by art/sets/curfew_route.py (its marks and path: --marks).",
+      "cullCell": 6,
+      "bake": {
+        "night": [
+          {"id": "flood_w", "pos": [28.8, 4.0, -52.3], "radius": 16.0, "color": [1.35, 1.2, 0.92], "wrap": 0.2, "pow": 1.4},
+          {"id": "flood_e", "pos": [33.2, 4.0, -52.3], "radius": 16.0, "color": [1.35, 1.2, 0.92], "wrap": 0.2, "pow": 1.4},
+          {"id": "okoye_doorway", "pos": [32.85, 1.3, -52.6], "radius": 4.5, "color": [0.95, 0.66, 0.34], "wrap": 0.3, "pow": 1.8},
+          {"id": "cordon_beacons", "pos": [19.0, 1.4, 24.5], "radius": 7.0, "color": [0.22, 0.32, 0.85], "wrap": 0.3, "pow": 1.6}
+        ]
+      },
+      "glows": [
+        {"id": "flood_pool", "color": "#fff0d0", "opacity": 0.5, "falloff": "radial", "variant": "night", "quads": [{"size": [9.0, 3.0], "pos": [31.0, 0.163, -52.0], "rx": -90}, {"size": [14.0, 9.0], "pos": [31.0, 0.012, -47.2], "rx": -90, "c": 0.8}, {"size": [10.0, 4.0], "pos": [31.5, 0.163, -42.2], "rx": -90, "c": 0.45}], "note": "Okoye's floodlights blazing on his footway, across Main and onto the far footway: the light at the end of the street"},
+        {"id": "flood_facade", "color": "#fff0d0", "opacity": 0.3, "falloff": "radial", "variant": "night", "quads": [{"size": [8.0, 3.6], "pos": [31.0, 2.6, -53.62]}], "note": "their spill back up his front, under the brackets"},
+        {"id": "doorway_spill", "color": "#ffb060", "opacity": 0.42, "falloff": "radial", "variant": "night", "quads": [{"size": [1.8, 2.2], "pos": [32.85, 0.163, -52.6], "rx": -90}], "note": "the shop light through the open door on the step and the footway"},
+        {"id": "cordon_beacon", "color": "#5a7cff", "opacity": 0.28, "falloff": "radial", "variant": "night", "quads": [{"size": [5.0, 9.0], "pos": [18.6, 0.012, 24.5], "rx": -90}, {"size": [4.0, 3.0], "pos": [18.6, 0.163, 19.5], "rx": -90, "c": 0.7}, {"size": [4.0, 3.0], "pos": [18.6, 0.163, 29.5], "rx": -90, "c": 0.7}], "note": "the cordon's beacons on the wet road in front of it (the scene turns them)"}
+      ],
+      "placements": [
+        {"asset": "model.city.barrier_police", "pos": [19.7, 0.15, 19.5], "rotY": -90, "emit": "beacon", "name": "chase_cordon_0", "tag": "chase_cordon"},
+        {"asset": "model.city.barrier_police", "pos": [19.7, 0.0, 22.3], "rotY": -90, "name": "chase_cordon_1", "tag": "chase_cordon"},
+        {"asset": "model.city.barrier_police", "pos": [19.82, 0.0, 24.5], "rotY": -90, "emit": "beacon", "name": "chase_cordon_2", "tag": "chase_cordon"},
+        {"asset": "model.city.barrier_police", "pos": [19.7, 0.0, 26.7], "rotY": -90, "name": "chase_cordon_3", "tag": "chase_cordon"},
+        {"asset": "model.city.barrier_police", "pos": [19.7, 0.15, 29.5], "rotY": -90, "emit": "beacon", "name": "chase_cordon_4", "tag": "chase_cordon"},
+        {"asset": "model.city.cone", "pos": [18.6, 0.0, 22.9], "tag": "chase_cordon"},
+        {"asset": "model.city.cone", "pos": [18.9, 0.0, 26.1], "tag": "chase_cordon"},
+        {"asset": "model.city.barrier_crowd", "pos": [21.6, 0.0, 26.2], "rotY": 70, "tag": "chase_cordon"},
+        {"asset": "model.city.fence_torn", "pos": [12.5, 0.15, 31.0], "rotY": 180, "name": "chase_fence_torn", "tag": "chase_lot"},
+        {"asset": "model.city.lot_wall", "pos": [16.6, 0.15, 36.0], "rotY": 90, "name": "chase_lot_wall", "tag": "chase_lot"},
+        {"asset": "model.city.pavement_4", "pos": [10.0, 0, 40.5], "rotY": 180, "scale": [1, 1, 0.3333], "tag": "chase_lot"},
+        {"asset": "model.city.pavement_4", "pos": [14.0, 0, 40.5], "rotY": 180, "scale": [1, 1, 0.3333], "tag": "chase_lot"},
+        {"asset": "model.city.pavement_4", "pos": [18.0, 0, 40.5], "rotY": 180, "scale": [1, 1, 0.3333], "tag": "chase_lot"},
+        {"asset": "model.city.pavement_4", "pos": [22.0, 0, 40.5], "rotY": 180, "scale": [1, 1, 0.3333], "tag": "chase_lot"},
+        {"asset": "model.city.hoarding", "pos": [8.1, 0.15, 40.5], "rotY": 90, "name": "chase_lot_shut_w", "tag": "chase_lot"},
+        {"asset": "model.city.hoarding", "pos": [22.9, 0.15, 40.5], "rotY": -90, "name": "chase_lot_shut_e", "tag": "chase_lot"},
+        {"asset": "model.city.scaffold_collapsed", "pos": [51.0, 0.0, -31.0], "name": "chase_scaffold_collapsed", "tag": "chase_harlow"},
+        {"asset": "model.city.okoye_repair_open", "pos": [31.0, 0.15, -53.5], "emit": "doorway", "name": "chase_okoye_open", "tag": "chase_okoye"},
+        {"asset": "model.city.floodlight", "pos": [28.8, 4.55, -53.5], "emit": "flood", "name": "chase_flood_w", "tag": "chase_okoye"},
+        {"asset": "model.city.floodlight", "pos": [33.2, 4.55, -53.5], "emit": "flood", "name": "chase_flood_e", "tag": "chase_okoye"}
+      ]
+    },
     "depot_nine": {
       "frame": "Scene 2.6's Halcyon Depot 9 (2.7 leaves from its loading bay): the depot's own frame (metres, +Y up, -Z north, floor 0). The hall x -2..38, z 0..-26, eaves 7.2; side door on the south wall at x 0; eight charging rows x 7.0..27.3 along z -4..-22; locker room x -2..4, z -10..-18; shipping office x 30..38, z -18..-26; loading bay x 34..38, z -1..-12 (roller shutters on the east wall); the suit store beyond the north fence (x 9..27) to z -50, never reached. Written by art/sets/depot_nine.py.",
       "cullCell": 6,

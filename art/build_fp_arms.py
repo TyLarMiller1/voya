@@ -40,7 +40,8 @@ Takes (30 fps, `A_<Name>_<Take>`; the idle first):
          A_LeahArms_PhoneRead (the phone up to read a text, held, lowered),
          A_LeahArms_TakeScreen (both hands take Mrs. Adeyemi's suit off the counter, a look, lowered),
          A_LeahArms_GripPhone, A_LeahArms_GripSuit, A_LeahArms_GripCarry (the three grips held: 2 s
-         loops, the hand poses for a layered blend in Unreal).
+         loops, the hand poses for a layered blend in Unreal),
+         A_LeahArms_Yanked (2.7: both hands fly up splayed, claw at air, thrown wide, fall away; 1.2 s once).
   young: A_LeahYoungArms_Idle (arms down), A_LeahYoungArms_HoldTV (4 s loop: the small TV hugged
          in both arms, held out a little so she can see its screen; quick, shallow breaths, a
          clutch that tightens; the walk sway is the runtime's, on the footstep phase).
@@ -1248,6 +1249,20 @@ def adult_takes():
     takes.append(Take('GripJug', 2.0, obj=[(0.0, j_hold), (1.0, j_hold2), (2.0, j_hold)],
                       r=[(0.0, ('obj', j_r)), (2.0, ('obj', j_r))], l=[(0.0, DOWN_L), (2.0, DOWN_L)],
                       clav=[(0, (4, 2)), (2.0, (4, 2))], breath=0.003, breath_hz=0.5, loop=True, socket=('SOCKET_Jug', 0.0)))
+
+    # Yanked (2.7: the eater has her): both hands fly up into view, splayed, as she is jerked
+    # off her feet; a clawing grab at nothing (the fingers close on air), the arms thrown out
+    # wide by the pull, then they fall away out of the bottom of the frame. One-shot, 1.2 s.
+    y_fling = H((0.10, 0.31, -0.13), (0.05, 0.35, 1), (0.1, -1, 0.25), pole=(1, -0.6, -0.4), curl=(0.08, 0.1, 0.12, 0.15), thumb=(0.05, 0.35, 0.1), spread=0.35)
+    y_up = H((0.12, 0.36, 0.02), (0.15, 0.3, 1), (0.15, -1, 0.1), pole=(1, -0.6, -0.3), curl=(0.1, 0.12, 0.15, 0.2), thumb=(0.05, 0.4, 0.1), spread=0.4)
+    y_claw = H((0.15, 0.34, 0.05), (0.35, 0.25, 1), (0.3, -1, 0.05), pole=(1, -0.5, -0.3), curl=(0.6, 0.75, 0.85, 0.95), thumb=(0.4, 0.6, 0.3), spread=0.2)
+    y_wide = H((0.22, 0.30, -0.03), (0.8, 0.2, 0.5), (0.4, -0.8, -0.3), pole=(1, -0.4, -0.5), curl=(0.4, 0.5, 0.6, 0.7), thumb=(0.2, 0.4, 0.2), spread=0.25)
+    y_fall = H((0.30, 0.12, -0.40), (0.4, 0.2, -1), (0.8, -0.4, 0.2), pole=(0.6, -1, 0.1), curl=(0.3, 0.4, 0.5, 0.55), thumb=(0.2, 0.2, 0.2))
+    takes.append(Take('Yanked', 1.2, r=[
+        (0.0, D), (0.12, y_fling), (0.30, y_up), (0.48, y_claw), (0.70, y_wide), (0.95, y_fall), (1.2, D)],
+        l=[(0.0, DL), (0.14, y_fling.mirrored().moved((0.01, 0, -0.01))), (0.32, y_up.mirrored().moved((0, 0.01, 0.015))),
+           (0.50, y_claw.mirrored()), (0.74, y_wide.mirrored().moved((0, 0.02, 0.03))), (0.98, y_fall.mirrored()), (1.2, DL)],
+        clav=[(0, (0, 0)), (0.15, (12, 6)), (0.48, (18, 10)), (0.80, (10, 6)), (1.2, (0, 0))]))
     return takes
 
 
@@ -1328,6 +1343,8 @@ def contact(ao, take):
 
 def preview_frames(take):
     ts = sorted(set([0.0] + [round(v, 2) for v in take.marks.values()] + [round(take.seconds * 0.5, 2)]))
+    if take.name == 'Yanked':
+        return [0.0, 0.3, 0.48, 0.7]
     if take.name in ('Idle',):
         return [0.0]
     return ts

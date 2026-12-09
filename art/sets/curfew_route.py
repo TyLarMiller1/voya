@@ -635,9 +635,9 @@ set_def = {
 }
 
 
-def dumps_set(s):
-    out = ['    "curfew_route": {']
-    keys = ['frame', 'cullCell', 'cull', 'bake', 'glows', 'placements']
+def dumps_set(s, set_id='curfew_route'):
+    out = [f'    "{set_id}": {{']
+    keys = [k for k in ['frame', 'cullCell', 'cull', 'bake', 'glows', 'placements'] if k in s]
     for i, k in enumerate(keys):
         comma = ',' if i < len(keys) - 1 else ''
         if k == 'cull':
@@ -669,14 +669,167 @@ def dumps_set(s):
     return '\n'.join(out)
 
 
+# ---------------------------------------------------------------- the chase (2.7): chase_route
+#
+# 2.7 lays curfew_route at night minus the rows CHASE_DROPS names, then chase_route over it: the
+# barriers shifted, so the way 1.3 taught is shut and the chase goes through tighter, darker
+# places. She runs it the other way round from 1.3: from beyond her stoop (where the depot's
+# streets come in) south through the site gate, east along Cutler, north up Harlow, west along
+# Main to Okoye's floodlit door. In order:
+#   1. Cutler is cordoned at the burned bus: police barricades (chase_cordon_*) from the north
+#      building line to the lot fence at x 19.7, beacons on three of them.
+#   2. The lot fence is the only way on: lot_fence_1 cut and peeled back (chase_fence_torn, the
+#      SQUEEZE: 0.75 m wide, 1.9 m high: she passes standing, sideways); lot_fence_4 is gone
+#      (the cordon's panels came from it), the lot's exit back onto Cutler east of the cordon.
+#   3. Across the lot, its old party wall (chase_lot_wall, 1.0-1.2 m) splits it: the VAULT is
+#      where it is knocked down to 0.85 m. The lot's back strip (z 40..41, between the side
+#      buildings and the tenements behind) gets its slabs and is shut at both ends (hoardings).
+#   4. Harlow: the scaffold's last two bays (scaffold_4, scaffold_5) have come down across the
+#      whole street (chase_scaffold_collapsed, 2.4 m heap from building line to building line);
+#      the CRAWL under its fallen platform is 1.2 m wide and 1.25 m high (crouched she is 1.10 m,
+#      standing 1.75: crouch-only).
+#   5. Main: Okoye's front with its door standing open (chase_okoye_open replaces okoye_repair)
+#      and two old floodlights blazing over it (chase_flood_w / _e, emit slot `flood`); the catch
+#      is at the corner under the scaffold, 18 m from his door.
+# Clearances: the route line (CHASE_PATH) keeps >= 1.0 m either side everywhere but the three
+# tight places: the squeeze (0.75 m, standing), the vault (over 0.85 m), the crawl (1.2 m wide,
+# 1.25 m high, crouched); the lot exit between the dropped panel's post (x 20) and the bin at
+# x 21.4 is 1.05 m.
+# Marks and the path for scenes.json `2_7` (this script never writes scenes.json): run
+#   python3 art/sets/curfew_route.py --marks
+# to print them (CHASE_MARKS, CHASE_PATH) without touching sets.json.
+
+CHASE_DROPS = ['scaffold_4', 'scaffold_5', 'lot_fence_1', 'lot_fence_4', 'okoye_repair']
+
+chase_rows = []
+
+
+def cr(asset, pos, rotY=0, tag=None, **kw):
+    row = {'asset': C + asset, 'pos': [round(v, 4) for v in pos]}
+    if rotY:
+        row['rotY'] = rotY
+    for k in ('scale', 'collide', 'soft', 'emit', 'name'):
+        if k in kw and kw[k] is not None:
+            row[k] = kw[k]
+    if tag:
+        row['tag'] = tag
+    chase_rows.append(row)
+    return row
+
+
+# 1. the cordon across Cutler at x 19.7, west of the bus (x 24.4..35.6): one panel on each
+# footway, three across the road (staggered a hand's width so their ends overlap, never z-fight);
+# faces west (the side she runs up to), its beacons at the panels' south ends
+CORDON_X = 19.7
+for i, (z, y, dx, beacon) in enumerate(((19.5, PY, 0.0, True), (22.3, 0.0, 0.0, False), (24.5, 0.0, 0.12, True),
+                                        (26.7, 0.0, 0.0, False), (29.5, PY, 0.0, True))):
+    cr('barrier_police', (CORDON_X + dx, y, z), -90, 'chase_cordon', emit='beacon' if beacon else None, name=f'chase_cordon_{i}')
+# cones fanned in front of it, a crowd barrier skewed at its road end
+cr('cone', (18.6, 0.0, 22.9), 0, 'chase_cordon')
+cr('cone', (18.9, 0.0, 26.1), 0, 'chase_cordon')
+cr('barrier_crowd', (21.6, 0.0, 26.2), 70, 'chase_cordon')
+
+# 2. the fence: lot_fence_1's panel (12.5, z 31) cut and peeled, the flap folded out to the street;
+# turned 180 so its -Y (the cut's street side) faces Cutler: the gap is x 11.67..12.42
+cr('fence_torn', (12.5, PY, 31.0), 180, 'chase_lot', name='chase_fence_torn')
+
+# 3. the party wall down the lot (x 16.6, z 31..41), the vault where it is down to 0.85 m (z 34.5)
+cr('lot_wall', (16.6, PY, 36.0), 90, 'chase_lot', name='chase_lot_wall')
+# the lot's back strip: slabs from z 40 to 41 under the tenements behind, its ends shut
+for x in (10.0, 14.0, 18.0, 22.0):
+    cr('pavement_4', (x, 0, 40.5), 180, 'chase_lot', scale=[1, 1, 0.3333])
+cr('hoarding', (8.1, PY, 40.5), 90, 'chase_lot', name='chase_lot_shut_w')
+cr('hoarding', (22.9, PY, 40.5), -90, 'chase_lot', name='chase_lot_shut_e')
+
+# 4. the scaffold down across Harlow (road x 47.5..54.5, building lines x 44.5 and 57.5): the
+# crawl at x 48.9..50.1, its mouths at z -29.8 (south, where she comes) and -32.2 (north)
+cr('scaffold_collapsed', (51.0, 0.0, -31.0), 0, 'chase_harlow', name='chase_scaffold_collapsed')
+
+# 5. Okoye's: the front with its door open, the floodlights on brackets over the sign
+cr('okoye_repair_open', (31.0, PY, -53.5), 0, 'chase_okoye', emit='doorway', name='chase_okoye_open')
+cr('floodlight', (31.0 - 2.2, PY + 4.4, -53.5), 0, 'chase_okoye', emit='flood', name='chase_flood_w')
+cr('floodlight', (31.0 + 2.2, PY + 4.4, -53.5), 0, 'chase_okoye', emit='flood', name='chase_flood_e')
+
+chase_bake = [
+    {'id': 'flood_w', 'pos': [28.8, 4.0, -52.3], 'radius': 16.0, 'color': [1.35, 1.2, 0.92], 'wrap': 0.2, 'pow': 1.4},
+    {'id': 'flood_e', 'pos': [33.2, 4.0, -52.3], 'radius': 16.0, 'color': [1.35, 1.2, 0.92], 'wrap': 0.2, 'pow': 1.4},
+    {'id': 'okoye_doorway', 'pos': [32.85, 1.3, -52.6], 'radius': 4.5, 'color': [0.95, 0.66, 0.34], 'wrap': 0.3, 'pow': 1.8},
+    {'id': 'cordon_beacons', 'pos': [19.0, 1.4, 24.5], 'radius': 7.0, 'color': [0.22, 0.32, 0.85], 'wrap': 0.3, 'pow': 1.6},
+]
+chase_glows = [
+    {'id': 'flood_pool', 'color': '#fff0d0', 'opacity': 0.5, 'falloff': 'radial', 'variant': 'night',
+     'quads': [{'size': [9.0, 3.0], 'pos': [31.0, 0.163, -52.0], 'rx': -90},
+               {'size': [14.0, 9.0], 'pos': [31.0, 0.012, -47.2], 'rx': -90, 'c': 0.8},
+               {'size': [10.0, 4.0], 'pos': [31.5, 0.163, -42.2], 'rx': -90, 'c': 0.45}],
+     'note': "Okoye's floodlights blazing on his footway, across Main and onto the far footway: the light at the end of the street"},
+    {'id': 'flood_facade', 'color': '#fff0d0', 'opacity': 0.3, 'falloff': 'radial', 'variant': 'night',
+     'quads': [{'size': [8.0, 3.6], 'pos': [31.0, 2.6, -53.62]}],
+     'note': 'their spill back up his front, under the brackets'},
+    {'id': 'doorway_spill', 'color': '#ffb060', 'opacity': 0.42, 'falloff': 'radial', 'variant': 'night',
+     'quads': [{'size': [1.8, 2.2], 'pos': [32.85, 0.163, -52.6], 'rx': -90}],
+     'note': 'the shop light through the open door on the step and the footway'},
+    {'id': 'cordon_beacon', 'color': '#5a7cff', 'opacity': 0.28, 'falloff': 'radial', 'variant': 'night',
+     'quads': [{'size': [5.0, 9.0], 'pos': [18.6, 0.012, 24.5], 'rx': -90},
+               {'size': [4.0, 3.0], 'pos': [18.6, 0.163, 19.5], 'rx': -90, 'c': 0.7},
+               {'size': [4.0, 3.0], 'pos': [18.6, 0.163, 29.5], 'rx': -90, 'c': 0.7}],
+     'note': "the cordon's beacons on the wet road in front of it (the scene turns them)"},
+]
+
+chase_def = {
+    'frame': "Scene 2.7's chase, laid over curfew_route (same frame: main_street's world frame, metres, +Y up, -Z north, footway top 0.15, road 0) after dropping its rows " + ', '.join(CHASE_DROPS) + ": the cordon across Cutler at the bus (chase_cordon_*), the lot fence cut (chase_fence_torn, the squeeze 0.75 x 1.9 m), the lot's party wall (chase_lot_wall, the vault at 0.85 m), the scaffold down across Harlow (chase_scaffold_collapsed, the crawl 1.2 m wide, 1.25 m high), Okoye's door open under two floodlights (chase_okoye_open, chase_flood_*). Written by art/sets/curfew_route.py (its marks and path: --marks).",
+    'cullCell': 6,
+    'bake': {'night': chase_bake},
+    'glows': chase_glows,
+    'placements': chase_rows,
+}
+
+# marks for scenes.json 2_7 (feet, world frame; yaw as scenes.json marks: face = a point to turn to)
+CHASE_MARKS = {
+    'chase_start': {'pos': [5.0, 0.15, 3.0], 'face': [5.0, 11.6], 'note': "Leah's spawn: her street just south of her stoop, running south (the depot's streets behind her)"},
+    'chase_eater_start': {'pos': [5.0, 0.15, -9.0], 'face': [5.0, 3.0], 'note': 'the eater behind her, north up her street'},
+    'chase_cordon': {'pos': [17.6, 0.0, 24.5], 'face': [19.7, 24.5], 'note': 'in front of the police cordon across Cutler: the way 1.3 went is shut'},
+    'chase_squeeze_in': {'pos': [12.05, 0.15, 30.2], 'face': [12.05, 31.8], 'note': 'the torn fence, street side (gap x 11.67..12.42, 1.9 m high: sideways, standing)'},
+    'chase_squeeze_out': {'pos': [12.05, 0.15, 31.8], 'face': [14.5, 34.5], 'note': 'the torn fence, lot side'},
+    'chase_vault_in': {'pos': [15.95, 0.15, 34.5], 'face': [17.25, 34.5], 'note': "the lot wall's west face at the notch (top 0.85 m above the slabs: 1.0 m above the road)"},
+    'chase_vault_out': {'pos': [17.25, 0.15, 34.5], 'face': [20.5, 31.5], 'note': "the lot wall's east face at the notch"},
+    'chase_lot_exit': {'pos': [20.5, 0.15, 30.4], 'face': [24.0, 27.0], 'note': "where lot_fence_4 stood: back onto Cutler east of the cordon (1.05 m between the post and the bin)"},
+    'chase_crawl_in': {'pos': [49.5, 0.0, -29.4], 'face': [49.5, -32.6], 'note': "the collapsed scaffold's south mouth: crouch (1.25 m clear, 1.2 m wide)"},
+    'chase_crawl_out': {'pos': [49.5, 0.0, -32.6], 'face': [49.5, -38.0], 'note': 'its north mouth'},
+    'chase_okoye_seen': {'pos': [49.6, 0.0, -38.0], 'face': [32.85, -53.4], 'note': "Okoye's floodlights come into view past the corner: \"Leah! Run!\" (28 m to his door)"},
+    'chase_catch': {'pos': [46.6, 0.15, -41.8], 'face': [32.85, -53.4], 'note': "the scripted catch: twenty yards (18 m) from his door, at the corner under the scaffold's last standing bay"},
+    'chase_okoye_door': {'pos': [32.75, 0.21, -53.85], 'face': [46.6, -41.8], 'note': "Okoye in his open doorway on the step (SM_OkoyeRepair_Open SOCKET_Threshold), facing the corner"},
+}
+CHASE_PATH = {'points': [[5.0, 0.15, 3.0], [5.0, 0.15, 11.6], [5.0, 0.15, 19.5], [9.5, 0.0, 23.6], [12.05, 0.15, 29.6],
+                         [12.05, 0.15, 31.8], [14.5, 0.15, 34.5], [15.95, 0.15, 34.5], [17.25, 0.15, 34.5], [20.5, 0.15, 32.3],
+                         [20.5, 0.15, 30.4], [23.5, 0.0, 27.0], [36.0, 0.0, 26.2], [40.5, 0.0, 24.8], [50.7, 0.0, 22.0],
+                         [50.7, 0.0, -26.0], [49.5, 0.0, -29.4], [49.5, 0.0, -32.6], [49.6, 0.0, -38.0], [46.6, 0.15, -41.8]],
+              'speed': 3.4}  # her street to the catch (the eater's spline follows it); squeeze 5-6, vault 7-8, crawl 16-17
+
+if '--marks' in __import__('sys').argv:
+    print(json.dumps({'marks': CHASE_MARKS, 'paths': {'chase': CHASE_PATH}}, indent=2))
+    raise SystemExit(0)
+
 text = sets_text
 m = re.search(r',\n    "curfew_route": \{.*?\n    \}(?=\n  \}\n\}\s*$)', text, re.S)
 if m:
     text = text[: m.start()] + text[m.end():]
+# chase_route sits before depot_nine (art/sets/depot_nine.py writes its set just before
+# curfew_route, so both scripts reproduce the file whichever runs last), else just before
+# curfew_route (the last set, which this script rewrites)
+m = re.search(r'\n    "chase_route": \{.*?\n    \},', text, re.S) or re.search(r',\n    "chase_route": \{.*?\n    \}(?=\n  \}\n\}\s*$)', text, re.S)
+if m:
+    text = text[: m.start()] + text[m.end():]
 tail = re.search(r'\n  \}\n\}\s*$', text)
 assert tail, 'sets.json: unexpected tail'
-text = text[: tail.start()] + ',\n' + dumps_set(set_def) + text[tail.start():]
+if '\n    "depot_nine": {' in text:
+    anchor = text.index('\n    "depot_nine": {')
+    text = text[:anchor] + '\n' + dumps_set(chase_def, 'chase_route') + ',' + text[anchor:]
+    tail = re.search(r'\n  \}\n\}\s*$', text)
+    text = text[: tail.start()] + ',\n' + dumps_set(set_def) + text[tail.start():]
+else:
+    text = text[: tail.start()] + ',\n' + dumps_set(chase_def, 'chase_route') + ',\n' + dumps_set(set_def) + text[tail.start():]
 json.loads(text)
 with open(SETS, 'w') as f:
     f.write(text)
+print(f'chase_route: {len(chase_rows)} rows, drops {", ".join(CHASE_DROPS)}')
 print(f'curfew_route: {len(rows)} rows ({len(copied)} from main_street), {len(bake)} bake emitters, glows ' + ', '.join(f"{g['id']} {len(g['quads'])}" for g in glows))
