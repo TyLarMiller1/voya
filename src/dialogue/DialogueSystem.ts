@@ -2,8 +2,9 @@ import type { GameContext } from '../core/Game';
 import type { System } from '../core/types';
 import type { Vector3 } from 'three';
 import type { AudioHandle } from '../audio/AudioSystem';
-import type { DialogueLine, DialogueSequence, PhoneRing } from '../data/schema';
+import type { DialogueChoice, DialogueLine, DialogueSequence, PhoneRing } from '../data/schema';
 import { keyLabel, padGlyphGeneration, padLabel } from '../ui/keyLabel';
+import { ChoiceState, defaultChoice, visibleChoices, type ChoiceNav } from './choiceLogic';
 
 /**
  * Voice files found in public/assets/audio/voice/ at build (or dev-server
@@ -43,7 +44,7 @@ export interface PlayLineOptions {
  * calls back; 'dialing': the ring-back of that call; 'pickup': connected,
  * the open line before the first word.
  */
-type Phase = 'loading' | 'ring' | 'missed' | 'dialing' | 'pickup' | 'next' | 'delay' | 'wait' | 'line' | 'done';
+type Phase = 'loading' | 'ring' | 'missed' | 'dialing' | 'pickup' | 'next' | 'delay' | 'wait' | 'line' | 'choice' | 'done';
 
 /** A phone call's ring settings with every default filled in. */
 interface RingSpec {
@@ -114,6 +115,14 @@ interface Run {
   /** Page on screen, and the line's whole time (run.t counts it down). */
   page: number;
   lineSecs: number;
+  /** The open choice point (phase 'choice'): its state and the options it offers; null otherwise. */
+  choice: ChoiceState | null;
+  choiceOpts: DialogueChoice[];
+  /** Device and pad-glyph generation the plate's key boxes were drawn for (a change relabels them). */
+  choiceDevice: 'kbm' | 'gamepad' | null;
+  choiceGen: number;
+  /** The plate is held off screen (a cutscene owns the frame). */
+  choiceHeld: boolean;
   resolve: (completed: boolean) => void;
 }
 
@@ -377,9 +386,21 @@ const VOICE_TAIL = 0.25;
  * run is one line, not the sequence: it runs none. Unreal: the row's OnEnd
  * actions, run by the dialogue subsystem on the sequence-end delegate.
  *
- * Not read yet (the schema and the validator know it, nothing plays it):
- * `line.choices` (Phase 5 adds a 'choice' phase that waits like 'wait' does
- * and emits dialogue:choice). Lines that carry them play as ordinary lines.
+ * Choices (a line's `choices`: src/dialogue/choiceLogic.ts has the rules): when the line's time
+ * is up the run enters phase 'choice'. The line's subtitle is held up and the choice plate comes
+ * up under it (Hud.showChoices: number keys on the keyboard, the d-pad on a pad, the confirm key
+ * of the device in use, relabelled when the device or the pad glyphs change). Movement is
+ * locked as `dialogue:<channel>:choice` (look stays free; W S / the arrows / the d-pad / the
+ * wheel move the focus; 1-3 pick at once; Interact, Enter, Space or a click picks the focused
+ * one; a click on a row with the pointer free picks it), and the interaction prompt is held
+ * (`choosing`). The pick sets the option's flags, emits `dialogue:choice { line, choice }`,
+ * takes the plate down and goes on: to its `goto` line, into its `sequence` (the same run and
+ * promise), or the next line. `choiceTimeout` picks the default by itself (no input); without
+ * one the plate waits. Pause freezes it (game time) and re-arms it on resume (CHOICE_ARM: the
+ * press that closed the pause card never picks); a cutscene holding the frame holds the plate
+ * off screen with its timer frozen (on 'main' a cutscene's play() stops the run instead, as it
+ * stops any line); a stop, a scene exit or QUIT TO TITLE takes it down and picks nothing.
+ * Unreal: DT_DialogueChoices + the dialogue subsystem's choice state (OnChoice delegate).
  */
 export class DialogueSystem implements System {
   private ctx!: GameContext;
@@ -410,6 +431,10 @@ export class DialogueSystem implements System {
     // what is still sounding: the line being spoken and a ringing call's "[Phone ringing]".
     ctx.events.on('settings:changed', ({ key }) => {
       if (key === 'subtitles') this.subtitlesChanged(!!ctx.settings?.get('subtitles'));
+    });
+    // a pause under an open choice plate: the press that resumes must never pick (CHOICE_ARM again)
+    ctx.events.on('game:paused', () => {
+      for (let c = 0; c < DIALOGUE_CHANNELS.length; c++) this.runs[DIALOGUE_CHANNELS[c]]?.choice?.rearm();
     });
     // Voices found on disk at build time: register them in the manifest so
     // AssetManager loads them like any other asset (and a 404 stays impossible).
@@ -461,6 +486,35 @@ export class DialogueSystem implements System {
   /** True while a progression sequence plays on 'main' (InteractionSystem holds the prompts). */
   get progressionPlaying(): boolean {
     return !!this.runs.main?.seq.progression;
+  }
+
+  /** True while a choice plate waits for a pick on any channel (InteractionSystem holds its prompt). */
+  get choosing(): boolean {
+    return this.runs.main?.phase === 'choice' || this.runs.phone?.phase === 'choice';
+  }
+
+  /** Labels of the options offered on `channel` now (a choice plate is up), else null. */
+  choicesOn(channel: DialogueChannel): string[] | null {
+    const run = this.runs[channel];
+    return run?.phase === 'choice' ? run.choiceOpts.map((o) => o.text) : null;
+  }
+
+  /**
+   * Pick option `index` (0-based, of the options offered) of the choice plate up on `channel`
+   * (default: whichever channel has one), as a click on its row would. Returns whether a choice
+   * was open. For scene code and tools; the player picks with the plate's controls.
+   */
+  choose(index: number, channel?: DialogueChannel): boolean {
+    for (let c = 0; c < DIALOGUE_CHANNELS.length; c++) {
+      const ch = DIALOGUE_CHANNELS[c];
+      if (channel && ch !== channel) continue;
+      const run = this.runs[ch];
+      if (run?.phase !== 'choice' || !run.choice || index < 0 || index >= run.choiceOpts.length) continue;
+      run.choice.picked = index;
+      this.pick(run, index);
+      return true;
+    }
+    return false;
   }
 
   /** True while a lockInput sequence plays: Leah can't move, look or examine. */
@@ -576,6 +630,11 @@ export class DialogueSystem implements System {
       pageEnds: [],
       page: 0,
       lineSecs: 0,
+      choice: null,
+      choiceOpts: [],
+      choiceDevice: null,
+      choiceGen: 0,
+      choiceHeld: false,
       voice: null,
       waitDone: false,
       waitOff: null,
@@ -736,6 +795,10 @@ export class DialogueSystem implements System {
       if (run.phase === 'line' && run.line) {
         run.removeSub?.(); // a no-op remover from while subtitles were off
         run.removeSub = this.showLine(run.line, run.t + 1, run.pages[run.page]);
+      }
+      if (run.phase === 'choice' && run.line) {
+        run.removeSub?.();
+        run.removeSub = this.showLine(run.line, 3600, run.pages.length ? run.pages[run.pages.length - 1] : undefined);
       }
     }
   }
@@ -1104,9 +1167,130 @@ export class DialogueSystem implements System {
         }
         if (run.t > 0) return false;
         this.endLine(run);
+        if (run.line?.choices && this.openChoice(run)) return false;
         run.phase = 'next';
         return true;
+      case 'choice':
+        this.stepChoice(run, dt);
+        return false;
     }
+  }
+
+  // ---------------------------------------------------------------- choices
+
+  /** Scratch input for a choice frame (the plate's pointer click joins Input.choiceNav). */
+  private readonly nav: ChoiceNav = { step: 0, digit: 0, confirm: false, pick: -1 };
+
+  /**
+   * The line just ended carries `choices`: put the plate up (its line's subtitle held above it),
+   * lock movement and wait in phase 'choice'. False (nothing opened) when no option passes its `if`.
+   */
+  private openChoice(run: Run): boolean {
+    const ctx = this.ctx;
+    const line = run.line!;
+    const opts = visibleChoices(line, (c) => ctx.flags.test(c));
+    if (!opts.length) return false;
+    run.choiceOpts = opts;
+    run.choice = new ChoiceState(opts.length, defaultChoice(opts), line.choiceTimeout);
+    run.phase = 'choice';
+    run.choiceHeld = false;
+    // the room comes back up while she decides: nobody is speaking
+    this.setDuck(run, false);
+    // the question stays on screen above the plate (its last page)
+    run.removeSub?.();
+    run.removeSub = this.showLine(line, 3600, run.pages.length ? run.pages[run.pages.length - 1] : undefined);
+    ctx.input?.lock(this.choiceOwner(run), { move: true });
+    this.drawChoice(run);
+    return true;
+  }
+
+  /** The lock owner of a run's choice plate. */
+  private choiceOwner(run: Run): string {
+    return run.channel === 'main' ? 'dialogue:main:choice' : 'dialogue:phone:choice';
+  }
+
+  /** (Re)draw the plate for the device in use: number keys on the keyboard, a cursor on a pad. */
+  private drawChoice(run: Run): void {
+    const ctx = this.ctx;
+    const pad = ctx.input?.lastDevice === 'gamepad';
+    run.choiceDevice = pad ? 'gamepad' : 'kbm';
+    run.choiceGen = padGlyphGeneration();
+    const keys = run.choiceOpts.map((_, i) => (pad ? '' : String(i + 1)));
+    const confirm = !ctx.settings ? '' : pad ? padLabel(ctx.data.ui.controls, ctx.settings.padButton('interact')) : keyLabel(ctx.settings.binding('interact'));
+    ctx.hud.showChoices?.(run.choiceOpts.map((o) => o.text), keys, confirm, run.choice!.focus, run.choice!.timeout !== undefined);
+  }
+
+  /** One frame of an open choice: the hold, the device's labels, the input, the timeout. */
+  private stepChoice(run: Run, dt: number): void {
+    const ctx = this.ctx;
+    const st = run.choice!;
+    // a cutscene owns the frame: the plate steps off screen, its time frozen (it comes back armed)
+    const held = this.cineHolds();
+    if (held !== run.choiceHeld) {
+      run.choiceHeld = held;
+      ctx.hud.setChoiceHeld?.(held);
+      if (!held) st.rearm();
+    }
+    if (held) return;
+    const dev = ctx.input?.lastDevice === 'gamepad' ? 'gamepad' : 'kbm';
+    if (dev !== run.choiceDevice || run.choiceGen !== padGlyphGeneration()) {
+      run.choiceDevice = dev;
+      run.choiceGen = padGlyphGeneration();
+      const pad = dev === 'gamepad';
+      const confirm = !ctx.settings ? '' : pad ? padLabel(ctx.data.ui.controls, ctx.settings.padButton('interact')) : keyLabel(ctx.settings.binding('interact'));
+      ctx.hud.setChoiceKeys?.(run.choiceOpts.map((_, i) => (pad ? '' : String(i + 1))), confirm);
+    }
+    const nav = this.nav;
+    const raw = ctx.input?.choiceNav?.();
+    nav.step = raw?.step ?? 0;
+    nav.digit = raw?.digit ?? 0;
+    nav.confirm = raw?.confirm ?? false;
+    nav.pick = ctx.hud.takeChoiceClick?.() ?? -1;
+    const focus = st.focus;
+    const picked = st.update(dt, nav);
+    if (st.focus !== focus) {
+      ctx.hud.setChoiceFocus?.(st.focus);
+      if (picked < 0) ctx.audio?.ui?.('move');
+    }
+    ctx.hud.setChoiceTime?.(st.remaining);
+    if (picked >= 0) this.pick(run, picked);
+  }
+
+  /** Apply the option picked: flags, the event, the plate down, then on to its branch. */
+  private pick(run: Run, index: number): void {
+    const ctx = this.ctx;
+    const opt = run.choiceOpts[index];
+    const line = run.line!;
+    this.closeChoice(run);
+    ctx.audio?.ui?.('select');
+    if (opt.setFlags) for (const k in opt.setFlags) ctx.flags.set(k, opt.setFlags[k]);
+    ctx.events.emit('dialogue:choice', { line: line.id, choice: opt.id });
+    if (!this.live(run) || this.runs[run.channel] !== run) return; // a listener replaced this run
+    if (opt.sequence) {
+      const next = ctx.data.dialogue.sequences[opt.sequence];
+      if (next) {
+        run.seq = next;
+        run.index = 0;
+      } else console.warn(`[dialogue] choice ${opt.id} carries on into unknown sequence "${opt.sequence}"`);
+    } else if (opt.goto) {
+      const to = run.seq.lines.findIndex((l) => l.id === opt.goto);
+      if (to >= 0) run.index = to;
+      else console.warn(`[dialogue] choice ${opt.id} goes to unknown line "${opt.goto}"`);
+    }
+    run.phase = 'next';
+  }
+
+  /** Take an open choice down (picked, or the run stopped): plate, held subtitle, lock. */
+  private closeChoice(run: Run): void {
+    if (!run.choice) return;
+    run.choice = null;
+    run.choiceOpts = [];
+    run.choiceDevice = null;
+    run.choiceHeld = false;
+    run.removeSub?.();
+    run.removeSub = null;
+    this.ctx.hud.hideChoices?.();
+    this.ctx.input?.unlock(this.choiceOwner(run));
   }
 
   private nextLine(run: Run): DialogueLine | null {
@@ -1225,6 +1409,7 @@ export class DialogueSystem implements System {
   private finish(run: Run, completed: boolean): void {
     if (run.phase === 'done') return;
     const wasLine = run.phase === 'line';
+    this.closeChoice(run);
     run.phase = 'done';
     // a cutscene's line (a one-line run) played through: hold the duck over the gap to its next line
     if (completed && run.ducking && run.seq.lines.length === 1 && this.ctx.state === 'cutscene' && this.lineSeqs.get(run.id) === run.seq) {

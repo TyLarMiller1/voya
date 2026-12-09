@@ -639,7 +639,10 @@ describe('export-unreal typed actions and conditions (DT_Actions, DT_Conditions)
       const pc = (seq.phoneCall ?? {}) as Record<string, unknown>;
       for (const k of ['onAnswer', 'onMissed', 'onEnd']) acts.push(...((pc[k] ?? []) as Record<string, unknown>[]));
       acts.push(...((seq.onEnd ?? []) as Record<string, unknown>[]));
-      for (const l of seq.lines as Record<string, unknown>[]) cond(l.if);
+      for (const l of seq.lines as Record<string, unknown>[]) {
+        cond(l.if);
+        for (const c of (l.choices ?? []) as Record<string, unknown>[]) cond(c.if);
+      }
     }
     return { acts, conds };
   }

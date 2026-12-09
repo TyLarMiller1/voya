@@ -24,6 +24,7 @@ edit a `.blend` by hand, the script no longer reproduces it: port the change bac
 | `SK_Citizen_A` (`model.citizen.a`) | `build_citizens.py -- variant=a` | `public/assets/models/SK_Citizen_A.glb` | `export/unreal/SK_Citizen_A.fbx` | `textures/T_Citizen_A_D.png` |
 | `SK_Citizen_B` (`model.citizen.b`) | `build_citizens.py -- variant=b` | `public/assets/models/SK_Citizen_B.glb` | `export/unreal/SK_Citizen_B.fbx` | `textures/T_Citizen_B_D.png` |
 | `SK_Citizen_C` (`model.citizen.c`) | `build_citizens.py -- variant=c` | `public/assets/models/SK_Citizen_C.glb` | `export/unreal/SK_Citizen_C.fbx` | `textures/T_Citizen_C_D.png` |
+| `SK_HalcyonRep` (`model.halcyon_rep`) | `build_citizens.py -- variant=rep` | `public/assets/models/SK_HalcyonRep.glb` | `export/unreal/SK_HalcyonRep.fbx` | `textures/T_HalcyonRep_D.png` |
 | `SM_Shop*`, `SM_BenchLamp`... (`model.prop.shop_*` etc., Okoye's Repair) | `props/build_okoye_shop.py` | `public/assets/models/props/SM_*.glb` | `export/unreal/props/SM_*.fbx` | `textures/T_OkoyeShop_D.png` |
 | `SM_Oscilloscope`, `SM_ScopeKnob` (`model.prop.oscilloscope`, `model.prop.scope_knob`; the 1.2 bench scope) | `props/build_scope.py` | `public/assets/models/props/SM_*.glb` | `export/unreal/props/SM_*.fbx` | `textures/T_Oscilloscope_D.png` |
 | `SM_Apt_Phone`, `SM_Apt_TeaMug` (`model.apt.phone`, `model.apt.tea_mug`; the night routine's props, 1.5-1.7) | `props/build_night_props.py` | `public/assets/models/props/SM_*.glb` | `export/unreal/props/SM_*.fbx` | `textures/T_AptNightProps_D.png` |
@@ -46,7 +47,7 @@ Blender 4.2+ (built with 5.3; the `bpy` Python module or `blender --background`)
 <blender python> art/build_leah.py
 <blender python> art/build_leah.py -- no-previews      # skip the turnaround renders
 <blender python> art/build_peter.py                     # and build_dana.py, build_milo.py, build_june.py
-<blender python> art/build_citizens.py                  # all three citizens; `-- variant=b` for one
+<blender python> art/build_citizens.py                  # the three citizens and the Rep; `-- variant=b` for one
 <blender python> art/render_previews.py -- blend=art/source/SK_Leah.blend out=/tmp/leah z=1.2 dist=2 res=480x480 views=0,40,90,180
 ```
 
@@ -213,11 +214,11 @@ without touching the silhouette first:
 <blender python> art/build_fp_arms.py -- rig=home   # SK_LeahArms_Home: SK_LeahArms' takes (A_LeahArms_*, same names: one montage set) in her jumper's sleeves
 <blender python> art/build_fp_arms.py -- rig=young  # SK_LeahYoungArms A_LeahYoungArms_Idle, A_LeahYoungArms_HoldTV (socket SOCKET_Hold)
 <blender python> art/build_peter.py                # SK_Peter        A_Peter_Idle, A_Peter_SitStep, A_Peter_Talk, A_Peter_Talk2
-<blender python> art/build_dana.py                 # SK_Dana         A_Dana_Idle, A_Dana_Stir, A_Dana_Talk, A_Dana_StirTalk
+<blender python> art/build_dana.py                 # SK_Dana         A_Dana_Idle, A_Dana_Stir, A_Dana_Talk, A_Dana_StirTalk, A_Dana_SitCouch
 <blender python> art/build_june.py                 # SK_June         A_June_Idle, A_June_Wave, A_June_Talk, A_June_Talk2
 <blender python> art/build_milo.py                 # SK_Milo         A_Milo_Idle, A_Milo_Talk, A_Milo_Talk2
 <blender python> art/build_leah.py                 # SK_Leah         A_Leah_Idle, A_Leah_SitStep
-<blender python> art/build_citizens.py             # SK_Citizen_A/B/C  A_Citizen_Idle, A_Citizen_Walk
+<blender python> art/build_citizens.py             # SK_Citizen_A/B/C  A_Citizen_Idle, A_Citizen_Walk; SK_HalcyonRep  A_HalcyonRep_Idle, A_HalcyonRep_SitStep
 <blender python> art/props/build_cast_props.py     # SM_PortableTV (emit_screen, SOCKET_Light, SOCKET_Grip, UCX)
 <blender python> art/props/build_hung_suit.py      # SM_Apt_HungSuit (Leah's suit on its hook: emit_screen, SOCKET_Light)
 <blender python> art/props/build_night_props.py    # SM_Apt_Phone (emit_screen, SOCKET_Speaker), SM_Apt_TeaMug (emit_tea, SOCKET_Steam)
@@ -268,6 +269,13 @@ eater's bright static still reads as the threat. Takes:
 
 Unreal: one skeleton for the three meshes (`SK_Citizen_A` imports first, B and C onto its
 skeleton); the walk is in-place, so use it in a Blend Space or with Root Motion off.
+
+`SK_HalcyonRep` (variant `rep`, 2.1's Halcyon Rep) comes from the same script on the same
+skeleton: 1.78 m, a spotless grey suit (single-breasted jacket over trousers, a white shirt
+and a charcoal tie, the breast pocket), no rain, wear or wet hems, the housing a clean
+pale grey; his screen is the scene's own soft even white (no static). No walk: his takes
+are `A_HalcyonRep_Idle` (very still) and `A_HalcyonRep_SitStep` (actingtakes.sit_step at a
+dining chair's height: sat upright, hands clasped).
 
 ### Static props
 

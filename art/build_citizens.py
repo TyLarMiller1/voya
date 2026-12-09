@@ -3,7 +3,7 @@ SK_Citizen_A / _B / _C: the city's people, out on the street in their distortion
 (asset ids model.citizen.a, model.citizen.b, model.citizen.c; 1.1b's pedestrians and
 every crowd after it).
 
-    <blender python> art/build_citizens.py -- [variant=a|b|c] [no-previews]
+    <blender python> art/build_citizens.py -- [variant=a|b|c|rep] [no-previews]
 
 One kit, three people, built from peoplekit's BodySpec bodies and its Halcyon suit (the
 same housing, screen and harness the eater, Peter and the kids wear): ordinary, tired,
@@ -19,7 +19,14 @@ consumer units with the maker's HALCYON roundel and an inspection label on the h
   C  1.70 m, thin, young, a short navy work jacket, jeans, worn sneakers, a mustard knit
      beanie; a battered suit (dull green housing, scuffed, the label half gone).
 
-Takes (each variant keys both on its own skeleton; the names are shared so one clip
+  rep  SK_HalcyonRep (model.halcyon_rep, 2.1 "The Visit"): the Halcyon Rep, 1.78 m, a
+     spotless mid-grey two-piece suit (the jacket to the hip, white shirt, a charcoal tie),
+     black shoes, short neat hair; his distortion suit the clean light-grey consumer unit,
+     no grime, its label intact. The runtime gives his screen a soft, even white (no static).
+     Takes A_HalcyonRep_Idle (very still: he stands too still) and A_HalcyonRep_SitStep
+     (actingtakes.sit_step at a dining chair's height: sat upright, hands clasped), no walk.
+
+Takes (each citizen variant keys both on its own skeleton; the names are shared so one clip
 name drives every citizen): A_Citizen_Idle (8 s: a breath, the weight settling, blinks)
 and A_Citizen_Walk (1.1 s loop, in place: the root stays at the origin, the scene moves
 it). Walk speed: the planted foot slides back at WALK_SPEED (0.86 m/s) while it is on
@@ -46,6 +53,7 @@ import numpy as np  # noqa: E402
 from mathutils import Matrix, Vector  # noqa: E402
 import charkit as ck  # noqa: E402
 import peoplekit as pk  # noqa: E402
+import actingtakes as at  # noqa: E402
 from charkit import Ring, prof  # noqa: E402
 from peoplekit import (R_TOP, R_SLEEVE, R_A, R_STRAP, R_LANYARD, R_BADGE, R_SKIN, R_PANTS, R_BOOT, R_SOLE, R_CAP, R_COLLAR, R2, hexa)  # noqa: E402
 
@@ -106,11 +114,30 @@ VARIANTS = {
 }
 
 
+# the Halcyon Rep (2.1): built by the citizens' kit, named for himself, sat on a dining chair
+VARIANTS['rep'] = dict(
+    name='HalcyonRep', anim='HalcyonRep', walk=False,
+    sit=dict(seat=0.04, drop=0.46, shin=5.0, splay=8.0, lean=5.0, hands='clasp', head_up=-3.0, blinks=(2.6, 6.8)),
+    height=1.78, body=dict(sw=0.172, neck_r=0.050, chest=(1.300, 0.160, 0.104, 0.092), waist=(1.115, 0.140, 0.094, 0.084),
+                          hip=(0.960, 0.148, 0.090, 0.098), seat=(0.870, 0.150, 0.090, 0.102), arm_r=0.043, fore_r=0.037,
+                          wrist_r=0.029, thigh_r=0.066, knee_r=0.050, calf_r=0.048, ankle_r=0.039, hip_x=0.086, foot_x=0.095),
+    head=dict(s=1.0, jaw_w=1.04, cheek_w=1.0, neck_w=1.05, jaw_sq=0.3, nose=1.0, nose_w=1.0, ear=1.0, lid_open=0.24,
+              feat=dict(brow=1.0, cheekbones=1.0, hollows=0.8, chin=1.1, jawangle=1.2, upperlip=1.0, lowerlip=1.0)),
+    coat=dict(hem=None, jacket=0.86, flare=0.04, collar=(0.040, 0.012), col='#6c7074', sleeve_puff=1.0),
+    hat=None, hair=dict(style='crop', thick=0.85),
+    trousers='#5c6064', shoe='black', skin='#b08a72', hair_col='#2c2824', grey=0.1,
+    face=dict(age=0.3, under_eye=('#7a5e60', 0.18), brow='#2c2824', brow_w=1.0, lip_up='#8c5a52', lip_lo='#94625a',
+              iris='#4a5a64', smile_lines=0.25),
+    housing='#c4c6c0', grime=0.0, tape=False, suit=dict(front=(0.36, 0.27, 0.125), back=(0.32, 0.24, 0.105)),
+    idle=dict(breath=5.2, sway=0.2, head_bow=0.0, neck=2.0, elbow=5.0, clav_drop=2.0, blinks=(2.6, 6.8)),
+)
+
+
 class Citizen:
     def __init__(self, key):
         self.key = key
         self.V = V = VARIANTS[key]
-        self.NAME = f'Citizen_{key.upper()}'
+        self.NAME = V.get('name', f'Citizen_{key.upper()}')
         h = V['height']
         k = h / 1.68
         bk = dict(V['body'])
@@ -292,7 +319,7 @@ def zrow(rows, z, n=128):
 
 def paint(C, path):
     V, B = C.V, C.B
-    P = ck.Painter(256, seed={'a': 11, 'b': 23, 'c': 37}[C.key])
+    P = ck.Painter(256, seed={'a': 11, 'b': 23, 'c': 37, 'rep': 53}[C.key])
     coat = V['coat']
     col = coat['col']
     # the coat / jacket round the torso
@@ -306,13 +333,34 @@ def paint(C, path):
         pk.cloth(P, R_A, col, amp=0.06, streaks=0.2, cell=8)
         pk.cloth(P, R_SLEEVE, col, amp=0.06, streaks=0.12, cell=8)
         pk.cloth(P, R_COLLAR, col, amp=0.06, streaks=0.0)
+    elif C.key == 'rep':
+        # a fine worsted, pressed: barely any texture, no wear
+        pk.cloth(P, R_TOP, col, amp=0.03, streaks=0.0, cell=4)
+        pk.cloth(P, R_SLEEVE, col, amp=0.03, streaks=0.0, cell=4)
+        pk.cloth(P, R_COLLAR, col, amp=0.03, streaks=0.0)
     else:
         pk.cloth(P, R_TOP, col, amp=0.08, streaks=0.1, cell=5)
         pk.cloth(P, R_SLEEVE, col, amp=0.08, streaks=0.06, cell=5)
         pk.knit(P, R_COLLAR, '#262b33', rib=2)
     W = 128
     reg = P.region(R_TOP)
-    if C.key == 'c':
+    if C.key == 'rep':
+        # the trousers below the jacket's hem (the trunk under it), the jacket's two buttons,
+        # the white shirt's V at the neck and a charcoal tie down it, the breast pocket's welt
+        hz = zrow(C.rows, coat['jacket'] * B.k)
+        tr = ck.Painter(256, seed=59)
+        pk.cloth(tr, R_TOP, V['trousers'], amp=0.03, streaks=0.0, cell=4)
+        reg[:hz] = tr.region(R_TOP)[:hz]
+        P.hline(R_TOP, hz, 0.7)
+        P.rect_mul(R_TOP, 63, hz + 1, 65, 104, 0.8)          # the jacket's front edges
+        for y in (hz + 18, hz + 34):
+            P.rect_set(R_TOP, 66, y, 68, y + 2, '#26282a')
+        for y in range(104, 128):                            # the V: shirt and tie
+            w = 1 + (y - 104) // 3
+            P.rect_set(R_TOP, 64 - w, y, 64 + w, y + 1, '#e4e2dc')
+            P.rect_set(R_TOP, 63, y, 65, y + 1, '#2e3034')
+        P.rect_mul(R_TOP, 40, 96, 52, 97, 0.7)               # breast pocket
+    elif C.key == 'c':
         # jeans below the jacket's hem (the trunk under it), a ribbed hem band
         hz = zrow(C.rows, coat['jacket'] * B.k)
         jn = ck.Painter(256, seed=5)
@@ -337,14 +385,15 @@ def paint(C, path):
         P.rect_mul(R_A, 40, 30, 52, 33, 0.7)
         for y in range(0, 4):
             P.hline(R_A, y, 0.75 + 0.06 * y)
-    # rain: darker wet shoulders and a dark wet hem
-    reg[100:] *= np.linspace(1.0, 0.82, 28)[:, None, None]
-    for _ in range(30):
-        P.blob(R_TOP, P.rng.integers(0, W), P.rng.integers(80, 128), P.rng.uniform(0.6, 2.0), P.rng.uniform(0.6, 2.6), P.rng.uniform(0.75, 0.92))
-    P.speckle(R_TOP, 0.12, 0.18)
-    sl = P.region(R_SLEEVE)
-    sl[:6] *= 0.8                     # cuffs grubby
-    sl[44:52] *= 0.9                  # the elbows worn
+    if C.key != 'rep':  # spotless: no rain, no wear
+        # rain: darker wet shoulders and a dark wet hem
+        reg[100:] *= np.linspace(1.0, 0.82, 28)[:, None, None]
+        for _ in range(30):
+            P.blob(R_TOP, P.rng.integers(0, W), P.rng.integers(80, 128), P.rng.uniform(0.6, 2.0), P.rng.uniform(0.6, 2.6), P.rng.uniform(0.75, 0.92))
+        P.speckle(R_TOP, 0.12, 0.18)
+        sl = P.region(R_SLEEVE)
+        sl[:6] *= 0.8                     # cuffs grubby
+        sl[44:52] *= 0.9                  # the elbows worn
     # trousers
     if V['trousers'] == 'denim':
         pk.denim(P, R_PANTS, '#3a4456')
@@ -354,7 +403,7 @@ def paint(C, path):
         pk.cloth(P, R_PANTS, V['trousers'], amp=0.06, streaks=0.1)
         P.vline(R_PANTS, 8, 0.8)
         P.vline(R_PANTS, 24, 0.82)
-    for y in range(0, 10):
+    for y in range(0, 10 if C.key != 'rep' else 0):
         P.hline(R_PANTS, y, 0.7 + 0.03 * y)   # wet hems
     # shoes
     if V['shoe'] == 'sneaker':
@@ -521,13 +570,20 @@ def build_variant(key):
     iv = V['idle']
     pose = pk.idle(8.0, A_POSE, arm_in=ARM_IN, breath=iv['breath'], sway=iv['sway'], head_bow=iv['head_bow'], neck=iv['neck'], elbow=iv['elbow'],
                    clav_drop=iv['clav_drop'], blinks=iv['blinks'], lid_open=C.H.lid_open, hunch=iv.get('hunch', 0.0))
+    takes = []
+    if V.get('walk', True):
+        takes.append(pk.Take('Walk', WALK_T, walk_fn(C), plant=False))
+    if V.get('sit'):
+        sit = V['sit']
+        takes.append(lambda a: at.sit_step(a, C.NAME, a_pose=A_POSE, arm_in=ARM_IN, lid_open=C.H.lid_open, **sit))
     ao, tris, actions = pk.finish(C.NAME, f'SK_{C.NAME}.glb', meshes, C.H, C.J, A_POSE, pose, 8.0, height=V['height'],
-                                  takes=[pk.Take('Walk', WALK_T, walk_fn(C), plant=False)], anim='Citizen')
-    ys = ankle_track(ao, actions[1])
-    n = len(ys) - 1
-    stance = int(round(WALK_STANCE * n))
-    v = (max(ys[:stance + 1]) - min(ys[:stance + 1])) / (stance / 30.0)
-    print(f'[{C.NAME}] walk: stance travel {max(ys[:stance + 1]) - min(ys[:stance + 1]):.3f} m, {v:.3f} m/s (WALK_SPEED {WALK_SPEED:.3f})')
+                                  takes=takes, anim=V.get('anim', 'Citizen'))
+    if V.get('walk', True):
+        ys = ankle_track(ao, actions[1])
+        n = len(ys) - 1
+        stance = int(round(WALK_STANCE * n))
+        v = (max(ys[:stance + 1]) - min(ys[:stance + 1])) / (stance / 30.0)
+        print(f'[{C.NAME}] walk: stance travel {max(ys[:stance + 1]) - min(ys[:stance + 1]):.3f} m, {v:.3f} m/s (WALK_SPEED {WALK_SPEED:.3f})')
     # the .blend before the previews: it never carries the preview studio, so a no-previews rebuild writes the same file
     pk.save_blend(C.NAME, img)
     pk.previews(C.NAME, V['height'], FLAGS, C.H, ao, actions)

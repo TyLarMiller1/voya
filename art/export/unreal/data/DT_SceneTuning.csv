@@ -486,6 +486,30 @@ p2__closetOpenTime,p2,closetOpenTime,1.3,s,over this
 1_8__photoFov,1_8,photoFov,18,deg,"the slow push in on her parents' photo as her look reaches it (from the player's 65): the frame ends on the photo, centred, its frame about 75 px tall at 320x240, a third of the picture (ART p4r2 #3: at 50 it was 3 %; FEEL p4r4 #8: at 22 ~60 px)"
 1_8__photoPushRate,1_8,photoPushRate,0.7,Hz,"how fast the push eases in (damping rate: under way through the turn, still settling in the hold)"
 1_8__photoDrift,1_8,photoDrift,0.18,deg,the hold's hand-held drift: her look breathing this far around the photo (two slow incommensurate sines)
+2_1__windowLight,2_1,windowLight,11,ratio,"the living-room window's light (sets.json peter_home light window, 9 in 1.4): the only light in the house; the shades and the lamp are off"
+2_1__bakeWindow,2_1,bakeWindow,1.15,ratio,"the set's window bake emitters (window_*) at this; the shades', the lamp's and the TV's are left out (all off by day)"
+2_1__headTurnRate,2_1,headTurnRate,2.6,Hz,how fast a head turns to whoever speaks (damping rate)
+2_1__headMaxDeg,2_1,headMaxDeg,55,deg,the furthest a head turns from the body's facing
+2_1__eyeDrop,2_1,eyeDrop,42,cm,how far under her eye the Rep's look drops on 'You should turn that up' (to her chest screen)
+2_1__danaDownDeg,2_1,danaDownDeg,14,deg,Dana's look dropping to the tablet while the Rep makes his offer
+2_1__endHold,2_1,endHold,2.4,s,"after 'Stay bright.', the Rep's look still on her, before the fade"
+2_1__clockPeriod,2_1,clockPeriod,1,s,"the hall clock's beat (tick, then tock)"
+2_1__desaturate,2_1,desaturate,0.18,ratio,the day's flat grey: this much of the colour drained (renderer.desaturate)
+2_4__ringAfter,2_4,ringAfter,1.6,s,from the hand-over to the phone lighting up in her hand
+2_4__rings,2_4,rings,5,count,ring cycles before PETA rings out unanswered (MISSED)
+2_4__ringAgainAfter,2_4,ringAgainAfter,6,s,"after a missed call, the dark before it rings again"
+2_4__ringsAgain,2_4,ringsAgain,5,count,the second ring's cycles before she answers on her own (the scene goes on either way)
+2_4__bedRoom,2_4,bedRoom,0.07,ratio,room air at night (linear)
+2_4__afterClick,2_4,afterClick,1.6,s,"the line dead in her hand after the click, before she lowers it"
+2_4__shake,2_4,shake,0.35,deg,her hand shaking: the look trembles this much while the phone is lowered and her look goes to the photo
+2_4__photoTurn,2_4,photoTurn,3,s,her look moving to the photo of her parents by the door
+2_4__photoHold,2_4,photoHold,2.4,s,held on the photo
+2_4__photoFov,2_4,photoFov,30,deg,the push in on the photo
+2_4__suitTurn,2_4,suitTurn,2.2,s,her look moving on to the suit on its hook
+2_4__suitHold,2_4,suitHold,1.2,s,held on the suit before her body is hers again
+2_4__deadAfter,2_4,deadAfter,0.35,s,from the switch to the suit's screen dying
+2_4__endHold,2_4,endHold,2.6,s,"the room after the suit dies, quieter, before the cut to black"
+2_4__blackHold,2_4,blackHold,1.2,s,black before the demo moves on
 end__black,end,black,1.15,s,"black before the end screen (the spec's hard cut): after the hush, a full second of true silence (every bus and the reverb return at 0, no room tone)"
 end__hush,end,hush,0.12,s,"how fast the last scene's tails (reverb, breath, a ringing one-shot) are taken to silence as the black starts"
 end__musicVolume,end,musicVolume,0.3,ratio,"music.endRock on the music bus: 5 dB under the cutscene bed row it used to sit at, so it does not arrive 15 dB over the back step"

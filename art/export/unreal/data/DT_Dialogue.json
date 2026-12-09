@@ -19,7 +19,8 @@
     "WaitFlag": "",
     "WaitTimeout": 0,
     "Condition": "",
-    "Choices": ""
+    "Choices": "",
+    "ChoiceTimeout": 0
   },
   {
     "Name": "test_020_sound",
@@ -41,7 +42,8 @@
     "WaitFlag": "",
     "WaitTimeout": 0,
     "Condition": "",
-    "Choices": ""
+    "Choices": "",
+    "ChoiceTimeout": 0
   },
   {
     "Name": "test_030_leah",
@@ -63,7 +65,8 @@
     "WaitFlag": "",
     "WaitTimeout": 0,
     "Condition": "",
-    "Choices": ""
+    "Choices": "",
+    "ChoiceTimeout": 0
   },
   {
     "Name": "test_040_leah",
@@ -85,7 +88,8 @@
     "WaitFlag": "",
     "WaitTimeout": 0,
     "Condition": "",
-    "Choices": ""
+    "Choices": "",
+    "ChoiceTimeout": 0
   },
   {
     "Name": "test_050_peter",
@@ -107,7 +111,8 @@
     "WaitFlag": "",
     "WaitTimeout": 0,
     "Condition": "",
-    "Choices": ""
+    "Choices": "",
+    "ChoiceTimeout": 0
   },
   {
     "Name": "test_060_leah",
@@ -129,7 +134,8 @@
     "WaitFlag": "",
     "WaitTimeout": 0,
     "Condition": "",
-    "Choices": ""
+    "Choices": "",
+    "ChoiceTimeout": 0
   },
   {
     "Name": "test_070_peter",
@@ -151,7 +157,8 @@
     "WaitFlag": "",
     "WaitTimeout": 0,
     "Condition": "",
-    "Choices": ""
+    "Choices": "",
+    "ChoiceTimeout": 0
   },
   {
     "Name": "p1_010_father",
@@ -173,7 +180,8 @@
     "WaitFlag": "",
     "WaitTimeout": 0,
     "Condition": "",
-    "Choices": ""
+    "Choices": "",
+    "ChoiceTimeout": 0
   },
   {
     "Name": "p1_020_mother",
@@ -195,7 +203,8 @@
     "WaitFlag": "",
     "WaitTimeout": 0,
     "Condition": "",
-    "Choices": ""
+    "Choices": "",
+    "ChoiceTimeout": 0
   },
   {
     "Name": "p1_030_father",
@@ -217,7 +226,8 @@
     "WaitFlag": "",
     "WaitTimeout": 0,
     "Condition": "",
-    "Choices": ""
+    "Choices": "",
+    "ChoiceTimeout": 0
   },
   {
     "Name": "p1_040_mother",
@@ -239,7 +249,8 @@
     "WaitFlag": "",
     "WaitTimeout": 0,
     "Condition": "",
-    "Choices": ""
+    "Choices": "",
+    "ChoiceTimeout": 0
   },
   {
     "Name": "p1_050_youngleah",
@@ -261,7 +272,8 @@
     "WaitFlag": "",
     "WaitTimeout": 0,
     "Condition": "",
-    "Choices": ""
+    "Choices": "",
+    "ChoiceTimeout": 0
   },
   {
     "Name": "p1_060_mother",
@@ -283,7 +295,8 @@
     "WaitFlag": "",
     "WaitTimeout": 0,
     "Condition": "",
-    "Choices": ""
+    "Choices": "",
+    "ChoiceTimeout": 0
   },
   {
     "Name": "p1_070_father",
@@ -305,7 +318,8 @@
     "WaitFlag": "",
     "WaitTimeout": 0,
     "Condition": "",
-    "Choices": ""
+    "Choices": "",
+    "ChoiceTimeout": 0
   },
   {
     "Name": "p1_080_mother",
@@ -327,7 +341,8 @@
     "WaitFlag": "",
     "WaitTimeout": 0,
     "Condition": "",
-    "Choices": ""
+    "Choices": "",
+    "ChoiceTimeout": 0
   },
   {
     "Name": "p2_010_okoye",
@@ -349,7 +364,8 @@
     "WaitFlag": "",
     "WaitTimeout": 0,
     "Condition": "",
-    "Choices": ""
+    "Choices": "",
+    "ChoiceTimeout": 0
   },
   {
     "Name": "p2_020_youngleah",
@@ -371,7 +387,8 @@
     "WaitFlag": "",
     "WaitTimeout": 0,
     "Condition": "",
-    "Choices": ""
+    "Choices": "",
+    "ChoiceTimeout": 0
   },
   {
     "Name": "p2_030_okoye",
@@ -393,7 +410,8 @@
     "WaitFlag": "",
     "WaitTimeout": 0,
     "Condition": "",
-    "Choices": ""
+    "Choices": "",
+    "ChoiceTimeout": 0
   },
   {
     "Name": "1_4_010_june",
@@ -415,7 +433,8 @@
     "WaitFlag": "",
     "WaitTimeout": 0,
     "Condition": "",
-    "Choices": ""
+    "Choices": "",
+    "ChoiceTimeout": 0
   },
   {
     "Name": "1_4_020_leah",
@@ -437,7 +456,8 @@
     "WaitFlag": "",
     "WaitTimeout": 0,
     "Condition": "",
-    "Choices": ""
+    "Choices": "",
+    "ChoiceTimeout": 0
   },
   {
     "Name": "1_4_030_milo",
@@ -459,7 +479,8 @@
     "WaitFlag": "",
     "WaitTimeout": 0,
     "Condition": "",
-    "Choices": ""
+    "Choices": "",
+    "ChoiceTimeout": 0
   },
   {
     "Name": "1_4_040_dana",
@@ -481,7 +502,8 @@
     "WaitFlag": "",
     "WaitTimeout": 0,
     "Condition": "",
-    "Choices": ""
+    "Choices": "",
+    "ChoiceTimeout": 0
   },
   {
     "Name": "1_4_050_peter",
@@ -503,7 +525,8 @@
     "WaitFlag": "",
     "WaitTimeout": 0,
     "Condition": "",
-    "Choices": ""
+    "Choices": "",
+    "ChoiceTimeout": 0
   },
   {
     "Name": "1_4_060_june",
@@ -525,7 +548,8 @@
     "WaitFlag": "",
     "WaitTimeout": 0,
     "Condition": "",
-    "Choices": ""
+    "Choices": "",
+    "ChoiceTimeout": 0
   },
   {
     "Name": "1_4_070_peter",
@@ -547,7 +571,8 @@
     "WaitFlag": "",
     "WaitTimeout": 0,
     "Condition": "",
-    "Choices": ""
+    "Choices": "",
+    "ChoiceTimeout": 0
   },
   {
     "Name": "1_4_080_leah",
@@ -569,7 +594,8 @@
     "WaitFlag": "",
     "WaitTimeout": 0,
     "Condition": "",
-    "Choices": ""
+    "Choices": "",
+    "ChoiceTimeout": 0
   },
   {
     "Name": "1_4_090_peter",
@@ -591,7 +617,8 @@
     "WaitFlag": "",
     "WaitTimeout": 0,
     "Condition": "",
-    "Choices": ""
+    "Choices": "",
+    "ChoiceTimeout": 0
   },
   {
     "Name": "1_4_100_peter",
@@ -613,7 +640,8 @@
     "WaitFlag": "",
     "WaitTimeout": 0,
     "Condition": "",
-    "Choices": ""
+    "Choices": "",
+    "ChoiceTimeout": 0
   },
   {
     "Name": "1_4_110_leah",
@@ -635,7 +663,8 @@
     "WaitFlag": "",
     "WaitTimeout": 0,
     "Condition": "",
-    "Choices": ""
+    "Choices": "",
+    "ChoiceTimeout": 0
   },
   {
     "Name": "1_4_120_peter",
@@ -657,7 +686,8 @@
     "WaitFlag": "",
     "WaitTimeout": 0,
     "Condition": "",
-    "Choices": ""
+    "Choices": "",
+    "ChoiceTimeout": 0
   },
   {
     "Name": "1_4_130_peter",
@@ -679,7 +709,8 @@
     "WaitFlag": "",
     "WaitTimeout": 0,
     "Condition": "",
-    "Choices": ""
+    "Choices": "",
+    "ChoiceTimeout": 0
   },
   {
     "Name": "1_4_140_dana",
@@ -701,7 +732,8 @@
     "WaitFlag": "",
     "WaitTimeout": 0,
     "Condition": "",
-    "Choices": ""
+    "Choices": "",
+    "ChoiceTimeout": 0
   },
   {
     "Name": "1_1_010_halcyon",
@@ -723,7 +755,8 @@
     "WaitFlag": "",
     "WaitTimeout": 0,
     "Condition": "",
-    "Choices": ""
+    "Choices": "",
+    "ChoiceTimeout": 0
   },
   {
     "Name": "1_1_020_leah",
@@ -745,7 +778,8 @@
     "WaitFlag": "",
     "WaitTimeout": 0,
     "Condition": "",
-    "Choices": ""
+    "Choices": "",
+    "ChoiceTimeout": 0
   },
   {
     "Name": "1_1_030_halcyon",
@@ -767,7 +801,8 @@
     "WaitFlag": "",
     "WaitTimeout": 0,
     "Condition": "",
-    "Choices": ""
+    "Choices": "",
+    "ChoiceTimeout": 0
   },
   {
     "Name": "1_2_010_okoye",
@@ -789,7 +824,8 @@
     "WaitFlag": "",
     "WaitTimeout": 0,
     "Condition": "",
-    "Choices": ""
+    "Choices": "",
+    "ChoiceTimeout": 0
   },
   {
     "Name": "1_2_020_leah",
@@ -811,7 +847,8 @@
     "WaitFlag": "",
     "WaitTimeout": 0,
     "Condition": "",
-    "Choices": ""
+    "Choices": "",
+    "ChoiceTimeout": 0
   },
   {
     "Name": "1_2_030_okoye",
@@ -833,7 +870,8 @@
     "WaitFlag": "",
     "WaitTimeout": 0,
     "Condition": "",
-    "Choices": ""
+    "Choices": "",
+    "ChoiceTimeout": 0
   },
   {
     "Name": "1_2_040_leah",
@@ -855,7 +893,8 @@
     "WaitFlag": "",
     "WaitTimeout": 0,
     "Condition": "",
-    "Choices": ""
+    "Choices": "",
+    "ChoiceTimeout": 0
   },
   {
     "Name": "1_2_050_leah",
@@ -877,7 +916,8 @@
     "WaitFlag": "",
     "WaitTimeout": 0,
     "Condition": "",
-    "Choices": ""
+    "Choices": "",
+    "ChoiceTimeout": 0
   },
   {
     "Name": "1_2_060_okoye",
@@ -899,7 +939,8 @@
     "WaitFlag": "",
     "WaitTimeout": 0,
     "Condition": "",
-    "Choices": ""
+    "Choices": "",
+    "ChoiceTimeout": 0
   },
   {
     "Name": "1_2_070_leah",
@@ -921,7 +962,8 @@
     "WaitFlag": "",
     "WaitTimeout": 0,
     "Condition": "",
-    "Choices": ""
+    "Choices": "",
+    "ChoiceTimeout": 0
   },
   {
     "Name": "1_2_080_okoye",
@@ -943,7 +985,8 @@
     "WaitFlag": "",
     "WaitTimeout": 0,
     "Condition": "",
-    "Choices": ""
+    "Choices": "",
+    "ChoiceTimeout": 0
   },
   {
     "Name": "1_1b_010_leah",
@@ -965,7 +1008,8 @@
     "WaitFlag": "",
     "WaitTimeout": 0,
     "Condition": "",
-    "Choices": ""
+    "Choices": "",
+    "ChoiceTimeout": 0
   },
   {
     "Name": "1_1b_020_leah",
@@ -987,7 +1031,8 @@
     "WaitFlag": "",
     "WaitTimeout": 0,
     "Condition": "",
-    "Choices": ""
+    "Choices": "",
+    "ChoiceTimeout": 0
   },
   {
     "Name": "1_1b_030_leah",
@@ -1009,7 +1054,8 @@
     "WaitFlag": "",
     "WaitTimeout": 0,
     "Condition": "",
-    "Choices": ""
+    "Choices": "",
+    "ChoiceTimeout": 0
   },
   {
     "Name": "1_1b_040_leah",
@@ -1031,7 +1077,8 @@
     "WaitFlag": "",
     "WaitTimeout": 0,
     "Condition": "",
-    "Choices": ""
+    "Choices": "",
+    "ChoiceTimeout": 0
   },
   {
     "Name": "1_3_010_peter",
@@ -1053,7 +1100,8 @@
     "WaitFlag": "",
     "WaitTimeout": 0,
     "Condition": "",
-    "Choices": ""
+    "Choices": "",
+    "ChoiceTimeout": 0
   },
   {
     "Name": "1_3_020_leah",
@@ -1075,7 +1123,8 @@
     "WaitFlag": "",
     "WaitTimeout": 0,
     "Condition": "{\"any\":[{\"not\":{\"flag\":\"1_3_call_late\"}},{\"flag\":\"1_3_call_home\"}]}",
-    "Choices": ""
+    "Choices": "",
+    "ChoiceTimeout": 0
   },
   {
     "Name": "1_3_030_peter",
@@ -1097,7 +1146,8 @@
     "WaitFlag": "",
     "WaitTimeout": 0,
     "Condition": "{\"any\":[{\"not\":{\"flag\":\"1_3_call_late\"}},{\"flag\":\"1_3_call_home\"}]}",
-    "Choices": ""
+    "Choices": "",
+    "ChoiceTimeout": 0
   },
   {
     "Name": "1_3_040_leah",
@@ -1119,7 +1169,8 @@
     "WaitFlag": "",
     "WaitTimeout": 0,
     "Condition": "{\"any\":[{\"not\":{\"flag\":\"1_3_call_late\"}},{\"flag\":\"1_3_call_home\"}]}",
-    "Choices": ""
+    "Choices": "",
+    "ChoiceTimeout": 0
   },
   {
     "Name": "1_3_050_peter",
@@ -1141,7 +1192,8 @@
     "WaitFlag": "",
     "WaitTimeout": 0,
     "Condition": "{\"any\":[{\"not\":{\"flag\":\"1_3_call_late\"}},{\"flag\":\"1_3_call_home\"}]}",
-    "Choices": ""
+    "Choices": "",
+    "ChoiceTimeout": 0
   },
   {
     "Name": "1_3_060_leah",
@@ -1163,7 +1215,8 @@
     "WaitFlag": "",
     "WaitTimeout": 0,
     "Condition": "{\"any\":[{\"not\":{\"flag\":\"1_3_call_late\"}},{\"flag\":\"1_3_call_home\"}]}",
-    "Choices": ""
+    "Choices": "",
+    "ChoiceTimeout": 0
   },
   {
     "Name": "1_3_070_peter",
@@ -1185,7 +1238,8 @@
     "WaitFlag": "",
     "WaitTimeout": 0,
     "Condition": "{\"any\":[{\"not\":{\"flag\":\"1_3_call_late\"}},{\"flag\":\"1_3_call_home\"}]}",
-    "Choices": ""
+    "Choices": "",
+    "ChoiceTimeout": 0
   },
   {
     "Name": "1_3_080_leah",
@@ -1207,7 +1261,8 @@
     "WaitFlag": "1_3_alley_line",
     "WaitTimeout": 0,
     "Condition": "{\"not\":{\"flag\":\"1_3_call_home\"}}",
-    "Choices": ""
+    "Choices": "",
+    "ChoiceTimeout": 0
   },
   {
     "Name": "1_3_090_peter",
@@ -1229,7 +1284,8 @@
     "WaitFlag": "",
     "WaitTimeout": 0,
     "Condition": "{\"not\":{\"flag\":\"1_3_call_home\"}}",
-    "Choices": ""
+    "Choices": "",
+    "ChoiceTimeout": 0
   },
   {
     "Name": "1_3_100_leah",
@@ -1251,7 +1307,8 @@
     "WaitFlag": "",
     "WaitTimeout": 0,
     "Condition": "{\"not\":{\"flag\":\"1_3_call_home\"}}",
-    "Choices": ""
+    "Choices": "",
+    "ChoiceTimeout": 0
   },
   {
     "Name": "1_3_110_peter",
@@ -1273,7 +1330,8 @@
     "WaitFlag": "",
     "WaitTimeout": 0,
     "Condition": "{\"not\":{\"flag\":\"1_3_call_home\"}}",
-    "Choices": ""
+    "Choices": "",
+    "ChoiceTimeout": 0
   },
   {
     "Name": "1_5_010_peter",
@@ -1295,7 +1353,8 @@
     "WaitFlag": "",
     "WaitTimeout": 0,
     "Condition": "",
-    "Choices": ""
+    "Choices": "",
+    "ChoiceTimeout": 0
   },
   {
     "Name": "1_5_020_leah",
@@ -1317,7 +1376,8 @@
     "WaitFlag": "",
     "WaitTimeout": 0,
     "Condition": "",
-    "Choices": ""
+    "Choices": "",
+    "ChoiceTimeout": 0
   },
   {
     "Name": "1_5_030_peter",
@@ -1339,7 +1399,8 @@
     "WaitFlag": "1_5_kettle_on",
     "WaitTimeout": 12,
     "Condition": "",
-    "Choices": ""
+    "Choices": "",
+    "ChoiceTimeout": 0
   },
   {
     "Name": "1_5_040_leah",
@@ -1361,7 +1422,8 @@
     "WaitFlag": "",
     "WaitTimeout": 0,
     "Condition": "",
-    "Choices": ""
+    "Choices": "",
+    "ChoiceTimeout": 0
   },
   {
     "Name": "1_5_050_peter",
@@ -1383,7 +1445,8 @@
     "WaitFlag": "",
     "WaitTimeout": 0,
     "Condition": "",
-    "Choices": ""
+    "Choices": "",
+    "ChoiceTimeout": 0
   },
   {
     "Name": "1_5_060_leah",
@@ -1405,7 +1468,8 @@
     "WaitFlag": "",
     "WaitTimeout": 0,
     "Condition": "",
-    "Choices": ""
+    "Choices": "",
+    "ChoiceTimeout": 0
   },
   {
     "Name": "1_5_070_peter",
@@ -1427,7 +1491,8 @@
     "WaitFlag": "1_5_locks_done",
     "WaitTimeout": 20,
     "Condition": "",
-    "Choices": ""
+    "Choices": "",
+    "ChoiceTimeout": 0
   },
   {
     "Name": "1_5_080_leah",
@@ -1449,7 +1514,8 @@
     "WaitFlag": "",
     "WaitTimeout": 0,
     "Condition": "",
-    "Choices": ""
+    "Choices": "",
+    "ChoiceTimeout": 0
   },
   {
     "Name": "1_5_090_peter",
@@ -1471,7 +1537,8 @@
     "WaitFlag": "1_5_window_seen",
     "WaitTimeout": 75,
     "Condition": "",
-    "Choices": ""
+    "Choices": "",
+    "ChoiceTimeout": 0
   },
   {
     "Name": "1_5_100_leah",
@@ -1493,7 +1560,8 @@
     "WaitFlag": "",
     "WaitTimeout": 0,
     "Condition": "",
-    "Choices": ""
+    "Choices": "",
+    "ChoiceTimeout": 0
   },
   {
     "Name": "1_6_010_peter",
@@ -1515,7 +1583,8 @@
     "WaitFlag": "",
     "WaitTimeout": 0,
     "Condition": "",
-    "Choices": ""
+    "Choices": "",
+    "ChoiceTimeout": 0
   },
   {
     "Name": "1_6_020_leah",
@@ -1537,7 +1606,8 @@
     "WaitFlag": "",
     "WaitTimeout": 0,
     "Condition": "",
-    "Choices": ""
+    "Choices": "",
+    "ChoiceTimeout": 0
   },
   {
     "Name": "1_6_030_peter",
@@ -1559,7 +1629,8 @@
     "WaitFlag": "1_6_kettle_on",
     "WaitTimeout": 12,
     "Condition": "",
-    "Choices": ""
+    "Choices": "",
+    "ChoiceTimeout": 0
   },
   {
     "Name": "1_6_040_sound",
@@ -1581,7 +1652,8 @@
     "WaitFlag": "1_6_locks_done",
     "WaitTimeout": 15,
     "Condition": "",
-    "Choices": ""
+    "Choices": "",
+    "ChoiceTimeout": 0
   },
   {
     "Name": "1_6_050_leah",
@@ -1603,7 +1675,8 @@
     "WaitFlag": "",
     "WaitTimeout": 0,
     "Condition": "",
-    "Choices": ""
+    "Choices": "",
+    "ChoiceTimeout": 0
   },
   {
     "Name": "1_6_060_peter",
@@ -1625,7 +1698,8 @@
     "WaitFlag": "",
     "WaitTimeout": 0,
     "Condition": "",
-    "Choices": ""
+    "Choices": "",
+    "ChoiceTimeout": 0
   },
   {
     "Name": "1_6_070_leah",
@@ -1647,7 +1721,8 @@
     "WaitFlag": "",
     "WaitTimeout": 0,
     "Condition": "",
-    "Choices": ""
+    "Choices": "",
+    "ChoiceTimeout": 0
   },
   {
     "Name": "1_6_080_peter",
@@ -1669,7 +1744,8 @@
     "WaitFlag": "",
     "WaitTimeout": 0,
     "Condition": "",
-    "Choices": ""
+    "Choices": "",
+    "ChoiceTimeout": 0
   },
   {
     "Name": "1_6_090_leah",
@@ -1691,7 +1767,8 @@
     "WaitFlag": "",
     "WaitTimeout": 0,
     "Condition": "",
-    "Choices": ""
+    "Choices": "",
+    "ChoiceTimeout": 0
   },
   {
     "Name": "1_6_100_peter",
@@ -1713,7 +1790,8 @@
     "WaitFlag": "",
     "WaitTimeout": 0,
     "Condition": "",
-    "Choices": ""
+    "Choices": "",
+    "ChoiceTimeout": 0
   },
   {
     "Name": "1_6_110_leah",
@@ -1735,7 +1813,8 @@
     "WaitFlag": "",
     "WaitTimeout": 0,
     "Condition": "",
-    "Choices": ""
+    "Choices": "",
+    "ChoiceTimeout": 0
   },
   {
     "Name": "1_6_120_peter",
@@ -1757,7 +1836,8 @@
     "WaitFlag": "1_6_window_seen",
     "WaitTimeout": 5,
     "Condition": "",
-    "Choices": ""
+    "Choices": "",
+    "ChoiceTimeout": 0
   },
   {
     "Name": "1_6_130_sound",
@@ -1779,7 +1859,8 @@
     "WaitFlag": "",
     "WaitTimeout": 0,
     "Condition": "",
-    "Choices": ""
+    "Choices": "",
+    "ChoiceTimeout": 0
   },
   {
     "Name": "1_6_140_sound",
@@ -1801,7 +1882,8 @@
     "WaitFlag": "",
     "WaitTimeout": 0,
     "Condition": "",
-    "Choices": ""
+    "Choices": "",
+    "ChoiceTimeout": 0
   },
   {
     "Name": "1_6_150_sound",
@@ -1823,7 +1905,8 @@
     "WaitFlag": "",
     "WaitTimeout": 0,
     "Condition": "",
-    "Choices": ""
+    "Choices": "",
+    "ChoiceTimeout": 0
   },
   {
     "Name": "1_6_160_sound",
@@ -1845,7 +1928,8 @@
     "WaitFlag": "",
     "WaitTimeout": 0,
     "Condition": "",
-    "Choices": ""
+    "Choices": "",
+    "ChoiceTimeout": 0
   },
   {
     "Name": "1_6_170_leah",
@@ -1867,7 +1951,8 @@
     "WaitFlag": "",
     "WaitTimeout": 0,
     "Condition": "",
-    "Choices": ""
+    "Choices": "",
+    "ChoiceTimeout": 0
   },
   {
     "Name": "1_6_180_leah",
@@ -1889,7 +1974,8 @@
     "WaitFlag": "",
     "WaitTimeout": 0,
     "Condition": "",
-    "Choices": ""
+    "Choices": "",
+    "ChoiceTimeout": 0
   },
   {
     "Name": "1_6_190_sound",
@@ -1911,7 +1997,8 @@
     "WaitFlag": "",
     "WaitTimeout": 0,
     "Condition": "",
-    "Choices": ""
+    "Choices": "",
+    "ChoiceTimeout": 0
   },
   {
     "Name": "1_7_010_leah",
@@ -1933,7 +2020,8 @@
     "WaitFlag": "",
     "WaitTimeout": 0,
     "Condition": "",
-    "Choices": ""
+    "Choices": "",
+    "ChoiceTimeout": 0
   },
   {
     "Name": "1_7_020_leah",
@@ -1955,7 +2043,8 @@
     "WaitFlag": "",
     "WaitTimeout": 0,
     "Condition": "",
-    "Choices": ""
+    "Choices": "",
+    "ChoiceTimeout": 0
   },
   {
     "Name": "1_7_030_leah",
@@ -1977,7 +2066,8 @@
     "WaitFlag": "",
     "WaitTimeout": 0,
     "Condition": "",
-    "Choices": ""
+    "Choices": "",
+    "ChoiceTimeout": 0
   },
   {
     "Name": "1_8_010_dana",
@@ -1999,7 +2089,8 @@
     "WaitFlag": "",
     "WaitTimeout": 0,
     "Condition": "",
-    "Choices": ""
+    "Choices": "",
+    "ChoiceTimeout": 0
   },
   {
     "Name": "1_8_020_leah",
@@ -2021,7 +2112,8 @@
     "WaitFlag": "",
     "WaitTimeout": 0,
     "Condition": "",
-    "Choices": ""
+    "Choices": "",
+    "ChoiceTimeout": 0
   },
   {
     "Name": "1_8_030_dana",
@@ -2043,6 +2135,536 @@
     "WaitFlag": "",
     "WaitTimeout": 0,
     "Condition": "",
-    "Choices": ""
+    "Choices": "",
+    "ChoiceTimeout": 0
+  },
+  {
+    "Name": "2_1_010_rep",
+    "Sequence": "2_1_open",
+    "Order": 0,
+    "Type": "line",
+    "Speaker": "rep",
+    "SpeakerName": "HALCYON REP",
+    "Text": "Mrs. — Dana. I'm so sorry. What happened to Peter was a component failure. A one-in-a-million malfunction. His model has been recalled.",
+    "Direction": "",
+    "Delivery": "live",
+    "Voice": "S_2_1_010_rep",
+    "Sound": "",
+    "Delay": 0,
+    "Duration": 8.2,
+    "Volume": 1,
+    "WaitTrigger": "",
+    "WaitEvent": "",
+    "WaitFlag": "",
+    "WaitTimeout": 0,
+    "Condition": "",
+    "Choices": "",
+    "ChoiceTimeout": 0
+  },
+  {
+    "Name": "2_1_020_dana",
+    "Sequence": "2_1_open",
+    "Order": 1,
+    "Type": "line",
+    "Speaker": "dana",
+    "SpeakerName": "DANA",
+    "Text": "He kept it clean. He checked it every night.",
+    "Direction": "",
+    "Delivery": "live",
+    "Voice": "S_2_1_020_dana",
+    "Sound": "",
+    "Delay": 0,
+    "Duration": 3.8,
+    "Volume": 1,
+    "WaitTrigger": "",
+    "WaitEvent": "",
+    "WaitFlag": "",
+    "WaitTimeout": 0,
+    "Condition": "",
+    "Choices": "",
+    "ChoiceTimeout": 0
+  },
+  {
+    "Name": "2_1_030_rep",
+    "Sequence": "2_1_open",
+    "Order": 2,
+    "Type": "line",
+    "Speaker": "rep",
+    "SpeakerName": "HALCYON REP",
+    "Text": "He did everything right. That's what makes this so hard.",
+    "Direction": "",
+    "Delivery": "live",
+    "Voice": "S_2_1_030_rep",
+    "Sound": "",
+    "Delay": 0,
+    "Duration": 3.6,
+    "Volume": 1,
+    "WaitTrigger": "",
+    "WaitEvent": "",
+    "WaitFlag": "",
+    "WaitTimeout": 0,
+    "Condition": "",
+    "Choices": "",
+    "ChoiceTimeout": 0
+  },
+  {
+    "Name": "2_1_040_rep",
+    "Sequence": "2_1_offer",
+    "Order": 0,
+    "Type": "line",
+    "Speaker": "rep",
+    "SpeakerName": "HALCYON REP",
+    "Text": "Halcyon will cover a full family upgrade. New suits for you and the children. Just in time for Unity Night.",
+    "Direction": "sliding a tablet across",
+    "Delivery": "live",
+    "Voice": "S_2_1_040_rep",
+    "Sound": "",
+    "Delay": 0,
+    "Duration": 6.6,
+    "Volume": 1,
+    "WaitTrigger": "",
+    "WaitEvent": "",
+    "WaitFlag": "",
+    "WaitTimeout": 0,
+    "Condition": "",
+    "Choices": "[{\"id\":\"quiet\",\"text\":\"Stay quiet\",\"default\":true,\"goto\":\"2_1_090_rep\",\"setFlags\":{\"2_1_push\":0}},{\"id\":\"polite\",\"text\":\"Push back\",\"setFlags\":{\"2_1_push\":1,\"2_1_pushed\":true}},{\"id\":\"hard\",\"text\":\"Push back hard\",\"setFlags\":{\"2_1_push\":2,\"2_1_pushed\":true,\"2_1_pushed_hard\":true}}]",
+    "ChoiceTimeout": 12
+  },
+  {
+    "Name": "2_1_050_leah",
+    "Sequence": "2_1_offer",
+    "Order": 1,
+    "Type": "line",
+    "Speaker": "leah",
+    "SpeakerName": "LEAH",
+    "Text": "Where is he?",
+    "Direction": "",
+    "Delivery": "live",
+    "Voice": "S_2_1_050_leah",
+    "Sound": "",
+    "Delay": 0.3,
+    "Duration": 1.6,
+    "Volume": 1,
+    "WaitTrigger": "",
+    "WaitEvent": "",
+    "WaitFlag": "",
+    "WaitTimeout": 0,
+    "Condition": "",
+    "Choices": "",
+    "ChoiceTimeout": 0
+  },
+  {
+    "Name": "2_1_060_rep",
+    "Sequence": "2_1_offer",
+    "Order": 2,
+    "Type": "line",
+    "Speaker": "rep",
+    "SpeakerName": "HALCYON REP",
+    "Text": "I'm sorry?",
+    "Direction": "",
+    "Delivery": "live",
+    "Voice": "S_2_1_060_rep",
+    "Sound": "",
+    "Delay": 0.6,
+    "Duration": 1.5,
+    "Volume": 1,
+    "WaitTrigger": "",
+    "WaitEvent": "",
+    "WaitFlag": "",
+    "WaitTimeout": 0,
+    "Condition": "{\"flag\":\"2_1_pushed_hard\"}",
+    "Choices": "",
+    "ChoiceTimeout": 0
+  },
+  {
+    "Name": "2_1_070_leah",
+    "Sequence": "2_1_offer",
+    "Order": 3,
+    "Type": "line",
+    "Speaker": "leah",
+    "SpeakerName": "LEAH",
+    "Text": "Peter. If it was a malfunction, where's his body? Where's his suit?",
+    "Direction": "",
+    "Delivery": "live",
+    "Voice": "S_2_1_070_leah",
+    "Sound": "",
+    "Delay": 0.4,
+    "Duration": 4.6,
+    "Volume": 1,
+    "WaitTrigger": "",
+    "WaitEvent": "",
+    "WaitFlag": "",
+    "WaitTimeout": 0,
+    "Condition": "{\"flag\":\"2_1_pushed_hard\"}",
+    "Choices": "",
+    "ChoiceTimeout": 0
+  },
+  {
+    "Name": "2_1_080_rep",
+    "Sequence": "2_1_offer",
+    "Order": 4,
+    "Type": "line",
+    "Speaker": "rep",
+    "SpeakerName": "HALCYON REP",
+    "Text": "Recovery teams handle that. It's kinder for families not to see.",
+    "Direction": "smiling",
+    "Delivery": "live",
+    "Voice": "S_2_1_080_rep",
+    "Sound": "",
+    "Delay": 0.9,
+    "Duration": 4.6,
+    "Volume": 1,
+    "WaitTrigger": "",
+    "WaitEvent": "",
+    "WaitFlag": "",
+    "WaitTimeout": 0,
+    "Condition": "",
+    "Choices": "",
+    "ChoiceTimeout": 0
+  },
+  {
+    "Name": "2_1_090_rep",
+    "Sequence": "2_1_offer",
+    "Order": 5,
+    "Type": "line",
+    "Speaker": "rep",
+    "SpeakerName": "HALCYON REP",
+    "Text": "You should turn that up, Ms. —",
+    "Direction": "his eyes drop to Leah's dim screen",
+    "Delivery": "live",
+    "Voice": "S_2_1_090_rep",
+    "Sound": "",
+    "Delay": 1.4,
+    "Duration": 2.6,
+    "Volume": 1,
+    "WaitTrigger": "",
+    "WaitEvent": "",
+    "WaitFlag": "",
+    "WaitTimeout": 0,
+    "Condition": "",
+    "Choices": "",
+    "ChoiceTimeout": 0
+  },
+  {
+    "Name": "2_1_100_leah",
+    "Sequence": "2_1_offer",
+    "Order": 6,
+    "Type": "line",
+    "Speaker": "leah",
+    "SpeakerName": "LEAH",
+    "Text": "I'm good.",
+    "Direction": "",
+    "Delivery": "live",
+    "Voice": "S_2_1_100_leah",
+    "Sound": "",
+    "Delay": 0.8,
+    "Duration": 1.4,
+    "Volume": 1,
+    "WaitTrigger": "",
+    "WaitEvent": "",
+    "WaitFlag": "",
+    "WaitTimeout": 0,
+    "Condition": "",
+    "Choices": "",
+    "ChoiceTimeout": 0
+  },
+  {
+    "Name": "2_1_110_rep",
+    "Sequence": "2_1_offer",
+    "Order": 7,
+    "Type": "line",
+    "Speaker": "rep",
+    "SpeakerName": "HALCYON REP",
+    "Text": "Of course. Stay bright.",
+    "Direction": "",
+    "Delivery": "live",
+    "Voice": "S_2_1_110_rep",
+    "Sound": "",
+    "Delay": 0.9,
+    "Duration": 2.8,
+    "Volume": 1,
+    "WaitTrigger": "",
+    "WaitEvent": "",
+    "WaitFlag": "",
+    "WaitTimeout": 0,
+    "Condition": "",
+    "Choices": "",
+    "ChoiceTimeout": 0
+  },
+  {
+    "Name": "2_4_010_leah",
+    "Sequence": "2_4_call",
+    "Order": 0,
+    "Type": "line",
+    "Speaker": "leah",
+    "SpeakerName": "LEAH",
+    "Text": "…Hello?",
+    "Direction": "answering",
+    "Delivery": "live",
+    "Voice": "S_2_4_010_leah",
+    "Sound": "",
+    "Delay": 0,
+    "Duration": 1.8,
+    "Volume": 0.7,
+    "WaitTrigger": "",
+    "WaitEvent": "",
+    "WaitFlag": "",
+    "WaitTimeout": 0,
+    "Condition": "",
+    "Choices": "",
+    "ChoiceTimeout": 0
+  },
+  {
+    "Name": "2_4_020_peta",
+    "Sequence": "2_4_call",
+    "Order": 1,
+    "Type": "line",
+    "Speaker": "peta",
+    "SpeakerName": "PETA",
+    "Text": "Hey. Hey, it's me. I'm okay.",
+    "Direction": "",
+    "Delivery": "live",
+    "Voice": "S_2_4_020_peta",
+    "Sound": "",
+    "Delay": 1.2,
+    "Duration": 3.4,
+    "Volume": 1,
+    "WaitTrigger": "",
+    "WaitEvent": "",
+    "WaitFlag": "",
+    "WaitTimeout": 0,
+    "Condition": "",
+    "Choices": "[{\"id\":\"ask\",\"text\":\"Ask where he is\",\"setFlags\":{\"2_4_asked\":true}},{\"id\":\"silent\",\"text\":\"Say nothing\",\"default\":true,\"goto\":\"2_4_040_peta\",\"setFlags\":{\"2_4_asked\":false}}]",
+    "ChoiceTimeout": 10
+  },
+  {
+    "Name": "2_4_030_leah",
+    "Sequence": "2_4_call",
+    "Order": 2,
+    "Type": "line",
+    "Speaker": "leah",
+    "SpeakerName": "LEAH",
+    "Text": "Peter? Where are you? Dana's been… everyone thinks…",
+    "Direction": "",
+    "Delivery": "live",
+    "Voice": "S_2_4_030_leah",
+    "Sound": "",
+    "Delay": 0.2,
+    "Duration": 4.4,
+    "Volume": 1,
+    "WaitTrigger": "",
+    "WaitEvent": "",
+    "WaitFlag": "",
+    "WaitTimeout": 0,
+    "Condition": "",
+    "Choices": "",
+    "ChoiceTimeout": 0
+  },
+  {
+    "Name": "2_4_040_peta",
+    "Sequence": "2_4_call",
+    "Order": 3,
+    "Type": "line",
+    "Speaker": "peta",
+    "SpeakerName": "PETA",
+    "Text": "I know. I'm sorry. The signal dropped that night. I got hurt, and Halcyon's people picked me up. I'm somewhere safe. They're taking care of me.",
+    "Direction": "",
+    "Delivery": "live",
+    "Voice": "S_2_4_040_peta",
+    "Sound": "",
+    "Delay": 0.6,
+    "Duration": 9.6,
+    "Volume": 1,
+    "WaitTrigger": "",
+    "WaitEvent": "",
+    "WaitFlag": "",
+    "WaitTimeout": 0,
+    "Condition": "",
+    "Choices": "",
+    "ChoiceTimeout": 0
+  },
+  {
+    "Name": "2_4_050_leah",
+    "Sequence": "2_4_call",
+    "Order": 4,
+    "Type": "line",
+    "Speaker": "leah",
+    "SpeakerName": "LEAH",
+    "Text": "Then come home.",
+    "Direction": "",
+    "Delivery": "live",
+    "Voice": "S_2_4_050_leah",
+    "Sound": "",
+    "Delay": 0.8,
+    "Duration": 1.8,
+    "Volume": 1,
+    "WaitTrigger": "",
+    "WaitEvent": "",
+    "WaitFlag": "",
+    "WaitTimeout": 0,
+    "Condition": "",
+    "Choices": "",
+    "ChoiceTimeout": 0
+  },
+  {
+    "Name": "2_4_060_peta",
+    "Sequence": "2_4_call",
+    "Order": 5,
+    "Type": "line",
+    "Speaker": "peta",
+    "SpeakerName": "PETA",
+    "Text": "Soon. I just need you to do something for me. Stop looking for me, okay? You're scaring Dana. Just… let it go.",
+    "Direction": "",
+    "Delivery": "live",
+    "Voice": "S_2_4_060_peta",
+    "Sound": "",
+    "Delay": 0.5,
+    "Duration": 7.8,
+    "Volume": 1,
+    "WaitTrigger": "",
+    "WaitEvent": "",
+    "WaitFlag": "",
+    "WaitTimeout": 0,
+    "Condition": "",
+    "Choices": "[{\"id\":\"test\",\"text\":\"Test him\",\"setFlags\":{\"2_4_tested\":true},\"if\":{\"not\":{\"flag\":\"2_1_pushed_hard\"}}},{\"id\":\"silent\",\"text\":\"Say nothing\",\"default\":true,\"goto\":\"2_4_110_peta\",\"setFlags\":{\"2_4_tested\":false},\"if\":{\"not\":{\"flag\":\"2_1_pushed_hard\"}}}]",
+    "ChoiceTimeout": 10
+  },
+  {
+    "Name": "2_4_070_peta",
+    "Sequence": "2_4_call",
+    "Order": 6,
+    "Type": "line",
+    "Speaker": "peta",
+    "SpeakerName": "PETA",
+    "Text": "You've been asking a lot of questions.",
+    "Direction": "",
+    "Delivery": "live",
+    "Voice": "S_2_4_070_peta",
+    "Sound": "",
+    "Delay": 0.9,
+    "Duration": 2.8,
+    "Volume": 1,
+    "WaitTrigger": "",
+    "WaitEvent": "",
+    "WaitFlag": "",
+    "WaitTimeout": 0,
+    "Condition": "{\"flag\":\"2_1_pushed_hard\"}",
+    "Choices": "[{\"id\":\"test\",\"text\":\"Test him\",\"setFlags\":{\"2_4_tested\":true}},{\"id\":\"silent\",\"text\":\"Say nothing\",\"default\":true,\"goto\":\"2_4_110_peta\",\"setFlags\":{\"2_4_tested\":false}}]",
+    "ChoiceTimeout": 10
+  },
+  {
+    "Name": "2_4_080_leah",
+    "Sequence": "2_4_call",
+    "Order": 7,
+    "Type": "line",
+    "Speaker": "leah",
+    "SpeakerName": "LEAH",
+    "Text": "Tell me the soul eater joke.",
+    "Direction": "testing",
+    "Delivery": "live",
+    "Voice": "S_2_4_080_leah",
+    "Sound": "",
+    "Delay": 0.4,
+    "Duration": 2.4,
+    "Volume": 1,
+    "WaitTrigger": "",
+    "WaitEvent": "",
+    "WaitFlag": "",
+    "WaitTimeout": 0,
+    "Condition": "",
+    "Choices": "",
+    "ChoiceTimeout": 0
+  },
+  {
+    "Name": "2_4_090_peta",
+    "Sequence": "2_4_call",
+    "Order": 8,
+    "Type": "line",
+    "Speaker": "peta",
+    "SpeakerName": "PETA",
+    "Text": "What joke?",
+    "Direction": "a pause, slightly too long",
+    "Delivery": "live",
+    "Voice": "S_2_4_090_peta",
+    "Sound": "",
+    "Delay": 2.1,
+    "Duration": 1.4,
+    "Volume": 1,
+    "WaitTrigger": "",
+    "WaitEvent": "",
+    "WaitFlag": "",
+    "WaitTimeout": 0,
+    "Condition": "",
+    "Choices": "",
+    "ChoiceTimeout": 0
+  },
+  {
+    "Name": "2_4_100_leah",
+    "Sequence": "2_4_call",
+    "Order": 9,
+    "Type": "line",
+    "Speaker": "leah",
+    "SpeakerName": "LEAH",
+    "Text": "The one you always tell.",
+    "Direction": "",
+    "Delivery": "live",
+    "Voice": "S_2_4_100_leah",
+    "Sound": "",
+    "Delay": 0.5,
+    "Duration": 1.9,
+    "Volume": 1,
+    "WaitTrigger": "",
+    "WaitEvent": "",
+    "WaitFlag": "",
+    "WaitTimeout": 0,
+    "Condition": "",
+    "Choices": "",
+    "ChoiceTimeout": 0
+  },
+  {
+    "Name": "2_4_110_peta",
+    "Sequence": "2_4_call",
+    "Order": 10,
+    "Type": "line",
+    "Speaker": "peta",
+    "SpeakerName": "PETA",
+    "Text": "I don't… I'm tired. I've been through a lot. Please. Just be safe and stay home. Goodnight, Leah.",
+    "Direction": "",
+    "Delivery": "live",
+    "Voice": "S_2_4_110_peta",
+    "Sound": "",
+    "Delay": 1,
+    "Duration": 8.6,
+    "Volume": 1,
+    "WaitTrigger": "",
+    "WaitEvent": "",
+    "WaitFlag": "",
+    "WaitTimeout": 0,
+    "Condition": "",
+    "Choices": "",
+    "ChoiceTimeout": 0
+  },
+  {
+    "Name": "2_4_120_leah",
+    "Sequence": "2_4_call",
+    "Order": 11,
+    "Type": "line",
+    "Speaker": "leah",
+    "SpeakerName": "LEAH",
+    "Text": "He never calls me that.",
+    "Direction": "barely a whisper",
+    "Delivery": "live",
+    "Voice": "S_2_4_120_leah",
+    "Sound": "",
+    "Delay": 2.6,
+    "Duration": 2.6,
+    "Volume": 0.4,
+    "WaitTrigger": "",
+    "WaitEvent": "",
+    "WaitFlag": "",
+    "WaitTimeout": 0,
+    "Condition": "",
+    "Choices": "",
+    "ChoiceTimeout": 0
   }
 ]

@@ -780,6 +780,84 @@
     "Note": "her suit's static thrown on the boards, the east wall and the ceiling by the hook while it plays (seen from the couch: FEEL p4r7 #7); falloff bleed, as the neighbours' screens through the walls: an uneven cold blob crawling with the static's coarse cells on its 15 Hz steps, not a soft ellipse (FEEL p4r9 #8)"
   },
   {
+    "Name": "2_4__lamp_pool__0",
+    "OwnerKind": "scene",
+    "Owner": "2_4",
+    "Id": "lamp_pool",
+    "Variant": "",
+    "Quad": 0,
+    "Color": "#ffa04a",
+    "Opacity": 0.26,
+    "Falloff": "radial",
+    "Location": {
+      "X": 1570,
+      "Y": 130,
+      "Z": -783.5
+    },
+    "SizeCm": {
+      "X": 460,
+      "Y": 360
+    },
+    "Normal": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Up": {
+      "X": 1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Brightness": 1,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
+    "Note": "the street lamp's sodium pool on the far pavement, and its throw across the wet road out to where the figure stands in 1.5 (the second quad)"
+  },
+  {
+    "Name": "2_4__lamp_pool__1",
+    "OwnerKind": "scene",
+    "Owner": "2_4",
+    "Id": "lamp_pool",
+    "Variant": "",
+    "Quad": 1,
+    "Color": "#ffa04a",
+    "Opacity": 0.26,
+    "Falloff": "radial",
+    "Location": {
+      "X": 1260,
+      "Y": 135,
+      "Z": -795
+    },
+    "SizeCm": {
+      "X": 320,
+      "Y": 700
+    },
+    "Normal": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Up": {
+      "X": 1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Brightness": 0.42,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
+    "Note": "the street lamp's sodium pool on the far pavement, and its throw across the wet road out to where the figure stands in 1.5 (the second quad)"
+  },
+  {
     "Name": "title_main__sign_pool__0",
     "OwnerKind": "scene",
     "Owner": "title_main",

@@ -10672,8 +10672,8 @@ async function longNight(browser) {
 /**
  * 1.8 Morning: dawn, Leah on the floor against the couch (eye low, she cannot walk), the phone in
  * her hand rings DANA (INCOMING on its LCD), Phone answers and the call plays (1_8_dana_call),
- * then her look goes to the photo by the door, a cut to black, and the demo moves on to the end
- * card (2.1 is not built). No errors, under budget.
+ * then her look goes to the photo by the door, a cut to black, and the demo moves on (to 2.1).
+ * No errors, under budget.
  */
 async function morningAfter(browser) {
   const page = await newPage(browser, 'morning-after');
@@ -10697,9 +10697,165 @@ async function morningAfter(browser) {
   const photo = await until(page, () => window.__game.scenes.current.turn.u >= 1);
   await shot(page, 'morning-after-photo.png');
   const black = await until(page, () => window.__game.fade.level > 0.99);
-  const end = await until(page, () => window.__game.scenes.current?.id === 'end', null, WAIT * 2);
-  check('1.8 her look goes to the photo by the door, cut to black, then the end of the demo', photo && black && end);
+  const next = await page.evaluate(() => window.__game.scenes.nextInOrder('1_8') ?? 'end');
+  const end = await until(page, (id) => window.__game.scenes.current?.id === id, next, WAIT * 2);
+  check('1.8 her look goes to the photo by the door, cut to black, then on to the next built scene (2.1)', photo && black && end, next);
   check('no console errors (1.8)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+}
+
+/** Every dialogue line and choice from here on (window.__lines, window.__picks). */
+async function recordTalk(page) {
+  await page.evaluate(() => {
+    window.__lines = [];
+    window.__picks = [];
+    window.__game.events.on('dialogue:line', ({ id }) => window.__lines.push(id));
+    window.__game.events.on('dialogue:choice', ({ line, choice }) => window.__picks.push(`${line}:${choice}`));
+  });
+}
+
+/** The most draw calls and triangles over a full turn where she stands (every scene pass summed). */
+async function turnBudget(page) {
+  let calls = 0;
+  let tris = 0;
+  for (let yi = 0; yi < 8; yi++) {
+    await page.evaluate((yaw) => { window.__game.player.yaw = yaw; }, (yi * Math.PI) / 4);
+    await frames(page, 2);
+    const i = await page.evaluate(() => ({ calls: window.__game.renderer.info.drawCalls, tris: window.__game.renderer.info.triangles }));
+    calls = Math.max(calls, i.calls);
+    tris = Math.max(tris, i.tris);
+  }
+  return { calls, tris };
+}
+
+/**
+ * 2.1 The Visit (src/scenes/theVisit.ts): the open cutscene (skipped), then first person with her
+ * feet held: the Rep's offer comes up as a choice plate (three options, number keys, the time bar).
+ * The pause card opens over the plate and closes again with the plate still up and nothing
+ * picked; then "Push back hard" (3) sets 2_1_pushed_hard and plays the whole confrontation
+ * (060, 070), his eyes drop on 090, and the scene moves on by itself. Budgets, no errors.
+ */
+async function theVisitChoices(browser) {
+  const page = await newPage(browser, 'the-visit');
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=2_1`);
+  const cine = await until(page, () => { const g = window.__game; return g?.scenes.current?.id === '2_1' && g.state === 'cutscene'; });
+  await recordTalk(page);
+  // the open's three shots (the room, over his shoulder onto Dana, his single), then the skip
+  for (const [t, name] of [[6.2, 'the-visit-open-room.png'], [11.4, 'the-visit-open-dana.png'], [18.2, 'the-visit-open-rep.png']]) {
+    await until(page, (t) => window.__game.cutscenes.time >= t, t, WAIT);
+    await shot(page, name);
+  }
+  await page.evaluate(() => window.__game.cutscenes.skip());
+  const talk = await until(page, () => { const g = window.__game; return g.state === 'playing' && g.scenes.current.stage === 'talk' && g.fade.level < 0.05; });
+  const b = await turnBudget(page);
+  check('2.1 loads (Peter\'s home by day, Dana on the couch, the Rep across from her) under budget (< 150 calls, < 50k triangles drawn in a full turn)', cine && talk && b.calls < 150 && b.tris < 50000, JSON.stringify(b));
+  const plate = await until(page, () => window.__game.dialogue.choosing === true, null, WAIT);
+  await frames(page, 4);
+  await page.evaluate(() => { const p = window.__game.player; p.yaw = (75 * Math.PI) / 180; p.pitch = -0.05; });
+  await frames(page, 6);
+  const st = await page.evaluate(() => {
+    const g = window.__game;
+    const el = document.querySelector('#subtitles .choices');
+    return { opts: g.dialogue.choicesOn('main'), rows: el ? el.querySelectorAll('.ch-row').length : 0, bar: !!el?.querySelector('.ch-bar'), move: g.input.canMove, lines: window.__lines.slice() };
+  });
+  await shot(page, 'the-visit-choice.png');
+  check('2.1 the offer (2_1_040_rep) is a choice point: Stay quiet / Push back / Push back hard on a plate with its time bar, her feet held', plate && JSON.stringify(st.opts) === JSON.stringify(['Stay quiet', 'Push back', 'Push back hard']) && st.rows === 3 && st.bar && !st.move && st.lines.includes('2_1_040_rep'), JSON.stringify(st));
+  // the pause card over the plate: nothing picked, the time frozen, the plate back on resume
+  const t0 = await page.evaluate(() => window.__game.dialogue.runs?.main?.choice?.left ?? null);
+  await page.keyboard.press('Escape');
+  const paused = await until(page, () => window.__game.state === 'paused');
+  await page.waitForTimeout(1500); // nothing may happen under the card
+  const mid = await page.evaluate(() => ({ choosing: window.__game.dialogue.choosing, left: window.__game.dialogue.runs?.main?.choice?.left ?? null, picks: window.__picks.slice() }));
+  await page.keyboard.press('Escape');
+  const back = await until(page, () => window.__game.state === 'playing');
+  await frames(page, 4);
+  const after = await page.evaluate(() => ({ choosing: window.__game.dialogue.choosing, plate: !!document.querySelector('#subtitles .choices'), picks: window.__picks.slice() }));
+  check('2.1 a choice survives the pause card: still up, nothing picked, its time frozen', paused && back && mid.choosing && after.choosing && after.plate && mid.picks.length === 0 && after.picks.length === 0 && (t0 === null || mid.left === null || Math.abs(mid.left - t0) < 0.2), JSON.stringify({ t0, mid, after }));
+  await frames(page, 30);
+  await page.keyboard.press('Digit3');
+  const picked = await until(page, () => window.__game.flags.get('2_1_pushed_hard') === true);
+  const eyes = await until(page, () => window.__lines.includes('2_1_090_rep'), null, WAIT);
+  await frames(page, 50);
+  await shot(page, 'the-visit-eyes.png');
+  const done = await until(page, () => window.__game.scenes.current.offerDone === true, null, WAIT);
+  const heard = await page.evaluate(() => window.__lines.slice());
+  const want = ['2_1_040_rep', '2_1_050_leah', '2_1_060_rep', '2_1_070_leah', '2_1_080_rep', '2_1_090_rep', '2_1_100_leah', '2_1_110_rep'];
+  check('2.1 "Push back hard" sets 2_1_pushed_hard and plays the whole confrontation, then his look drops and "Stay bright."', picked && eyes && done && want.every((id, i) => heard.indexOf(id) >= 0 && (i === 0 || heard.indexOf(id) > heard.indexOf(want[i - 1]))), JSON.stringify(heard));
+  const next = await page.evaluate(() => window.__game.scenes.nextInOrder('2_1') ?? 'end');
+  const on = await until(page, (id) => window.__game.scenes.current?.id === id, next, WAIT * 2);
+  check('2.1 then the demo moves on by itself (the next built scene in order)', on && !!next, next);
+  check('no console errors (2.1)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+}
+
+/**
+ * 2.4 The Fake Call (src/scenes/fakeCall.ts): night in the apartment; the phone in her hand rings
+ * PETA. Left alone it rings out (MISSED) and rings again; Phone answers. With 2_1_pushed_hard the
+ * test choice comes after "You've been asking a lot of questions." (070), without it after 060,
+ * and 070 is never heard. The joke test (080-100), the click, her look to the photo and the suit,
+ * the switch at the wall, the screen dies, on. Budgets, no errors.
+ */
+async function fakeCallChoices(browser) {
+  // without the 2.1 flag: the test choice sits on 060 and 070 is never heard
+  {
+    const page = await newPage(browser, 'fake-call-quiet');
+    await page.goto(`${BASE}?debug=1&autostart=1&scene=2_4`);
+    await until(page, () => { const g = window.__game; return g?.scenes.current?.id === '2_4' && g.state === 'cutscene'; });
+    await recordTalk(page);
+    await page.evaluate(() => window.__game.flags.set('2_1_pushed_hard', false));
+    await frames(page, 30);
+    await page.evaluate(() => window.__game.cutscenes.skip());
+    const ring = await until(page, () => window.__game.scenes.current.dialer?.state === 'incoming', null, WAIT);
+    await page.keyboard.press('KeyF');
+    const first = await until(page, () => window.__game.dialogue.choosing === true, null, WAIT);
+    await frames(page, 30);
+    await page.keyboard.press('Digit2'); // say nothing: 030 skipped
+    const second = await until(page, () => window.__game.dialogue.choosing === true && window.__lines.includes('2_4_060_peta'), null, WAIT * 2);
+    const st = await page.evaluate(() => ({ lines: window.__lines.slice(), picks: window.__picks.slice(), opts: window.__game.dialogue.choicesOn('phone') }));
+    check('2.4 without 2_1_pushed_hard: "Say nothing" skips her question, the test choice comes after 060 and 070 is not heard', ring && first && second && !st.lines.includes('2_4_030_leah') && !st.lines.includes('2_4_070_peta') && st.picks[0] === '2_4_020_peta:silent' && JSON.stringify(st.opts) === JSON.stringify(['Test him', 'Say nothing']), JSON.stringify(st));
+    check('no console errors (2.4, no flag)', page.errors.length === 0, page.errors.join('\n'));
+    await page.close();
+  }
+  const page = await newPage(browser, 'fake-call');
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=2_4`);
+  const cine = await until(page, () => { const g = window.__game; return g?.scenes.current?.id === '2_4' && g.state === 'cutscene'; });
+  await recordTalk(page);
+  await page.evaluate(() => window.__game.flags.set('2_1_pushed_hard', true));
+  for (const [t, name] of [[4.8, 'fake-call-open-street.png'], [8.4, 'fake-call-open-room.png']]) {
+    await until(page, (t) => window.__game.cutscenes.time >= t, t, WAIT);
+    await shot(page, name);
+  }
+  await page.evaluate(() => window.__game.cutscenes.skip());
+  const ring = await until(page, () => window.__game.scenes.current.dialer?.state === 'incoming', null, WAIT);
+  const b = await turnBudget(page);
+  await shot(page, 'fake-call-ring.png');
+  check('2.4 loads (the apartment at night), the phone rings PETA, under budget (< 150 calls, < 50k triangles drawn in a full turn)', cine && ring && b.calls < 150 && b.tris < 50000, JSON.stringify(b));
+  // ignored: it rings out, then rings again
+  const missed = await until(page, () => window.__game.scenes.current.missed === 1, null, WAIT * 2);
+  const again = await until(page, () => window.__game.scenes.current.dialer?.state === 'incoming', null, WAIT);
+  check('2.4 left alone, PETA rings out (MISSED) and rings again', missed && again);
+  await page.keyboard.press('KeyF');
+  const call = await until(page, () => window.__game.dialogue.currentOn('phone') === '2_4_call', null, WAIT);
+  await until(page, () => window.__game.dialogue.choosing === true, null, WAIT);
+  await frames(page, 30);
+  await page.keyboard.press('Digit1'); // ask where he is
+  const test = await until(page, () => window.__game.dialogue.choosing === true && window.__lines.includes('2_4_070_peta'), null, WAIT * 2);
+  await shot(page, 'fake-call-choice.png');
+  await frames(page, 30);
+  await page.keyboard.press('Digit1'); // test him
+  const click = await until(page, () => window.__game.scenes.current.stage === 'look', null, WAIT * 2);
+  const heard = await page.evaluate(() => ({ lines: window.__lines.slice(), picks: window.__picks.slice() }));
+  check('2.4 with 2_1_pushed_hard: "You\'ve been asking a lot of questions." (070) plays and carries the test; the joke test, "Goodnight, Leah.", her whisper', call && test && click && heard.lines.includes('2_4_030_leah') && heard.lines.includes('2_4_070_peta') && heard.picks.includes('2_4_070_peta:test') && ['2_4_080_leah', '2_4_090_peta', '2_4_100_leah', '2_4_110_peta', '2_4_120_leah'].every((id) => heard.lines.includes(id)), JSON.stringify(heard));
+  const sw = await until(page, () => window.__game.scenes.current.stage === 'switch', null, WAIT);
+  await shot(page, 'fake-call-suit.png');
+  await aim(page, [2.1, 0, 1.6], [2.45, 0.34, 2.33]);
+  const prompt = await until(page, () => window.__game.interaction.target?.id === '2_4_switch', null, WAIT);
+  await page.keyboard.press('KeyE');
+  const dead = await until(page, () => window.__game.scenes.current.stage === 'dead');
+  const next = await page.evaluate(() => window.__game.scenes.nextInOrder('2_4') ?? 'end');
+  const on = await until(page, (id) => window.__game.scenes.current?.id === id, next, WAIT * 2);
+  check('2.4 she looks at the photo, then the suit; "Turn it off at the wall" on the charger; it dies and the demo moves on', sw && prompt && dead && on, next);
+  check('no console errors (2.4)', page.errors.length === 0, page.errors.join('\n'));
   await page.close();
 }
 
@@ -11402,7 +11558,7 @@ const RENAMED_CHECKS = {
           await firefox.launch({ firefoxUserPrefs: { 'webgl.force-enabled': true, 'media.autoplay.default': 0 } })
         : await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
     const ONLY = process.env.SMOKE_ONLY ? process.env.SMOKE_ONLY.split(',').map((s) => s.trim()) : null;
-    const CHECKS = { browserBasics, allocationRate, testRoomViewGated, robustness, staleSaveAndFrameStats, saves, titleLoadAndHints, assetReleaseAndPadPrompt, chunkFailureAndSharedTextures, cityWindows, characterKits, characterSuitScreens, characterLightAndBreath, characterSmoothFaces, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, peterHomeStaging, peterHomeGreetings, peterHomeExchangeAndDoors, peterHomeTuningAndBackStepKey, peterHomeHallAndOpening, peterHomeBackStep, peterHomeGoals, setLayouts, setDressing, foleyPlaceholders, prologueP1, prologueP2, prologueFixes, prologueClosetToP2, walkToWork, walkToWorkFixes, walkToWorkEdges, walkToWorkSignLineAndWalkers, stayBrightWindowAndLeave, stayBrightSourceLighting, stayBrightTvAndLockRecheck, walkToWorkStillFigure, walkToWorkLookedAtLines, okoyeShop, okoyeBench, stayBright, stayBrightScare, cutscene, sceneFeelBroadcastAndDusk, fpArms, sceneDataStaging, prologueCrackAndSkip, prologueOpeningRoom, titleKeyArt, quitToTitle, quitConfirm, okoyeShopDusk, menuBackdropAndPlayTime, firstPersonHeldProps, prologueCandleCarryAndInserts, menuClockAndPauseObjective, heldPropsWarm, noCompileInCutscenes, nextScenePrefetch, stayBrightMarksAndDaylight, walkToWorkStoop, titleNoticeBenchAndEnd, prologueOpeningFraming, prologueCrackFraming, prologueOpeningGaze, pillarboxSurround, okoyeFaceKey, castFaceShading, apartmentDoorSeams, stayBrightObjectiveAfterBroadcast, streetCaptionsPaced, streetThreatCaptionsDrop, captionsClearOnSceneChange, validatorDebugOnly, closetRailVisible, controlsHintTiming, openingExamines, firstPersonHands, faceExpressions, peterHomeCountByHeading, peterHomeRound2AndCarry, peterHomeStarStickerAndCloth, peterHomeBackStepFaceFill, spawnLookAround, stayBrightNoPromptBeforeControl, interactFocusHysteresis, walkToWorkEnterShotClean, apartmentDressingForm, padGlyphFamilies, hudPlates, okoyeBurstFramed, promptClearAndHintAgain, ps1Materials, sceneTriangleBudget, benchRoute, cutsceneSkipHintAfterBlack, prologueHeldSetAndSilence, prologueDawnRise, stayBrightStareAndOneRecheck, walkToWorkSpawnAndHopscotch, longNight, morningAfter, nightTwoAmCall, nightLastCall, suitOverlay, scareLibrary, curfewWalk, nightCheckpointRestores, curfewDoorMirror, curfewDoorFromSteps, longNightRedialReachesKnock, curfewRouteWalk, phonePanelStates, walkableFloodFill, curfewCallNeverLost, longNightSlamAlways, nightDreadBeats, curfewHarlowLookBack, longNightDeadLine, curfewCallPaths, nightSkippedChores, longNightKnockAndGlass, curfewStoopRingsSettle, nightWindowFirstFigure, nightLastCallFreezeAnywhere, nightIdleChoreWaits, nightWindowFigureFramed, longNightSuitHookClear, longNightSlamFraming, curfewBarrierLit, nightPacing };
+    const CHECKS = { browserBasics, allocationRate, testRoomViewGated, robustness, staleSaveAndFrameStats, saves, titleLoadAndHints, assetReleaseAndPadPrompt, chunkFailureAndSharedTextures, cityWindows, characterKits, characterSuitScreens, characterLightAndBreath, characterSmoothFaces, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, peterHomeStaging, peterHomeGreetings, peterHomeExchangeAndDoors, peterHomeTuningAndBackStepKey, peterHomeHallAndOpening, peterHomeBackStep, peterHomeGoals, setLayouts, setDressing, foleyPlaceholders, prologueP1, prologueP2, prologueFixes, prologueClosetToP2, walkToWork, walkToWorkFixes, walkToWorkEdges, walkToWorkSignLineAndWalkers, stayBrightWindowAndLeave, stayBrightSourceLighting, stayBrightTvAndLockRecheck, walkToWorkStillFigure, walkToWorkLookedAtLines, okoyeShop, okoyeBench, stayBright, stayBrightScare, cutscene, sceneFeelBroadcastAndDusk, fpArms, sceneDataStaging, prologueCrackAndSkip, prologueOpeningRoom, titleKeyArt, quitToTitle, quitConfirm, okoyeShopDusk, menuBackdropAndPlayTime, firstPersonHeldProps, prologueCandleCarryAndInserts, menuClockAndPauseObjective, heldPropsWarm, noCompileInCutscenes, nextScenePrefetch, stayBrightMarksAndDaylight, walkToWorkStoop, titleNoticeBenchAndEnd, prologueOpeningFraming, prologueCrackFraming, prologueOpeningGaze, pillarboxSurround, okoyeFaceKey, castFaceShading, apartmentDoorSeams, stayBrightObjectiveAfterBroadcast, streetCaptionsPaced, streetThreatCaptionsDrop, captionsClearOnSceneChange, validatorDebugOnly, closetRailVisible, controlsHintTiming, openingExamines, firstPersonHands, faceExpressions, peterHomeCountByHeading, peterHomeRound2AndCarry, peterHomeStarStickerAndCloth, peterHomeBackStepFaceFill, spawnLookAround, stayBrightNoPromptBeforeControl, interactFocusHysteresis, walkToWorkEnterShotClean, apartmentDressingForm, padGlyphFamilies, hudPlates, okoyeBurstFramed, promptClearAndHintAgain, ps1Materials, sceneTriangleBudget, benchRoute, cutsceneSkipHintAfterBlack, prologueHeldSetAndSilence, prologueDawnRise, stayBrightStareAndOneRecheck, walkToWorkSpawnAndHopscotch, longNight, morningAfter, nightTwoAmCall, nightLastCall, suitOverlay, scareLibrary, curfewWalk, nightCheckpointRestores, curfewDoorMirror, curfewDoorFromSteps, longNightRedialReachesKnock, curfewRouteWalk, phonePanelStates, walkableFloodFill, curfewCallNeverLost, longNightSlamAlways, nightDreadBeats, curfewHarlowLookBack, longNightDeadLine, curfewCallPaths, nightSkippedChores, longNightKnockAndGlass, curfewStoopRingsSettle, nightWindowFirstFigure, nightLastCallFreezeAnywhere, nightIdleChoreWaits, nightWindowFigureFramed, longNightSuitHookClear, longNightSlamFraming, curfewBarrierLit, nightPacing, theVisitChoices, fakeCallChoices };
     try {
       if (ONLY) {
         for (const name of ONLY) {
@@ -11560,6 +11716,8 @@ const RENAMED_CHECKS = {
       await sceneTriangleBudget(browser);
       await longNight(browser);
       await morningAfter(browser);
+      await theVisitChoices(browser);
+      await fakeCallChoices(browser);
       await benchRoute(browser);
       await uiShots(browser, 1280, 960, '');
       await uiShots(browser, 1920, 1080, '-1080p');

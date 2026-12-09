@@ -126,6 +126,8 @@ p1__p1_barricade__Actions__1,DT_Interactables,p1__p1_barricade,Actions,1,emit,,,
 1_7__1_7_peephole__Actions__0,DT_Interactables,1_7__1_7_peephole,Actions,0,emit,,,False,False,0,1_7.peephole,,,,-1,-1,,False,False
 1_7__1_7_sit__Actions__0,DT_Interactables,1_7__1_7_sit,Actions,0,emit,,,False,False,0,1_7.sit,,,,-1,-1,,False,False
 1_7__1_7_plug__Actions__0,DT_Interactables,1_7__1_7_plug,Actions,0,emit,,,False,False,0,1_7.plug,,,,-1,-1,,False,False
+2_4__2_4_switch__Actions__0,DT_Interactables,2_4__2_4_switch,Actions,0,flag,,2_4_switched,False,True,0,,,,,-1,-1,,False,False
+2_4__2_4_switch__Actions__1,DT_Interactables,2_4__2_4_switch,Actions,1,emit,,,False,False,0,2_4.switch_off,,,,-1,-1,,False,False
 test_call__OnAnswer__0,DT_DialogueSequences,test_call,OnAnswer,0,objective,test_listen,,False,False,0,,,,,-1,-1,,False,False
 test_call__OnMissed__0,DT_DialogueSequences,test_call,OnMissed,0,objective,test_call_back,,False,False,0,,,,,-1,-1,,False,False
 test_call__OnEnd__0,DT_DialogueSequences,test_call,OnEnd,0,objective,test_done,,False,False,0,,,,,-1,-1,,False,False
@@ -144,3 +146,5 @@ test_call__OnEnd__0,DT_DialogueSequences,test_call,OnEnd,0,objective,test_done,,
 1_6_call__OnMissed__0,DT_DialogueSequences,1_6_call,OnMissed,0,emit,,,False,False,0,1_6.missed,,,,-1,-1,,False,False
 1_6_call__OnEnd__0,DT_DialogueSequences,1_6_call,OnEnd,0,flag,,1_6_call_over,False,True,0,,,,,-1,-1,,False,False
 1_8_dana_call__OnEnd__0,DT_DialogueSequences,1_8_dana_call,OnEnd,0,emit,,,False,False,0,1_8.call_end,,,,-1,-1,,False,False
+2_1_offer__SequenceOnEnd__0,DT_DialogueSequences,2_1_offer,SequenceOnEnd,0,emit,,,False,False,0,2_1.offer_end,,,,-1,-1,,False,False
+2_4_call__OnEnd__0,DT_DialogueSequences,2_4_call,OnEnd,0,emit,,,False,False,0,2_4.call_end,,,,-1,-1,,False,False

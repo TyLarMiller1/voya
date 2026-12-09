@@ -3896,6 +3896,198 @@
     "Note": "the hold's hand-held drift: her look breathing this far around the photo (two slow incommensurate sines)"
   },
   {
+    "Name": "2_1__windowLight",
+    "Scene": "2_1",
+    "Key": "windowLight",
+    "Value": 11,
+    "Unit": "ratio",
+    "Note": "the living-room window's light (sets.json peter_home light window, 9 in 1.4): the only light in the house; the shades and the lamp are off"
+  },
+  {
+    "Name": "2_1__bakeWindow",
+    "Scene": "2_1",
+    "Key": "bakeWindow",
+    "Value": 1.15,
+    "Unit": "ratio",
+    "Note": "the set's window bake emitters (window_*) at this; the shades', the lamp's and the TV's are left out (all off by day)"
+  },
+  {
+    "Name": "2_1__headTurnRate",
+    "Scene": "2_1",
+    "Key": "headTurnRate",
+    "Value": 2.6,
+    "Unit": "Hz",
+    "Note": "how fast a head turns to whoever speaks (damping rate)"
+  },
+  {
+    "Name": "2_1__headMaxDeg",
+    "Scene": "2_1",
+    "Key": "headMaxDeg",
+    "Value": 55,
+    "Unit": "deg",
+    "Note": "the furthest a head turns from the body's facing"
+  },
+  {
+    "Name": "2_1__eyeDrop",
+    "Scene": "2_1",
+    "Key": "eyeDrop",
+    "Value": 42,
+    "Unit": "cm",
+    "Note": "how far under her eye the Rep's look drops on 'You should turn that up' (to her chest screen)"
+  },
+  {
+    "Name": "2_1__danaDownDeg",
+    "Scene": "2_1",
+    "Key": "danaDownDeg",
+    "Value": 14,
+    "Unit": "deg",
+    "Note": "Dana's look dropping to the tablet while the Rep makes his offer"
+  },
+  {
+    "Name": "2_1__endHold",
+    "Scene": "2_1",
+    "Key": "endHold",
+    "Value": 2.4,
+    "Unit": "s",
+    "Note": "after 'Stay bright.', the Rep's look still on her, before the fade"
+  },
+  {
+    "Name": "2_1__clockPeriod",
+    "Scene": "2_1",
+    "Key": "clockPeriod",
+    "Value": 1,
+    "Unit": "s",
+    "Note": "the hall clock's beat (tick, then tock)"
+  },
+  {
+    "Name": "2_1__desaturate",
+    "Scene": "2_1",
+    "Key": "desaturate",
+    "Value": 0.18,
+    "Unit": "ratio",
+    "Note": "the day's flat grey: this much of the colour drained (renderer.desaturate)"
+  },
+  {
+    "Name": "2_4__ringAfter",
+    "Scene": "2_4",
+    "Key": "ringAfter",
+    "Value": 1.6,
+    "Unit": "s",
+    "Note": "from the hand-over to the phone lighting up in her hand"
+  },
+  {
+    "Name": "2_4__rings",
+    "Scene": "2_4",
+    "Key": "rings",
+    "Value": 5,
+    "Unit": "count",
+    "Note": "ring cycles before PETA rings out unanswered (MISSED)"
+  },
+  {
+    "Name": "2_4__ringAgainAfter",
+    "Scene": "2_4",
+    "Key": "ringAgainAfter",
+    "Value": 6,
+    "Unit": "s",
+    "Note": "after a missed call, the dark before it rings again"
+  },
+  {
+    "Name": "2_4__ringsAgain",
+    "Scene": "2_4",
+    "Key": "ringsAgain",
+    "Value": 5,
+    "Unit": "count",
+    "Note": "the second ring's cycles before she answers on her own (the scene goes on either way)"
+  },
+  {
+    "Name": "2_4__bedRoom",
+    "Scene": "2_4",
+    "Key": "bedRoom",
+    "Value": 0.07,
+    "Unit": "ratio",
+    "Note": "room air at night (linear)"
+  },
+  {
+    "Name": "2_4__afterClick",
+    "Scene": "2_4",
+    "Key": "afterClick",
+    "Value": 1.6,
+    "Unit": "s",
+    "Note": "the line dead in her hand after the click, before she lowers it"
+  },
+  {
+    "Name": "2_4__shake",
+    "Scene": "2_4",
+    "Key": "shake",
+    "Value": 0.35,
+    "Unit": "deg",
+    "Note": "her hand shaking: the look trembles this much while the phone is lowered and her look goes to the photo"
+  },
+  {
+    "Name": "2_4__photoTurn",
+    "Scene": "2_4",
+    "Key": "photoTurn",
+    "Value": 3,
+    "Unit": "s",
+    "Note": "her look moving to the photo of her parents by the door"
+  },
+  {
+    "Name": "2_4__photoHold",
+    "Scene": "2_4",
+    "Key": "photoHold",
+    "Value": 2.4,
+    "Unit": "s",
+    "Note": "held on the photo"
+  },
+  {
+    "Name": "2_4__photoFov",
+    "Scene": "2_4",
+    "Key": "photoFov",
+    "Value": 30,
+    "Unit": "deg",
+    "Note": "the push in on the photo"
+  },
+  {
+    "Name": "2_4__suitTurn",
+    "Scene": "2_4",
+    "Key": "suitTurn",
+    "Value": 2.2,
+    "Unit": "s",
+    "Note": "her look moving on to the suit on its hook"
+  },
+  {
+    "Name": "2_4__suitHold",
+    "Scene": "2_4",
+    "Key": "suitHold",
+    "Value": 1.2,
+    "Unit": "s",
+    "Note": "held on the suit before her body is hers again"
+  },
+  {
+    "Name": "2_4__deadAfter",
+    "Scene": "2_4",
+    "Key": "deadAfter",
+    "Value": 0.35,
+    "Unit": "s",
+    "Note": "from the switch to the suit's screen dying"
+  },
+  {
+    "Name": "2_4__endHold",
+    "Scene": "2_4",
+    "Key": "endHold",
+    "Value": 2.6,
+    "Unit": "s",
+    "Note": "the room after the suit dies, quieter, before the cut to black"
+  },
+  {
+    "Name": "2_4__blackHold",
+    "Scene": "2_4",
+    "Key": "blackHold",
+    "Value": 1.2,
+    "Unit": "s",
+    "Note": "black before the demo moves on"
+  },
+  {
     "Name": "end__black",
     "Scene": "end",
     "Key": "black",

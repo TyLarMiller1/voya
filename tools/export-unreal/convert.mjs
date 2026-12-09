@@ -194,10 +194,31 @@ const json = (v) => (v === undefined || v === null ? '' : JSON.stringify(v));
 // tables
 // ---------------------------------------------------------------------------
 
-/** DT_Dialogue (one row per line, in play order) and DT_DialogueSequences. */
+/** DT_DialogueChoices row name of a line's option (`<line id>__<choice id>`). */
+export const choiceRowName = (line, choice) => `${line}__${choice}`;
+
+/**
+ * Every key of a dialogue choice (validate.ts KNOWN_KEYS.choice) and the line's choice keys ->
+ * their columns (tests/exportUnreal.test.ts fails on one without). An option's `if` is a
+ * DT_Conditions tree owned by its DT_DialogueChoices row (field Condition).
+ */
+export const CHOICE_COLUMNS = {
+  id: 'DT_DialogueChoices.Choice',
+  text: 'DT_DialogueChoices.Label',
+  setFlags: 'DT_DialogueChoices.SetFlags',
+  goto: 'DT_DialogueChoices.Goto',
+  sequence: 'DT_DialogueChoices.BranchSequence',
+  if: 'DT_Conditions (OwnerTable DT_DialogueChoices, Field Condition)',
+  default: 'DT_DialogueChoices.IsDefault',
+  'line.choices': 'DT_DialogueChoices (Line, Order)',
+  'line.choiceTimeout': 'DT_Dialogue.ChoiceTimeout',
+};
+
+/** DT_Dialogue (one row per line, in play order), DT_DialogueSequences and DT_DialogueChoices (one row per option of a choice point). */
 export function dialogueTables(dialogue) {
   const lines = [];
   const sequences = [];
+  const choices = [];
   for (const [seqId, seq] of Object.entries(dialogue.sequences)) {
     sequences.push({
       Name: seqId,
@@ -244,6 +265,22 @@ export function dialogueTables(dialogue) {
         WaitTimeout: l.waitFor?.timeout ?? 0,
         Condition: json(l.if),
         Choices: json(l.choices),
+        // a choice point: seconds before the plate picks its default by itself (0 = it waits); the options are DT_DialogueChoices
+        ChoiceTimeout: l.choiceTimeout ?? 0,
+      });
+      (l.choices ?? []).forEach((c, ci) => {
+        choices.push({
+          Name: choiceRowName(l.id, c.id),
+          Line: l.id,
+          Sequence: seqId,
+          Order: ci,
+          Choice: c.id,
+          Label: c.text,
+          SetFlags: Object.entries(c.setFlags ?? {}).map(([k, v]) => ({ Flag: k, ValueIsNumber: typeof v === 'number', BoolValue: v === true, NumberValue: typeof v === 'number' ? v : 0 })),
+          Goto: c.goto ?? '',
+          BranchSequence: c.sequence ?? '',
+          IsDefault: c.default === true,
+        });
       });
     });
   }
@@ -255,7 +292,7 @@ export function dialogueTables(dialogue) {
     FromName: dialogue.speakers[t.from]?.name ?? t.from,
     Text: t.text,
   }));
-  return { DT_Dialogue: lines, DT_DialogueSequences: sequences, DT_TextMessages: texts };
+  return { DT_Dialogue: lines, DT_DialogueSequences: sequences, DT_DialogueChoices: choices, DT_TextMessages: texts };
 }
 
 /**
@@ -1613,7 +1650,10 @@ export function actionTables(scenes, dialogue) {
     list('DT_DialogueSequences', seqId, 'OnMissed', seq.phoneCall?.onMissed);
     list('DT_DialogueSequences', seqId, 'OnEnd', seq.phoneCall?.onEnd);
     list('DT_DialogueSequences', seqId, 'SequenceOnEnd', seq.onEnd);
-    for (const l of seq.lines ?? []) cond('DT_Dialogue', l.id, 'Condition', l.if);
+    for (const l of seq.lines ?? []) {
+      cond('DT_Dialogue', l.id, 'Condition', l.if);
+      for (const c of l.choices ?? []) cond('DT_DialogueChoices', choiceRowName(l.id, c.id), 'Condition', c.if);
+    }
   }
   return { DT_Actions: actions, DT_Conditions: conditions };
 }

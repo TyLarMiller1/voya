@@ -18,7 +18,8 @@ Writes: art/source/SK_Dana.blend, art/textures/T_Dana_D.png, art/export/unreal/S
 public/assets/models/SK_Dana.glb, art/previews/SK_Dana_{front,threequarter,side,back,head_*}.png
 
 Takes: A_Dana_Idle, A_Dana_Stir (1.4: stirring the pan, the left hand on the worktop), A_Dana_Talk (a talking beat, the
-left hand: the right holds the spoon), A_Dana_StirTalk (the stir with the left hand lifting off the worktop on a line).
+left hand: the right holds the spoon), A_Dana_StirTalk (the stir with the left hand lifting off the worktop on a line),
+A_Dana_SitCouch (2.1: sat on the sofa, leaning in over clasped hands; hide `apron`).
 """
 
 import math
@@ -330,6 +331,16 @@ def paint(path):
     return img
 
 
+def sit_couch(ao):
+    """A_Dana_SitCouch: actingtakes.sit_step at the sofa's height (2.1: Peter's sofa, its far cushion; the
+    hips 4 cm over it, the boards 0.49 m below), leaning in over her clasped hands (renamed: the step's
+    keyer is the same acting, as build_leah_home.py's SitCouch)."""
+    act = at.sit_step(ao, NAME, a_pose=A_POSE, arm_in=2.5, seat=0.04, drop=0.49, shin=5.0, splay=8.0, lean=18.0,
+                      hands='clasp', lid_open=HEAD.lid_open, blinks=(1.9, 6.3), head_up=2.0)
+    act.name = f'A_{NAME}_SitCouch'
+    return act
+
+
 def main():
     bpy.ops.wm.read_factory_settings(use_empty=True)
     sc = bpy.context.scene
@@ -349,7 +360,8 @@ def main():
                                takes=[lambda a: at.stir(a, NAME, a_pose=A_POSE, arm_in=2.5),        # the acting takes
                                       lambda a: at.gesture(a, NAME, pose, seconds=2.6, side='l', size=0.8),
                                       # 1.4: she talks without leaving the pan: the free left hand over the stir (one loop, 4 s)
-                                      lambda a: at.gesture(a, NAME, at.stir_pose(A_POSE, 2.5), seconds=4.0, side='l', size=0.85, take='StirTalk', lean=2.0)])
+                                      lambda a: at.gesture(a, NAME, at.stir_pose(A_POSE, 2.5), seconds=4.0, side='l', size=0.85, take='StirTalk', lean=2.0),
+                                      sit_couch])                                  # 2.1: on the sofa
     # the .blend before the previews: it never carries the preview studio, so a no-previews rebuild writes the same file
     pk.save_blend(NAME, img)
     pk.previews(NAME, 1.65, FLAGS, HEAD, ao, actions)

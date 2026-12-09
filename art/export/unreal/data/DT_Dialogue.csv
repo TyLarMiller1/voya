@@ -1,94 +1,117 @@
-Name,Sequence,Order,Type,Speaker,SpeakerName,Text,Direction,Delivery,Voice,Sound,Delay,Duration,Volume,WaitTrigger,WaitEvent,WaitFlag,WaitTimeout,Condition,Choices
-test_010_leah,test_hello,0,line,leah,LEAH,End of the corridor. Nothing here but *fog*.,,live,S_test_010_leah,,0,0,1,,,,0,,
-test_020_sound,test_hello,1,sound,,,[A low electrical hum],,live,S_test_020_sound,,2.2,0,1,,,,0,,
-test_030_leah,test_examine_photo,0,line,leah,LEAH,"Two people, smiling. Somebody kept this down here. Nobody came back for it.",,live,S_test_030_leah,,0,0,1,,,,0,,
-test_040_leah,test_corridor_lines,0,line,leah,LEAH,It hasn't moved. Not once.,,live,S_test_040_leah,,0,0,1,,,,0,,
-test_050_peter,test_call,0,line,peter,PETER,Leah? It's me. Just testing the line.,,live,S_test_050_peter,,0,0,1,,,,0,,
-test_060_leah,test_call,1,line,leah,LEAH,There's one of them down here. In the corridor.,,live,S_test_060_leah,,0,0,1,,,,0,,
-test_070_peter,test_call,2,line,peter,PETER,Then don't look at it. Come back up.,,live,S_test_070_peter,,0.6,0,1,,,,0,,
-p1_010_father,p1_opening,0,line,father,FATHER,Lights off. Every one of them.,,live,S_p1_010_father,,0,0,1,,,,0,,
-p1_020_mother,p1_opening,1,line,mother,MOTHER,They're saying on the radio it works. The noise. They don't like the noise.,,live,S_p1_020_mother,,0.9,0,1,,,,0,,
-p1_030_father,p1_opening,2,line,father,FATHER,"""They're saying."" Who's they?",,live,S_p1_030_father,,0.6,0,1,,,,0,,
-p1_040_mother,p1_opening,3,line,mother,MOTHER,"Leah, baby. Hold this against you. Like a teddy bear. Don't let it turn off, okay?",handing Leah the small TV,live,S_p1_040_mother,,1.4,0,1,,,,0,,
-p1_050_youngleah,p1_opening,4,line,youngleah,YOUNG LEAH,It's loud.,,live,S_p1_050_youngleah,,0.9,0,1,,,,0,,
-p1_060_mother,p1_opening,5,line,mother,MOTHER,Loud is good. Loud means safe.,,live,S_p1_060_mother,,0.7,0,1,,,,0,,
-p1_070_father,p1_closet_now,0,line,father,FATHER,Closet. Now.,,live,S_p1_070_father,,0,0,1,,,,0,,
-p1_080_mother,p1_closet_lines,0,line,mother,MOTHER,"Whatever you hear, you stay. You keep it on. I love you. I love you so much.",,live,S_p1_080_mother,,0,0,1,,,,0,,
-p2_010_okoye,p2_lines,0,line,okoye,MR. OKOYE,"Hey. Hey, little one. You're okay. The sun's up.",,live,S_p2_010_okoye,,0,0,1,,,,0,,
-p2_020_youngleah,p2_lines,1,line,youngleah,YOUNG LEAH,I kept it on. I kept it on the whole time.,,live,S_p2_020_youngleah,,0,0,1,,,,0,,
-p2_030_okoye,p2_lines,2,line,okoye,MR. OKOYE,I know. You did everything right.,,live,S_p2_030_okoye,,0,0,1,,,,0,,
-1_4_010_june,1_4_june_star,0,line,june,JUNE,Leah! Look! I got a new star.,,live,S_1_4_010_june,,0,0,1,,,,0,,
-1_4_020_leah,1_4_june_star,1,line,leah,LEAH,That's a good star. Very sparkly.,,live,S_1_4_020_leah,,0.3,0,1,,,,0,,
-1_4_030_milo,1_4_milo_straps,0,line,milo,MILO,Dad says on Unity Night they're giving every kid the light-up straps. For free.,,live,S_1_4_030_milo,,0,0,1,,,,0,,
-1_4_040_dana,1_4_milo_straps,1,line,dana,DANA,"For free, he says. Nothing's free.",from the kitchen,live,S_1_4_040_dana,,0.2,0,1,,,,0,,
-1_4_050_peter,1_4_milo_straps,2,line,peter,PETER,Halcyon's free! Well. The straps are.,,live,S_1_4_050_peter,,0.35,0,1,,,,0,,
-1_4_060_june,1_4_june_tall_man,0,line,june,JUNE,The tall man waves at me sometimes.,"to no one in particular, quietly; nobody reacts",live,S_1_4_060_june,,0,2.6,0.4,,,,0,,
-1_4_070_peter,1_4_back_step,0,line,peter,PETER,You still keeping your screen down low?,,live,S_1_4_070_peter,,0,2.8,1,,,,0,,
-1_4_080_leah,1_4_back_step,1,line,leah,LEAH,I don't like how it feels. Like it's watching me.,,live,S_1_4_080_leah,,0,4,1,,,,0,,
-1_4_090_peter,1_4_back_step,2,line,peter,PETER,"It's a TV, Lee Lee. It's not watching anything.",,live,S_1_4_090_peter,,0,3.4,1,,,,0,,
-1_4_100_peter,1_4_back_step,3,line,peter,PETER,I know about your folks. I know. But they didn't have this. If they'd had this…,beat,live,S_1_4_100_peter,,0,6.2,1,,,,0,,
-1_4_110_leah,1_4_back_step,4,line,leah,LEAH,Don't.,,live,S_1_4_110_leah,,0,1.4,1,,,,0,,
-1_4_120_peter,1_4_back_step,5,line,peter,PETER,Okay.,,live,S_1_4_120_peter,,0,1.3,1,,,,0,,
-1_4_130_peter,1_4_back_step,6,line,peter,PETER,Just turn it up a little. For me. I need you around to laugh at my jokes. Dana stopped years ago.,nudging her,live,S_1_4_130_peter,,0,7.2,1,,,,0,,
-1_4_140_dana,1_4_back_step,7,line,dana,DANA,I heard that!,"O.S., from inside",os,S_1_4_140_dana,,0,1.5,1,,,,0,,
-1_1_010_halcyon,1_1_broadcast,0,line,halcyon,VOICE OF HALCYON,"Good morning, citizens. Last night, zero suited citizens were lost in Districts Two through Nine. Zero. That's not luck. That's you, staying bright. In thirty days, we celebrate together. Unity Night. One city, one signal, no more fear.",,broadcast,S_1_1_010_halcyon,,0,16.5,1,,,,0,,
-1_1_020_leah,1_1_broadcast,1,line,leah,LEAH,No more fear. Sure.,"to herself, rubbing her eyes",live,S_1_1_020_leah,,0.9,0,1,,,,0,,
-1_1_030_halcyon,1_1_muted,0,line,halcyon,VOICE OF HALCYON,"Good morning, Leah.",through the muted set,broadcast,S_1_1_030_halcyon,,0,1.8,0.7,,,,0,,
-1_2_010_okoye,1_2_greet,0,line,okoye,MR. OKOYE,You're late.,,live,S_1_2_010_okoye,,0,0,1,,,,0,,
-1_2_020_leah,1_2_greet,1,line,leah,LEAH,I'm early for being late.,,live,S_1_2_020_leah,,0.4,0,1,,,,0,,
-1_2_030_okoye,1_2_greet,2,line,okoye,MR. OKOYE,Mrs. Adeyemi's. She dropped it down the stairs. Again.,sliding a cracked suit screen across the counter,live,S_1_2_030_okoye,,0.7,0,1,,,,0,,
-1_2_040_leah,1_2_work,0,line,leah,LEAH,These things are built like toys.,,live,S_1_2_040_leah,,0.6,0,1,,,,0,,
-1_2_050_leah,1_2_work,1,line,leah,LEAH,You ever open one up all the way? There's more board in here than a screen needs.,working,live,S_1_2_050_leah,,1.6,0,1,,,,0,,
-1_2_060_okoye,1_2_work,2,line,okoye,MR. OKOYE,"Halcyon says it's for ""signal integrity.""",,live,S_1_2_060_okoye,,0.8,0,1,,,,0,,
-1_2_070_leah,1_2_work,3,line,leah,LEAH,Halcyon says a lot of things.,,live,S_1_2_070_leah,,0.5,0,1,,,,0,,
-1_2_080_okoye,1_2_work,4,line,okoye,MR. OKOYE,"And you say a lot of things in a shop with a window. Fix the suit, Leah.",quietly,live,S_1_2_080_okoye,,1.4,0,1,,,,0,,
-1_1b_010_leah,1_1b_stoop,0,line,leah,LEAH,Peta and I used to split a soda on that step. One straw. He always cheated.,,live,S_1_1b_010_leah,,0,0,1,,,,0,,
-1_1b_020_leah,1_1b_hopscotch,0,line,leah,LEAH,Mom walked me this way every morning. Before the suits. People used to just stand outside.,,live,S_1_1b_020_leah,,0,0,1,,,,0,,
-1_1b_030_leah,1_1b_billboard,0,line,leah,LEAH,That billboard used to sell cereal.,,live,S_1_1b_030_leah,,0,0,1,,,,0,,
-1_1b_040_leah,1_1b_okoye,0,line,leah,LEAH,"Eighteen years, and he still hasn't fixed that R.",,live,S_1_1b_040_leah,,0,0,1,,,,0,,
-1_3_010_peter,1_3_call,0,line,peter,PETER,Lee Lee! Tell me you're inside.,,live,S_1_3_010_peter,,0,0,1,,,,0,,
-1_3_020_leah,1_3_call,1,line,leah,LEAH,Four blocks. Sirens just started.,,live,S_1_3_020_leah,,0.35,0,1,,,,0,"{""any"":[{""not"":{""flag"":""1_3_call_late""}},{""flag"":""1_3_call_home""}]}",
-1_3_030_peter,1_3_call,2,line,peter,PETER,Four blocks. Okay. You got your suit up?,,live,S_1_3_030_peter,,0.3,0,1,,,,0,"{""any"":[{""not"":{""flag"":""1_3_call_late""}},{""flag"":""1_3_call_home""}]}",
-1_3_040_leah,1_3_call,3,line,leah,LEAH,It's on.,,live,S_1_3_040_leah,,0.4,0,1,,,,0,"{""any"":[{""not"":{""flag"":""1_3_call_late""}},{""flag"":""1_3_call_home""}]}",
-1_3_050_peter,1_3_call,4,line,peter,PETER,"On on, or Leah on?",,live,S_1_3_050_peter,,0.25,0,1,,,,0,"{""any"":[{""not"":{""flag"":""1_3_call_late""}},{""flag"":""1_3_call_home""}]}",
-1_3_060_leah,1_3_call,5,line,leah,LEAH,"It's on, Peta.",,live,S_1_3_060_leah,,0.6,0,1,,,,0,"{""any"":[{""not"":{""flag"":""1_3_call_late""}},{""flag"":""1_3_call_home""}]}",
-1_3_070_peter,1_3_call,6,line,peter,PETER,That means it's on like two percent. I'm heading into work. Big night. They got us charging the new kids' models for Unity Night. Little ones with lights on the straps. Milo's gonna lose his mind.,laughing,live,S_1_3_070_peter,,0.2,0,1,,,,0,"{""any"":[{""not"":{""flag"":""1_3_call_late""}},{""flag"":""1_3_call_home""}]}",
-1_3_080_leah,1_3_call,7,line,leah,LEAH,There's a guy just standing in the alley on Harlow.,,live,S_1_3_080_leah,,0.5,0,1,,,1_3_alley_line,0,"{""not"":{""flag"":""1_3_call_home""}}",
-1_3_090_peter,1_3_call,8,line,peter,PETER,Suited?,,live,S_1_3_090_peter,,0.45,0,1,,,,0,"{""not"":{""flag"":""1_3_call_home""}}",
-1_3_100_leah,1_3_call,9,line,leah,LEAH,Yeah.,,live,S_1_3_100_leah,,0.5,0,1,,,,0,"{""not"":{""flag"":""1_3_call_home""}}",
-1_3_110_peter,1_3_call,10,line,peter,PETER,"Then he's fine. Probably just tired. Keep walking, Lee Lee.",,live,S_1_3_110_peter,,0.6,0,1,,,,0,"{""not"":{""flag"":""1_3_call_home""}}",
-1_5_010_peter,1_5_call,0,line,peter,PETER,"Okay, I'm passing the noodle place. Closed. Tragic. Passing the bus. Still burned. Passing the underpass.",,live,S_1_5_010_peter,,0,7.4,1,,,,0,,
-1_5_020_leah,1_5_call,1,line,leah,LEAH,You don't have to narrate.,,live,S_1_5_020_leah,,1.4,2,1,,,,0,,
-1_5_030_peter,1_5_call,2,line,peter,PETER,"I do, though. That's the service. Hey, what do you call a soul eater who's bad at his job?",,live,S_1_5_030_peter,,6,5.6,1,,,1_5_kettle_on,12,,
-1_5_040_leah,1_5_call,3,line,leah,LEAH,Please don't.,,live,S_1_5_040_leah,,1.8,1.4,1,,,,0,,
-1_5_050_peter,1_5_call,4,line,peter,PETER,A soul *nibbler*.,,live,S_1_5_050_peter,,1.2,1.8,1,,,,0,,
-1_5_060_leah,1_5_call,5,line,leah,LEAH,That's the worst one yet.,,live,S_1_5_060_leah,,2.6,1.9,1,,,,0,,
-1_5_070_peter,1_5_call,6,line,peter,PETER,You laughed. I heard you.,,live,S_1_5_070_peter,,2,1.9,1,,,1_5_locks_done,20,,
-1_5_080_leah,1_5_call,7,line,leah,LEAH,I didn't.,,live,S_1_5_080_leah,,0.6,1.2,1,,,,0,,
-1_5_090_peter,1_5_call,8,line,peter,PETER,"You did. Okay. I'm at the door. Night, Lee Lee.",,live,S_1_5_090_peter,,5,3.6,1,,,1_5_window_seen,75,,
-1_5_100_leah,1_5_call,9,line,leah,LEAH,"Night, Peta.",,live,S_1_5_100_leah,,2.4,1.5,1,,,,0,,
-1_6_010_peter,1_6_call,0,line,peter,PETER,Passing the noodle place. Still closed. I'm starting to think they're never opening again.,,live,S_1_6_010_peter,,0,5.4,1,,,,0,,
-1_6_020_leah,1_6_call,1,line,leah,LEAH,They're never opening again.,,live,S_1_6_020_leah,,1.4,2,1,,,,0,,
-1_6_030_peter,1_6_call,2,line,peter,PETER,Don't say that. Passing the bus…,,live,S_1_6_030_peter,,6,2.6,1,,,1_6_kettle_on,12,,
-1_6_040_sound,1_6_call,3,sound,,,[Silence on the line. Just his suit's static and footsteps],,live,S_1_6_040_sound,,1.5,8,1,,,1_6_locks_done,15,,
-1_6_050_leah,1_6_call,4,line,leah,LEAH,Peta?,,live,S_1_6_050_leah,,0,1,1,,,,0,,
-1_6_060_peter,1_6_call,5,line,peter,PETER,Yeah. Sorry. I thought… Hang on.,quieter,live,S_1_6_060_peter,,1.4,3.2,0.75,,,,0,,
-1_6_070_leah,1_6_call,6,line,leah,LEAH,What?,,live,S_1_6_070_leah,,1.8,0.9,1,,,,0,,
-1_6_080_peter,1_6_call,7,line,peter,PETER,"I think somebody's behind me. Like, back by the bus.",,live,S_1_6_080_peter,,2.2,3.8,0.8,,,,0,,
-1_6_090_leah,1_6_call,8,line,leah,LEAH,Suited?,,live,S_1_6_090_leah,,0.5,1,1,,,,0,,
-1_6_100_peter,1_6_call,9,line,peter,PETER,I can't… my screen's doing something weird. It's all… it's bending.,,live,S_1_6_100_peter,,1.2,5,0.8,,,,0,,
-1_6_110_leah,1_6_call,10,line,leah,LEAH,Keep walking. Don't stop. Talk to me.,,live,S_1_6_110_leah,,0.4,2.6,1,,,,0,,
-1_6_120_peter,1_6_call,11,line,peter,PETER,"I'm walking. I'm walking. Okay. It's still there. Lee Lee, it's still…",,live,S_1_6_120_peter,,1,5.2,0.85,,,1_6_window_seen,5,,
-1_6_130_sound,1_6_call,12,sound,,,[His footsteps speed up],,live,S_1_6_130_sound,,0,4.6,1,,,,0,,
-1_6_140_sound,1_6_call,13,sound,,,[A heavy impact. A scuffle],,live,S_1_6_140_sound,,0,1.4,1,,,,0,,
-1_6_150_sound,1_6_call,14,sound,,,"[A scream, or a burst of static]",,live,S_1_6_150_sound,,0,1.85,1,,,,0,,
-1_6_160_sound,1_6_call,15,sound,,,[The line drops],,live,S_1_6_160_sound,,0,1.6,1,,,,0,,
-1_6_170_leah,1_6_call,16,line,leah,LEAH,Peta?,,live,S_1_6_170_leah,,0.4,1.2,0.7,,,,0,,
-1_6_180_leah,1_6_call,17,line,leah,LEAH,Peter?,beat,live,S_1_6_180_leah,,2,1.4,0.7,,,,0,,
-1_6_190_sound,1_6_call,18,sound,,,[Three soft beeps. Call ended],,live,S_1_6_190_sound,,1.4,2,1,,,,0,,
-1_7_010_leah,1_7_redial,0,line,leah,LEAH,"Come on, come on, come on.",on redial,live,S_1_7_010_leah,,0,2.6,0.7,,,,0,,
-1_7_020_leah,1_7_signal,0,line,leah,LEAH,It was the signal. It was just the signal. You're in a dead spot. You're home already. You're asleep.,"to herself, after the ring-out",live,S_1_7_020_leah,,0,8.2,0.8,,,,0,,
-1_7_030_leah,1_7_knock,0,line,leah,LEAH,Peter?,whispering,live,S_1_7_030_leah,,0,1.8,0.4,,,,0,,
-1_8_010_dana,1_8_dana_call,0,line,dana,DANA,Leah. Is he with you? Tell me he's with you.,,live,S_1_8_010_dana,,0,4.2,1,,,,0,,
-1_8_020_leah,1_8_dana_call,1,line,leah,LEAH,No.,long pause,live,S_1_8_020_leah,,4.6,1.6,0.55,,,,0,,
-1_8_030_dana,1_8_dana_call,2,line,dana,DANA,"He didn't come home. He always comes home. His suit was on, Leah. His suit was on.",,live,S_1_8_030_dana,,1.1,7.6,1,,,,0,,
+Name,Sequence,Order,Type,Speaker,SpeakerName,Text,Direction,Delivery,Voice,Sound,Delay,Duration,Volume,WaitTrigger,WaitEvent,WaitFlag,WaitTimeout,Condition,Choices,ChoiceTimeout
+test_010_leah,test_hello,0,line,leah,LEAH,End of the corridor. Nothing here but *fog*.,,live,S_test_010_leah,,0,0,1,,,,0,,,0
+test_020_sound,test_hello,1,sound,,,[A low electrical hum],,live,S_test_020_sound,,2.2,0,1,,,,0,,,0
+test_030_leah,test_examine_photo,0,line,leah,LEAH,"Two people, smiling. Somebody kept this down here. Nobody came back for it.",,live,S_test_030_leah,,0,0,1,,,,0,,,0
+test_040_leah,test_corridor_lines,0,line,leah,LEAH,It hasn't moved. Not once.,,live,S_test_040_leah,,0,0,1,,,,0,,,0
+test_050_peter,test_call,0,line,peter,PETER,Leah? It's me. Just testing the line.,,live,S_test_050_peter,,0,0,1,,,,0,,,0
+test_060_leah,test_call,1,line,leah,LEAH,There's one of them down here. In the corridor.,,live,S_test_060_leah,,0,0,1,,,,0,,,0
+test_070_peter,test_call,2,line,peter,PETER,Then don't look at it. Come back up.,,live,S_test_070_peter,,0.6,0,1,,,,0,,,0
+p1_010_father,p1_opening,0,line,father,FATHER,Lights off. Every one of them.,,live,S_p1_010_father,,0,0,1,,,,0,,,0
+p1_020_mother,p1_opening,1,line,mother,MOTHER,They're saying on the radio it works. The noise. They don't like the noise.,,live,S_p1_020_mother,,0.9,0,1,,,,0,,,0
+p1_030_father,p1_opening,2,line,father,FATHER,"""They're saying."" Who's they?",,live,S_p1_030_father,,0.6,0,1,,,,0,,,0
+p1_040_mother,p1_opening,3,line,mother,MOTHER,"Leah, baby. Hold this against you. Like a teddy bear. Don't let it turn off, okay?",handing Leah the small TV,live,S_p1_040_mother,,1.4,0,1,,,,0,,,0
+p1_050_youngleah,p1_opening,4,line,youngleah,YOUNG LEAH,It's loud.,,live,S_p1_050_youngleah,,0.9,0,1,,,,0,,,0
+p1_060_mother,p1_opening,5,line,mother,MOTHER,Loud is good. Loud means safe.,,live,S_p1_060_mother,,0.7,0,1,,,,0,,,0
+p1_070_father,p1_closet_now,0,line,father,FATHER,Closet. Now.,,live,S_p1_070_father,,0,0,1,,,,0,,,0
+p1_080_mother,p1_closet_lines,0,line,mother,MOTHER,"Whatever you hear, you stay. You keep it on. I love you. I love you so much.",,live,S_p1_080_mother,,0,0,1,,,,0,,,0
+p2_010_okoye,p2_lines,0,line,okoye,MR. OKOYE,"Hey. Hey, little one. You're okay. The sun's up.",,live,S_p2_010_okoye,,0,0,1,,,,0,,,0
+p2_020_youngleah,p2_lines,1,line,youngleah,YOUNG LEAH,I kept it on. I kept it on the whole time.,,live,S_p2_020_youngleah,,0,0,1,,,,0,,,0
+p2_030_okoye,p2_lines,2,line,okoye,MR. OKOYE,I know. You did everything right.,,live,S_p2_030_okoye,,0,0,1,,,,0,,,0
+1_4_010_june,1_4_june_star,0,line,june,JUNE,Leah! Look! I got a new star.,,live,S_1_4_010_june,,0,0,1,,,,0,,,0
+1_4_020_leah,1_4_june_star,1,line,leah,LEAH,That's a good star. Very sparkly.,,live,S_1_4_020_leah,,0.3,0,1,,,,0,,,0
+1_4_030_milo,1_4_milo_straps,0,line,milo,MILO,Dad says on Unity Night they're giving every kid the light-up straps. For free.,,live,S_1_4_030_milo,,0,0,1,,,,0,,,0
+1_4_040_dana,1_4_milo_straps,1,line,dana,DANA,"For free, he says. Nothing's free.",from the kitchen,live,S_1_4_040_dana,,0.2,0,1,,,,0,,,0
+1_4_050_peter,1_4_milo_straps,2,line,peter,PETER,Halcyon's free! Well. The straps are.,,live,S_1_4_050_peter,,0.35,0,1,,,,0,,,0
+1_4_060_june,1_4_june_tall_man,0,line,june,JUNE,The tall man waves at me sometimes.,"to no one in particular, quietly; nobody reacts",live,S_1_4_060_june,,0,2.6,0.4,,,,0,,,0
+1_4_070_peter,1_4_back_step,0,line,peter,PETER,You still keeping your screen down low?,,live,S_1_4_070_peter,,0,2.8,1,,,,0,,,0
+1_4_080_leah,1_4_back_step,1,line,leah,LEAH,I don't like how it feels. Like it's watching me.,,live,S_1_4_080_leah,,0,4,1,,,,0,,,0
+1_4_090_peter,1_4_back_step,2,line,peter,PETER,"It's a TV, Lee Lee. It's not watching anything.",,live,S_1_4_090_peter,,0,3.4,1,,,,0,,,0
+1_4_100_peter,1_4_back_step,3,line,peter,PETER,I know about your folks. I know. But they didn't have this. If they'd had this…,beat,live,S_1_4_100_peter,,0,6.2,1,,,,0,,,0
+1_4_110_leah,1_4_back_step,4,line,leah,LEAH,Don't.,,live,S_1_4_110_leah,,0,1.4,1,,,,0,,,0
+1_4_120_peter,1_4_back_step,5,line,peter,PETER,Okay.,,live,S_1_4_120_peter,,0,1.3,1,,,,0,,,0
+1_4_130_peter,1_4_back_step,6,line,peter,PETER,Just turn it up a little. For me. I need you around to laugh at my jokes. Dana stopped years ago.,nudging her,live,S_1_4_130_peter,,0,7.2,1,,,,0,,,0
+1_4_140_dana,1_4_back_step,7,line,dana,DANA,I heard that!,"O.S., from inside",os,S_1_4_140_dana,,0,1.5,1,,,,0,,,0
+1_1_010_halcyon,1_1_broadcast,0,line,halcyon,VOICE OF HALCYON,"Good morning, citizens. Last night, zero suited citizens were lost in Districts Two through Nine. Zero. That's not luck. That's you, staying bright. In thirty days, we celebrate together. Unity Night. One city, one signal, no more fear.",,broadcast,S_1_1_010_halcyon,,0,16.5,1,,,,0,,,0
+1_1_020_leah,1_1_broadcast,1,line,leah,LEAH,No more fear. Sure.,"to herself, rubbing her eyes",live,S_1_1_020_leah,,0.9,0,1,,,,0,,,0
+1_1_030_halcyon,1_1_muted,0,line,halcyon,VOICE OF HALCYON,"Good morning, Leah.",through the muted set,broadcast,S_1_1_030_halcyon,,0,1.8,0.7,,,,0,,,0
+1_2_010_okoye,1_2_greet,0,line,okoye,MR. OKOYE,You're late.,,live,S_1_2_010_okoye,,0,0,1,,,,0,,,0
+1_2_020_leah,1_2_greet,1,line,leah,LEAH,I'm early for being late.,,live,S_1_2_020_leah,,0.4,0,1,,,,0,,,0
+1_2_030_okoye,1_2_greet,2,line,okoye,MR. OKOYE,Mrs. Adeyemi's. She dropped it down the stairs. Again.,sliding a cracked suit screen across the counter,live,S_1_2_030_okoye,,0.7,0,1,,,,0,,,0
+1_2_040_leah,1_2_work,0,line,leah,LEAH,These things are built like toys.,,live,S_1_2_040_leah,,0.6,0,1,,,,0,,,0
+1_2_050_leah,1_2_work,1,line,leah,LEAH,You ever open one up all the way? There's more board in here than a screen needs.,working,live,S_1_2_050_leah,,1.6,0,1,,,,0,,,0
+1_2_060_okoye,1_2_work,2,line,okoye,MR. OKOYE,"Halcyon says it's for ""signal integrity.""",,live,S_1_2_060_okoye,,0.8,0,1,,,,0,,,0
+1_2_070_leah,1_2_work,3,line,leah,LEAH,Halcyon says a lot of things.,,live,S_1_2_070_leah,,0.5,0,1,,,,0,,,0
+1_2_080_okoye,1_2_work,4,line,okoye,MR. OKOYE,"And you say a lot of things in a shop with a window. Fix the suit, Leah.",quietly,live,S_1_2_080_okoye,,1.4,0,1,,,,0,,,0
+1_1b_010_leah,1_1b_stoop,0,line,leah,LEAH,Peta and I used to split a soda on that step. One straw. He always cheated.,,live,S_1_1b_010_leah,,0,0,1,,,,0,,,0
+1_1b_020_leah,1_1b_hopscotch,0,line,leah,LEAH,Mom walked me this way every morning. Before the suits. People used to just stand outside.,,live,S_1_1b_020_leah,,0,0,1,,,,0,,,0
+1_1b_030_leah,1_1b_billboard,0,line,leah,LEAH,That billboard used to sell cereal.,,live,S_1_1b_030_leah,,0,0,1,,,,0,,,0
+1_1b_040_leah,1_1b_okoye,0,line,leah,LEAH,"Eighteen years, and he still hasn't fixed that R.",,live,S_1_1b_040_leah,,0,0,1,,,,0,,,0
+1_3_010_peter,1_3_call,0,line,peter,PETER,Lee Lee! Tell me you're inside.,,live,S_1_3_010_peter,,0,0,1,,,,0,,,0
+1_3_020_leah,1_3_call,1,line,leah,LEAH,Four blocks. Sirens just started.,,live,S_1_3_020_leah,,0.35,0,1,,,,0,"{""any"":[{""not"":{""flag"":""1_3_call_late""}},{""flag"":""1_3_call_home""}]}",,0
+1_3_030_peter,1_3_call,2,line,peter,PETER,Four blocks. Okay. You got your suit up?,,live,S_1_3_030_peter,,0.3,0,1,,,,0,"{""any"":[{""not"":{""flag"":""1_3_call_late""}},{""flag"":""1_3_call_home""}]}",,0
+1_3_040_leah,1_3_call,3,line,leah,LEAH,It's on.,,live,S_1_3_040_leah,,0.4,0,1,,,,0,"{""any"":[{""not"":{""flag"":""1_3_call_late""}},{""flag"":""1_3_call_home""}]}",,0
+1_3_050_peter,1_3_call,4,line,peter,PETER,"On on, or Leah on?",,live,S_1_3_050_peter,,0.25,0,1,,,,0,"{""any"":[{""not"":{""flag"":""1_3_call_late""}},{""flag"":""1_3_call_home""}]}",,0
+1_3_060_leah,1_3_call,5,line,leah,LEAH,"It's on, Peta.",,live,S_1_3_060_leah,,0.6,0,1,,,,0,"{""any"":[{""not"":{""flag"":""1_3_call_late""}},{""flag"":""1_3_call_home""}]}",,0
+1_3_070_peter,1_3_call,6,line,peter,PETER,That means it's on like two percent. I'm heading into work. Big night. They got us charging the new kids' models for Unity Night. Little ones with lights on the straps. Milo's gonna lose his mind.,laughing,live,S_1_3_070_peter,,0.2,0,1,,,,0,"{""any"":[{""not"":{""flag"":""1_3_call_late""}},{""flag"":""1_3_call_home""}]}",,0
+1_3_080_leah,1_3_call,7,line,leah,LEAH,There's a guy just standing in the alley on Harlow.,,live,S_1_3_080_leah,,0.5,0,1,,,1_3_alley_line,0,"{""not"":{""flag"":""1_3_call_home""}}",,0
+1_3_090_peter,1_3_call,8,line,peter,PETER,Suited?,,live,S_1_3_090_peter,,0.45,0,1,,,,0,"{""not"":{""flag"":""1_3_call_home""}}",,0
+1_3_100_leah,1_3_call,9,line,leah,LEAH,Yeah.,,live,S_1_3_100_leah,,0.5,0,1,,,,0,"{""not"":{""flag"":""1_3_call_home""}}",,0
+1_3_110_peter,1_3_call,10,line,peter,PETER,"Then he's fine. Probably just tired. Keep walking, Lee Lee.",,live,S_1_3_110_peter,,0.6,0,1,,,,0,"{""not"":{""flag"":""1_3_call_home""}}",,0
+1_5_010_peter,1_5_call,0,line,peter,PETER,"Okay, I'm passing the noodle place. Closed. Tragic. Passing the bus. Still burned. Passing the underpass.",,live,S_1_5_010_peter,,0,7.4,1,,,,0,,,0
+1_5_020_leah,1_5_call,1,line,leah,LEAH,You don't have to narrate.,,live,S_1_5_020_leah,,1.4,2,1,,,,0,,,0
+1_5_030_peter,1_5_call,2,line,peter,PETER,"I do, though. That's the service. Hey, what do you call a soul eater who's bad at his job?",,live,S_1_5_030_peter,,6,5.6,1,,,1_5_kettle_on,12,,,0
+1_5_040_leah,1_5_call,3,line,leah,LEAH,Please don't.,,live,S_1_5_040_leah,,1.8,1.4,1,,,,0,,,0
+1_5_050_peter,1_5_call,4,line,peter,PETER,A soul *nibbler*.,,live,S_1_5_050_peter,,1.2,1.8,1,,,,0,,,0
+1_5_060_leah,1_5_call,5,line,leah,LEAH,That's the worst one yet.,,live,S_1_5_060_leah,,2.6,1.9,1,,,,0,,,0
+1_5_070_peter,1_5_call,6,line,peter,PETER,You laughed. I heard you.,,live,S_1_5_070_peter,,2,1.9,1,,,1_5_locks_done,20,,,0
+1_5_080_leah,1_5_call,7,line,leah,LEAH,I didn't.,,live,S_1_5_080_leah,,0.6,1.2,1,,,,0,,,0
+1_5_090_peter,1_5_call,8,line,peter,PETER,"You did. Okay. I'm at the door. Night, Lee Lee.",,live,S_1_5_090_peter,,5,3.6,1,,,1_5_window_seen,75,,,0
+1_5_100_leah,1_5_call,9,line,leah,LEAH,"Night, Peta.",,live,S_1_5_100_leah,,2.4,1.5,1,,,,0,,,0
+1_6_010_peter,1_6_call,0,line,peter,PETER,Passing the noodle place. Still closed. I'm starting to think they're never opening again.,,live,S_1_6_010_peter,,0,5.4,1,,,,0,,,0
+1_6_020_leah,1_6_call,1,line,leah,LEAH,They're never opening again.,,live,S_1_6_020_leah,,1.4,2,1,,,,0,,,0
+1_6_030_peter,1_6_call,2,line,peter,PETER,Don't say that. Passing the bus…,,live,S_1_6_030_peter,,6,2.6,1,,,1_6_kettle_on,12,,,0
+1_6_040_sound,1_6_call,3,sound,,,[Silence on the line. Just his suit's static and footsteps],,live,S_1_6_040_sound,,1.5,8,1,,,1_6_locks_done,15,,,0
+1_6_050_leah,1_6_call,4,line,leah,LEAH,Peta?,,live,S_1_6_050_leah,,0,1,1,,,,0,,,0
+1_6_060_peter,1_6_call,5,line,peter,PETER,Yeah. Sorry. I thought… Hang on.,quieter,live,S_1_6_060_peter,,1.4,3.2,0.75,,,,0,,,0
+1_6_070_leah,1_6_call,6,line,leah,LEAH,What?,,live,S_1_6_070_leah,,1.8,0.9,1,,,,0,,,0
+1_6_080_peter,1_6_call,7,line,peter,PETER,"I think somebody's behind me. Like, back by the bus.",,live,S_1_6_080_peter,,2.2,3.8,0.8,,,,0,,,0
+1_6_090_leah,1_6_call,8,line,leah,LEAH,Suited?,,live,S_1_6_090_leah,,0.5,1,1,,,,0,,,0
+1_6_100_peter,1_6_call,9,line,peter,PETER,I can't… my screen's doing something weird. It's all… it's bending.,,live,S_1_6_100_peter,,1.2,5,0.8,,,,0,,,0
+1_6_110_leah,1_6_call,10,line,leah,LEAH,Keep walking. Don't stop. Talk to me.,,live,S_1_6_110_leah,,0.4,2.6,1,,,,0,,,0
+1_6_120_peter,1_6_call,11,line,peter,PETER,"I'm walking. I'm walking. Okay. It's still there. Lee Lee, it's still…",,live,S_1_6_120_peter,,1,5.2,0.85,,,1_6_window_seen,5,,,0
+1_6_130_sound,1_6_call,12,sound,,,[His footsteps speed up],,live,S_1_6_130_sound,,0,4.6,1,,,,0,,,0
+1_6_140_sound,1_6_call,13,sound,,,[A heavy impact. A scuffle],,live,S_1_6_140_sound,,0,1.4,1,,,,0,,,0
+1_6_150_sound,1_6_call,14,sound,,,"[A scream, or a burst of static]",,live,S_1_6_150_sound,,0,1.85,1,,,,0,,,0
+1_6_160_sound,1_6_call,15,sound,,,[The line drops],,live,S_1_6_160_sound,,0,1.6,1,,,,0,,,0
+1_6_170_leah,1_6_call,16,line,leah,LEAH,Peta?,,live,S_1_6_170_leah,,0.4,1.2,0.7,,,,0,,,0
+1_6_180_leah,1_6_call,17,line,leah,LEAH,Peter?,beat,live,S_1_6_180_leah,,2,1.4,0.7,,,,0,,,0
+1_6_190_sound,1_6_call,18,sound,,,[Three soft beeps. Call ended],,live,S_1_6_190_sound,,1.4,2,1,,,,0,,,0
+1_7_010_leah,1_7_redial,0,line,leah,LEAH,"Come on, come on, come on.",on redial,live,S_1_7_010_leah,,0,2.6,0.7,,,,0,,,0
+1_7_020_leah,1_7_signal,0,line,leah,LEAH,It was the signal. It was just the signal. You're in a dead spot. You're home already. You're asleep.,"to herself, after the ring-out",live,S_1_7_020_leah,,0,8.2,0.8,,,,0,,,0
+1_7_030_leah,1_7_knock,0,line,leah,LEAH,Peter?,whispering,live,S_1_7_030_leah,,0,1.8,0.4,,,,0,,,0
+1_8_010_dana,1_8_dana_call,0,line,dana,DANA,Leah. Is he with you? Tell me he's with you.,,live,S_1_8_010_dana,,0,4.2,1,,,,0,,,0
+1_8_020_leah,1_8_dana_call,1,line,leah,LEAH,No.,long pause,live,S_1_8_020_leah,,4.6,1.6,0.55,,,,0,,,0
+1_8_030_dana,1_8_dana_call,2,line,dana,DANA,"He didn't come home. He always comes home. His suit was on, Leah. His suit was on.",,live,S_1_8_030_dana,,1.1,7.6,1,,,,0,,,0
+2_1_010_rep,2_1_open,0,line,rep,HALCYON REP,Mrs. — Dana. I'm so sorry. What happened to Peter was a component failure. A one-in-a-million malfunction. His model has been recalled.,,live,S_2_1_010_rep,,0,8.2,1,,,,0,,,0
+2_1_020_dana,2_1_open,1,line,dana,DANA,He kept it clean. He checked it every night.,,live,S_2_1_020_dana,,0,3.8,1,,,,0,,,0
+2_1_030_rep,2_1_open,2,line,rep,HALCYON REP,He did everything right. That's what makes this so hard.,,live,S_2_1_030_rep,,0,3.6,1,,,,0,,,0
+2_1_040_rep,2_1_offer,0,line,rep,HALCYON REP,Halcyon will cover a full family upgrade. New suits for you and the children. Just in time for Unity Night.,sliding a tablet across,live,S_2_1_040_rep,,0,6.6,1,,,,0,,"[{""id"":""quiet"",""text"":""Stay quiet"",""default"":true,""goto"":""2_1_090_rep"",""setFlags"":{""2_1_push"":0}},{""id"":""polite"",""text"":""Push back"",""setFlags"":{""2_1_push"":1,""2_1_pushed"":true}},{""id"":""hard"",""text"":""Push back hard"",""setFlags"":{""2_1_push"":2,""2_1_pushed"":true,""2_1_pushed_hard"":true}}]",12
+2_1_050_leah,2_1_offer,1,line,leah,LEAH,Where is he?,,live,S_2_1_050_leah,,0.3,1.6,1,,,,0,,,0
+2_1_060_rep,2_1_offer,2,line,rep,HALCYON REP,I'm sorry?,,live,S_2_1_060_rep,,0.6,1.5,1,,,,0,"{""flag"":""2_1_pushed_hard""}",,0
+2_1_070_leah,2_1_offer,3,line,leah,LEAH,"Peter. If it was a malfunction, where's his body? Where's his suit?",,live,S_2_1_070_leah,,0.4,4.6,1,,,,0,"{""flag"":""2_1_pushed_hard""}",,0
+2_1_080_rep,2_1_offer,4,line,rep,HALCYON REP,Recovery teams handle that. It's kinder for families not to see.,smiling,live,S_2_1_080_rep,,0.9,4.6,1,,,,0,,,0
+2_1_090_rep,2_1_offer,5,line,rep,HALCYON REP,"You should turn that up, Ms. —",his eyes drop to Leah's dim screen,live,S_2_1_090_rep,,1.4,2.6,1,,,,0,,,0
+2_1_100_leah,2_1_offer,6,line,leah,LEAH,I'm good.,,live,S_2_1_100_leah,,0.8,1.4,1,,,,0,,,0
+2_1_110_rep,2_1_offer,7,line,rep,HALCYON REP,Of course. Stay bright.,,live,S_2_1_110_rep,,0.9,2.8,1,,,,0,,,0
+2_4_010_leah,2_4_call,0,line,leah,LEAH,…Hello?,answering,live,S_2_4_010_leah,,0,1.8,0.7,,,,0,,,0
+2_4_020_peta,2_4_call,1,line,peta,PETA,"Hey. Hey, it's me. I'm okay.",,live,S_2_4_020_peta,,1.2,3.4,1,,,,0,,"[{""id"":""ask"",""text"":""Ask where he is"",""setFlags"":{""2_4_asked"":true}},{""id"":""silent"",""text"":""Say nothing"",""default"":true,""goto"":""2_4_040_peta"",""setFlags"":{""2_4_asked"":false}}]",10
+2_4_030_leah,2_4_call,2,line,leah,LEAH,Peter? Where are you? Dana's been… everyone thinks…,,live,S_2_4_030_leah,,0.2,4.4,1,,,,0,,,0
+2_4_040_peta,2_4_call,3,line,peta,PETA,"I know. I'm sorry. The signal dropped that night. I got hurt, and Halcyon's people picked me up. I'm somewhere safe. They're taking care of me.",,live,S_2_4_040_peta,,0.6,9.6,1,,,,0,,,0
+2_4_050_leah,2_4_call,4,line,leah,LEAH,Then come home.,,live,S_2_4_050_leah,,0.8,1.8,1,,,,0,,,0
+2_4_060_peta,2_4_call,5,line,peta,PETA,"Soon. I just need you to do something for me. Stop looking for me, okay? You're scaring Dana. Just… let it go.",,live,S_2_4_060_peta,,0.5,7.8,1,,,,0,,"[{""id"":""test"",""text"":""Test him"",""setFlags"":{""2_4_tested"":true},""if"":{""not"":{""flag"":""2_1_pushed_hard""}}},{""id"":""silent"",""text"":""Say nothing"",""default"":true,""goto"":""2_4_110_peta"",""setFlags"":{""2_4_tested"":false},""if"":{""not"":{""flag"":""2_1_pushed_hard""}}}]",10
+2_4_070_peta,2_4_call,6,line,peta,PETA,You've been asking a lot of questions.,,live,S_2_4_070_peta,,0.9,2.8,1,,,,0,"{""flag"":""2_1_pushed_hard""}","[{""id"":""test"",""text"":""Test him"",""setFlags"":{""2_4_tested"":true}},{""id"":""silent"",""text"":""Say nothing"",""default"":true,""goto"":""2_4_110_peta"",""setFlags"":{""2_4_tested"":false}}]",10
+2_4_080_leah,2_4_call,7,line,leah,LEAH,Tell me the soul eater joke.,testing,live,S_2_4_080_leah,,0.4,2.4,1,,,,0,,,0
+2_4_090_peta,2_4_call,8,line,peta,PETA,What joke?,"a pause, slightly too long",live,S_2_4_090_peta,,2.1,1.4,1,,,,0,,,0
+2_4_100_leah,2_4_call,9,line,leah,LEAH,The one you always tell.,,live,S_2_4_100_leah,,0.5,1.9,1,,,,0,,,0
+2_4_110_peta,2_4_call,10,line,peta,PETA,"I don't… I'm tired. I've been through a lot. Please. Just be safe and stay home. Goodnight, Leah.",,live,S_2_4_110_peta,,1,8.6,1,,,,0,,,0
+2_4_120_leah,2_4_call,11,line,leah,LEAH,He never calls me that.,barely a whisper,live,S_2_4_120_leah,,2.6,2.6,0.4,,,,0,,,0

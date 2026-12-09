@@ -1,0 +1,191 @@
+[
+  {
+    "Name": "2_1_040_rep__quiet",
+    "Line": "2_1_040_rep",
+    "Sequence": "2_1_offer",
+    "Order": 0,
+    "Choice": "quiet",
+    "Label": "Stay quiet",
+    "SetFlags": [
+      {
+        "Flag": "2_1_push",
+        "ValueIsNumber": true,
+        "BoolValue": false,
+        "NumberValue": 0
+      }
+    ],
+    "Goto": "2_1_090_rep",
+    "BranchSequence": "",
+    "IsDefault": true
+  },
+  {
+    "Name": "2_1_040_rep__polite",
+    "Line": "2_1_040_rep",
+    "Sequence": "2_1_offer",
+    "Order": 1,
+    "Choice": "polite",
+    "Label": "Push back",
+    "SetFlags": [
+      {
+        "Flag": "2_1_push",
+        "ValueIsNumber": true,
+        "BoolValue": false,
+        "NumberValue": 1
+      },
+      {
+        "Flag": "2_1_pushed",
+        "ValueIsNumber": false,
+        "BoolValue": true,
+        "NumberValue": 0
+      }
+    ],
+    "Goto": "",
+    "BranchSequence": "",
+    "IsDefault": false
+  },
+  {
+    "Name": "2_1_040_rep__hard",
+    "Line": "2_1_040_rep",
+    "Sequence": "2_1_offer",
+    "Order": 2,
+    "Choice": "hard",
+    "Label": "Push back hard",
+    "SetFlags": [
+      {
+        "Flag": "2_1_push",
+        "ValueIsNumber": true,
+        "BoolValue": false,
+        "NumberValue": 2
+      },
+      {
+        "Flag": "2_1_pushed",
+        "ValueIsNumber": false,
+        "BoolValue": true,
+        "NumberValue": 0
+      },
+      {
+        "Flag": "2_1_pushed_hard",
+        "ValueIsNumber": false,
+        "BoolValue": true,
+        "NumberValue": 0
+      }
+    ],
+    "Goto": "",
+    "BranchSequence": "",
+    "IsDefault": false
+  },
+  {
+    "Name": "2_4_020_peta__ask",
+    "Line": "2_4_020_peta",
+    "Sequence": "2_4_call",
+    "Order": 0,
+    "Choice": "ask",
+    "Label": "Ask where he is",
+    "SetFlags": [
+      {
+        "Flag": "2_4_asked",
+        "ValueIsNumber": false,
+        "BoolValue": true,
+        "NumberValue": 0
+      }
+    ],
+    "Goto": "",
+    "BranchSequence": "",
+    "IsDefault": false
+  },
+  {
+    "Name": "2_4_020_peta__silent",
+    "Line": "2_4_020_peta",
+    "Sequence": "2_4_call",
+    "Order": 1,
+    "Choice": "silent",
+    "Label": "Say nothing",
+    "SetFlags": [
+      {
+        "Flag": "2_4_asked",
+        "ValueIsNumber": false,
+        "BoolValue": false,
+        "NumberValue": 0
+      }
+    ],
+    "Goto": "2_4_040_peta",
+    "BranchSequence": "",
+    "IsDefault": true
+  },
+  {
+    "Name": "2_4_060_peta__test",
+    "Line": "2_4_060_peta",
+    "Sequence": "2_4_call",
+    "Order": 0,
+    "Choice": "test",
+    "Label": "Test him",
+    "SetFlags": [
+      {
+        "Flag": "2_4_tested",
+        "ValueIsNumber": false,
+        "BoolValue": true,
+        "NumberValue": 0
+      }
+    ],
+    "Goto": "",
+    "BranchSequence": "",
+    "IsDefault": false
+  },
+  {
+    "Name": "2_4_060_peta__silent",
+    "Line": "2_4_060_peta",
+    "Sequence": "2_4_call",
+    "Order": 1,
+    "Choice": "silent",
+    "Label": "Say nothing",
+    "SetFlags": [
+      {
+        "Flag": "2_4_tested",
+        "ValueIsNumber": false,
+        "BoolValue": false,
+        "NumberValue": 0
+      }
+    ],
+    "Goto": "2_4_110_peta",
+    "BranchSequence": "",
+    "IsDefault": true
+  },
+  {
+    "Name": "2_4_070_peta__test",
+    "Line": "2_4_070_peta",
+    "Sequence": "2_4_call",
+    "Order": 0,
+    "Choice": "test",
+    "Label": "Test him",
+    "SetFlags": [
+      {
+        "Flag": "2_4_tested",
+        "ValueIsNumber": false,
+        "BoolValue": true,
+        "NumberValue": 0
+      }
+    ],
+    "Goto": "",
+    "BranchSequence": "",
+    "IsDefault": false
+  },
+  {
+    "Name": "2_4_070_peta__silent",
+    "Line": "2_4_070_peta",
+    "Sequence": "2_4_call",
+    "Order": 1,
+    "Choice": "silent",
+    "Label": "Say nothing",
+    "SetFlags": [
+      {
+        "Flag": "2_4_tested",
+        "ValueIsNumber": false,
+        "BoolValue": false,
+        "NumberValue": 0
+      }
+    ],
+    "Goto": "2_4_110_peta",
+    "BranchSequence": "",
+    "IsDefault": true
+  }
+]

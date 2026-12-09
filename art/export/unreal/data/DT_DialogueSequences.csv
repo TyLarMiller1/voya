@@ -26,3 +26,6 @@ p2_lines,p2,,False,(),0,0,0,False,False,,,,,False,False,"(""p2_010_okoye"",""p2_
 1_7_signal,1_7,,False,(),0,0,0,False,False,,,,,False,False,"(""1_7_020_leah"")"
 1_7_knock,1_7,,False,(),0,0,0,False,False,,,,,False,False,"(""1_7_030_leah"")"
 1_8_dana_call,1_8,dana,False,(),0,0,0,False,True,,,"[{""do"":""emit"",""event"":""1_8.call_end""}]",,False,False,"(""1_8_010_dana"",""1_8_020_leah"",""1_8_030_dana"")"
+2_1_open,2_1,,False,(),0,0,0,False,False,,,,,False,False,"(""2_1_010_rep"",""2_1_020_dana"",""2_1_030_rep"")"
+2_1_offer,2_1,,False,(),0,0,0,False,False,,,,"[{""do"":""emit"",""event"":""2_1.offer_end""}]",False,False,"(""2_1_040_rep"",""2_1_050_leah"",""2_1_060_rep"",""2_1_070_leah"",""2_1_080_rep"",""2_1_090_rep"",""2_1_100_leah"",""2_1_110_rep"")"
+2_4_call,2_4,peta,False,(),0,0,0,False,True,,,"[{""do"":""emit"",""event"":""2_4.call_end""}]",,False,False,"(""2_4_010_leah"",""2_4_020_peta"",""2_4_030_leah"",""2_4_040_peta"",""2_4_050_leah"",""2_4_060_peta"",""2_4_070_peta"",""2_4_080_leah"",""2_4_090_peta"",""2_4_100_leah"",""2_4_110_peta"",""2_4_120_leah"")"

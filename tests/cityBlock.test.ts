@@ -88,9 +88,18 @@ describe('placeSet (sets.json level layouts)', () => {
 
   it('every set in sets.json lays down whole; the block has its 6 m cells and its far rows', () => {
     for (const id of Object.keys(sets.sets)) {
-      const { scene, calls } = recorder();
-      scene.placeSet(id, { variant: 'night' });
-      expect(calls.length, id).toBe(sets.sets[id].placements.length);
+      const rows = sets.sets[id].placements as { variant?: string }[];
+      // every variant a set has (the flat's night CRT, 2.1's visit chair) lays down with the common rows
+      const variants = [...new Set(rows.map((p) => p.variant).filter((v): v is string => !!v))];
+      let seen = rows.filter((p) => !p.variant).length;
+      for (const v of variants.length ? variants : ['night']) {
+        const { scene, calls } = recorder();
+        scene.placeSet(id, { variant: v });
+        const n = rows.filter((p) => !p.variant || p.variant === v).length;
+        expect(calls.length, `${id} ${v}`).toBe(n);
+        seen += n - rows.filter((p) => !p.variant).length;
+      }
+      expect(seen, id).toBe(rows.length);
     }
     const block = sets.sets.main_street;
     expect(block.cullCell).toBe(6);

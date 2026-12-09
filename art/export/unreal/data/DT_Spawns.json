@@ -414,6 +414,42 @@
     "CapsuleRadiusCm": 30
   },
   {
+    "Name": "2_1__default",
+    "Scene": "2_1",
+    "Spawn": "default",
+    "Location": {
+      "X": -75,
+      "Y": -85,
+      "Z": 0
+    },
+    "Yaw": -75,
+    "CapsuleLocation": {
+      "X": -75,
+      "Y": -85,
+      "Z": 87.5
+    },
+    "CapsuleHalfHeightCm": 87.5,
+    "CapsuleRadiusCm": 30
+  },
+  {
+    "Name": "2_4__default",
+    "Scene": "2_4",
+    "Spawn": "default",
+    "Location": {
+      "X": -125,
+      "Y": -125,
+      "Z": 0
+    },
+    "Yaw": -35,
+    "CapsuleLocation": {
+      "X": -125,
+      "Y": -125,
+      "Z": 87.5
+    },
+    "CapsuleHalfHeightCm": 87.5,
+    "CapsuleRadiusCm": 30
+  },
+  {
     "Name": "end__default",
     "Scene": "end",
     "Spawn": "default",
