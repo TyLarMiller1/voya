@@ -1,5 +1,29 @@
 [
   {
+    "Name": "test_room__test_chase_go",
+    "Scene": "test_room",
+    "Id": "test_chase_go",
+    "Shape": "box",
+    "Location": {
+      "X": 0,
+      "Y": 4500,
+      "Z": 130
+    },
+    "BoxExtent": {
+      "X": 100,
+      "Y": 40,
+      "Z": 130
+    },
+    "After": 0,
+    "Once": true,
+    "Condition": "{\"flag\":\"test_chase\"}",
+    "Actions": "[{\"do\":\"emit\",\"event\":\"test_room.chase\"}]",
+    "OnExit": "",
+    "ConditionRow": "test_room__test_chase_go__Condition__0",
+    "ActionCount": 1,
+    "OnExitCount": 0
+  },
+  {
     "Name": "test_room__test_corridor_end",
     "Scene": "test_room",
     "Id": "test_corridor_end",

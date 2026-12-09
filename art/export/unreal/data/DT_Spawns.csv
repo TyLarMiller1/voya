@@ -1,6 +1,7 @@
 Name,Scene,Spawn,Location,Yaw,CapsuleLocation,CapsuleHalfHeightCm,CapsuleRadiusCm
 test_room__default,test_room,default,"(X=-300,Y=0,Z=0)",0,"(X=-300,Y=0,Z=87.5)",87.5,30
 test_room__corridor,test_room,corridor,"(X=960,Y=0,Z=0)",180,"(X=960,Y=0,Z=87.5)",87.5,30
+test_room__chase,test_room,chase,"(X=0,Y=4060,Z=0)",90,"(X=0,Y=4060,Z=87.5)",87.5,30
 p1__default,p1,default,"(X=55,Y=12,Z=0)",180,"(X=55,Y=12,Z=87.5)",87.5,30
 p1__closet_now,p1,closet_now,"(X=55,Y=12,Z=0)",180,"(X=55,Y=12,Z=87.5)",87.5,30
 p1__closet,p1,closet,"(X=780,Y=0,Z=0)",180,"(X=780,Y=0,Z=87.5)",87.5,30

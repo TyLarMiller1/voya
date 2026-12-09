@@ -36,6 +36,24 @@
     "CapsuleRadiusCm": 30
   },
   {
+    "Name": "test_room__chase",
+    "Scene": "test_room",
+    "Spawn": "chase",
+    "Location": {
+      "X": 0,
+      "Y": 4060,
+      "Z": 0
+    },
+    "Yaw": 90,
+    "CapsuleLocation": {
+      "X": 0,
+      "Y": 4060,
+      "Z": 87.5
+    },
+    "CapsuleHalfHeightCm": 87.5,
+    "CapsuleRadiusCm": 30
+  },
+  {
     "Name": "p1__default",
     "Scene": "p1",
     "Spawn": "default",

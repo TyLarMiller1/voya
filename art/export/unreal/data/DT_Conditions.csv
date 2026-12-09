@@ -1,4 +1,5 @@
 Name,OwnerTable,Owner,Field,Index,Parent,Op,Flag,HasEquals,EqualsIsNumber,EqualsBool,EqualsNumber
+test_room__test_chase_go__Condition__0,DT_Triggers,test_room__test_chase_go,Condition,0,-1,flag,test_chase,False,False,True,0
 test_room__test_call_rings__Condition__0,DT_Triggers,test_room__test_call_rings,Condition,0,-1,flag,test_corridor_seen,False,False,True,0
 test_room__test_scare_flicker__Condition__0,DT_Triggers,test_room__test_scare_flicker,Condition,0,-1,flag,test_scares,False,False,True,0
 test_room__test_scare_cutout__Condition__0,DT_Triggers,test_room__test_scare_cutout,Condition,0,-1,flag,test_scares,False,False,True,0

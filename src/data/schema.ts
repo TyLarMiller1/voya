@@ -761,6 +761,19 @@ export interface SceneDef {
    */
   stealth?: StealthDef;
   /**
+   * The chase (ChaseSystem, `ctx.chase`): the eater's spline (a `paths` entry), its rubber-band
+   * speeds, the catch distance, the start gap, what losing sight of her buys, the dampener's burst,
+   * the scripted catch point. Design numbers are `tuning` keys `chase*` (chaseLogic.ts
+   * CHASE_DEFAULTS). The scene calls `ctx.chase.start()`. Exported as DT_Chase. See ChaseDef.
+   */
+  chase?: ChaseDef;
+  /**
+   * Vault points and squeezes by name (ChaseSystem's Traversal): a low obstacle she hops over (run
+   * into it, or Interact on its `interact` interactable) and a narrow gap she sidesteps through.
+   * Tuning keys `vault*` / `squeeze*`. Exported as DT_Traversal. See TraversalDef.
+   */
+  traversal?: Record<string, TraversalDef>;
+  /**
    * Per-character fill rigs (shared/characterLight.ts bakeCharacterLight), by rig name: the
    * light a face carries with it so it reads against the room. Model frame (+Y up, +Z the way
    * the character faces, +X their left), metres. Read with `BaseScene.characterLight(name)`.
@@ -1085,6 +1098,55 @@ export interface StealthDef {
   restart?: string;
   watchers: Record<string, WatcherDef>;
   dampener?: DampenerDef;
+  note?: string;
+}
+
+/**
+ * A scene's chase (scenes.json `chase`, ChaseSystem). World frame (metres, +Y up, -Z forward).
+ *  - `path`: a `paths` entry of the scene: the eater runs a Catmull-Rom spline through its points,
+ *    from the first toward the last (the direction she flees).
+ *  - `speed`: m/s: `base` at the start gap, up to `max` when it falls behind, never under `min`
+ *    (> 0: it always closes on her if she stops).
+ *  - `catchDistance` (m between them), `startGap` (m along the path behind her at the start).
+ *  - `losBuy`: seconds it hesitates when it loses sight of her.
+ *  - `burst`: the dampener burned in the chase: `seconds` of invisibility for `cost` (a share
+ *    0..1 of a full charge; the scene's `stealth.dampener` is the battery).
+ *  - `scriptedAt`: metres along the path from which the catch is the scene's (`chase:scripted`).
+ *  - `restart`: the spawn a catch restarts at when there is no save of this scene (default `default`).
+ *  - `model`: the eater's asset (the scene binds its instance; named for the Unreal actor).
+ */
+export interface ChaseDef {
+  path: string;
+  speed: { base: number; max: number; min: number };
+  catchDistance: number;
+  startGap: number;
+  losBuy: number;
+  burst?: { seconds: number; cost: number };
+  scriptedAt?: number;
+  restart?: string;
+  model?: string;
+  note?: string;
+}
+
+/** A traversal point's kind: a low obstacle to vault, or a narrow gap to squeeze through. */
+export type TraversalKind = 'vault' | 'squeeze';
+
+/**
+ * One traversal point (scenes.json `traversal.<name>`). World frame, metres; `yaw` (degrees, as a
+ * mark's: 0 = the crossing runs along +Z) is the crossing axis, either way.
+ *  - vault: `pos` the obstacle's base centre, `width` along it, `depth` its thickness across,
+ *    `height` its top over `pos`; `interact` an interactable whose use vaults (its prompt).
+ *  - squeeze: `pos` the gap's floor centre, `width` the gap (its walls are visible colliders the
+ *    scene builds), `depth` its length along the crossing.
+ */
+export interface TraversalDef {
+  kind: TraversalKind;
+  pos: Vec3Tuple;
+  yaw: number;
+  width: number;
+  depth: number;
+  height?: number;
+  interact?: string;
   note?: string;
 }
 
