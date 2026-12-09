@@ -27,6 +27,7 @@ import type {
 import { AFTER_HANDOVER_EVENTS } from './schema.js';
 import { SETTING_ROWS } from '../menus/settingRows.js';
 import { CHOICE_LABEL_MAX, MAX_CHOICES, MIN_CHOICES } from '../dialogue/choiceLogic.js';
+import { STEALTH_TUNING_UNITS } from '../stealth/stealthLogic.js';
 
 
 /** Every kind in the scare library; the Record type makes the compiler insist the list matches ScareKind. */
@@ -117,7 +118,12 @@ export const KNOWN_KEYS = {
   waitFor: ['trigger', 'event', 'flag', 'timeout'],
   choice: ['id', 'text', 'setFlags', 'goto', 'sequence', 'if', 'default'],
   scenes: ['startScene', 'titleBackdrop', 'order', 'scenes'],
-  scene: ['title', 'module', 'environment', 'suit', 'spawns', 'objective', 'fadeIn', 'fadeOut', 'triggers', 'interactables', 'lightZones', 'titleView', 'tvBattery', 'marks', 'paths', 'beats', 'roomTone', 'reverb', 'armsRig', 'lights', 'bake', 'sounds', 'glows', 'tuning', 'dust', 'characterLights', 'cast', 'scareTargets'],
+  scene: ['title', 'module', 'environment', 'suit', 'spawns', 'objective', 'fadeIn', 'fadeOut', 'triggers', 'interactables', 'lightZones', 'titleView', 'tvBattery', 'marks', 'paths', 'beats', 'roomTone', 'reverb', 'armsRig', 'lights', 'bake', 'sounds', 'glows', 'tuning', 'dust', 'characterLights', 'cast', 'scareTargets', 'stealth'],
+  stealth: ['flag', 'restart', 'watchers', 'dampener', 'note'],
+  watcher: ['kind', 'path', 'at', 'height', 'cone', 'range', 'sweep', 'torch', 'pause', 'model', 'note'],
+  watcherSweep: ['deg', 'period'],
+  watcherTorch: ['cone', 'range'],
+  dampener: ['flag', 'charge', 'recharge', 'low', 'minOn', 'start', 'note'],
   sceneTuning: ['value', 'unit', 'note'],
   light: ['id', 'type', 'color', 'intensity', 'pos', 'range', 'decay', 'target', 'angle', 'penumbra', 'ground', 'socket', 'offset', 'flicker', 'variant', 'note'],
   bakeEmitter: ['id', 'pos', 'radius', 'color', 'wrap', 'dir', 'pow', 'note'],
@@ -243,7 +249,7 @@ const UI_STRINGS: Record<string, Record<string, string[]>> = {
     padStick: ['action'],
     padNote: PAD_FILL,
   },
-  hud: { objective: [], lockHint: [], noSignalOsd: [], noSignal: [], noSignalBody: [], noSignalHint: [], faultOsd: [], fault: [], faultBody: [], faultHint: [], loadFailOsd: [], loadFail: [], loadFailBody: [], loadFailReload: [], phoneIncoming: [], phoneDialing: [], phoneConnected: [], phoneMissed: [], phoneNoAnswer: [], phoneEnded: [], phoneNoSignal: [], phoneMessage: [], phoneLower: [], tuneHint: [], tuneKeys: ['left', 'right'], tunePad: ['stick', 'lt', 'rt'], skipHold: ['key'], phoneAnswer: [], phoneCallBack: [], choicePick: [], endThanks: [] },
+  hud: { objective: [], lockHint: [], noSignalOsd: [], noSignal: [], noSignalBody: [], noSignalHint: [], faultOsd: [], fault: [], faultBody: [], faultHint: [], loadFailOsd: [], loadFail: [], loadFailBody: [], loadFailReload: [], phoneIncoming: [], phoneDialing: [], phoneConnected: [], phoneMissed: [], phoneNoAnswer: [], phoneEnded: [], phoneNoSignal: [], phoneMessage: [], phoneLower: [], tuneHint: [], tuneKeys: ['left', 'right'], tunePad: ['stick', 'lt', 'rt'], skipHold: ['key'], phoneAnswer: [], phoneCallBack: [], choicePick: [], endThanks: [], dampener: [], dampenerFlat: [] },
   end: { osd: [], tease: [], playAgain: [], mainMenu: [] },
   boot: { loading: [], brand: [], webglOsd: [], webglTitle: [], webglBody: [], webglHint: [], startOsd: [], startTitle: [], startBody: [], startHint: [] },
 };
@@ -684,6 +690,67 @@ function checkScareTargets(id: string, s: ScenesData['scenes'][string], d: GameD
   }
 }
 
+/**
+ * scenes.json `stealth` (StealthSystem): watchers on a path or a mark, cones and ranges in sane
+ * bounds, a torch inside its cone, the dampener's battery; its tuning keys (`stealth*`) in the
+ * units STEALTH_TUNING_UNITS says.
+ */
+function checkStealth(id: string, s: ScenesData['scenes'][string], d: GameData, err: (m: string) => void): void {
+  for (const [key, unit] of Object.entries(STEALTH_TUNING_UNITS)) {
+    const v = s.tuning?.[key];
+    if (v !== undefined && typeof v === 'object' && v.unit !== undefined && v.unit !== unit) err(`scene ${id} tuning ${key}: unit must be "${unit}"`);
+  }
+  const st = s.stealth;
+  if (st === undefined) return;
+  const w0 = `scene ${id} stealth`;
+  if (!st || typeof st !== 'object') return err(`${w0}: must be an object`);
+  unknownKeys(st, KNOWN_KEYS.stealth, w0, err);
+  if (st.flag !== undefined && (typeof st.flag !== 'string' || !st.flag.trim())) err(`${w0}: "flag" must be a flag name`);
+  if (st.restart !== undefined && !s.spawns?.[st.restart]) err(`${w0}: "restart" must name a spawn of scene ${id}${typeof st.restart === 'string' ? suggest(st.restart, Object.keys(s.spawns ?? {})).replace('known keys', 'spawns') : ''}`);
+  if (!st.watchers || typeof st.watchers !== 'object') err(`${w0}: "watchers" must be an object of watchers by id`);
+  for (const [wid, wd] of Object.entries(st.watchers ?? {})) {
+    const w = `${w0} watcher ${wid}`;
+    unknownKeys(wd, KNOWN_KEYS.watcher, w, err);
+    if (!SLOT.test(wid)) err(`${w}: watcher ids are letters, digits and _`);
+    if (wd.kind !== 'guard' && wd.kind !== 'scanner') err(`${w}: "kind" must be "guard" or "scanner"`);
+    if ((wd.path === undefined) === (wd.at === undefined)) err(`${w}: give exactly one of "path" (a path of the scene) or "at" (a mark)`);
+    if (wd.path !== undefined) {
+      if (wd.kind === 'scanner') err(`${w}: a scanner stands at a mark ("at"), it never walks a path`);
+      const pa = s.paths?.[wd.path];
+      if (!pa) err(`${w}: "path" must name a path of scene ${id}${typeof wd.path === 'string' ? suggest(wd.path, Object.keys(s.paths ?? {})).replace('known keys', 'paths') : ''}`);
+      else if (!(pa.points.length >= 2 && pa.speed > 0)) err(`${w}: its path needs 2+ points and a speed > 0`);
+    }
+    if (wd.at !== undefined && !s.marks?.[wd.at]) err(`${w}: "at" must name a mark of scene ${id}${typeof wd.at === 'string' ? suggest(wd.at, Object.keys(s.marks ?? {})).replace('known keys', 'marks') : ''}`);
+    if (!(finite(wd.cone) && wd.cone > 0 && wd.cone <= 180)) err(`${w}: "cone" must be the full view angle, 0 < deg <= 180`);
+    if (!(finite(wd.range) && wd.range > 0 && wd.range <= 40)) err(`${w}: "range" must be metres in 0..40`);
+    if (wd.height !== undefined && !(finite(wd.height) && wd.height >= 0 && wd.height <= 6)) err(`${w}: "height" must be metres in 0..6`);
+    if (wd.pause !== undefined && !(finite(wd.pause) && wd.pause >= 0)) err(`${w}: "pause" must be seconds >= 0`);
+    if (wd.model !== undefined && d.assets.assets[wd.model]?.type !== 'model') err(`${w}: "model" must be a model asset id`);
+    if (wd.sweep !== undefined) {
+      unknownKeys(wd.sweep, KNOWN_KEYS.watcherSweep, `${w} sweep`, err);
+      if (!(finite(wd.sweep.deg) && wd.sweep.deg > 0 && wd.sweep.deg <= 360) || !(finite(wd.sweep.period) && wd.sweep.period > 0)) err(`${w} sweep: "deg" 0..360 and "period" seconds > 0`);
+    }
+    if (wd.torch !== undefined) {
+      unknownKeys(wd.torch, KNOWN_KEYS.watcherTorch, `${w} torch`, err);
+      if (wd.kind !== 'guard') err(`${w}: only a guard carries a torch`);
+      if (!(finite(wd.torch.cone) && wd.torch.cone > 0 && wd.torch.cone <= wd.cone)) err(`${w} torch: "cone" must be > 0 and no wider than the watcher's cone`);
+      if (!(finite(wd.torch.range) && wd.torch.range > 0 && wd.torch.range <= wd.range)) err(`${w} torch: "range" must be > 0 and no longer than the watcher's range`);
+    }
+  }
+  const dp = st.dampener;
+  if (dp !== undefined) {
+    const w = `${w0} dampener`;
+    unknownKeys(dp, KNOWN_KEYS.dampener, w, err);
+    if (!(finite(dp.charge) && dp.charge > 0)) err(`${w}: "charge" must be seconds of use > 0`);
+    if (!(finite(dp.recharge) && dp.recharge >= 0)) err(`${w}: "recharge" must be seconds per second >= 0 (0: it never recharges)`);
+    const unit = (v: unknown) => finite(v) && (v as number) >= 0 && (v as number) <= 1;
+    if (!unit(dp.low)) err(`${w}: "low" must be a share 0..1`);
+    if (dp.minOn !== undefined && !unit(dp.minOn)) err(`${w}: "minOn" must be a share 0..1`);
+    if (dp.start !== undefined && !unit(dp.start)) err(`${w}: "start" must be a share 0..1`);
+    if (dp.flag !== undefined && (typeof dp.flag !== 'string' || !dp.flag.trim())) err(`${w}: "flag" must be a flag name`);
+  }
+}
+
 function checkCast(id: string, s: ScenesData['scenes'][string], d: GameData, err: (m: string) => void): void {
   const vec = (v: unknown): boolean => Array.isArray(v) && v.length === 3 && v.every(finite);
   const unit = (v: unknown): boolean => finite(v) && (v as number) >= 0 && (v as number) <= 1;
@@ -768,6 +835,7 @@ function checkLayout(id: string, s: ScenesData['scenes'][string], d: GameData, e
   }
   checkCast(id, s, d, err);
   checkScareTargets(id, s, d, err);
+  checkStealth(id, s, d, err);
   for (const [name, list] of Object.entries(s.beats ?? {})) {
     const w = `scene ${id} beats ${name}`;
     if (!SLOT.test(name)) err(`${w}: timeline names are letters, digits and _`);

@@ -63,7 +63,8 @@ const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
  *  - `forceShift(seconds)`: the pitch shifts up and the picture rolls as if an eater were near,
  *    for no reason (the lie the suit tells).
  *  - `setCut(k)`: the scare library's static cut-out (ScareSystem): picture and hum x k.
- * Q (pad X) toggles it only in a scene whose `suit.toggle` is true (Act 2). Every scene starts
+ * Q (pad X) toggles it only in a scene whose `suit.toggle` is true (Act 2), unless she carries the
+ * dampener there (StealthSystem.claimsSuitKey: the key switches the dampener instead). Every scene starts
  * from its scenes.json `suit` (absent: off, strength 0), applied in `prepareScene` before the scene's
  * enter() (so a restore's switchOn there stands); scene exit turns it off silently.
  *
@@ -270,7 +271,8 @@ export class SuitOverlay implements System {
     this.t += dt;
     const t = this.t;
     // Q (pad X) in Act 2
-    if (this.toggleable && ctx.state === 'playing' && ctx.input.wasPressed('suit')) this.toggle();
+    // (a scene where she carries the dampener gives the key to it: StealthSystem.claimsSuitKey)
+    if (this.toggleable && ctx.state === 'playing' && !ctx.stealth?.claimsSuitKey && ctx.input.wasPressed('suit')) this.toggle();
 
     if (this.strengthDur > 0 && this.strength !== this.strengthTo) {
       this.strengthT += dt;

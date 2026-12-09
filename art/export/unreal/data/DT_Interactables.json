@@ -60,6 +60,46 @@
     "ActionCount": 1
   },
   {
+    "Name": "test_room__test_patrol_on",
+    "Scene": "test_room",
+    "Id": "test_patrol_on",
+    "Mark": "",
+    "Location": {
+      "X": 40,
+      "Y": 490,
+      "Z": 115
+    },
+    "RadiusCm": 30,
+    "Prompt": "Start the patrol",
+    "Examine": "",
+    "Sound": "sfx.fuse.switch",
+    "Arms": "",
+    "Condition": "{\"not\":{\"flag\":\"test_stealth\"}}",
+    "Actions": "[{\"do\":\"flag\",\"key\":\"test_stealth\",\"value\":true}]",
+    "ConditionRow": "test_room__test_patrol_on__Condition__0",
+    "ActionCount": 1
+  },
+  {
+    "Name": "test_room__test_patrol_off",
+    "Scene": "test_room",
+    "Id": "test_patrol_off",
+    "Mark": "",
+    "Location": {
+      "X": 40,
+      "Y": 490,
+      "Z": 115
+    },
+    "RadiusCm": 30,
+    "Prompt": "Stop the patrol",
+    "Examine": "",
+    "Sound": "sfx.fuse.switch",
+    "Arms": "",
+    "Condition": "{\"flag\":\"test_stealth\"}",
+    "Actions": "[{\"do\":\"flag\",\"key\":\"test_stealth\",\"value\":false}]",
+    "ConditionRow": "test_room__test_patrol_off__Condition__0",
+    "ActionCount": 1
+  },
+  {
     "Name": "p1__p1_crt",
     "Scene": "p1",
     "Id": "p1_crt",

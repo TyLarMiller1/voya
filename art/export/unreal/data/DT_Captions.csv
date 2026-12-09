@@ -117,3 +117,11 @@ sfx.2_3.hum.spike,"[Okoye turns up the gain. The hum spikes, loud through the sp
 sfx.2_5.steps,"[Footsteps outside, on the landing]",3,threat,False,0
 sfx.2_5.tin,[Something set down outside the door],3,threat,False,0
 sfx.2_3.pencil,[A pencil scratches on paper],2,ambience,False,0
+sfx.stealth.guard.radio,[A guard's radio murmurs],2.5,ambience,True,0
+sfx.stealth.guard.stop,[A guard stops. Its static rises],2.5,threat,False,6
+sfx.stealth.guard.calm,[The guard walks on],2,info,False,6
+sfx.stealth.scanner.hum,[A scanner gate hums],2.5,ambience,True,0
+sfx.stealth.scanner.chirp,[The scanner chirps],2,threat,False,4
+sfx.stealth.spotted,[Static roars. She has been seen],2.5,threat,False,0
+sfx.dampener.hum,"[The dampener hums, low]",2,info,False,30
+sfx.dampener.die,[The dampener whines and dies],2.5,info,False,0

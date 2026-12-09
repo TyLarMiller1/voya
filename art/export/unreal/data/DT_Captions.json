@@ -942,5 +942,69 @@
     "Priority": "ambience",
     "OncePerScene": false,
     "CooldownSeconds": 0
+  },
+  {
+    "Name": "sfx.stealth.guard.radio",
+    "Text": "[A guard's radio murmurs]",
+    "Seconds": 2.5,
+    "Priority": "ambience",
+    "OncePerScene": true,
+    "CooldownSeconds": 0
+  },
+  {
+    "Name": "sfx.stealth.guard.stop",
+    "Text": "[A guard stops. Its static rises]",
+    "Seconds": 2.5,
+    "Priority": "threat",
+    "OncePerScene": false,
+    "CooldownSeconds": 6
+  },
+  {
+    "Name": "sfx.stealth.guard.calm",
+    "Text": "[The guard walks on]",
+    "Seconds": 2,
+    "Priority": "info",
+    "OncePerScene": false,
+    "CooldownSeconds": 6
+  },
+  {
+    "Name": "sfx.stealth.scanner.hum",
+    "Text": "[A scanner gate hums]",
+    "Seconds": 2.5,
+    "Priority": "ambience",
+    "OncePerScene": true,
+    "CooldownSeconds": 0
+  },
+  {
+    "Name": "sfx.stealth.scanner.chirp",
+    "Text": "[The scanner chirps]",
+    "Seconds": 2,
+    "Priority": "threat",
+    "OncePerScene": false,
+    "CooldownSeconds": 4
+  },
+  {
+    "Name": "sfx.stealth.spotted",
+    "Text": "[Static roars. She has been seen]",
+    "Seconds": 2.5,
+    "Priority": "threat",
+    "OncePerScene": false,
+    "CooldownSeconds": 0
+  },
+  {
+    "Name": "sfx.dampener.hum",
+    "Text": "[The dampener hums, low]",
+    "Seconds": 2,
+    "Priority": "info",
+    "OncePerScene": false,
+    "CooldownSeconds": 30
+  },
+  {
+    "Name": "sfx.dampener.die",
+    "Text": "[The dampener whines and dies]",
+    "Seconds": 2.5,
+    "Priority": "info",
+    "OncePerScene": false,
+    "CooldownSeconds": 0
   }
 ]

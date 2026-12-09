@@ -373,7 +373,25 @@
         "test_stalker": {
           "points": [[4.3, 0, 3.2], [-1.6, 0, 3.2], [-1.6, 0, 0.4], [1.2, 0, -1.4]],
           "speed": 1.2
+        },
+        "test_patrol": {
+          "model": "model.citizen.b",
+          "points": [[1.6, 0, -2.8], [-0.2, 0, -2.8], [-0.2, 0, -0.2], [-1.0, 0, 0.6], [-1.0, 0, 2.4], [1.6, 0, 2.4]],
+          "speed": 0.86
         }
+      },
+      "marks": {
+        "test_scanner": { "pos": [3.0, 0, 0.6], "yaw": 0, "note": "the scanner gate's base centre, its field facing +Z (south, toward the door)" }
+      },
+      "stealth": {
+        "flag": "test_stealth",
+        "restart": "default",
+        "note": "the stealth demo: armed by the patrol switch on the east wall (flag test_stealth), which also hands her the dampener (Q)",
+        "watchers": {
+          "test_guard": { "kind": "guard", "path": "test_patrol", "cone": 70, "range": 7, "sweep": { "deg": 40, "period": 6 }, "torch": { "cone": 26, "range": 6 }, "pause": 1.5, "model": "model.citizen.b", "note": "a suited guard walking the room's middle through the bulb's pool" },
+          "test_gate": { "kind": "scanner", "at": "test_scanner", "height": 2.1, "cone": 60, "range": 3.5, "sweep": { "deg": 50, "period": 4 }, "note": "the scanner arch by the door: it reads her signal, light or dark" }
+        },
+        "dampener": { "flag": "test_stealth", "charge": 20, "recharge": 0.25, "low": 0.25, "minOn": 0.15, "note": "Okoye's dampener for the demo: 20 s of use, a quarter-second back per second off" }
       },
       "interactables": [
         {
@@ -412,6 +430,24 @@
               "value": true
             }
           ]
+        },
+        {
+          "id": "test_patrol_on",
+          "pos": [4.9, 1.15, -0.4],
+          "radius": 0.3,
+          "prompt": "Start the patrol",
+          "sound": "sfx.fuse.switch",
+          "if": { "not": { "flag": "test_stealth" } },
+          "actions": [{ "do": "flag", "key": "test_stealth", "value": true }]
+        },
+        {
+          "id": "test_patrol_off",
+          "pos": [4.9, 1.15, -0.4],
+          "radius": 0.3,
+          "prompt": "Stop the patrol",
+          "sound": "sfx.fuse.switch",
+          "if": { "flag": "test_stealth" },
+          "actions": [{ "do": "flag", "key": "test_stealth", "value": false }]
         }
       ],
       "lightZones": [

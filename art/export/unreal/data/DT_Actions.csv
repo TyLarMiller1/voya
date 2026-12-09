@@ -17,6 +17,8 @@ test_room__test_scare_reflection__Actions__0,DT_Triggers,test_room__test_scare_r
 test_room__test_scare_steps__Actions__0,DT_Triggers,test_room__test_scare_steps,Actions,0,scare,test_steps,,False,False,0,,,,,-1,-1,,False,False
 test_room__test_scare_screen__Actions__0,DT_Triggers,test_room__test_scare_screen,Actions,0,scare,test_screen,,False,False,0,,,,,-1,-1,,False,False
 test_room__test_fuse__Actions__0,DT_Interactables,test_room__test_fuse,Actions,0,flag,,test_scares,False,True,0,,,,,-1,-1,,False,False
+test_room__test_patrol_on__Actions__0,DT_Interactables,test_room__test_patrol_on,Actions,0,flag,,test_stealth,False,True,0,,,,,-1,-1,,False,False
+test_room__test_patrol_off__Actions__0,DT_Interactables,test_room__test_patrol_off,Actions,0,flag,,test_stealth,False,False,0,,,,,-1,-1,,False,False
 p1__p1_closet__Actions__0,DT_Triggers,p1__p1_closet,Actions,0,cutscene,p1_closet,,False,False,0,,,,,-1,-1,,False,False
 p1__p1_hall__Actions__0,DT_Triggers,p1__p1_hall,Actions,0,emit,,,False,False,0,p1.hall,,,,-1,-1,,False,False
 p1__p1_crt__Actions__0,DT_Interactables,p1__p1_crt,Actions,0,flag,,p1_crt_up,False,True,0,,,,,-1,-1,,False,False

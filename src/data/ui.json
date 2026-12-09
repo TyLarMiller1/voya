@@ -216,7 +216,9 @@
     "phoneAnswer": "ANSWER",
     "phoneCallBack": "REDIAL",
     "choicePick": "CHOOSE",
-    "endThanks": "Thanks for playing the demo"
+    "endThanks": "Thanks for playing the demo",
+    "dampener": "DAMPENER",
+    "dampenerFlat": "FLAT"
   },
   "strip": [
     {

@@ -1,4 +1,5 @@
 Name,Scene,Mark,Location,Yaw,MeshYaw,HasFace,FaceLocation,Model,HasGaze,GazeLocation,Note
+test_room__test_scanner,test_room,test_scanner,"(X=-60,Y=300,Z=0)",180,90,False,"(X=0,Y=0,Z=0)",,False,"(X=0,Y=0,Z=0)","the scanner gate's base centre, its field facing +Z (south, toward the door)"
 p1__father,p1,father,"(X=-156,Y=52,Z=0)",30,-60,False,"(X=0,Y=0,Z=0)",model.father,False,"(X=0,Y=0,Z=0)",
 p1__mother,p1,mother,"(X=-102,Y=-50,Z=0)",21.5493,-68.4507,True,"(X=55,Y=12,Z=0)",model.mother,False,"(X=0,Y=0,Z=0)",
 p1__figure,p1,figure,"(X=-95,Y=-260,Z=0)",90,0,False,"(X=0,Y=0,Z=0)",model.figure,False,"(X=0,Y=0,Z=0)",

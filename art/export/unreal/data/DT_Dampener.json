@@ -1,0 +1,13 @@
+[
+  {
+    "Name": "test_room",
+    "Scene": "test_room",
+    "Flag": "test_stealth",
+    "ChargeSeconds": 20,
+    "RechargeRate": 0.25,
+    "Low": 0.25,
+    "MinOn": 0.15,
+    "Start": 1,
+    "Note": "Okoye's dampener for the demo: 20 s of use, a quarter-second back per second off"
+  }
+]

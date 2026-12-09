@@ -247,6 +247,14 @@
     "sfx.2_3.hum.spike": {"text": "[Okoye turns up the gain. The hum spikes, loud through the speakers]", "seconds": 3, "priority": "threat"},
     "sfx.2_5.steps": {"text": "[Footsteps outside, on the landing]", "seconds": 3, "priority": "threat"},
     "sfx.2_5.tin": {"text": "[Something set down outside the door]", "seconds": 3, "priority": "threat"},
-    "sfx.2_3.pencil": {"text": "[A pencil scratches on paper]", "seconds": 2, "priority": "ambience"}
+    "sfx.2_3.pencil": {"text": "[A pencil scratches on paper]", "seconds": 2, "priority": "ambience"},
+    "sfx.stealth.guard.radio": {"text": "[A guard's radio murmurs]", "seconds": 2.5, "oncePerScene": true, "priority": "ambience"},
+    "sfx.stealth.guard.stop": {"text": "[A guard stops. Its static rises]", "seconds": 2.5, "cooldown": 6, "priority": "threat"},
+    "sfx.stealth.guard.calm": {"text": "[The guard walks on]", "seconds": 2, "cooldown": 6, "priority": "info"},
+    "sfx.stealth.scanner.hum": {"text": "[A scanner gate hums]", "seconds": 2.5, "oncePerScene": true, "priority": "ambience"},
+    "sfx.stealth.scanner.chirp": {"text": "[The scanner chirps]", "seconds": 2, "cooldown": 4, "priority": "threat"},
+    "sfx.stealth.spotted": {"text": "[Static roars. She has been seen]", "seconds": 2.5, "priority": "threat"},
+    "sfx.dampener.hum": {"text": "[The dampener hums, low]", "seconds": 2, "cooldown": 30, "priority": "info"},
+    "sfx.dampener.die": {"text": "[The dampener whines and dies]", "seconds": 2.5, "priority": "info"}
   }
 }
