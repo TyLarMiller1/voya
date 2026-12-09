@@ -2807,9 +2807,11 @@ async function faceExpressions(browser) {
   }, who);
   for (const [name, who, expr, file] of [['peter_folks', 'peter', 'sad', 'T_Peter_Sad_D.png'], ['leah_hurt', 'leah', 'sad', 'T_Leah_Sad_D.png'], ['peter_nudge', 'peter', 'smile', 'T_Peter_Smile_D.png']]) {
     const t = evs.find((e) => e.name === name).t + 0.8;
-    await until(page, (t) => window.__game.cutscenes.time >= t, t);
+    // game time: on a software-GL runner the cutscene clock runs well under wall time (dt is capped),
+    // so ~19 s of timeline can take longer than SMOKE_WAIT: give the wait room for the timeline itself
+    const reached = await until(page, (t) => window.__game.cutscenes.time >= t, t, WAIT + t * 4000);
     const f = await face(who);
-    check(`face expressions: the back step's "${name}" beat shows ${who} ${expr} (${file} on the head)`, f.current === expr && f.uri === file, JSON.stringify(f));
+    check(`face expressions: the back step's "${name}" beat shows ${who} ${expr} (${file} on the head)`, reached && f.current === expr && f.uri === file, JSON.stringify({ reached, ...f }));
     await shot(page, `face-expressions-${name}.png`, { still: true });
   }
   check('no console errors (face expressions)', page.errors.length === 0, page.errors.join('\n'));
