@@ -45,6 +45,25 @@ export function unfoldPlace(x: number, z: number, yaw: number, behind: number, o
 }
 
 /**
+ * unfold: which way the figure stands from her (the "behind" heading, radians in the player's
+ * yaw frame: unfoldPlace's `yaw`). Straight behind (`yaw`) when `clear(yaw)` says there is room;
+ * else the nearest heading round from it in `stepDeg` steps (+step, -step, +2 step, ...) that is
+ * clear; when none is, straight behind all the same. `clear(h)` tests a heading (the scene's
+ * collision: no wall within reach of the figure, a floor under it); it is called at most
+ * 360 / stepDeg + 1 times, once at the scare's start.
+ */
+export function unfoldHeading(yaw: number, clear: (heading: number) => boolean, stepDeg = 30): number {
+  if (clear(yaw)) return yaw;
+  const step = (stepDeg > 1 ? stepDeg : 1) * (Math.PI / 180);
+  const n = Math.floor(Math.PI / step + 1e-6);
+  for (let i = 1; i <= n; i++) {
+    if (clear(yaw + i * step)) return yaw + i * step;
+    if (i * step < Math.PI - 1e-6 && clear(yaw - i * step)) return yaw - i * step;
+  }
+  return yaw;
+}
+
+/**
  * screenFlash: how long the picture holds and how bright it shows (1 = the picture's own
  * level). REDUCE FLASHING: `calmHold` (never shorter than `hold`) at `calmLevel`, so one short
  * bright cut becomes one longer, dimmer one.

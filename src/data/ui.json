@@ -286,7 +286,7 @@
     "crouch": "CROUCH / HIDE",
     "interact": "INTERACT",
     "phone": "PHONE",
-    "suit": "SUIT ON / OFF",
+    "suit": "SUIT / DAMPENER",
     "objective": "SHOW OBJECTIVE"
   },
   "boot": {
@@ -357,6 +357,13 @@
         { "actions": ["interact"], "label": "BLINK", "pad": "{button}" }
       ],
       "seconds": 6
+    },
+    "dampener": {
+      "keys": [
+        { "actions": ["suit"], "label": "DAMPENER", "pad": "{button}" }
+      ],
+      "text": "The scanner gates can't see you while it hums.",
+      "seconds": 8
     }
   }
 }

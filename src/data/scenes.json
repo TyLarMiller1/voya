@@ -7427,6 +7427,28 @@
           "note": "the bay lamp's pool on the concrete, Peter's phone at its heart"
         },
         {
+          "id": "phone_glow",
+          "color": "#b4e08c",
+          "opacity": 0.4,
+          "falloff": "radial",
+          "fogFloor": 0.3,
+          "quads": [
+            {
+              "size": [
+                0.7,
+                0.7
+              ],
+              "pos": [
+                35.6,
+                0.019,
+                -6.0
+              ],
+              "rx": -90
+            }
+          ],
+          "note": "the ringing LCD's yellow-green light on the concrete round Peter's phone (bay_phone): shown only while it rings, so the screen reads lit from across the bay"
+        },
+        {
           "id": "desk_pool",
           "color": "#ffc078",
           "opacity": 0.22,

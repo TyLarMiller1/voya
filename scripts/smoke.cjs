@@ -11214,6 +11214,10 @@ async function suitOverlay(browser) {
  * office door, the manifests photographed (three pages on the plate, the objective moves on);
  * Peter's ringtone from the bay; the pickup silences every suit; the eater unfolds behind her
  * (the jump: the sting once); black, then the next scene. Budgets from where she stands, no errors.
+ * Fix round: the dampener hint as the door shuts; the whisper's flag saved with the entry
+ * checkpoint, so the restore never replays it; INCOMING / LEAH on the phone panel near the ringing
+ * phone, down at the pickup; picked up crouched with her back to the bay's east wall, the eater
+ * stands in clear floor (never in the wall) and in view.
  */
 async function depotNine(browser) {
   const page = await newPage(browser, 'depot-nine');
@@ -11234,6 +11238,7 @@ async function depotNine(browser) {
         const s = g.save.load();
         const sc = g.scenes.current;
         return { watch: g.flags.get('2_6_watch'), active: g.stealth.active, save: s ? `${s.scene}:${s.checkpoint ?? ''}` : null, obj: g.objectives.current, has: g.stealth.hasDampener, suit: g.suit.isOn,
+          hint: g.flags.get('hint_dampener') === true, hintText: document.querySelector('#hint, .hint')?.textContent ?? '', key: g.settings.binding('suit'),
           screens: !!sc.screens && sc.screens.visible && sc.screens.material.userData.staticGain > 0, stripped: sc.stripped };
       })
     : null;
@@ -11241,8 +11246,11 @@ async function depotNine(browser) {
   check('2.6 opening: the badge on the reader, the door shut behind her; the watch armed, the dampener hers (suit off), "Reach the shipping office", checkpoint 2_6_entry saved',
     inside && !!entry && entry.watch === true && entry.active && entry.save === '2_6:2_6_entry' && entry.obj === '2_6_office' && entry.has && !entry.suit && entry.screens
       && c0.includes('[The reader beeps. The lock lets go]') && c0.includes('[The door shuts behind her]'), JSON.stringify({ entry, c0 }));
+  check('2.6 opening: the dampener taught once as the door shuts (hint "dampener" with its bound key)', !!entry && entry.hint, JSON.stringify(entry));
   // first sight of the rows (she faces them from the door): the whisper
   const whisper = inside && (await until(page, () => window.__game.flags.get('2_6_sync_heard') === true && window.__game.dialogue.currentLine === '2_6_010_leah', null, WAIT));
+  const whisperSaved = whisper && (await page.evaluate(() => { const s = window.__game.save.load(); return s?.checkpoint === '2_6_entry' && s.flags?.['2_6_sync_heard'] === true; }));
+  check('2.6: the whisper heard, the entry checkpoint written again with 2_6_sync_heard', whisperSaved);
   const spawnBudget = inside ? await turnBudget(page) : null;
   await page.evaluate(() => { window.__game.player.yaw = -0.87; window.__game.player.pitch = 0.02; });
   await frames(page, 4);
@@ -11256,6 +11264,10 @@ async function depotNine(browser) {
       const g = window.__game;
       window.__enters = 0;
       g.events.on('scene:enter', () => window.__enters++);
+      // the whisper heard again after the restore (counted from the restore's entry on)
+      window.__whispers = 0;
+      g.events.on('scene:enter', () => { window.__whispers = 0; });
+      g.events.on('dialogue:line', ({ id }) => { if (id === '2_6_010_leah') window.__whispers++; });
       g.stealth.hold('guard_rows', { at: [25.85, 0, -14], yaw: 180 });
       g.stealth.hold('guard_north', { at: [8, 0, -24.3], yaw: 90 });
       g.stealth.hold('guard_south', { at: [18.5, 0, -2.2], yaw: 90 });
@@ -11274,6 +11286,7 @@ async function depotNine(browser) {
   const restored = back
     ? await page.evaluate(() => { const g = window.__game; const p = g.player.position; return { at: [+p.x.toFixed(2), +p.z.toFixed(2)], in: g.flags.get('2_6_in'), watch: g.flags.get('2_6_watch'), entry: g.scenes.entry?.checkpoint, enters: window.__enters }; })
     : null;
+  const restoredRows = back ? await page.evaluate(() => ({ flag: window.__game.flags.get('2_6_sync_heard'), saw: window.__game.scenes.current.sawRows })) : null;
   check('2.6: running at a guard through the light: spotted, the depot restores at checkpoint 2_6_entry by the door (no second opening, the watch on)',
     spotted && back && !!restored && restored.in === true && restored.watch === true && restored.entry === '2_6_entry' && Math.hypot(restored.at[0] + 0.05, restored.at[1] + 1.5) < 0.8, JSON.stringify(restored));
 
@@ -11308,6 +11321,9 @@ async function depotNine(browser) {
   // (the first frames after the teleport she is still standing in its torch: the meter may tick, then drains)
   check('2.6: crouched still in the dark in the north guard\'s view, it never builds suspicion', !!dark && dark.crouched && dark.seen > 150 && dark.top < 0.2 && dark.final < 0.05 && dark.state === 'unaware' && !dark.spotted, JSON.stringify(dark));
   if (back) await page.keyboard.press('KeyC');
+  // the rows seen again after the restore, from the door and the north aisle: no second whisper
+  const noWhisper = back ? { ...restoredRows, heard: await page.evaluate(() => window.__whispers) } : null;
+  check('2.6: restored at 2_6_entry, "They\'re all in sync." is not played again', !!noWhisper && noWhisper.heard === 0 && noWhisper.flag === true && noWhisper.saw === true, JSON.stringify(noWhisper));
 
   // the dampener past scanner_a: in its field, it reads nothing
   if (back) {
@@ -11390,8 +11406,23 @@ async function depotNine(browser) {
     const near = await until(page, () => window.__game.objectives.current === '2_6_phone');
     const bayBudget = await turnBudget(page);
     await aim(page, [34.6, 0, -6.0], [35.6, 0.03, -6.0]);
+    const panel = await until(page, () => window.__game.hud.phone === 'incoming' && window.__game.scenes.current.phonePanel === true);
+    const panelName = await page.evaluate(() => document.querySelector('.ph-name')?.textContent ?? null);
     await shot(page, 'depot-phone.png');
+    // crouched, her back to the bay's east wall (x 38), facing west at the phone: no room straight behind her
+    await page.keyboard.press('KeyC');
+    await aim(page, [37.25, 0, -6.0], [35.6, 0.03, -6.0]);
+    await page.keyboard.press('KeyC');
+    const crouched = await until(page, () => window.__game.player.state.crouched === true);
+    await frames(page, 30);
+    // her look down to the phone again from the crouched eye (no teleport: that stands her up)
+    await page.evaluate(() => {
+      const g = window.__game;
+      const eye = g.player.camera.getWorldPosition(g.player.position.clone());
+      g.player.pitch = Math.atan2(0.03 - eye.y, Math.hypot(35.6 - eye.x, -6.0 - eye.z));
+    });
     const pp = await until(page, () => window.__game.interaction.target?.id === '2_6_phone');
+    const ppAt = await page.evaluate(() => { const g = window.__game; return { crouched: g.player.state.crouched, eye: g.player.camera.getWorldPosition(g.player.position.clone()).toArray().map((v) => +v.toFixed(2)), target: g.interaction.target?.id ?? null }; });
     await page.evaluate(() => {
       const g = window.__game;
       window.__stings = 0;
@@ -11403,23 +11434,31 @@ async function depotNine(browser) {
     const silence = await page.evaluate(() => {
       const g = window.__game;
       const sc = g.scenes.current;
-      return { screens: sc.screens?.visible, watch: g.flags.get('2_6_watch'), active: g.stealth.active, guards: ['guard_south', 'guard_north', 'guard_rows'].map((id) => g.stealth.watcher(id)?.body?.visible), ringing: sc.ringing };
+      return { screens: sc.screens?.visible, watch: g.flags.get('2_6_watch'), active: g.stealth.active, guards: ['guard_south', 'guard_north', 'guard_rows'].map((id) => g.stealth.watcher(id)?.body?.visible), ringing: sc.ringing, panel: g.hud.phone };
     });
     const shown = await until(page, () => window.__game.scenes.current.eaterShown === true && window.__game.scares.isRunning('2_6_eater_unfold'), null, WAIT);
     const hit = shown && (await until(page, () => window.__stings >= 1, null, WAIT));
     // the frame before the cut: its take has stood it up to its full height
     await until(page, () => (window.__game.scenes.current.eaterUnfold?.time ?? 0) >= 1.15 || window.__game.fade.level > 0.5, null, WAIT);
-    const eaterFrame = await page.evaluate(() => { const g = window.__game; const sc = g.scenes.current; const e = sc.eater; let culled = 0; let head = null; e.traverse((o) => { if (o.isMesh && o.frustumCulled) culled++; if (o.isBone && o.name === 'head') head = o; }); const v = head.getWorldPosition(e.position.clone()).project(g.activeCamera); return { culled, headInView: Math.abs(v.x) < 1 && Math.abs(v.y) < 1 && v.z < 1, t: sc.eaterUnfold?.time, vis: e?.visible, at: e?.position.toArray(), parent: !!e?.parent, yaw: g.player.yaw, pitch: g.player.pitch, pos: g.player.position.toArray(), fade: g.fade.level }; });
+    const eaterFrame = await page.evaluate(() => { const g = window.__game; const sc = g.scenes.current; const e = sc.eater; let culled = 0; let head = null; e.traverse((o) => { if (o.isMesh && o.frustumCulled) culled++; if (o.isBone && o.name === 'head') head = o; }); const v = head.getWorldPosition(e.position.clone()).project(g.activeCamera);
+      // clear floor: a floor under it, nothing solid between her and it or within 0.3 m round it
+      const col = sc.collision; const pp = g.player.position; const o = pp.clone(); o.y += 1.0; const d = e.position.clone().sub(pp); d.y = 0; const dist = d.length(); d.normalize();
+      let ringHit = 0; for (let k = 0; k < 8; k++) { const a = (k / 8) * Math.PI * 2; const c = e.position.clone(); c.y += 1.0; const dd = new e.position.constructor(Math.sin(a), 0, Math.cos(a)); if (col.raycast(c, dd, 0.3) !== null) ringHit++; }
+      const clear = { ground: col.groundAt(e.position.x, e.position.z, pp.y, 0.35) !== null, between: col.raycast(o, d, dist) === null, ringHit, dist: +dist.toFixed(2) };
+      return { clear, culled, headInView: Math.abs(v.x) < 1 && Math.abs(v.y) < 1 && v.z < 1, t: sc.eaterUnfold?.time, vis: e?.visible, at: e?.position.toArray(), parent: !!e?.parent, yaw: g.player.yaw, pitch: g.player.pitch, pos: g.player.position.toArray(), fade: g.fade.level }; });
     await shot(page, 'depot-eater.png');
     const next = await until(page, () => window.__game.scenes.current?.id !== '2_6' && !window.__game.scenes.isLoading, null, WAIT * 2);
     const after = await page.evaluate(() => ({ id: window.__game.scenes.current?.id, stings: window.__stings, played: window.__game.flags.get('scare.2_6_eater_unfold') }));
-    end = { near, bayBudget, pp, quiet, silence, shown, hit, eaterFrame, next, after };
+    end = { near, bayBudget, panel, panelName, crouched, pp, ppAt, quiet, silence, shown, hit, eaterFrame, next, after };
   }
   const c2 = await caps();
   check("2.6 ending: Peter's ringtone from the bay (\"Follow the ringing\", then \"Pick up the phone\"); the pickup stops it and silences every suit (screens dark, the watch off, the guards gone); the eater unfolds behind her with the sting once; black, then the next scene",
     ring && !!end && end.near && end.pp && end.quiet && end.silence.screens === false && end.silence.watch === false && !end.silence.active && end.silence.guards.every((v) => v === false) && !end.silence.ringing
       && end.shown && end.hit && end.eaterFrame.vis === true && end.eaterFrame.culled === 0 && end.eaterFrame.headInView && end.eaterFrame.fade < 0.5 && end.next && end.after.stings === 1 && end.bayBudget.calls < 150 && end.bayBudget.tris < 50000
       && c2.includes("[A phone rings. Peter's ringtone]") && c2.includes('[Every suit goes silent at once]'), JSON.stringify({ end, c2 }));
+  check('2.6: near the ringing phone the panel reads INCOMING LEAH; it goes down at the pickup', !!end && end.panel && end.panelName === 'LEAH' && end.silence.panel === null, JSON.stringify(end && { panel: end.panel, panelName: end.panelName, after: end.silence.panel }));
+  check("2.6: picked up crouched with her back to the bay's east wall, the eater stands in clear floor (a floor under it, nothing between, no wall within 0.3 m of its body) and in view",
+    !!end && end.shown && end.eaterFrame.clear.ground && end.eaterFrame.clear.between && end.eaterFrame.clear.ringHit === 0 && end.eaterFrame.at[0] < 37.6 && end.eaterFrame.headInView, JSON.stringify(end && end.eaterFrame));
   await page.evaluate(() => clearInterval(window.__capPoll));
   check('no console errors (2.6)', page.errors.length === 0, page.errors.join('\n'));
   await page.close();

@@ -143,6 +143,14 @@ const RING_SOUND = 'sfx.2_6.ring';
 const SILENCE_SOUND = 'sfx.2_6.silence';
 const SHUTTER_SOUND = 'sfx.2_6.shutter';
 const PICKUP_SOUND = 'sfx.2_6.pickup';
+/** The interactable on Peter's phone (scenes.json 2_6 interactables). */
+const PHONE_INTERACT = '2_6_phone';
+/** Who his phone says is calling: a speaker of dialogue.json (its display name). */
+const CALLER = 'leah';
+/** The checkpoint saved as the door shuts behind her. */
+const ENTRY_CHECKPOINT = '2_6_entry';
+/** ui.json hints: the dampener's key, shown once as the door shuts. */
+const DAMPENER_HINT = 'dampener';
 /** Every 2.6 flag, cleared on a fresh (not restored) entry. */
 const FLAGS = ['2_6_in', '2_6_watch', '2_6_office_open', '2_6_photo', '2_6_photographed', '2_6_ringing', '2_6_picked', '2_6_locker_open', '2_6_note_read', '2_6_sync_heard'];
 /** The dampener's flag (scenes.json 2_6 stealth.dampener.flag): set aside while her hands hold the phone. */
@@ -203,6 +211,10 @@ export default class DepotNine extends BaseScene {
   ringing = false;
   private ending = false;
   private nearPhone = false;
+  /** The phone panel (INCOMING, the caller) is up: she is near the ringing phone or its prompt is focused. */
+  phonePanel = false;
+  private phoneFocus = false;
+  private callerName = '';
   private whisperAt = -1;
 
   constructor(ctx: GameContext) {
@@ -395,7 +407,8 @@ export default class DepotNine extends BaseScene {
     const phoneModel = this.addModel('model.apt.phone', ph.pos, ph.yaw);
     phoneModel.scale.setScalar(this.n.phoneScale);
     this.phone = new TablePhone(phoneModel, (m) => this.own(m));
-    this.phone.setCaller(ctx.data.dialogue.speakers.leah?.name ?? 'LEAH');
+    this.callerName = ctx.data.dialogue.speakers[CALLER]?.name ?? CALLER.toUpperCase();
+    this.phone.setCaller(this.callerName);
     this.phone.pattern = [DEPOT_RING_TUNE, DEPOT_RING_SEC - DEPOT_RING_TUNE];
     this.phoneAt.set(ph.pos[0], ph.pos[1], ph.pos[2]);
     const hud = ctx.data.ui.hud;
@@ -481,7 +494,7 @@ export default class DepotNine extends BaseScene {
   enter(ctx: GameContext, spawnId?: string): void {
     super.enter(ctx, spawnId);
     this.t = 0;
-    this.ending = this.silenced = this.eaterShown = this.ringing = this.nearPhone = false;
+    this.ending = this.silenced = this.eaterShown = this.ringing = this.nearPhone = this.phonePanel = this.phoneFocus = false;
     this.photoLook = false;
     this.handT = -1;
     this.handUp = false;
@@ -508,6 +521,7 @@ export default class DepotNine extends BaseScene {
     const spill = this.glows.get('rows_spill');
     if (spill) spill.mesh.visible = true;
     for (const m of this.gateMeshes) m.visible = true;
+    this.phoneGlow(false);
     this.readerLed.emissive.setHex(0xe03a28);
 
     // the leaves where the save left them
@@ -526,6 +540,10 @@ export default class DepotNine extends BaseScene {
     this.phone.root.visible = true;
     this.phone.show('dark');
 
+    // the Pick up prompt on the ringing phone brings its panel up wherever she stands
+    this.on('interact:focus', ({ id }) => {
+      this.phoneFocus = id === PHONE_INTERACT;
+    });
     this.on('custom', ({ event }) => {
       if (event === '2_6.office_door') this.swing('office_door', 1, this.n.officeDoorSeconds);
       else if (event === '2_6.locker') this.swing('locker_peter', 1, this.n.lockerSeconds);
@@ -568,7 +586,9 @@ export default class DepotNine extends BaseScene {
     ctx.input.unlock('2_6:entry');
     ctx.flags.set('2_6_in', true);
     ctx.flags.set('2_6_watch', true);
-    ctx.save.write({ scene: this.id, spawn: 'default', checkpoint: '2_6_entry' });
+    ctx.save.write({ scene: this.id, spawn: 'default', checkpoint: ENTRY_CHECKPOINT });
+    // the dampener taught once: its bound key / pad button and what it does (ui.json hints.dampener)
+    ctx.hud.hint(DAMPENER_HINT);
   }
 
   // ---------------------------------------------------------------- the locker
@@ -634,6 +654,7 @@ export default class DepotNine extends BaseScene {
     ctx.flags.set('2_6_ringing', true);
     this.ring = this.playSound('ring', { noCaption: true }, 0);
     this.phone.show('ringing');
+    this.phoneGlow(true);
     this.ringCapT = 0;
     this.showRingCaption();
     ctx.objectives.set('2_6_ring');
@@ -660,6 +681,8 @@ export default class DepotNine extends BaseScene {
     this.ring = null;
     this.ringCaption?.();
     this.ringCaption = null;
+    this.setPhonePanel(false);
+    this.phoneGlow(false);
     ctx.audio.play(PICKUP_SOUND, { position: this.phoneAt, refDistance: 1.5, volume: 0.7 });
     this.phone.root.visible = false;
     this.silence(ctx);
@@ -700,6 +723,20 @@ export default class DepotNine extends BaseScene {
     if (cap) ctx.hud.showCaption(cap.text, cap.seconds ?? 2, { priority: cap.priority });
   }
 
+  /** The phone panel up (INCOMING, the caller's name) or down. */
+  private setPhonePanel(on: boolean): void {
+    if (on === this.phonePanel) return;
+    this.phonePanel = on;
+    if (on) this.ctx.hud.showPhone(this.callerName, 'incoming');
+    else this.ctx.hud.hidePhone();
+  }
+
+  /** The LCD's light on the concrete round the phone (glows `phone_glow`), only while it rings. */
+  private phoneGlow(on: boolean): void {
+    const g = this.glows.get('phone_glow');
+    if (g) g.mesh.visible = on;
+  }
+
   /** The scare shows the eater behind her: its take from the first frame. */
   private unfoldNow(): void {
     this.eaterShown = true;
@@ -721,7 +758,7 @@ export default class DepotNine extends BaseScene {
     if (!arms.has(PHONE_TAKE)) return;
     this.handUp = true;
     if (call) {
-      this.callScreen.show('connected', this.ctx.data.dialogue.speakers.leah?.name ?? 'LEAH');
+      this.callScreen.show('connected', this.callerName);
       this.callScreen.attach(arms.part('phone_screen'));
     }
     this.playHand(0);
@@ -794,14 +831,15 @@ export default class DepotNine extends BaseScene {
         this.ringCapT = 0;
         this.showRingCaption();
       }
-      if (!this.nearPhone) {
-        const dx = p.position.x - this.phoneAt.x;
-        const dz = p.position.z - this.phoneAt.z;
-        if (dx * dx + dz * dz < this.n.phoneNear * this.n.phoneNear) {
-          this.nearPhone = true;
-          ctx.objectives.set('2_6_phone');
-        }
+      const dx = p.position.x - this.phoneAt.x;
+      const dz = p.position.z - this.phoneAt.z;
+      const near = dx * dx + dz * dz < this.n.phoneNear * this.n.phoneNear;
+      if (near && !this.nearPhone) {
+        this.nearPhone = true;
+        ctx.objectives.set('2_6_phone');
       }
+      // what the LCD says, legible: the panel (INCOMING, LEAH) while she is near it or on its prompt
+      this.setPhonePanel(near || this.phoneFocus);
     }
     // the eater's take
     if (this.eaterShown && this.eaterMixer) this.eaterMixer.update(dt);
@@ -829,6 +867,10 @@ export default class DepotNine extends BaseScene {
       if (this.collision.raycast(_eye, _dir, Math.max(0, d - 0.6), true) !== null) return;
       this.sawRows = true;
       ctx.flags.set('2_6_sync_heard', true);
+      // the entry checkpoint was written before this: write it again with the flag, so a restart or
+      // CONTINUE there never plays the whisper twice (a later checkpoint already carries it)
+      const save = ctx.save.load();
+      if (save && save.scene === this.id && save.checkpoint === ENTRY_CHECKPOINT) ctx.save.write({ scene: this.id, spawn: 'default', checkpoint: ENTRY_CHECKPOINT });
       this.whisperAt = this.t + this.n.whisperDelay;
       return;
     }
@@ -888,6 +930,7 @@ export default class DepotNine extends BaseScene {
     this.eaterMixer = null;
     this.ringCaption?.();
     this.ringCaption = null;
+    this.setPhonePanel(false);
     ctx.hud.hideMessage();
     this.beds = [];
   }

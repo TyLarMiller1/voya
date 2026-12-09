@@ -8,7 +8,8 @@ import * as THREE from 'three';
 import { DEPOT_LEVELS, DEPOT_RING_SEC, DEPOT_RING_TUNE, synthDepot, type DepotName } from '../src/audio/depotFoley';
 import { kLoudness } from '../src/audio/dsp';
 import { inSight, quadUVs, ringOn, swingTurn, syncPulse } from '../src/scenes/depot/depotLogic';
-import { SCARE_DEFAULTS, unfoldPlace, unfoldTurn } from '../src/scares/scareLogic';
+import { SCARE_DEFAULTS, unfoldHeading, unfoldPlace, unfoldTurn } from '../src/scares/scareLogic';
+import { CollisionWorld } from '../src/core/Collision';
 import { ScareSystem } from '../src/scares/ScareSystem';
 import { EventBus } from '../src/core/EventBus';
 import type { GameEvents } from '../src/core/events';
@@ -138,6 +139,50 @@ describe('unfold (2.6: something unfolds right behind her)', () => {
     expect(unfoldTurn(0.4, 0.6)).toBeGreaterThan(0.5);
     expect(unfoldTurn(0.7, 0.6)).toBe(1);
     expect(SCARE_DEFAULTS.unfold.behind).toBeGreaterThan(0.4);
+  });
+
+  it('unfoldHeading: straight behind when open; the nearest clear heading round from it when blocked', () => {
+    const DEG = Math.PI / 180;
+    // open: straight behind, the test asked once
+    const asked: number[] = [];
+    expect(unfoldHeading(0.4, (h) => (asked.push(h), true))).toBe(0.4);
+    expect(asked).toEqual([0.4]);
+    // a wall behind (headings within 50 deg of straight behind are blocked): +60 or -60, +60 first
+    const wall = (h: number) => Math.abs(Math.atan2(Math.sin(h - 1), Math.cos(h - 1))) > 50 * DEG;
+    expect(unfoldHeading(1, wall, 30)).toBeCloseTo(1 + 60 * DEG);
+    // only the -30 side clear: it takes that
+    expect(unfoldHeading(0, (h) => Math.abs(h + 30 * DEG) < 1e-6, 30)).toBeCloseTo(-30 * DEG);
+    // every heading blocked but straight ahead of her (behind + 180)
+    expect(unfoldHeading(0, (h) => Math.abs(Math.abs(h) - Math.PI) < 1e-6, 30)).toBeCloseTo(Math.PI);
+    // nothing clear: straight behind all the same
+    expect(unfoldHeading(0.2, () => false)).toBe(0.2);
+  });
+
+  it('places the figure clear of a wall at her back and turns her to it (the 2.6 bay east wall)', () => {
+    const scares: ScaresData = { version: 1, scares: { u: { kind: 'unfold', scene: 'test_room', jump: true, target: 'eater', behind: 0.85, turn: 0.6, cone: 28, hold: 0.2 } } };
+    const { sys, ctx, player } = rig(scares, 'test_room');
+    const world = new CollisionWorld();
+    // a floor, and a wall face at x 1 (she stands at x 0.3 facing west: her back to it)
+    world.addBox({ min: new THREE.Vector3(-10, -0.2, -10), max: new THREE.Vector3(10, 0, 10) });
+    world.addBox({ min: new THREE.Vector3(1, 0, -10), max: new THREE.Vector3(1.4, 4, 10) });
+    (ctx.scenes.current as unknown as { collision: CollisionWorld }).collision = world;
+    player.position.set(0.3, 0, 0);
+    // yaw PI / 2 faces -X (west): behind is +X, into the wall
+    player.yaw = Math.PI / 2;
+    const figure = new THREE.Object3D();
+    sys.target('eater', { figure, face: 2 });
+    void sys.play('u');
+    expect(figure.position.x).toBeLessThan(1 - 0.3);
+    // in clear room: nothing within 0.6 m past it on the line from her
+    const dx = figure.position.x - 0.3;
+    const dz = figure.position.z;
+    const h = Math.atan2(dx, dz);
+    expect(Math.hypot(dx, dz)).toBeCloseTo(0.85);
+    for (let i = 0; i < 90; i++) sys.update(1 / 60);
+    // her look ends facing it (yaw looks along (-sin, -cos))
+    const lx = -Math.sin(player.yaw);
+    const lz = -Math.cos(player.yaw);
+    expect(lx * Math.sin(h) + lz * Math.cos(h)).toBeGreaterThan(0.99);
   });
 
   it('shows the figure behind her, turns her look round to it, stings once as it centres, holds, then lets her go', async () => {

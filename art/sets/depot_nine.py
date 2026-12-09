@@ -247,6 +247,8 @@ def clearance():
         print('depot_nine: no GLBs (art/props/build_depot_kit.py not run here): clearance check skipped')
         return
     import math
+    with open(os.path.join(ROOT, 'src', 'data', 'assets.json')) as f:
+        srcs = {k: v.get('src') for k, v in json.load(f)['assets'].items()}
     cache = {}
     cell = 0.1
     RAD = 0.35
@@ -255,9 +257,10 @@ def clearance():
     for row in rows:
         if row.get('collide') is False:
             continue
-        name = 'SM_Depot_' + row['asset'][len(D):]
-        fn = {'peter_note': 'SM_PeterNote', 'manifests': 'SM_Manifests'}.get(row['asset'][len(D):])
-        file = os.path.join(GLB, (fn or name) + '.glb')
+        if row.get('name') in ('door_side', 'office_door', 'locker_peter'):
+            continue     # hinged leaves: the scene swings them open (depotNine.ts leaf())
+        # the GLB its asset names (assets.json src: the exact, case-sensitive file name)
+        file = os.path.join(ROOT, 'public', 'assets', srcs.get(row['asset']) or 'missing.glb')
         if file not in cache:
             cache[file] = glb_ucx(file) if os.path.exists(file) else []
         a = math.radians(row.get('rotY', 0))
@@ -291,7 +294,7 @@ def clearance():
                 if not grid[kk] and not seen[kk]:
                     seen[kk] = 1
                     q.append(kk)
-    goals = {'office (at the desk)': (35.0, -24.0), 'locker room (Peter\'s locker)': (-0.6, -14.6), 'loading bay (bay_phone)': (35.6, -6.0),
+    goals = {'office (at the desk, short of the chair)': (35.0, -23.3), 'locker room (Peter\'s locker)': (-0.6, -14.6), 'loading bay (bay_phone)': (35.6, -6.0),
              'north cross aisle': (17.15, -24.0), 'aisle d-e': (17.15, -13.0), 'aisle a-b': (8.45, -13.0), 'aisle g-h': (25.85, -13.0)}
     bad = [g for g, (x, z) in goals.items() if not seen[idx(x, z)]]
     assert not bad, f'depot_nine: no way from the side door to {bad}'

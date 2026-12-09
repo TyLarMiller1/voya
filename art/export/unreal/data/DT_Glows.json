@@ -1053,6 +1053,45 @@
     "Note": "the bay lamp's pool on the concrete, Peter's phone at its heart"
   },
   {
+    "Name": "2_6__phone_glow__0",
+    "OwnerKind": "scene",
+    "Owner": "2_6",
+    "Id": "phone_glow",
+    "Variant": "",
+    "Quad": 0,
+    "Color": "#b4e08c",
+    "Opacity": 0.4,
+    "Falloff": "radial",
+    "Location": {
+      "X": 600,
+      "Y": 3560,
+      "Z": 1.9
+    },
+    "SizeCm": {
+      "X": 70,
+      "Y": 70
+    },
+    "Normal": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Up": {
+      "X": 1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Brightness": 1,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0.3,
+    "Note": "the ringing LCD's yellow-green light on the concrete round Peter's phone (bay_phone): shown only while it rings, so the screen reads lit from across the bay"
+  },
+  {
     "Name": "2_6__desk_pool__0",
     "OwnerKind": "scene",
     "Owner": "2_6",

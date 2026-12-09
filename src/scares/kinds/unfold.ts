@@ -1,12 +1,48 @@
 import * as THREE from 'three';
 import type { UnfoldScare } from '../../data/schema';
-import { SCARE_DEFAULTS, unfoldPlace, unfoldTurn } from '../scareLogic';
+import type { CollisionWorld } from '../../core/Collision';
+import { SCARE_DEFAULTS, unfoldHeading, unfoldPlace, unfoldTurn } from '../scareLogic';
 import type { ScareEnv, ScareRunner, UnfoldTarget } from '../types';
 
 const _eye = new THREE.Vector3();
 const _at = new THREE.Vector3();
 const _place = [0, 0, 0];
+const _o = new THREE.Vector3();
+const _d = new THREE.Vector3();
 const DEG = Math.PI / 180;
+/** Room the figure needs past its feet (m): its body and arms, beyond `behind`. */
+const UNFOLD_ROOM = 0.6;
+/** Heights (m over her feet) the room is tested at: its knees and its chest. */
+const UNFOLD_RAY_Y = [0.4, 1.3] as const;
+/** Its body's reach round its own feet (m), tested at chest height in eight directions. */
+const UNFOLD_BODY = 0.4;
+const UNFOLD_BODY_Y = 1.0;
+/** Steps (degrees) round from straight behind when that is blocked. */
+const UNFOLD_STEP_DEG = 30;
+
+/**
+ * True when a figure `behind` m from her feet on `heading` has room: nothing solid within
+ * `behind` + UNFOLD_ROOM along that line at knee and chest height, nothing within UNFOLD_BODY
+ * of its chest all round, and a floor under its feet within a step of hers (no wall, no drop).
+ */
+function roomAt(world: CollisionWorld, x: number, y: number, z: number, heading: number, behind: number): boolean {
+  _d.set(Math.sin(heading), 0, Math.cos(heading));
+  for (let i = 0; i < UNFOLD_RAY_Y.length; i++) {
+    _o.set(x, y + UNFOLD_RAY_Y[i], z);
+    if (world.raycast(_o, _d, behind + UNFOLD_ROOM) !== null) return false;
+  }
+  const fx = x + _d.x * behind;
+  const fz = z + _d.z * behind;
+  // its body clear all round (a wall at its side or back would cut through its arms and screen)
+  for (let k = 0; k < 8; k++) {
+    const a = (k * Math.PI) / 4;
+    _o.set(fx, y + UNFOLD_BODY_Y, fz);
+    _d.set(Math.sin(a), 0, Math.cos(a));
+    if (world.raycast(_o, _d, UNFOLD_BODY) !== null) return false;
+  }
+  const g = world.groundAt(fx, fz, y, 0.35);
+  return g !== null && g.y > y - 0.35;
+}
 
 /** Shortest signed angle a - b, radians (-PI..PI). */
 function angDelta(a: number, b: number): number {
@@ -19,7 +55,8 @@ function angDelta(a: number, b: number): number {
 /**
  * unfold (2.6's jump): something unfolds out of the dark directly behind her. On its start (the
  * frame it is called) the target's figure is put `behind` m behind her feet on her heading,
- * turned to face her, and shown, and the scene's `onShow` starts its take (A_SoulEater_Unfold);
+ * turned to face her, and shown (when a wall or a drop is there, the nearest heading round from
+ * it with room, in UNFOLD_STEP_DEG steps: unfoldHeading; her turn then ends on it), and the scene's `onShow` starts its take (A_SoulEater_Unfold);
  * her feet and look are held (owner `scare:<id>`) and her look is turned round to it over her
  * right shoulder in `turn` s (unfoldTurn: a startled turn), rising to its face (`face` m over its
  * feet). As it comes within `cone` degrees of the centre of her view, the sting (when `jump`),
@@ -41,8 +78,15 @@ export function unfold(env: ScareEnv<UnfoldScare>): ScareRunner {
   const hold = def.hold ?? D.hold;
   const yaw0 = p.yaw;
   const pitch0 = p.pitch;
-  const yaw1 = yaw0 - Math.PI;
-  unfoldPlace(p.position.x, p.position.z, yaw0, behind, _place);
+  // straight behind her, or the nearest heading round from it with room for it (never in a wall)
+  const world = ctx.scenes.current?.collision;
+  const px = p.position.x;
+  const py = p.position.y;
+  const pz = p.position.z;
+  const heading = world ? unfoldHeading(yaw0, (h) => roomAt(world, px, py, pz, h, behind), UNFOLD_STEP_DEG) : yaw0;
+  // her look ends facing it: over her right shoulder when it is straight behind, else the short way round
+  const yaw1 = yaw0 + angDelta(heading - yaw0 - Math.PI, 0);
+  unfoldPlace(px, pz, heading, behind, _place);
   const fig = target.figure;
   fig.position.set(_place[0], p.position.y, _place[1]);
   fig.rotation.set(0, _place[2], 0);
