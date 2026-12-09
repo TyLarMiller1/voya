@@ -484,6 +484,8 @@ export default class TestRoom extends BaseScene {
   }
 
   /** Per frame: the guard's walk or idle and its torch, the gate's strip by its state (REDUCE FLASHING: no blink). */
+  private gateResting = false;
+
   private updateStealthDemo(dt: number, ctx: GameContext): void {
     const st = ctx.stealth;
     const on = st.active || !!st.spotted;
@@ -500,11 +502,16 @@ export default class TestRoom extends BaseScene {
     if (!g || !this.gateStripMat) return;
     const m = this.gateStripMat;
     if (!on) {
-      m.emissive.setHex(0x2a5c58);
-      m.emissiveIntensity = 0.35;
-      this.gateBead.visible = false;
+      // dormant: set the resting strip once, not every frame (setHex converts the colour space)
+      if (!this.gateResting) {
+        this.gateResting = true;
+        m.emissive.setHex(0x2a5c58);
+        m.emissiveIntensity = 0.35;
+        this.gateBead.visible = false;
+      }
       return;
     }
+    this.gateResting = false;
     const calm = ctx.settings.get('reduceFlashing');
     const state = g.state;
     m.emissive.setHex(state === 'alerted' ? 0xe03a28 : state === 'suspicious' ? 0xe0a040 : 0x4fb8b0);
