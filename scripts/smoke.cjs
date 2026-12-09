@@ -6833,6 +6833,8 @@ async function walkToWorkStillFigure(browser) {
   // the door: a framed shot of the storefront with Leah at the door, then 1.2
   await look(page, 32.85, 0.15, -52.4, 0, 0);
   await frames(page, 4);
+  // press only once the door's prompt holds the focus (a slow runner may take more than 4 frames to get there)
+  await until(page, () => !!window.__game.interaction.target);
   await page.keyboard.press('KeyE');
   const shotUp = await until(page, () => { const g = window.__game; return g.cutscenes.playing === '1_1b_enter' && g.activeCamera !== g.player.camera; });
   await frames(page, 10);
