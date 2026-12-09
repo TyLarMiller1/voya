@@ -8371,6 +8371,8 @@ async function okoyeFaceKey(browser) {
     sc.okoye.traverse((o) => {
       // the lit body (screens, the halo and the glint are emissive cut-outs: characterLight skips them)
       if (!o.isMesh || o.name.startsWith('screen_') || o.material.emissiveMap || o.material.transparent) return;
+      // an opt_* part hidden at load (the 2.7 rig) is not shown in 1.2: nothing to light
+      if (!o.visible) return void (window.__okoyeHidden = [...(window.__okoyeHidden ?? []), o.name]);
       meshes++;
       if (o.geometry.getAttribute('ps1Baked')) baked++;
     });
@@ -8384,6 +8386,7 @@ async function okoyeFaceKey(browser) {
       baked,
       meshes,
       gain: sc.okoyeKey?.value,
+      hidden: window.__okoyeHidden ?? [],
       program: !!mat && !!props.get(mat).currentProgram,
       texture: !!tex && !!props.get(tex).__webglTexture,
       inHeld,
@@ -11287,6 +11290,8 @@ async function depotNine(browser) {
           screens: !!sc.screens && sc.screens.visible && sc.screens.material.userData.staticGain > 0, stripped: sc.stripped };
       })
     : null;
+  // the door's caption lands as she is let in; a slow runner's poll can trail it by a frame or two
+  if (inside) await until(page, () => window.__caps.has('[The door shuts behind her]'), null, 5000);
   const c0 = await caps();
   check('2.6 opening: the badge on the reader, the door shut behind her; the watch armed, the dampener hers (suit off), "Reach the shipping office", checkpoint 2_6_entry saved',
     inside && !!entry && entry.watch === true && entry.active && entry.save === '2_6:2_6_entry' && entry.obj === '2_6_office' && entry.has && !entry.suit && entry.screens
@@ -11372,11 +11377,15 @@ async function depotNine(browser) {
 
   // the dampener past scanner_a: in its field, it reads nothing
   if (back) {
-    await page.evaluate(() => window.__game.player.teleport([8.45, 0, -5.4], 0));
-    await frames(page, 4);
+    // on before she steps into the field: a slow runner's first frames there (big dt) filled the
+    // meter a little before the press landed, which is the check's set-up, not the dampener
     await page.keyboard.press('KeyQ');
   }
   const damp = back && (await until(page, () => window.__game.stealth.dampenerOn));
+  if (damp) {
+    await page.evaluate(() => window.__game.player.teleport([8.45, 0, -5.4], 0));
+    await frames(page, 4);
+  }
   const gate = damp
     ? await page.evaluate(async () => {
         const g = window.__game;
