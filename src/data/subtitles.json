@@ -265,6 +265,12 @@
     "sfx.2_6.shutter": {"text": "[Her phone's camera clicks]", "seconds": 1.6, "cooldown": 1, "priority": "info"},
     "sfx.2_6.ring": {"text": "[A phone rings. Peter's ringtone]", "seconds": 3.2, "priority": "threat"},
     "sfx.2_6.silence": {"text": "[Every suit goes silent at once]", "seconds": 2.2, "priority": "threat"},
-    "sfx.2_6.unfold": {"text": "[Something unfolds behind her]", "seconds": 2.4, "priority": "threat"}
+    "sfx.2_6.unfold": {"text": "[Something unfolds behind her]", "seconds": 2.4, "priority": "threat"},
+    "sfx.2_7.yank": {"text": "[Something tears her off her feet]", "seconds": 2.2, "priority": "threat"},
+    "sfx.2_7.tear": {"text": "[Wet tearing]", "seconds": 3.0, "priority": "threat"},
+    "sfx.2_7.whine": {"text": "[A rising whine]", "seconds": 3.5, "priority": "threat"},
+    "sfx.2_7.heart": {"text": "[Heartbeat slowing]", "seconds": 4.0, "priority": "info"},
+    "sfx.2_7.hum": {"text": "[A low hum over her]", "seconds": 2.5, "oncePerScene": true, "priority": "info"},
+    "sfx.2_7.drain": {"text": "[Muffled static]", "seconds": 3.0, "oncePerScene": true, "priority": "info"}
   }
 }

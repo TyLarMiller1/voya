@@ -14,6 +14,7 @@ test_room__test_scare_slam,test_room,test_scare_slam,box,"(X=-300,Y=-380,Z=130)"
 test_room__test_scare_reflection,test_room,test_scare_reflection,box,"(X=-150,Y=390,Z=130)","(X=100,Y=100,Z=130)",0,True,"{""flag"":""test_scares""}","[{""do"":""scare"",""id"":""test_reflection""}]",,test_room__test_scare_reflection__Condition__0,1,0
 test_room__test_scare_steps,test_room,test_scare_steps,box,"(X=-335,Y=220,Z=130)","(X=55,Y=70,Z=130)",0,True,"{""flag"":""test_scares""}","[{""do"":""scare"",""id"":""test_steps""}]",,test_room__test_scare_steps__Condition__0,1,0
 test_room__test_scare_unfold,test_room,test_scare_unfold,box,"(X=280,Y=340,Z=130)","(X=60,Y=70,Z=130)",0,True,"{""flag"":""test_scares""}","[{""do"":""scare"",""id"":""test_unfold""}]",,test_room__test_scare_unfold__Condition__0,1,0
+test_room__test_scare_grab,test_room,test_scare_grab,box,"(X=40,Y=-360,Z=130)","(X=50,Y=70,Z=130)",0,True,"{""flag"":""test_scares""}","[{""do"":""scare"",""id"":""test_grab""}]",,test_room__test_scare_grab__Condition__0,1,0
 test_room__test_scare_screen,test_room,test_scare_screen,box,"(X=340,Y=0,Z=130)","(X=30,Y=100,Z=130)",0,True,"{""flag"":""test_scares""}","[{""do"":""scare"",""id"":""test_screen""}]",,test_room__test_scare_screen__Condition__0,1,0
 p1__p1_closet,p1,p1_closet,box,"(X=805.5,Y=0,Z=100)","(X=27.5,Y=55,Z=100)",0,True,"{""all"":[{""flag"":""p1_closet_now""},{""not"":{""flag"":""p1_tv_dead""}}]}","[{""do"":""cutscene"",""id"":""p1_closet""}]",,p1__p1_closet__Condition__0,1,0
 p1__p1_hall,p1,p1_hall,box,"(X=240,Y=0,Z=100)","(X=120,Y=50,Z=100)",0,True,"{""flag"":""p1_closet_now""}","[{""do"":""emit"",""event"":""p1.hall""}]",,p1__p1_hall__Condition__0,1,0
@@ -50,3 +51,7 @@ p1__p1_hall,p1,p1_hall,box,"(X=240,Y=0,Z=100)","(X=120,Y=50,Z=100)",0,True,"{""f
 2_3__2_3_where,2_3,2_3_where,timer,"(X=0,Y=0,Z=0)","(X=0,Y=0,Z=0)",1.8,False,,"[{""do"":""dialogue"",""sequence"":""2_3_where""}]",,,1,0
 2_5b__2_5b_trap,2_5b,2_5b_trap,timer,"(X=0,Y=0,Z=0)","(X=0,Y=0,Z=0)",1.8,False,,"[{""do"":""dialogue"",""sequence"":""2_5b_trap""}]",,,1,0
 2_6__2_6_office,2_6,2_6_office,box,"(X=2200,Y=3400,Z=120)","(X=370,Y=370,Z=120)",0,True,"{""not"":{""flag"":""2_6_photographed""}}","[{""do"":""objective"",""id"":""2_6_manifests""},{""do"":""checkpoint"",""id"":""2_6_office"",""spawn"":""office""}]",,2_6__2_6_office__Condition__0,2,0
+2_7__2_7_go,2_7,2_7_go,timer,"(X=0,Y=0,Z=0)","(X=0,Y=0,Z=0)",1.4,True,,"[{""do"":""dialogue"",""sequence"":""2_7_go""}]",,,1,0
+2_7__2_7_lot,2_7,2_7_lot,box,"(X=-2960,Y=2080,Z=120)","(X=130,Y=150,Z=120)",0,True,,"[{""do"":""objective"",""id"":""2_7_okoye""},{""do"":""checkpoint"",""id"":""2_7_lot"",""spawn"":""lot""}]",,,2,0
+2_7__2_7_harlow,2_7,2_7_harlow,box,"(X=-1300,Y=5100,Z=150)","(X=120,Y=350,Z=150)",0,True,,"[{""do"":""checkpoint"",""id"":""2_7_harlow"",""spawn"":""harlow""}]",,,1,0
+2_7__2_7_crawl,2_7,2_7_crawl,box,"(X=2740,Y=5000,Z=120)","(X=130,Y=350,Z=120)",0,True,,"[{""do"":""emit"",""event"":""2_7.crawl""}]",,,1,0

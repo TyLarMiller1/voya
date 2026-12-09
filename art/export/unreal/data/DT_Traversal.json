@@ -32,5 +32,39 @@
     "HeightCm": 0,
     "Interact": "",
     "Note": "shelving either side of leg B leaves a 0.7 m gap"
+  },
+  {
+    "Name": "2_7__lot_wall",
+    "Scene": "2_7",
+    "Point": "lot_wall",
+    "Kind": "vault",
+    "Location": {
+      "X": -3450,
+      "Y": 1660,
+      "Z": 15
+    },
+    "Yaw": 90,
+    "WidthCm": 100,
+    "DepthCm": 30,
+    "HeightCm": 85,
+    "Interact": "2_7_vault",
+    "Note": "the lot's party wall knocked down to 0.85 m at the notch (SM_LotWall LOT_NOTCH): run into it or Interact"
+  },
+  {
+    "Name": "2_7__fence_torn",
+    "Scene": "2_7",
+    "Point": "fence_torn",
+    "Kind": "squeeze",
+    "Location": {
+      "X": -3100,
+      "Y": 1205,
+      "Z": 15
+    },
+    "Yaw": 180,
+    "WidthCm": 75,
+    "DepthCm": 100,
+    "HeightCm": 0,
+    "Interact": "",
+    "Note": "the cut in the lot fence (SM_Fence_Torn: 0.75 m wide, 1.9 m high), the flap peeled back on the lot side"
   }
 ]

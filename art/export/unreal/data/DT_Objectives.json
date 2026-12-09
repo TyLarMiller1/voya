@@ -248,5 +248,15 @@
     "Name": "2_6_phone",
     "Text": "Pick up the phone",
     "DisplaySeconds": 5
+  },
+  {
+    "Name": "2_7_run",
+    "Text": "Run",
+    "DisplaySeconds": 5
+  },
+  {
+    "Name": "2_7_okoye",
+    "Text": "Get to Okoye's",
+    "DisplaySeconds": 5
   }
 ]

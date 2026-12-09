@@ -434,7 +434,8 @@ describe('export-unreal scenes (ENG r4 #1): every scene key reaches a column', (
     expect((tr.TitleView as { Location: unknown }).Location).toEqual(toUELocation(scenes.scenes.test_room.titleView!.pos as Vec3));
     expect(tr.AmbientIntensity).toBe(scenes.scenes.test_room.environment!.ambient.intensity);
     expect(t.DT_LightZones.filter((r) => r.Scene === 'test_room').length).toBe(scenes.scenes.test_room.lightZones!.length);
-    expect(t.DT_Scenes.find((r) => r.Name === '2_7')).toMatchObject({ HasTitleView: false, HasEnvironment: false, Module: '' });
+    expect(t.DT_Scenes.find((r) => r.Name === 'end')).toMatchObject({ HasTitleView: false, HasEnvironment: false, Module: 'endCard' });
+    expect(t.DT_Scenes.find((r) => r.Name === '2_7')).toMatchObject({ HasTitleView: false, HasEnvironment: true, Module: 'theChase' });
   });
 });
 

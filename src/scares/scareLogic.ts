@@ -17,6 +17,8 @@ export const SCARE_DEFAULTS = {
   screenFlash: { hold: 0.1, calmHold: 0.35, calmLevel: 0.45, sound: '', volume: 1 },
   // 2.6: close behind her (it fills the frame), a startled turn, the hit as it comes into the middle of her view
   unfold: { behind: 0.85, turn: 0.6, cone: 28, hold: 0.8, sound: '', volume: 1 },
+  // 2.7: the hit and a static jolt eased off over the hold
+  grab: { hold: 0.9, jolt: 0.55, sound: '', volume: 1 },
 } as const;
 
 /**

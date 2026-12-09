@@ -411,7 +411,7 @@ export default class TestRoom extends BaseScene {
     // the scare library's demos and Leah's suit (Q toggles it here)
     ...SCARE_ASSETS, ...SUIT_ASSETS, 'tex.screen.face',
     // the stealth demo (scenes.json test_room stealth): the guard, the scanner gate's sounds, the dampener in her hand
-    'model.soul_eater', 'sfx.2_6.unfold',
+    'model.soul_eater', 'sfx.2_6.unfold', 'sfx.2_7.yank',
     'model.citizen.b', 'model.arms.leah', ...STEALTH_ASSETS, ...DAMPENER_ASSETS,
     // the chase demo (scenes.json test_room chase / traversal): the bed, the vault and the squeeze
     ...CHASE_ASSETS,
@@ -1834,6 +1834,12 @@ export default class TestRoom extends BaseScene {
       onShow: () => {
         this.eaterAction?.reset().play();
         this.eaterMixer?.update(0);
+      },
+    });
+    // the grab demo (scares.json test_grab, 2.7's yank): her look thrown down on the hit
+    ctx.scares.target('test_grab', {
+      onHit: () => {
+        ctx.player.pitch = Math.max(-1.2, ctx.player.pitch - 0.45);
       },
     });
     // the test room has no cut to black: the eater goes when the scare ends

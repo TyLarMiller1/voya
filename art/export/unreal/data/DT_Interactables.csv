@@ -68,3 +68,4 @@ p1__p1_barricade,p1,p1_barricade,,"(X=-182,Y=125,Z=105)",30,Push,,sfx.p1.barrica
 2_6__2_6_locker,2_6,2_6_locker,,"(X=1460,Y=-138,Z=110)",30,Open,,sfx.2_6.locker,,"{""not"":{""flag"":""2_6_locker_open""}}","[{""do"":""flag"",""key"":""2_6_locker_open"",""value"":true},{""do"":""emit"",""event"":""2_6.locker""}]",2_6__2_6_locker__Condition__0,2
 2_6__2_6_note,2_6,2_6_note,,"(X=1460,Y=-162,Z=152)",30,Read,,,,"{""flag"":""2_6_locker_open""}","[{""do"":""flag"",""key"":""2_6_note_read"",""value"":true},{""do"":""emit"",""event"":""2_6.note""}]",2_6__2_6_note__Condition__0,2
 2_6__2_6_phone,2_6,2_6_phone,bay_phone,"(X=600,Y=3560,Z=5.5)",30,Pick up,,,,"{""all"":[{""flag"":""2_6_ringing""},{""not"":{""flag"":""2_6_picked""}}]}","[{""do"":""flag"",""key"":""2_6_picked"",""value"":true},{""do"":""emit"",""event"":""2_6.pickup""}]",2_6__2_6_phone__Condition__0,2
+2_7__2_7_vault,2_7,2_7_vault,,"(X=-3450,Y=1660,Z=100)",50,Vault,,,,,[],,0

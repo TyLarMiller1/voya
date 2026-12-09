@@ -11,7 +11,8 @@ import type { ScareDef } from '../data/schema';
  *  - reflection: ReflectionTarget (the glass rectangle and the figure that appears in it);
  *  - footstepsStop: PathTarget (points), when the path is not a scenes.json `paths` entry;
  *  - screenFlash: ScreenTarget (the picture's mesh, hidden, and the screen it stands in for);
- *  - unfold: UnfoldTarget (the figure, hidden; its face's height; the scene's call to start its take).
+ *  - unfold: UnfoldTarget (the figure, hidden; its face's height; the scene's call to start its take);
+ *  - grab: GrabTarget (the scene's call on the hit).
  */
 export interface FlickerTarget {
   /** Lights whose intensity follows the flicker (x their intensity when it starts). */
@@ -84,7 +85,12 @@ export interface UnfoldTarget {
   onShow?: () => void;
 }
 
-export type ScareTarget = FlickerTarget | PaneTarget | ReflectionTarget | PathTarget | ScreenTarget | UnfoldTarget;
+export interface GrabTarget {
+  /** The scene's grab (the arms' take, the camera's drop): called on the hit, with the sting. */
+  onHit: () => void;
+}
+
+export type ScareTarget = FlickerTarget | PaneTarget | ReflectionTarget | PathTarget | ScreenTarget | UnfoldTarget | GrabTarget;
 
 /** One running scare (src/scares/kinds/*): built by ScareSystem.play, ticked on game time. */
 export interface ScareRunner {

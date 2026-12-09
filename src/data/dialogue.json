@@ -429,6 +429,18 @@
       "lines": [
         { "id": "2_6_010_leah", "speaker": "leah", "direction": "whispering", "text": "They're all in sync.", "delay": 0.4, "duration": 2.0 }
       ]
+    },
+    "2_7_go": {
+      "scene": "2_7",
+      "lines": [
+        { "id": "2_7_010_leah", "speaker": "leah", "direction": "breathless, running", "text": "Go, go, go…", "delay": 0, "duration": 1.8 }
+      ]
+    },
+    "2_7_run": {
+      "scene": "2_7",
+      "lines": [
+        { "id": "2_7_020_okoye", "speaker": "okoye", "direction": "shouting from his doorway", "text": "Leah! Run!", "delay": 0, "duration": 1.6 }
+      ]
     }
   },
   "texts": {

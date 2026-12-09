@@ -1884,6 +1884,7 @@ export const SCARE_COLUMNS = {
   calmHold: 'DT_Scares.CalmHold',
   calmLevel: 'DT_Scares.CalmLevel',
   turn: 'DT_Scares.Turn',
+  jolt: 'DT_Scares.Jolt',
 };
 
 /** src/scares/scareLogic.ts SCARE_DEFAULTS (tests/exportUnreal.test.ts checks they match). */
@@ -1895,6 +1896,7 @@ export const SCARE_DEFAULTS = {
   footstepsStop: { distance: 4.5, lag: 0.14, after: 1, minSteps: 6, maxSeconds: 40, sound: 'sfx.scare.step', volume: 0.9 },
   screenFlash: { hold: 0.1, calmHold: 0.35, calmLevel: 0.45, sound: '', volume: 1 },
   unfold: { behind: 0.85, turn: 0.6, cone: 28, hold: 0.8, sound: '', volume: 1 },
+  grab: { hold: 0.9, jolt: 0.55, sound: '', volume: 1 },
 };
 
 /** DT_Scares: one row per scares.json instance (every kind's columns; the ones a kind does not use are 0 / ""). */
@@ -1934,6 +1936,7 @@ export function scareTables(scares) {
       CalmHold: p.calmHold ?? 0,
       CalmLevel: p.calmLevel ?? 0,
       Turn: p.turn ?? 0,
+      Jolt: p.jolt ?? 0,
       Note: s.note ?? '',
     });
   }

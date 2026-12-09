@@ -203,3 +203,9 @@ sfx.2_6.ring,,SW_Sfx_2_6_Ring,S_Sfx_2_6_Ring,sfx,SC_SFX,True,False,0,0,sfx.2_6.r
 sfx.2_6.pickup,,SW_Sfx_2_6_Pickup,S_Sfx_2_6_Pickup,sfx,SC_SFX,False,True,0.04,1,,synth,setDown,,0,0,0
 sfx.2_6.unfold,,SW_Sfx_2_6_Unfold,S_Sfx_2_6_Unfold,sfx,SC_SFX,False,False,0,0,sfx.2_6.unfold,synth,eaterUnfold,,0,0,0
 sfx.2_6.silence,,SW_Sfx_2_6_Silence,S_Sfx_2_6_Silence,sfx,SC_SFX,False,False,0,0,sfx.2_6.silence,silence,,,0,0,0
+sfx.2_7.yank,,SW_Sfx_2_7_Yank,S_Sfx_2_7_Yank,sfx,SC_SFX,False,True,0.02,0.5,sfx.2_7.yank,synth,yankHit,,0,0,0
+sfx.2_7.tear,,SW_Sfx_2_7_Tear,S_Sfx_2_7_Tear,sfx,SC_SFX,False,False,0,0,sfx.2_7.tear,synth,wetTear,,0,0,0
+sfx.2_7.whine,,SW_Sfx_2_7_Whine,S_Sfx_2_7_Whine,sfx,SC_SFX,False,False,0,0,sfx.2_7.whine,synth,riseWhine,,0,0,0
+sfx.2_7.heart,,SW_Sfx_2_7_Heart,S_Sfx_2_7_Heart,sfx,SC_SFX,False,False,0,0,sfx.2_7.heart,synth,heartSlow,,0,0,0
+sfx.2_7.hum,,SW_Sfx_2_7_Hum,S_Sfx_2_7_Hum,sfx,SC_SFX,True,False,0,0,sfx.2_7.hum,synth,eaterHum,,0,0,0
+sfx.2_7.drain,,SW_Sfx_2_7_Drain,S_Sfx_2_7_Drain,sfx,SC_SFX,True,False,0,0,sfx.2_7.drain,synth,soulStatic,,0,0,0

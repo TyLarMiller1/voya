@@ -19580,7 +19580,7 @@
   {
     "Name": "chase_route_chase_cordon_0",
     "Set": "chase_route",
-    "SetFrame": "Scene 2.7's chase, laid over curfew_route (same frame: main_street's world frame, metres, +Y up, -Z north, footway top 0.15, road 0) after dropping its rows scaffold_4, scaffold_5, lot_fence_1, lot_fence_4, okoye_repair: the cordon across Cutler at the bus (chase_cordon_*), the lot fence cut (chase_fence_torn, the squeeze 0.75 x 1.9 m), the lot's party wall (chase_lot_wall, the vault at 0.85 m), the scaffold down across Harlow (chase_scaffold_collapsed, the crawl 1.2 m wide, 1.25 m high), Okoye's door open under two floodlights (chase_okoye_open, chase_flood_*). Written by art/sets/curfew_route.py (its marks and path: --marks).",
+    "SetFrame": "Scene 2.7's chase, laid over curfew_route (same frame: main_street's world frame, metres, +Y up, -Z north, footway top 0.15, road 0) after dropping its rows scaffold_4, scaffold_5, lot_fence_1, lot_fence_4, okoye_repair, checkpoint_barrier_0, checkpoint_barrier_1, checkpoint_barrier_2, checkpoint_street_0, checkpoint_street_1, checkpoint_street_2, main_east_barrier_0, main_east_barrier_1, main_east_barrier_2, checkpoint_works: the cordon across Cutler at the bus (chase_cordon_*), the lot fence cut (chase_fence_torn, the squeeze 0.75 x 1.9 m), the lot's party wall (chase_lot_wall, the vault at 0.85 m), the scaffold down across Harlow (chase_scaffold_collapsed, the crawl 1.2 m wide, 1.25 m high), Okoye's door open under two floodlights (chase_okoye_open, chase_flood_*). Written by art/sets/curfew_route.py (its marks and path: --marks).",
     "Index": 0,
     "Asset": "model.city.barrier_police",
     "Mesh": "SM_Barrier_Police",
@@ -19619,7 +19619,7 @@
   {
     "Name": "chase_route_chase_cordon_1",
     "Set": "chase_route",
-    "SetFrame": "Scene 2.7's chase, laid over curfew_route (same frame: main_street's world frame, metres, +Y up, -Z north, footway top 0.15, road 0) after dropping its rows scaffold_4, scaffold_5, lot_fence_1, lot_fence_4, okoye_repair: the cordon across Cutler at the bus (chase_cordon_*), the lot fence cut (chase_fence_torn, the squeeze 0.75 x 1.9 m), the lot's party wall (chase_lot_wall, the vault at 0.85 m), the scaffold down across Harlow (chase_scaffold_collapsed, the crawl 1.2 m wide, 1.25 m high), Okoye's door open under two floodlights (chase_okoye_open, chase_flood_*). Written by art/sets/curfew_route.py (its marks and path: --marks).",
+    "SetFrame": "Scene 2.7's chase, laid over curfew_route (same frame: main_street's world frame, metres, +Y up, -Z north, footway top 0.15, road 0) after dropping its rows scaffold_4, scaffold_5, lot_fence_1, lot_fence_4, okoye_repair, checkpoint_barrier_0, checkpoint_barrier_1, checkpoint_barrier_2, checkpoint_street_0, checkpoint_street_1, checkpoint_street_2, main_east_barrier_0, main_east_barrier_1, main_east_barrier_2, checkpoint_works: the cordon across Cutler at the bus (chase_cordon_*), the lot fence cut (chase_fence_torn, the squeeze 0.75 x 1.9 m), the lot's party wall (chase_lot_wall, the vault at 0.85 m), the scaffold down across Harlow (chase_scaffold_collapsed, the crawl 1.2 m wide, 1.25 m high), Okoye's door open under two floodlights (chase_okoye_open, chase_flood_*). Written by art/sets/curfew_route.py (its marks and path: --marks).",
     "Index": 1,
     "Asset": "model.city.barrier_police",
     "Mesh": "SM_Barrier_Police",
@@ -19658,7 +19658,7 @@
   {
     "Name": "chase_route_chase_cordon_2",
     "Set": "chase_route",
-    "SetFrame": "Scene 2.7's chase, laid over curfew_route (same frame: main_street's world frame, metres, +Y up, -Z north, footway top 0.15, road 0) after dropping its rows scaffold_4, scaffold_5, lot_fence_1, lot_fence_4, okoye_repair: the cordon across Cutler at the bus (chase_cordon_*), the lot fence cut (chase_fence_torn, the squeeze 0.75 x 1.9 m), the lot's party wall (chase_lot_wall, the vault at 0.85 m), the scaffold down across Harlow (chase_scaffold_collapsed, the crawl 1.2 m wide, 1.25 m high), Okoye's door open under two floodlights (chase_okoye_open, chase_flood_*). Written by art/sets/curfew_route.py (its marks and path: --marks).",
+    "SetFrame": "Scene 2.7's chase, laid over curfew_route (same frame: main_street's world frame, metres, +Y up, -Z north, footway top 0.15, road 0) after dropping its rows scaffold_4, scaffold_5, lot_fence_1, lot_fence_4, okoye_repair, checkpoint_barrier_0, checkpoint_barrier_1, checkpoint_barrier_2, checkpoint_street_0, checkpoint_street_1, checkpoint_street_2, main_east_barrier_0, main_east_barrier_1, main_east_barrier_2, checkpoint_works: the cordon across Cutler at the bus (chase_cordon_*), the lot fence cut (chase_fence_torn, the squeeze 0.75 x 1.9 m), the lot's party wall (chase_lot_wall, the vault at 0.85 m), the scaffold down across Harlow (chase_scaffold_collapsed, the crawl 1.2 m wide, 1.25 m high), Okoye's door open under two floodlights (chase_okoye_open, chase_flood_*). Written by art/sets/curfew_route.py (its marks and path: --marks).",
     "Index": 2,
     "Asset": "model.city.barrier_police",
     "Mesh": "SM_Barrier_Police",
@@ -19697,7 +19697,7 @@
   {
     "Name": "chase_route_chase_cordon_3",
     "Set": "chase_route",
-    "SetFrame": "Scene 2.7's chase, laid over curfew_route (same frame: main_street's world frame, metres, +Y up, -Z north, footway top 0.15, road 0) after dropping its rows scaffold_4, scaffold_5, lot_fence_1, lot_fence_4, okoye_repair: the cordon across Cutler at the bus (chase_cordon_*), the lot fence cut (chase_fence_torn, the squeeze 0.75 x 1.9 m), the lot's party wall (chase_lot_wall, the vault at 0.85 m), the scaffold down across Harlow (chase_scaffold_collapsed, the crawl 1.2 m wide, 1.25 m high), Okoye's door open under two floodlights (chase_okoye_open, chase_flood_*). Written by art/sets/curfew_route.py (its marks and path: --marks).",
+    "SetFrame": "Scene 2.7's chase, laid over curfew_route (same frame: main_street's world frame, metres, +Y up, -Z north, footway top 0.15, road 0) after dropping its rows scaffold_4, scaffold_5, lot_fence_1, lot_fence_4, okoye_repair, checkpoint_barrier_0, checkpoint_barrier_1, checkpoint_barrier_2, checkpoint_street_0, checkpoint_street_1, checkpoint_street_2, main_east_barrier_0, main_east_barrier_1, main_east_barrier_2, checkpoint_works: the cordon across Cutler at the bus (chase_cordon_*), the lot fence cut (chase_fence_torn, the squeeze 0.75 x 1.9 m), the lot's party wall (chase_lot_wall, the vault at 0.85 m), the scaffold down across Harlow (chase_scaffold_collapsed, the crawl 1.2 m wide, 1.25 m high), Okoye's door open under two floodlights (chase_okoye_open, chase_flood_*). Written by art/sets/curfew_route.py (its marks and path: --marks).",
     "Index": 3,
     "Asset": "model.city.barrier_police",
     "Mesh": "SM_Barrier_Police",
@@ -19736,7 +19736,7 @@
   {
     "Name": "chase_route_chase_cordon_4",
     "Set": "chase_route",
-    "SetFrame": "Scene 2.7's chase, laid over curfew_route (same frame: main_street's world frame, metres, +Y up, -Z north, footway top 0.15, road 0) after dropping its rows scaffold_4, scaffold_5, lot_fence_1, lot_fence_4, okoye_repair: the cordon across Cutler at the bus (chase_cordon_*), the lot fence cut (chase_fence_torn, the squeeze 0.75 x 1.9 m), the lot's party wall (chase_lot_wall, the vault at 0.85 m), the scaffold down across Harlow (chase_scaffold_collapsed, the crawl 1.2 m wide, 1.25 m high), Okoye's door open under two floodlights (chase_okoye_open, chase_flood_*). Written by art/sets/curfew_route.py (its marks and path: --marks).",
+    "SetFrame": "Scene 2.7's chase, laid over curfew_route (same frame: main_street's world frame, metres, +Y up, -Z north, footway top 0.15, road 0) after dropping its rows scaffold_4, scaffold_5, lot_fence_1, lot_fence_4, okoye_repair, checkpoint_barrier_0, checkpoint_barrier_1, checkpoint_barrier_2, checkpoint_street_0, checkpoint_street_1, checkpoint_street_2, main_east_barrier_0, main_east_barrier_1, main_east_barrier_2, checkpoint_works: the cordon across Cutler at the bus (chase_cordon_*), the lot fence cut (chase_fence_torn, the squeeze 0.75 x 1.9 m), the lot's party wall (chase_lot_wall, the vault at 0.85 m), the scaffold down across Harlow (chase_scaffold_collapsed, the crawl 1.2 m wide, 1.25 m high), Okoye's door open under two floodlights (chase_okoye_open, chase_flood_*). Written by art/sets/curfew_route.py (its marks and path: --marks).",
     "Index": 4,
     "Asset": "model.city.barrier_police",
     "Mesh": "SM_Barrier_Police",
@@ -19775,7 +19775,7 @@
   {
     "Name": "chase_route_005",
     "Set": "chase_route",
-    "SetFrame": "Scene 2.7's chase, laid over curfew_route (same frame: main_street's world frame, metres, +Y up, -Z north, footway top 0.15, road 0) after dropping its rows scaffold_4, scaffold_5, lot_fence_1, lot_fence_4, okoye_repair: the cordon across Cutler at the bus (chase_cordon_*), the lot fence cut (chase_fence_torn, the squeeze 0.75 x 1.9 m), the lot's party wall (chase_lot_wall, the vault at 0.85 m), the scaffold down across Harlow (chase_scaffold_collapsed, the crawl 1.2 m wide, 1.25 m high), Okoye's door open under two floodlights (chase_okoye_open, chase_flood_*). Written by art/sets/curfew_route.py (its marks and path: --marks).",
+    "SetFrame": "Scene 2.7's chase, laid over curfew_route (same frame: main_street's world frame, metres, +Y up, -Z north, footway top 0.15, road 0) after dropping its rows scaffold_4, scaffold_5, lot_fence_1, lot_fence_4, okoye_repair, checkpoint_barrier_0, checkpoint_barrier_1, checkpoint_barrier_2, checkpoint_street_0, checkpoint_street_1, checkpoint_street_2, main_east_barrier_0, main_east_barrier_1, main_east_barrier_2, checkpoint_works: the cordon across Cutler at the bus (chase_cordon_*), the lot fence cut (chase_fence_torn, the squeeze 0.75 x 1.9 m), the lot's party wall (chase_lot_wall, the vault at 0.85 m), the scaffold down across Harlow (chase_scaffold_collapsed, the crawl 1.2 m wide, 1.25 m high), Okoye's door open under two floodlights (chase_okoye_open, chase_flood_*). Written by art/sets/curfew_route.py (its marks and path: --marks).",
     "Index": 5,
     "Asset": "model.city.cone",
     "Mesh": "SM_Cone",
@@ -19814,7 +19814,7 @@
   {
     "Name": "chase_route_006",
     "Set": "chase_route",
-    "SetFrame": "Scene 2.7's chase, laid over curfew_route (same frame: main_street's world frame, metres, +Y up, -Z north, footway top 0.15, road 0) after dropping its rows scaffold_4, scaffold_5, lot_fence_1, lot_fence_4, okoye_repair: the cordon across Cutler at the bus (chase_cordon_*), the lot fence cut (chase_fence_torn, the squeeze 0.75 x 1.9 m), the lot's party wall (chase_lot_wall, the vault at 0.85 m), the scaffold down across Harlow (chase_scaffold_collapsed, the crawl 1.2 m wide, 1.25 m high), Okoye's door open under two floodlights (chase_okoye_open, chase_flood_*). Written by art/sets/curfew_route.py (its marks and path: --marks).",
+    "SetFrame": "Scene 2.7's chase, laid over curfew_route (same frame: main_street's world frame, metres, +Y up, -Z north, footway top 0.15, road 0) after dropping its rows scaffold_4, scaffold_5, lot_fence_1, lot_fence_4, okoye_repair, checkpoint_barrier_0, checkpoint_barrier_1, checkpoint_barrier_2, checkpoint_street_0, checkpoint_street_1, checkpoint_street_2, main_east_barrier_0, main_east_barrier_1, main_east_barrier_2, checkpoint_works: the cordon across Cutler at the bus (chase_cordon_*), the lot fence cut (chase_fence_torn, the squeeze 0.75 x 1.9 m), the lot's party wall (chase_lot_wall, the vault at 0.85 m), the scaffold down across Harlow (chase_scaffold_collapsed, the crawl 1.2 m wide, 1.25 m high), Okoye's door open under two floodlights (chase_okoye_open, chase_flood_*). Written by art/sets/curfew_route.py (its marks and path: --marks).",
     "Index": 6,
     "Asset": "model.city.cone",
     "Mesh": "SM_Cone",
@@ -19851,20 +19851,20 @@
     "Cell": "3_4"
   },
   {
-    "Name": "chase_route_007",
+    "Name": "chase_route_chase_checkpoint_main_0",
     "Set": "chase_route",
-    "SetFrame": "Scene 2.7's chase, laid over curfew_route (same frame: main_street's world frame, metres, +Y up, -Z north, footway top 0.15, road 0) after dropping its rows scaffold_4, scaffold_5, lot_fence_1, lot_fence_4, okoye_repair: the cordon across Cutler at the bus (chase_cordon_*), the lot fence cut (chase_fence_torn, the squeeze 0.75 x 1.9 m), the lot's party wall (chase_lot_wall, the vault at 0.85 m), the scaffold down across Harlow (chase_scaffold_collapsed, the crawl 1.2 m wide, 1.25 m high), Okoye's door open under two floodlights (chase_okoye_open, chase_flood_*). Written by art/sets/curfew_route.py (its marks and path: --marks).",
+    "SetFrame": "Scene 2.7's chase, laid over curfew_route (same frame: main_street's world frame, metres, +Y up, -Z north, footway top 0.15, road 0) after dropping its rows scaffold_4, scaffold_5, lot_fence_1, lot_fence_4, okoye_repair, checkpoint_barrier_0, checkpoint_barrier_1, checkpoint_barrier_2, checkpoint_street_0, checkpoint_street_1, checkpoint_street_2, main_east_barrier_0, main_east_barrier_1, main_east_barrier_2, checkpoint_works: the cordon across Cutler at the bus (chase_cordon_*), the lot fence cut (chase_fence_torn, the squeeze 0.75 x 1.9 m), the lot's party wall (chase_lot_wall, the vault at 0.85 m), the scaffold down across Harlow (chase_scaffold_collapsed, the crawl 1.2 m wide, 1.25 m high), Okoye's door open under two floodlights (chase_okoye_open, chase_flood_*). Written by art/sets/curfew_route.py (its marks and path: --marks).",
     "Index": 7,
-    "Asset": "model.city.barrier_crowd",
-    "Mesh": "SM_Barrier_Crowd",
+    "Asset": "model.city.barrier_jersey",
+    "Mesh": "SM_Barrier_Jersey",
     "Location": {
-      "X": -2620,
-      "Y": 2160,
+      "X": 5000,
+      "Y": 1950,
       "Z": 0
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 20,
+      "Yaw": 0,
       "Roll": 0
     },
     "Scale": {
@@ -19884,16 +19884,445 @@
     "HasMirror": false,
     "MirrorZCm": 0,
     "Variant": "",
-    "RowName": "",
-    "Tag": "chase_cordon",
+    "RowName": "chase_checkpoint_main_0",
+    "Tag": "chase_checkpoint",
     "CullCellCm": 600,
-    "Cell": "3_4"
+    "Cell": "3_-9"
+  },
+  {
+    "Name": "chase_route_chase_checkpoint_main_1",
+    "Set": "chase_route",
+    "SetFrame": "Scene 2.7's chase, laid over curfew_route (same frame: main_street's world frame, metres, +Y up, -Z north, footway top 0.15, road 0) after dropping its rows scaffold_4, scaffold_5, lot_fence_1, lot_fence_4, okoye_repair, checkpoint_barrier_0, checkpoint_barrier_1, checkpoint_barrier_2, checkpoint_street_0, checkpoint_street_1, checkpoint_street_2, main_east_barrier_0, main_east_barrier_1, main_east_barrier_2, checkpoint_works: the cordon across Cutler at the bus (chase_cordon_*), the lot fence cut (chase_fence_torn, the squeeze 0.75 x 1.9 m), the lot's party wall (chase_lot_wall, the vault at 0.85 m), the scaffold down across Harlow (chase_scaffold_collapsed, the crawl 1.2 m wide, 1.25 m high), Okoye's door open under two floodlights (chase_okoye_open, chase_flood_*). Written by art/sets/curfew_route.py (its marks and path: --marks).",
+    "Index": 8,
+    "Asset": "model.city.barrier_jersey",
+    "Mesh": "SM_Barrier_Jersey",
+    "Location": {
+      "X": 4800,
+      "Y": 1950,
+      "Z": 0
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": 0,
+      "Roll": 0
+    },
+    "Scale": {
+      "X": 1,
+      "Y": 1,
+      "Z": 1
+    },
+    "Collide": true,
+    "Soft": false,
+    "Surface": "",
+    "EmitSlot": "",
+    "HasWater": false,
+    "WaterExtent": {
+      "X": 0,
+      "Y": 0
+    },
+    "HasMirror": false,
+    "MirrorZCm": 0,
+    "Variant": "",
+    "RowName": "chase_checkpoint_main_1",
+    "Tag": "chase_checkpoint",
+    "CullCellCm": 600,
+    "Cell": "3_-8"
+  },
+  {
+    "Name": "chase_route_chase_checkpoint_main_2",
+    "Set": "chase_route",
+    "SetFrame": "Scene 2.7's chase, laid over curfew_route (same frame: main_street's world frame, metres, +Y up, -Z north, footway top 0.15, road 0) after dropping its rows scaffold_4, scaffold_5, lot_fence_1, lot_fence_4, okoye_repair, checkpoint_barrier_0, checkpoint_barrier_1, checkpoint_barrier_2, checkpoint_street_0, checkpoint_street_1, checkpoint_street_2, main_east_barrier_0, main_east_barrier_1, main_east_barrier_2, checkpoint_works: the cordon across Cutler at the bus (chase_cordon_*), the lot fence cut (chase_fence_torn, the squeeze 0.75 x 1.9 m), the lot's party wall (chase_lot_wall, the vault at 0.85 m), the scaffold down across Harlow (chase_scaffold_collapsed, the crawl 1.2 m wide, 1.25 m high), Okoye's door open under two floodlights (chase_okoye_open, chase_flood_*). Written by art/sets/curfew_route.py (its marks and path: --marks).",
+    "Index": 9,
+    "Asset": "model.city.barrier_jersey",
+    "Mesh": "SM_Barrier_Jersey",
+    "Location": {
+      "X": 4600,
+      "Y": 1950,
+      "Z": 0
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": 0,
+      "Roll": 0
+    },
+    "Scale": {
+      "X": 1,
+      "Y": 1,
+      "Z": 1
+    },
+    "Collide": true,
+    "Soft": false,
+    "Surface": "",
+    "EmitSlot": "",
+    "HasWater": false,
+    "WaterExtent": {
+      "X": 0,
+      "Y": 0
+    },
+    "HasMirror": false,
+    "MirrorZCm": 0,
+    "Variant": "",
+    "RowName": "chase_checkpoint_main_2",
+    "Tag": "chase_checkpoint",
+    "CullCellCm": 600,
+    "Cell": "3_-8"
+  },
+  {
+    "Name": "chase_route_chase_checkpoint_main_3",
+    "Set": "chase_route",
+    "SetFrame": "Scene 2.7's chase, laid over curfew_route (same frame: main_street's world frame, metres, +Y up, -Z north, footway top 0.15, road 0) after dropping its rows scaffold_4, scaffold_5, lot_fence_1, lot_fence_4, okoye_repair, checkpoint_barrier_0, checkpoint_barrier_1, checkpoint_barrier_2, checkpoint_street_0, checkpoint_street_1, checkpoint_street_2, main_east_barrier_0, main_east_barrier_1, main_east_barrier_2, checkpoint_works: the cordon across Cutler at the bus (chase_cordon_*), the lot fence cut (chase_fence_torn, the squeeze 0.75 x 1.9 m), the lot's party wall (chase_lot_wall, the vault at 0.85 m), the scaffold down across Harlow (chase_scaffold_collapsed, the crawl 1.2 m wide, 1.25 m high), Okoye's door open under two floodlights (chase_okoye_open, chase_flood_*). Written by art/sets/curfew_route.py (its marks and path: --marks).",
+    "Index": 10,
+    "Asset": "model.city.barrier_jersey",
+    "Mesh": "SM_Barrier_Jersey",
+    "Location": {
+      "X": 4400,
+      "Y": 1950,
+      "Z": 0
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": 0,
+      "Roll": 0
+    },
+    "Scale": {
+      "X": 1,
+      "Y": 1,
+      "Z": 1
+    },
+    "Collide": true,
+    "Soft": false,
+    "Surface": "",
+    "EmitSlot": "",
+    "HasWater": false,
+    "WaterExtent": {
+      "X": 0,
+      "Y": 0
+    },
+    "HasMirror": false,
+    "MirrorZCm": 0,
+    "Variant": "",
+    "RowName": "chase_checkpoint_main_3",
+    "Tag": "chase_checkpoint",
+    "CullCellCm": 600,
+    "Cell": "3_-8"
+  },
+  {
+    "Name": "chase_route_chase_checkpoint_street_0",
+    "Set": "chase_route",
+    "SetFrame": "Scene 2.7's chase, laid over curfew_route (same frame: main_street's world frame, metres, +Y up, -Z north, footway top 0.15, road 0) after dropping its rows scaffold_4, scaffold_5, lot_fence_1, lot_fence_4, okoye_repair, checkpoint_barrier_0, checkpoint_barrier_1, checkpoint_barrier_2, checkpoint_street_0, checkpoint_street_1, checkpoint_street_2, main_east_barrier_0, main_east_barrier_1, main_east_barrier_2, checkpoint_works: the cordon across Cutler at the bus (chase_cordon_*), the lot fence cut (chase_fence_torn, the squeeze 0.75 x 1.9 m), the lot's party wall (chase_lot_wall, the vault at 0.85 m), the scaffold down across Harlow (chase_scaffold_collapsed, the crawl 1.2 m wide, 1.25 m high), Okoye's door open under two floodlights (chase_okoye_open, chase_flood_*). Written by art/sets/curfew_route.py (its marks and path: --marks).",
+    "Index": 11,
+    "Asset": "model.city.barrier_jersey",
+    "Mesh": "SM_Barrier_Jersey",
+    "Location": {
+      "X": 1260,
+      "Y": -300,
+      "Z": 0
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": 90,
+      "Roll": 0
+    },
+    "Scale": {
+      "X": 1,
+      "Y": 1,
+      "Z": 1
+    },
+    "Collide": true,
+    "Soft": false,
+    "Surface": "",
+    "EmitSlot": "",
+    "HasWater": false,
+    "WaterExtent": {
+      "X": 0,
+      "Y": 0
+    },
+    "HasMirror": false,
+    "MirrorZCm": 0,
+    "Variant": "",
+    "RowName": "chase_checkpoint_street_0",
+    "Tag": "chase_checkpoint",
+    "CullCellCm": 600,
+    "Cell": "-1_-3"
+  },
+  {
+    "Name": "chase_route_chase_checkpoint_street_1",
+    "Set": "chase_route",
+    "SetFrame": "Scene 2.7's chase, laid over curfew_route (same frame: main_street's world frame, metres, +Y up, -Z north, footway top 0.15, road 0) after dropping its rows scaffold_4, scaffold_5, lot_fence_1, lot_fence_4, okoye_repair, checkpoint_barrier_0, checkpoint_barrier_1, checkpoint_barrier_2, checkpoint_street_0, checkpoint_street_1, checkpoint_street_2, main_east_barrier_0, main_east_barrier_1, main_east_barrier_2, checkpoint_works: the cordon across Cutler at the bus (chase_cordon_*), the lot fence cut (chase_fence_torn, the squeeze 0.75 x 1.9 m), the lot's party wall (chase_lot_wall, the vault at 0.85 m), the scaffold down across Harlow (chase_scaffold_collapsed, the crawl 1.2 m wide, 1.25 m high), Okoye's door open under two floodlights (chase_okoye_open, chase_flood_*). Written by art/sets/curfew_route.py (its marks and path: --marks).",
+    "Index": 12,
+    "Asset": "model.city.barrier_jersey",
+    "Mesh": "SM_Barrier_Jersey",
+    "Location": {
+      "X": 1260,
+      "Y": -100,
+      "Z": 0
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": 90,
+      "Roll": 0
+    },
+    "Scale": {
+      "X": 1,
+      "Y": 1,
+      "Z": 1
+    },
+    "Collide": true,
+    "Soft": false,
+    "Surface": "",
+    "EmitSlot": "",
+    "HasWater": false,
+    "WaterExtent": {
+      "X": 0,
+      "Y": 0
+    },
+    "HasMirror": false,
+    "MirrorZCm": 0,
+    "Variant": "",
+    "RowName": "chase_checkpoint_street_1",
+    "Tag": "chase_checkpoint",
+    "CullCellCm": 600,
+    "Cell": "-1_-3"
+  },
+  {
+    "Name": "chase_route_chase_checkpoint_street_2",
+    "Set": "chase_route",
+    "SetFrame": "Scene 2.7's chase, laid over curfew_route (same frame: main_street's world frame, metres, +Y up, -Z north, footway top 0.15, road 0) after dropping its rows scaffold_4, scaffold_5, lot_fence_1, lot_fence_4, okoye_repair, checkpoint_barrier_0, checkpoint_barrier_1, checkpoint_barrier_2, checkpoint_street_0, checkpoint_street_1, checkpoint_street_2, main_east_barrier_0, main_east_barrier_1, main_east_barrier_2, checkpoint_works: the cordon across Cutler at the bus (chase_cordon_*), the lot fence cut (chase_fence_torn, the squeeze 0.75 x 1.9 m), the lot's party wall (chase_lot_wall, the vault at 0.85 m), the scaffold down across Harlow (chase_scaffold_collapsed, the crawl 1.2 m wide, 1.25 m high), Okoye's door open under two floodlights (chase_okoye_open, chase_flood_*). Written by art/sets/curfew_route.py (its marks and path: --marks).",
+    "Index": 13,
+    "Asset": "model.city.barrier_jersey",
+    "Mesh": "SM_Barrier_Jersey",
+    "Location": {
+      "X": 1260,
+      "Y": 100,
+      "Z": 0
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": 90,
+      "Roll": 0
+    },
+    "Scale": {
+      "X": 1,
+      "Y": 1,
+      "Z": 1
+    },
+    "Collide": true,
+    "Soft": false,
+    "Surface": "",
+    "EmitSlot": "",
+    "HasWater": false,
+    "WaterExtent": {
+      "X": 0,
+      "Y": 0
+    },
+    "HasMirror": false,
+    "MirrorZCm": 0,
+    "Variant": "",
+    "RowName": "chase_checkpoint_street_2",
+    "Tag": "chase_checkpoint",
+    "CullCellCm": 600,
+    "Cell": "0_-3"
+  },
+  {
+    "Name": "chase_route_chase_checkpoint_street_3",
+    "Set": "chase_route",
+    "SetFrame": "Scene 2.7's chase, laid over curfew_route (same frame: main_street's world frame, metres, +Y up, -Z north, footway top 0.15, road 0) after dropping its rows scaffold_4, scaffold_5, lot_fence_1, lot_fence_4, okoye_repair, checkpoint_barrier_0, checkpoint_barrier_1, checkpoint_barrier_2, checkpoint_street_0, checkpoint_street_1, checkpoint_street_2, main_east_barrier_0, main_east_barrier_1, main_east_barrier_2, checkpoint_works: the cordon across Cutler at the bus (chase_cordon_*), the lot fence cut (chase_fence_torn, the squeeze 0.75 x 1.9 m), the lot's party wall (chase_lot_wall, the vault at 0.85 m), the scaffold down across Harlow (chase_scaffold_collapsed, the crawl 1.2 m wide, 1.25 m high), Okoye's door open under two floodlights (chase_okoye_open, chase_flood_*). Written by art/sets/curfew_route.py (its marks and path: --marks).",
+    "Index": 14,
+    "Asset": "model.city.barrier_jersey",
+    "Mesh": "SM_Barrier_Jersey",
+    "Location": {
+      "X": 1260,
+      "Y": 300,
+      "Z": 0
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": 90,
+      "Roll": 0
+    },
+    "Scale": {
+      "X": 1,
+      "Y": 1,
+      "Z": 1
+    },
+    "Collide": true,
+    "Soft": false,
+    "Surface": "",
+    "EmitSlot": "",
+    "HasWater": false,
+    "WaterExtent": {
+      "X": 0,
+      "Y": 0
+    },
+    "HasMirror": false,
+    "MirrorZCm": 0,
+    "Variant": "",
+    "RowName": "chase_checkpoint_street_3",
+    "Tag": "chase_checkpoint",
+    "CullCellCm": 600,
+    "Cell": "0_-3"
+  },
+  {
+    "Name": "chase_route_chase_checkpoint_east_0",
+    "Set": "chase_route",
+    "SetFrame": "Scene 2.7's chase, laid over curfew_route (same frame: main_street's world frame, metres, +Y up, -Z north, footway top 0.15, road 0) after dropping its rows scaffold_4, scaffold_5, lot_fence_1, lot_fence_4, okoye_repair, checkpoint_barrier_0, checkpoint_barrier_1, checkpoint_barrier_2, checkpoint_street_0, checkpoint_street_1, checkpoint_street_2, main_east_barrier_0, main_east_barrier_1, main_east_barrier_2, checkpoint_works: the cordon across Cutler at the bus (chase_cordon_*), the lot fence cut (chase_fence_torn, the squeeze 0.75 x 1.9 m), the lot's party wall (chase_lot_wall, the vault at 0.85 m), the scaffold down across Harlow (chase_scaffold_collapsed, the crawl 1.2 m wide, 1.25 m high), Okoye's door open under two floodlights (chase_okoye_open, chase_flood_*). Written by art/sets/curfew_route.py (its marks and path: --marks).",
+    "Index": 15,
+    "Asset": "model.city.barrier_jersey",
+    "Mesh": "SM_Barrier_Jersey",
+    "Location": {
+      "X": 5000,
+      "Y": 5900,
+      "Z": 0
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": 180,
+      "Roll": 0
+    },
+    "Scale": {
+      "X": 1,
+      "Y": 1,
+      "Z": 1
+    },
+    "Collide": true,
+    "Soft": false,
+    "Surface": "",
+    "EmitSlot": "",
+    "HasWater": false,
+    "WaterExtent": {
+      "X": 0,
+      "Y": 0
+    },
+    "HasMirror": false,
+    "MirrorZCm": 0,
+    "Variant": "",
+    "RowName": "chase_checkpoint_east_0",
+    "Tag": "chase_checkpoint",
+    "CullCellCm": 600,
+    "Cell": "9_-9"
+  },
+  {
+    "Name": "chase_route_chase_checkpoint_east_1",
+    "Set": "chase_route",
+    "SetFrame": "Scene 2.7's chase, laid over curfew_route (same frame: main_street's world frame, metres, +Y up, -Z north, footway top 0.15, road 0) after dropping its rows scaffold_4, scaffold_5, lot_fence_1, lot_fence_4, okoye_repair, checkpoint_barrier_0, checkpoint_barrier_1, checkpoint_barrier_2, checkpoint_street_0, checkpoint_street_1, checkpoint_street_2, main_east_barrier_0, main_east_barrier_1, main_east_barrier_2, checkpoint_works: the cordon across Cutler at the bus (chase_cordon_*), the lot fence cut (chase_fence_torn, the squeeze 0.75 x 1.9 m), the lot's party wall (chase_lot_wall, the vault at 0.85 m), the scaffold down across Harlow (chase_scaffold_collapsed, the crawl 1.2 m wide, 1.25 m high), Okoye's door open under two floodlights (chase_okoye_open, chase_flood_*). Written by art/sets/curfew_route.py (its marks and path: --marks).",
+    "Index": 16,
+    "Asset": "model.city.barrier_jersey",
+    "Mesh": "SM_Barrier_Jersey",
+    "Location": {
+      "X": 4800,
+      "Y": 5900,
+      "Z": 0
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": 180,
+      "Roll": 0
+    },
+    "Scale": {
+      "X": 1,
+      "Y": 1,
+      "Z": 1
+    },
+    "Collide": true,
+    "Soft": false,
+    "Surface": "",
+    "EmitSlot": "",
+    "HasWater": false,
+    "WaterExtent": {
+      "X": 0,
+      "Y": 0
+    },
+    "HasMirror": false,
+    "MirrorZCm": 0,
+    "Variant": "",
+    "RowName": "chase_checkpoint_east_1",
+    "Tag": "chase_checkpoint",
+    "CullCellCm": 600,
+    "Cell": "9_-8"
+  },
+  {
+    "Name": "chase_route_chase_checkpoint_east_2",
+    "Set": "chase_route",
+    "SetFrame": "Scene 2.7's chase, laid over curfew_route (same frame: main_street's world frame, metres, +Y up, -Z north, footway top 0.15, road 0) after dropping its rows scaffold_4, scaffold_5, lot_fence_1, lot_fence_4, okoye_repair, checkpoint_barrier_0, checkpoint_barrier_1, checkpoint_barrier_2, checkpoint_street_0, checkpoint_street_1, checkpoint_street_2, main_east_barrier_0, main_east_barrier_1, main_east_barrier_2, checkpoint_works: the cordon across Cutler at the bus (chase_cordon_*), the lot fence cut (chase_fence_torn, the squeeze 0.75 x 1.9 m), the lot's party wall (chase_lot_wall, the vault at 0.85 m), the scaffold down across Harlow (chase_scaffold_collapsed, the crawl 1.2 m wide, 1.25 m high), Okoye's door open under two floodlights (chase_okoye_open, chase_flood_*). Written by art/sets/curfew_route.py (its marks and path: --marks).",
+    "Index": 17,
+    "Asset": "model.city.barrier_jersey",
+    "Mesh": "SM_Barrier_Jersey",
+    "Location": {
+      "X": 4600,
+      "Y": 5900,
+      "Z": 0
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": 180,
+      "Roll": 0
+    },
+    "Scale": {
+      "X": 1,
+      "Y": 1,
+      "Z": 1
+    },
+    "Collide": true,
+    "Soft": false,
+    "Surface": "",
+    "EmitSlot": "",
+    "HasWater": false,
+    "WaterExtent": {
+      "X": 0,
+      "Y": 0
+    },
+    "HasMirror": false,
+    "MirrorZCm": 0,
+    "Variant": "",
+    "RowName": "chase_checkpoint_east_2",
+    "Tag": "chase_checkpoint",
+    "CullCellCm": 600,
+    "Cell": "9_-8"
+  },
+  {
+    "Name": "chase_route_chase_checkpoint_east_3",
+    "Set": "chase_route",
+    "SetFrame": "Scene 2.7's chase, laid over curfew_route (same frame: main_street's world frame, metres, +Y up, -Z north, footway top 0.15, road 0) after dropping its rows scaffold_4, scaffold_5, lot_fence_1, lot_fence_4, okoye_repair, checkpoint_barrier_0, checkpoint_barrier_1, checkpoint_barrier_2, checkpoint_street_0, checkpoint_street_1, checkpoint_street_2, main_east_barrier_0, main_east_barrier_1, main_east_barrier_2, checkpoint_works: the cordon across Cutler at the bus (chase_cordon_*), the lot fence cut (chase_fence_torn, the squeeze 0.75 x 1.9 m), the lot's party wall (chase_lot_wall, the vault at 0.85 m), the scaffold down across Harlow (chase_scaffold_collapsed, the crawl 1.2 m wide, 1.25 m high), Okoye's door open under two floodlights (chase_okoye_open, chase_flood_*). Written by art/sets/curfew_route.py (its marks and path: --marks).",
+    "Index": 18,
+    "Asset": "model.city.barrier_jersey",
+    "Mesh": "SM_Barrier_Jersey",
+    "Location": {
+      "X": 4400,
+      "Y": 5900,
+      "Z": 0
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": 180,
+      "Roll": 0
+    },
+    "Scale": {
+      "X": 1,
+      "Y": 1,
+      "Z": 1
+    },
+    "Collide": true,
+    "Soft": false,
+    "Surface": "",
+    "EmitSlot": "",
+    "HasWater": false,
+    "WaterExtent": {
+      "X": 0,
+      "Y": 0
+    },
+    "HasMirror": false,
+    "MirrorZCm": 0,
+    "Variant": "",
+    "RowName": "chase_checkpoint_east_3",
+    "Tag": "chase_checkpoint",
+    "CullCellCm": 600,
+    "Cell": "9_-8"
   },
   {
     "Name": "chase_route_chase_fence_torn",
     "Set": "chase_route",
-    "SetFrame": "Scene 2.7's chase, laid over curfew_route (same frame: main_street's world frame, metres, +Y up, -Z north, footway top 0.15, road 0) after dropping its rows scaffold_4, scaffold_5, lot_fence_1, lot_fence_4, okoye_repair: the cordon across Cutler at the bus (chase_cordon_*), the lot fence cut (chase_fence_torn, the squeeze 0.75 x 1.9 m), the lot's party wall (chase_lot_wall, the vault at 0.85 m), the scaffold down across Harlow (chase_scaffold_collapsed, the crawl 1.2 m wide, 1.25 m high), Okoye's door open under two floodlights (chase_okoye_open, chase_flood_*). Written by art/sets/curfew_route.py (its marks and path: --marks).",
-    "Index": 8,
+    "SetFrame": "Scene 2.7's chase, laid over curfew_route (same frame: main_street's world frame, metres, +Y up, -Z north, footway top 0.15, road 0) after dropping its rows scaffold_4, scaffold_5, lot_fence_1, lot_fence_4, okoye_repair, checkpoint_barrier_0, checkpoint_barrier_1, checkpoint_barrier_2, checkpoint_street_0, checkpoint_street_1, checkpoint_street_2, main_east_barrier_0, main_east_barrier_1, main_east_barrier_2, checkpoint_works: the cordon across Cutler at the bus (chase_cordon_*), the lot fence cut (chase_fence_torn, the squeeze 0.75 x 1.9 m), the lot's party wall (chase_lot_wall, the vault at 0.85 m), the scaffold down across Harlow (chase_scaffold_collapsed, the crawl 1.2 m wide, 1.25 m high), Okoye's door open under two floodlights (chase_okoye_open, chase_flood_*). Written by art/sets/curfew_route.py (its marks and path: --marks).",
+    "Index": 19,
     "Asset": "model.city.fence_torn",
     "Mesh": "SM_Fence_Torn",
     "Location": {
@@ -19931,8 +20360,8 @@
   {
     "Name": "chase_route_chase_lot_wall",
     "Set": "chase_route",
-    "SetFrame": "Scene 2.7's chase, laid over curfew_route (same frame: main_street's world frame, metres, +Y up, -Z north, footway top 0.15, road 0) after dropping its rows scaffold_4, scaffold_5, lot_fence_1, lot_fence_4, okoye_repair: the cordon across Cutler at the bus (chase_cordon_*), the lot fence cut (chase_fence_torn, the squeeze 0.75 x 1.9 m), the lot's party wall (chase_lot_wall, the vault at 0.85 m), the scaffold down across Harlow (chase_scaffold_collapsed, the crawl 1.2 m wide, 1.25 m high), Okoye's door open under two floodlights (chase_okoye_open, chase_flood_*). Written by art/sets/curfew_route.py (its marks and path: --marks).",
-    "Index": 9,
+    "SetFrame": "Scene 2.7's chase, laid over curfew_route (same frame: main_street's world frame, metres, +Y up, -Z north, footway top 0.15, road 0) after dropping its rows scaffold_4, scaffold_5, lot_fence_1, lot_fence_4, okoye_repair, checkpoint_barrier_0, checkpoint_barrier_1, checkpoint_barrier_2, checkpoint_street_0, checkpoint_street_1, checkpoint_street_2, main_east_barrier_0, main_east_barrier_1, main_east_barrier_2, checkpoint_works: the cordon across Cutler at the bus (chase_cordon_*), the lot fence cut (chase_fence_torn, the squeeze 0.75 x 1.9 m), the lot's party wall (chase_lot_wall, the vault at 0.85 m), the scaffold down across Harlow (chase_scaffold_collapsed, the crawl 1.2 m wide, 1.25 m high), Okoye's door open under two floodlights (chase_okoye_open, chase_flood_*). Written by art/sets/curfew_route.py (its marks and path: --marks).",
+    "Index": 20,
     "Asset": "model.city.lot_wall",
     "Mesh": "SM_LotWall",
     "Location": {
@@ -19968,10 +20397,10 @@
     "Cell": "2_6"
   },
   {
-    "Name": "chase_route_010",
+    "Name": "chase_route_021",
     "Set": "chase_route",
-    "SetFrame": "Scene 2.7's chase, laid over curfew_route (same frame: main_street's world frame, metres, +Y up, -Z north, footway top 0.15, road 0) after dropping its rows scaffold_4, scaffold_5, lot_fence_1, lot_fence_4, okoye_repair: the cordon across Cutler at the bus (chase_cordon_*), the lot fence cut (chase_fence_torn, the squeeze 0.75 x 1.9 m), the lot's party wall (chase_lot_wall, the vault at 0.85 m), the scaffold down across Harlow (chase_scaffold_collapsed, the crawl 1.2 m wide, 1.25 m high), Okoye's door open under two floodlights (chase_okoye_open, chase_flood_*). Written by art/sets/curfew_route.py (its marks and path: --marks).",
-    "Index": 10,
+    "SetFrame": "Scene 2.7's chase, laid over curfew_route (same frame: main_street's world frame, metres, +Y up, -Z north, footway top 0.15, road 0) after dropping its rows scaffold_4, scaffold_5, lot_fence_1, lot_fence_4, okoye_repair, checkpoint_barrier_0, checkpoint_barrier_1, checkpoint_barrier_2, checkpoint_street_0, checkpoint_street_1, checkpoint_street_2, main_east_barrier_0, main_east_barrier_1, main_east_barrier_2, checkpoint_works: the cordon across Cutler at the bus (chase_cordon_*), the lot fence cut (chase_fence_torn, the squeeze 0.75 x 1.9 m), the lot's party wall (chase_lot_wall, the vault at 0.85 m), the scaffold down across Harlow (chase_scaffold_collapsed, the crawl 1.2 m wide, 1.25 m high), Okoye's door open under two floodlights (chase_okoye_open, chase_flood_*). Written by art/sets/curfew_route.py (its marks and path: --marks).",
+    "Index": 21,
     "Asset": "model.city.pavement_4",
     "Mesh": "SM_Pavement_4",
     "Location": {
@@ -20007,10 +20436,10 @@
     "Cell": "1_6"
   },
   {
-    "Name": "chase_route_011",
+    "Name": "chase_route_022",
     "Set": "chase_route",
-    "SetFrame": "Scene 2.7's chase, laid over curfew_route (same frame: main_street's world frame, metres, +Y up, -Z north, footway top 0.15, road 0) after dropping its rows scaffold_4, scaffold_5, lot_fence_1, lot_fence_4, okoye_repair: the cordon across Cutler at the bus (chase_cordon_*), the lot fence cut (chase_fence_torn, the squeeze 0.75 x 1.9 m), the lot's party wall (chase_lot_wall, the vault at 0.85 m), the scaffold down across Harlow (chase_scaffold_collapsed, the crawl 1.2 m wide, 1.25 m high), Okoye's door open under two floodlights (chase_okoye_open, chase_flood_*). Written by art/sets/curfew_route.py (its marks and path: --marks).",
-    "Index": 11,
+    "SetFrame": "Scene 2.7's chase, laid over curfew_route (same frame: main_street's world frame, metres, +Y up, -Z north, footway top 0.15, road 0) after dropping its rows scaffold_4, scaffold_5, lot_fence_1, lot_fence_4, okoye_repair, checkpoint_barrier_0, checkpoint_barrier_1, checkpoint_barrier_2, checkpoint_street_0, checkpoint_street_1, checkpoint_street_2, main_east_barrier_0, main_east_barrier_1, main_east_barrier_2, checkpoint_works: the cordon across Cutler at the bus (chase_cordon_*), the lot fence cut (chase_fence_torn, the squeeze 0.75 x 1.9 m), the lot's party wall (chase_lot_wall, the vault at 0.85 m), the scaffold down across Harlow (chase_scaffold_collapsed, the crawl 1.2 m wide, 1.25 m high), Okoye's door open under two floodlights (chase_okoye_open, chase_flood_*). Written by art/sets/curfew_route.py (its marks and path: --marks).",
+    "Index": 22,
     "Asset": "model.city.pavement_4",
     "Mesh": "SM_Pavement_4",
     "Location": {
@@ -20046,10 +20475,10 @@
     "Cell": "2_6"
   },
   {
-    "Name": "chase_route_012",
+    "Name": "chase_route_023",
     "Set": "chase_route",
-    "SetFrame": "Scene 2.7's chase, laid over curfew_route (same frame: main_street's world frame, metres, +Y up, -Z north, footway top 0.15, road 0) after dropping its rows scaffold_4, scaffold_5, lot_fence_1, lot_fence_4, okoye_repair: the cordon across Cutler at the bus (chase_cordon_*), the lot fence cut (chase_fence_torn, the squeeze 0.75 x 1.9 m), the lot's party wall (chase_lot_wall, the vault at 0.85 m), the scaffold down across Harlow (chase_scaffold_collapsed, the crawl 1.2 m wide, 1.25 m high), Okoye's door open under two floodlights (chase_okoye_open, chase_flood_*). Written by art/sets/curfew_route.py (its marks and path: --marks).",
-    "Index": 12,
+    "SetFrame": "Scene 2.7's chase, laid over curfew_route (same frame: main_street's world frame, metres, +Y up, -Z north, footway top 0.15, road 0) after dropping its rows scaffold_4, scaffold_5, lot_fence_1, lot_fence_4, okoye_repair, checkpoint_barrier_0, checkpoint_barrier_1, checkpoint_barrier_2, checkpoint_street_0, checkpoint_street_1, checkpoint_street_2, main_east_barrier_0, main_east_barrier_1, main_east_barrier_2, checkpoint_works: the cordon across Cutler at the bus (chase_cordon_*), the lot fence cut (chase_fence_torn, the squeeze 0.75 x 1.9 m), the lot's party wall (chase_lot_wall, the vault at 0.85 m), the scaffold down across Harlow (chase_scaffold_collapsed, the crawl 1.2 m wide, 1.25 m high), Okoye's door open under two floodlights (chase_okoye_open, chase_flood_*). Written by art/sets/curfew_route.py (its marks and path: --marks).",
+    "Index": 23,
     "Asset": "model.city.pavement_4",
     "Mesh": "SM_Pavement_4",
     "Location": {
@@ -20085,10 +20514,10 @@
     "Cell": "3_6"
   },
   {
-    "Name": "chase_route_013",
+    "Name": "chase_route_024",
     "Set": "chase_route",
-    "SetFrame": "Scene 2.7's chase, laid over curfew_route (same frame: main_street's world frame, metres, +Y up, -Z north, footway top 0.15, road 0) after dropping its rows scaffold_4, scaffold_5, lot_fence_1, lot_fence_4, okoye_repair: the cordon across Cutler at the bus (chase_cordon_*), the lot fence cut (chase_fence_torn, the squeeze 0.75 x 1.9 m), the lot's party wall (chase_lot_wall, the vault at 0.85 m), the scaffold down across Harlow (chase_scaffold_collapsed, the crawl 1.2 m wide, 1.25 m high), Okoye's door open under two floodlights (chase_okoye_open, chase_flood_*). Written by art/sets/curfew_route.py (its marks and path: --marks).",
-    "Index": 13,
+    "SetFrame": "Scene 2.7's chase, laid over curfew_route (same frame: main_street's world frame, metres, +Y up, -Z north, footway top 0.15, road 0) after dropping its rows scaffold_4, scaffold_5, lot_fence_1, lot_fence_4, okoye_repair, checkpoint_barrier_0, checkpoint_barrier_1, checkpoint_barrier_2, checkpoint_street_0, checkpoint_street_1, checkpoint_street_2, main_east_barrier_0, main_east_barrier_1, main_east_barrier_2, checkpoint_works: the cordon across Cutler at the bus (chase_cordon_*), the lot fence cut (chase_fence_torn, the squeeze 0.75 x 1.9 m), the lot's party wall (chase_lot_wall, the vault at 0.85 m), the scaffold down across Harlow (chase_scaffold_collapsed, the crawl 1.2 m wide, 1.25 m high), Okoye's door open under two floodlights (chase_okoye_open, chase_flood_*). Written by art/sets/curfew_route.py (its marks and path: --marks).",
+    "Index": 24,
     "Asset": "model.city.pavement_4",
     "Mesh": "SM_Pavement_4",
     "Location": {
@@ -20126,8 +20555,8 @@
   {
     "Name": "chase_route_chase_lot_shut_w",
     "Set": "chase_route",
-    "SetFrame": "Scene 2.7's chase, laid over curfew_route (same frame: main_street's world frame, metres, +Y up, -Z north, footway top 0.15, road 0) after dropping its rows scaffold_4, scaffold_5, lot_fence_1, lot_fence_4, okoye_repair: the cordon across Cutler at the bus (chase_cordon_*), the lot fence cut (chase_fence_torn, the squeeze 0.75 x 1.9 m), the lot's party wall (chase_lot_wall, the vault at 0.85 m), the scaffold down across Harlow (chase_scaffold_collapsed, the crawl 1.2 m wide, 1.25 m high), Okoye's door open under two floodlights (chase_okoye_open, chase_flood_*). Written by art/sets/curfew_route.py (its marks and path: --marks).",
-    "Index": 14,
+    "SetFrame": "Scene 2.7's chase, laid over curfew_route (same frame: main_street's world frame, metres, +Y up, -Z north, footway top 0.15, road 0) after dropping its rows scaffold_4, scaffold_5, lot_fence_1, lot_fence_4, okoye_repair, checkpoint_barrier_0, checkpoint_barrier_1, checkpoint_barrier_2, checkpoint_street_0, checkpoint_street_1, checkpoint_street_2, main_east_barrier_0, main_east_barrier_1, main_east_barrier_2, checkpoint_works: the cordon across Cutler at the bus (chase_cordon_*), the lot fence cut (chase_fence_torn, the squeeze 0.75 x 1.9 m), the lot's party wall (chase_lot_wall, the vault at 0.85 m), the scaffold down across Harlow (chase_scaffold_collapsed, the crawl 1.2 m wide, 1.25 m high), Okoye's door open under two floodlights (chase_okoye_open, chase_flood_*). Written by art/sets/curfew_route.py (its marks and path: --marks).",
+    "Index": 25,
     "Asset": "model.city.hoarding",
     "Mesh": "SM_Hoarding",
     "Location": {
@@ -20165,8 +20594,8 @@
   {
     "Name": "chase_route_chase_lot_shut_e",
     "Set": "chase_route",
-    "SetFrame": "Scene 2.7's chase, laid over curfew_route (same frame: main_street's world frame, metres, +Y up, -Z north, footway top 0.15, road 0) after dropping its rows scaffold_4, scaffold_5, lot_fence_1, lot_fence_4, okoye_repair: the cordon across Cutler at the bus (chase_cordon_*), the lot fence cut (chase_fence_torn, the squeeze 0.75 x 1.9 m), the lot's party wall (chase_lot_wall, the vault at 0.85 m), the scaffold down across Harlow (chase_scaffold_collapsed, the crawl 1.2 m wide, 1.25 m high), Okoye's door open under two floodlights (chase_okoye_open, chase_flood_*). Written by art/sets/curfew_route.py (its marks and path: --marks).",
-    "Index": 15,
+    "SetFrame": "Scene 2.7's chase, laid over curfew_route (same frame: main_street's world frame, metres, +Y up, -Z north, footway top 0.15, road 0) after dropping its rows scaffold_4, scaffold_5, lot_fence_1, lot_fence_4, okoye_repair, checkpoint_barrier_0, checkpoint_barrier_1, checkpoint_barrier_2, checkpoint_street_0, checkpoint_street_1, checkpoint_street_2, main_east_barrier_0, main_east_barrier_1, main_east_barrier_2, checkpoint_works: the cordon across Cutler at the bus (chase_cordon_*), the lot fence cut (chase_fence_torn, the squeeze 0.75 x 1.9 m), the lot's party wall (chase_lot_wall, the vault at 0.85 m), the scaffold down across Harlow (chase_scaffold_collapsed, the crawl 1.2 m wide, 1.25 m high), Okoye's door open under two floodlights (chase_okoye_open, chase_flood_*). Written by art/sets/curfew_route.py (its marks and path: --marks).",
+    "Index": 26,
     "Asset": "model.city.hoarding",
     "Mesh": "SM_Hoarding",
     "Location": {
@@ -20204,8 +20633,8 @@
   {
     "Name": "chase_route_chase_scaffold_collapsed",
     "Set": "chase_route",
-    "SetFrame": "Scene 2.7's chase, laid over curfew_route (same frame: main_street's world frame, metres, +Y up, -Z north, footway top 0.15, road 0) after dropping its rows scaffold_4, scaffold_5, lot_fence_1, lot_fence_4, okoye_repair: the cordon across Cutler at the bus (chase_cordon_*), the lot fence cut (chase_fence_torn, the squeeze 0.75 x 1.9 m), the lot's party wall (chase_lot_wall, the vault at 0.85 m), the scaffold down across Harlow (chase_scaffold_collapsed, the crawl 1.2 m wide, 1.25 m high), Okoye's door open under two floodlights (chase_okoye_open, chase_flood_*). Written by art/sets/curfew_route.py (its marks and path: --marks).",
-    "Index": 16,
+    "SetFrame": "Scene 2.7's chase, laid over curfew_route (same frame: main_street's world frame, metres, +Y up, -Z north, footway top 0.15, road 0) after dropping its rows scaffold_4, scaffold_5, lot_fence_1, lot_fence_4, okoye_repair, checkpoint_barrier_0, checkpoint_barrier_1, checkpoint_barrier_2, checkpoint_street_0, checkpoint_street_1, checkpoint_street_2, main_east_barrier_0, main_east_barrier_1, main_east_barrier_2, checkpoint_works: the cordon across Cutler at the bus (chase_cordon_*), the lot fence cut (chase_fence_torn, the squeeze 0.75 x 1.9 m), the lot's party wall (chase_lot_wall, the vault at 0.85 m), the scaffold down across Harlow (chase_scaffold_collapsed, the crawl 1.2 m wide, 1.25 m high), Okoye's door open under two floodlights (chase_okoye_open, chase_flood_*). Written by art/sets/curfew_route.py (its marks and path: --marks).",
+    "Index": 27,
     "Asset": "model.city.scaffold_collapsed",
     "Mesh": "SM_Scaffold_Collapsed",
     "Location": {
@@ -20243,8 +20672,8 @@
   {
     "Name": "chase_route_chase_okoye_open",
     "Set": "chase_route",
-    "SetFrame": "Scene 2.7's chase, laid over curfew_route (same frame: main_street's world frame, metres, +Y up, -Z north, footway top 0.15, road 0) after dropping its rows scaffold_4, scaffold_5, lot_fence_1, lot_fence_4, okoye_repair: the cordon across Cutler at the bus (chase_cordon_*), the lot fence cut (chase_fence_torn, the squeeze 0.75 x 1.9 m), the lot's party wall (chase_lot_wall, the vault at 0.85 m), the scaffold down across Harlow (chase_scaffold_collapsed, the crawl 1.2 m wide, 1.25 m high), Okoye's door open under two floodlights (chase_okoye_open, chase_flood_*). Written by art/sets/curfew_route.py (its marks and path: --marks).",
-    "Index": 17,
+    "SetFrame": "Scene 2.7's chase, laid over curfew_route (same frame: main_street's world frame, metres, +Y up, -Z north, footway top 0.15, road 0) after dropping its rows scaffold_4, scaffold_5, lot_fence_1, lot_fence_4, okoye_repair, checkpoint_barrier_0, checkpoint_barrier_1, checkpoint_barrier_2, checkpoint_street_0, checkpoint_street_1, checkpoint_street_2, main_east_barrier_0, main_east_barrier_1, main_east_barrier_2, checkpoint_works: the cordon across Cutler at the bus (chase_cordon_*), the lot fence cut (chase_fence_torn, the squeeze 0.75 x 1.9 m), the lot's party wall (chase_lot_wall, the vault at 0.85 m), the scaffold down across Harlow (chase_scaffold_collapsed, the crawl 1.2 m wide, 1.25 m high), Okoye's door open under two floodlights (chase_okoye_open, chase_flood_*). Written by art/sets/curfew_route.py (its marks and path: --marks).",
+    "Index": 28,
     "Asset": "model.city.okoye_repair_open",
     "Mesh": "SM_OkoyeRepair_Open",
     "Location": {
@@ -20282,8 +20711,8 @@
   {
     "Name": "chase_route_chase_flood_w",
     "Set": "chase_route",
-    "SetFrame": "Scene 2.7's chase, laid over curfew_route (same frame: main_street's world frame, metres, +Y up, -Z north, footway top 0.15, road 0) after dropping its rows scaffold_4, scaffold_5, lot_fence_1, lot_fence_4, okoye_repair: the cordon across Cutler at the bus (chase_cordon_*), the lot fence cut (chase_fence_torn, the squeeze 0.75 x 1.9 m), the lot's party wall (chase_lot_wall, the vault at 0.85 m), the scaffold down across Harlow (chase_scaffold_collapsed, the crawl 1.2 m wide, 1.25 m high), Okoye's door open under two floodlights (chase_okoye_open, chase_flood_*). Written by art/sets/curfew_route.py (its marks and path: --marks).",
-    "Index": 18,
+    "SetFrame": "Scene 2.7's chase, laid over curfew_route (same frame: main_street's world frame, metres, +Y up, -Z north, footway top 0.15, road 0) after dropping its rows scaffold_4, scaffold_5, lot_fence_1, lot_fence_4, okoye_repair, checkpoint_barrier_0, checkpoint_barrier_1, checkpoint_barrier_2, checkpoint_street_0, checkpoint_street_1, checkpoint_street_2, main_east_barrier_0, main_east_barrier_1, main_east_barrier_2, checkpoint_works: the cordon across Cutler at the bus (chase_cordon_*), the lot fence cut (chase_fence_torn, the squeeze 0.75 x 1.9 m), the lot's party wall (chase_lot_wall, the vault at 0.85 m), the scaffold down across Harlow (chase_scaffold_collapsed, the crawl 1.2 m wide, 1.25 m high), Okoye's door open under two floodlights (chase_okoye_open, chase_flood_*). Written by art/sets/curfew_route.py (its marks and path: --marks).",
+    "Index": 29,
     "Asset": "model.city.floodlight",
     "Mesh": "SM_Floodlight",
     "Location": {
@@ -20321,8 +20750,8 @@
   {
     "Name": "chase_route_chase_flood_e",
     "Set": "chase_route",
-    "SetFrame": "Scene 2.7's chase, laid over curfew_route (same frame: main_street's world frame, metres, +Y up, -Z north, footway top 0.15, road 0) after dropping its rows scaffold_4, scaffold_5, lot_fence_1, lot_fence_4, okoye_repair: the cordon across Cutler at the bus (chase_cordon_*), the lot fence cut (chase_fence_torn, the squeeze 0.75 x 1.9 m), the lot's party wall (chase_lot_wall, the vault at 0.85 m), the scaffold down across Harlow (chase_scaffold_collapsed, the crawl 1.2 m wide, 1.25 m high), Okoye's door open under two floodlights (chase_okoye_open, chase_flood_*). Written by art/sets/curfew_route.py (its marks and path: --marks).",
-    "Index": 19,
+    "SetFrame": "Scene 2.7's chase, laid over curfew_route (same frame: main_street's world frame, metres, +Y up, -Z north, footway top 0.15, road 0) after dropping its rows scaffold_4, scaffold_5, lot_fence_1, lot_fence_4, okoye_repair, checkpoint_barrier_0, checkpoint_barrier_1, checkpoint_barrier_2, checkpoint_street_0, checkpoint_street_1, checkpoint_street_2, main_east_barrier_0, main_east_barrier_1, main_east_barrier_2, checkpoint_works: the cordon across Cutler at the bus (chase_cordon_*), the lot fence cut (chase_fence_torn, the squeeze 0.75 x 1.9 m), the lot's party wall (chase_lot_wall, the vault at 0.85 m), the scaffold down across Harlow (chase_scaffold_collapsed, the crawl 1.2 m wide, 1.25 m high), Okoye's door open under two floodlights (chase_okoye_open, chase_flood_*). Written by art/sets/curfew_route.py (its marks and path: --marks).",
+    "Index": 30,
     "Asset": "model.city.floodlight",
     "Mesh": "SM_Floodlight",
     "Location": {

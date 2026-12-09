@@ -23,12 +23,21 @@ export class Takes {
     return this.actions.has(name);
   }
 
-  /** Loop `name`, cross-faded from the current take over `fade` s (0 = at once, posed this frame). */
-  play(name: string, fade = 0.5, startAt = 0): void {
+  /**
+   * Loop `name`, cross-faded from the current take over `fade` s (0 = at once, posed this frame);
+   * `once`: play it through one time and hold its last frame (a shout, a peel).
+   */
+  play(name: string, fade = 0.5, startAt = 0, once = false): void {
     const a = this.actions.get(name);
     if (!a || a === this.current) return;
     a.reset();
-    a.setLoop(THREE.LoopRepeat, Infinity);
+    if (once) {
+      a.setLoop(THREE.LoopOnce, 1);
+      a.clampWhenFinished = true;
+    } else {
+      a.setLoop(THREE.LoopRepeat, Infinity);
+      a.clampWhenFinished = false;
+    }
     a.time = startAt;
     a.play();
     const old = this.current;

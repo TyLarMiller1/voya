@@ -115,6 +115,41 @@ export function stripUnseen(geo: THREE.BufferGeometry, eyes: ArrayLike<number>):
   return keepTriangles(geo, keep, kept);
 }
 
+/**
+ * A batch's geometry (non-indexed, world coordinates) without the triangles that lie wholly
+ * where `near(x, z)` is false: a triangle is kept when one of its corners, edge midpoints or its
+ * centroid is near (the ground plane; y ignored). 2.7 passes "within the fog's far plane of
+ * somewhere the eye can be": past it a face draws as flat fog. Returns the input when nothing is
+ * dropped. Load-time only.
+ *
+ * Unreal: per-instance cull distances (or HLOD) do this; not ported.
+ */
+export function stripBeyond(geo: THREE.BufferGeometry, near: (x: number, z: number) => boolean): THREE.BufferGeometry {
+  if (geo.index) return geo;
+  const pos = geo.getAttribute('position');
+  const tris = pos.count / 3;
+  const keep = new Uint8Array(tris);
+  let kept = 0;
+  for (let t = 0; t < tris; t++) {
+    const a = t * 3;
+    const x0 = pos.getX(a);
+    const z0 = pos.getZ(a);
+    const x1 = pos.getX(a + 1);
+    const z1 = pos.getZ(a + 1);
+    const x2 = pos.getX(a + 2);
+    const z2 = pos.getZ(a + 2);
+    if (
+      near(x0, z0) || near(x1, z1) || near(x2, z2) ||
+      near((x0 + x1) / 2, (z0 + z1) / 2) || near((x1 + x2) / 2, (z1 + z2) / 2) || near((x0 + x2) / 2, (z0 + z2) / 2) ||
+      near((x0 + x1 + x2) / 3, (z0 + z1 + z2) / 3)
+    ) {
+      keep[t] = 1;
+      kept++;
+    }
+  }
+  return keepTriangles(geo, keep, kept);
+}
+
 /** A face is kept if some eye is in front of its plane by more than this (m): grazing faces stay. */
 const UNSEEN_EPS = -0.01;
 

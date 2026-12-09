@@ -1974,6 +1974,174 @@
     "Note": "the shipping office's desk lamp on the manifests"
   },
   {
+    "Name": "2_7__sky",
+    "OwnerKind": "scene",
+    "Owner": "2_7",
+    "Id": "sky",
+    "Variant": "",
+    "Type": "hemisphere",
+    "Color": "#34465c",
+    "Intensity": 0.36,
+    "IntensityUE": 0.36,
+    "IntensityUnits": "Lux",
+    "CalibrationDistanceCm": 0,
+    "Location": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "AttenuationRadiusCm": 0,
+    "Decay": 0,
+    "HasTarget": false,
+    "TargetLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": 0,
+      "Roll": 0
+    },
+    "OuterConeAngle": 0,
+    "InnerConeAngle": 0,
+    "GroundColor": "#120f0c",
+    "Socket": "",
+    "Offset": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Flicker": "",
+    "Note": "the old night over the streets, after the curfew: cold, low, wet"
+  },
+  {
+    "Name": "2_7__flood",
+    "OwnerKind": "scene",
+    "Owner": "2_7",
+    "Id": "flood",
+    "Variant": "",
+    "Type": "point",
+    "Color": "#ffd9a0",
+    "Intensity": 3.2,
+    "IntensityUE": 8.6461,
+    "IntensityUnits": "Candelas",
+    "CalibrationDistanceCm": 1200,
+    "Location": {
+      "X": 5120,
+      "Y": 3100,
+      "Z": 410
+    },
+    "AttenuationRadiusCm": 2400,
+    "Decay": 1.6,
+    "HasTarget": false,
+    "TargetLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": 0,
+      "Roll": 0
+    },
+    "OuterConeAngle": 0,
+    "InnerConeAngle": 0,
+    "GroundColor": "",
+    "Socket": "",
+    "Offset": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Flicker": "",
+    "Note": "Okoye's two floodlights over his open door (sets.json chase_route chase_flood_*): dimmed at the corner, blazing on the shout (theChase.ts floodIdle / floodBlaze)"
+  },
+  {
+    "Name": "2_7__beacon",
+    "OwnerKind": "scene",
+    "Owner": "2_7",
+    "Id": "beacon",
+    "Variant": "",
+    "Type": "point",
+    "Color": "#5a7cff",
+    "Intensity": 1.6,
+    "IntensityUE": 2.7858,
+    "IntensityUnits": "Candelas",
+    "CalibrationDistanceCm": 400,
+    "Location": {
+      "X": -2450,
+      "Y": 1900,
+      "Z": 150
+    },
+    "AttenuationRadiusCm": 800,
+    "Decay": 1.6,
+    "HasTarget": false,
+    "TargetLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": 0,
+      "Roll": 0
+    },
+    "OuterConeAngle": 0,
+    "InnerConeAngle": 0,
+    "GroundColor": "",
+    "Socket": "",
+    "Offset": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Flicker": "",
+    "Note": "the police cordon's beacons across Cutler: a slow blue pulse on the wet road (beaconRate; steady under REDUCE FLASHING)"
+  },
+  {
+    "Name": "2_7__stoop",
+    "OwnerKind": "scene",
+    "Owner": "2_7",
+    "Id": "stoop",
+    "Variant": "",
+    "Type": "point",
+    "Color": "#ffb66a",
+    "Intensity": 2.2,
+    "IntensityUE": 3.4141,
+    "IntensityUnits": "Candelas",
+    "CalibrationDistanceCm": 300,
+    "Location": {
+      "X": 0,
+      "Y": 590,
+      "Z": 385
+    },
+    "AttenuationRadiusCm": 600,
+    "Decay": 1.6,
+    "HasTarget": false,
+    "TargetLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": 0,
+      "Roll": 0
+    },
+    "OuterConeAngle": 0,
+    "InnerConeAngle": 0,
+    "GroundColor": "",
+    "Socket": "",
+    "Offset": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Flicker": "",
+    "Note": "the bulb over her building's door where the run starts; at the ending the same light is the pale static deep in the eater's opened head (theChase.ts moves it to the maw: mawLight)"
+  },
+  {
     "Name": "title_main__sky",
     "OwnerKind": "scene",
     "Owner": "title_main",

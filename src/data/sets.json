@@ -772,7 +772,7 @@
       ]
     },
     "chase_route": {
-      "frame": "Scene 2.7's chase, laid over curfew_route (same frame: main_street's world frame, metres, +Y up, -Z north, footway top 0.15, road 0) after dropping its rows scaffold_4, scaffold_5, lot_fence_1, lot_fence_4, okoye_repair: the cordon across Cutler at the bus (chase_cordon_*), the lot fence cut (chase_fence_torn, the squeeze 0.75 x 1.9 m), the lot's party wall (chase_lot_wall, the vault at 0.85 m), the scaffold down across Harlow (chase_scaffold_collapsed, the crawl 1.2 m wide, 1.25 m high), Okoye's door open under two floodlights (chase_okoye_open, chase_flood_*). Written by art/sets/curfew_route.py (its marks and path: --marks).",
+      "frame": "Scene 2.7's chase, laid over curfew_route (same frame: main_street's world frame, metres, +Y up, -Z north, footway top 0.15, road 0) after dropping its rows scaffold_4, scaffold_5, lot_fence_1, lot_fence_4, okoye_repair, checkpoint_barrier_0, checkpoint_barrier_1, checkpoint_barrier_2, checkpoint_street_0, checkpoint_street_1, checkpoint_street_2, main_east_barrier_0, main_east_barrier_1, main_east_barrier_2, checkpoint_works: the cordon across Cutler at the bus (chase_cordon_*), the lot fence cut (chase_fence_torn, the squeeze 0.75 x 1.9 m), the lot's party wall (chase_lot_wall, the vault at 0.85 m), the scaffold down across Harlow (chase_scaffold_collapsed, the crawl 1.2 m wide, 1.25 m high), Okoye's door open under two floodlights (chase_okoye_open, chase_flood_*). Written by art/sets/curfew_route.py (its marks and path: --marks).",
       "cullCell": 6,
       "bake": {
         "night": [
@@ -796,7 +796,18 @@
         {"asset": "model.city.barrier_police", "pos": [19.7, 0.15, 29.5], "rotY": -90, "emit": "beacon", "name": "chase_cordon_4", "tag": "chase_cordon"},
         {"asset": "model.city.cone", "pos": [18.6, 0.0, 22.9], "tag": "chase_cordon"},
         {"asset": "model.city.cone", "pos": [18.9, 0.0, 26.1], "tag": "chase_cordon"},
-        {"asset": "model.city.barrier_crowd", "pos": [21.6, 0.0, 26.2], "rotY": 70, "tag": "chase_cordon"},
+        {"asset": "model.city.barrier_jersey", "pos": [19.5, 0.0, -50.0], "rotY": 90, "name": "chase_checkpoint_main_0", "tag": "chase_checkpoint"},
+        {"asset": "model.city.barrier_jersey", "pos": [19.5, 0.0, -48.0], "rotY": 90, "name": "chase_checkpoint_main_1", "tag": "chase_checkpoint"},
+        {"asset": "model.city.barrier_jersey", "pos": [19.5, 0.0, -46.0], "rotY": 90, "name": "chase_checkpoint_main_2", "tag": "chase_checkpoint"},
+        {"asset": "model.city.barrier_jersey", "pos": [19.5, 0.0, -44.0], "rotY": 90, "name": "chase_checkpoint_main_3", "tag": "chase_checkpoint"},
+        {"asset": "model.city.barrier_jersey", "pos": [-3.0, 0.0, -12.6], "name": "chase_checkpoint_street_0", "tag": "chase_checkpoint"},
+        {"asset": "model.city.barrier_jersey", "pos": [-1.0, 0.0, -12.6], "name": "chase_checkpoint_street_1", "tag": "chase_checkpoint"},
+        {"asset": "model.city.barrier_jersey", "pos": [1.0, 0.0, -12.6], "name": "chase_checkpoint_street_2", "tag": "chase_checkpoint"},
+        {"asset": "model.city.barrier_jersey", "pos": [3.0, 0.0, -12.6], "name": "chase_checkpoint_street_3", "tag": "chase_checkpoint"},
+        {"asset": "model.city.barrier_jersey", "pos": [59.0, 0.0, -50.0], "rotY": -90, "name": "chase_checkpoint_east_0", "tag": "chase_checkpoint"},
+        {"asset": "model.city.barrier_jersey", "pos": [59.0, 0.0, -48.0], "rotY": -90, "name": "chase_checkpoint_east_1", "tag": "chase_checkpoint"},
+        {"asset": "model.city.barrier_jersey", "pos": [59.0, 0.0, -46.0], "rotY": -90, "name": "chase_checkpoint_east_2", "tag": "chase_checkpoint"},
+        {"asset": "model.city.barrier_jersey", "pos": [59.0, 0.0, -44.0], "rotY": -90, "name": "chase_checkpoint_east_3", "tag": "chase_checkpoint"},
         {"asset": "model.city.fence_torn", "pos": [12.5, 0.15, 31.0], "rotY": 180, "name": "chase_fence_torn", "tag": "chase_lot"},
         {"asset": "model.city.lot_wall", "pos": [16.6, 0.15, 36.0], "rotY": 90, "name": "chase_lot_wall", "tag": "chase_lot"},
         {"asset": "model.city.pavement_4", "pos": [10.0, 0, 40.5], "rotY": 180, "scale": [1, 1, 0.3333], "tag": "chase_lot"},

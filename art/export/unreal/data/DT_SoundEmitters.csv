@@ -103,3 +103,7 @@ p2__birds,p2,birds,amb.p2.birds,"(X=610,Y=-260,Z=200)",0.022,300,True,"the morni
 2_6__door_open,2_6,door_open,sfx.2_6.door.open,"(X=10,Y=0,Z=120)",0.7,200,False,the side door pushed open
 2_6__door_shut,2_6,door_shut,sfx.2_6.door.shut,"(X=10,Y=0,Z=120)",0.6,200,False,the closer pulls it shut behind her
 2_6__ring,2_6,ring,sfx.2_6.ring,"(X=600,Y=3560,Z=5)",1,300,True,Peter's ringtone from his phone on the bay floor
+2_7__siren_west,2_7,siren_west,sfx.siren.distant,"(X=-1000,Y=-6000,Z=800)",0.26,3000,True,"a curfew siren far off west, behind her street"
+2_7__siren_north,2_7,siren_north,sfx.siren.distant,"(X=11000,Y=4000,Z=800)",0.18,3000,True,and one north beyond Main
+2_7__cordon_buzz,2_7,cordon_buzz,sfx.buzz.tube,"(X=-2450,Y=1970,Z=130)",0.02,200,True,the cordon's beacons' ballast buzzing
+2_7__okoye_tube,2_7,okoye_tube,sfx.buzz.tube,"(X=5320,Y=3100,Z=440)",0.035,300,True,the floodlights humming over his door

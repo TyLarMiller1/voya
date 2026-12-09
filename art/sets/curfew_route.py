@@ -699,7 +699,10 @@ def dumps_set(s, set_id='curfew_route'):
 #   python3 art/sets/curfew_route.py --marks
 # to print them (CHASE_MARKS, CHASE_PATH) without touching sets.json.
 
-CHASE_DROPS = ['scaffold_4', 'scaffold_5', 'lot_fence_1', 'lot_fence_4', 'okoye_repair']
+CHASE_DROPS = ['scaffold_4', 'scaffold_5', 'lot_fence_1', 'lot_fence_4', 'okoye_repair',
+               'checkpoint_barrier_0', 'checkpoint_barrier_1', 'checkpoint_barrier_2',
+               'checkpoint_street_0', 'checkpoint_street_1', 'checkpoint_street_2',
+               'main_east_barrier_0', 'main_east_barrier_1', 'main_east_barrier_2', 'checkpoint_works']
 
 chase_rows = []
 
@@ -724,10 +727,20 @@ CORDON_X = 19.7
 for i, (z, y, dx, beacon) in enumerate(((19.5, PY, 0.0, True), (22.3, 0.0, 0.0, False), (24.5, 0.0, 0.12, True),
                                         (26.7, 0.0, 0.0, False), (29.5, PY, 0.0, True))):
     cr('barrier_police', (CORDON_X + dx, y, z), -90, 'chase_cordon', emit='beacon' if beacon else None, name=f'chase_cordon_{i}')
-# cones fanned in front of it, a crowd barrier skewed at its road end
+# cones fanned in front of it
 cr('cone', (18.6, 0.0, 22.9), 0, 'chase_cordon')
 cr('cone', (18.9, 0.0, 26.1), 0, 'chase_cordon')
-cr('barrier_crowd', (21.6, 0.0, 26.2), 70, 'chase_cordon')
+
+# 1b. the barriers have shifted: the checkpoint's crowd barriers (Main west of Okoye's, her street
+# north of the corner store, Main east of Harlow) are concrete now, four jersey blocks (2.0 m) on
+# each line where three crowd panels (2.3 m) stood, their ends under the line's hoarding and fence;
+# the road works behind the Main line are gone (theChase.ts also clears the closed streets' clutter)
+for i, z in enumerate((-50.0, -48.0, -46.0, -44.0)):
+    cr('barrier_jersey', (19.5, 0.0, z), 90, 'chase_checkpoint', name=f'chase_checkpoint_main_{i}')
+for i, x in enumerate((-3.0, -1.0, 1.0, 3.0)):
+    cr('barrier_jersey', (x, 0.0, -12.6), 0, 'chase_checkpoint', name=f'chase_checkpoint_street_{i}')
+for i, z in enumerate((-50.0, -48.0, -46.0, -44.0)):
+    cr('barrier_jersey', (59.0, 0.0, z), -90, 'chase_checkpoint', name=f'chase_checkpoint_east_{i}')
 
 # 2. the fence: lot_fence_1's panel (12.5, z 31) cut and peeled, the flap folded out to the street;
 # turned 180 so its -Y (the cut's street side) faces Cutler: the gap is x 11.67..12.42

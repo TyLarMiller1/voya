@@ -12,6 +12,7 @@ import { reflection } from './kinds/reflection';
 import { footstepsStop } from './kinds/footstepsStop';
 import { screenFlash } from './kinds/screenFlash';
 import { unfold } from './kinds/unfold';
+import { grab } from './kinds/grab';
 
 /** After a jump scare ends, its captions stay in the low band this long (s, game time) before the band comes back up. */
 export const JUMP_LOW_HOLD = 3;
@@ -52,6 +53,7 @@ interface Running {
  *  - footstepsStop: steps behind her on a path, in time with hers, that stop a beat after hers;
  *  - screenFlash: a screen shows a picture for a beat (a cut in and out; dread, not a jump).
  *  - unfold: a figure unfolds directly behind her; her look is turned round to it (2.6's jump).
+ *  - grab: something takes hold of her from behind on the run: the hit, a static jolt, the scene's yank (2.7's jump).
  * Played by a trigger action `{ "do": "scare", "id" }` (TriggerSystem emits `scare:play`), a
  * cutscene `emit`, or `ctx.scares.play(id)` (resolves true when it ran to its end, false when
  * refused or cut short). Scenes register what a scare acts on in enter():
@@ -212,6 +214,9 @@ export class ScareSystem implements System {
       case 'unfold':
         if (!target || !('face' in target)) return this.wrongTarget(id, name);
         return unfold(env as ScareEnv<typeof def>);
+      case 'grab':
+        if (!target || !('onHit' in target)) return this.wrongTarget(id, name);
+        return grab(env as ScareEnv<typeof def>);
     }
     return null;
   }

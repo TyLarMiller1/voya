@@ -50,6 +50,8 @@
     "2_6_office": { "text": "Reach the shipping office" },
     "2_6_manifests": { "text": "Photograph the manifests" },
     "2_6_ring": { "text": "Follow the ringing" },
-    "2_6_phone": { "text": "Pick up the phone" }
+    "2_6_phone": { "text": "Pick up the phone" },
+    "2_7_run": { "text": "Run" },
+    "2_7_okoye": { "text": "Get to Okoye's" }
   }
 }

@@ -17,6 +17,7 @@ test_room__test_scare_slam__Actions__0,DT_Triggers,test_room__test_scare_slam,Ac
 test_room__test_scare_reflection__Actions__0,DT_Triggers,test_room__test_scare_reflection,Actions,0,scare,test_reflection,,False,False,0,,,,,-1,-1,,False,False
 test_room__test_scare_steps__Actions__0,DT_Triggers,test_room__test_scare_steps,Actions,0,scare,test_steps,,False,False,0,,,,,-1,-1,,False,False
 test_room__test_scare_unfold__Actions__0,DT_Triggers,test_room__test_scare_unfold,Actions,0,scare,test_unfold,,False,False,0,,,,,-1,-1,,False,False
+test_room__test_scare_grab__Actions__0,DT_Triggers,test_room__test_scare_grab,Actions,0,scare,test_grab,,False,False,0,,,,,-1,-1,,False,False
 test_room__test_scare_screen__Actions__0,DT_Triggers,test_room__test_scare_screen,Actions,0,scare,test_screen,,False,False,0,,,,,-1,-1,,False,False
 test_room__test_fuse__Actions__0,DT_Interactables,test_room__test_fuse,Actions,0,flag,,test_scares,False,True,0,,,,,-1,-1,,False,False
 test_room__test_patrol_on__Actions__0,DT_Interactables,test_room__test_patrol_on,Actions,0,flag,,test_stealth,False,True,0,,,,,-1,-1,,False,False
@@ -170,6 +171,11 @@ p1__p1_barricade__Actions__1,DT_Interactables,p1__p1_barricade,Actions,1,emit,,,
 2_6__2_6_note__Actions__1,DT_Interactables,2_6__2_6_note,Actions,1,emit,,,False,False,0,2_6.note,,,,-1,-1,,False,False
 2_6__2_6_phone__Actions__0,DT_Interactables,2_6__2_6_phone,Actions,0,flag,,2_6_picked,False,True,0,,,,,-1,-1,,False,False
 2_6__2_6_phone__Actions__1,DT_Interactables,2_6__2_6_phone,Actions,1,emit,,,False,False,0,2_6.pickup,,,,-1,-1,,False,False
+2_7__2_7_go__Actions__0,DT_Triggers,2_7__2_7_go,Actions,0,dialogue,,,False,False,0,,2_7_go,,,-1,-1,,False,False
+2_7__2_7_lot__Actions__0,DT_Triggers,2_7__2_7_lot,Actions,0,objective,2_7_okoye,,False,False,0,,,,,-1,-1,,False,False
+2_7__2_7_lot__Actions__1,DT_Triggers,2_7__2_7_lot,Actions,1,checkpoint,2_7_lot,,False,False,0,,,,lot,-1,-1,,False,False
+2_7__2_7_harlow__Actions__0,DT_Triggers,2_7__2_7_harlow,Actions,0,checkpoint,2_7_harlow,,False,False,0,,,,harlow,-1,-1,,False,False
+2_7__2_7_crawl__Actions__0,DT_Triggers,2_7__2_7_crawl,Actions,0,emit,,,False,False,0,2_7.crawl,,,,-1,-1,,False,False
 test_call__OnAnswer__0,DT_DialogueSequences,test_call,OnAnswer,0,objective,test_listen,,False,False,0,,,,,-1,-1,,False,False
 test_call__OnMissed__0,DT_DialogueSequences,test_call,OnMissed,0,objective,test_call_back,,False,False,0,,,,,-1,-1,,False,False
 test_call__OnEnd__0,DT_DialogueSequences,test_call,OnEnd,0,objective,test_done,,False,False,0,,,,,-1,-1,,False,False

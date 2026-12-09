@@ -32,7 +32,7 @@ describe('checkData', () => {
 
   it('a scene with module null is fine (not built yet)', () => {
     const d = fresh();
-    expect(d.scenes.scenes['2_7'].module).toBeNull();
+    d.scenes.scenes['2_7'].module = null;
     expect(checkData(d, sceneModuleFiles()).errors).toEqual([]);
   });
 
