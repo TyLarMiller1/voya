@@ -302,7 +302,7 @@ describe('foley placeholders (foley.ts)', { timeout: SYNTH_RENDER_TIMEOUT }, () 
   });
 
   it('none is a test tone: no single frequency holds most of a sound, or it rings several partials (hums excepted)', () => {
-    const tonal = new Set<FoleyName>(['mainsHum', 'tubeBuzz', 'shopHum', 'fridgeHum', 'fridgeApt', 'tuningCarrier', 'endDrone', 'sirenDistant', 'wires', 'tuningLock']);
+    const tonal = new Set<FoleyName>(['mainsHum', 'tubeBuzz', 'shopHum', 'fridgeHum', 'fridgeApt', 'tuningCarrier', 'endDrone', 'sirenDistant', 'wires', 'tuningLock', 'chasePeak']); // chasePeak: music (a bowed cluster), pitched by design
     const held: string[] = [];
     for (const n of NAMES) {
       if (tonal.has(n)) continue;

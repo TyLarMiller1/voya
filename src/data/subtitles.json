@@ -256,6 +256,8 @@
     "sfx.stealth.spotted": {"text": "[Static roars. She has been seen]", "seconds": 2.5, "priority": "threat"},
     "sfx.dampener.hum": {"text": "[The dampener hums, low]", "seconds": 2, "cooldown": 30, "priority": "info"},
     "sfx.dampener.die": {"text": "[The dampener whines and dies]", "seconds": 2.5, "priority": "info"},
+    "sfx.chase.caught": {"text": "[Static roars. It has her]", "seconds": 2.5, "priority": "threat"},
+    "sfx.chase.burst": {"text": "[The dampener shrieks. Her signal goes dark]", "seconds": 2.5, "priority": "info"},
     "amb.2_6.hiss.rows": {"text": "[Static hisses from every row, in time]", "seconds": 3, "oncePerScene": true, "priority": "ambience"},
     "sfx.2_6.badge": {"text": "[The reader beeps. The lock lets go]", "seconds": 2.5, "priority": "info"},
     "sfx.2_6.door.shut": {"text": "[The door shuts behind her]", "seconds": 2, "priority": "info"},

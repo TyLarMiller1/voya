@@ -244,6 +244,8 @@ describe('export-unreal scenes (ENG r4 #1): every scene key reaches a column', (
           },
           dampener: { flag: 'has', charge: 40, recharge: 0.2, low: 0.25, minOn: 0.15, start: 0.8, note: 'n' },
         },
+        chase: { path: 'w', speed: { base: 2.4, max: 4, min: 0.8 }, catchDistance: 1.1, startGap: 8, losBuy: 2.5, burst: { seconds: 3, cost: 0.4 }, scriptedAt: 9, restart: 'default', model: 'model.soul_eater', note: 'n' },
+        traversal: { hop: { kind: 'vault', pos: [1, 0, -2], yaw: 90, width: 2, depth: 0.4, height: 0.8, interact: 'i', note: 'n' } },
         scareTargets: { glassy: { at: 'm', offset: [0, 1.2, 0], pane: 'emit_glass', figure: 'm', glass: { at: 'm', normal: [-1, 0, 0], width: 0.64, height: 0.7, inset: 0.01 }, note: 'n' } },
         characterLights: { kid: { fill: [0.38, 0.27, 0.16], dir: [0.55, 0.6, 1], wrap: 0.3, body: 0.3, faceFrom: 0.72, faceFull: 0.82, screen: { at: [0, 0.74, 0.12], color: [0.05, 0.065, 0.075], reach: 0.45 }, note: 'n' } },
         cast: { june: { model: 'model.june', mark: 'm', light: 'kid', takes: { base: 'A_June_Idle', talk2: '' }, flag: '1_4_june_hi', body: [0.17, 1.08], headHeight: 0.92, turn: 0.5, seed: 1.7, traits: ['gaze'], screen: { gain: 0.12, tint: '#7c8284' }, note: 'n' } },
@@ -285,6 +287,10 @@ describe('export-unreal scenes (ENG r4 #1): every scene key reaches a column', (
       'stealth.watchers.sweep': k.watcherSweep,
       'stealth.watchers.torch': k.watcherTorch,
       'stealth.dampener': k.dampener,
+      chase: k.chase,
+      'chase.speed': k.chaseSpeed,
+      'chase.burst': k.chaseBurst,
+      traversal: k.traversal,
       characterLights: k.characterLight,
       cast: k.castMember,
       lights: k.light,
@@ -326,6 +332,13 @@ describe('export-unreal scenes (ENG r4 #1): every scene key reaches a column', (
     expect(sc).toMatchObject({ Name: 's__sc', Kind: 'scanner', Mark: 'm', Location: { X: 200, Y: 100, Z: 0 }, EyeHeightCm: 210, HasTorch: false, SweepDeg: 0, PathPoints: [] });
     expect(tables.DT_Dampener).toEqual([{ Name: 's', Scene: 's', Flag: 'has', ChargeSeconds: 40, RechargeRate: 0.2, Low: 0.25, MinOn: 0.15, Start: 0.8, Note: 'n' }]);
     expect(tables.DT_Scenes[0]).toMatchObject({ HasStealth: true, StealthFlag: 'armed', StealthRestart: 'default', StealthNote: 'n' });
+  });
+
+  it('a chase arrives as a DT_Chase row (speeds cm/s, distances cm) and its vault points as DT_Traversal rows in the UE frame', () => {
+    expect(tables.DT_Chase).toEqual([{ Name: 's', Scene: 's', Path: 'w', BaseSpeedCms: 240, MaxSpeedCms: 400, MinSpeedCms: 80, CatchDistanceCm: 110, StartGapCm: 800, LosBuy: 2.5, HasBurst: true, BurstSeconds: 3, BurstCost: 0.4, HasScriptedAt: true, ScriptedAtCm: 900, Restart: 'default', Model: 'model.soul_eater', Note: 'n' }]);
+    // [1, 0, -2] -> UE (X = -z, Y = x, Z = y) cm; the crossing axis (yaw 90: three +X) as a facing yaw, like DT_Marks.Yaw
+    expect(tables.DT_Traversal[0]).toMatchObject({ Name: 's__hop', Point: 'hop', Kind: 'vault', Location: { X: 200, Y: 100, Z: 0 }, WidthCm: 200, DepthCm: 40, HeightCm: 80, Interact: 'i', Note: 'n' });
+    expect(tables.DT_Traversal[0].Yaw).toBeCloseTo(toUEFacingYaw(90), 6);
   });
 
   it('scene tuning arrives as DT_SceneTuning rows in Unreal units (m -> cm), one unit table on both sides', () => {

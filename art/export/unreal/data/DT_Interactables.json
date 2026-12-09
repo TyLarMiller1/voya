@@ -75,9 +75,69 @@
     "Sound": "sfx.fuse.switch",
     "Arms": "",
     "Condition": "{\"not\":{\"flag\":\"test_stealth\"}}",
-    "Actions": "[{\"do\":\"flag\",\"key\":\"test_stealth\",\"value\":true}]",
+    "Actions": "[{\"do\":\"flag\",\"key\":\"test_stealth\",\"value\":true},{\"do\":\"flag\",\"key\":\"test_dampener\",\"value\":true}]",
     "ConditionRow": "test_room__test_patrol_on__Condition__0",
-    "ActionCount": 1
+    "ActionCount": 2
+  },
+  {
+    "Name": "test_room__test_chase_door",
+    "Scene": "test_room",
+    "Id": "test_chase_door",
+    "Mark": "",
+    "Location": {
+      "X": 1790,
+      "Y": 0,
+      "Z": 110
+    },
+    "RadiusCm": 55,
+    "Prompt": "Pry the boards",
+    "Examine": "",
+    "Sound": "sfx.fuse.switch",
+    "Arms": "",
+    "Condition": "",
+    "Actions": "[{\"do\":\"flag\",\"key\":\"test_chase\",\"value\":true},{\"do\":\"flag\",\"key\":\"test_dampener\",\"value\":true},{\"do\":\"scene\",\"id\":\"test_room\",\"spawn\":\"chase\"}]",
+    "ConditionRow": "",
+    "ActionCount": 3
+  },
+  {
+    "Name": "test_room__test_chase_vault",
+    "Scene": "test_room",
+    "Id": "test_chase_vault",
+    "Mark": "",
+    "Location": {
+      "X": 0,
+      "Y": 4950,
+      "Z": 75
+    },
+    "RadiusCm": 50,
+    "Prompt": "Vault",
+    "Examine": "",
+    "Sound": "",
+    "Arms": "",
+    "Condition": "",
+    "Actions": "[]",
+    "ConditionRow": "",
+    "ActionCount": 0
+  },
+  {
+    "Name": "test_room__test_chase_exit",
+    "Scene": "test_room",
+    "Id": "test_chase_exit",
+    "Mark": "",
+    "Location": {
+      "X": -600,
+      "Y": 3995,
+      "Z": 110
+    },
+    "RadiusCm": 45,
+    "Prompt": "Go back through",
+    "Examine": "",
+    "Sound": "sfx.fuse.switch",
+    "Arms": "",
+    "Condition": "",
+    "Actions": "[{\"do\":\"flag\",\"key\":\"test_chase\",\"value\":false},{\"do\":\"scene\",\"id\":\"test_room\",\"spawn\":\"default\"}]",
+    "ConditionRow": "",
+    "ActionCount": 2
   },
   {
     "Name": "test_room__test_patrol_off",

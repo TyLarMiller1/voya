@@ -386,6 +386,46 @@ struct DISTORTEDLIGHTDATA_API FDLCharacterLightsRow : public FTableRowBase
 	FString Note;
 };
 
+/** DT_Chase: see docs/UNREAL_HANDOFF.md ("Content data -> DataTables"). */
+USTRUCT(BlueprintType)
+struct DISTORTEDLIGHTDATA_API FDLChaseRow : public FTableRowBase
+{
+	GENERATED_BODY()
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "DistortedLight")
+	FString Scene;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "DistortedLight")
+	FString Path;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "DistortedLight")
+	float BaseSpeedCms = 0.f;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "DistortedLight")
+	float MaxSpeedCms = 0.f;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "DistortedLight")
+	float MinSpeedCms = 0.f;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "DistortedLight")
+	float CatchDistanceCm = 0.f;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "DistortedLight")
+	float StartGapCm = 0.f;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "DistortedLight")
+	float LosBuy = 0.f;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "DistortedLight")
+	bool HasBurst = false;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "DistortedLight")
+	float BurstSeconds = 0.f;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "DistortedLight")
+	float BurstCost = 0.f;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "DistortedLight")
+	bool HasScriptedAt = false;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "DistortedLight")
+	float ScriptedAtCm = 0.f;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "DistortedLight")
+	FString Restart;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "DistortedLight")
+	FString Model;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "DistortedLight")
+	FString Note;
+};
+
 /** DT_Conditions: see docs/UNREAL_HANDOFF.md ("Content data -> DataTables"). */
 USTRUCT(BlueprintType)
 struct DISTORTEDLIGHTDATA_API FDLConditionsRow : public FTableRowBase
@@ -1326,6 +1366,34 @@ struct DISTORTEDLIGHTDATA_API FDLTextMessagesRow : public FTableRowBase
 	FString FromName;
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "DistortedLight")
 	FString Text;
+};
+
+/** DT_Traversal: see docs/UNREAL_HANDOFF.md ("Content data -> DataTables"). */
+USTRUCT(BlueprintType)
+struct DISTORTEDLIGHTDATA_API FDLTraversalRow : public FTableRowBase
+{
+	GENERATED_BODY()
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "DistortedLight")
+	FString Scene;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "DistortedLight")
+	FString Point;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "DistortedLight")
+	FString Kind;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "DistortedLight")
+	FVector Location = FVector::ZeroVector;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "DistortedLight")
+	float Yaw = 0.f;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "DistortedLight")
+	float WidthCm = 0.f;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "DistortedLight")
+	float DepthCm = 0.f;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "DistortedLight")
+	float HeightCm = 0.f;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "DistortedLight")
+	FString Interact;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "DistortedLight")
+	FString Note;
 };
 
 /** DT_Triggers: see docs/UNREAL_HANDOFF.md ("Content data -> DataTables"). */

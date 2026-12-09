@@ -11464,6 +11464,257 @@ async function depotNine(browser) {
   await page.close();
 }
 
+/**
+ * The chase system (ctx.chase, src/chase) and its traversal, in the test room's demo (scenes.json
+ * test_room `chase` / `traversal`: the loop 40 m east, through the boarded door at the corridor's
+ * end): the door takes her there with the dampener; past test_chase_go the eater comes on behind
+ * her; standing still she is caught ("[Static roars. It has her]", her feet held), the picture fades
+ * and the loop restarts at spawn `chase`; running keeps the gap and runs her into the barrier,
+ * vaulted on the run; round the corner the eater loses sight of her and hesitates; Q burns the
+ * dampener (a third of the charge at once): it loses her, slows, cannot catch her; Interact on the
+ * barrier vaults it; the squeeze slows her to a sidestep with the camera rolled and she gets
+ * through; the window suits' static breathes as it passes; no console errors.
+ */
+async function chaseBasics(browser) {
+  const page = await newPage(browser, 'chase');
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=test_room`);
+  const ok = await inPlay(page);
+  const idle = ok
+    ? await page.evaluate(() => {
+        const g = window.__game;
+        return { has: g.chase.hasChase, active: g.chase.active, len: +g.chase.length.toFixed(2), chaser: g.scenes.current.chaser?.visible };
+      })
+    : null;
+  check('chase: the test room has a chase from data (path test_chase), idle until started, its eater hidden', !!idle && idle.has && !idle.active && idle.len > 25 && idle.chaser === false, JSON.stringify(idle));
+
+  // the boarded door at the corridor's end: to the loop, the dampener hers
+  if (ok) {
+    await page.evaluate(() => {
+      const g = window.__game;
+      window.__chaseEnters = 0;
+      window.__chaseLog = [];
+      g.events.on('scene:enter', () => window.__chaseEnters++);
+    });
+    await aim(page, [0, 0, -17.15], [0, 1.1, -17.9]);
+  }
+  const focus = ok && (await until(page, () => window.__game.interaction.target?.id === 'test_chase_door'));
+  if (focus) {
+    await page.keyboard.down('KeyE');
+    await frames(page, 3);
+    await page.keyboard.up('KeyE');
+  }
+  const there = focus && (await until(page, () => { const g = window.__game; return window.__chaseEnters >= 1 && g.state === 'playing' && g.fade.level < 0.05 && g.player.position.x > 40; }));
+  const arrived = there
+    ? await page.evaluate(() => {
+        const g = window.__game;
+        const log = window.__chaseLog;
+        for (const e of ['chase:start', 'chase:lost', 'chase:regained', 'chase:caught', 'chase:scripted', 'chase:end', 'traverse:vault', 'traverse:squeeze']) g.events.on(e, (p) => log.push(`${e}${p && p.reason ? `:${p.reason}` : ''}${p && p.result ? `:${p.result}` : ''}${p && 'inside' in p ? `:${p.inside}` : ''}`));
+        const p = g.player.position;
+        return { at: [+p.x.toFixed(2), +p.z.toFixed(2)], flag: g.flags.get('test_chase'), has: g.stealth.hasDampener, active: g.chase.active };
+      })
+    : null;
+  check('chase: the boarded door takes her to the loop (spawn chase), the dampener hers, nothing chasing yet', !!arrived && arrived.flag === true && arrived.has && !arrived.active && Math.hypot(arrived.at[0] - 40.6, arrived.at[1]) < 0.6, JSON.stringify(arrived));
+  if (there) await shot(page, 'chase-loop.png');
+
+  // 1. standing still past the trigger: it comes through the door behind her and catches her; the loop restarts
+  if (there) await page.evaluate(() => window.__game.player.teleport([45.0, 0, 0], -90));
+  const started = there && (await until(page, () => window.__game.chase.active));
+  const start = started
+    ? await page.evaluate(() => {
+        const g = window.__game;
+        const e = g.chase.eaterPos;
+        return { gap: +g.chase.gap.toFixed(2), eater: [+e.x.toFixed(2), +e.z.toFixed(2)], shown: g.scenes.current.chaser.visible, bed: g.audio.ctx ? true : null };
+      })
+    : null;
+  check('chase: past test_chase_go the eater starts startGap behind her along the path (at the door), shown', started && !!start && start.gap > 3.5 && start.gap < 5.5 && start.eater[0] < 41.5 && start.shown, JSON.stringify(start));
+  const caught = started && (await until(page, () => window.__game.chase.phase === 'caught'));
+  const held = caught
+    ? await page.evaluate(() => {
+        const g = window.__game;
+        return { locked: g.input.lockOwners?.includes?.('chase:caught') ?? null, caption: g.hud.captionsShown.some((c) => c.text === '[Static roars. It has her]'), d: +g.chase.distance.toFixed(2), log: window.__chaseLog.slice() };
+      })
+    : null;
+  check('chase: a player who stops is caught (min speed > 0): her feet held, "[Static roars. It has her]", chase:caught', caught && !!held && held.locked !== false && held.caption && held.d <= 1.05 && held.log.includes('chase:caught') && held.log.includes('chase:end:caught'), JSON.stringify(held));
+  const back = caught && (await until(page, () => { const g = window.__game; return window.__chaseEnters >= 2 && g.state === 'playing' && g.fade.level < 0.05 && g.chase.phase === 'idle'; }));
+  const restarted = back
+    ? await page.evaluate(() => {
+        const g = window.__game;
+        const p = g.player.position;
+        return { at: [+p.x.toFixed(2), +p.z.toFixed(2)], static: g.renderer.staticShare('chase:caught'), shown: g.scenes.current.chaser.visible, locked: g.input.isLocked() };
+      })
+    : null;
+  check('chase: caught, the picture fades and the loop restarts at spawn chase (eater gone, feet free, the static cleared)', back && !!restarted && Math.hypot(restarted.at[0] - 40.6, restarted.at[1]) < 0.6 && restarted.static === 0 && !restarted.shown && !restarted.locked, JSON.stringify(restarted));
+
+  // 2. running keeps the gap, and runs her into the barrier: vaulted on the run
+  if (back) {
+    await page.evaluate(() => {
+      const g = window.__game;
+      window.__chaseLog = [];
+      const log = window.__chaseLog;
+      for (const e of ['chase:start', 'chase:lost', 'chase:regained', 'chase:caught', 'chase:end', 'traverse:vault', 'traverse:squeeze']) g.events.on(e, (p) => log.push(`${e}${p && p.reason ? `:${p.reason}` : ''}${p && p.result ? `:${p.result}` : ''}${p && 'inside' in p ? `:${p.inside}` : ''}`));
+      g.player.teleport([45.0, 0, 0], -90);
+    });
+  }
+  const run2 = back && (await until(page, () => window.__game.chase.active));
+  if (run2) {
+    await page.evaluate(() => {
+      const g = window.__game;
+      window.__gap = { min: Infinity, start: g.chase.gap, lift: 0, roll: 0 };
+      const f = () => {
+        if (!g.chase.active) return;
+        window.__gap.min = Math.min(window.__gap.min, g.chase.gap);
+        window.__gap.lift = Math.min(window.__gap.lift, g.player.traverseLift);
+        window.__gap.roll = Math.max(window.__gap.roll, Math.abs(g.player.traverseRoll));
+        if (g.player.position.x < 50.4) requestAnimationFrame(f);
+      };
+      requestAnimationFrame(f);
+    });
+    await page.keyboard.down('ShiftLeft');
+    await page.keyboard.down('KeyW');
+  }
+  const over = run2 && (await until(page, () => { const g = window.__game; return g.player.position.x > 50.3 && !g.chase.traversal.vaulting; }));
+  if (run2) {
+    await page.keyboard.up('KeyW');
+    await page.keyboard.up('ShiftLeft');
+  }
+  const ran = run2
+    ? await page.evaluate(() => {
+        const g = window.__game;
+        const p = g.player.position;
+        return { gap: window.__gap, phase: g.chase.phase, at: [+p.x.toFixed(2), +p.y.toFixed(3), +p.z.toFixed(2)], log: window.__chaseLog.slice(), carried: !!g.player.carried, locked: g.input.isLocked() };
+      })
+    : null;
+  check(
+    'chase: running keeps the gap (never closed under 2.5 m) and running into the barrier vaults it (traverse:vault: carried over, the eye tucked and rolled, back on the ground past it, feet free)',
+    over && !!ran && ran.phase === 'running' && ran.gap.min > 2.5 && ran.log.includes('traverse:vault') && ran.gap.lift < -0.1 && ran.gap.roll > 0.01 && ran.at[0] > 50 && Math.abs(ran.at[1]) < 0.05 && !ran.carried && !ran.locked,
+    JSON.stringify(ran),
+  );
+
+  // 3. round the corner (the cross passage): it loses sight of her and hesitates
+  if (over) await page.evaluate(() => { const g = window.__game; g.player.teleport([52.6, 0, 0], -90); });
+  if (over) await frames(page, 2);
+  if (over) await page.evaluate(() => { const g = window.__game; g.player.teleport([55, 0, 2.2], 0); });
+  const lostSight = over && (await until(page, () => window.__game.chase.lost));
+  const hes = lostSight
+    ? await page.evaluate(async () => {
+        const g = window.__game;
+        const fr = (n) => new Promise((r) => { let k = 0; const f = () => (++k >= n ? r() : requestAnimationFrame(f)); requestAnimationFrame(f); });
+        const s0 = g.chase.eaterProgress;
+        const t0 = performance.now();
+        let sp = 0;
+        let n = 0;
+        for (let i = 0; i < 20; i++) {
+          await fr(1);
+          sp += g.chase.eaterSpeed;
+          n++;
+        }
+        return { avg: +(sp / n).toFixed(3), moved: +(g.chase.eaterProgress - s0).toFixed(3), log: window.__chaseLog.slice(), phase: g.chase.phase, ms: Math.round(performance.now() - t0) };
+      })
+    : null;
+  check('chase: out of its sight round the corner it loses her (chase:lost:sight) and hesitates (slowed to a fraction of its pace)', lostSight && !!hes && hes.log.includes('chase:lost:sight') && hes.avg < 0.9 && hes.phase === 'running', JSON.stringify(hes));
+
+  // 4. Q burns the dampener: invisible to it for its seconds, it slows and cannot catch her
+  if (lostSight) {
+    await page.evaluate(() => {
+      const g = window.__game;
+      g.chase.stop();
+      g.player.teleport([52.4, 0, 6], 90);
+    });
+    await frames(page, 3);
+    await page.evaluate(() => window.__game.chase.start());
+    await frames(page, 2);
+    await page.keyboard.press('KeyQ');
+  }
+  const burst = lostSight && (await until(page, () => window.__game.chase.bursting > 0));
+  const burned = burst
+    ? await page.evaluate(async () => {
+        const g = window.__game;
+        const fr = (n) => new Promise((r) => { let k = 0; const f = () => (++k >= n ? r() : requestAnimationFrame(f)); requestAnimationFrame(f); });
+        const level = g.stealth.dampenerLevel;
+        let minD = Infinity;
+        let maxSp = 0;
+        let caught = false;
+        while (g.chase.bursting > 0 && g.chase.phase === 'running') {
+          await fr(1);
+          minD = Math.min(minD, g.chase.distance);
+          if (g.chase.bursting > 0) maxSp = Math.max(maxSp, g.chase.eaterSpeed);
+          if (g.chase.phase === 'caught') caught = true;
+        }
+        return { level: +level.toFixed(3), on: g.stealth.dampenerOn, lost: g.chase.lost, maxSp: +maxSp.toFixed(3), caught, phase: g.chase.phase, caption: g.hud.captionsShown.map((c) => c.text), log: window.__chaseLog.slice(-4) };
+      })
+    : null;
+  check(
+    'chase: Q burns the dampener (a third of a full charge at once, chase:lost:burst): it slows to a crawl and never catches her while it lasts',
+    burst && !!burned && burned.level < 0.7 && burned.level > 0.5 && burned.maxSp < 1 && !burned.caught && burned.phase === 'running' && burned.log.some((l) => l === 'chase:lost:burst' || l === 'chase:lost:sight'),
+    JSON.stringify(burned),
+  );
+  if (burst) await page.evaluate(() => window.__game.chase.stop());
+  const offAfter = burst && (await until(page, () => !window.__game.stealth.dampenerOn));
+  check('chase: the burst runs out and the dampener switches itself off; stop() ends the chase', offAfter, '');
+
+  // 5. Interact on the barrier vaults it (its prompt)
+  if (ok) await aim(page, [48.7, 0, 0], [49.5, 0.75, 0]);
+  const vFocus = ok && (await until(page, () => window.__game.interaction.target?.id === 'test_chase_vault'));
+  if (vFocus) {
+    await page.keyboard.down('KeyE');
+    await frames(page, 3);
+    await page.keyboard.up('KeyE');
+  }
+  const vaulted = vFocus && (await until(page, () => { const g = window.__game; return g.player.position.x > 49.9 && !g.chase.traversal.vaulting; }));
+  check('chase: Interact on the barrier (prompt "Vault") hops her over it', vFocus && vaulted, '');
+
+  // 6. the squeeze: a sidestep with the camera rolled, a scrape on the wall, and through
+  if (ok) {
+    await page.evaluate(() => {
+      const g = window.__game;
+      window.__sq = { minSpeed: 1, roll: 0, in: false };
+      g.player.teleport([49.4, 0, 6], 90);
+      const f = () => {
+        window.__sq.minSpeed = Math.min(window.__sq.minSpeed, g.player.traverseSpeed);
+        window.__sq.roll = Math.max(window.__sq.roll, g.player.traverseRoll);
+        if (g.chase.traversal.squeezing) window.__sq.in = true;
+        if (g.player.position.x > 45.9) requestAnimationFrame(f);
+      };
+      requestAnimationFrame(f);
+    });
+    await frames(page, 3);
+    await page.keyboard.down('KeyW');
+  }
+  const through = ok && (await until(page, () => window.__game.player.position.x < 46));
+  if (ok) await page.keyboard.up('KeyW');
+  const sq = ok ? await page.evaluate(() => ({ sq: window.__sq, log: window.__chaseLog.filter((l) => l.startsWith('traverse:squeeze')), speed: window.__game.player.traverseSpeed, z: +window.__game.player.position.z.toFixed(2) })) : null;
+  check(
+    'chase: the squeeze slows her to a sidestep (under half her pace) with the camera rolled, and she gets through (traverse:squeeze in and out)',
+    through && !!sq && sq.sq.in && sq.sq.minSpeed < 0.5 && sq.sq.roll > 0.05 && sq.log.includes('traverse:squeeze:true') && sq.log.includes('traverse:squeeze:false') && sq.speed === 1,
+    JSON.stringify(sq),
+  );
+  if (through) await shot(page, 'chase-squeeze.png');
+
+  // 7. the window suits breathe with the eater: up as it nears, down as it goes
+  const breath = ok
+    ? await page.evaluate(async () => {
+        const g = window.__game;
+        const fr = (n) => new Promise((r) => { let k = 0; const f = () => (++k >= n ? r() : requestAnimationFrame(f)); requestAnimationFrame(f); });
+        const b = g.scenes.current.breath;
+        await fr(3);
+        const rest = b.level(2);
+        g.player.teleport([53.0, 0, 6], 90);
+        await fr(2);
+        g.chase.start();
+        let hi = 0;
+        for (let i = 0; i < 25; i++) {
+          await fr(1);
+          hi = Math.max(hi, b.level(2));
+        }
+        g.chase.stop();
+        return { rest: +rest.toFixed(3), hi: +hi.toFixed(3), n: b.count };
+      })
+    : null;
+  check('chase: the suits behind the windows rest low and their static rises as the eater comes near (ScreenBreath)', !!breath && breath.n === 3 && breath.rest < 0.5 && breath.hi > breath.rest + 0.2, JSON.stringify(breath));
+  check('no console errors (chase)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+}
+
 async function stealthBasics(browser) {
   const page = await newPage(browser, 'stealth');
   await page.goto(`${BASE}?debug=1&autostart=1&scene=test_room`);
@@ -12253,7 +12504,7 @@ const RENAMED_CHECKS = {
           await firefox.launch({ firefoxUserPrefs: { 'webgl.force-enabled': true, 'media.autoplay.default': 0 } })
         : await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
     const ONLY = process.env.SMOKE_ONLY ? process.env.SMOKE_ONLY.split(',').map((s) => s.trim()) : null;
-    const CHECKS = { browserBasics, allocationRate, testRoomViewGated, robustness, staleSaveAndFrameStats, saves, titleLoadAndHints, assetReleaseAndPadPrompt, chunkFailureAndSharedTextures, cityWindows, characterKits, characterSuitScreens, characterLightAndBreath, characterSmoothFaces, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, peterHomeStaging, peterHomeGreetings, peterHomeExchangeAndDoors, peterHomeTuningAndBackStepKey, peterHomeHallAndOpening, peterHomeBackStep, peterHomeGoals, setLayouts, setDressing, foleyPlaceholders, prologueP1, prologueP2, prologueFixes, prologueClosetToP2, walkToWork, walkToWorkFixes, walkToWorkEdges, walkToWorkSignLineAndWalkers, stayBrightWindowAndLeave, stayBrightSourceLighting, stayBrightTvAndLockRecheck, walkToWorkStillFigure, walkToWorkLookedAtLines, okoyeShop, okoyeBench, stayBright, stayBrightScare, cutscene, sceneFeelBroadcastAndDusk, fpArms, sceneDataStaging, prologueCrackAndSkip, prologueOpeningRoom, titleKeyArt, quitToTitle, quitConfirm, okoyeShopDusk, menuBackdropAndPlayTime, firstPersonHeldProps, prologueCandleCarryAndInserts, menuClockAndPauseObjective, heldPropsWarm, noCompileInCutscenes, nextScenePrefetch, stayBrightMarksAndDaylight, walkToWorkStoop, titleNoticeBenchAndEnd, prologueOpeningFraming, prologueCrackFraming, prologueOpeningGaze, pillarboxSurround, okoyeFaceKey, castFaceShading, apartmentDoorSeams, stayBrightObjectiveAfterBroadcast, streetCaptionsPaced, streetThreatCaptionsDrop, captionsClearOnSceneChange, validatorDebugOnly, closetRailVisible, controlsHintTiming, openingExamines, firstPersonHands, faceExpressions, peterHomeCountByHeading, peterHomeRound2AndCarry, peterHomeStarStickerAndCloth, peterHomeBackStepFaceFill, spawnLookAround, stayBrightNoPromptBeforeControl, interactFocusHysteresis, walkToWorkEnterShotClean, apartmentDressingForm, padGlyphFamilies, hudPlates, okoyeBurstFramed, promptClearAndHintAgain, ps1Materials, sceneTriangleBudget, benchRoute, cutsceneSkipHintAfterBlack, prologueHeldSetAndSilence, prologueDawnRise, stayBrightStareAndOneRecheck, walkToWorkSpawnAndHopscotch, longNight, morningAfter, nightTwoAmCall, nightLastCall, suitOverlay, scareLibrary, curfewWalk, nightCheckpointRestores, curfewDoorMirror, curfewDoorFromSteps, longNightRedialReachesKnock, curfewRouteWalk, phonePanelStates, walkableFloodFill, curfewCallNeverLost, longNightSlamAlways, nightDreadBeats, curfewHarlowLookBack, longNightDeadLine, curfewCallPaths, nightSkippedChores, longNightKnockAndGlass, curfewStoopRingsSettle, nightWindowFirstFigure, nightLastCallFreezeAnywhere, nightIdleChoreWaits, nightWindowFigureFramed, longNightSuitHookClear, longNightSlamFraming, curfewBarrierLit, nightPacing, theVisitChoices, fakeCallChoices, petersRoute, theRecording, theLure, stealthBasics, depotNine };
+    const CHECKS = { browserBasics, allocationRate, testRoomViewGated, robustness, staleSaveAndFrameStats, saves, titleLoadAndHints, assetReleaseAndPadPrompt, chunkFailureAndSharedTextures, cityWindows, characterKits, characterSuitScreens, characterLightAndBreath, characterSmoothFaces, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, peterHomeStaging, peterHomeGreetings, peterHomeExchangeAndDoors, peterHomeTuningAndBackStepKey, peterHomeHallAndOpening, peterHomeBackStep, peterHomeGoals, setLayouts, setDressing, foleyPlaceholders, prologueP1, prologueP2, prologueFixes, prologueClosetToP2, walkToWork, walkToWorkFixes, walkToWorkEdges, walkToWorkSignLineAndWalkers, stayBrightWindowAndLeave, stayBrightSourceLighting, stayBrightTvAndLockRecheck, walkToWorkStillFigure, walkToWorkLookedAtLines, okoyeShop, okoyeBench, stayBright, stayBrightScare, cutscene, sceneFeelBroadcastAndDusk, fpArms, sceneDataStaging, prologueCrackAndSkip, prologueOpeningRoom, titleKeyArt, quitToTitle, quitConfirm, okoyeShopDusk, menuBackdropAndPlayTime, firstPersonHeldProps, prologueCandleCarryAndInserts, menuClockAndPauseObjective, heldPropsWarm, noCompileInCutscenes, nextScenePrefetch, stayBrightMarksAndDaylight, walkToWorkStoop, titleNoticeBenchAndEnd, prologueOpeningFraming, prologueCrackFraming, prologueOpeningGaze, pillarboxSurround, okoyeFaceKey, castFaceShading, apartmentDoorSeams, stayBrightObjectiveAfterBroadcast, streetCaptionsPaced, streetThreatCaptionsDrop, captionsClearOnSceneChange, validatorDebugOnly, closetRailVisible, controlsHintTiming, openingExamines, firstPersonHands, faceExpressions, peterHomeCountByHeading, peterHomeRound2AndCarry, peterHomeStarStickerAndCloth, peterHomeBackStepFaceFill, spawnLookAround, stayBrightNoPromptBeforeControl, interactFocusHysteresis, walkToWorkEnterShotClean, apartmentDressingForm, padGlyphFamilies, hudPlates, okoyeBurstFramed, promptClearAndHintAgain, ps1Materials, sceneTriangleBudget, benchRoute, cutsceneSkipHintAfterBlack, prologueHeldSetAndSilence, prologueDawnRise, stayBrightStareAndOneRecheck, walkToWorkSpawnAndHopscotch, longNight, morningAfter, nightTwoAmCall, nightLastCall, suitOverlay, scareLibrary, curfewWalk, nightCheckpointRestores, curfewDoorMirror, curfewDoorFromSteps, longNightRedialReachesKnock, curfewRouteWalk, phonePanelStates, walkableFloodFill, curfewCallNeverLost, longNightSlamAlways, nightDreadBeats, curfewHarlowLookBack, longNightDeadLine, curfewCallPaths, nightSkippedChores, longNightKnockAndGlass, curfewStoopRingsSettle, nightWindowFirstFigure, nightLastCallFreezeAnywhere, nightIdleChoreWaits, nightWindowFigureFramed, longNightSuitHookClear, longNightSlamFraming, curfewBarrierLit, nightPacing, theVisitChoices, fakeCallChoices, petersRoute, theRecording, theLure, stealthBasics, chaseBasics, depotNine };
     try {
       if (ONLY) {
         for (const name of ONLY) {
@@ -12276,6 +12527,7 @@ const RENAMED_CHECKS = {
         () => suitOverlay(browser),
         () => scareLibrary(browser),
         () => stealthBasics(browser),
+        () => chaseBasics(browser),
         () => menusAndSubtitles(browser),
         () => titleKeyArt(browser),
         () => robustness(browser),

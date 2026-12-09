@@ -1008,6 +1008,22 @@
     "CooldownSeconds": 0
   },
   {
+    "Name": "sfx.chase.caught",
+    "Text": "[Static roars. It has her]",
+    "Seconds": 2.5,
+    "Priority": "threat",
+    "OncePerScene": false,
+    "CooldownSeconds": 0
+  },
+  {
+    "Name": "sfx.chase.burst",
+    "Text": "[The dampener shrieks. Her signal goes dark]",
+    "Seconds": 2.5,
+    "Priority": "info",
+    "OncePerScene": false,
+    "CooldownSeconds": 0
+  },
+  {
     "Name": "amb.2_6.hiss.rows",
     "Text": "[Static hisses from every row, in time]",
     "Seconds": 3,

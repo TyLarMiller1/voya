@@ -1,10 +1,150 @@
 [
   {
-    "Name": "test_room__default__alcove_candle",
+    "Name": "test_room__default__annex_a",
     "OwnerKind": "scene",
     "Owner": "test_room",
     "Variant": "default",
     "Index": 0,
+    "Id": "annex_a",
+    "Location": {
+      "X": 0,
+      "Y": 4400,
+      "Z": 230
+    },
+    "RadiusCm": 340,
+    "Color": {
+      "R": 0.85,
+      "G": 0.55,
+      "B": 0.26
+    },
+    "Wrap": 0.3,
+    "HasDirection": false,
+    "Direction": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Falloff": 1.5,
+    "Note": "the chase loop (40 m east): a caged bulb over leg A, a warm pool on the floor and walls"
+  },
+  {
+    "Name": "test_room__default__annex_b",
+    "OwnerKind": "scene",
+    "Owner": "test_room",
+    "Variant": "default",
+    "Index": 1,
+    "Id": "annex_b",
+    "Location": {
+      "X": 0,
+      "Y": 5100,
+      "Z": 230
+    },
+    "RadiusCm": 340,
+    "Color": {
+      "R": 0.85,
+      "G": 0.55,
+      "B": 0.26
+    },
+    "Wrap": 0.3,
+    "HasDirection": false,
+    "Direction": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Falloff": 1.5,
+    "Note": "the chase loop: leg A's second bulb, lighting the barrier to vault"
+  },
+  {
+    "Name": "test_room__default__annex_c",
+    "OwnerKind": "scene",
+    "Owner": "test_room",
+    "Variant": "default",
+    "Index": 2,
+    "Id": "annex_c",
+    "Location": {
+      "X": -460,
+      "Y": 5500,
+      "Z": 230
+    },
+    "RadiusCm": 300,
+    "Color": {
+      "R": 0.55,
+      "G": 0.7,
+      "B": 0.8
+    },
+    "Wrap": 0.3,
+    "HasDirection": false,
+    "Direction": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Falloff": 1.5,
+    "Note": "the chase loop: a cold bulb in the cross passage past the fallen duct"
+  },
+  {
+    "Name": "test_room__default__annex_d",
+    "OwnerKind": "scene",
+    "Owner": "test_room",
+    "Variant": "default",
+    "Index": 3,
+    "Id": "annex_d",
+    "Location": {
+      "X": -600,
+      "Y": 5200,
+      "Z": 230
+    },
+    "RadiusCm": 320,
+    "Color": {
+      "R": 0.85,
+      "G": 0.55,
+      "B": 0.26
+    },
+    "Wrap": 0.3,
+    "HasDirection": false,
+    "Direction": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Falloff": 1.5,
+    "Note": "the chase loop: leg B's first bulb, short of the squeeze"
+  },
+  {
+    "Name": "test_room__default__annex_e",
+    "OwnerKind": "scene",
+    "Owner": "test_room",
+    "Variant": "default",
+    "Index": 4,
+    "Id": "annex_e",
+    "Location": {
+      "X": -600,
+      "Y": 4450,
+      "Z": 230
+    },
+    "RadiusCm": 340,
+    "Color": {
+      "R": 0.85,
+      "G": 0.55,
+      "B": 0.26
+    },
+    "Wrap": 0.3,
+    "HasDirection": false,
+    "Direction": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Falloff": 1.5,
+    "Note": "the chase loop: leg B's last bulb, over the run to the exit door"
+  },
+  {
+    "Name": "test_room__default__alcove_candle",
+    "OwnerKind": "scene",
+    "Owner": "test_room",
+    "Variant": "default",
+    "Index": 5,
     "Id": "alcove_candle",
     "Location": {
       "X": 85,
@@ -32,7 +172,7 @@
     "OwnerKind": "scene",
     "Owner": "test_room",
     "Variant": "default",
-    "Index": 1,
+    "Index": 6,
     "Id": "shrine_candle",
     "Location": {
       "X": 252,
@@ -60,7 +200,7 @@
     "OwnerKind": "scene",
     "Owner": "test_room",
     "Variant": "default",
-    "Index": 2,
+    "Index": 7,
     "Id": "shrine_wash",
     "Location": {
       "X": 252,
@@ -88,7 +228,7 @@
     "OwnerKind": "scene",
     "Owner": "test_room",
     "Variant": "default",
-    "Index": 3,
+    "Index": 8,
     "Id": "tv",
     "Location": {
       "X": 312,
@@ -116,7 +256,7 @@
     "OwnerKind": "scene",
     "Owner": "test_room",
     "Variant": "default",
-    "Index": 4,
+    "Index": 9,
     "Id": "door_sodium",
     "Location": {
       "X": -150,
@@ -144,7 +284,7 @@
     "OwnerKind": "scene",
     "Owner": "test_room",
     "Variant": "default",
-    "Index": 5,
+    "Index": 10,
     "Id": "bulb_uplight",
     "Location": {
       "X": 45,
@@ -172,7 +312,7 @@
     "OwnerKind": "scene",
     "Owner": "test_room",
     "Variant": "default",
-    "Index": 6,
+    "Index": 11,
     "Id": "tv_spill",
     "Location": {
       "X": 312,
@@ -200,7 +340,7 @@
     "OwnerKind": "scene",
     "Owner": "test_room",
     "Variant": "default",
-    "Index": 7,
+    "Index": 12,
     "Id": "bulb_bounce",
     "Location": {
       "X": 45,
@@ -228,7 +368,7 @@
     "OwnerKind": "scene",
     "Owner": "test_room",
     "Variant": "default",
-    "Index": 8,
+    "Index": 13,
     "Id": "window_street",
     "Location": {
       "X": -390,

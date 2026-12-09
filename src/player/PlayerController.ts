@@ -359,6 +359,22 @@ export class PlayerController implements System {
    */
   frozen = false;
 
+  /**
+   * A canned move (the chase's vault, src/chase/Traversal.ts): while set, her feet follow this
+   * point (world metres) with no collision, gravity, steps or stamina; the look stays live (an
+   * input lock decides). Null on scene exit (SceneManager). Unreal: a root-motion montage (or a
+   * timeline driving the capsule with collision off) on the pawn.
+   */
+  carried: THREE.Vector3 | null = null;
+  /**
+   * A traversal's camera shaping (Traversal: a vault's tuck and roll, a squeeze's lean on the
+   * wall): eye height added (m, negative = lower) and roll (radians), and `traverseSpeed` the
+   * share of her speed she keeps (a squeeze's sidestep). Back to 0 / 0 / 1 on scene exit.
+   */
+  traverseLift = 0;
+  traverseRoll = 0;
+  traverseSpeed = 1;
+
   private world: CollisionWorld | null = null;
   private eye = DEFAULT_TUNING.eyeStand;
   /** 0 standing .. 1 crouched, eased with smoothstep. */
@@ -462,6 +478,20 @@ export class PlayerController implements System {
       this.freeze(ctx);
       return;
     }
+    if (this.carried) {
+      // a canned move (a vault): the body follows the carry point, the look stays live
+      const lk = input.getLook(dt, ctx.settings.get('sensitivity'));
+      applyLook(this, lk.dx, lk.dy, ctx.settings.get('invertY'), this.lookLimit);
+      this.position.copy(this.carried);
+      this.velocity.set(0, 0, 0);
+      this.vy = 0;
+      st.grounded = true;
+      st.moving = st.running = false;
+      this.edgeFrames = 0;
+      this.fallNet.reset(this.position.x, this.position.y, this.position.z);
+      this.syncCamera(dt);
+      return;
+    }
     if (this.catchT >= 0) {
       // the net has her: held where she is under the fade, then put back on her last ground
       this.velocity.set(0, 0, 0);
@@ -523,6 +553,7 @@ export class PlayerController implements System {
     speed = THREE.MathUtils.lerp(speed, t.crouch, crouchMix);
     const wading = st.surface === 'water';
     if (wading) speed *= t.wadeSpeed; // the accel ramps smooth the change
+    speed *= this.traverseSpeed; // a squeeze's sidestep (Traversal)
 
     _fwd.set(-Math.sin(this.yaw), 0, -Math.cos(this.yaw));
     _right.crossVectors(_fwd, UP);
@@ -915,14 +946,14 @@ export class PlayerController implements System {
     const lateral = this.velocity.x * Math.cos(this.yaw) - this.velocity.z * Math.sin(this.yaw);
     const lean = -lateral * 0.006 * k;
 
-    const y = this.position.y + this.eye + bobY + breathY + this.dip * k + this.stepOffset;
+    const y = this.position.y + this.eye + bobY + breathY + this.dip * k + this.stepOffset + this.traverseLift;
     const cx = Math.cos(this.yaw);
     const sz = -Math.sin(this.yaw);
     this.leanAmt = dt > 0 ? damp(this.leanAmt, this.leanTarget ?? 0, this.leanRate, dt) : (this.leanTarget ?? 0);
     const ln = this.leanAmt;
     this.camera.position.set(this.position.x + cx * sway - Math.sin(this.yaw) * ln, y - ln * this.leanDrop, this.position.z + sz * sway - Math.cos(this.yaw) * ln);
     const pitch = THREE.MathUtils.clamp(this.pitch + nod + breathPitch + droop + driftPitch, -1.5, 1.5);
-    this.camera.rotation.set(pitch, this.yaw + driftYaw, roll + lean, 'YXZ');
+    this.camera.rotation.set(pitch, this.yaw + driftYaw, roll + lean + this.traverseRoll * k, 'YXZ');
 
     const fovTarget = (this.fovTarget ?? this.fovBase) + t.runFovKick * this.runBlend * k;
     this.fov = dt > 0 ? damp(this.fov, fovTarget, this.fovTarget === null ? 4 : this.fovRate, dt) : fovTarget;

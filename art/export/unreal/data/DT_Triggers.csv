@@ -1,4 +1,5 @@
 Name,Scene,Id,Shape,Location,BoxExtent,After,Once,Condition,Actions,OnExit,ConditionRow,ActionCount,OnExitCount
+test_room__test_chase_go,test_room,test_chase_go,box,"(X=0,Y=4500,Z=130)","(X=100,Y=40,Z=130)",0,True,"{""flag"":""test_chase""}","[{""do"":""emit"",""event"":""test_room.chase""}]",,test_room__test_chase_go__Condition__0,1,0
 test_room__test_corridor_end,test_room,test_corridor_end,box,"(X=1600,Y=0,Z=100)","(X=100,Y=100,Z=100)",0,True,,"[{""do"":""objective"",""id"":""test_done""},{""do"":""dialogue"",""sequence"":""test_hello""}]",,,2,0
 test_room__test_water,test_room,test_water,box,"(X=-250,Y=-350,Z=100)","(X=150,Y=150,Z=100)",0,False,,"[{""do"":""flag"",""key"":""test_stepped_in_water"",""value"":true}]",,,1,0
 test_room__test_room_silence,test_room,test_room_silence,box,"(X=1630,Y=0,Z=130)","(X=170,Y=110,Z=130)",0,True,,"[{""do"":""emit"",""event"":""test_room.silence""}]",,,1,0

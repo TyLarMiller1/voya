@@ -1,0 +1,2 @@
+Name,Scene,Path,BaseSpeedCms,MaxSpeedCms,MinSpeedCms,CatchDistanceCm,StartGapCm,LosBuy,HasBurst,BurstSeconds,BurstCost,HasScriptedAt,ScriptedAtCm,Restart,Model,Note
+test_room,test_room,test_chase,260,420,160,100,500,2.5,True,4,0.35,False,0,chase,model.soul_eater,"the chase demo: the loop 40 m east, through the boarded door at the corridor's end; past test_chase_go the eater comes through the door behind her. base between her walk (1.25) and her run (3.4); min over her walk, so walking is caught"

@@ -1,5 +1,19 @@
 [
   {
+    "Name": "test_room__test_chase_go__Condition__0",
+    "OwnerTable": "DT_Triggers",
+    "Owner": "test_room__test_chase_go",
+    "Field": "Condition",
+    "Index": 0,
+    "Parent": -1,
+    "Op": "flag",
+    "Flag": "test_chase",
+    "HasEquals": false,
+    "EqualsIsNumber": false,
+    "EqualsBool": true,
+    "EqualsNumber": 0
+  },
+  {
     "Name": "test_room__test_call_rings__Condition__0",
     "OwnerTable": "DT_Triggers",
     "Owner": "test_room__test_call_rings",

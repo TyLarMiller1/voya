@@ -28,6 +28,7 @@ import { AFTER_HANDOVER_EVENTS } from './schema.js';
 import { SETTING_ROWS } from '../menus/settingRows.js';
 import { CHOICE_LABEL_MAX, MAX_CHOICES, MIN_CHOICES } from '../dialogue/choiceLogic.js';
 import { STEALTH_TUNING_UNITS } from '../stealth/stealthLogic.js';
+import { CHASE_TUNING_UNITS } from '../chase/chaseLogic.js';
 
 
 /** Every kind in the scare library; the Record type makes the compiler insist the list matches ScareKind. */
@@ -118,7 +119,11 @@ export const KNOWN_KEYS = {
   waitFor: ['trigger', 'event', 'flag', 'timeout'],
   choice: ['id', 'text', 'setFlags', 'goto', 'sequence', 'if', 'default'],
   scenes: ['startScene', 'titleBackdrop', 'order', 'scenes'],
-  scene: ['title', 'module', 'environment', 'suit', 'spawns', 'objective', 'fadeIn', 'fadeOut', 'triggers', 'interactables', 'lightZones', 'titleView', 'tvBattery', 'marks', 'paths', 'beats', 'roomTone', 'reverb', 'armsRig', 'lights', 'bake', 'sounds', 'glows', 'tuning', 'dust', 'characterLights', 'cast', 'scareTargets', 'stealth'],
+  scene: ['title', 'module', 'environment', 'suit', 'spawns', 'objective', 'fadeIn', 'fadeOut', 'triggers', 'interactables', 'lightZones', 'titleView', 'tvBattery', 'marks', 'paths', 'beats', 'roomTone', 'reverb', 'armsRig', 'lights', 'bake', 'sounds', 'glows', 'tuning', 'dust', 'characterLights', 'cast', 'scareTargets', 'stealth', 'chase', 'traversal'],
+  chase: ['path', 'speed', 'catchDistance', 'startGap', 'losBuy', 'burst', 'scriptedAt', 'restart', 'model', 'note'],
+  chaseSpeed: ['base', 'max', 'min'],
+  chaseBurst: ['seconds', 'cost'],
+  traversal: ['kind', 'pos', 'yaw', 'width', 'depth', 'height', 'interact', 'note'],
   stealth: ['flag', 'restart', 'watchers', 'dampener', 'note'],
   watcher: ['kind', 'path', 'at', 'height', 'cone', 'range', 'sweep', 'torch', 'pause', 'model', 'note'],
   watcherSweep: ['deg', 'period'],
@@ -752,6 +757,73 @@ function checkStealth(id: string, s: ScenesData['scenes'][string], d: GameData, 
   }
 }
 
+/**
+ * scenes.json `chase` (ChaseSystem) and `traversal` (its vault points and squeezes): the path
+ * exists with 2+ points, speeds ordered min <= base <= max with min > 0, sane distances, the
+ * burst's cost a share, the scripted point on the path, the restart spawn; traversal rows in
+ * sane bounds, a vault's interactable an interactable of the scene; tuning keys (`chase*`,
+ * `vault*`, `squeeze*`) in the units CHASE_TUNING_UNITS says.
+ */
+function checkChase(id: string, s: ScenesData['scenes'][string], d: GameData, err: (m: string) => void): void {
+  for (const [key, unit] of Object.entries(CHASE_TUNING_UNITS)) {
+    const v = s.tuning?.[key];
+    if (v !== undefined && typeof v === 'object' && v.unit !== undefined && v.unit !== unit) err(`scene ${id} tuning ${key}: unit must be "${unit}"`);
+  }
+  const pos = (v: unknown) => finite(v) && (v as number) > 0;
+  const c = s.chase;
+  if (c !== undefined) {
+    const w = `scene ${id} chase`;
+    if (!c || typeof c !== 'object') return err(`${w}: must be an object`);
+    unknownKeys(c, KNOWN_KEYS.chase, w, err);
+    const pa = typeof c.path === 'string' ? s.paths?.[c.path] : undefined;
+    if (!pa) err(`${w}: "path" must name a path of scene ${id}${typeof c.path === 'string' ? suggest(c.path, Object.keys(s.paths ?? {})).replace('known keys', 'paths') : ''}`);
+    else if (!(Array.isArray(pa.points) && pa.points.length >= 2)) err(`${w}: its path needs 2+ points`);
+    const sp = c.speed;
+    if (!sp || typeof sp !== 'object') err(`${w}: "speed" must be { base, max, min } in m/s`);
+    else {
+      unknownKeys(sp, KNOWN_KEYS.chaseSpeed, `${w} speed`, err);
+      if (!(pos(sp.min) && pos(sp.base) && pos(sp.max) && sp.min <= sp.base && sp.base <= sp.max && sp.max <= 12)) err(`${w} speed: m/s with 0 < min <= base <= max <= 12 (min > 0: it always closes on her)`);
+    }
+    if (!(pos(c.catchDistance) && c.catchDistance <= 4)) err(`${w}: "catchDistance" must be metres in (0, 4]`);
+    if (!(pos(c.startGap) && c.startGap <= 60)) err(`${w}: "startGap" must be metres in (0, 60]`);
+    if (!(finite(c.losBuy) && c.losBuy >= 0 && c.losBuy <= 20)) err(`${w}: "losBuy" must be seconds in 0..20`);
+    if (c.burst !== undefined) {
+      unknownKeys(c.burst, KNOWN_KEYS.chaseBurst, `${w} burst`, err);
+      if (!(pos(c.burst.seconds) && c.burst.seconds <= 20)) err(`${w} burst: "seconds" must be in (0, 20]`);
+      if (!(pos(c.burst.cost) && c.burst.cost <= 1)) err(`${w} burst: "cost" must be a share of a full charge in (0, 1]`);
+      if (!s.stealth?.dampener) err(`${w} burst: burning the dampener needs the scene's stealth.dampener (the battery)`);
+    }
+    if (c.scriptedAt !== undefined) {
+      let L = 0;
+      if (pa && Array.isArray(pa.points)) for (let i = 1; i < pa.points.length; i++) L += Math.hypot(pa.points[i][0] - pa.points[i - 1][0], pa.points[i][1] - pa.points[i - 1][1], pa.points[i][2] - pa.points[i - 1][2]);
+      if (!(finite(c.scriptedAt) && c.scriptedAt >= 0 && c.scriptedAt <= L + 1)) err(`${w}: "scriptedAt" must be metres along its path (0..${L.toFixed(1)})`);
+    }
+    if (c.restart !== undefined && !s.spawns?.[c.restart]) err(`${w}: "restart" must name a spawn of scene ${id}${typeof c.restart === 'string' ? suggest(c.restart, Object.keys(s.spawns ?? {})).replace('known keys', 'spawns') : ''}`);
+    if (c.model !== undefined && d.assets.assets[c.model]?.type !== 'model') err(`${w}: "model" must be a model asset id`);
+  }
+  for (const [name, t] of Object.entries(s.traversal ?? {})) {
+    const w = `scene ${id} traversal ${name}`;
+    if (!t || typeof t !== 'object') {
+      err(`${w}: must be an object`);
+      continue;
+    }
+    unknownKeys(t, KNOWN_KEYS.traversal, w, err);
+    if (!SLOT.test(name)) err(`${w}: names are letters, digits and _`);
+    if (t.kind !== 'vault' && t.kind !== 'squeeze') err(`${w}: "kind" must be "vault" or "squeeze"`);
+    if (!(Array.isArray(t.pos) && t.pos.length === 3 && t.pos.every(finite))) err(`${w}: "pos" must be [x, y, z] metres`);
+    if (!finite(t.yaw)) err(`${w}: "yaw" must be degrees`);
+    if (!(pos(t.width) && t.width <= 8)) err(`${w}: "width" must be metres in (0, 8]`);
+    if (!(pos(t.depth) && t.depth <= 6)) err(`${w}: "depth" must be metres in (0, 6]`);
+    if (t.kind === 'vault') {
+      if (!(pos(t.height) && (t.height as number) <= 1.3)) err(`${w}: a vault needs "height", its top in (0, 1.3] m (taller is a climb, not a vault)`);
+      if (t.interact !== undefined && !(s.interactables ?? []).some((i) => i.id === t.interact)) err(`${w}: "interact" must name an interactable of scene ${id}`);
+    } else {
+      if (t.height !== undefined || t.interact !== undefined) err(`${w}: "height" and "interact" belong to a vault`);
+      if (pos(t.width) && t.width < 0.62) err(`${w}: a squeeze's gap must be at least 0.62 m (her body)`);
+    }
+  }
+}
+
 function checkCast(id: string, s: ScenesData['scenes'][string], d: GameData, err: (m: string) => void): void {
   const vec = (v: unknown): boolean => Array.isArray(v) && v.length === 3 && v.every(finite);
   const unit = (v: unknown): boolean => finite(v) && (v as number) >= 0 && (v as number) <= 1;
@@ -837,6 +909,7 @@ function checkLayout(id: string, s: ScenesData['scenes'][string], d: GameData, e
   checkCast(id, s, d, err);
   checkScareTargets(id, s, d, err);
   checkStealth(id, s, d, err);
+  checkChase(id, s, d, err);
   for (const [name, list] of Object.entries(s.beats ?? {})) {
     const w = `scene ${id} beats ${name}`;
     if (!SLOT.test(name)) err(`${w}: timeline names are letters, digits and _`);

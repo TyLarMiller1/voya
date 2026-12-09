@@ -1,0 +1,3 @@
+Name,Scene,Point,Kind,Location,Yaw,WidthCm,DepthCm,HeightCm,Interact,Note
+test_room__test_vault,test_room,test_vault,vault,"(X=0,Y=4950,Z=0)",90,200,40,75,test_chase_vault,a jersey barrier across leg A: run into it or Interact to vault
+test_room__test_squeeze,test_room,test_squeeze,squeeze,"(X=-600,Y=4750,Z=0)",90,70,200,0,,shelving either side of leg B leaves a 0.7 m gap

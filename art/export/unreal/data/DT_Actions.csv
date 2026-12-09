@@ -1,4 +1,5 @@
 Name,OwnerTable,Owner,List,Index,Do,Id,Flag,ValueIsNumber,BoolValue,NumberValue,Event,Sequence,Asset,Spawn,FadeOut,FadeIn,PayloadJson,On,Auto
+test_room__test_chase_go__Actions__0,DT_Triggers,test_room__test_chase_go,Actions,0,emit,,,False,False,0,test_room.chase,,,,-1,-1,,False,False
 test_room__test_corridor_end__Actions__0,DT_Triggers,test_room__test_corridor_end,Actions,0,objective,test_done,,False,False,0,,,,,-1,-1,,False,False
 test_room__test_corridor_end__Actions__1,DT_Triggers,test_room__test_corridor_end,Actions,1,dialogue,,,False,False,0,,test_hello,,,-1,-1,,False,False
 test_room__test_water__Actions__0,DT_Triggers,test_room__test_water,Actions,0,flag,,test_stepped_in_water,False,True,0,,,,,-1,-1,,False,False
@@ -19,6 +20,12 @@ test_room__test_scare_unfold__Actions__0,DT_Triggers,test_room__test_scare_unfol
 test_room__test_scare_screen__Actions__0,DT_Triggers,test_room__test_scare_screen,Actions,0,scare,test_screen,,False,False,0,,,,,-1,-1,,False,False
 test_room__test_fuse__Actions__0,DT_Interactables,test_room__test_fuse,Actions,0,flag,,test_scares,False,True,0,,,,,-1,-1,,False,False
 test_room__test_patrol_on__Actions__0,DT_Interactables,test_room__test_patrol_on,Actions,0,flag,,test_stealth,False,True,0,,,,,-1,-1,,False,False
+test_room__test_patrol_on__Actions__1,DT_Interactables,test_room__test_patrol_on,Actions,1,flag,,test_dampener,False,True,0,,,,,-1,-1,,False,False
+test_room__test_chase_door__Actions__0,DT_Interactables,test_room__test_chase_door,Actions,0,flag,,test_chase,False,True,0,,,,,-1,-1,,False,False
+test_room__test_chase_door__Actions__1,DT_Interactables,test_room__test_chase_door,Actions,1,flag,,test_dampener,False,True,0,,,,,-1,-1,,False,False
+test_room__test_chase_door__Actions__2,DT_Interactables,test_room__test_chase_door,Actions,2,scene,test_room,,False,False,0,,,,chase,-1,-1,,False,False
+test_room__test_chase_exit__Actions__0,DT_Interactables,test_room__test_chase_exit,Actions,0,flag,,test_chase,False,False,0,,,,,-1,-1,,False,False
+test_room__test_chase_exit__Actions__1,DT_Interactables,test_room__test_chase_exit,Actions,1,scene,test_room,,False,False,0,,,,default,-1,-1,,False,False
 test_room__test_patrol_off__Actions__0,DT_Interactables,test_room__test_patrol_off,Actions,0,flag,,test_stealth,False,False,0,,,,,-1,-1,,False,False
 p1__p1_closet__Actions__0,DT_Triggers,p1__p1_closet,Actions,0,cutscene,p1_closet,,False,False,0,,,,,-1,-1,,False,False
 p1__p1_hall__Actions__0,DT_Triggers,p1__p1_hall,Actions,0,emit,,,False,False,0,p1.hall,,,,-1,-1,,False,False

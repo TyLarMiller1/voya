@@ -1,0 +1,21 @@
+[
+  {
+    "Name": "test_room",
+    "Scene": "test_room",
+    "Path": "test_chase",
+    "BaseSpeedCms": 260,
+    "MaxSpeedCms": 420,
+    "MinSpeedCms": 160,
+    "CatchDistanceCm": 100,
+    "StartGapCm": 500,
+    "LosBuy": 2.5,
+    "HasBurst": true,
+    "BurstSeconds": 4,
+    "BurstCost": 0.35,
+    "HasScriptedAt": false,
+    "ScriptedAtCm": 0,
+    "Restart": "chase",
+    "Model": "model.soul_eater",
+    "Note": "the chase demo: the loop 40 m east, through the boarded door at the corridor's end; past test_chase_go the eater comes through the door behind her. base between her walk (1.25) and her run (3.4); min over her walk, so walking is caught"
+  }
+]

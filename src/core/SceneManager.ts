@@ -650,6 +650,9 @@ export class SceneManager {
     p.leanRate = 2;
     p.leanDrop = 0.25;
     p.frozen = false;
+    p.carried = null;
+    p.traverseLift = p.traverseRoll = 0;
+    p.traverseSpeed = 1;
     // assign, don't replace: code holding the object keeps seeing the live one
     Object.assign(p.tuning, DEFAULT_TUNING);
     ctx.input.clearLocks();

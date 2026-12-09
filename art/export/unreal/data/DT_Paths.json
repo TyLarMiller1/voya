@@ -30,6 +30,56 @@
     "StartCm": 0
   },
   {
+    "Name": "test_room__test_chase",
+    "Scene": "test_room",
+    "Path": "test_chase",
+    "Model": "model.soul_eater",
+    "Points": [
+      {
+        "X": 0,
+        "Y": 4050,
+        "Z": 0
+      },
+      {
+        "X": 0,
+        "Y": 4700,
+        "Z": 0
+      },
+      {
+        "X": 0,
+        "Y": 5360,
+        "Z": 0
+      },
+      {
+        "X": -120,
+        "Y": 5500,
+        "Z": 0
+      },
+      {
+        "X": -480,
+        "Y": 5500,
+        "Z": 0
+      },
+      {
+        "X": -600,
+        "Y": 5360,
+        "Z": 0
+      },
+      {
+        "X": -600,
+        "Y": 4900,
+        "Z": 0
+      },
+      {
+        "X": -600,
+        "Y": 4080,
+        "Z": 0
+      }
+    ],
+    "SpeedCms": 260,
+    "StartCm": 0
+  },
+  {
     "Name": "test_room__test_patrol",
     "Scene": "test_room",
     "Path": "test_patrol",

@@ -602,6 +602,31 @@ export const SCENE_COLUMNS = {
   'stealth.dampener.minOn': 'DT_Dampener.MinOn',
   'stealth.dampener.start': 'DT_Dampener.Start',
   'stealth.dampener.note': 'DT_Dampener.Note',
+  chase: 'DT_Chase.Scene',
+  'chase.path': 'DT_Chase.Path',
+  'chase.speed': 'DT_Chase.BaseSpeedCms / DT_Chase.MaxSpeedCms / DT_Chase.MinSpeedCms',
+  'chase.speed.base': 'DT_Chase.BaseSpeedCms',
+  'chase.speed.max': 'DT_Chase.MaxSpeedCms',
+  'chase.speed.min': 'DT_Chase.MinSpeedCms',
+  'chase.catchDistance': 'DT_Chase.CatchDistanceCm',
+  'chase.startGap': 'DT_Chase.StartGapCm',
+  'chase.losBuy': 'DT_Chase.LosBuy',
+  'chase.burst': 'DT_Chase.HasBurst / DT_Chase.BurstSeconds / DT_Chase.BurstCost',
+  'chase.burst.seconds': 'DT_Chase.BurstSeconds',
+  'chase.burst.cost': 'DT_Chase.BurstCost',
+  'chase.scriptedAt': 'DT_Chase.HasScriptedAt / DT_Chase.ScriptedAtCm',
+  'chase.restart': 'DT_Chase.Restart',
+  'chase.model': 'DT_Chase.Model',
+  'chase.note': 'DT_Chase.Note',
+  traversal: 'DT_Traversal.Point',
+  'traversal.kind': 'DT_Traversal.Kind',
+  'traversal.pos': 'DT_Traversal.Location',
+  'traversal.yaw': 'DT_Traversal.Yaw',
+  'traversal.width': 'DT_Traversal.WidthCm',
+  'traversal.depth': 'DT_Traversal.DepthCm',
+  'traversal.height': 'DT_Traversal.HeightCm',
+  'traversal.interact': 'DT_Traversal.Interact',
+  'traversal.note': 'DT_Traversal.Note',
   scareTargets: 'DT_ScareTargets.Target',
   'scareTargets.at': 'DT_ScareTargets.Mark / DT_ScareTargets.Location / DT_ScareTargets.HasLocation',
   'scareTargets.offset': 'DT_ScareTargets.Offset / DT_ScareTargets.Location',
@@ -1251,6 +1276,61 @@ export function dampenerRow(scene, dp) {
   };
 }
 
+/**
+ * DT_Chase (`<scene>`): a scene's chase (scenes.json chase, ChaseSystem): the Path the eater's
+ * spline runs (DT_Paths), its speeds in cm/s (Base at the start gap, Max when far behind, Min the
+ * pressure that always closes), CatchDistanceCm, StartGapCm along the path, LosBuy (s of
+ * hesitation when it loses sight of her), the dampener's burst (BurstSeconds, BurstCost a share of
+ * a full charge), ScriptedAtCm along the path (the scene's own catch), the Restart spawn and the
+ * eater's Model. Unreal: the chase subsystem's row; the rules are src/chase/chaseLogic.ts
+ * (DT_SceneTuning `chase*` rows override its defaults).
+ */
+export function chaseRow(scene, c) {
+  return {
+    Name: scene,
+    Scene: scene,
+    Path: c.path,
+    BaseSpeedCms: toCm(c.speed.base),
+    MaxSpeedCms: toCm(c.speed.max),
+    MinSpeedCms: toCm(c.speed.min),
+    CatchDistanceCm: toCm(c.catchDistance),
+    StartGapCm: toCm(c.startGap),
+    LosBuy: c.losBuy,
+    HasBurst: !!c.burst,
+    BurstSeconds: c.burst?.seconds ?? 0,
+    BurstCost: c.burst?.cost ?? 0,
+    HasScriptedAt: c.scriptedAt !== undefined,
+    ScriptedAtCm: c.scriptedAt !== undefined ? toCm(c.scriptedAt) : 0,
+    Restart: c.restart ?? 'default',
+    Model: c.model ?? '',
+    Note: c.note ?? '',
+  };
+}
+
+/**
+ * DT_Traversal (`<scene>__<point>`): a vault point or a squeeze (scenes.json traversal): Kind
+ * vault|squeeze, Location (the obstacle's base centre / the gap's floor centre), Yaw the crossing
+ * axis as a facing yaw (like DT_Marks.Yaw; either way across), WidthCm along the obstacle / the
+ * gap's width, DepthCm across it / the gap's length, HeightCm a vault's top, Interact the
+ * interactable whose use vaults. Unreal: a traversal volume actor (a vault plays the hop montage
+ * over it; a squeeze slows the pawn and rolls the camera inside it).
+ */
+export function traversalRow(scene, name, t) {
+  return {
+    Name: `${scene}__${name}`,
+    Scene: scene,
+    Point: name,
+    Kind: t.kind,
+    Location: toUELocation(t.pos),
+    Yaw: toUEFacingYaw(t.yaw),
+    WidthCm: toCm(t.width),
+    DepthCm: toCm(t.depth),
+    HeightCm: toCm(t.height ?? 0),
+    Interact: t.interact ?? '',
+    Note: t.note ?? '',
+  };
+}
+
 export function sceneTables(scenes) {
   const sceneRows = [];
   const spawns = [];
@@ -1264,6 +1344,8 @@ export function sceneTables(scenes) {
   const scareTargets = [];
   const stealthWatchers = [];
   const dampeners = [];
+  const chases = [];
+  const traversal = [];
   const characterLights = [];
   const cast = [];
   const lights = [];
@@ -1429,6 +1511,9 @@ export function sceneTables(scenes) {
     // the stealth system's watchers and the dampener (scenes.json stealth)
     for (const [wid, w] of Object.entries(s.stealth?.watchers ?? {})) stealthWatchers.push(stealthWatcherRow(id, wid, w, s));
     if (s.stealth?.dampener) dampeners.push(dampenerRow(id, s.stealth.dampener));
+    // the chase (ChaseSystem) and its vault points / squeezes
+    if (s.chase) chases.push(chaseRow(id, s.chase));
+    for (const [name, t] of Object.entries(s.traversal ?? {})) traversal.push(traversalRow(id, name, t));
     // what the scare library acts on (scenes.json scareTargets): marks resolved to world points, in the UE frame
     for (const [tid, t] of Object.entries(s.scareTargets ?? {})) {
       scareTargets.push(scareTargetRow(id, tid, t, s.marks ?? {}));
@@ -1483,7 +1568,7 @@ export function sceneTables(scenes) {
       });
     }
   }
-  return { DT_Scenes: sceneRows, DT_Spawns: spawns, DT_Triggers: triggers, DT_Interactables: interactables, DT_LightZones: lightZones, DT_Marks: marks, DT_Paths: paths, DT_Beats: beats, DT_Lights: lights, DT_BakeEmitters: bake, DT_SoundEmitters: sounds, DT_Glows: glows, DT_SceneTuning: tuning, DT_DustVolumes: dust, DT_ScareTargets: scareTargets, DT_StealthWatchers: stealthWatchers, DT_Dampener: dampeners, DT_CharacterLights: characterLights, DT_Cast: cast };
+  return { DT_Scenes: sceneRows, DT_Spawns: spawns, DT_Triggers: triggers, DT_Interactables: interactables, DT_LightZones: lightZones, DT_Marks: marks, DT_Paths: paths, DT_Beats: beats, DT_Lights: lights, DT_BakeEmitters: bake, DT_SoundEmitters: sounds, DT_Glows: glows, DT_SceneTuning: tuning, DT_DustVolumes: dust, DT_ScareTargets: scareTargets, DT_StealthWatchers: stealthWatchers, DT_Dampener: dampeners, DT_Chase: chases, DT_Traversal: traversal, DT_CharacterLights: characterLights, DT_Cast: cast };
 }
 
 const ZERO = { X: 0, Y: 0, Z: 0 };

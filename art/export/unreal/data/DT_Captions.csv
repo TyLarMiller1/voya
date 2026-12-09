@@ -125,6 +125,8 @@ sfx.stealth.scanner.chirp,[The scanner chirps],2,threat,False,4
 sfx.stealth.spotted,[Static roars. She has been seen],2.5,threat,False,0
 sfx.dampener.hum,"[The dampener hums, low]",2,info,False,30
 sfx.dampener.die,[The dampener whines and dies],2.5,info,False,0
+sfx.chase.caught,[Static roars. It has her],2.5,threat,False,0
+sfx.chase.burst,[The dampener shrieks. Her signal goes dark],2.5,info,False,0
 amb.2_6.hiss.rows,"[Static hisses from every row, in time]",3,ambience,True,0
 sfx.2_6.badge,[The reader beeps. The lock lets go],2.5,info,False,0
 sfx.2_6.door.shut,[The door shuts behind her],2,info,False,0

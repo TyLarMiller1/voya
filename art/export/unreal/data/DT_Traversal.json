@@ -1,0 +1,36 @@
+[
+  {
+    "Name": "test_room__test_vault",
+    "Scene": "test_room",
+    "Point": "test_vault",
+    "Kind": "vault",
+    "Location": {
+      "X": 0,
+      "Y": 4950,
+      "Z": 0
+    },
+    "Yaw": 90,
+    "WidthCm": 200,
+    "DepthCm": 40,
+    "HeightCm": 75,
+    "Interact": "test_chase_vault",
+    "Note": "a jersey barrier across leg A: run into it or Interact to vault"
+  },
+  {
+    "Name": "test_room__test_squeeze",
+    "Scene": "test_room",
+    "Point": "test_squeeze",
+    "Kind": "squeeze",
+    "Location": {
+      "X": -600,
+      "Y": 4750,
+      "Z": 0
+    },
+    "Yaw": 90,
+    "WidthCm": 70,
+    "DepthCm": 200,
+    "HeightCm": 0,
+    "Interact": "",
+    "Note": "shelving either side of leg B leaves a 0.7 m gap"
+  }
+]

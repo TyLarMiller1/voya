@@ -120,6 +120,11 @@ export const FOLEY_LEVELS = {
   arcBuzz: [-17, 'S', -5],
   knockSlow: [-21, 'M', -6],
   plugYank: [-27, 'M', -9],
+  // Phase 7: the chase (music bed and its peak layer on the music bus; the vault and the squeeze's scrape)
+  chaseBed: [-14, 'S', -4],
+  chasePeak: [-15, 'S', -5],
+  vaultHop: [-22, 'M', -7],
+  shoulderScrape: [-27, 'M', -10],
 } as const satisfies Record<string, FoleyLevel>;
 
 export type FoleyName = keyof typeof FOLEY_LEVELS;
@@ -155,6 +160,10 @@ export const FOLEY_LOOP_SEC: Partial<Record<FoleyName, number>> = {
   birdsMorning: 19.1,
   suitHum: 6.3,
   arcBuzz: 6.55,
+  // the chase's two layers are bars of one tempo (CHASE_BPM): the peak is twice the bed, so
+  // started together they stay locked (the bed plays twice under one pass of the peak)
+  chaseBed: 9.6,
+  chasePeak: 19.2,
 };
 
 const SEEDS: Record<FoleyName, number> = Object.fromEntries((Object.keys(FOLEY_LEVELS) as FoleyName[]).map((n, i) => [n, 0xf01e0 + i * 7919])) as Record<FoleyName, number>;
@@ -1742,6 +1751,144 @@ const arcBuzz: Render = (sr, r, sec) =>
     chain(out, new Biquad('highpass', sr, 80, 0.7), new Biquad('lowpass', sr, 6000, 0.7));
   });
 
+/** The chase's tempo (beats a minute): 16 beats = 9.6 s, the bed's loop. */
+export const CHASE_BPM = 100;
+
+/** A kick: a sine swept from `f0` down to `f1` Hz with a fast decay, a click on its front. */
+function addKick(out: Float32Array, sr: number, at: number, amp: number, f0 = 110, f1 = 42, tau = 0.16): void {
+  const a = Math.round(at * sr);
+  const n = Math.min(out.length - a, Math.round(tau * 6 * sr));
+  let ph = 0;
+  for (let i = 0; i < n; i++) {
+    const t = i / sr;
+    const f = f1 + (f0 - f1) * Math.exp(-t / 0.03);
+    ph += f / sr;
+    out[a + i] += amp * Math.exp(-t / tau) * Math.min(1, i / (sr * 0.001)) * sn(ph);
+  }
+}
+
+/**
+ * The chase bed (music bus, a 9.6 s loop at CHASE_BPM): dread that runs. A low sour drone (two
+ * detuned saws on E1 through a dark filter, a tritone ghost above), a heartbeat kick on the beat
+ * with a stumbling double on the fourth, a muffled tom answering, and a tick of brushed metal on
+ * the off-beats; tape wow over it all. Not a tune: a pulse to run to.
+ */
+const chaseBed: Render = (sr, r, sec) =>
+  seamless(sr, sec, LOOP_X, (out) => {
+    const beat = 60 / CHASE_BPM;
+    const N = out.length;
+    const wow = new Drift(r, 0.4, sr);
+    const lp = new Biquad('lowpass', sr, 320, 0.9);
+    const ph = [0, 0, 0];
+    const f = [41.2, 41.45, 58.27];
+    for (let i = 0; i < N; i++) {
+      const w = 1 + 0.004 * (wow.next() - 0.5);
+      let d = 0;
+      for (let k = 0; k < 3; k++) {
+        ph[k] += (f[k] * w) / sr;
+        if (ph[k] >= 1) ph[k] -= 1;
+        d += (2 * ph[k] - 1) * (k === 2 ? 0.25 : 0.5);
+      }
+      out[i] = lp.run(softClip(d * 1.4, 1.5)) * 0.55;
+    }
+    const total = N / sr;
+    const hatBp = new Biquad('bandpass', sr, 6200, 1.4);
+    const hat = new Float32Array(N);
+    for (let b = 0; b * beat < total; b++) {
+      const t = b * beat;
+      addKick(out, sr, t + 0.002, b % 4 === 0 ? 0.95 : 0.7);
+      if (b % 4 === 3) addKick(out, sr, t + beat * 0.42, 0.45, 95, 40, 0.12);
+      if (b % 2 === 1) addKick(out, sr, t + beat * 0.5, 0.32, 180, 90, 0.09);
+      // the off-beat tick: a short burst of noise, an envelope cut to a few milliseconds
+      const a = Math.round((t + beat * 0.5) * sr);
+      const g = 0.18 * (0.8 + 0.4 * r());
+      for (let i = 0; i < Math.round(0.03 * sr) && a + i < N; i++) hat[a + i] += g * (r() * 2 - 1) * Math.exp(-i / (sr * 0.008));
+    }
+    for (let i = 0; i < N; i++) out[i] += hatBp.run(hat[i]);
+    chain(out, new Biquad('highpass', sr, 32, 0.7), new Biquad('lowpass', sr, 7000, 0.7));
+  });
+
+/**
+ * The chase's peak layer (music bus, 19.2 s: two of the bed's loops), raised by the scene for the
+ * final stretch: a high bowed cluster (E5, F5, B5: a minor second and a tritone) in a fast
+ * tremolo that never settles, a metal stab on each bar's downbeat ringing out, and a slow swell
+ * across the loop so the second half leans harder than the first.
+ */
+const chasePeak: Render = (sr, r, sec) =>
+  seamless(sr, sec, LOOP_X, (out) => {
+    const N = out.length;
+    const bar = (4 * 60) / CHASE_BPM;
+    const f = [659.3, 698.5, 987.8, 1318.5];
+    const ph = [r(), r(), r(), r()];
+    const vib = new Drift(r, 4.5, sr);
+    const bp = new Biquad('bandpass', sr, 1100, 0.6);
+    const loopLen = sec > 0 ? sec : N / sr;
+    for (let i = 0; i < N; i++) {
+      const t = i / sr;
+      const v = 1 + 0.003 * (vib.next() - 0.5);
+      let s = 0;
+      for (let k = 0; k < 4; k++) {
+        ph[k] += (f[k] * v * (1 + k * 0.0011)) / sr;
+        if (ph[k] >= 1) ph[k] -= 1;
+        s += (2 * ph[k] - 1) * (k === 3 ? 0.25 : 0.5);
+      }
+      const trem = 0.55 + 0.45 * Math.abs(sn(t * 6.25));
+      const swell = 0.7 + 0.3 * Math.sin(Math.PI * ((t % loopLen) / loopLen));
+      out[i] = bp.run(s) * trem * swell;
+    }
+    for (let b = 0; b * bar < N / sr; b++) {
+      const exc = new Float32Array(N);
+      addPulse(exc, sr, b * bar + 0.004, 0.0012, 1.2);
+      ring(out, exc, new ModeBank([[523, 0.5, 1], [1260, 0.3, 0.6], [2210, 0.18, 0.35], [3470, 0.1, 0.2]], sr, rr(r, 0.97, 1.03)), 0.5);
+    }
+    chain(out, new Biquad('highpass', sr, 180, 0.7), new Biquad('lowpass', sr, 6500, 0.7));
+  });
+
+/**
+ * A vault (1.0 s): both palms slap down on the obstacle (a short hard contact into a dull metal /
+ * concrete body), the coat swishes over it, and she lands on the far side (a heavy heel thud and
+ * a scuff of grit).
+ */
+const vaultHop: Render = (sr, r) => {
+  const out = new Float32Array(len(sr, 1.0));
+  const N = out.length;
+  const exc = new Float32Array(N);
+  addPulse(exc, sr, 0.03, 0.0022, 1);
+  addPulse(exc, sr, 0.045, 0.0026, 0.8);
+  ring(out, exc, new ModeBank([[180, 0.05, 1], [410, 0.03, 0.6], [930, 0.016, 0.35], [2100, 0.008, 0.2]], sr, rr(r, 0.95, 1.05)), 1);
+  const land = new Float32Array(N);
+  addPulse(land, sr, 0.7, 0.006, 1.4);
+  addPulse(land, sr, 0.735, 0.004, 0.6);
+  ring(out, land, new ModeBank([[62, 0.09, 1], [118, 0.05, 0.5], [260, 0.02, 0.25]], sr), 1.1);
+  const swish = new Biquad('bandpass', sr, 1500, 0.7);
+  const grit = new Biquad('bandpass', sr, 3200, 1.2);
+  for (let i = 0; i < N; i++) {
+    const t = i / sr;
+    const sw = t > 0.08 && t < 0.62 ? Math.sin((Math.PI * (t - 0.08)) / 0.54) : 0;
+    out[i] += swish.run(r() * 2 - 1) * 0.22 * sw * sw;
+    const g = t > 0.7 ? Math.exp(-(t - 0.7) / 0.05) : 0;
+    out[i] += grit.run(r() * 2 - 1) * 0.3 * g;
+  }
+  chain(out, new Biquad('highpass', sr, 45, 0.7), new Biquad('lowpass', sr, 7000, 0.7));
+  return fadeEnds(out, sr, 0.001, 0.12) as Float32Array<ArrayBuffer>;
+};
+
+/**
+ * Her shoulder dragging along a wall in a squeeze (0.45 s): the coat's cloth caught and released
+ * on brick (stick-slip into small grit modes) under a dry rasp.
+ */
+const shoulderScrape: Render = (sr, r) => {
+  const out = new Float32Array(len(sr, 0.45));
+  addCreak(out, sr, r, { at: 0.01, dur: 0.36, rate: (u) => 60 + 90 * Math.sin(Math.PI * u), press: (u) => Math.sin(Math.PI * u), jitter: 0.8, modes: [[820, 0.006, 1], [1650, 0.004, 0.6], [2900, 0.003, 0.4]], grain: 0.5 }, 0.7);
+  const bp = new Biquad('bandpass', sr, 2400, 0.9);
+  for (let i = 0; i < out.length; i++) {
+    const u = i / out.length;
+    out[i] += bp.run(r() * 2 - 1) * 0.18 * Math.sin(Math.PI * Math.min(1, u * 1.2));
+  }
+  chain(out, new Biquad('highpass', sr, 150, 0.7), new Biquad('lowpass', sr, 6000, 0.7));
+  return fadeEnds(out, sr, 0.004, 0.06) as Float32Array<ArrayBuffer>;
+};
+
 const RENDER: Record<FoleyName, Render> = {
   dropBright: (sr, r) => drop(sr, r, rr(r, 1150, 1350), 0.012, 5000),
   dropSoft: (sr, r) => drop(sr, r, rr(r, 700, 850), 0.018, 2600),
@@ -1816,5 +1963,9 @@ const RENDER: Record<FoleyName, Render> = {
   arcBuzz,
   knockSlow,
   plugYank,
+  chaseBed,
+  chasePeak,
+  vaultHop,
+  shoulderScrape,
 };
 

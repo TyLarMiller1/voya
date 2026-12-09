@@ -1,22 +1,468 @@
+import * as THREE from 'three';
+import type { GameContext } from '../core/Game';
+import type { GameScene } from '../core/BaseScene';
+import type { CollisionWorld } from '../core/Collision';
 import type { System } from '../core/types';
+import type { AudioHandle } from '../audio/AudioSystem';
+import type { ChaseDef } from '../data/schema';
+import { ThreatPresence } from '../scenes/shared/ThreatPresence';
+import { CHASE_DEFAULTS, ChaseMind, ChasePath, chaseTuning, type ChasePhase, type ChaseRules, type ChaseTuning } from './chaseLogic';
+import { TRAVERSE_AUDIO, Traversal } from './Traversal';
+
+/** Sounds and music the chase plays (assets.json; captions in subtitles.json). */
+export const CHASE_AUDIO = {
+  bed: 'music.chase',
+  peak: 'music.chase.peak',
+  caught: 'sfx.chase.caught',
+  burst: 'sfx.chase.burst',
+  static: 'sfx.static.suit',
+  near: 'sfx.static.suit.near',
+} as const;
+/** Spread into the `assets` of a scene with a chase (and its traversal points). */
+export const CHASE_ASSETS: readonly string[] = [CHASE_AUDIO.bed, CHASE_AUDIO.peak, CHASE_AUDIO.caught, CHASE_AUDIO.burst, CHASE_AUDIO.static, CHASE_AUDIO.near, TRAVERSE_AUDIO.vault, TRAVERSE_AUDIO.scrape];
+
+/** ThreatPresence / setThreatDistance / setStatic owner of the eater. */
+const OWNER = 'chase';
+/** Input lock owner while caught. */
+const CAUGHT_LOCK = 'chase:caught';
+/** Its chest screen over its feet (m): the static's source and the sight line's far end on it. */
+const CHEST = 1.35;
+/** Caught: the screen static's crest. */
+const CAUGHT_STATIC = 0.5;
+/** Within this many metres it turns its face to her (else it faces along the path). */
+const FACE_HER = 5;
+
+const _her = new THREE.Vector3();
+const _dir = new THREE.Vector3();
+const _tan = new THREE.Vector3();
+const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
 
 /**
- * PHASE 7: scripted pursuer on a spline with catch-up logic; caught = fade to
- * black and restart at the checkpoint.
+ * ChaseSystem (`ctx.chase`): an eater running Leah down along a spline, and (Traversal) the vault
+ * points and squeezes she escapes through. Everything is data: scenes.json `chase` (ChaseDef: the
+ * path, speeds, catch distance, start gap, what losing sight buys, the dampener's burst, the
+ * scripted catch point, the restart spawn), `traversal` (TraversalDef rows) and the scene's
+ * `tuning` rows `chase*` / `vault*` / `squeeze*` over CHASE_DEFAULTS (chaseLogic.ts says what each
+ * does; the rules there are pure and unit-tested).
+ *
+ * The run: the scene calls `start()` (a trigger's emit, its own beat); the eater appears
+ * `startGap` m behind her along the path (a Catmull-Rom spline through the scene path's points)
+ * and follows it, her progress being her position projected onto it. Its speed is a rubber band
+ * on the gap (chaseSpeed: faster far behind, slower close, never over `max`, never under `min`, so
+ * it always closes on a player who stops). Each frame a ray from its eye (`chaseEyeHeight`) to
+ * hers (collision.raycast with `sight`: see-through boxes never hide her) tells whether it sees
+ * her; blocked for `chaseSightLose` s it has lost her (`chase:lost { reason: 'sight' }`): it
+ * hesitates `losBuy` s at `chaseHesitate` of its speed, then follows the path on at `chaseSearch`
+ * until it sees her again (`chase:regained`). Burning the dampener (the Suit key, Q / pad X, while
+ * she has it: StealthSystem hands the key over while a chase with a `burst` runs) spends `cost` of
+ * a full charge at once for `seconds` of invisibility (`chase:lost { reason: 'burst' }`): it slows
+ * the same way and cannot catch her. Within `catchDistance` she is caught (`chase:caught`): her
+ * feet held, the static surges ("[Static roars. It has her]"), `chaseCaughtHold` s later the
+ * picture fades to black over `chaseFadeOut` and she restarts at the last save if it is this
+ * scene's (save.restore through scenes.request, as stealth's spotted does), else at the chase's
+ * `restart` spawn. Past `scriptedAt` m along the path the catch is the scene's: `chase:scripted`,
+ * the eater stops where it is and the scene takes it over (`eaterPos`, its own model). At the
+ * path's end with no scripted point she has escaped. Every end emits `chase:end { result }`.
+ *
+ * Feel: the eater's static on the eaters' distance curve through ThreatPresence (its static loop,
+ * occlusion, her steps' dip, her suit's threat, "[Static roars]" up close, the low caption band,
+ * screen snow, its own glow on the bound model); the chase bed (`music.chase`, music bus, a loop
+ * at CHASE_BPM) from the start and its peak layer (`music.chase.peak`, locked to it) the scene
+ * raises with `setPeak(k)`; her stamina drains at `chaseStamina` of its rate while it runs (fear
+ * keeps her going; player tuning, restored at the end). ScreenBreath (screenBreath.ts) is the
+ * scene's helper for the windows' suits breathing with the eater's passing.
+ *
+ * API: `start()`, `stop()`, `bind(model)` (the scene's eater model: placed on its feet and turned
+ * each frame), `burn()`, `scripted()` (the scene takes over now), `setPeak(k, seconds?)`;
+ * `active` (running), `phase`, `gap`, `progress` (hers, m), `eaterProgress`, `length`, `lost`,
+ * `bursting`, `distance`, `eaterPos` (its feet), `eaterChest`, `eaterSpeed`, `eaterYaw` (deg),
+ * `claimsDampener`, `traversal` (vaulting / squeezing / vault(id)). Events: `chase:start`,
+ * `chase:lost`, `chase:regained`, `chase:caught`, `chase:scripted`, `chase:end`,
+ * `traverse:vault`, `traverse:squeeze`.
+ *
+ * Unreal: a ChaseSubsystem (World Subsystem) reading DT_Chase / DT_Traversal / DT_SceneTuning; the
+ * eater an actor on a USplineComponent, moved each tick by these rules, its sight a visibility
+ * trace on the camera channel; the threat feedback the eater's ThreatPresence component; the
+ * music two synced Sound Waves on the Music Sound Class (the peak a volume parameter).
  */
 export class ChaseSystem implements System {
-  active = false;
+  private ctx!: GameContext;
+  private def: ChaseDef | null = null;
+  private sceneId = '';
+  private path: ChasePath | null = null;
+  private collision: CollisionWorld | null = null;
+  private readonly T: ChaseTuning = { ...CHASE_DEFAULTS };
+  private readonly mind = new ChaseMind();
+  private readonly R: ChaseRules = {
+    base: 0, min: 0, max: 0, catchDistance: 1, startGap: 6, losBuy: 0, scriptedAt: -1, length: 0, T: CHASE_DEFAULTS,
+  };
+  /** Vault points and squeezes (any scene with `traversal`). */
+  readonly traversal = new Traversal();
+  private body: THREE.Object3D | null = null;
+  private presence: ThreatPresence | null = null;
+  private readonly feet = new THREE.Vector3();
+  private readonly chest = new THREE.Vector3();
+  private yaw = 0;
+  private dist = Infinity;
+  private t = 0;
+  private gen = 0;
+  private caughtT = 0;
+  private fading = false;
+  private bed: AudioHandle | null = null;
+  private peakLayer: AudioHandle | null = null;
+  private peak = 0;
+  private staminaDrain = -1;
+  // reused event payloads
+  private readonly evStart = { scene: '', path: '' };
+  private readonly evLost = { reason: 'sight' as 'sight' | 'burst' };
+  private readonly evEnd = { result: 'stopped' as 'caught' | 'scripted' | 'escaped' | 'stopped' };
+  private readonly evNone: Record<string, never> = {};
 
-  update(_dt: number): void {
-    // PHASE stub
+  init(ctx: GameContext): void {
+    this.ctx = ctx;
+    this.traversal.init(ctx);
   }
 
-  start(pathId: string): void {
-    this.active = true;
-    console.debug(`[chase] (stub) start ${pathId}`);
+  // ---------------------------------------------------------------- API
+
+  /** The chase is running (the eater pursuing). */
+  get active(): boolean {
+    return this.mind.phase === 'running';
+  }
+  get phase(): ChasePhase {
+    return this.mind.phase;
+  }
+  /** The scene has a chase row. */
+  get hasChase(): boolean {
+    return !!this.def && !!this.path;
+  }
+  /** The gap along the path (m; + = it is behind her). */
+  get gap(): number {
+    return this.mind.gap;
+  }
+  /** Her progress along the path (m), and its. */
+  get progress(): number {
+    return this.mind.herS;
+  }
+  get eaterProgress(): number {
+    return this.mind.s;
+  }
+  get length(): number {
+    return this.path?.length ?? 0;
+  }
+  /** It has lost her (no sight, or the burst). */
+  get lost(): boolean {
+    return this.mind.lost;
+  }
+  /** Seconds of the dampener's burst left (0: none). */
+  get bursting(): number {
+    return this.mind.burst;
+  }
+  /** Horizontal distance between them (m) at the last update. */
+  get distance(): number {
+    return this.dist;
+  }
+  /** The eater's feet and chest (world m; read-only by convention). */
+  get eaterPos(): THREE.Vector3 {
+    return this.feet;
+  }
+  get eaterChest(): THREE.Vector3 {
+    return this.chest;
+  }
+  /** Its speed along the path this frame (m/s) and its facing (deg, model turn: 0 faces +Z). */
+  get eaterSpeed(): number {
+    return this.mind.speed;
+  }
+  get eaterYaw(): number {
+    return this.yaw;
+  }
+  /** The Suit key burns the dampener (a chase with a burst runs and she has it): StealthSystem stands aside. */
+  get claimsDampener(): boolean {
+    return this.active && !!this.def?.burst && !!this.ctx.stealth?.hasDampener;
+  }
+  /** The scene's tuning as the chase reads it (for a scene's own helpers: ScreenBreath). */
+  get tuning(): Readonly<ChaseTuning> {
+    return this.T;
   }
 
+  /** The scene's eater model (in enter()): placed at its feet and turned each frame while it runs. */
+  bind(model: THREE.Object3D | null): void {
+    this.body = model;
+    if (model) this.presence?.attach(model);
+  }
+
+  /**
+   * Start the chase (the scene's beat): the eater `startGap` m behind her along the path, the bed
+   * up, her stamina eased. A running chase restarts from where she stands.
+   */
+  start(): boolean {
+    const ctx = this.ctx;
+    const def = this.def;
+    const path = this.path;
+    if (!def || !path) {
+      console.warn(`[chase] start: scene ${this.sceneId} has no chase`);
+      return false;
+    }
+    const p = ctx.player.position;
+    const herS = path.project(p.x, p.z);
+    this.mind.start(herS, def.startGap);
+    this.caughtT = 0;
+    this.fading = false;
+    this.place(ctx, 0);
+    if (!this.presence && this.collision) {
+      this.presence = new ThreatPresence({ owner: OWNER, pos: this.chest, collision: this.collision });
+      if (this.body) this.presence.attach(this.body);
+    }
+    this.presence?.start(ctx);
+    if (this.body) this.body.visible = true;
+    // the bed and its peak layer, started together (locked: the peak is two of the bed's loops)
+    this.bed?.stop(0.2);
+    this.peakLayer?.stop(0.2);
+    this.bed = ctx.audio.play(CHASE_AUDIO.bed, { loop: true, volume: 0, fadeIn: 0.5 });
+    this.bed.setVolume(this.T.chaseMusicVolume, 0.5);
+    this.peakLayer = ctx.audio.play(CHASE_AUDIO.peak, { loop: true, volume: 0 });
+    this.peak = 0;
+    // fear keeps her going: her stamina drains slower while it runs
+    if (this.staminaDrain < 0) this.staminaDrain = ctx.player.tuning.staminaDrain;
+    ctx.player.tuning.staminaDrain = this.staminaDrain * this.T.chaseStamina;
+    this.evStart.scene = this.sceneId;
+    this.evStart.path = def.path;
+    ctx.events.emit('chase:start', this.evStart);
+    return true;
+  }
+
+  /** End the chase here (the scene's own end): the eater stops, the music fades, nothing restarts. */
   stop(): void {
-    this.active = false;
+    if (this.mind.phase === 'idle') return;
+    const was = this.mind.phase;
+    this.mind.phase = 'idle';
+    this.finish(was === 'running' ? 'stopped' : null, 1.2);
+  }
+
+  /** The scene takes the eater over now (its scripted catch): `chase:scripted`, the chase ends. */
+  scripted(): void {
+    if (this.mind.phase !== 'running') return;
+    this.mind.phase = 'scripted';
+    this.onScripted();
+  }
+
+  /**
+   * Burn the dampener (the Suit key during a chase with a `burst`): `cost` of a full charge for
+   * `seconds` invisible to it. False when it cannot (no chase, no dampener, not enough charge).
+   */
+  burn(): boolean {
+    const b = this.def?.burst;
+    if (!b || this.mind.phase !== 'running' || this.mind.burst > 0) return false;
+    const st = this.ctx.stealth;
+    if (!st?.burnDampener(b.cost, b.seconds)) return false;
+    this.ctx.audio.play(CHASE_AUDIO.burst, { volume: 0.6, reverb: 0.1 });
+    this.mind.burn(b.seconds);
+    return true;
+  }
+
+  /** Raise the peak layer (0..1 of `chasePeakVolume`) over `seconds` (the final stretch). */
+  setPeak(k: number, seconds = 1.5): void {
+    this.peak = clamp01(k);
+    this.peakLayer?.setVolume(this.T.chasePeakVolume * this.peak, seconds);
+  }
+
+  // ---------------------------------------------------------------- scene lifetime
+
+  prepareScene(scene: GameScene): void {
+    this.reset();
+    this.sceneId = scene.id;
+    chaseTuning(scene.def.tuning as Record<string, number | { value: number }> | undefined, this.T);
+    this.traversal.setup(scene, this.T);
+    const def = scene.def.chase ?? null;
+    if (!def) return;
+    const pa = scene.def.paths?.[def.path];
+    if (!pa || pa.points.length < 2) {
+      console.warn(`[chase] scene ${scene.id}: chase path "${def.path}" missing`);
+      return;
+    }
+    this.def = def;
+    this.path = new ChasePath(pa.points);
+    this.collision = scene.collision;
+    const R = this.R;
+    R.base = def.speed.base;
+    R.min = def.speed.min;
+    R.max = def.speed.max;
+    R.catchDistance = def.catchDistance;
+    R.startGap = def.startGap;
+    R.losBuy = def.losBuy;
+    R.scriptedAt = def.scriptedAt ?? -1;
+    R.length = this.path.length;
+    R.T = this.T;
+    this.path.pointAt(0, this.feet);
+  }
+
+  onSceneExit(): void {
+    const ctx = this.ctx;
+    if (this.def) {
+      ctx.renderer.setStatic('chase:caught', 0);
+      ctx.input.unlock(CAUGHT_LOCK);
+      this.presence?.stop(ctx);
+      this.bed?.stop(0.3);
+      this.peakLayer?.stop(0.3);
+    }
+    this.traversal.reset();
+    this.reset();
+  }
+
+  private reset(): void {
+    this.gen++;
+    this.def = null;
+    this.path = null;
+    this.collision = null;
+    this.mind.phase = 'idle';
+    this.mind.s = this.mind.herS = this.mind.gap = this.mind.speed = 0;
+    this.mind.lost = false;
+    this.mind.burst = this.mind.hesitate = this.mind.blockedT = 0;
+    this.body = null;
+    this.presence = null;
+    this.bed = this.peakLayer = null;
+    this.peak = 0;
+    this.dist = Infinity;
+    this.t = 0;
+    this.caughtT = 0;
+    this.fading = false;
+    this.staminaDrain = -1; // SceneManager restores the player's tuning on exit
+  }
+
+  // ---------------------------------------------------------------- frame
+
+  update(dt: number, ctx: GameContext): void {
+    this.traversal.update(dt, ctx);
+    const path = this.path;
+    if (!this.def || !path) return;
+    this.t += dt;
+    const phase = this.mind.phase;
+    if (phase === 'caught') {
+      this.updateCaught(dt, ctx);
+      return;
+    }
+    if (phase !== 'running') return;
+    // the threat stays present in a cutscene (ThreatPresence trims it under the score); the pursuit waits for play
+    if (ctx.state !== 'playing') {
+      this.presence?.update(ctx, this.t);
+      return;
+    }
+    const p = ctx.player;
+    const herS = path.project(p.position.x, p.position.z, this.mind.herS, this.T.chaseProjectWindow);
+    // sight: its eye to hers, see-through boxes never hiding her
+    if (ctx.activeCamera === p.camera) _her.copy(p.camera.position);
+    else _her.set(p.position.x, p.position.y + 1.5, p.position.z);
+    let clear = true;
+    if (this.collision) {
+      _dir.set(this.feet.x, this.feet.y + this.T.chaseEyeHeight, this.feet.z);
+      const ex = _dir.x;
+      const ey = _dir.y;
+      const ez = _dir.z;
+      _dir.subVectors(_her, _dir);
+      const d = _dir.length();
+      if (d > 0.2) {
+        _dir.multiplyScalar(1 / d);
+        _tan.set(ex, ey, ez);
+        clear = this.collision.raycast(_tan, _dir, Math.max(0, d - 0.15), true) === null;
+      }
+    }
+    const change = this.mind.step(dt, herS, clear, this.R);
+    this.place(ctx, dt);
+    this.presence?.update(ctx, this.t);
+    if (change === 'lost') {
+      this.evLost.reason = this.mind.burst > 0 ? 'burst' : 'sight';
+      ctx.events.emit('chase:lost', this.evLost);
+    } else if (change === 'regained') ctx.events.emit('chase:regained', this.evNone);
+    else if (change === 'scripted') {
+      this.onScripted();
+      return;
+    } else if (change === 'escaped') {
+      this.finish('escaped', 2);
+      return;
+    }
+    if (this.mind.catchTest(this.dist, this.R)) this.caught(ctx);
+  }
+
+  /** The eater on the path at its progress, facing along it (toward her when close); its model with it. */
+  private place(ctx: GameContext, _dt: number): void {
+    const path = this.path!;
+    path.pointAt(this.mind.s, this.feet);
+    this.chest.set(this.feet.x, this.feet.y + CHEST, this.feet.z);
+    const p = ctx.player.position;
+    const dx = p.x - this.feet.x;
+    const dz = p.z - this.feet.z;
+    this.dist = Math.sqrt(dx * dx + dz * dz);
+    if (this.dist < FACE_HER && this.dist > 1e-3) this.yaw = (Math.atan2(dx, dz) * 180) / Math.PI;
+    else {
+      path.tangentAt(this.mind.s, _tan);
+      const sgn = this.mind.gap >= 0 ? 1 : -1;
+      this.yaw = (Math.atan2(_tan.x * sgn, _tan.z * sgn) * 180) / Math.PI;
+    }
+    const b = this.body;
+    if (b) {
+      b.position.copy(this.feet);
+      b.rotation.y = (this.yaw * Math.PI) / 180;
+    }
+  }
+
+  private onScripted(): void {
+    this.ctx.events.emit('chase:scripted', this.evNone);
+    this.finish('scripted', -1);
+  }
+
+  /** An end: the event, the music down (`fade` s; < 0 leaves it to the scene), her stamina back. */
+  private finish(result: 'caught' | 'scripted' | 'escaped' | 'stopped' | null, fade: number): void {
+    const ctx = this.ctx;
+    if (fade >= 0) {
+      this.bed?.stop(fade);
+      this.peakLayer?.stop(fade);
+      this.bed = this.peakLayer = null;
+      if (result !== 'caught') this.presence?.release(ctx);
+    }
+    if (this.staminaDrain >= 0) {
+      ctx.player.tuning.staminaDrain = this.staminaDrain;
+      this.staminaDrain = -1;
+    }
+    if (result) {
+      this.evEnd.result = result;
+      ctx.events.emit('chase:end', this.evEnd);
+    }
+  }
+
+  // ---------------------------------------------------------------- caught
+
+  private caught(ctx: GameContext): void {
+    this.caughtT = 0;
+    this.fading = false;
+    ctx.input.lock(CAUGHT_LOCK, { move: true });
+    ctx.audio.play(CHASE_AUDIO.caught, { volume: 0.8, position: this.chest, refDistance: 2.5 });
+    if (ctx.stealth?.dampenerOn) ctx.stealth.setDampener(false);
+    ctx.events.emit('chase:caught', this.evNone);
+    this.finish('caught', 0.8);
+  }
+
+  private updateCaught(dt: number, ctx: GameContext): void {
+    this.caughtT += dt;
+    const k = clamp01(this.caughtT / 0.3);
+    ctx.renderer.setStatic('chase:caught', CAUGHT_STATIC * k * (ctx.settings.get('reduceFlashing') ? 0.6 : 1));
+    this.presence?.update(ctx, this.t);
+    if (this.fading || this.caughtT < this.T.chaseCaughtHold || ctx.state !== 'playing') return;
+    this.fading = true;
+    const gen = this.gen;
+    void ctx.fade.to(1, this.T.chaseFadeOut).then((ok) => {
+      if (!ok || gen !== this.gen) return;
+      this.restart();
+    });
+  }
+
+  /** Back to the last save if it is this scene's (save.restore during play: scenes.request), else the chase's restart spawn. */
+  private restart(): void {
+    const ctx = this.ctx;
+    const save = ctx.save.load();
+    if (save && save.scene === this.sceneId) {
+      void ctx.save.restore(save);
+      return;
+    }
+    void ctx.scenes.request(this.sceneId, { spawn: this.def?.restart ?? 'default', fadeOut: 0 });
   }
 }

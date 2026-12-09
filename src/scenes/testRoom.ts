@@ -9,10 +9,12 @@ import { ThreatPresence } from './shared/ThreatPresence';
 import { clonePS1, createPS1Material } from '../rendering/ps1Material';
 import { bakeEmitters } from '../rendering/lighting';
 import type { BakeEmitterDef } from '../data/schema';
-import { createGlowMaterial, setFigureGlow, setStaticCalm, staticFlicker } from '../assets/placeholderModels';
+import { createGlowMaterial, createStaticMaterial, setFigureGlow, setStaticCalm, staticFlicker } from '../assets/placeholderModels';
 import { SCARE_ASSETS } from '../scares/ScareSystem';
 import { SUIT_ASSETS } from '../suit/SuitOverlay';
 import { DAMPENER_ASSETS, STEALTH_ASSETS } from '../stealth/StealthSystem';
+import { CHASE_ASSETS } from '../chase/ChaseSystem';
+import { ScreenBreath } from '../chase/screenBreath';
 import { Takes } from './flat/cast';
 
 /**
@@ -381,6 +383,20 @@ export default class TestRoom extends BaseScene {
   private readonly gate = this.mark('test_scanner');
   private leahAnimated = false;
   private readonly leahHeadRest = new THREE.Euler();
+  /**
+   * The chase demo (ChaseSystem, scenes.json test_room `chase` / `traversal`): a service loop
+   * 40 m east of the room, reached through the boarded door at the corridor's end (interactable
+   * test_chase_door: flag test_chase, the dampener hers, the room reloads at spawn `chase`). Two
+   * legs joined by a cross passage: a jersey barrier to vault (test_vault), a fallen duct to crawl
+   * under, a gap between shelving to squeeze through (test_squeeze), three suits behind wired
+   * glass whose static breathes as the eater passes (ScreenBreath). Past the trigger
+   * test_chase_go the eater comes through the door behind her; caught, the loop restarts.
+   */
+  private chaser: THREE.Object3D | null = null;
+  private chaserTakes: Takes | null = null;
+  private annex = false;
+  private readonly breath = new ScreenBreath();
+  private readonly annexScreens: { mat: THREE.MeshLambertMaterial; pos: THREE.Vector3 }[] = [];
 
   /** Preloaded by SceneManager before load() (BaseScene.assets). */
   readonly assets = [
@@ -397,6 +413,8 @@ export default class TestRoom extends BaseScene {
     // the stealth demo (scenes.json test_room stealth): the guard, the scanner gate's sounds, the dampener in her hand
     'model.soul_eater', 'sfx.2_6.unfold',
     'model.citizen.b', 'model.arms.leah', ...STEALTH_ASSETS, ...DAMPENER_ASSETS,
+    // the chase demo (scenes.json test_room chase / traversal): the bed, the vault and the squeeze
+    ...CHASE_ASSETS,
   ];
 
   constructor(ctx: GameContext) {
@@ -419,6 +437,7 @@ export default class TestRoom extends BaseScene {
     this.buildGlows();
     this.buildStains();
     this.buildStealthDemo();
+    this.buildChaseDemo();
     this.flushBatches();
   }
 
@@ -496,6 +515,105 @@ export default class TestRoom extends BaseScene {
     const off = sw ? (g.look - g.yaw) / (sw.deg / 2) : 0;
     this.gateBead.visible = !g.dampened;
     this.gateBead.position.x = this.gate.pos[0] + 0.62 * Math.max(-1, Math.min(1, off));
+  }
+
+  /**
+   * The chase demo's loop (all greybox, test room only): leg A runs east from the entry door
+   * (x 40..56, z -1..1), a cross passage turns south (x 54..56), leg B runs back west to the exit
+   * door (z 5..7). Every obstacle is a visible box with its collider: the barrier (vault), the
+   * duct (crawl: its underside at 1.2 m), the shelving either side of the squeeze. Its own
+   * batches (`annex:`), so the frustum drops it from the room and the room from it.
+   */
+  private buildChaseDemo(): void {
+    this.annex = true;
+    const X0 = 39.9;
+    const X1 = 56.1;
+    // floor and ceiling over the whole loop; the inner block between the legs is walled
+    this.piece({ size: [X1 - X0, 0.2, 8.2], pos: [(X0 + X1) / 2, -0.2, 3], tex: 'tex.concrete', surface: 'concrete', cell: 2, texScale: 2.5 });
+    this.piece({ size: [X1 - X0, 0.2, 8.2], pos: [(X0 + X1) / 2, 2.6, 3], tex: 'tex.concrete', collide: false, cell: 3, tint: '#8c877c' });
+    const wall = (size: V3, pos: V3, tint = '#9a9488') => this.piece({ size, pos, tex: 'tex.plaster', texScale: 1.5, cell: 2, tint, soot: 0.4 });
+    wall([X1 - X0, 2.6, 0.2], [(X0 + X1) / 2, 0, -1.1]); // leg A, north
+    wall([X1 - X0, 2.6, 0.2], [(X0 + X1) / 2, 0, 7.1]); // leg B, south
+    wall([0.2, 2.6, 8.4], [X1 + 0.1, 0, 3]); // the cross passage's east wall
+    wall([0.2, 2.6, 8.4], [X0 - 0.1, 0, 3], '#7c776c'); // the west end (both doors)
+    // the inner block: leg A's south wall, leg B's north wall, its east face on the cross passage
+    wall([54 - X0, 2.6, 0.2], [(X0 + 54) / 2, 0, 1.1]);
+    wall([54 - X0, 2.6, 0.2], [(X0 + 54) / 2, 0, 4.9], '#8e897e');
+    wall([0.2, 2.6, 3.6], [53.9, 0, 3]);
+    // the doors at the west end: entry (leg A) and exit (leg B), steel in timber frames
+    for (const z of [0, 6]) {
+      this.piece({ size: [0.04, 2.05, 0.95], pos: [X0 + 0.02, 0, z], tex: 'tex.metal', tint: '#3a3e3c', collide: false, grime: 0.6 });
+      for (const dz of [-0.53, 0.53]) this.piece({ size: [0.06, 2.12, 0.1], pos: [X0 + 0.03, 0, z + dz], tex: 'tex.wood', tint: '#5a4c3a', collide: false });
+      this.piece({ size: [0.06, 0.1, 1.16], pos: [X0 + 0.03, 2.05, z], tex: 'tex.wood', tint: '#5a4c3a', collide: false });
+      this.box([0.04, 0.04, 0.16], [X0 + 0.08, 1.0, z + 0.33], 'tex.metal', '#8a8478');
+    }
+    // the vault: a jersey barrier across leg A (scenes.json traversal test_vault), hazard band on top
+    const v = this.def.traversal?.test_vault;
+    if (v) {
+      const h = v.height ?? 0.75;
+      this.piece({ size: [v.depth, h * 0.35, v.width], pos: [v.pos[0], v.pos[1], v.pos[2]], tex: 'tex.concrete', tint: '#8a877e', cell: 1 });
+      this.piece({ size: [v.depth * 0.55, h * 0.65, v.width], pos: [v.pos[0], v.pos[1] + h * 0.35, v.pos[2]], tex: 'tex.concrete', tint: '#8a877e', cell: 1 });
+      this.box([v.depth * 0.56, 0.08, v.width * 0.98], [v.pos[0], v.pos[1] + h - 0.06, v.pos[2]], 'tex.metal', '#b08a2a');
+    }
+    // the crawl: a fallen duct across the cross passage, its underside at 1.2 m (crouch to pass)
+    this.piece({ size: [2, 0.45, 0.5], pos: [55, 1.2, 3], tex: 'tex.rust', tint: '#a29888', texScale: 0.9 });
+    this.piece({ size: [2, 0.05, 0.56], pos: [55, 1.18, 3], tex: 'tex.metal', tint: '#6d6a60', collide: false });
+    // the squeeze: shelving either side of leg B leaves a gap (scenes.json traversal test_squeeze)
+    const q = this.def.traversal?.test_squeeze;
+    if (q) {
+      const half = q.width / 2;
+      const shelf = (z0: number, z1: number) => {
+        this.piece({ size: [q.depth, 2.1, z1 - z0], pos: [q.pos[0], 0, (z0 + z1) / 2], tex: 'tex.wood', tint: '#6a5a44', cell: 1 });
+        for (const y of [0.5, 1.05, 1.6]) this.box([q.depth * 0.98, 0.25, (z1 - z0) * 0.7], [q.pos[0], y, (z0 + z1) / 2], 'tex.plaster', '#8a7e66');
+      };
+      shelf(4.95, q.pos[2] - half);
+      shelf(q.pos[2] + half, 7.05);
+    }
+    // caged bulbs (their light is baked: scenes.json test_room bake annex_*)
+    for (const [x, z] of [[44, 0], [51, 0], [55, 4.6], [52, 6], [44.5, 6]] as const) {
+      const g = this.glow(new THREE.BoxGeometry(0.1, 0.12, 0.1), '#ffd28a', 1.6);
+      g.position.set(x, 2.42, z);
+      g.updateMatrix();
+      this.box([0.2, 0.05, 0.2], [x, 2.55, z], 'tex.metal', '#3a3936');
+    }
+    // windows in the inner block onto dark rooms, a suited figure's chest screen pressed close behind each
+    for (const x of [42.5, 45.2, 51.5]) {
+      this.piece({ size: [0.9, 0.08, 0.06], pos: [x, 0.95, 4.79], tex: 'tex.wood', tint: '#4a3e30', collide: false });
+      this.piece({ size: [0.9, 0.08, 0.06], pos: [x, 1.75, 4.79], tex: 'tex.wood', tint: '#4a3e30', collide: false });
+      const mat = this.own(createStaticMaterial('#c8d4d0', 0.7));
+      const geo = new THREE.PlaneGeometry(0.5, 0.42);
+      const scr = new THREE.Mesh(geo, mat);
+      this.ownGeometry(scr, geo);
+      scr.position.set(x, 1.33, 4.785);
+      scr.rotation.y = Math.PI;
+      scr.updateMatrix();
+      scr.matrixAutoUpdate = false;
+      this.scene.add(scr);
+      for (let k = -2; k <= 2; k++) this.box([0.008, 0.72, 0.012], [x + k * 0.18, 1.35, 4.77], 'tex.metal', '#2c2e2c');
+      this.annexScreens.push({ mat, pos: new THREE.Vector3(x, 1.33, 4.78) });
+    }
+    // the eater (SK_SoulEater), shown while the chase runs; ChaseSystem places and turns it
+    const ch = this.addModel('model.soul_eater', [0, 0, 0], 0, { name: 'test_chaser' });
+    ch.visible = false;
+    ch.traverse((o) => { if ((o as THREE.Mesh).isMesh) o.frustumCulled = false; });
+    this.chaser = ch;
+    this.chaserTakes = new Takes(ch);
+    this.annex = false;
+  }
+
+  /** Per frame: the eater's take while the chase runs, the window suits breathing with its passing. */
+  private updateChaseDemo(dt: number, ctx: GameContext): void {
+    const c = ctx.chase;
+    const on = c.phase === 'running' || c.phase === 'caught';
+    if (this.chaser) {
+      this.chaser.visible = on;
+      const tk = this.chaserTakes;
+      if (on && tk) {
+        tk.play(tk.has('A_SoulEater_Run') && c.eaterSpeed > 0.5 ? 'A_SoulEater_Run' : 'A_SoulEater_Idle', 0.3);
+        tk.update(dt);
+      }
+    }
+    this.breath.update(on ? c.eaterChest : null, this.t, dt, ctx.settings.get('reduceFlashing'));
   }
 
   // =====================================================================
@@ -1725,6 +1843,10 @@ export default class TestRoom extends BaseScene {
     if (this.figScreen && this.figPicture) ctx.scares.target('test_figure_screen', { image: this.figPicture.image, hide: [this.figScreen], materials: [this.figPicture.material] });
     // the stealth demo's guard: StealthSystem walks it on test_patrol
     ctx.stealth.bind('test_guard', this.guard);
+    // the chase demo: ChaseSystem runs its eater; the window suits breathe with it
+    ctx.chase.bind(this.chaser);
+    this.breath.clear();
+    for (const sc of this.annexScreens) this.breath.add(sc.mat, sc.pos, 0.7);
 
     // gameplay zones live in scenes.json as box triggers; the scene only listens
     this.on('custom', ({ event, payload }) => {
@@ -1734,6 +1856,7 @@ export default class TestRoom extends BaseScene {
       else if (event === 'test_room.corridor_exit') this.setCorridor(ctx, false);
       else if (event === 'test_room.cine_rim') this.keyCineRim(payload);
       else if (event === 'test_room.cine_mark') this.toMark(ctx, payload);
+      else if (event === 'test_room.chase') ctx.chase.start();
       else if (event === 'test_room.cine_rim_off') {
         this.cineRimOn = false;
         this.tubeCheat = 1;
@@ -2256,6 +2379,7 @@ export default class TestRoom extends BaseScene {
     this.doorGlassMat.emissiveIntensity = this.doorGlass * (1 - 0.6 * shade) * (1 - 0.97 * this.glassMirror);
 
     this.updateStealthDemo(dt, ctx);
+    this.updateChaseDemo(dt, ctx);
 
     // 4. red lamp: slow emergency pulse; fuse-box LED blinks
     const pulse = 0.72 + 0.28 * Math.sin(t * 2.4);
@@ -2374,6 +2498,18 @@ export default class TestRoom extends BaseScene {
         this.batches.set(key, mb);
       }
       return mb;
+    }
+    if (this.annex) {
+      // the chase demo's loop: batches of its own (same materials), culled apart from the room
+      const key = `annex:${tex}`;
+      let ab = this.batches.get(key);
+      if (!ab) {
+        this.annex = false;
+        ab = { mat: this.batchFor(tex).mat, geos: [] };
+        this.annex = true;
+        this.batches.set(key, ab);
+      }
+      return ab;
     }
     let bt = this.batches.get(tex);
     if (!bt) {

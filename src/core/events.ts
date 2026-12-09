@@ -28,7 +28,21 @@ export interface GameEvents {
   'cutscene:custom': { name: string; payload?: unknown };
   'game:state': { from: GameState; to: GameState };
   'settings:changed': { key: keyof SettingsData };
+  /** A chase began (ChaseSystem.start): the scene's id and the eater's path. */
+  'chase:start': { scene: string; path: string };
+  /** The eater lost her: `reason` sight (a wall between them) or burst (the dampener burned). */
+  'chase:lost': { reason: 'sight' | 'burst' };
+  /** The eater has her in sight again. */
+  'chase:regained': Record<string, never>;
+  /** The eater caught her (not scripted): the fade and the restart follow. */
   'chase:caught': Record<string, never>;
+  /** She reached the chase's scripted catch point: the scene takes the eater over. */
+  'chase:scripted': Record<string, never>;
+  /** The chase ended: caught, scripted, escaped (the path's end) or stopped (the scene, a scene exit). */
+  'chase:end': { result: 'caught' | 'scripted' | 'escaped' | 'stopped' };
+  /** A traversal move (ChaseSystem's Traversal): a vault started, or she entered / left a squeeze. */
+  'traverse:vault': { id: string };
+  'traverse:squeeze': { id: string; inside: boolean };
   'save:written': { scene: string; checkpoint: string | null };
   /** A trigger (or a cutscene emit) asked for a scare from the library: ScareSystem plays it (once). */
   'scare:play': { id: ScareId; payload?: unknown };

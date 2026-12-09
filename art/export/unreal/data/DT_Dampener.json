@@ -2,7 +2,7 @@
   {
     "Name": "test_room",
     "Scene": "test_room",
-    "Flag": "test_stealth",
+    "Flag": "test_dampener",
     "ChargeSeconds": 20,
     "RechargeRate": 0.25,
     "Low": 0.25,

@@ -243,6 +243,8 @@ export class StealthSystem implements System {
   private led: THREE.MeshLambertMaterial | null = null;
   private held = false;
   private dampHum: AudioHandle | null = null;
+  /** Seconds left of a chase's burst (burnDampener): on, paid for up front, no drain. */
+  private burstLeft = 0;
   // reused event payloads (EventBus emit is allocation-free when the payload is)
   private readonly evState = { id: '', state: 'unaware' as WatcherState };
   private readonly evSpotted = { id: '' };
@@ -366,6 +368,37 @@ export class StealthSystem implements System {
     return true;
   }
 
+  /**
+   * Burn the dampener for a chase (ChaseSystem.burn): `cost` (a share of a full charge) spent at
+   * once, then on for `seconds` with no further drain, off by itself after. False (a dead click,
+   * `dampener:power { refused }`) without the dampener or with less than `cost` left.
+   */
+  burnDampener(cost: number, seconds: number): boolean {
+    const cell = this.cell;
+    const ctx = this.ctx;
+    if (!cell || !this.hasDampener) return false;
+    if (cell.level < cost || cost <= 0) {
+      ctx.audio.play(STEALTH_AUDIO.dampOff, { volume: 0.3, reverb: 0.05 });
+      this.power(false, false, true);
+      return false;
+    }
+    cell.charge = Math.max(0, cell.charge - cost * cell.capacity);
+    cell.on = true;
+    this.burstLeft = seconds;
+    ctx.audio.play(STEALTH_AUDIO.dampOn, { volume: 0.55, reverb: 0.05 });
+    if (!this.dampHum) this.dampHum = ctx.audio.play(STEALTH_AUDIO.dampHum, { loop: true, volume: 0, reverb: 0, fadeIn: 0.1 });
+    this.dampHum.setVolume(DAMP_HUM_VOLUME * 1.4, 0.1);
+    this.dampHum.setRate(DAMP_HUM_RATE * 1.25, 0.1);
+    this.raiseDevice();
+    this.power(true, false, false);
+    return true;
+  }
+
+  /** A chase's burst is running (seconds left; 0: none). */
+  get burst(): number {
+    return this.burstLeft;
+  }
+
   // ---------------------------------------------------------------- scene lifetime
 
   prepareScene(scene: GameScene): void {
@@ -429,6 +462,7 @@ export class StealthSystem implements System {
     this.led = null;
     this.held = false;
     this.dampHum = null;
+    this.burstLeft = 0;
   }
 
   // ---------------------------------------------------------------- frame
@@ -655,8 +689,20 @@ export class StealthSystem implements System {
       ctx.hud.setDampener?.(0, '');
       return;
     }
-    if (playing && !this.spottedBy && ctx.input.wasPressed('suit')) this.setDampener(!cell.on);
-    if (playing) {
+    if (playing && !this.spottedBy && ctx.input.wasPressed('suit')) {
+      // in a chase with a burst the key burns it (ChaseSystem), else it switches it
+      if (ctx.chase?.claimsDampener) {
+        if (this.burstLeft <= 0) ctx.chase.burn();
+      } else if (this.burstLeft <= 0) this.setDampener(!cell.on);
+    }
+    if (playing && this.burstLeft > 0) {
+      // a burst: paid for up front, no drain; off by itself when it runs out
+      this.burstLeft -= dt;
+      if (this.burstLeft <= 0) {
+        this.burstLeft = 0;
+        this.setDampener(false);
+      }
+    } else if (playing) {
       const change = cell.step(dt);
       if (change === 'empty') {
         ctx.audio.play(STEALTH_AUDIO.dampDie, { volume: 0.6, reverb: 0.1 });
