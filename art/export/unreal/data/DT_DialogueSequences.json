@@ -975,5 +975,47 @@
     "Lines": [
       "2_6_010_leah"
     ]
+  },
+  {
+    "Name": "2_7_go",
+    "Scene": "2_7",
+    "PhoneCaller": "",
+    "PhoneRing": false,
+    "RingPattern": [],
+    "MaxRings": 0,
+    "Pickup": 0,
+    "CallBack": 0,
+    "Speaker": false,
+    "HangUp": false,
+    "OnAnswer": "",
+    "OnMissed": "",
+    "OnEnd": "",
+    "SequenceOnEnd": "",
+    "LockInput": false,
+    "Progression": false,
+    "Lines": [
+      "2_7_010_leah"
+    ]
+  },
+  {
+    "Name": "2_7_run",
+    "Scene": "2_7",
+    "PhoneCaller": "",
+    "PhoneRing": false,
+    "RingPattern": [],
+    "MaxRings": 0,
+    "Pickup": 0,
+    "CallBack": 0,
+    "Speaker": false,
+    "HangUp": false,
+    "OnAnswer": "",
+    "OnMissed": "",
+    "OnEnd": "",
+    "SequenceOnEnd": "",
+    "LockInput": false,
+    "Progression": false,
+    "Lines": [
+      "2_7_020_okoye"
+    ]
   }
 ]

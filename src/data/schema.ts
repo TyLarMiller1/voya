@@ -32,7 +32,9 @@ export type AudioSynthName =
   // recordingFoley.ts (REC_LEVELS: 2.3)
   | 'recBreath' | 'recHum' | 'recCut'
   // depotFoley.ts (DEPOT_LEVELS: 2.6)
-  | 'peterRing' | 'phoneShutter' | 'badgeBeep' | 'eaterUnfold';
+  | 'peterRing' | 'phoneShutter' | 'badgeBeep' | 'eaterUnfold'
+  // chaseFoley.ts (CHASE_FOLEY_LEVELS: 2.7)
+  | 'yankHit' | 'wetTear' | 'riseWhine' | 'heartSlow' | 'eaterHum' | 'soulStatic';
 /**
  * Per-play variation of a one-shot (AudioSystem.play): each play picks a playback rate
  * within 1 +- `rate` (pitch and speed; skipped when the caller passes its own rate) and a
@@ -431,7 +433,7 @@ export type TriggerAction =
  * when Leah stops. Adding one: extend this union, SCARE_KIND_LIST in validate.ts and
  * a runner in src/scares/kinds/.
  */
-export type ScareKind = 'staticCutout' | 'flicker' | 'windowSlam' | 'reflection' | 'footstepsStop' | 'screenFlash' | 'unfold';
+export type ScareKind = 'staticCutout' | 'flicker' | 'windowSlam' | 'reflection' | 'footstepsStop' | 'screenFlash' | 'unfold' | 'grab';
 /** An authored scare instance: a key of scares.json `scares`. */
 export type ScareId = string;
 
@@ -589,7 +591,22 @@ export interface UnfoldScare extends ScareBase {
   volume?: number;
 }
 
-export type ScareDef = StaticCutoutScare | FlickerScare | WindowSlamScare | ReflectionScare | FootstepsStopScare | ScreenFlashScare | UnfoldScare;
+/**
+ * Something takes hold of Leah from behind (2.7's jump: the eater's grab on the run). On its start
+ * the sting (when `jump`) and `sound` (2D, at her) hit together, her picture jolts with static
+ * (`jolt`, eased off over `hold`; a third of it under REDUCE FLASHING) and the target's `onHit`
+ * runs (the scene's yank: the arms' take, the camera dropping); `hold` s later the run ends.
+ */
+export interface GrabScare extends ScareBase {
+  kind: 'grab';
+  target: string;
+  hold?: number;
+  jolt?: number;
+  sound?: string;
+  volume?: number;
+}
+
+export type ScareDef = StaticCutoutScare | FlickerScare | WindowSlamScare | ReflectionScare | FootstepsStopScare | ScreenFlashScare | UnfoldScare | GrabScare;
 
 
 interface TriggerBase {

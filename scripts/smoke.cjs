@@ -18,8 +18,8 @@
  *      Then the title's key art (titleKeyArt): Main Street before dawn behind the
  *      card, framed by titleView, in budget, rain falling in state menu, the
  *      lightbox dipping (steady with REDUCE FLASHING), the 256x64 logo.
- *   3. Robustness: ?scene=2_7 (no scene file yet) and ?scene=<unknown> fall
- *      back to the test room; dialogue stop() + play() preempts; the debug
+ *   3. Robustness: ?scene=<unknown> falls back to the test room with ?debug (to
+ *      the title without); dialogue stop() + play() preempts; the debug
  *      overlay stays shut without ?debug; with WebGL disabled the boot screen
  *      explains why, in the game's pixel type with grain and scanlines.
  *      The prologue: P.1 opens locked on its dialogue, the walk drains the
@@ -861,16 +861,17 @@ async function prologueP2(browser) {
 }
 
 async function robustness(browser) {
-  // ?scene=2_7 exists in scenes.json but has no scene file yet: fall back, never a black screen.
+  // ?scene=<an id with no scene> under ?debug: fall back to the test room, never a black screen
+  // (every scene of the demo has its file now; a module-less row is covered by tests/data.test.ts and SceneManager's tests).
   let page = await newPage(browser, 'fallback');
   const warns = [];
   page.on('console', (m) => m.type() === 'warning' && warns.push(m.text()));
-  await page.goto(`${BASE}?debug=1&autostart=1&scene=2_7`);
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=no_scene_file`);
   const fellBack = await page
     .waitForFunction(() => window.__game?.scenes.current?.id === 'test_room' && window.__game.state === 'playing', null, { timeout: WAIT })
     .then(() => true)
     .catch(() => false);
-  check('?scene=2_7 (no scene file yet) falls back to the test room', fellBack && warns.some((w) => /scene=2_7/.test(w)), warns.join('\n'));
+  check('?scene=<no scene file> with ?debug falls back to the test room', fellBack && warns.some((w) => /no_scene_file/.test(w)), warns.join('\n'));
 
   // Dialogue: stop(); play(b) must never let A continue.
   const pre = await page.evaluate(async () => {
@@ -2217,6 +2218,27 @@ async function noCompileInCutscenes(browser) {
   const eye = await until(page, () => { const g = window.__game; const s = g.scenes.current; return s.peep.isActive && g.activeCamera === s.peep.camera && g.fade.level < 0.05; }, null, WAIT);
   await frames(page, 30);
   report('1.7 peephole (the lens pass)', ok && knock && peepPrompt && eye, await result(), { knock, peepPrompt, eye });
+
+  // 2.7 ending: the shout, the yank and the drop, the whole cutscene (the loom, the peel, the drain,
+  // the side shot of her body hidden at load) up to the cut to black (before the end scene loads)
+  ok = await open('2_7');
+  const chasing = ok && (await until(page, () => window.__game.chase.active, null, WAIT));
+  if (chasing) await page.evaluate(() => { const g = window.__game; g.chase.stop(0); g.player.teleport([49.8, 0, -34.0], 0); g.chase.start(); });
+  await watch();
+  let reached = false;
+  if (chasing) {
+    await page.keyboard.down('KeyW');
+    await page.keyboard.down('ShiftLeft');
+    for (let i = 0; i < 400; i++) {
+      const ph = await page.evaluate(() => { const g = window.__game; const p = g.player.position; const tx = p.z > -37 ? 49.6 : 32.75; const tz = p.z > -37 ? -38 : -53.85; if (g.input.canLook) g.player.yaw = Math.atan2(-(tx - p.x), -(tz - p.z)); return g.scenes.current?.phase; });
+      if (ph !== 'run' && ph !== 'final') break;
+      await frames(page, 4);
+    }
+    await page.keyboard.up('KeyW');
+    await page.keyboard.up('ShiftLeft');
+    reached = await until(page, () => { const g = window.__game; return g.scenes.current?.id === '2_7' && g.cutscenes.playing === '2_7_ending' && g.cutscenes.time > 12.6; }, null, WAIT * 2);
+  }
+  report('2.7 ending (the yank, the drop, the loom, the peel, the drain, the side shot)', ok && chasing && reached, await result(), { chasing, reached });
   check('no console errors (no compile in cutscenes)', page.errors.length === 0, page.errors.join('\n'));
   await page.close();
 }
@@ -11467,6 +11489,205 @@ async function depotNine(browser) {
 }
 
 /**
+ * 2.7 The Chase (src/scenes/theChase.ts): from the spawn and along the route the frame stays under
+ * budget (< 150 calls, < 50k triangles); the route (scenes.json 2_7 `paths.chase`, from her stoop to
+ * the catch outside Okoye's) walks end to end with the controller: the squeeze through the torn
+ * fence, the lot wall vaulted on the run, the collapsed scaffold crawled under crouched (standing she
+ * cannot pass it), with the eater held off (`chase.stop`) so the walk is the route's, not the race's;
+ * a catch before `scriptedAt` (standing still past the lot's checkpoint) restores that checkpoint;
+ * the scripted catch plays the ending (Okoye's shout, the yank: scare 2_7_yank, state cutscene,
+ * her controls locked, the frame under budget) and reaches `end` and its card.
+ */
+async function theChase(browser) {
+  // ---- 1. the route, walked with the controller
+  let page = await newPage(browser, '2_7-route');
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=2_7`);
+  let ok = await inPlay(page, WAIT * 2);
+  await frames(page, 20);
+  const spawn = ok ? await page.evaluate(() => { const r = window.__game.renderer.info; return { calls: r.drawCalls, tris: r.triangles, stripped: window.__game.scenes.current.stripped }; }) : null;
+  if (ok) await shot(page, 'chase-2_7-spawn.png');
+  check('2.7: from the spawn the frame is under budget (< 150 calls, < 50k triangles), unseen faces stripped', ok && !!spawn && spawn.calls < 150 && spawn.tris < 50000 && spawn.stripped > 0, JSON.stringify(spawn));
+  const started = ok && (await until(page, () => window.__game.chase.active, null, WAIT));
+  const route = started
+    ? await page.evaluate(() => {
+        const g = window.__game;
+        // the eater held off: the walk proves the route, the race is part 3's
+        g.chase.stop(0);
+        window.__route = { vault: 0, squeeze: 0, calls: 0, tris: 0, at: null, crouchedUnder: false, run: true };
+        g.events.on('traverse:vault', () => window.__route.vault++);
+        g.events.on('traverse:squeeze', (p) => { if (p && p.inside) window.__route.squeeze++; });
+        const f = () => {
+          if (!window.__route.run) return;
+          const r = g.renderer.info, p = g.player.position;
+          if (r.triangles > window.__route.tris) { window.__route.tris = r.triangles; window.__route.at = [+p.x.toFixed(1), +p.z.toFixed(1)]; }
+          window.__route.calls = Math.max(window.__route.calls, r.drawCalls);
+          if (Math.abs(p.x - 49.5) < 1.2 && p.z < -30.2 && p.z > -31.8 && g.player.state.crouched) window.__route.crouchedUnder = true;
+          requestAnimationFrame(f);
+        };
+        requestAnimationFrame(f);
+        g.player.tuning.walk *= 2;
+        // her own legs: from the spawn (the eater's lead-in points before it and the eater's bumps over
+        // the wall and the scaffold are not hers)
+        return g.data.scenes.scenes['2_7'].paths.chase.points.filter((q, i) => i >= 2 && q[1] < 0.5);
+      })
+    : null;
+  // walk legs [from, to) of `route` with W held; false + where on a wedge
+  const walk = (from, to) => page.evaluate(async ([pts, from, to]) => {
+    const g = window.__game;
+    const frame = () => new Promise((r) => requestAnimationFrame(() => r()));
+    for (let i = from; i < to; i++) {
+      const t = pts[i];
+      let still = 0, lx = Infinity, lz = Infinity;
+      for (let k = 0; ; k++) {
+        const p = g.player.position;
+        const dx = t[0] - p.x, dz = t[2] - p.z;
+        if (Math.hypot(dx, dz) < 0.45) break;
+        if (k > 6000) return { ok: false, why: 'timeout', leg: i, at: [+p.x.toFixed(2), +p.y.toFixed(2), +p.z.toFixed(2)] };
+        if (g.input.canLook) g.player.yaw = Math.atan2(-dx, -dz);
+        await frame();
+        if (g.state !== 'playing') continue;
+        const m = Math.hypot(p.x - lx, p.z - lz);
+        lx = p.x; lz = p.z;
+        still = m < 0.003 && g.input.canMove && !g.chase.traversal.vaulting ? still + 1 : 0;
+        if (still > 60) return { ok: false, why: 'wedged', leg: i, at: [+p.x.toFixed(2), +p.y.toFixed(2), +p.z.toFixed(2)] };
+      }
+    }
+    const p = g.player.position;
+    return { ok: true, at: [+p.x.toFixed(2), +p.y.toFixed(2), +p.z.toFixed(2)] };
+  }, [route, from, to]);
+  const idx = (x, z) => (route ? route.findIndex((q) => Math.abs(q[0] - x) < 0.01 && Math.abs(q[2] - z) < 0.01) : -1);
+  const iWall = idx(15.95, 34.5); // the run-up to the lot wall
+  const iOver = idx(17.25, 34.5); // past it
+  const iCrawl = idx(49.5, -29.4); // the scaffold's mouth
+  const iOut = idx(49.5, -32.6); // out from under it
+  const legs = [];
+  let walked = !!route && iWall > 0 && iOver > iWall && iCrawl > iOver && iOut > iCrawl;
+  if (walked) {
+    await page.keyboard.down('KeyW');
+    const seg = async (a, b) => { const r = await walk(a, b); legs.push(r); return r.ok; };
+    walked = await seg(0, iWall + 1);
+    if (walked) {
+      await page.keyboard.down('ShiftLeft');
+      walked = await seg(iWall + 1, iOver + 1);
+      await page.keyboard.up('ShiftLeft');
+    }
+    if (walked) walked = await seg(iOver + 1, iCrawl + 1);
+    // standing, the fallen scaffold stops her at its mouth
+    let blocked = null;
+    if (walked) {
+      blocked = await page.evaluate(async () => {
+        const g = window.__game;
+        const frame = () => new Promise((r) => requestAnimationFrame(() => r()));
+        g.player.yaw = 0; // facing -Z: down Harlow, under the scaffold
+        for (let k = 0; k < 90; k++) await frame();
+        return { z: +g.player.position.z.toFixed(2), crouched: g.player.state.crouched };
+      });
+      legs.push({ blocked });
+      walked = blocked.z > -30.0 && !blocked.crouched;
+    }
+    if (walked) {
+      await page.keyboard.press('KeyC');
+      await frames(page, 20);
+      walked = await seg(iCrawl + 1, iOut + 1);
+      await page.keyboard.press('KeyC');
+      if (walked) await until(page, () => !window.__game.player.state.crouched, null, WAIT);
+    }
+    if (walked) walked = await seg(iOut + 1, route.length);
+    await page.keyboard.up('KeyW');
+  }
+  const res = route ? await page.evaluate(() => { window.__route.run = false; const g = window.__game; return { ...window.__route, crawlHint: g.triggers.hasFired('2_7_crawl'), lot: g.triggers.hasFired('2_7_lot'), harlow: g.triggers.hasFired('2_7_harlow') }; }) : null;
+  await shot(page, 'chase-2_7-route-end.png');
+  check('2.7: the route walks end to end with the controller (no wedge): the squeeze through the torn fence, the lot wall vaulted on the run, the scaffold crawled under crouched (standing she is stopped at its mouth)',
+    walked && !!res && res.vault >= 1 && res.squeeze >= 1 && res.crouchedUnder && res.crawlHint && res.lot && res.harlow, JSON.stringify({ legs, res }));
+  check('2.7: along the whole route the frame stays under budget (< 150 calls, < 50k triangles)', !!res && res.calls > 0 && res.calls < 150 && res.tris < 50000, JSON.stringify(res && { calls: res.calls, tris: res.tris, at: res.at }));
+  check('no console errors (2.7 route)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+
+  // ---- 2. caught before the scripted point: back to the checkpoint
+  page = await newPage(browser, '2_7-caught');
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=2_7`);
+  ok = await inPlay(page, WAIT * 2);
+  if (ok) {
+    await page.evaluate(() => {
+      const g = window.__game;
+      window.__enters = 0;
+      g.events.on('scene:enter', () => window.__enters++);
+      // into the lot's checkpoint box (spawn lot), before the chase starts
+      g.player.teleport(g.data.scenes.scenes['2_7'].spawns.lot.pos, -46);
+    });
+  }
+  const saved = ok && (await until(page, () => window.__game.save.load()?.checkpoint === '2_7_lot', null, WAIT));
+  const caught = saved && (await until(page, () => window.__game.chase.phase === 'caught', null, WAIT * 2));
+  const at = caught ? await page.evaluate(() => { const g = window.__game; return { s: +g.chase.eaterProgress.toFixed(1), scriptedAt: g.data.scenes.scenes['2_7'].chase.scriptedAt, phase: g.scenes.current.phase }; }) : null;
+  if (caught) await shot(page, 'chase-2_7-caught.png');
+  const back = caught && (await until(page, () => { const g = window.__game; return window.__enters >= 1 && g.scenes.current?.id === '2_7' && g.state === 'playing' && g.fade.level < 0.05; }, null, WAIT * 2));
+  const restored = back ? await page.evaluate(() => { const g = window.__game; const p = g.player.position; const l = g.data.scenes.scenes['2_7'].spawns.lot.pos; return { d: +Math.hypot(p.x - l[0], p.z - l[2]).toFixed(2), entry: g.scenes.entry, obj: g.objectives.current, chase: g.chase.phase, played: g.scares.played('2_7_yank') }; }) : null;
+  check('2.7: caught before scriptedAt (standing still past the lot), the picture fades and the lot checkpoint is restored (her at spawn lot, "Get to Okoye\'s"), no yank',
+    !!at && at.s < at.scriptedAt && at.phase === 'run' && !!restored && restored.d < 0.6 && restored.obj === '2_7_okoye' && !restored.played, JSON.stringify({ saved, at, restored }));
+  check('no console errors (2.7 caught)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+
+  // ---- 3. the scripted catch: the ending, then the end card
+  page = await newPage(browser, '2_7-ending');
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=2_7`);
+  ok = await inPlay(page, WAIT * 2);
+  if (ok) {
+    await page.evaluate(() => {
+      const g = window.__game;
+      window.__end = { scare: null, cut: null, lockedIn: null, maxCalls: 0, maxTris: 0, shout: false, captions: [] };
+      g.events.on('scare:start', (p) => { window.__end.scare = { id: p.id, jump: p.jump, kind: p.kind }; });
+      g.events.on('cutscene:start', (p) => { window.__end.cut = p.id; });
+      g.events.on('dialogue:line', (p) => { if (p.line?.id === '2_7_020_okoye' || p.id === '2_7_020_okoye') window.__end.shout = true; });
+      const f = () => {
+        const e = window.__end;
+        if (g.state === 'cutscene') {
+          if (e.lockedIn === null) e.lockedIn = !g.input.canMove && !g.input.canLook;
+          e.maxCalls = Math.max(e.maxCalls, g.renderer.info.drawCalls);
+          e.maxTris = Math.max(e.maxTris, g.renderer.info.triangles);
+        }
+        for (const c of g.hud.captionsShown ?? []) if (!e.captions.includes(c.text)) e.captions.push(c.text);
+        if (g.scenes.current?.id === '2_7') requestAnimationFrame(f);
+      };
+      requestAnimationFrame(f);
+    });
+  }
+  const running = ok && (await until(page, () => window.__game.chase.active, null, WAIT));
+  if (running) {
+    // down Harlow, just short of the bend: the eater on her heels, then run for Okoye's door
+    await page.evaluate(() => { const g = window.__game; g.chase.stop(0); g.player.teleport([49.8, 0, -34.0], 0); g.chase.start(); });
+    await page.keyboard.down('KeyW');
+    await page.keyboard.down('ShiftLeft');
+  }
+  const steer = () => page.evaluate(() => { const g = window.__game; const p = g.player.position; const tx = p.z > -37 ? 49.6 : 32.75; const tz = p.z > -37 ? -38 : -53.85; if (g.input.canLook) g.player.yaw = Math.atan2(-(tx - p.x), -(tz - p.z)); return g.scenes.current?.phase; });
+  let finalShot = false;
+  let ph = null;
+  for (let i = 0; running && i < 400; i++) {
+    ph = await steer();
+    if (ph === 'final' && !finalShot) { finalShot = true; await shot(page, 'chase-2_7-final.png'); }
+    if (ph !== 'run' && ph !== 'final') break;
+    await frames(page, 4);
+  }
+  await page.keyboard.up('KeyW');
+  await page.keyboard.up('ShiftLeft');
+  const inCut = running && (await until(page, () => window.__game.state === 'cutscene', null, WAIT * 2));
+  const during = inCut ? await page.evaluate(() => { const g = window.__game; return { state: g.state, played: g.scares.played('2_7_yank'), locked: g.input.isLocked(), phase: g.scenes.current.phase }; }) : null;
+  if (inCut) await shot(page, 'chase-2_7-yank.png');
+  const side = inCut && (await until(page, () => window.__game.scenes.current?.side === true || window.__game.scenes.current?.id !== '2_7', null, WAIT * 2));
+  if (side && (await page.evaluate(() => window.__game.scenes.current?.id === '2_7'))) await shot(page, 'chase-2_7-side.png');
+  const ended = inCut && (await until(page, () => window.__game.scenes.current?.id === 'end', null, WAIT * 2));
+  const card = ended && (await until(page, (t) => { const s = document.querySelector('#menu.show .screen.end'); return window.__game.menus.screen === 'end' && !!s && s.textContent.includes(t); }, await page.evaluate(() => window.__game.data.ui.hud.endThanks), WAIT * 2));
+  if (card) await shot(page, 'chase-2_7-end-card.png', { still: true });
+  const end = await page.evaluate(() => window.__end ?? null);
+  check('2.7: the scripted catch: Okoye\'s "Leah! Run!", the yank (scare 2_7_yank, a jump grab), the ending cutscene with her controls locked',
+    inCut && !!during && !!end && end.shout && !!end.scare && end.scare.id === '2_7_yank' && end.scare.jump && end.cut === '2_7_ending' && during.played && end.lockedIn === true, JSON.stringify({ ph, during, end: end && { scare: end.scare, cut: end.cut, lockedIn: end.lockedIn, shout: end.shout } }));
+  check('2.7: the ending is captioned (the yank, the tearing, the whine, the heartbeat) and draws under budget', !!end && ['[Something tears her off her feet]', '[Wet tearing]', '[Heartbeat slowing]'].every((c) => end.captions.includes(c)) && end.maxCalls > 0 && end.maxCalls < 150 && end.maxTris < 50000,
+    JSON.stringify(end && { captions: end.captions, calls: end.maxCalls, tris: end.maxTris }));
+  check('2.7: the ending cuts to black and reaches "end": THANKS FOR PLAYING THE DEMO', ended && card, JSON.stringify({ side, ended, card }));
+  check('no console errors (2.7 ending)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+}
+
+/**
  * The chase system (ctx.chase, src/chase) and its traversal, in the test room's demo (scenes.json
  * test_room `chase` / `traversal`: the loop 40 m east, through the boarded door at the corridor's
  * end): the door takes her there with the dampener; past test_chase_go the eater comes on behind
@@ -12506,7 +12727,7 @@ const RENAMED_CHECKS = {
           await firefox.launch({ firefoxUserPrefs: { 'webgl.force-enabled': true, 'media.autoplay.default': 0 } })
         : await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
     const ONLY = process.env.SMOKE_ONLY ? process.env.SMOKE_ONLY.split(',').map((s) => s.trim()) : null;
-    const CHECKS = { browserBasics, allocationRate, testRoomViewGated, robustness, staleSaveAndFrameStats, saves, titleLoadAndHints, assetReleaseAndPadPrompt, chunkFailureAndSharedTextures, cityWindows, characterKits, characterSuitScreens, characterLightAndBreath, characterSmoothFaces, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, peterHomeStaging, peterHomeGreetings, peterHomeExchangeAndDoors, peterHomeTuningAndBackStepKey, peterHomeHallAndOpening, peterHomeBackStep, peterHomeGoals, setLayouts, setDressing, foleyPlaceholders, prologueP1, prologueP2, prologueFixes, prologueClosetToP2, walkToWork, walkToWorkFixes, walkToWorkEdges, walkToWorkSignLineAndWalkers, stayBrightWindowAndLeave, stayBrightSourceLighting, stayBrightTvAndLockRecheck, walkToWorkStillFigure, walkToWorkLookedAtLines, okoyeShop, okoyeBench, stayBright, stayBrightScare, cutscene, sceneFeelBroadcastAndDusk, fpArms, sceneDataStaging, prologueCrackAndSkip, prologueOpeningRoom, titleKeyArt, quitToTitle, quitConfirm, okoyeShopDusk, menuBackdropAndPlayTime, firstPersonHeldProps, prologueCandleCarryAndInserts, menuClockAndPauseObjective, heldPropsWarm, noCompileInCutscenes, nextScenePrefetch, stayBrightMarksAndDaylight, walkToWorkStoop, titleNoticeBenchAndEnd, prologueOpeningFraming, prologueCrackFraming, prologueOpeningGaze, pillarboxSurround, okoyeFaceKey, castFaceShading, apartmentDoorSeams, stayBrightObjectiveAfterBroadcast, streetCaptionsPaced, streetThreatCaptionsDrop, captionsClearOnSceneChange, validatorDebugOnly, closetRailVisible, controlsHintTiming, openingExamines, firstPersonHands, faceExpressions, peterHomeCountByHeading, peterHomeRound2AndCarry, peterHomeStarStickerAndCloth, peterHomeBackStepFaceFill, spawnLookAround, stayBrightNoPromptBeforeControl, interactFocusHysteresis, walkToWorkEnterShotClean, apartmentDressingForm, padGlyphFamilies, hudPlates, okoyeBurstFramed, promptClearAndHintAgain, ps1Materials, sceneTriangleBudget, benchRoute, cutsceneSkipHintAfterBlack, prologueHeldSetAndSilence, prologueDawnRise, stayBrightStareAndOneRecheck, walkToWorkSpawnAndHopscotch, longNight, morningAfter, nightTwoAmCall, nightLastCall, suitOverlay, scareLibrary, curfewWalk, nightCheckpointRestores, curfewDoorMirror, curfewDoorFromSteps, longNightRedialReachesKnock, curfewRouteWalk, phonePanelStates, walkableFloodFill, curfewCallNeverLost, longNightSlamAlways, nightDreadBeats, curfewHarlowLookBack, longNightDeadLine, curfewCallPaths, nightSkippedChores, longNightKnockAndGlass, curfewStoopRingsSettle, nightWindowFirstFigure, nightLastCallFreezeAnywhere, nightIdleChoreWaits, nightWindowFigureFramed, longNightSuitHookClear, longNightSlamFraming, curfewBarrierLit, nightPacing, theVisitChoices, fakeCallChoices, petersRoute, theRecording, theLure, stealthBasics, chaseBasics, depotNine };
+    const CHECKS = { browserBasics, allocationRate, testRoomViewGated, robustness, staleSaveAndFrameStats, saves, titleLoadAndHints, assetReleaseAndPadPrompt, chunkFailureAndSharedTextures, cityWindows, characterKits, characterSuitScreens, characterLightAndBreath, characterSmoothFaces, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, peterHomeStaging, peterHomeGreetings, peterHomeExchangeAndDoors, peterHomeTuningAndBackStepKey, peterHomeHallAndOpening, peterHomeBackStep, peterHomeGoals, setLayouts, setDressing, foleyPlaceholders, prologueP1, prologueP2, prologueFixes, prologueClosetToP2, walkToWork, walkToWorkFixes, walkToWorkEdges, walkToWorkSignLineAndWalkers, stayBrightWindowAndLeave, stayBrightSourceLighting, stayBrightTvAndLockRecheck, walkToWorkStillFigure, walkToWorkLookedAtLines, okoyeShop, okoyeBench, stayBright, stayBrightScare, cutscene, sceneFeelBroadcastAndDusk, fpArms, sceneDataStaging, prologueCrackAndSkip, prologueOpeningRoom, titleKeyArt, quitToTitle, quitConfirm, okoyeShopDusk, menuBackdropAndPlayTime, firstPersonHeldProps, prologueCandleCarryAndInserts, menuClockAndPauseObjective, heldPropsWarm, noCompileInCutscenes, nextScenePrefetch, stayBrightMarksAndDaylight, walkToWorkStoop, titleNoticeBenchAndEnd, prologueOpeningFraming, prologueCrackFraming, prologueOpeningGaze, pillarboxSurround, okoyeFaceKey, castFaceShading, apartmentDoorSeams, stayBrightObjectiveAfterBroadcast, streetCaptionsPaced, streetThreatCaptionsDrop, captionsClearOnSceneChange, validatorDebugOnly, closetRailVisible, controlsHintTiming, openingExamines, firstPersonHands, faceExpressions, peterHomeCountByHeading, peterHomeRound2AndCarry, peterHomeStarStickerAndCloth, peterHomeBackStepFaceFill, spawnLookAround, stayBrightNoPromptBeforeControl, interactFocusHysteresis, walkToWorkEnterShotClean, apartmentDressingForm, padGlyphFamilies, hudPlates, okoyeBurstFramed, promptClearAndHintAgain, ps1Materials, sceneTriangleBudget, benchRoute, cutsceneSkipHintAfterBlack, prologueHeldSetAndSilence, prologueDawnRise, stayBrightStareAndOneRecheck, walkToWorkSpawnAndHopscotch, longNight, morningAfter, nightTwoAmCall, nightLastCall, suitOverlay, scareLibrary, curfewWalk, nightCheckpointRestores, curfewDoorMirror, curfewDoorFromSteps, longNightRedialReachesKnock, curfewRouteWalk, phonePanelStates, walkableFloodFill, curfewCallNeverLost, longNightSlamAlways, nightDreadBeats, curfewHarlowLookBack, longNightDeadLine, curfewCallPaths, nightSkippedChores, longNightKnockAndGlass, curfewStoopRingsSettle, nightWindowFirstFigure, nightLastCallFreezeAnywhere, nightIdleChoreWaits, nightWindowFigureFramed, longNightSuitHookClear, longNightSlamFraming, curfewBarrierLit, nightPacing, theVisitChoices, fakeCallChoices, petersRoute, theRecording, theLure, stealthBasics, chaseBasics, depotNine, theChase };
     try {
       if (ONLY) {
         for (const name of ONLY) {
@@ -12675,6 +12896,7 @@ const RENAMED_CHECKS = {
         () => theRecording(browser),
         () => theLure(browser),
         () => depotNine(browser),
+        () => theChase(browser),
         () => benchRoute(browser),
         () => uiShots(browser, 1280, 960, ''),
         () => uiShots(browser, 1920, 1080, '-1080p'),

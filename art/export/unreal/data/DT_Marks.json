@@ -4758,6 +4758,630 @@
     "Note": "Peter's phone face up on the concrete in the bay lamp's pool (its screen: LEAH); lifted 2.5 cm so the floor's snapped polygons never swallow its 2 cm body"
   },
   {
+    "Name": "2_7__chase_start",
+    "Scene": "2_7",
+    "Mark": "chase_start",
+    "Location": {
+      "X": -300,
+      "Y": 500,
+      "Z": 15
+    },
+    "Yaw": 180,
+    "MeshYaw": 90,
+    "HasFace": true,
+    "FaceLocation": {
+      "X": -1160,
+      "Y": 500,
+      "Z": 15
+    },
+    "Model": "",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": "Leah's spawn: her street just south of her stoop, running south (the depot's streets behind her)"
+  },
+  {
+    "Name": "2_7__chase_eater_start",
+    "Scene": "2_7",
+    "Mark": "chase_eater_start",
+    "Location": {
+      "X": 900,
+      "Y": 500,
+      "Z": 15
+    },
+    "Yaw": 180,
+    "MeshYaw": 90,
+    "HasFace": true,
+    "FaceLocation": {
+      "X": -300,
+      "Y": 500,
+      "Z": 15
+    },
+    "Model": "",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": "the eater behind her, north up her street"
+  },
+  {
+    "Name": "2_7__chase_cordon",
+    "Scene": "2_7",
+    "Mark": "chase_cordon",
+    "Location": {
+      "X": -2450,
+      "Y": 1760,
+      "Z": 0
+    },
+    "Yaw": 90,
+    "MeshYaw": 0,
+    "HasFace": true,
+    "FaceLocation": {
+      "X": -2450,
+      "Y": 1970,
+      "Z": 0
+    },
+    "Model": "",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": "in front of the police cordon across Cutler: the way 1.3 went is shut"
+  },
+  {
+    "Name": "2_7__chase_squeeze_in",
+    "Scene": "2_7",
+    "Mark": "chase_squeeze_in",
+    "Location": {
+      "X": -3020,
+      "Y": 1205,
+      "Z": 15
+    },
+    "Yaw": 180,
+    "MeshYaw": 90,
+    "HasFace": true,
+    "FaceLocation": {
+      "X": -3180,
+      "Y": 1205,
+      "Z": 15
+    },
+    "Model": "",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": "the torn fence, street side (gap x 11.67..12.42, 1.9 m high: sideways, standing)"
+  },
+  {
+    "Name": "2_7__chase_squeeze_out",
+    "Scene": "2_7",
+    "Mark": "chase_squeeze_out",
+    "Location": {
+      "X": -3180,
+      "Y": 1205,
+      "Z": 15
+    },
+    "Yaw": 137.7792,
+    "MeshYaw": 47.7792,
+    "HasFace": true,
+    "FaceLocation": {
+      "X": -3450,
+      "Y": 1450,
+      "Z": 15
+    },
+    "Model": "",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": "the torn fence, lot side"
+  },
+  {
+    "Name": "2_7__chase_vault_in",
+    "Scene": "2_7",
+    "Mark": "chase_vault_in",
+    "Location": {
+      "X": -3450,
+      "Y": 1595,
+      "Z": 15
+    },
+    "Yaw": 90,
+    "MeshYaw": 0,
+    "HasFace": true,
+    "FaceLocation": {
+      "X": -3450,
+      "Y": 1725,
+      "Z": 15
+    },
+    "Model": "",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": "the lot wall's west face at the notch (top 0.85 m above the slabs: 1.0 m above the road)"
+  },
+  {
+    "Name": "2_7__chase_vault_out",
+    "Scene": "2_7",
+    "Mark": "chase_vault_out",
+    "Location": {
+      "X": -3450,
+      "Y": 1725,
+      "Z": 15
+    },
+    "Yaw": 47.2906,
+    "MeshYaw": -42.7094,
+    "HasFace": true,
+    "FaceLocation": {
+      "X": -3150,
+      "Y": 2050,
+      "Z": 15
+    },
+    "Model": "",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": "the lot wall's east face at the notch"
+  },
+  {
+    "Name": "2_7__chase_lot_exit",
+    "Scene": "2_7",
+    "Mark": "chase_lot_exit",
+    "Location": {
+      "X": -3040,
+      "Y": 2050,
+      "Z": 15
+    },
+    "Yaw": 45.8303,
+    "MeshYaw": -44.1697,
+    "HasFace": true,
+    "FaceLocation": {
+      "X": -2700,
+      "Y": 2400,
+      "Z": 15
+    },
+    "Model": "",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": "where lot_fence_4 stood: back onto Cutler east of the cordon (1.05 m between the post and the bin)"
+  },
+  {
+    "Name": "2_7__chase_crawl_in",
+    "Scene": "2_7",
+    "Mark": "chase_crawl_in",
+    "Location": {
+      "X": 2940,
+      "Y": 4950,
+      "Z": 0
+    },
+    "Yaw": 0,
+    "MeshYaw": -90,
+    "HasFace": true,
+    "FaceLocation": {
+      "X": 3260,
+      "Y": 4950,
+      "Z": 0
+    },
+    "Model": "",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": "the collapsed scaffold's south mouth: crouch (1.25 m clear, 1.2 m wide)"
+  },
+  {
+    "Name": "2_7__chase_crawl_out",
+    "Scene": "2_7",
+    "Mark": "chase_crawl_out",
+    "Location": {
+      "X": 3260,
+      "Y": 4950,
+      "Z": 0
+    },
+    "Yaw": 0,
+    "MeshYaw": -90,
+    "HasFace": true,
+    "FaceLocation": {
+      "X": 3800,
+      "Y": 4950,
+      "Z": 0
+    },
+    "Model": "",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": "its north mouth"
+  },
+  {
+    "Name": "2_7__chase_okoye_seen",
+    "Scene": "2_7",
+    "Mark": "chase_okoye_seen",
+    "Location": {
+      "X": 3800,
+      "Y": 4960,
+      "Z": 0
+    },
+    "Yaw": -47.4045,
+    "MeshYaw": -137.4045,
+    "HasFace": true,
+    "FaceLocation": {
+      "X": 5340,
+      "Y": 3285,
+      "Z": 0
+    },
+    "Model": "",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": "Okoye's floodlights come into view past the corner: \"Leah! Run!\" (28 m to his door)"
+  },
+  {
+    "Name": "2_7__chase_catch",
+    "Scene": "2_7",
+    "Mark": "chase_catch",
+    "Location": {
+      "X": 4180,
+      "Y": 4660,
+      "Z": 15
+    },
+    "Yaw": -49.8478,
+    "MeshYaw": -139.8478,
+    "HasFace": true,
+    "FaceLocation": {
+      "X": 5340,
+      "Y": 3285,
+      "Z": 15
+    },
+    "Model": "",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": "the scripted catch: twenty yards (18 m) from his door, at the corner under the scaffold's last standing bay"
+  },
+  {
+    "Name": "2_7__chase_okoye_door",
+    "Scene": "2_7",
+    "Mark": "chase_okoye_door",
+    "Location": {
+      "X": 5385,
+      "Y": 3275,
+      "Z": 21
+    },
+    "Yaw": 131.0244,
+    "MeshYaw": 41.0244,
+    "HasFace": true,
+    "FaceLocation": {
+      "X": 4180,
+      "Y": 4660,
+      "Z": 21
+    },
+    "Model": "model.okoye",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": "Okoye in his open doorway on the step (SM_OkoyeRepair_Open SOCKET_Threshold), facing the corner"
+  },
+  {
+    "Name": "2_7__ending_leah",
+    "Scene": "2_7",
+    "Mark": "ending_leah",
+    "Location": {
+      "X": 4180,
+      "Y": 4660,
+      "Z": 15
+    },
+    "Yaw": -48.974,
+    "MeshYaw": -138.974,
+    "HasFace": true,
+    "FaceLocation": {
+      "X": 4376.9,
+      "Y": 4433.7,
+      "Z": 15
+    },
+    "Model": "model.leah",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": "Leah flat on her back at the catch (A_Leah_SoulPull: her hips on the mark, head away from the light), the side shot's body"
+  },
+  {
+    "Name": "2_7__ending_eater",
+    "Scene": "2_7",
+    "Mark": "ending_eater",
+    "Location": {
+      "X": 4166.9,
+      "Y": 4675.1,
+      "Z": 15
+    },
+    "Yaw": 131.0313,
+    "MeshYaw": 41.0313,
+    "HasFace": true,
+    "FaceLocation": {
+      "X": 3917.4,
+      "Y": 4961.8,
+      "Z": 15
+    },
+    "Model": "model.soul_eater",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": "the eater straddling her, facing her head: its opened face right over hers (A_SoulEater_Loom, then PeelOpen)"
+  },
+  {
+    "Name": "2_7__window_suit_her_w",
+    "Scene": "2_7",
+    "Mark": "window_suit_her_w",
+    "Location": {
+      "X": -1433.3,
+      "Y": -659,
+      "Z": 482
+    },
+    "Yaw": 90,
+    "MeshYaw": 0,
+    "HasFace": true,
+    "FaceLocation": {
+      "X": -1433.3,
+      "Y": -559,
+      "Z": 482
+    },
+    "Model": "",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": "a suit standing at a dark window (her w), its chest screen against the glass; breathing with the eater's passing (ScreenBreath)"
+  },
+  {
+    "Name": "2_7__window_suit_cutler_s",
+    "Scene": "2_7",
+    "Mark": "window_suit_cutler_s",
+    "Location": {
+      "X": -3109,
+      "Y": 671.7,
+      "Z": 482
+    },
+    "Yaw": 0,
+    "MeshYaw": -90,
+    "HasFace": true,
+    "FaceLocation": {
+      "X": -3009,
+      "Y": 671.7,
+      "Z": 482
+    },
+    "Model": "",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": "a suit standing at a dark window (cutler s), its chest screen against the glass; breathing with the eater's passing (ScreenBreath)"
+  },
+  {
+    "Name": "2_7__window_suit_lot_back",
+    "Scene": "2_7",
+    "Mark": "window_suit_lot_back",
+    "Location": {
+      "X": -4109,
+      "Y": 1560,
+      "Z": 482
+    },
+    "Yaw": 0,
+    "MeshYaw": -90,
+    "HasFace": true,
+    "FaceLocation": {
+      "X": -4009,
+      "Y": 1560,
+      "Z": 482
+    },
+    "Model": "",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": "a suit standing at a dark window (lot back), its chest screen against the glass; breathing with the eater's passing (ScreenBreath)"
+  },
+  {
+    "Name": "2_7__window_suit_lot_back_e",
+    "Scene": "2_7",
+    "Mark": "window_suit_lot_back_e",
+    "Location": {
+      "X": -4109,
+      "Y": 2760,
+      "Z": 482
+    },
+    "Yaw": 0,
+    "MeshYaw": -90,
+    "HasFace": true,
+    "FaceLocation": {
+      "X": -4009,
+      "Y": 2760,
+      "Z": 482
+    },
+    "Model": "",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": "a suit standing at a dark window (lot back e), its chest screen against the glass; breathing with the eater's passing (ScreenBreath)"
+  },
+  {
+    "Name": "2_7__window_suit_cutler_n",
+    "Scene": "2_7",
+    "Mark": "window_suit_cutler_n",
+    "Location": {
+      "X": -1791,
+      "Y": 2290,
+      "Z": 567
+    },
+    "Yaw": 180,
+    "MeshYaw": 90,
+    "HasFace": true,
+    "FaceLocation": {
+      "X": -1891,
+      "Y": 2290,
+      "Z": 567
+    },
+    "Model": "",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": "a suit standing at a dark window (cutler n), its chest screen against the glass; breathing with the eater's passing (ScreenBreath)"
+  },
+  {
+    "Name": "2_7__window_suit_harlow_w",
+    "Scene": "2_7",
+    "Mark": "window_suit_harlow_w",
+    "Location": {
+      "X": 1590,
+      "Y": 4441,
+      "Z": 482
+    },
+    "Yaw": 90,
+    "MeshYaw": 0,
+    "HasFace": true,
+    "FaceLocation": {
+      "X": 1590,
+      "Y": 4541,
+      "Z": 482
+    },
+    "Model": "",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": "a suit standing at a dark window (harlow w), its chest screen against the glass; breathing with the eater's passing (ScreenBreath)"
+  },
+  {
+    "Name": "2_7__window_suit_harlow_e",
+    "Scene": "2_7",
+    "Mark": "window_suit_harlow_e",
+    "Location": {
+      "X": 2175,
+      "Y": 5759,
+      "Z": 539.5
+    },
+    "Yaw": -90,
+    "MeshYaw": 180,
+    "HasFace": true,
+    "FaceLocation": {
+      "X": 2175,
+      "Y": 5659,
+      "Z": 539.5
+    },
+    "Model": "",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": "a suit standing at a dark window (harlow e), its chest screen against the glass; breathing with the eater's passing (ScreenBreath)"
+  },
+  {
+    "Name": "2_7__window_suit_harlow_w2",
+    "Scene": "2_7",
+    "Mark": "window_suit_harlow_w2",
+    "Location": {
+      "X": 490,
+      "Y": 4441,
+      "Z": 239.5
+    },
+    "Yaw": 90,
+    "MeshYaw": 0,
+    "HasFace": true,
+    "FaceLocation": {
+      "X": 490,
+      "Y": 4541,
+      "Z": 239.5
+    },
+    "Model": "",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": "a suit standing at a dark window (harlow w2), its chest screen against the glass; breathing with the eater's passing (ScreenBreath)"
+  },
+  {
+    "Name": "2_7__window_suit_main_s",
+    "Scene": "2_7",
+    "Mark": "window_suit_main_s",
+    "Location": {
+      "X": 4041,
+      "Y": 4310,
+      "Z": 839.5
+    },
+    "Yaw": 0,
+    "MeshYaw": -90,
+    "HasFace": true,
+    "FaceLocation": {
+      "X": 4141,
+      "Y": 4310,
+      "Z": 839.5
+    },
+    "Model": "",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": "a suit standing at a dark window (main s), its chest screen against the glass; breathing with the eater's passing (ScreenBreath)"
+  },
+  {
     "Name": "title_main__figure",
     "Scene": "title_main",
     "Mark": "figure",

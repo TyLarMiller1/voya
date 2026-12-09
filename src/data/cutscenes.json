@@ -453,6 +453,32 @@
         {"t": 7.1, "name": "module_taken", "do": "flag", "key": "2_2_module", "value": true},
         {"t": 7.1, "name": "done", "do": "emit", "event": "2_2.done"}
       ]
+    },
+    "2_7_ending": {
+      "lockInput": true,
+      "skippable": true,
+      "actors": ["leah"],
+      "duration": 13.0,
+      "events": [
+        {"t": 0, "name": "down", "do": "camera", "mode": "third", "from": {"pos": [47.083, 0.3, -41.38], "lookAt": [46.857, 1.6, -41.577], "fov": 66}, "to": {"pos": [47.083, 0.37, -41.38], "lookAt": [46.902, 1.5, -41.537], "fov": 58}, "duration": 10.0, "ease": "inOut"},
+        {"t": 0, "name": "leah_hidden", "do": "actor", "id": "leah", "action": "hide"},
+        {"t": 0.2, "name": "loom", "do": "emit", "event": "2_7.loom"},
+        {"t": 2.0, "name": "peel", "do": "emit", "event": "2_7.peel"},
+        {"t": 2.0, "name": "tear", "do": "sound", "asset": "sfx.2_7.tear", "volume": 1.0},
+        {"t": 2.6, "name": "whine", "do": "sound", "asset": "sfx.2_7.whine", "volume": 0.9},
+        {"t": 6.0, "name": "drain", "do": "emit", "event": "2_7.drain"},
+        {"t": 6.0, "name": "grey", "do": "post", "param": "desaturate", "to": 0.92, "duration": 3.2},
+        {"t": 6.0, "name": "blur", "do": "post", "param": "chromaBleed", "to": 0.85, "duration": 3.6},
+        {"t": 6.0, "name": "tape", "do": "post", "param": "tapeDamage", "to": 0.45, "duration": 3.6},
+        {"t": 6.0, "name": "close_in", "do": "post", "param": "vignette", "to": 0.75, "duration": 3.8},
+        {"t": 6.2, "name": "heart", "do": "sound", "asset": "sfx.2_7.heart", "volume": 1.0},
+        {"t": 10.0, "name": "side", "do": "camera", "mode": "third", "from": {"pos": [49.649, 0.3, -44.847], "lookAt": [46.826, 0.62, -41.603], "fov": 38}, "to": {"pos": [49.419, 0.32, -44.583], "fov": 36}, "duration": 3.0, "ease": "out"},
+        {"t": 10.0, "name": "side_body", "do": "actor", "id": "leah", "action": "show"},
+        {"t": 10.0, "name": "thread", "do": "emit", "event": "2_7.side"},
+        {"t": 10.0, "name": "side_cut", "do": "sound", "asset": "sfx.cine.tone", "volume": 0.5},
+        {"t": 13.0, "name": "black", "do": "emit", "event": "2_7.black"},
+        {"t": 13.0, "name": "to_end", "do": "scene", "id": "end", "fadeOut": 0, "fadeIn": 0}
+      ]
     }
   }
 }

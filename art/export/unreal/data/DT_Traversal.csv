@@ -1,3 +1,5 @@
 Name,Scene,Point,Kind,Location,Yaw,WidthCm,DepthCm,HeightCm,Interact,Note
 test_room__test_vault,test_room,test_vault,vault,"(X=0,Y=4950,Z=0)",90,200,40,75,test_chase_vault,a jersey barrier across leg A: run into it or Interact to vault
 test_room__test_squeeze,test_room,test_squeeze,squeeze,"(X=-600,Y=4750,Z=0)",90,70,200,0,,shelving either side of leg B leaves a 0.7 m gap
+2_7__lot_wall,2_7,lot_wall,vault,"(X=-3450,Y=1660,Z=15)",90,100,30,85,2_7_vault,the lot's party wall knocked down to 0.85 m at the notch (SM_LotWall LOT_NOTCH): run into it or Interact
+2_7__fence_torn,2_7,fence_torn,squeeze,"(X=-3100,Y=1205,Z=15)",180,75,100,0,,"the cut in the lot fence (SM_Fence_Torn: 0.75 m wide, 1.9 m high), the flap peeled back on the lot side"

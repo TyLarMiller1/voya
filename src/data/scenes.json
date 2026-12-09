@@ -379,6 +379,15 @@
           "actions": [{ "do": "scare", "id": "test_unfold" }]
         },
         {
+          "id": "test_scare_grab",
+          "shape": "box",
+          "pos": [-3.6, 1.3, -0.4],
+          "size": [1.4, 2.6, 1.0],
+          "once": true,
+          "if": { "flag": "test_scares" },
+          "actions": [{ "do": "scare", "id": "test_grab" }]
+        },
+        {
           "id": "test_scare_screen",
           "shape": "box",
           "pos": [0, 1.3, -3.4],
@@ -8637,7 +8646,106 @@
     },
     "2_7": {
       "title": "The Chase",
-      "module": null
+      "module": "theChase",
+      "roomTone": 0.2,
+      "reverb": "street",
+      "fadeIn": 1.2,
+      "fadeOut": 0.8,
+      "environment": {"background": "#1a1f2a", "fog": {"color": "#252c38", "near": 6.0, "far": 26.0}, "ambient": {"color": "#2a3644", "intensity": 0.36}},
+      "spawns": {
+        "default": {"pos": [5.0, 0.15, 3.0], "yaw": 180},
+        "lot": {"pos": [20.5, 0.15, 30.4], "yaw": -46},
+        "harlow": {"pos": [50.7, 0.0, 12.0], "yaw": 0}
+      },
+      "objective": "2_7_run",
+      "lights": [
+        {"id": "sky", "type": "hemisphere", "color": "#34465c", "intensity": 0.36, "ground": "#120f0c", "note": "the old night over the streets, after the curfew: cold, low, wet"},
+        {"id": "flood", "type": "point", "color": "#ffd9a0", "intensity": 3.2, "pos": [31.0, 4.1, -51.2], "range": 24, "note": "Okoye's two floodlights over his open door (sets.json chase_route chase_flood_*): dimmed at the corner, blazing on the shout (theChase.ts floodIdle / floodBlaze)"},
+        {"id": "beacon", "type": "point", "color": "#5a7cff", "intensity": 1.6, "pos": [19.0, 1.5, 24.5], "range": 8, "note": "the police cordon's beacons across Cutler: a slow blue pulse on the wet road (beaconRate; steady under REDUCE FLASHING)"},
+        {"id": "stoop", "type": "point", "color": "#ffb66a", "intensity": 2.2, "pos": [5.9, 3.85, 0.0], "range": 6.0, "note": "the bulb over her building's door where the run starts; at the ending the same light is the pale static deep in the eater's opened head (theChase.ts moves it to the maw: mawLight)"}
+      ],
+      "sounds": {
+        "siren_west": {"sound": "sfx.siren.distant", "pos": [-60.0, 8.0, 10.0], "volume": 0.26, "refDistance": 30, "loop": true, "note": "a curfew siren far off west, behind her street"},
+        "siren_north": {"sound": "sfx.siren.distant", "pos": [40.0, 8.0, -110.0], "volume": 0.18, "refDistance": 30, "loop": true, "note": "and one north beyond Main"},
+        "cordon_buzz": {"sound": "sfx.buzz.tube", "pos": [19.7, 1.3, 24.5], "volume": 0.02, "refDistance": 2, "loop": true, "note": "the cordon's beacons' ballast buzzing"},
+        "okoye_tube": {"sound": "sfx.buzz.tube", "pos": [31.0, 4.4, -53.2], "volume": 0.035, "refDistance": 3, "loop": true, "note": "the floodlights humming over his door"}
+      },
+      "marks": {
+        "chase_start": {"pos": [5.0, 0.15, 3.0], "face": [5.0, 11.6], "note": "Leah's spawn: her street just south of her stoop, running south (the depot's streets behind her)"},
+        "chase_eater_start": {"pos": [5.0, 0.15, -9.0], "face": [5.0, 3.0], "note": "the eater behind her, north up her street"},
+        "chase_cordon": {"pos": [17.6, 0.0, 24.5], "face": [19.7, 24.5], "note": "in front of the police cordon across Cutler: the way 1.3 went is shut"},
+        "chase_squeeze_in": {"pos": [12.05, 0.15, 30.2], "face": [12.05, 31.8], "note": "the torn fence, street side (gap x 11.67..12.42, 1.9 m high: sideways, standing)"},
+        "chase_squeeze_out": {"pos": [12.05, 0.15, 31.8], "face": [14.5, 34.5], "note": "the torn fence, lot side"},
+        "chase_vault_in": {"pos": [15.95, 0.15, 34.5], "face": [17.25, 34.5], "note": "the lot wall's west face at the notch (top 0.85 m above the slabs: 1.0 m above the road)"},
+        "chase_vault_out": {"pos": [17.25, 0.15, 34.5], "face": [20.5, 31.5], "note": "the lot wall's east face at the notch"},
+        "chase_lot_exit": {"pos": [20.5, 0.15, 30.4], "face": [24.0, 27.0], "note": "where lot_fence_4 stood: back onto Cutler east of the cordon (1.05 m between the post and the bin)"},
+        "chase_crawl_in": {"pos": [49.5, 0.0, -29.4], "face": [49.5, -32.6], "note": "the collapsed scaffold's south mouth: crouch (1.25 m clear, 1.2 m wide)"},
+        "chase_crawl_out": {"pos": [49.5, 0.0, -32.6], "face": [49.5, -38.0], "note": "its north mouth"},
+        "chase_okoye_seen": {"pos": [49.6, 0.0, -38.0], "face": [32.85, -53.4], "note": "Okoye's floodlights come into view past the corner: \"Leah! Run!\" (28 m to his door)"},
+        "chase_catch": {"pos": [46.6, 0.15, -41.8], "face": [32.85, -53.4], "note": "the scripted catch: twenty yards (18 m) from his door, at the corner under the scaffold's last standing bay"},
+        "chase_okoye_door": {"pos": [32.75, 0.21, -53.85], "face": [46.6, -41.8], "note": "Okoye in his open doorway on the step (SM_OkoyeRepair_Open SOCKET_Threshold), facing the corner", "model": "model.okoye"},
+        "ending_leah": {"pos": [46.6, 0.15, -41.8], "face": [44.337, -43.769], "model": "model.leah", "note": "Leah flat on her back at the catch (A_Leah_SoulPull: her hips on the mark, head away from the light), the side shot's body"},
+        "ending_eater": {"pos": [46.751, 0.15, -41.669], "face": [49.618, -39.174], "model": "model.soul_eater", "note": "the eater straddling her, facing her head: its opened face right over hers (A_SoulEater_Loom, then PeelOpen)"},
+        "window_suit_her_w": {"pos": [-6.59, 4.82, 14.333], "face": [-5.59, 14.333], "note": "a suit standing at a dark window (her w), its chest screen against the glass; breathing with the eater's passing (ScreenBreath)"},
+        "window_suit_cutler_s": {"pos": [6.717, 4.82, 31.09], "face": [6.717, 30.09], "note": "a suit standing at a dark window (cutler s), its chest screen against the glass; breathing with the eater's passing (ScreenBreath)"},
+        "window_suit_lot_back": {"pos": [15.6, 4.82, 41.09], "face": [15.6, 40.09], "note": "a suit standing at a dark window (lot back), its chest screen against the glass; breathing with the eater's passing (ScreenBreath)"},
+        "window_suit_lot_back_e": {"pos": [27.6, 4.82, 41.09], "face": [27.6, 40.09], "note": "a suit standing at a dark window (lot back e), its chest screen against the glass; breathing with the eater's passing (ScreenBreath)"},
+        "window_suit_cutler_n": {"pos": [22.9, 5.67, 17.91], "face": [22.9, 18.91], "note": "a suit standing at a dark window (cutler n), its chest screen against the glass; breathing with the eater's passing (ScreenBreath)"},
+        "window_suit_harlow_w": {"pos": [44.41, 4.82, -15.9], "face": [45.41, -15.9], "note": "a suit standing at a dark window (harlow w), its chest screen against the glass; breathing with the eater's passing (ScreenBreath)"},
+        "window_suit_harlow_e": {"pos": [57.59, 5.395, -21.75], "face": [56.59, -21.75], "note": "a suit standing at a dark window (harlow e), its chest screen against the glass; breathing with the eater's passing (ScreenBreath)"},
+        "window_suit_harlow_w2": {"pos": [44.41, 2.395, -4.9], "face": [45.41, -4.9], "note": "a suit standing at a dark window (harlow w2), its chest screen against the glass; breathing with the eater's passing (ScreenBreath)"},
+        "window_suit_main_s": {"pos": [43.1, 8.395, -40.41], "face": [43.1, -41.41], "note": "a suit standing at a dark window (main s), its chest screen against the glass; breathing with the eater's passing (ScreenBreath)"}
+      },
+      "paths": {
+        "chase": {"model": "model.soul_eater", "points": [[5.0, 0.15, -9.0], [5.0, 0.15, -3.0], [5.0, 0.15, 3.0], [5.0, 0.15, 11.6], [5.0, 0.15, 19.5], [9.5, 0.0, 23.6], [12.05, 0.15, 29.6], [12.05, 0.15, 31.8], [14.5, 0.15, 34.5], [15.95, 0.15, 34.5], [16.6, 1.12, 34.5], [17.25, 0.15, 34.5], [20.5, 0.15, 32.3], [20.5, 0.15, 30.4], [23.5, 0.0, 27.0], [36.0, 0.0, 26.2], [40.5, 0.0, 24.8], [50.7, 0.0, 22.0], [50.7, 0.0, -26.0], [49.5, 0.0, -29.4], [49.5, 2.45, -31.0], [49.5, 0.0, -32.6], [49.6, 0.0, -38.0], [46.6, 0.15, -41.8]], "speed": 3.4}
+      },
+      "triggers": [
+        {"id": "2_7_go", "shape": "timer", "after": 1.4, "once": true, "actions": [{"do": "dialogue", "sequence": "2_7_go"}]},
+        {"id": "2_7_lot", "shape": "box", "pos": [20.8, 1.2, 29.6], "size": [3.0, 2.4, 2.6], "once": true, "actions": [{"do": "objective", "id": "2_7_okoye"}, {"do": "checkpoint", "id": "2_7_lot", "spawn": "lot"}]},
+        {"id": "2_7_harlow", "shape": "box", "pos": [51.0, 1.5, 13.0], "size": [7.0, 3.0, 2.4], "once": true, "actions": [{"do": "checkpoint", "id": "2_7_harlow", "spawn": "harlow"}]},
+        {"id": "2_7_crawl", "shape": "box", "pos": [50.0, 1.2, -27.4], "size": [7.0, 2.4, 2.6], "once": true, "actions": [{"do": "emit", "event": "2_7.crawl"}]}
+      ],
+      "interactables": [
+        {"id": "2_7_vault", "pos": [16.6, 1.0, 34.5], "radius": 0.5, "prompt": "Vault", "actions": []}
+      ],
+      "stealth": {"note": "no watchers: only Okoye's dampener, burned against the eater (chase burst)", "watchers": {}, "dampener": {"flag": "2_5_has_dampener", "charge": 25, "recharge": 0.15, "low": 0.25, "minOn": 0.15, "note": "Okoye's dampener, what 2.6 left of it: Q burns a burst against the eater"}},
+      "chase": {"path": "chase", "speed": {"base": 2.75, "max": 4.0, "min": 1.7}, "catchDistance": 1.0, "startGap": 9, "losBuy": 2.5, "burst": {"seconds": 4, "cost": 0.35}, "scriptedAt": 158.3, "restart": "default", "model": "model.soul_eater", "note": "2.7: the eater from the depot's streets behind her, down her street, Cutler (the cordon at the bus), the torn lot fence, the lot wall, Cutler east, Harlow, the collapsed scaffold, round the corner onto Main; past chase_okoye_seen (scriptedAt) the catch is the scene's. base between her walk (1.25) and her run (3.4); min over her walk, so a walk is caught; max under her run, so a run that keeps going is never caught on the straight"},
+      "traversal": {
+        "lot_wall": {"kind": "vault", "pos": [16.6, 0.15, 34.5], "yaw": 90, "width": 1.0, "depth": 0.3, "height": 0.85, "interact": "2_7_vault", "note": "the lot's party wall knocked down to 0.85 m at the notch (SM_LotWall LOT_NOTCH): run into it or Interact"},
+        "fence_torn": {"kind": "squeeze", "pos": [12.05, 0.15, 31.0], "yaw": 0, "width": 0.75, "depth": 1.0, "note": "the cut in the lot fence (SM_Fence_Torn: 0.75 m wide, 1.9 m high), the flap peeled back on the lot side"}
+      },
+      "tuning": {
+        "startDelay": {"value": 0.5, "unit": "s", "note": "the entry to the eater coming out of the dark behind her (the chase start)"},
+        "rainOpacity": {"value": 0.26, "unit": "ratio", "note": "the rain's streaks: heavier than 1.3's drizzle"},
+        "rainVolume": {"value": 0.2, "unit": "ratio", "note": "the rain bed"},
+        "windVolume": {"value": 0.07, "unit": "ratio", "note": "the wind bed"},
+        "beaconRate": {"value": 0.8, "unit": "hz", "note": "the cordon beacons' turn"},
+        "windowSuitGain": {"value": 0.75, "unit": "ratio", "note": "a window suit's static at full breath"},
+        "windowCull": {"value": 26.0, "unit": "m", "note": "window suits further than this from her eye are not drawn"},
+        "chaseBreathFar": {"value": 20.0, "unit": "m", "note": "a window suit answers the eater from this far (its chest to the window)"},
+        "chaseBreathNear": {"value": 6.0, "unit": "m", "note": "and is all the way up from this near (the windows are a floor up)"},
+        "chaseMusicVolume": {"value": 0.5, "unit": "ratio", "note": "the chase bed"},
+        "chasePeakVolume": {"value": 0.6, "unit": "ratio", "note": "its peak layer, raised on the final stretch (Okoye's shout)"},
+        "peakFrom": {"value": 30.0, "unit": "m", "note": "the peak layer starts to rise this far before scriptedAt (Harlow)"},
+        "peakHarlow": {"value": 0.45, "unit": "ratio", "note": "the peak layer on Harlow before the corner"},
+        "floodIdle": {"value": 0.35, "unit": "ratio", "note": "the floodlights before the shout (the light at the end of the street, not yet blazing)"},
+        "floodRise": {"value": 0.45, "unit": "s", "note": "their strike to full on the shout"},
+        "yankMin": {"value": 2.6, "unit": "s", "note": "the shout to the earliest grab (she gets her steps toward the light)"},
+        "yankMax": {"value": 3.2, "unit": "s", "note": "the latest grab, wherever she is (0:03 on the shot list)"},
+        "yankAt": {"value": 162.7, "unit": "m", "note": "her progress along the chase path where the grab comes if she gets there first (chase_catch: twenty yards from the light)"},
+        "closeGap": {"value": 1.3, "unit": "m", "note": "the gap the eater has closed to on the path by the grab"},
+        "dropSeconds": {"value": 0.85, "unit": "s", "note": "the grab: from her eyes on the run to flat on her back (the camera thrown back and down)"},
+        "downHold": {"value": 0.15, "unit": "s", "note": "flat on her back before the ending cutscene takes the shot"},
+        "humVolume": {"value": 0.55, "unit": "ratio", "note": "the eater's hum over her once the music cuts"},
+        "mawLight": {"value": 2.0, "unit": "ratio", "note": "the pale static light deep in its opened head (the stoop's light moved into the maw)"},
+        "mawReach": {"value": 3.0, "unit": "m", "note": "that light's range"},
+        "teethSpin": {"value": 220.0, "unit": "deg", "note": "the teeth rings spinning inward (deg/s, the inner ring fastest)"},
+        "drainBeds": {"value": 0.25, "unit": "ratio", "note": "rain and wind as her senses go (muffled)"},
+        "drainFade": {"value": 3.0, "unit": "s", "note": "over this long"},
+        "wispRise": {"value": 1.4, "unit": "s", "note": "one wisp from her mouth to its face"},
+        "wispCount": {"value": 7.0, "unit": "count", "note": "wisps in the air at once"},
+        "blackHush": {"value": 0.05, "unit": "s", "note": "the hard cut: every bus to silence this fast"}
+      }
     },
     "end": {
       "title": "Thanks for Playing",

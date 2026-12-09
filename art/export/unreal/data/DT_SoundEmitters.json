@@ -1558,5 +1558,65 @@
     "RefDistanceCm": 300,
     "Loop": true,
     "Note": "Peter's ringtone from his phone on the bay floor"
+  },
+  {
+    "Name": "2_7__siren_west",
+    "Scene": "2_7",
+    "Id": "siren_west",
+    "Sound": "sfx.siren.distant",
+    "Location": {
+      "X": -1000,
+      "Y": -6000,
+      "Z": 800
+    },
+    "Volume": 0.26,
+    "RefDistanceCm": 3000,
+    "Loop": true,
+    "Note": "a curfew siren far off west, behind her street"
+  },
+  {
+    "Name": "2_7__siren_north",
+    "Scene": "2_7",
+    "Id": "siren_north",
+    "Sound": "sfx.siren.distant",
+    "Location": {
+      "X": 11000,
+      "Y": 4000,
+      "Z": 800
+    },
+    "Volume": 0.18,
+    "RefDistanceCm": 3000,
+    "Loop": true,
+    "Note": "and one north beyond Main"
+  },
+  {
+    "Name": "2_7__cordon_buzz",
+    "Scene": "2_7",
+    "Id": "cordon_buzz",
+    "Sound": "sfx.buzz.tube",
+    "Location": {
+      "X": -2450,
+      "Y": 1970,
+      "Z": 130
+    },
+    "Volume": 0.02,
+    "RefDistanceCm": 200,
+    "Loop": true,
+    "Note": "the cordon's beacons' ballast buzzing"
+  },
+  {
+    "Name": "2_7__okoye_tube",
+    "Scene": "2_7",
+    "Id": "okoye_tube",
+    "Sound": "sfx.buzz.tube",
+    "Location": {
+      "X": 5320,
+      "Y": 3100,
+      "Z": 440
+    },
+    "Volume": 0.035,
+    "RefDistanceCm": 300,
+    "Loop": true,
+    "Note": "the floodlights humming over his door"
   }
 ]

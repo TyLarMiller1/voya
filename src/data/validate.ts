@@ -28,11 +28,11 @@ import { AFTER_HANDOVER_EVENTS } from './schema.js';
 import { SETTING_ROWS } from '../menus/settingRows.js';
 import { CHOICE_LABEL_MAX, MAX_CHOICES, MIN_CHOICES } from '../dialogue/choiceLogic.js';
 import { STEALTH_TUNING_UNITS } from '../stealth/stealthLogic.js';
-import { CHASE_TUNING_UNITS } from '../chase/chaseLogic.js';
+import { CHASE_TUNING_UNITS, ChasePath } from '../chase/chaseLogic.js';
 
 
 /** Every kind in the scare library; the Record type makes the compiler insist the list matches ScareKind. */
-const SCARE_KIND_LIST: Record<ScareKind, true> = { staticCutout: true, flicker: true, windowSlam: true, reflection: true, footstepsStop: true, screenFlash: true, unfold: true };
+const SCARE_KIND_LIST: Record<ScareKind, true> = { staticCutout: true, flicker: true, windowSlam: true, reflection: true, footstepsStop: true, screenFlash: true, unfold: true, grab: true };
 export const SCARE_KINDS = Object.keys(SCARE_KIND_LIST) as ScareKind[];
 /** The demo's jump scares (spec: 1.3's reflection, 1.7's window slam, 2.7): scares.json `jump` in scenes of `order`. */
 export const MAX_JUMP_SCARES = 4;
@@ -217,6 +217,7 @@ export const KNOWN_KEYS = {
     footstepsStop: ['kind', 'scene', 'jump', 'once', 'note', 'path', 'distance', 'lag', 'after', 'minSteps', 'maxSeconds', 'sound', 'volume'],
     screenFlash: ['kind', 'scene', 'jump', 'once', 'note', 'target', 'hold', 'calmHold', 'calmLevel', 'sound', 'volume'],
     unfold: ['kind', 'scene', 'jump', 'once', 'note', 'target', 'behind', 'turn', 'cone', 'hold', 'sound', 'volume'],
+    grab: ['kind', 'scene', 'jump', 'once', 'note', 'target', 'hold', 'jolt', 'sound', 'volume'],
   } as Record<string, string[]>,
 };
 
@@ -794,8 +795,8 @@ function checkChase(id: string, s: ScenesData['scenes'][string], d: GameData, er
       if (!s.stealth?.dampener) err(`${w} burst: burning the dampener needs the scene's stealth.dampener (the battery)`);
     }
     if (c.scriptedAt !== undefined) {
-      let L = 0;
-      if (pa && Array.isArray(pa.points)) for (let i = 1; i < pa.points.length; i++) L += Math.hypot(pa.points[i][0] - pa.points[i - 1][0], pa.points[i][1] - pa.points[i - 1][1], pa.points[i][2] - pa.points[i - 1][2]);
+      // the length ChaseSystem measures: along the Catmull-Rom spline through the points (longer than the chords round corners and over bumps)
+      const L = pa && Array.isArray(pa.points) && pa.points.length >= 2 ? new ChasePath(pa.points).length : 0;
       if (!(finite(c.scriptedAt) && c.scriptedAt >= 0 && c.scriptedAt <= L + 1)) err(`${w}: "scriptedAt" must be metres along its path (0..${L.toFixed(1)})`);
     }
     if (c.restart !== undefined && !s.spawns?.[c.restart]) err(`${w}: "restart" must name a spawn of scene ${id}${typeof c.restart === 'string' ? suggest(c.restart, Object.keys(s.spawns ?? {})).replace('known keys', 'spawns') : ''}`);
@@ -1507,6 +1508,13 @@ export function checkScares(sc: ScaresData, d: GameData, err: (m: string) => voi
         if (!num(s.turn, 0.2, 3)) err(`${w}: "turn" must be 0.2..3 seconds`);
         if (!num(s.cone, 5, 90)) err(`${w}: "cone" must be 5..90 degrees`);
         if (!num(s.hold, 0.1, 10)) err(`${w}: "hold" must be 0.1..10 seconds`);
+        if (!num(s.volume, 0, 4)) err(`${w}: "volume" must be 0..4`);
+        sound('sound', s.sound);
+        break;
+      case 'grab':
+        target(s.target);
+        if (!num(s.hold, 0.1, 5)) err(`${w}: "hold" must be 0.1..5 seconds`);
+        if (!num(s.jolt, 0, 1)) err(`${w}: "jolt" must be 0..1`);
         if (!num(s.volume, 0, 4)) err(`${w}: "volume" must be 0..4`);
         sound('sound', s.sound);
         break;

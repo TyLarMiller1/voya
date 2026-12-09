@@ -114,9 +114,10 @@ export interface EndOptions {
  * music starts as the card opens, END_MUSIC.attack 0.12 s; the line cuts in over 0.2 s),
  * then the logo under it, then the tease line and the buttons, which only act from `armed`
  * on (a key still held from play, or one mashed through the black, never picks for the
- * player). Opacity transitions: REDUCE FLASHING keeps them.
+ * player). Opacity transitions: REDUCE FLASHING keeps them. Timed to 2.7's shot list: the thanks
+ * with the rock at 0:18, the logo at 0:22 (four seconds on), the buttons a beat after it.
  */
-export const END_TIMING = { thanks: 0.06, logo: 1.7, buttons: 2.9, armed: 3.1 } as const;
+export const END_TIMING = { thanks: 0.06, logo: 4.0, buttons: 5.2, armed: 5.4 } as const;
 
 /** Seconds the title card's copy takes to step out once play has started (MenuSystem.hide), and the longest it may stay. */
 export const GHOST_OUT = 0.6;

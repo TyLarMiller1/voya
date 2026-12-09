@@ -576,6 +576,60 @@
     "CapsuleRadiusCm": 30
   },
   {
+    "Name": "2_7__default",
+    "Scene": "2_7",
+    "Spawn": "default",
+    "Location": {
+      "X": -300,
+      "Y": 500,
+      "Z": 15
+    },
+    "Yaw": 180,
+    "CapsuleLocation": {
+      "X": -300,
+      "Y": 500,
+      "Z": 102.5
+    },
+    "CapsuleHalfHeightCm": 87.5,
+    "CapsuleRadiusCm": 30
+  },
+  {
+    "Name": "2_7__lot",
+    "Scene": "2_7",
+    "Spawn": "lot",
+    "Location": {
+      "X": -3040,
+      "Y": 2050,
+      "Z": 15
+    },
+    "Yaw": 46,
+    "CapsuleLocation": {
+      "X": -3040,
+      "Y": 2050,
+      "Z": 102.5
+    },
+    "CapsuleHalfHeightCm": 87.5,
+    "CapsuleRadiusCm": 30
+  },
+  {
+    "Name": "2_7__harlow",
+    "Scene": "2_7",
+    "Spawn": "harlow",
+    "Location": {
+      "X": -1200,
+      "Y": 5070,
+      "Z": 0
+    },
+    "Yaw": 0,
+    "CapsuleLocation": {
+      "X": -1200,
+      "Y": 5070,
+      "Z": 87.5
+    },
+    "CapsuleHalfHeightCm": 87.5,
+    "CapsuleRadiusCm": 30
+  },
+  {
     "Name": "end__default",
     "Scene": "end",
     "Spawn": "default",

@@ -364,6 +364,13 @@
       ],
       "text": "The scanner gates can't see you while it hums.",
       "seconds": 8
+    },
+    "chase_burst": {
+      "keys": [
+        { "actions": ["suit"], "label": "BURN DAMPENER", "pad": "{button}" }
+      ],
+      "text": "It can't see you while it shrieks.",
+      "seconds": 6
     }
   }
 }

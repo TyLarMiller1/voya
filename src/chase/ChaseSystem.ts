@@ -72,7 +72,7 @@ const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
  * keeps her going; player tuning, restored at the end). ScreenBreath (screenBreath.ts) is the
  * scene's helper for the windows' suits breathing with the eater's passing.
  *
- * API: `start()`, `stop()`, `bind(model)` (the scene's eater model: placed on its feet and turned
+ * API: `start()`, `stop(fade?)`, `drive(feet, yaw)` (after `chase:scripted`), `bind(model)` (the scene's eater model: placed on its feet and turned
  * each frame), `burn()`, `scripted()` (the scene takes over now), `setPeak(k, seconds?)`;
  * `active` (running), `phase`, `gap`, `progress` (hers, m), `eaterProgress`, `length`, `lost`,
  * `bursting`, `distance`, `eaterPos` (its feet), `eaterChest`, `eaterSpeed`, `eaterYaw` (deg),
@@ -231,12 +231,38 @@ export class ChaseSystem implements System {
     return true;
   }
 
-  /** End the chase here (the scene's own end): the eater stops, the music fades, nothing restarts. */
-  stop(): void {
+  /**
+   * End the chase here (the scene's own end): the eater stops, the music fades over `fade` s (a
+   * cut at ~0.05: 2.7's grab), nothing restarts.
+   */
+  stop(fade = 1.2): void {
     if (this.mind.phase === 'idle') return;
     const was = this.mind.phase;
     this.mind.phase = 'idle';
-    this.finish(was === 'running' ? 'stopped' : null, 1.2);
+    this.finish(was === 'running' ? 'stopped' : null, fade);
+  }
+
+  /**
+   * After `chase:scripted` the scene moves the eater itself (2.7's last stretch): its feet
+   * (world m) and facing (deg, model turn) each frame keep the static, her steps' dip, her suit
+   * and the low caption band on it. Allocation-free; ignored unless the phase is `scripted`.
+   */
+  drive(feet: THREE.Vector3, yawDeg: number): void {
+    if (this.mind.phase !== 'scripted') return;
+    const ctx = this.ctx;
+    this.feet.copy(feet);
+    this.chest.set(feet.x, feet.y + CHEST, feet.z);
+    this.yaw = yawDeg;
+    const p = ctx.player.position;
+    const dx = p.x - feet.x;
+    const dz = p.z - feet.z;
+    this.dist = Math.sqrt(dx * dx + dz * dz);
+    const b = this.body;
+    if (b) {
+      b.position.copy(feet);
+      b.rotation.y = (yawDeg * Math.PI) / 180;
+    }
+    this.presence?.update(ctx, this.t);
   }
 
   /** The scene takes the eater over now (its scripted catch): `chase:scripted`, the chase ends. */
@@ -337,6 +363,7 @@ export class ChaseSystem implements System {
     if (!this.def || !path) return;
     this.t += dt;
     const phase = this.mind.phase;
+    if (phase === 'scripted') return; // the scene drives it (drive())
     if (phase === 'caught') {
       this.updateCaught(dt, ctx);
       return;

@@ -145,5 +145,14 @@
     "LockInput": true,
     "Skippable": true,
     "Actors": []
+  },
+  {
+    "Name": "2_7_ending",
+    "Duration": 13,
+    "LockInput": true,
+    "Skippable": true,
+    "Actors": [
+      "leah"
+    ]
   }
 ]

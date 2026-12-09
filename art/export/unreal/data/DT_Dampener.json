@@ -20,5 +20,16 @@
     "MinOn": 0.15,
     "Start": 1,
     "Note": "Okoye's dampener: 25 s of use, back at 0.15 s a second off; enough for two gates and a tight pass, not the whole hall"
+  },
+  {
+    "Name": "2_7",
+    "Scene": "2_7",
+    "Flag": "2_5_has_dampener",
+    "ChargeSeconds": 25,
+    "RechargeRate": 0.15,
+    "Low": 0.25,
+    "MinOn": 0.15,
+    "Start": 1,
+    "Note": "Okoye's dampener, what 2.6 left of it: Q burns a burst against the eater"
   }
 ]

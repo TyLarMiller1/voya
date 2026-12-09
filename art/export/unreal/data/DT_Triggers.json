@@ -360,6 +360,30 @@
     "OnExitCount": 0
   },
   {
+    "Name": "test_room__test_scare_grab",
+    "Scene": "test_room",
+    "Id": "test_scare_grab",
+    "Shape": "box",
+    "Location": {
+      "X": 40,
+      "Y": -360,
+      "Z": 130
+    },
+    "BoxExtent": {
+      "X": 50,
+      "Y": 70,
+      "Z": 130
+    },
+    "After": 0,
+    "Once": true,
+    "Condition": "{\"flag\":\"test_scares\"}",
+    "Actions": "[{\"do\":\"scare\",\"id\":\"test_grab\"}]",
+    "OnExit": "",
+    "ConditionRow": "test_room__test_scare_grab__Condition__0",
+    "ActionCount": 1,
+    "OnExitCount": 0
+  },
+  {
     "Name": "test_room__test_scare_screen",
     "Scene": "test_room",
     "Id": "test_scare_screen",
@@ -1221,6 +1245,102 @@
     "OnExit": "",
     "ConditionRow": "2_6__2_6_office__Condition__0",
     "ActionCount": 2,
+    "OnExitCount": 0
+  },
+  {
+    "Name": "2_7__2_7_go",
+    "Scene": "2_7",
+    "Id": "2_7_go",
+    "Shape": "timer",
+    "Location": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "BoxExtent": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "After": 1.4,
+    "Once": true,
+    "Condition": "",
+    "Actions": "[{\"do\":\"dialogue\",\"sequence\":\"2_7_go\"}]",
+    "OnExit": "",
+    "ConditionRow": "",
+    "ActionCount": 1,
+    "OnExitCount": 0
+  },
+  {
+    "Name": "2_7__2_7_lot",
+    "Scene": "2_7",
+    "Id": "2_7_lot",
+    "Shape": "box",
+    "Location": {
+      "X": -2960,
+      "Y": 2080,
+      "Z": 120
+    },
+    "BoxExtent": {
+      "X": 130,
+      "Y": 150,
+      "Z": 120
+    },
+    "After": 0,
+    "Once": true,
+    "Condition": "",
+    "Actions": "[{\"do\":\"objective\",\"id\":\"2_7_okoye\"},{\"do\":\"checkpoint\",\"id\":\"2_7_lot\",\"spawn\":\"lot\"}]",
+    "OnExit": "",
+    "ConditionRow": "",
+    "ActionCount": 2,
+    "OnExitCount": 0
+  },
+  {
+    "Name": "2_7__2_7_harlow",
+    "Scene": "2_7",
+    "Id": "2_7_harlow",
+    "Shape": "box",
+    "Location": {
+      "X": -1300,
+      "Y": 5100,
+      "Z": 150
+    },
+    "BoxExtent": {
+      "X": 120,
+      "Y": 350,
+      "Z": 150
+    },
+    "After": 0,
+    "Once": true,
+    "Condition": "",
+    "Actions": "[{\"do\":\"checkpoint\",\"id\":\"2_7_harlow\",\"spawn\":\"harlow\"}]",
+    "OnExit": "",
+    "ConditionRow": "",
+    "ActionCount": 1,
+    "OnExitCount": 0
+  },
+  {
+    "Name": "2_7__2_7_crawl",
+    "Scene": "2_7",
+    "Id": "2_7_crawl",
+    "Shape": "box",
+    "Location": {
+      "X": 2740,
+      "Y": 5000,
+      "Z": 120
+    },
+    "BoxExtent": {
+      "X": 130,
+      "Y": 350,
+      "Z": 120
+    },
+    "After": 0,
+    "Once": true,
+    "Condition": "",
+    "Actions": "[{\"do\":\"emit\",\"event\":\"2_7.crawl\"}]",
+    "OnExit": "",
+    "ConditionRow": "",
+    "ActionCount": 1,
     "OnExitCount": 0
   }
 ]

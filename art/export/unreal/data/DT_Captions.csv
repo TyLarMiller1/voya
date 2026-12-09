@@ -135,3 +135,9 @@ sfx.2_6.shutter,[Her phone's camera clicks],1.6,info,False,1
 sfx.2_6.ring,[A phone rings. Peter's ringtone],3.2,threat,False,0
 sfx.2_6.silence,[Every suit goes silent at once],2.2,threat,False,0
 sfx.2_6.unfold,[Something unfolds behind her],2.4,threat,False,0
+sfx.2_7.yank,[Something tears her off her feet],2.2,threat,False,0
+sfx.2_7.tear,[Wet tearing],3,threat,False,0
+sfx.2_7.whine,[A rising whine],3.5,threat,False,0
+sfx.2_7.heart,[Heartbeat slowing],4,info,False,0
+sfx.2_7.hum,[A low hum over her],2.5,info,True,0
+sfx.2_7.drain,[Muffled static],3,info,True,0

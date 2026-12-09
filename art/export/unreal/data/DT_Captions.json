@@ -1086,5 +1086,53 @@
     "Priority": "threat",
     "OncePerScene": false,
     "CooldownSeconds": 0
+  },
+  {
+    "Name": "sfx.2_7.yank",
+    "Text": "[Something tears her off her feet]",
+    "Seconds": 2.2,
+    "Priority": "threat",
+    "OncePerScene": false,
+    "CooldownSeconds": 0
+  },
+  {
+    "Name": "sfx.2_7.tear",
+    "Text": "[Wet tearing]",
+    "Seconds": 3,
+    "Priority": "threat",
+    "OncePerScene": false,
+    "CooldownSeconds": 0
+  },
+  {
+    "Name": "sfx.2_7.whine",
+    "Text": "[A rising whine]",
+    "Seconds": 3.5,
+    "Priority": "threat",
+    "OncePerScene": false,
+    "CooldownSeconds": 0
+  },
+  {
+    "Name": "sfx.2_7.heart",
+    "Text": "[Heartbeat slowing]",
+    "Seconds": 4,
+    "Priority": "info",
+    "OncePerScene": false,
+    "CooldownSeconds": 0
+  },
+  {
+    "Name": "sfx.2_7.hum",
+    "Text": "[A low hum over her]",
+    "Seconds": 2.5,
+    "Priority": "info",
+    "OncePerScene": true,
+    "CooldownSeconds": 0
+  },
+  {
+    "Name": "sfx.2_7.drain",
+    "Text": "[Muffled static]",
+    "Seconds": 3,
+    "Priority": "info",
+    "OncePerScene": true,
+    "CooldownSeconds": 0
   }
 ]

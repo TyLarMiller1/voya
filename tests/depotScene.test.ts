@@ -264,13 +264,13 @@ describe('2.6 data', () => {
     expect(data.dialogue.sequences['2_6_sync'].lines[0].text).toBe("They're all in sync.");
   });
 
-  it("2.6's eater is a jump; the demo's jumps are exactly the four (1.3, 1.7, 2.6, and 2.7's to come) under MAX_JUMP_SCARES", () => {
+  it("2.6's eater is a jump; the demo's jumps are exactly the four (1.3, 1.7, 2.6, and 2.7's yank) under MAX_JUMP_SCARES", () => {
     expect(MAX_JUMP_SCARES).toBe(4);
     const s = data.scares!.scares['2_6_eater_unfold'];
     expect(s.kind).toBe('unfold');
     expect(s.jump).toBe(true);
     expect(s.scene).toBe('2_6');
     const jumps = Object.entries(data.scares!.scares).filter(([, v]) => v.jump && data.scenes.order.includes(v.scene)).map(([k]) => k).sort();
-    expect(jumps).toEqual(['1_3_door_reflection', '1_7_window_slam', '2_6_eater_unfold']);
+    expect(jumps).toEqual(['1_3_door_reflection', '1_7_window_slam', '2_6_eater_unfold', '2_7_yank']);
   });
 });

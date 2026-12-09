@@ -1266,6 +1266,12 @@
     "sfx.2_6.ring": { "type": "audio", "bus": "sfx", "loop": true, "src": null, "placeholder": { "kind": "synth", "synth": "peterRing" } },
     "sfx.2_6.pickup": { "type": "audio", "bus": "sfx", "src": null, "vary": { "rate": 0.04, "gain": 1 }, "placeholder": { "kind": "synth", "synth": "setDown" } },
     "sfx.2_6.unfold": { "type": "audio", "bus": "sfx", "src": null, "placeholder": { "kind": "synth", "synth": "eaterUnfold" } },
-    "sfx.2_6.silence": { "type": "audio", "bus": "sfx", "src": null, "placeholder": { "kind": "silence" } }
+    "sfx.2_6.silence": { "type": "audio", "bus": "sfx", "src": null, "placeholder": { "kind": "silence" } },
+    "sfx.2_7.yank": { "type": "audio", "bus": "sfx", "src": null, "vary": {"rate": 0.02, "gain": 0.5}, "placeholder": { "kind": "synth", "synth": "yankHit"} },
+    "sfx.2_7.tear": { "type": "audio", "bus": "sfx", "src": null, "placeholder": { "kind": "synth", "synth": "wetTear"} },
+    "sfx.2_7.whine": { "type": "audio", "bus": "sfx", "src": null, "placeholder": { "kind": "synth", "synth": "riseWhine"} },
+    "sfx.2_7.heart": { "type": "audio", "bus": "sfx", "src": null, "placeholder": { "kind": "synth", "synth": "heartSlow"} },
+    "sfx.2_7.hum": { "type": "audio", "bus": "sfx", "loop": true, "src": null, "placeholder": { "kind": "synth", "synth": "eaterHum"} },
+    "sfx.2_7.drain": { "type": "audio", "bus": "sfx", "loop": true, "src": null, "placeholder": { "kind": "synth", "synth": "soulStatic"} }
   }
 }

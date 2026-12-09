@@ -4,6 +4,7 @@ import { FOLEY_LEVELS, synthFoley } from './foley';
 import { NIGHT_LEVELS, synthNight } from './nightFoley';
 import { REC_LEVELS, synthRecording } from './recordingFoley';
 import { DEPOT_LEVELS, synthDepot } from './depotFoley';
+import { CHASE_FOLEY_LEVELS, synthChase } from './chaseFoley';
 
 export { maxWindowRms, rng };
 
@@ -291,6 +292,8 @@ export const SYNTH_LEVELS = {
   recording: REC_LEVELS,
   /** Depot Nine (depotFoley.ts, 2.6), the same way. */
   depot: DEPOT_LEVELS,
+  /** The chase's ending (chaseFoley.ts, 2.7), the same way. */
+  chase: CHASE_FOLEY_LEVELS,
 } as const;
 
 /** Render a named placeholder (one channel). Deterministic per name (seeded). */
@@ -362,7 +365,7 @@ export function synthNamed(name: AudioSynthName | string, sr: number): Float32Ar
     case 'footstepTile':
       return synthFootstep('tile', sr, 1);
     default:
-      return synthFoley(name, sr) ?? synthNight(name, sr) ?? synthRecording(name, sr) ?? synthDepot(name, sr);
+      return synthFoley(name, sr) ?? synthNight(name, sr) ?? synthRecording(name, sr) ?? synthDepot(name, sr) ?? synthChase(name, sr);
   }
 }
 
