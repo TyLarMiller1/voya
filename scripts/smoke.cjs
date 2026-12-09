@@ -371,11 +371,25 @@ async function menusAndSubtitles(browser) {
     const early = await page.evaluate(() => ({ up: window.__game.menus.noticeUp, ready: window.__game.menus.noticeReady, state: window.__game.state, screen: window.__game.menus.screen }));
     check('a key in the notice\'s first seconds is swallowed (notice stays, title untouched)', early.up && !early.ready && early.state === 'menu' && early.screen === 'start', JSON.stringify(early));
   } else warnings.push(`[smoke] the notice was already ${age.toFixed(1)} s old: the early-key check was skipped (slow machine)`);
+  // stamp the moment the notice turns ready inside the page (a MutationObserver), so a slow
+  // runner's late polling never counts toward the hold
+  await page.evaluate(() => {
+    const n = document.querySelector('#menu .notice');
+    if (!n) return;
+    if (n.classList.contains('ready')) return void (window.__noticeReadyAt = performance.now());
+    const mo = new MutationObserver(() => {
+      if (n.classList.contains('ready')) {
+        window.__noticeReadyAt = performance.now();
+        mo.disconnect();
+      }
+    });
+    mo.observe(n, { attributes: true, attributeFilter: ['class'] });
+  });
   await page.waitForTimeout(800);
   if (!(await page.evaluate(() => window.__game.menus.noticeReady))) await shot(page, 'start-notice.png');
   await page.waitForFunction(() => window.__game.menus.noticeReady, null, { timeout: 9000, polling: 'raf' }).catch(() => {});
-  // seconds since the notice went up (its own stamp: the page was already a moment into it when this test began)
-  const readySecs = await page.evaluate(() => (performance.now() - Number(document.querySelector('#menu .notice')?.dataset.t0)) / 1000);
+  // seconds from the notice going up to its turning ready (both stamps taken in the page)
+  const readySecs = await page.evaluate(() => ((window.__noticeReadyAt ?? performance.now()) - Number(document.querySelector('#menu .notice')?.dataset.t0)) / 1000);
   const prompt = await page.evaluate(() => {
     const p = document.querySelector('#menu .notice .nt-prompt');
     return { text: p?.textContent ?? '', vis: p ? getComputedStyle(p).visibility : '', want: window.__game.data.ui.title.noticePrompt };
@@ -1076,7 +1090,12 @@ async function gamepadMenus(browser) {
     await page.evaluate((i) => (window.__pad.buttons[i] = { pressed: false, value: 0, touched: false }), i);
     await page.waitForTimeout(150);
   };
-  await hold(15, 1000);
+  // held 1 s, and for at least 12 drawn frames: the menus poll the pad once a frame and fire at
+  // most one repeat per frame, so a runner drawing a few frames a second needs the frames too
+  await page.evaluate((i) => (window.__pad.buttons[i] = { pressed: true, value: 1, touched: true }), 15);
+  await Promise.all([page.waitForTimeout(1000), frames(page, 12)]);
+  await page.evaluate((i) => (window.__pad.buttons[i] = { pressed: false, value: 0, touched: false }), 15);
+  await page.waitForTimeout(150);
   const held = await page.evaluate(() => window.__game.settings.get('padSensitivity'));
   // 1 + 0.25 per step: press + repeats from 0.4 s at 0.08 s => ~8 steps in 1 s (headless frames are slow: at least 4)
   check('gamepad: holding d-pad right auto-repeats on a slider (0.4 s, then every 0.08 s)', held >= 2, `padSensitivity after a 1 s hold: ${held}`);
