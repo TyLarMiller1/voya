@@ -218,5 +218,75 @@
     ],
     "SpeedCms": 125,
     "StartCm": 0
+  },
+  {
+    "Name": "2_6__patrol_south",
+    "Scene": "2_6",
+    "Path": "patrol_south",
+    "Model": "model.depot_guard",
+    "Points": [
+      {
+        "X": 200,
+        "Y": 1100,
+        "Z": 0
+      },
+      {
+        "X": 200,
+        "Y": 2850,
+        "Z": 0
+      }
+    ],
+    "SpeedCms": 86,
+    "StartCm": 0
+  },
+  {
+    "Name": "2_6__patrol_north",
+    "Scene": "2_6",
+    "Path": "patrol_north",
+    "Model": "model.depot_guard",
+    "Points": [
+      {
+        "X": 2430,
+        "Y": 2760,
+        "Z": 0
+      },
+      {
+        "X": 2430,
+        "Y": 800,
+        "Z": 0
+      }
+    ],
+    "SpeedCms": 86,
+    "StartCm": 0
+  },
+  {
+    "Name": "2_6__patrol_rows",
+    "Scene": "2_6",
+    "Path": "patrol_rows",
+    "Model": "model.depot_guard",
+    "Points": [
+      {
+        "X": 290,
+        "Y": 2060,
+        "Z": 0
+      },
+      {
+        "X": 1625,
+        "Y": 2060,
+        "Z": 0
+      },
+      {
+        "X": 1625,
+        "Y": 2585,
+        "Z": 0
+      },
+      {
+        "X": 290,
+        "Y": 2585,
+        "Z": 0
+      }
+    ],
+    "SpeedCms": 86,
+    "StartCm": 0
   }
 ]

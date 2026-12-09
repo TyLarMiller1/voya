@@ -522,6 +522,42 @@
     "CapsuleRadiusCm": 30
   },
   {
+    "Name": "2_6__default",
+    "Scene": "2_6",
+    "Spawn": "default",
+    "Location": {
+      "X": 150,
+      "Y": -5,
+      "Z": 0
+    },
+    "Yaw": 50,
+    "CapsuleLocation": {
+      "X": 150,
+      "Y": -5,
+      "Z": 87.5
+    },
+    "CapsuleHalfHeightCm": 87.5,
+    "CapsuleRadiusCm": 30
+  },
+  {
+    "Name": "2_6__office",
+    "Scene": "2_6",
+    "Spawn": "office",
+    "Location": {
+      "X": 2150,
+      "Y": 3130,
+      "Z": 0
+    },
+    "Yaw": 45,
+    "CapsuleLocation": {
+      "X": 2150,
+      "Y": 3130,
+      "Z": 87.5
+    },
+    "CapsuleHalfHeightCm": 87.5,
+    "CapsuleRadiusCm": 30
+  },
+  {
     "Name": "end__default",
     "Scene": "end",
     "Spawn": "default",

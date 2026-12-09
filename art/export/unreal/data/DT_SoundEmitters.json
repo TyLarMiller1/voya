@@ -1378,5 +1378,185 @@
     "RefDistanceCm": 300,
     "Loop": true,
     "Note": "the street through the window glass (occluded; OKOYE_MIX.street)"
+  },
+  {
+    "Name": "2_6__hiss_west",
+    "Scene": "2_6",
+    "Id": "hiss_west",
+    "Sound": "amb.2_6.hiss.rows",
+    "Location": {
+      "X": 975,
+      "Y": 1135,
+      "Z": 200
+    },
+    "Volume": 0.3,
+    "RefDistanceCm": 400,
+    "Loop": true,
+    "Note": "the rows' synced static, west half (one of three layers that build the hall's hiss)"
+  },
+  {
+    "Name": "2_6__hiss_east",
+    "Scene": "2_6",
+    "Id": "hiss_east",
+    "Sound": "amb.2_6.hiss.rows",
+    "Location": {
+      "X": 1625,
+      "Y": 2300,
+      "Z": 200
+    },
+    "Volume": 0.3,
+    "RefDistanceCm": 400,
+    "Loop": true,
+    "Note": "the rows' synced static, east half"
+  },
+  {
+    "Name": "2_6__hiss_mid",
+    "Scene": "2_6",
+    "Id": "hiss_mid",
+    "Sound": "amb.2_6.hiss.near",
+    "Location": {
+      "X": 650,
+      "Y": 1715,
+      "Z": 190
+    },
+    "Volume": 0.16,
+    "RefDistanceCm": 250,
+    "Loop": true,
+    "Note": "the nearer, flatter hiss between the middle rails"
+  },
+  {
+    "Name": "2_6__hiss_store",
+    "Scene": "2_6",
+    "Id": "hiss_store",
+    "Sound": "amb.2_6.hiss.store",
+    "Location": {
+      "X": 3800,
+      "Y": 1800,
+      "Z": 200
+    },
+    "Volume": 0.4,
+    "RefDistanceCm": 800,
+    "Loop": true,
+    "Note": "thousands more in the store beyond the fence: a far wash"
+  },
+  {
+    "Name": "2_6__charge_a",
+    "Scene": "2_6",
+    "Id": "charge_a",
+    "Sound": "amb.2_6.charge",
+    "Location": {
+      "X": 2520,
+      "Y": 600,
+      "Z": 150
+    },
+    "Volume": 0.1,
+    "RefDistanceCm": 200,
+    "Loop": true,
+    "Note": "a charge cabinet's mains hum"
+  },
+  {
+    "Name": "2_6__charge_b",
+    "Scene": "2_6",
+    "Id": "charge_b",
+    "Sound": "amb.2_6.charge",
+    "Location": {
+      "X": 2520,
+      "Y": 2850,
+      "Z": 150
+    },
+    "Volume": 0.1,
+    "RefDistanceCm": 200,
+    "Loop": true,
+    "Note": "a charge cabinet's mains hum"
+  },
+  {
+    "Name": "2_6__charge_c",
+    "Scene": "2_6",
+    "Id": "charge_c",
+    "Sound": "amb.2_6.charge",
+    "Location": {
+      "X": 1950,
+      "Y": 2508,
+      "Z": 150
+    },
+    "Volume": 0.1,
+    "RefDistanceCm": 200,
+    "Loop": true,
+    "Note": "a charge cabinet's mains hum"
+  },
+  {
+    "Name": "2_6__yard",
+    "Scene": "2_6",
+    "Id": "yard",
+    "Sound": "amb.2_6.yard",
+    "Location": {
+      "X": -160,
+      "Y": 0,
+      "Z": 160
+    },
+    "Volume": 0.22,
+    "RefDistanceCm": 300,
+    "Loop": true,
+    "Note": "the yard's wind outside the side door (falls away as it shuts: the scene's own level)"
+  },
+  {
+    "Name": "2_6__badge",
+    "Scene": "2_6",
+    "Id": "badge",
+    "Sound": "sfx.2_6.badge",
+    "Location": {
+      "X": 5,
+      "Y": 85,
+      "Z": 130
+    },
+    "Volume": 0.8,
+    "RefDistanceCm": 200,
+    "Loop": false,
+    "Note": "Peter's badge on the reader"
+  },
+  {
+    "Name": "2_6__door_open",
+    "Scene": "2_6",
+    "Id": "door_open",
+    "Sound": "sfx.2_6.door.open",
+    "Location": {
+      "X": 10,
+      "Y": 0,
+      "Z": 120
+    },
+    "Volume": 0.7,
+    "RefDistanceCm": 200,
+    "Loop": false,
+    "Note": "the side door pushed open"
+  },
+  {
+    "Name": "2_6__door_shut",
+    "Scene": "2_6",
+    "Id": "door_shut",
+    "Sound": "sfx.2_6.door.shut",
+    "Location": {
+      "X": 10,
+      "Y": 0,
+      "Z": 120
+    },
+    "Volume": 0.6,
+    "RefDistanceCm": 200,
+    "Loop": false,
+    "Note": "the closer pulls it shut behind her"
+  },
+  {
+    "Name": "2_6__ring",
+    "Scene": "2_6",
+    "Id": "ring",
+    "Sound": "sfx.2_6.ring",
+    "Location": {
+      "X": 600,
+      "Y": 3560,
+      "Z": 5
+    },
+    "Volume": 1,
+    "RefDistanceCm": 300,
+    "Loop": true,
+    "Note": "Peter's ringtone from his phone on the bay floor"
   }
 ]

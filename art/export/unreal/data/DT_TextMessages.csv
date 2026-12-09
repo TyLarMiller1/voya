@@ -1,2 +1,6 @@
 Name,Scene,From,FromName,Text
 1_2_text_peter,1_2,peter,PETER,"lunch tin's empty, morale low, send help."
+2_6_manifest_kids,2_6,manifest,MANIFEST,Children's suits are shipped out by the hundred
+2_6_manifest_adult,2_6,manifest,MANIFEST,"Recovered units, adult."
+2_6_manifest_dest,2_6,manifest,MANIFEST,Every shipment goes to the same place: BRIGHTWATER FACILITY.
+2_6_note_peter,2_6,peter,PETER,Pick up stickers for June

@@ -15,6 +15,7 @@ test_room__test_scare_cutout__Actions__0,DT_Triggers,test_room__test_scare_cutou
 test_room__test_scare_slam__Actions__0,DT_Triggers,test_room__test_scare_slam,Actions,0,scare,test_slam,,False,False,0,,,,,-1,-1,,False,False
 test_room__test_scare_reflection__Actions__0,DT_Triggers,test_room__test_scare_reflection,Actions,0,scare,test_reflection,,False,False,0,,,,,-1,-1,,False,False
 test_room__test_scare_steps__Actions__0,DT_Triggers,test_room__test_scare_steps,Actions,0,scare,test_steps,,False,False,0,,,,,-1,-1,,False,False
+test_room__test_scare_unfold__Actions__0,DT_Triggers,test_room__test_scare_unfold,Actions,0,scare,test_unfold,,False,False,0,,,,,-1,-1,,False,False
 test_room__test_scare_screen__Actions__0,DT_Triggers,test_room__test_scare_screen,Actions,0,scare,test_screen,,False,False,0,,,,,-1,-1,,False,False
 test_room__test_fuse__Actions__0,DT_Interactables,test_room__test_fuse,Actions,0,flag,,test_scares,False,True,0,,,,,-1,-1,,False,False
 test_room__test_patrol_on__Actions__0,DT_Interactables,test_room__test_patrol_on,Actions,0,flag,,test_stealth,False,True,0,,,,,-1,-1,,False,False
@@ -150,6 +151,18 @@ p1__p1_barricade__Actions__1,DT_Interactables,p1__p1_barricade,Actions,1,emit,,,
 2_5b__2_5b_trap__Actions__0,DT_Triggers,2_5b__2_5b_trap,Actions,0,dialogue,,,False,False,0,,2_5b_trap,,,-1,-1,,False,False
 2_5b__2_5b_take__Actions__0,DT_Interactables,2_5b__2_5b_take,Actions,0,flag,,2_5_has_dampener,False,True,0,,,,,-1,-1,,False,False
 2_5b__2_5b_take__Actions__1,DT_Interactables,2_5b__2_5b_take,Actions,1,emit,,,False,False,0,2_5b.taken,,,,-1,-1,,False,False
+2_6__2_6_office__Actions__0,DT_Triggers,2_6__2_6_office,Actions,0,objective,2_6_manifests,,False,False,0,,,,,-1,-1,,False,False
+2_6__2_6_office__Actions__1,DT_Triggers,2_6__2_6_office,Actions,1,checkpoint,2_6_office,,False,False,0,,,,office,-1,-1,,False,False
+2_6__2_6_office_door__Actions__0,DT_Interactables,2_6__2_6_office_door,Actions,0,flag,,2_6_office_open,False,True,0,,,,,-1,-1,,False,False
+2_6__2_6_office_door__Actions__1,DT_Interactables,2_6__2_6_office_door,Actions,1,emit,,,False,False,0,2_6.office_door,,,,-1,-1,,False,False
+2_6__2_6_manifests__Actions__0,DT_Interactables,2_6__2_6_manifests,Actions,0,flag,,2_6_photo,False,True,0,,,,,-1,-1,,False,False
+2_6__2_6_manifests__Actions__1,DT_Interactables,2_6__2_6_manifests,Actions,1,emit,,,False,False,0,2_6.photo,,,,-1,-1,,False,False
+2_6__2_6_locker__Actions__0,DT_Interactables,2_6__2_6_locker,Actions,0,flag,,2_6_locker_open,False,True,0,,,,,-1,-1,,False,False
+2_6__2_6_locker__Actions__1,DT_Interactables,2_6__2_6_locker,Actions,1,emit,,,False,False,0,2_6.locker,,,,-1,-1,,False,False
+2_6__2_6_note__Actions__0,DT_Interactables,2_6__2_6_note,Actions,0,flag,,2_6_note_read,False,True,0,,,,,-1,-1,,False,False
+2_6__2_6_note__Actions__1,DT_Interactables,2_6__2_6_note,Actions,1,emit,,,False,False,0,2_6.note,,,,-1,-1,,False,False
+2_6__2_6_phone__Actions__0,DT_Interactables,2_6__2_6_phone,Actions,0,flag,,2_6_picked,False,True,0,,,,,-1,-1,,False,False
+2_6__2_6_phone__Actions__1,DT_Interactables,2_6__2_6_phone,Actions,1,emit,,,False,False,0,2_6.pickup,,,,-1,-1,,False,False
 test_call__OnAnswer__0,DT_DialogueSequences,test_call,OnAnswer,0,objective,test_listen,,False,False,0,,,,,-1,-1,,False,False
 test_call__OnMissed__0,DT_DialogueSequences,test_call,OnMissed,0,objective,test_call_back,,False,False,0,,,,,-1,-1,,False,False
 test_call__OnEnd__0,DT_DialogueSequences,test_call,OnEnd,0,objective,test_done,,False,False,0,,,,,-1,-1,,False,False

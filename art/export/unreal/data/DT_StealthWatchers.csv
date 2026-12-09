@@ -1,3 +1,10 @@
 Name,Scene,Watcher,Kind,Path,PathPoints,SpeedCms,Pause,Mark,Location,Yaw,EyeHeightCm,ConeDeg,RangeCm,SweepDeg,SweepPeriod,HasTorch,TorchConeDeg,TorchRangeCm,Model,Note
 test_room__test_guard,test_room,test_guard,guard,test_patrol,"((X=280,Y=160,Z=0),(X=280,Y=-20,Z=0),(X=20,Y=-20,Z=0),(X=-60,Y=-100,Z=0),(X=-240,Y=-100,Z=0),(X=-240,Y=160,Z=0))",86,1.5,,"(X=280,Y=160,Z=0)",-90,162,70,700,40,6,True,26,600,model.citizen.b,a suited guard walking the room's middle through the bulb's pool
 test_room__test_gate,test_room,test_gate,scanner,,(),0,0,test_scanner,"(X=-60,Y=300,Z=0)",180,210,60,350,50,4,False,0,0,,"the scanner arch by the door: it reads her signal, light or dark"
+2_6__guard_south,2_6,guard_south,guard,patrol_south,"((X=200,Y=1100,Z=0),(X=200,Y=2850,Z=0))",86,2.5,,"(X=200,Y=1100,Z=0)",90,162,70,800,30,7,True,24,650,model.depot_guard,"the south walkway, east from the side door's light to the bay and back through the south high-bay's pool"
+2_6__guard_north,2_6,guard_north,guard,patrol_north,"((X=2430,Y=2760,Z=0),(X=2430,Y=800,Z=0))",86,3,,"(X=2430,Y=2760,Z=0)",-90,162,70,800,30,7,True,24,650,model.depot_guard,"the north walkway under the north high-bay, past the scanner gates' backs: the way to the office for one who waits for its back"
+2_6__guard_rows,2_6,guard_rows,guard,patrol_rows,"((X=290,Y=2060,Z=0),(X=1625,Y=2060,Z=0),(X=1625,Y=2585,Z=0),(X=290,Y=2585,Z=0))",86,2,,"(X=290,Y=2060,Z=0)",0,162,70,750,30,7,True,24,650,model.depot_guard,"down aisle 5, along the second cross aisle, up aisle 7 and back along the south walkway"
+2_6__scan_a,2_6,scan_a,scanner,,(),0,0,scan_a,"(X=355,Y=845,Z=0)",0,240,70,320,50,4,False,0,0,,"scanner_a at aisle 1's south mouth, reading north up the aisle"
+2_6__scan_b,2_6,scan_b,scanner,,(),0,0,scan_b,"(X=2245,Y=1715,Z=0)",180,240,70,320,50,4,False,0,0,,"scanner_b at aisle 4's north mouth, reading south"
+2_6__scan_c,2_6,scan_c,scanner,,(),0,0,scan_c,"(X=355,Y=2295,Z=0)",0,240,70,320,50,4,False,0,0,,"scanner_c at aisle 6's south mouth, reading north"
+2_6__scan_d,2_6,scan_d,scanner,,(),0,0,scan_d,"(X=2245,Y=1135,Z=0)",180,240,70,320,50,4,False,0,0,,"scanner_d at aisle 2's north mouth, reading south"

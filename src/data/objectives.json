@@ -46,6 +46,10 @@
     "2_3_tune": { "text": "Pull the audio out of the static" },
     "2_5_answer": { "text": "Answer the phone" },
     "2_5_door": { "text": "Check the door" },
-    "2_5_take": { "text": "Take the dampener" }
+    "2_5_take": { "text": "Take the dampener" },
+    "2_6_office": { "text": "Reach the shipping office" },
+    "2_6_manifests": { "text": "Photograph the manifests" },
+    "2_6_ring": { "text": "Follow the ringing" },
+    "2_6_phone": { "text": "Pick up the phone" }
   }
 }

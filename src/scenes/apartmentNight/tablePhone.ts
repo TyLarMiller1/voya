@@ -38,7 +38,7 @@ const ENDED_HOLD = 6;
 
 /** 3x5 glyphs (high bit left), only what the pages print. */
 const GLYPHS: Record<string, readonly number[]> = {
-  A: [2, 5, 7, 5, 5], C: [3, 4, 4, 4, 3], D: [6, 5, 5, 5, 6], E: [7, 4, 6, 4, 7], L: [4, 4, 4, 4, 7],
+  A: [2, 5, 7, 5, 5], C: [3, 4, 4, 4, 3], D: [6, 5, 5, 5, 6], E: [7, 4, 6, 4, 7], H: [5, 5, 7, 5, 5], L: [4, 4, 4, 4, 7],
   N: [6, 5, 5, 5, 5], P: [6, 5, 6, 4, 4], R: [6, 5, 6, 5, 5], T: [7, 2, 2, 2, 2], ':': [0, 2, 0, 2, 0], ' ': [0, 0, 0, 0, 0],
   '0': [7, 5, 5, 5, 7], '1': [2, 6, 2, 2, 7], '2': [6, 1, 2, 4, 7], '3': [6, 1, 2, 1, 6], '4': [5, 5, 7, 1, 1],
   '5': [7, 4, 6, 1, 6], '6': [3, 4, 7, 5, 7], '7': [7, 1, 2, 2, 2], '8': [7, 5, 7, 5, 7], '9': [7, 5, 7, 1, 6],
@@ -60,6 +60,8 @@ export class TablePhone {
   private pageT = 0;
   private restYaw = 0;
   private caller = 'PETER';
+  /** The ring's on/off pattern (s) the buzz and the backlight follow (a landline's double ring by default; 2.6: Peter's ringtone). */
+  pattern: readonly number[] = DEFAULT_RING_PATTERN;
   /** Seconds the call has been connected (drives the clock). */
   callSeconds = 0;
 
@@ -121,7 +123,7 @@ export class TablePhone {
     let yaw = this.restYaw;
     let lit = this.page === 'dark' ? 0.18 : 1;
     if (this.page === 'ringing') {
-      const p = DEFAULT_RING_PATTERN;
+      const p = this.pattern;
       let cyc = 0;
       for (let i = 0; i < p.length; i++) cyc += p[i];
       let u = this.pageT % cyc;

@@ -1006,5 +1006,69 @@
     "Priority": "info",
     "OncePerScene": false,
     "CooldownSeconds": 0
+  },
+  {
+    "Name": "amb.2_6.hiss.rows",
+    "Text": "[Static hisses from every row, in time]",
+    "Seconds": 3,
+    "Priority": "ambience",
+    "OncePerScene": true,
+    "CooldownSeconds": 0
+  },
+  {
+    "Name": "sfx.2_6.badge",
+    "Text": "[The reader beeps. The lock lets go]",
+    "Seconds": 2.5,
+    "Priority": "info",
+    "OncePerScene": false,
+    "CooldownSeconds": 0
+  },
+  {
+    "Name": "sfx.2_6.door.shut",
+    "Text": "[The door shuts behind her]",
+    "Seconds": 2,
+    "Priority": "info",
+    "OncePerScene": false,
+    "CooldownSeconds": 0
+  },
+  {
+    "Name": "sfx.2_6.locker",
+    "Text": "[A locker door creaks open]",
+    "Seconds": 2,
+    "Priority": "info",
+    "OncePerScene": false,
+    "CooldownSeconds": 0
+  },
+  {
+    "Name": "sfx.2_6.shutter",
+    "Text": "[Her phone's camera clicks]",
+    "Seconds": 1.6,
+    "Priority": "info",
+    "OncePerScene": false,
+    "CooldownSeconds": 1
+  },
+  {
+    "Name": "sfx.2_6.ring",
+    "Text": "[A phone rings. Peter's ringtone]",
+    "Seconds": 3.2,
+    "Priority": "threat",
+    "OncePerScene": false,
+    "CooldownSeconds": 0
+  },
+  {
+    "Name": "sfx.2_6.silence",
+    "Text": "[Every suit goes silent at once]",
+    "Seconds": 2.2,
+    "Priority": "threat",
+    "OncePerScene": false,
+    "CooldownSeconds": 0
+  },
+  {
+    "Name": "sfx.2_6.unfold",
+    "Text": "[Something unfolds behind her]",
+    "Seconds": 2.4,
+    "Priority": "threat",
+    "OncePerScene": false,
+    "CooldownSeconds": 0
   }
 ]

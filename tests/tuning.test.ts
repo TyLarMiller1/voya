@@ -614,7 +614,7 @@ describe('1.2 mix (loudness of the placeholders at the scene\'s volumes)', () =>
     expect(lock).toBeLessThan(-21);
     expect(lock).toBeGreaterThan(-27);
     // the bench suit's burst (okoyeShop OKOYE_MIX.burst + its suit-static body) is dread, not one of
-    // the demo's three jump scares (FEEL r3 #6): warned by the crackle (sfx.suit.warn) building through
+    // the demo's jump scares (FEEL r3 #6): warned by the crackle (sfx.suit.warn) building through
     // the hush, it swells in and is capped near M -18 at the output (measured in play: hush M -41, warn
     // -39 -> -27 over 1.1 s, the burst -27 -> -18.1 over ~0.7 s), 12 LU and more under the sting (-5.6).
     // This offline estimate (no clippers, no distance) reads ~2-3 dB over play.

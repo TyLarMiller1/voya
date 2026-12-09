@@ -312,6 +312,30 @@
     "OnExitCount": 0
   },
   {
+    "Name": "test_room__test_scare_unfold",
+    "Scene": "test_room",
+    "Id": "test_scare_unfold",
+    "Shape": "box",
+    "Location": {
+      "X": 280,
+      "Y": 340,
+      "Z": 130
+    },
+    "BoxExtent": {
+      "X": 60,
+      "Y": 70,
+      "Z": 130
+    },
+    "After": 0,
+    "Once": true,
+    "Condition": "{\"flag\":\"test_scares\"}",
+    "Actions": "[{\"do\":\"scare\",\"id\":\"test_unfold\"}]",
+    "OnExit": "",
+    "ConditionRow": "test_room__test_scare_unfold__Condition__0",
+    "ActionCount": 1,
+    "OnExitCount": 0
+  },
+  {
     "Name": "test_room__test_scare_screen",
     "Scene": "test_room",
     "Id": "test_scare_screen",
@@ -1149,6 +1173,30 @@
     "OnExit": "",
     "ConditionRow": "",
     "ActionCount": 1,
+    "OnExitCount": 0
+  },
+  {
+    "Name": "2_6__2_6_office",
+    "Scene": "2_6",
+    "Id": "2_6_office",
+    "Shape": "box",
+    "Location": {
+      "X": 2200,
+      "Y": 3400,
+      "Z": 120
+    },
+    "BoxExtent": {
+      "X": 370,
+      "Y": 370,
+      "Z": 120
+    },
+    "After": 0,
+    "Once": true,
+    "Condition": "{\"not\":{\"flag\":\"2_6_photographed\"}}",
+    "Actions": "[{\"do\":\"objective\",\"id\":\"2_6_manifests\"},{\"do\":\"checkpoint\",\"id\":\"2_6_office\",\"spawn\":\"office\"}]",
+    "OnExit": "",
+    "ConditionRow": "2_6__2_6_office__Condition__0",
+    "ActionCount": 2,
     "OnExitCount": 0
   }
 ]

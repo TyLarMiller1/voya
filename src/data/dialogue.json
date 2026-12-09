@@ -12,7 +12,8 @@
     "halcyon": { "name": "VOICE OF HALCYON" },
     "rep": { "name": "HALCYON REP" },
     "peta": { "name": "PETA" },
-    "okoye": { "name": "MR. OKOYE" }
+    "okoye": { "name": "MR. OKOYE" },
+    "manifest": { "name": "MANIFEST" }
   },
   "sequences": {
     "test_hello": {
@@ -422,9 +423,19 @@
         { "id": "2_5b_080_okoye", "speaker": "okoye", "text": "I built it in one night. Be grateful for maybe.", "delay": 0.6, "duration": 3.4 }
       ],
       "onEnd": [{ "do": "objective", "id": "2_5_take" }]
+    },
+    "2_6_sync": {
+      "scene": "2_6",
+      "lines": [
+        { "id": "2_6_010_leah", "speaker": "leah", "direction": "whispering", "text": "They're all in sync.", "delay": 0.4, "duration": 2.0 }
+      ]
     }
   },
   "texts": {
-    "1_2_text_peter": { "scene": "1_2", "from": "peter", "text": "lunch tin's empty, morale low, send help." }
+    "1_2_text_peter": { "scene": "1_2", "from": "peter", "text": "lunch tin's empty, morale low, send help." },
+    "2_6_manifest_kids": { "scene": "2_6", "from": "manifest", "text": "Children's suits are shipped out by the hundred" },
+    "2_6_manifest_adult": { "scene": "2_6", "from": "manifest", "text": "Recovered units, adult." },
+    "2_6_manifest_dest": { "scene": "2_6", "from": "manifest", "text": "Every shipment goes to the same place: BRIGHTWATER FACILITY." },
+    "2_6_note_peter": { "scene": "2_6", "from": "peter", "text": "Pick up stickers for June" }
   }
 }

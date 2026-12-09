@@ -5,5 +5,33 @@
     "From": "peter",
     "FromName": "PETER",
     "Text": "lunch tin's empty, morale low, send help."
+  },
+  {
+    "Name": "2_6_manifest_kids",
+    "Scene": "2_6",
+    "From": "manifest",
+    "FromName": "MANIFEST",
+    "Text": "Children's suits are shipped out by the hundred"
+  },
+  {
+    "Name": "2_6_manifest_adult",
+    "Scene": "2_6",
+    "From": "manifest",
+    "FromName": "MANIFEST",
+    "Text": "Recovered units, adult."
+  },
+  {
+    "Name": "2_6_manifest_dest",
+    "Scene": "2_6",
+    "From": "manifest",
+    "FromName": "MANIFEST",
+    "Text": "Every shipment goes to the same place: BRIGHTWATER FACILITY."
+  },
+  {
+    "Name": "2_6_note_peter",
+    "Scene": "2_6",
+    "From": "peter",
+    "FromName": "PETER",
+    "Text": "Pick up stickers for June"
   }
 ]

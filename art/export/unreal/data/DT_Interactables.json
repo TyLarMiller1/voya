@@ -1218,5 +1218,105 @@
     "Actions": "[{\"do\":\"flag\",\"key\":\"2_5_has_dampener\",\"value\":true},{\"do\":\"emit\",\"event\":\"2_5b.taken\"}]",
     "ConditionRow": "2_5b__2_5b_take__Condition__0",
     "ActionCount": 2
+  },
+  {
+    "Name": "2_6__2_6_office_door",
+    "Scene": "2_6",
+    "Id": "2_6_office_door",
+    "Mark": "",
+    "Location": {
+      "X": 2145,
+      "Y": 2995,
+      "Z": 105
+    },
+    "RadiusCm": 45,
+    "Prompt": "Open",
+    "Examine": "",
+    "Sound": "sfx.2_6.door.open",
+    "Arms": "",
+    "Condition": "{\"not\":{\"flag\":\"2_6_office_open\"}}",
+    "Actions": "[{\"do\":\"flag\",\"key\":\"2_6_office_open\",\"value\":true},{\"do\":\"emit\",\"event\":\"2_6.office_door\"}]",
+    "ConditionRow": "2_6__2_6_office_door__Condition__0",
+    "ActionCount": 2
+  },
+  {
+    "Name": "2_6__2_6_manifests",
+    "Scene": "2_6",
+    "Id": "2_6_manifests",
+    "Mark": "",
+    "Location": {
+      "X": 2515,
+      "Y": 3495,
+      "Z": 80
+    },
+    "RadiusCm": 40,
+    "Prompt": "Photograph",
+    "Examine": "",
+    "Sound": "",
+    "Arms": "",
+    "Condition": "{\"all\":[{\"not\":{\"flag\":\"2_6_photographed\"}},{\"not\":{\"flag\":\"2_6_photo\"}}]}",
+    "Actions": "[{\"do\":\"flag\",\"key\":\"2_6_photo\",\"value\":true},{\"do\":\"emit\",\"event\":\"2_6.photo\"}]",
+    "ConditionRow": "2_6__2_6_manifests__Condition__0",
+    "ActionCount": 2
+  },
+  {
+    "Name": "2_6__2_6_locker",
+    "Scene": "2_6",
+    "Id": "2_6_locker",
+    "Mark": "",
+    "Location": {
+      "X": 1460,
+      "Y": -138,
+      "Z": 110
+    },
+    "RadiusCm": 30,
+    "Prompt": "Open",
+    "Examine": "",
+    "Sound": "sfx.2_6.locker",
+    "Arms": "",
+    "Condition": "{\"not\":{\"flag\":\"2_6_locker_open\"}}",
+    "Actions": "[{\"do\":\"flag\",\"key\":\"2_6_locker_open\",\"value\":true},{\"do\":\"emit\",\"event\":\"2_6.locker\"}]",
+    "ConditionRow": "2_6__2_6_locker__Condition__0",
+    "ActionCount": 2
+  },
+  {
+    "Name": "2_6__2_6_note",
+    "Scene": "2_6",
+    "Id": "2_6_note",
+    "Mark": "",
+    "Location": {
+      "X": 1460,
+      "Y": -162,
+      "Z": 152
+    },
+    "RadiusCm": 30,
+    "Prompt": "Read",
+    "Examine": "",
+    "Sound": "",
+    "Arms": "",
+    "Condition": "{\"flag\":\"2_6_locker_open\"}",
+    "Actions": "[{\"do\":\"flag\",\"key\":\"2_6_note_read\",\"value\":true},{\"do\":\"emit\",\"event\":\"2_6.note\"}]",
+    "ConditionRow": "2_6__2_6_note__Condition__0",
+    "ActionCount": 2
+  },
+  {
+    "Name": "2_6__2_6_phone",
+    "Scene": "2_6",
+    "Id": "2_6_phone",
+    "Mark": "bay_phone",
+    "Location": {
+      "X": 600,
+      "Y": 3560,
+      "Z": 5.5
+    },
+    "RadiusCm": 30,
+    "Prompt": "Pick up",
+    "Examine": "",
+    "Sound": "",
+    "Arms": "",
+    "Condition": "{\"all\":[{\"flag\":\"2_6_ringing\"},{\"not\":{\"flag\":\"2_6_picked\"}}]}",
+    "Actions": "[{\"do\":\"flag\",\"key\":\"2_6_picked\",\"value\":true},{\"do\":\"emit\",\"event\":\"2_6.pickup\"}]",
+    "ConditionRow": "2_6__2_6_phone__Condition__0",
+    "ActionCount": 2
   }
 ]

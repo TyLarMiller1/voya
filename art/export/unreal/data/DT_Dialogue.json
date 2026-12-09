@@ -3126,5 +3126,28 @@
     "Condition": "",
     "Choices": "",
     "ChoiceTimeout": 0
+  },
+  {
+    "Name": "2_6_010_leah",
+    "Sequence": "2_6_sync",
+    "Order": 0,
+    "Type": "line",
+    "Speaker": "leah",
+    "SpeakerName": "LEAH",
+    "Text": "They're all in sync.",
+    "Direction": "whispering",
+    "Delivery": "live",
+    "Voice": "S_2_6_010_leah",
+    "Sound": "",
+    "Delay": 0.4,
+    "Duration": 2,
+    "Volume": 1,
+    "WaitTrigger": "",
+    "WaitEvent": "",
+    "WaitFlag": "",
+    "WaitTimeout": 0,
+    "Condition": "",
+    "Choices": "",
+    "ChoiceTimeout": 0
   }
 ]

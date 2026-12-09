@@ -15,7 +15,34 @@ export const SCARE_DEFAULTS = {
   footstepsStop: { distance: 4.5, lag: 0.14, after: 1, minSteps: 6, maxSeconds: 40, sound: 'sfx.scare.step', volume: 0.9 },
   // a picture held for a beat on a screen: a cut in, a cut out (REDUCE FLASHING: longer and dimmer, never a strobe)
   screenFlash: { hold: 0.1, calmHold: 0.35, calmLevel: 0.45, sound: '', volume: 1 },
+  // 2.6: close behind her (it fills the frame), a startled turn, the hit as it comes into the middle of her view
+  unfold: { behind: 0.85, turn: 0.6, cone: 28, hold: 0.8, sound: '', volume: 1 },
 } as const;
+
+/**
+ * unfold: her look's share of the turn at `t` of `turn` s (0..1): a startled turn, quick off the
+ * mark and settling onto it (an ease-out cubic after a 60 ms lag: she hears it before she moves).
+ */
+export function unfoldTurn(t: number, turn: number): number {
+  const lag = 0.06;
+  if (t <= lag) return 0;
+  const k = (t - lag) / (turn > lag ? turn - lag : 1e-3);
+  if (k >= 1) return 1;
+  const u = 1 - k;
+  return 1 - u * u * u;
+}
+
+/**
+ * unfold: where the figure stands, `behind` m behind feet (x, z) facing `yaw` (radians, the
+ * player's: 0 faces -Z), and its model turn (radians, a model faces +Z) so it faces her.
+ * Writes [x, z, rotY] into `out`.
+ */
+export function unfoldPlace(x: number, z: number, yaw: number, behind: number, out: number[]): number[] {
+  out[0] = x + Math.sin(yaw) * behind;
+  out[1] = z + Math.cos(yaw) * behind;
+  out[2] = yaw + Math.PI;
+  return out;
+}
 
 /**
  * screenFlash: how long the picture holds and how bright it shows (1 = the picture's own

@@ -4688,7 +4688,7 @@ async function prologueClosetToP2(browser) {
       scream: window.__played.some(([id]) => id === 'sfx.p1.scream'),
     };
   });
-  check("P.1's scare is the flicker and a cut to silence: no jump-scare sting (the demo's three are 1.3, 1.7, 2.7)", toP2 && !seam.sting && seam.flicker && seam.scream, JSON.stringify(seam));
+  check("P.1's scare is the flicker and a cut to silence: no jump-scare sting (the demo's four are 1.3, 1.7, 2.6, 2.7)", toP2 && !seam.sting && seam.flicker && seam.scream, JSON.stringify(seam));
   check('P.1 -> P.2: her hiss is one sound across the scene change (never a hole while P.2 loads); the black is authored short (< 6 s)', toP2 && seam.sameHiss && seam.black > 1 && seam.black < 6, JSON.stringify(seam));
   // P.2: the close-up's set in her arms, against her chest
   const arms = await page.evaluate(() => {
@@ -11178,6 +11178,226 @@ async function suitOverlay(browser) {
  * even suspected; the scanner gate ignores her while the dampener (Q) runs and chirps once it is off;
  * the battery drains, dies with its caption, and refuses to switch on flat.
  */
+/**
+ * 2.6 Depot Nine (src/scenes/depotNine.ts): the opening (Peter's badge on the reader, the door
+ * shut behind her, the watch armed, checkpoint 2_6_entry); her whisper on first sight of the
+ * rows (their screens one synced static); a guard spots her running in the light and the depot
+ * restores at the checkpoint (no second opening); crouched in the dark in a guard's torch she is
+ * never suspected; the dampener walks her past a scanner gate; Peter's locker and his note; the
+ * office door, the manifests photographed (three pages on the plate, the objective moves on);
+ * Peter's ringtone from the bay; the pickup silences every suit; the eater unfolds behind her
+ * (the jump: the sting once); black, then the next scene. Budgets from where she stands, no errors.
+ */
+async function depotNine(browser) {
+  const page = await newPage(browser, 'depot-nine');
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=2_6`);
+  const opened = await until(page, () => { const g = window.__game; return g?.scenes.current?.id === '2_6' && g.state === 'playing'; });
+  // captions come and go: keep every one seen
+  await page.evaluate(() => {
+    window.__caps = new Set();
+    const g = window.__game;
+    const poll = () => { for (const c of g.hud.captionsShown) window.__caps.add(c.text); if (g.hud.message) window.__caps.add(`msg:${g.hud.message}`); };
+    window.__capPoll = setInterval(poll, 50);
+  });
+  const caps = () => page.evaluate(() => [...window.__caps]);
+  const inside = opened && (await until(page, () => { const g = window.__game; return g.flags.get('2_6_in') === true && g.fade.level < 0.05; }, null, WAIT));
+  const entry = inside
+    ? await page.evaluate(() => {
+        const g = window.__game;
+        const s = g.save.load();
+        const sc = g.scenes.current;
+        return { watch: g.flags.get('2_6_watch'), active: g.stealth.active, save: s ? `${s.scene}:${s.checkpoint ?? ''}` : null, obj: g.objectives.current, has: g.stealth.hasDampener, suit: g.suit.isOn,
+          screens: !!sc.screens && sc.screens.visible && sc.screens.material.userData.staticGain > 0, stripped: sc.stripped };
+      })
+    : null;
+  const c0 = await caps();
+  check('2.6 opening: the badge on the reader, the door shut behind her; the watch armed, the dampener hers (suit off), "Reach the shipping office", checkpoint 2_6_entry saved',
+    inside && !!entry && entry.watch === true && entry.active && entry.save === '2_6:2_6_entry' && entry.obj === '2_6_office' && entry.has && !entry.suit && entry.screens
+      && c0.includes('[The reader beeps. The lock lets go]') && c0.includes('[The door shuts behind her]'), JSON.stringify({ entry, c0 }));
+  // first sight of the rows (she faces them from the door): the whisper
+  const whisper = inside && (await until(page, () => window.__game.flags.get('2_6_sync_heard') === true && window.__game.dialogue.currentLine === '2_6_010_leah', null, WAIT));
+  const spawnBudget = inside ? await turnBudget(page) : null;
+  await page.evaluate(() => { window.__game.player.yaw = -0.87; window.__game.player.pitch = 0.02; });
+  await frames(page, 4);
+  await shot(page, 'depot-rows.png');
+  check('2.6: "They\'re all in sync." on first sight of the rows; in budget all round the door (< 150 calls, < 50k tris)',
+    whisper && !!spawnBudget && spawnBudget.calls < 150 && spawnBudget.tris < 50000, JSON.stringify({ whisper, spawnBudget }));
+
+  // a guard sees her running at it through the south high-bay's light: spotted, the checkpoint
+  if (inside) {
+    await page.evaluate(() => {
+      const g = window.__game;
+      window.__enters = 0;
+      g.events.on('scene:enter', () => window.__enters++);
+      g.stealth.hold('guard_rows', { at: [25.85, 0, -14], yaw: 180 });
+      g.stealth.hold('guard_north', { at: [8, 0, -24.3], yaw: 90 });
+      g.stealth.hold('guard_south', { at: [18.5, 0, -2.2], yaw: 90 });
+      g.player.teleport([26, 0, -2.2], 90);
+    });
+    await frames(page, 4);
+    await page.keyboard.down('ShiftLeft');
+    await page.keyboard.down('KeyW');
+  }
+  const spotted = inside && (await until(page, () => window.__game.stealth.spotted === 'guard_south'));
+  if (inside) {
+    await page.keyboard.up('KeyW');
+    await page.keyboard.up('ShiftLeft');
+  }
+  const back = spotted && (await until(page, () => { const g = window.__game; return window.__enters >= 1 && g.scenes.current?.id === '2_6' && g.state === 'playing' && !g.stealth.spotted && g.fade.level < 0.05; }, null, WAIT));
+  const restored = back
+    ? await page.evaluate(() => { const g = window.__game; const p = g.player.position; return { at: [+p.x.toFixed(2), +p.z.toFixed(2)], in: g.flags.get('2_6_in'), watch: g.flags.get('2_6_watch'), entry: g.scenes.entry?.checkpoint, enters: window.__enters }; })
+    : null;
+  check('2.6: running at a guard through the light: spotted, the depot restores at checkpoint 2_6_entry by the door (no second opening, the watch on)',
+    spotted && back && !!restored && restored.in === true && restored.watch === true && restored.entry === '2_6_entry' && Math.hypot(restored.at[0] + 0.05, restored.at[1] + 1.5) < 0.8, JSON.stringify(restored));
+
+  // crouched still in the dark in the north guard's view and torch: never suspected
+  if (back) {
+    await page.evaluate(() => {
+      const g = window.__game;
+      g.settings.set('crouchMode', 'toggle');
+      g.stealth.hold('guard_rows', { at: [25.85, 0, -14], yaw: 180 });
+      g.stealth.hold('guard_south', { at: [28, 0, -2], yaw: 90 });
+      g.stealth.hold('guard_north', { at: [8, 0, -24.3], yaw: 90 });
+      g.player.teleport([11.6, 0, -24.3], 90);
+    });
+    await frames(page, 3);
+    await page.keyboard.press('KeyC');
+  }
+  const dark = back
+    ? await page.evaluate(async () => {
+        const g = window.__game;
+        const fr = (n) => new Promise((r) => { let k = 0; const f = () => (++k >= n ? r() : requestAnimationFrame(f)); requestAnimationFrame(f); });
+        const w = g.stealth.watcher('guard_north');
+        let seen = 0;
+        let top = 0;
+        for (let i = 0; i < 240; i++) {
+          await fr(1);
+          if (w.inView) seen++;
+          top = Math.max(top, w.meter);
+        }
+        return { crouched: g.player.state.crouched, seen, top: +top.toFixed(3), final: +w.meter.toFixed(3), state: w.state, spotted: g.stealth.spotted };
+      })
+    : null;
+  // (the first frames after the teleport she is still standing in its torch: the meter may tick, then drains)
+  check('2.6: crouched still in the dark in the north guard\'s view, it never builds suspicion', !!dark && dark.crouched && dark.seen > 150 && dark.top < 0.2 && dark.final < 0.05 && dark.state === 'unaware' && !dark.spotted, JSON.stringify(dark));
+  if (back) await page.keyboard.press('KeyC');
+
+  // the dampener past scanner_a: in its field, it reads nothing
+  if (back) {
+    await page.evaluate(() => window.__game.player.teleport([8.45, 0, -5.4], 0));
+    await frames(page, 4);
+    await page.keyboard.press('KeyQ');
+  }
+  const damp = back && (await until(page, () => window.__game.stealth.dampenerOn));
+  const gate = damp
+    ? await page.evaluate(async () => {
+        const g = window.__game;
+        const fr = (n) => new Promise((r) => { let k = 0; const f = () => (++k >= n ? r() : requestAnimationFrame(f)); requestAnimationFrame(f); });
+        const sc = g.stealth.watcher('scan_a');
+        let top = 0;
+        let dampened = 0;
+        for (let i = 0; i < 120; i++) {
+          await fr(1);
+          top = Math.max(top, sc.meter);
+          if (sc.dampened) dampened++;
+        }
+        return { top, dampened, d: +sc.distance.toFixed(2), suit: g.suit.isOn };
+      })
+    : null;
+  if (damp) await shot(page, 'depot-gate.png');
+  if (damp) await page.keyboard.press('KeyQ');
+  check('2.6: the dampener on (Q), scanner_a reads nothing with her in its field', damp && !!gate && gate.top === 0 && gate.dampened === 120 && gate.d < 3.2 && !gate.suit, JSON.stringify(gate));
+
+  // Peter's locker: Open, then Read his note
+  let locker = null;
+  if (back) {
+    await page.evaluate(() => window.__game.stealth.hold('guard_north', { at: [27, 0, -24.3], yaw: 90 }));
+    await aim(page, [-0.2, 0, -14.6], [-1.38, 1.1, -14.6]);
+    const lp = await until(page, () => window.__game.interaction.target?.id === '2_6_locker');
+    await page.keyboard.press('KeyE');
+    const open = await until(page, () => window.__game.flags.get('2_6_locker_open') === true);
+    await frames(page, 60);
+    await aim(page, [-0.35, 0, -14.6], [-1.62, 1.52, -14.6]);
+    const np = await until(page, () => window.__game.interaction.target?.id === '2_6_note');
+    await page.keyboard.press('KeyE');
+    const read = await until(page, () => window.__game.hud.message === 'Pick up stickers for June');
+    if (read) await shot(page, 'depot-locker.png');
+    locker = { lp, open, np, read };
+  }
+  check('2.6 (optional): Peter\'s locker opens, his note reads "Pick up stickers for June" on the plate', !!locker && locker.lp && locker.open && locker.np && locker.read, JSON.stringify(locker));
+
+  // the office: its door, the trigger's checkpoint, the manifests photographed
+  let office = null;
+  if (back) {
+    await page.evaluate(() => { const g = window.__game; g.stealth.hold('guard_rows', { at: [20.6, 0, -10], yaw: 0 }); g.stealth.hold('guard_south', { at: [12, 0, -2], yaw: -90 }); });
+    await aim(page, [28.9, 0, -21.45], [29.95, 1.05, -21.45]);
+    const dp = await until(page, () => window.__game.interaction.target?.id === '2_6_office_door');
+    await page.keyboard.press('KeyE');
+    const opened = await until(page, () => window.__game.flags.get('2_6_office_open') === true);
+    await frames(page, 100);
+    await page.evaluate(() => window.__game.player.teleport([31.4, 0, -21.5], -45));
+    const trig = await until(page, () => { const g = window.__game; const s = g.save.load(); return g.objectives.current === '2_6_manifests' && s?.checkpoint === '2_6_office'; });
+    const officeBudget = await turnBudget(page);
+    await aim(page, [34.95, 0, -23.9], [34.95, 0.8, -25.15]);
+    const mp = await until(page, () => window.__game.interaction.target?.id === '2_6_manifests');
+    await page.keyboard.press('KeyE');
+    await until(page, () => window.__game.hud.message !== null, null, WAIT);
+    await frames(page, 20);
+    await shot(page, 'depot-office.png');
+    const done = await until(page, () => window.__game.flags.get('2_6_photographed') === true, null, WAIT * 2);
+    const saved = await page.evaluate(() => window.__game.save.load()?.checkpoint);
+    office = { dp, opened, trig, officeBudget, mp, done, saved };
+  }
+  const c1 = await caps();
+  const pages = ["msg:Children's suits are shipped out by the hundred", 'msg:Recovered units, adult.', 'msg:Every shipment goes to the same place: BRIGHTWATER FACILITY.'];
+  check('2.6 office: the door opens, inside the objective is the manifests (checkpoint 2_6_office); Photograph: three shutter clicks, the three pages on the plate; checkpoint 2_6_manifests; in budget',
+    !!office && office.dp && office.opened && office.trig && office.mp && office.done && office.saved === '2_6_manifests' && office.officeBudget.calls < 150 && office.officeBudget.tris < 50000
+      && pages.every((p) => c1.includes(p)) && c1.includes("[Her phone's camera clicks]"), JSON.stringify({ office, c1 }));
+
+  // the ring from the bay, the phone, the pickup, the silence, the eater
+  const ring = !!office && (await until(page, () => { const g = window.__game; return g.scenes.current.ringing === true && g.objectives.current === '2_6_ring'; }, null, WAIT));
+  let end = null;
+  if (ring) {
+    await page.evaluate(() => { const g = window.__game; g.stealth.hold('guard_south', { at: [12, 0, -2], yaw: -90 }); g.stealth.hold('guard_rows', { at: [20.6, 0, -10], yaw: 0 }); });
+    await aim(page, [34.6, 0, -6.0], [35.6, 0.03, -6.0]);
+    const near = await until(page, () => window.__game.objectives.current === '2_6_phone');
+    const bayBudget = await turnBudget(page);
+    await aim(page, [34.6, 0, -6.0], [35.6, 0.03, -6.0]);
+    await shot(page, 'depot-phone.png');
+    const pp = await until(page, () => window.__game.interaction.target?.id === '2_6_phone');
+    await page.evaluate(() => {
+      const g = window.__game;
+      window.__stings = 0;
+      const play = g.audio.play.bind(g.audio);
+      g.audio.play = (id, o) => { if (id === 'sfx.scare.sting') window.__stings++; return play(id, o); };
+    });
+    await page.keyboard.press('KeyE');
+    const quiet = await until(page, () => window.__game.scenes.current.silenced === true);
+    const silence = await page.evaluate(() => {
+      const g = window.__game;
+      const sc = g.scenes.current;
+      return { screens: sc.screens?.visible, watch: g.flags.get('2_6_watch'), active: g.stealth.active, guards: ['guard_south', 'guard_north', 'guard_rows'].map((id) => g.stealth.watcher(id)?.body?.visible), ringing: sc.ringing };
+    });
+    const shown = await until(page, () => window.__game.scenes.current.eaterShown === true && window.__game.scares.isRunning('2_6_eater_unfold'), null, WAIT);
+    const hit = shown && (await until(page, () => window.__stings >= 1, null, WAIT));
+    // the frame before the cut: its take has stood it up to its full height
+    await until(page, () => (window.__game.scenes.current.eaterUnfold?.time ?? 0) >= 1.15 || window.__game.fade.level > 0.5, null, WAIT);
+    const eaterFrame = await page.evaluate(() => { const g = window.__game; const sc = g.scenes.current; const e = sc.eater; let culled = 0; let head = null; e.traverse((o) => { if (o.isMesh && o.frustumCulled) culled++; if (o.isBone && o.name === 'head') head = o; }); const v = head.getWorldPosition(e.position.clone()).project(g.activeCamera); return { culled, headInView: Math.abs(v.x) < 1 && Math.abs(v.y) < 1 && v.z < 1, t: sc.eaterUnfold?.time, vis: e?.visible, at: e?.position.toArray(), parent: !!e?.parent, yaw: g.player.yaw, pitch: g.player.pitch, pos: g.player.position.toArray(), fade: g.fade.level }; });
+    await shot(page, 'depot-eater.png');
+    const next = await until(page, () => window.__game.scenes.current?.id !== '2_6' && !window.__game.scenes.isLoading, null, WAIT * 2);
+    const after = await page.evaluate(() => ({ id: window.__game.scenes.current?.id, stings: window.__stings, played: window.__game.flags.get('scare.2_6_eater_unfold') }));
+    end = { near, bayBudget, pp, quiet, silence, shown, hit, eaterFrame, next, after };
+  }
+  const c2 = await caps();
+  check("2.6 ending: Peter's ringtone from the bay (\"Follow the ringing\", then \"Pick up the phone\"); the pickup stops it and silences every suit (screens dark, the watch off, the guards gone); the eater unfolds behind her with the sting once; black, then the next scene",
+    ring && !!end && end.near && end.pp && end.quiet && end.silence.screens === false && end.silence.watch === false && !end.silence.active && end.silence.guards.every((v) => v === false) && !end.silence.ringing
+      && end.shown && end.hit && end.eaterFrame.vis === true && end.eaterFrame.culled === 0 && end.eaterFrame.headInView && end.eaterFrame.fade < 0.5 && end.next && end.after.stings === 1 && end.bayBudget.calls < 150 && end.bayBudget.tris < 50000
+      && c2.includes("[A phone rings. Peter's ringtone]") && c2.includes('[Every suit goes silent at once]'), JSON.stringify({ end, c2 }));
+  await page.evaluate(() => clearInterval(window.__capPoll));
+  check('no console errors (2.6)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+}
+
 async function stealthBasics(browser) {
   const page = await newPage(browser, 'stealth');
   await page.goto(`${BASE}?debug=1&autostart=1&scene=test_room`);
@@ -11967,7 +12187,7 @@ const RENAMED_CHECKS = {
           await firefox.launch({ firefoxUserPrefs: { 'webgl.force-enabled': true, 'media.autoplay.default': 0 } })
         : await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
     const ONLY = process.env.SMOKE_ONLY ? process.env.SMOKE_ONLY.split(',').map((s) => s.trim()) : null;
-    const CHECKS = { browserBasics, allocationRate, testRoomViewGated, robustness, staleSaveAndFrameStats, saves, titleLoadAndHints, assetReleaseAndPadPrompt, chunkFailureAndSharedTextures, cityWindows, characterKits, characterSuitScreens, characterLightAndBreath, characterSmoothFaces, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, peterHomeStaging, peterHomeGreetings, peterHomeExchangeAndDoors, peterHomeTuningAndBackStepKey, peterHomeHallAndOpening, peterHomeBackStep, peterHomeGoals, setLayouts, setDressing, foleyPlaceholders, prologueP1, prologueP2, prologueFixes, prologueClosetToP2, walkToWork, walkToWorkFixes, walkToWorkEdges, walkToWorkSignLineAndWalkers, stayBrightWindowAndLeave, stayBrightSourceLighting, stayBrightTvAndLockRecheck, walkToWorkStillFigure, walkToWorkLookedAtLines, okoyeShop, okoyeBench, stayBright, stayBrightScare, cutscene, sceneFeelBroadcastAndDusk, fpArms, sceneDataStaging, prologueCrackAndSkip, prologueOpeningRoom, titleKeyArt, quitToTitle, quitConfirm, okoyeShopDusk, menuBackdropAndPlayTime, firstPersonHeldProps, prologueCandleCarryAndInserts, menuClockAndPauseObjective, heldPropsWarm, noCompileInCutscenes, nextScenePrefetch, stayBrightMarksAndDaylight, walkToWorkStoop, titleNoticeBenchAndEnd, prologueOpeningFraming, prologueCrackFraming, prologueOpeningGaze, pillarboxSurround, okoyeFaceKey, castFaceShading, apartmentDoorSeams, stayBrightObjectiveAfterBroadcast, streetCaptionsPaced, streetThreatCaptionsDrop, captionsClearOnSceneChange, validatorDebugOnly, closetRailVisible, controlsHintTiming, openingExamines, firstPersonHands, faceExpressions, peterHomeCountByHeading, peterHomeRound2AndCarry, peterHomeStarStickerAndCloth, peterHomeBackStepFaceFill, spawnLookAround, stayBrightNoPromptBeforeControl, interactFocusHysteresis, walkToWorkEnterShotClean, apartmentDressingForm, padGlyphFamilies, hudPlates, okoyeBurstFramed, promptClearAndHintAgain, ps1Materials, sceneTriangleBudget, benchRoute, cutsceneSkipHintAfterBlack, prologueHeldSetAndSilence, prologueDawnRise, stayBrightStareAndOneRecheck, walkToWorkSpawnAndHopscotch, longNight, morningAfter, nightTwoAmCall, nightLastCall, suitOverlay, scareLibrary, curfewWalk, nightCheckpointRestores, curfewDoorMirror, curfewDoorFromSteps, longNightRedialReachesKnock, curfewRouteWalk, phonePanelStates, walkableFloodFill, curfewCallNeverLost, longNightSlamAlways, nightDreadBeats, curfewHarlowLookBack, longNightDeadLine, curfewCallPaths, nightSkippedChores, longNightKnockAndGlass, curfewStoopRingsSettle, nightWindowFirstFigure, nightLastCallFreezeAnywhere, nightIdleChoreWaits, nightWindowFigureFramed, longNightSuitHookClear, longNightSlamFraming, curfewBarrierLit, nightPacing, theVisitChoices, fakeCallChoices, petersRoute, theRecording, theLure, stealthBasics };
+    const CHECKS = { browserBasics, allocationRate, testRoomViewGated, robustness, staleSaveAndFrameStats, saves, titleLoadAndHints, assetReleaseAndPadPrompt, chunkFailureAndSharedTextures, cityWindows, characterKits, characterSuitScreens, characterLightAndBreath, characterSmoothFaces, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, peterHomeStaging, peterHomeGreetings, peterHomeExchangeAndDoors, peterHomeTuningAndBackStepKey, peterHomeHallAndOpening, peterHomeBackStep, peterHomeGoals, setLayouts, setDressing, foleyPlaceholders, prologueP1, prologueP2, prologueFixes, prologueClosetToP2, walkToWork, walkToWorkFixes, walkToWorkEdges, walkToWorkSignLineAndWalkers, stayBrightWindowAndLeave, stayBrightSourceLighting, stayBrightTvAndLockRecheck, walkToWorkStillFigure, walkToWorkLookedAtLines, okoyeShop, okoyeBench, stayBright, stayBrightScare, cutscene, sceneFeelBroadcastAndDusk, fpArms, sceneDataStaging, prologueCrackAndSkip, prologueOpeningRoom, titleKeyArt, quitToTitle, quitConfirm, okoyeShopDusk, menuBackdropAndPlayTime, firstPersonHeldProps, prologueCandleCarryAndInserts, menuClockAndPauseObjective, heldPropsWarm, noCompileInCutscenes, nextScenePrefetch, stayBrightMarksAndDaylight, walkToWorkStoop, titleNoticeBenchAndEnd, prologueOpeningFraming, prologueCrackFraming, prologueOpeningGaze, pillarboxSurround, okoyeFaceKey, castFaceShading, apartmentDoorSeams, stayBrightObjectiveAfterBroadcast, streetCaptionsPaced, streetThreatCaptionsDrop, captionsClearOnSceneChange, validatorDebugOnly, closetRailVisible, controlsHintTiming, openingExamines, firstPersonHands, faceExpressions, peterHomeCountByHeading, peterHomeRound2AndCarry, peterHomeStarStickerAndCloth, peterHomeBackStepFaceFill, spawnLookAround, stayBrightNoPromptBeforeControl, interactFocusHysteresis, walkToWorkEnterShotClean, apartmentDressingForm, padGlyphFamilies, hudPlates, okoyeBurstFramed, promptClearAndHintAgain, ps1Materials, sceneTriangleBudget, benchRoute, cutsceneSkipHintAfterBlack, prologueHeldSetAndSilence, prologueDawnRise, stayBrightStareAndOneRecheck, walkToWorkSpawnAndHopscotch, longNight, morningAfter, nightTwoAmCall, nightLastCall, suitOverlay, scareLibrary, curfewWalk, nightCheckpointRestores, curfewDoorMirror, curfewDoorFromSteps, longNightRedialReachesKnock, curfewRouteWalk, phonePanelStates, walkableFloodFill, curfewCallNeverLost, longNightSlamAlways, nightDreadBeats, curfewHarlowLookBack, longNightDeadLine, curfewCallPaths, nightSkippedChores, longNightKnockAndGlass, curfewStoopRingsSettle, nightWindowFirstFigure, nightLastCallFreezeAnywhere, nightIdleChoreWaits, nightWindowFigureFramed, longNightSuitHookClear, longNightSlamFraming, curfewBarrierLit, nightPacing, theVisitChoices, fakeCallChoices, petersRoute, theRecording, theLure, stealthBasics, depotNine };
     try {
       if (ONLY) {
         for (const name of ONLY) {
@@ -12134,6 +12354,7 @@ const RENAMED_CHECKS = {
         () => petersRoute(browser),
         () => theRecording(browser),
         () => theLure(browser),
+        () => depotNine(browser),
         () => benchRoute(browser),
         () => uiShots(browser, 1280, 960, ''),
         () => uiShots(browser, 1920, 1080, '-1080p'),

@@ -1239,6 +1239,20 @@
     "sfx.dampener.on": { "type": "audio", "bus": "sfx", "src": null, "vary": { "rate": 0.04, "gain": 1 }, "placeholder": { "kind": "synth", "synth": "switchClick" } },
     "sfx.dampener.off": { "type": "audio", "bus": "sfx", "src": null, "vary": { "rate": 0.04, "gain": 1 }, "placeholder": { "kind": "synth", "synth": "switchClick" } },
     "sfx.dampener.hum": { "type": "audio", "bus": "sfx", "loop": true, "src": null, "placeholder": { "kind": "synth", "synth": "suitHum" } },
-    "sfx.dampener.die": { "type": "audio", "bus": "sfx", "src": null, "vary": { "rate": 0.03, "gain": 1 }, "placeholder": { "kind": "synth", "synth": "tvOff" } }
+    "sfx.dampener.die": { "type": "audio", "bus": "sfx", "src": null, "vary": { "rate": 0.03, "gain": 1 }, "placeholder": { "kind": "synth", "synth": "tvOff" } },
+    "amb.2_6.hiss.rows": { "type": "audio", "bus": "sfx", "loop": true, "src": null, "placeholder": { "kind": "synth", "synth": "screenHiss" } },
+    "amb.2_6.hiss.near": { "type": "audio", "bus": "sfx", "loop": true, "src": null, "placeholder": { "kind": "synth", "synth": "tvHissFlat" } },
+    "amb.2_6.hiss.store": { "type": "audio", "bus": "sfx", "loop": true, "src": null, "placeholder": { "kind": "synth", "synth": "tvHiss" } },
+    "amb.2_6.charge": { "type": "audio", "bus": "sfx", "loop": true, "src": null, "placeholder": { "kind": "synth", "synth": "mainsHum" } },
+    "amb.2_6.yard": { "type": "audio", "bus": "sfx", "loop": true, "src": null, "placeholder": { "kind": "synth", "synth": "windStreet" } },
+    "sfx.2_6.badge": { "type": "audio", "bus": "sfx", "src": null, "placeholder": { "kind": "synth", "synth": "badgeBeep" } },
+    "sfx.2_6.door.open": { "type": "audio", "bus": "sfx", "src": null, "vary": { "rate": 0.04, "gain": 1 }, "placeholder": { "kind": "synth", "synth": "frontDoorOpen" } },
+    "sfx.2_6.door.shut": { "type": "audio", "bus": "sfx", "src": null, "vary": { "rate": 0.04, "gain": 1 }, "placeholder": { "kind": "synth", "synth": "doorStreet" } },
+    "sfx.2_6.locker": { "type": "audio", "bus": "sfx", "src": null, "vary": { "rate": 0.05, "gain": 1 }, "placeholder": { "kind": "synth", "synth": "closetOpen" } },
+    "sfx.2_6.shutter": { "type": "audio", "bus": "sfx", "src": null, "vary": { "rate": 0.03, "gain": 0.5 }, "placeholder": { "kind": "synth", "synth": "phoneShutter" } },
+    "sfx.2_6.ring": { "type": "audio", "bus": "sfx", "loop": true, "src": null, "placeholder": { "kind": "synth", "synth": "peterRing" } },
+    "sfx.2_6.pickup": { "type": "audio", "bus": "sfx", "src": null, "vary": { "rate": 0.04, "gain": 1 }, "placeholder": { "kind": "synth", "synth": "setDown" } },
+    "sfx.2_6.unfold": { "type": "audio", "bus": "sfx", "src": null, "placeholder": { "kind": "synth", "synth": "eaterUnfold" } },
+    "sfx.2_6.silence": { "type": "audio", "bus": "sfx", "src": null, "placeholder": { "kind": "silence" } }
   }
 }

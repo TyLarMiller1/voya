@@ -1806,6 +1806,174 @@
     "Note": "the lamp across the road whose pool the figure stands in at dusk: off by day, comes on as dusk falls (this is its lit power)"
   },
   {
+    "Name": "2_6__west_sodium",
+    "OwnerKind": "scene",
+    "Owner": "2_6",
+    "Id": "west_sodium",
+    "Variant": "",
+    "Type": "point",
+    "Color": "#ffa050",
+    "Intensity": 5.5,
+    "IntensityUE": 10.4701,
+    "IntensityUnits": "Candelas",
+    "CalibrationDistanceCm": 500,
+    "Location": {
+      "X": 500,
+      "Y": 300,
+      "Z": 545
+    },
+    "AttenuationRadiusCm": 1000,
+    "Decay": 1.6,
+    "HasTarget": false,
+    "TargetLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": 0,
+      "Roll": 0
+    },
+    "OuterConeAngle": 0,
+    "InnerConeAngle": 0,
+    "GroundColor": "",
+    "Socket": "",
+    "Offset": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Flicker": "",
+    "Note": "the west high-bay (sets.json depot_nine hb_west, its lamp 1.6 m under the roof): the guards and her hands in its pool"
+  },
+  {
+    "Name": "2_6__north_sodium",
+    "OwnerKind": "scene",
+    "Owner": "2_6",
+    "Id": "north_sodium",
+    "Variant": "",
+    "Type": "point",
+    "Color": "#ffa050",
+    "Intensity": 5.5,
+    "IntensityUE": 10.4701,
+    "IntensityUnits": "Candelas",
+    "CalibrationDistanceCm": 500,
+    "Location": {
+      "X": 2300,
+      "Y": 1715,
+      "Z": 545
+    },
+    "AttenuationRadiusCm": 1000,
+    "Decay": 1.6,
+    "HasTarget": false,
+    "TargetLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": 0,
+      "Roll": 0
+    },
+    "OuterConeAngle": 0,
+    "InnerConeAngle": 0,
+    "GroundColor": "",
+    "Socket": "",
+    "Offset": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Flicker": "",
+    "Note": "the north high-bay (hb_north) over the north walkway"
+  },
+  {
+    "Name": "2_6__bay_lamp",
+    "OwnerKind": "scene",
+    "Owner": "2_6",
+    "Id": "bay_lamp",
+    "Variant": "",
+    "Type": "spot",
+    "Color": "#ffb066",
+    "Intensity": 9,
+    "IntensityUE": 16.4258,
+    "IntensityUnits": "Candelas",
+    "CalibrationDistanceCm": 450,
+    "Location": {
+      "X": 600,
+      "Y": 3755,
+      "Z": 445
+    },
+    "AttenuationRadiusCm": 900,
+    "Decay": 1.6,
+    "HasTarget": true,
+    "TargetLocation": {
+      "X": 600,
+      "Y": 3560,
+      "Z": 0
+    },
+    "Rotation": {
+      "Pitch": -66.3369,
+      "Yaw": -90,
+      "Roll": 0
+    },
+    "OuterConeAngle": 38,
+    "InnerConeAngle": 17.1,
+    "GroundColor": "",
+    "Socket": "",
+    "Offset": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Flicker": "",
+    "Note": "the loading bay's wall lamp (bay_light) down onto Peter's phone: what lights the eater behind her"
+  },
+  {
+    "Name": "2_6__desk_lamp",
+    "OwnerKind": "scene",
+    "Owner": "2_6",
+    "Id": "desk_lamp",
+    "Variant": "",
+    "Type": "point",
+    "Color": "#ffc078",
+    "Intensity": 1.1,
+    "IntensityUE": 1.2585,
+    "IntensityUnits": "Candelas",
+    "CalibrationDistanceCm": 140,
+    "Location": {
+      "X": 2550,
+      "Y": 3490,
+      "Z": 112
+    },
+    "AttenuationRadiusCm": 280,
+    "Decay": 1.6,
+    "HasTarget": false,
+    "TargetLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": 0,
+      "Roll": 0
+    },
+    "OuterConeAngle": 0,
+    "InnerConeAngle": 0,
+    "GroundColor": "",
+    "Socket": "",
+    "Offset": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Flicker": "",
+    "Note": "the shipping office's desk lamp on the manifests"
+  },
+  {
     "Name": "title_main__sky",
     "OwnerKind": "scene",
     "Owner": "title_main",

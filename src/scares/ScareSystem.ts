@@ -11,6 +11,7 @@ import { windowSlam } from './kinds/windowSlam';
 import { reflection } from './kinds/reflection';
 import { footstepsStop } from './kinds/footstepsStop';
 import { screenFlash } from './kinds/screenFlash';
+import { unfold } from './kinds/unfold';
 
 /** After a jump scare ends, its captions stay in the low band this long (s, game time) before the band comes back up. */
 export const JUMP_LOW_HOLD = 3;
@@ -50,6 +51,7 @@ interface Running {
  *  - reflection: a figure behind Leah, seen only in a registered glass while she looks at it;
  *  - footstepsStop: steps behind her on a path, in time with hers, that stop a beat after hers;
  *  - screenFlash: a screen shows a picture for a beat (a cut in and out; dread, not a jump).
+ *  - unfold: a figure unfolds directly behind her; her look is turned round to it (2.6's jump).
  * Played by a trigger action `{ "do": "scare", "id" }` (TriggerSystem emits `scare:play`), a
  * cutscene `emit`, or `ctx.scares.play(id)` (resolves true when it ran to its end, false when
  * refused or cut short). Scenes register what a scare acts on in enter():
@@ -61,7 +63,7 @@ interface Running {
  * visit. One scare runs at a time per id; different ids may overlap.
  * Jump scares (`jump: true`) play the sting with `{ scare: true }` audio (the scare bus: never
  * ducked, no make-up) at the moment the kind decides (the hit, the figure appearing). The demo
- * has exactly three (1.3 reflection, 1.7 windowSlam, 2.7): validation fails over MAX_JUMP_SCARES.
+ * has exactly four (1.3 reflection, 1.7 windowSlam, 2.6 unfold, 2.7): validation fails over MAX_JUMP_SCARES.
  * A jump puts the caption band low (`hud.setCaptionLow`) from its start to JUMP_LOW_HOLD s after its
  * end, so its slam's caption never covers the hit (unless the band was low already: then it is the scene's).
  * Events: `scare:start { id, kind, jump }`, `scare:end { id, kind, completed }`.
@@ -207,6 +209,9 @@ export class ScareSystem implements System {
       case 'screenFlash':
         if (!target || !('image' in target)) return this.wrongTarget(id, name);
         return screenFlash(env as ScareEnv<typeof def>);
+      case 'unfold':
+        if (!target || !('face' in target)) return this.wrongTarget(id, name);
+        return unfold(env as ScareEnv<typeof def>);
     }
     return null;
   }

@@ -179,7 +179,7 @@ const SOFT_LINE = 'p1_080_mother';
  * acts it out. P.1's scare (spec: "Every TV flickers at once; the father's static stops") is
  * beats `flicker` (every screen flickers for its duration) and `silence` (everything cuts to
  * silence at once: the father's and the CRT's hiss, the warp, the room tone and, for its
- * duration, Leah's own set): no sting (the demo's three jump scares are 1.3, 1.7 and 2.7).
+ * duration, Leah's own set): no sting (the demo's four jump scares are 1.3, 1.7, 2.6 and 2.7).
  * Then `groan` (one low floorboard where he stood), `scream`, `black` (the cut to black, her
  * hiss alone) and `to_p2` (P.2 fades in out of it).
  */
