@@ -801,6 +801,8 @@ struct DISTORTEDLIGHTDATA_API FDLInteractablesRow : public FTableRowBase
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "DistortedLight")
 	float RadiusCm = 0.f;
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "DistortedLight")
+	float HeightCm = 0.f;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "DistortedLight")
 	FString Prompt;
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "DistortedLight")
 	FString Examine;

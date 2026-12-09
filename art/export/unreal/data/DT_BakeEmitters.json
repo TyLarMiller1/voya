@@ -2912,11 +2912,39 @@
     "Note": ""
   },
   {
-    "Name": "chase_route__night__cordon_beacons",
+    "Name": "chase_route__night__okoye_vestibule",
     "OwnerKind": "set",
     "Owner": "chase_route",
     "Variant": "night",
     "Index": 3,
+    "Id": "okoye_vestibule",
+    "Location": {
+      "X": 5445,
+      "Y": 3315,
+      "Z": 150
+    },
+    "RadiusCm": 340,
+    "Color": {
+      "R": 3.4,
+      "G": 2.1,
+      "B": 0.95
+    },
+    "Wrap": 0.2,
+    "HasDirection": true,
+    "Direction": {
+      "X": 0.287,
+      "Y": -0.958,
+      "Z": 0
+    },
+    "Falloff": 0.8,
+    "Note": ""
+  },
+  {
+    "Name": "chase_route__night__cordon_beacons",
+    "OwnerKind": "set",
+    "Owner": "chase_route",
+    "Variant": "night",
+    "Index": 4,
     "Id": "cordon_beacons",
     "Location": {
       "X": -2450,

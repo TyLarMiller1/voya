@@ -6,7 +6,8 @@ import { describe, expect, it, vi } from 'vitest';
 import * as THREE from 'three';
 import { CHASE_FOLEY_LEVELS, HUM_LOOP_SEC, SOUL_LOOP_SEC, synthChase, type ChaseFoleyName } from '../src/audio/chaseFoley';
 import { kLoudness } from '../src/audio/dsp';
-import { ChasePath } from '../src/chase/chaseLogic';
+import { ChaseMind, ChasePath, chaseTuning, type ChaseRules } from '../src/chase/chaseLogic';
+import { DEFAULT_TUNING, staminaRegen } from '../src/player/PlayerController';
 import { EventBus } from '../src/core/EventBus';
 import type { GameEvents } from '../src/core/events';
 import { Flags } from '../src/core/Flags';
@@ -19,6 +20,10 @@ import { readGameData } from '../vite.config';
 
 const data = readGameData();
 const scene = data.scenes.scenes['2_7'];
+const smoothstep = (a: number, b: number, x: number) => {
+  const u = Math.min(1, Math.max(0, (x - a) / (b - a)));
+  return u * u * (3 - 2 * u);
+};
 
 describe('2.7 sounds', () => {
   it('every chase synth renders finite, at its level and under its ceiling', () => {
@@ -158,5 +163,191 @@ describe('2.7 data', () => {
     expect(last.do).toBe('scene');
     expect(last.id).toBe('end');
     expect(last.fadeOut).toBe(0);
+  });
+});
+
+/**
+ * The race on the route, on the chase's own rules (ChaseMind, chaseSpeed, the scene's `chase` row
+ * and tuning) and her real body (PlayerController's DEFAULT_TUNING speeds, ramps and stamina with
+ * the chase's chaseStamina / chaseRegen, staminaRegen): a one-dimensional run along the `chase`
+ * path (her progress), the fence's squeeze at `squeezeSpeed`, the lot wall's hop (`vaultTime`,
+ * `vaultWindedTime` winded) and the scaffold crawled at her crouch (her steps under it projected
+ * onto its arc). The sight line is taken as always clear (no `losBuy` help): harder than the game.
+ */
+describe('2.7 the race (her real speeds against the rubber band)', () => {
+  const chase = scene.chase!;
+  const T = chaseTuning(scene.tuning as Record<string, number | { value: number }>);
+  const path = new ChasePath(scene.paths![chase.path].points);
+  const R: ChaseRules = {
+    base: chase.speed.base, min: chase.speed.min, max: chase.speed.max, catchDistance: chase.catchDistance, startGap: chase.startGap,
+    losBuy: chase.losBuy, scriptedAt: chase.scriptedAt ?? -1, length: path.length, T,
+  };
+  const proj = (p: readonly number[]) => path.project(p[0], p[2]);
+  const mk = (n: string) => scene.marks![n].pos;
+  const fence = scene.traversal!.fence_torn;
+  const sq = { a: proj(fence.pos) - fence.depth / 2, b: proj(fence.pos) + fence.depth / 2 };
+  const vault = { a: proj(mk('chase_vault_in')), b: proj(mk('chase_vault_out')) };
+  const crawlIn = mk('chase_crawl_in');
+  const crawlOut = mk('chase_crawl_out');
+  const crawl = { a: proj(crawlIn), b: proj(crawlOut), k: (proj(crawlOut) - proj(crawlIn)) / Math.hypot(crawlOut[0] - crawlIn[0], crawlOut[2] - crawlIn[2]) };
+  const start = proj(scene.spawns!.default.pos);
+
+  interface Bot {
+    /** Seconds she stands at each obstacle before taking it. */
+    hesitate?: number;
+    /** From this progress on she stops for good. */
+    stopAt?: number;
+    /** At this progress she runs `[1]` s off the line (a wrong turn and back): no progress, the run's cost. */
+    wrong?: [number, number];
+    /** Never runs. */
+    walkOnly?: boolean;
+  }
+
+  function race(bot: Bot, maxT = 240) {
+    const t = { ...DEFAULT_TUNING };
+    t.staminaDrain *= T.chaseStamina;
+    t.regenWalk *= T.chaseRegen;
+    t.regenIdle *= T.chaseRegen;
+    t.regenCrouch *= T.chaseRegen;
+    const dt = 1 / 60;
+    const mind = new ChaseMind();
+    let s = start;
+    mind.start(s, chase.startGap);
+    let v = 0;
+    let st = 1;
+    let winded = false;
+    let emptied = false;
+    let regenT = 0;
+    let runB = 0;
+    let windB = 0;
+    let hes = 0;
+    let wrongLeft = bot.wrong ? -2 : 0;
+    // the hop: -1 not yet, >= 0 in the air, -2 over
+    let vaultT = -1;
+    let vaultDur = 0;
+    let minDist = Infinity;
+    let windedLoss = 0;
+    const done = [false, false, false];
+    const at = [sq.a - 0.6, vault.a - 0.6, crawl.a - 0.6];
+    const fa = { x: 0, y: 0, z: 0 };
+    const fb = { x: 0, y: 0, z: 0 };
+    for (let time = 0; time < maxT; time += dt) {
+      for (let i = 0; i < 3; i++) {
+        if (!done[i] && s >= at[i]) {
+          done[i] = true;
+          hes = bot.hesitate ?? 0;
+        }
+      }
+      let stopped = false;
+      if (hes > 0) {
+        hes -= dt;
+        stopped = true;
+      }
+      if (bot.stopAt !== undefined && s >= bot.stopAt) stopped = true;
+      let off = false;
+      if (bot.wrong && s >= bot.wrong[0] && wrongLeft !== 0) {
+        if (wrongLeft === -2) wrongLeft = bot.wrong[1];
+        wrongLeft -= dt;
+        off = true;
+        if (wrongLeft <= 0) wrongLeft = 0;
+      }
+      const inCrawl = s >= crawl.a && s < crawl.b;
+      const inSq = s >= sq.a && s < sq.b;
+      if (vaultT === -1 && !stopped && s >= vault.a) {
+        vaultT = 0;
+        vaultDur = T.vaultTime * (winded ? T.vaultWindedTime : 1);
+      }
+      const wantsRun = !stopped && !winded && !inCrawl && !bot.walkOnly;
+      runB += ((wantsRun ? 1 : 0) - runB) * (1 - Math.exp(-(wantsRun ? 5 : 3) * dt));
+      windB += ((winded ? 1 : 0) - windB) * (1 - Math.exp(-(winded ? 3 : 0.8) * dt));
+      const runSpeed = t.walk * 1.25 + (t.run - t.walk * 1.25) * smoothstep(0, t.runFadeBelow, st);
+      const walkSpeed = t.walk * (1 + (t.windedWalk - 1) * windB);
+      let spd = walkSpeed + (runSpeed - walkSpeed) * runB;
+      if (inCrawl) spd = t.crouch;
+      if (inSq) spd *= T.squeezeSpeed;
+      const tgt = stopped ? 0 : spd;
+      const rate = tgt > v + 0.01 ? (v > walkSpeed * 1.02 ? t.runAccel : t.accel) : t.decel;
+      v = Math.abs(tgt - v) <= rate * dt ? tgt : v + Math.sign(tgt - v) * rate * dt;
+      if (vaultT >= 0) {
+        // carried over (Traversal: no stamina spent, her speed going in kept on the far side, winded her walk)
+        vaultT += dt;
+        s = vault.a + (vault.b - vault.a) * Math.min(1, vaultT / vaultDur);
+        if (vaultT >= vaultDur) {
+          vaultT = -2;
+          v = winded ? t.walk * t.windedWalk : Math.min(t.run, Math.max(t.walk, v));
+        }
+      } else if (!off) s += v * dt * (inCrawl ? crawl.k : 1);
+      const running = runB > 0.5 && v > walkSpeed * 1.1 && !inCrawl && vaultT < 0;
+      if (running) {
+        st -= t.staminaDrain * Math.min(1.2, v / t.run) * dt;
+        regenT = Math.max(regenT, t.staminaDelay);
+        if (st <= 0) {
+          st = 0;
+          if (!winded) {
+            winded = true;
+            regenT = t.staminaEmptyDelay;
+            emptied = true;
+          }
+        }
+      } else {
+        regenT -= dt;
+        if (regenT <= 0) {
+          const base = inCrawl ? t.regenCrouch : v < 0.1 ? t.regenIdle : t.regenWalk;
+          st = Math.min(1, st + staminaRegen(base, st, emptied, t) * dt);
+          if (st >= 1) emptied = false;
+        }
+      }
+      if (winded && st >= t.recoverAt) winded = false;
+      const before = mind.gap;
+      const change = mind.step(dt, s, true, R);
+      if (winded && !off && !stopped) windedLoss += Math.max(0, before - mind.gap);
+      if (change === 'scripted') return { result: 'through' as const, s, time, minDist, windedLoss };
+      path.pointAt(mind.s, fa);
+      path.pointAt(s, fb);
+      // her feet: on the ground under the heap (the path arcs over it), else on the line
+      if (inCrawl) fb.y = crawlIn[1];
+      const d = Math.hypot(fa.x - fb.x, fa.y - fb.y, fa.z - fb.z);
+      minDist = Math.min(minDist, d);
+      if (mind.catchTest(d, R)) return { result: 'caught' as const, s, time, minDist, windedLoss };
+    }
+    return { result: 'timeout' as const, s, time: maxT, minDist, windedLoss };
+  }
+
+  it('the obstacles are on the line, in order', () => {
+    expect(start).toBeLessThan(sq.a);
+    expect(sq.b).toBeLessThan(vault.a);
+    expect(vault.b).toBeLessThan(crawl.a);
+    expect(crawl.b).toBeLessThan(R.scriptedAt);
+    expect(crawl.k).toBeGreaterThan(1);
+  });
+
+  it('a run on the line with 1.5 s hesitations at the fence, the wall and the scaffold gets through, never caught', () => {
+    const r = race({ hesitate: 1.5 });
+    expect(r.result, JSON.stringify(r)).toBe('through');
+    expect(r.minDist).toBeGreaterThan(R.catchDistance + 0.5);
+    // and it is tense: her winded spells lose her ground
+    expect(r.windedLoss).toBeGreaterThan(1);
+    // a clean run on the line, and longer hesitations (2.5 s) too
+    expect(race({}).result).toBe('through');
+    expect(race({ hesitate: 2.5 }).result).toBe('through');
+  });
+
+  it('standing still is caught, at the start or anywhere on the way', () => {
+    for (const at of [start, 60, 100, crawl.b + 1]) {
+      const r = race({ stopAt: at });
+      expect(r.result, `stop at ${at}`).toBe('caught');
+      expect(r.s).toBeLessThan(at + 1.5);
+    }
+  });
+
+  it('a wrong turn (6 s off the line and back) is caught; a walk all the way is caught', () => {
+    expect(race({ hesitate: 1.5, wrong: [65, 6] }).result).toBe('caught');
+    expect(race({ walkOnly: true }).result).toBe('caught');
+  });
+
+  it('her walk and her winded walk are slower than its slowest: the gap always shrinks then', () => {
+    expect(R.min).toBeGreaterThan(DEFAULT_TUNING.walk);
+    expect(R.min).toBeGreaterThan(DEFAULT_TUNING.walk * DEFAULT_TUNING.windedWalk);
+    expect(T.vaultWindedTime).toBeGreaterThanOrEqual(1);
   });
 });

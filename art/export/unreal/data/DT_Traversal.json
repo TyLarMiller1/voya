@@ -48,7 +48,7 @@
     "DepthCm": 30,
     "HeightCm": 85,
     "Interact": "2_7_vault",
-    "Note": "the lot's party wall knocked down to 0.85 m at the notch (SM_LotWall LOT_NOTCH): run into it or Interact"
+    "Note": "the lot's party wall knocked down to 0.85 m at the notch (SM_LotWall LOT_NOTCH): push on into it (a run, a walk, winded) or Interact"
   },
   {
     "Name": "2_7__fence_torn",

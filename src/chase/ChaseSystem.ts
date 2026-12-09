@@ -68,8 +68,9 @@ const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
  * occlusion, her steps' dip, her suit's threat, "[Static roars]" up close, the low caption band,
  * screen snow, its own glow on the bound model); the chase bed (`music.chase`, music bus, a loop
  * at CHASE_BPM) from the start and its peak layer (`music.chase.peak`, locked to it) the scene
- * raises with `setPeak(k)`; her stamina drains at `chaseStamina` of its rate while it runs (fear
- * keeps her going; player tuning, restored at the end). ScreenBreath (screenBreath.ts) is the
+ * raises with `setPeak(k)`; her stamina drains at `chaseStamina` of its rate and comes back
+ * `chaseRegen` times faster while it runs (fear keeps her going; player tuning, restored at the
+ * end). ScreenBreath (screenBreath.ts) is the
  * scene's helper for the windows' suits breathing with the eater's passing.
  *
  * API: `start()`, `stop(fade?)`, `drive(feet, yaw)` (after `chase:scripted`), `bind(model)` (the scene's eater model: placed on its feet and turned
@@ -112,6 +113,8 @@ export class ChaseSystem implements System {
   private peakLayer: AudioHandle | null = null;
   private peak = 0;
   private staminaDrain = -1;
+  /** Her regen rates (walk, idle, crouch) before the chase scaled them (chaseRegen). */
+  private readonly regen = [0, 0, 0];
   // reused event payloads
   private readonly evStart = { scene: '', path: '' };
   private readonly evLost = { reason: 'sight' as 'sight' | 'burst' };
@@ -222,9 +225,18 @@ export class ChaseSystem implements System {
     this.bed.setVolume(this.T.chaseMusicVolume, 0.5);
     this.peakLayer = ctx.audio.play(CHASE_AUDIO.peak, { loop: true, volume: 0 });
     this.peak = 0;
-    // fear keeps her going: her stamina drains slower while it runs
-    if (this.staminaDrain < 0) this.staminaDrain = ctx.player.tuning.staminaDrain;
-    ctx.player.tuning.staminaDrain = this.staminaDrain * this.T.chaseStamina;
+    // fear keeps her going: her stamina drains slower and comes back faster while it runs
+    const pt = ctx.player.tuning;
+    if (this.staminaDrain < 0) {
+      this.staminaDrain = pt.staminaDrain;
+      this.regen[0] = pt.regenWalk;
+      this.regen[1] = pt.regenIdle;
+      this.regen[2] = pt.regenCrouch;
+    }
+    pt.staminaDrain = this.staminaDrain * this.T.chaseStamina;
+    pt.regenWalk = this.regen[0] * this.T.chaseRegen;
+    pt.regenIdle = this.regen[1] * this.T.chaseRegen;
+    pt.regenCrouch = this.regen[2] * this.T.chaseRegen;
     this.evStart.scene = this.sceneId;
     this.evStart.path = def.path;
     ctx.events.emit('chase:start', this.evStart);
@@ -407,7 +419,8 @@ export class ChaseSystem implements System {
       this.finish('escaped', 2);
       return;
     }
-    if (this.mind.catchTest(this.dist, this.R)) this.caught(ctx);
+    // the catch is feet to feet in 3D: over the heap or the wall on its arc it cannot take her under it
+    if (this.mind.catchTest(Math.hypot(this.dist, this.feet.y - p.position.y), this.R)) this.caught(ctx);
   }
 
   /** The eater on the path at its progress, facing along it (toward her when close); its model with it. */
@@ -447,7 +460,11 @@ export class ChaseSystem implements System {
       if (result !== 'caught') this.presence?.release(ctx);
     }
     if (this.staminaDrain >= 0) {
-      ctx.player.tuning.staminaDrain = this.staminaDrain;
+      const pt = ctx.player.tuning;
+      pt.staminaDrain = this.staminaDrain;
+      pt.regenWalk = this.regen[0];
+      pt.regenIdle = this.regen[1];
+      pt.regenCrouch = this.regen[2];
       this.staminaDrain = -1;
     }
     if (result) {

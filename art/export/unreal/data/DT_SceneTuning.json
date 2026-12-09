@@ -5016,6 +5016,22 @@
     "Note": "and is all the way up from this near (the windows are a floor up)"
   },
   {
+    "Name": "2_7__chaseStamina",
+    "Scene": "2_7",
+    "Key": "chaseStamina",
+    "Value": 0.55,
+    "Unit": "ratio",
+    "Note": "her stamina drains at this share of its rate while it runs (~10 s of a full run, ~33 m)"
+  },
+  {
+    "Name": "2_7__chaseRegen",
+    "Scene": "2_7",
+    "Key": "chaseRegen",
+    "Value": 2,
+    "Unit": "ratio",
+    "Note": "and comes back this many times faster (fear): a winded spell lasts ~5 s and still loses her ground to it"
+  },
+  {
     "Name": "2_7__chaseMusicVolume",
     "Scene": "2_7",
     "Key": "chaseMusicVolume",
@@ -5064,6 +5080,86 @@
     "Note": "their strike to full on the shout"
   },
   {
+    "Name": "2_7__fogLiftNear",
+    "Scene": "2_7",
+    "Key": "fogLiftNear",
+    "Value": 1400,
+    "Unit": "cm",
+    "Note": "on the shout the fog thins toward the floods: its near end goes out to this (the night's 6)"
+  },
+  {
+    "Name": "2_7__fogLiftFar",
+    "Scene": "2_7",
+    "Key": "fogLiftFar",
+    "Value": 4000,
+    "Unit": "cm",
+    "Note": "and its far end (the night's 26): his doorway, 23 m from the corner, reads through it; the cull goes out with it"
+  },
+  {
+    "Name": "2_7__fogLift",
+    "Scene": "2_7",
+    "Key": "fogLift",
+    "Value": 1.4,
+    "Unit": "s",
+    "Note": "the lift's ease"
+  },
+  {
+    "Name": "2_7__shoutFov",
+    "Scene": "2_7",
+    "Key": "shoutFov",
+    "Value": 52,
+    "Unit": "deg",
+    "Note": "the shout: her eye's field of view narrows to this (a lens push onto the voice: he is about 23 m off, a lit figure in his door, not a speck)"
+  },
+  {
+    "Name": "2_7__shoutFovRate",
+    "Scene": "2_7",
+    "Key": "shoutFovRate",
+    "Value": 2.5,
+    "Unit": "Hz",
+    "Note": "the push's ease (1/s, exponential)"
+  },
+  {
+    "Name": "2_7__shoutLook",
+    "Scene": "2_7",
+    "Key": "shoutLook",
+    "Value": 1.6,
+    "Unit": "s",
+    "Note": "the shout turns her head: her look eased toward his door over this, in and out, never a lock (not when she is looking back at the eater)"
+  },
+  {
+    "Name": "2_7__shoutLookRate",
+    "Scene": "2_7",
+    "Key": "shoutLookRate",
+    "Value": 3.5,
+    "Unit": "Hz",
+    "Note": "how hard the look eases toward his door at the middle of shoutLook (1/s)"
+  },
+  {
+    "Name": "2_7__sideRain",
+    "Scene": "2_7",
+    "Key": "sideRain",
+    "Value": 0.3,
+    "Unit": "ratio",
+    "Note": "the side shot: the rain's opacity at this share of rainOpacity (the pair is the shot, not the weather)"
+  },
+  {
+    "Name": "2_7__sideFill",
+    "Scene": "2_7",
+    "Key": "sideFill",
+    "Value": 1.6,
+    "Unit": "ratio",
+    "Note": "the side shot's fill on her face: the beacon light's intensity once moved to mark ending_fill"
+  },
+  {
+    "Name": "2_7__sideFillReach",
+    "Scene": "2_7",
+    "Key": "sideFillReach",
+    "Value": 300,
+    "Unit": "cm",
+    "Note": "its reach (her face and the eater's underside, not the street)"
+  },
+  {
     "Name": "2_7__yankMin",
     "Scene": "2_7",
     "Key": "yankMin",
@@ -5083,7 +5179,7 @@
     "Name": "2_7__yankAt",
     "Scene": "2_7",
     "Key": "yankAt",
-    "Value": 16270,
+    "Value": 15790,
     "Unit": "cm",
     "Note": "her progress along the chase path where the grab comes if she gets there first (chase_catch: twenty yards from the light)"
   },

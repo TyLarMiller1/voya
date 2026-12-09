@@ -446,5 +446,37 @@
     },
     "ScreenReachCm": 0,
     "Note": "the warm spill of the radio on the counter at his left hand (sets.json okoye_shop row radio); tuning okoyeKeyRadioOff when he clicks it off"
+  },
+  {
+    "Name": "2_7__okoye_flood",
+    "Scene": "2_7",
+    "Rig": "okoye_flood",
+    "Fill": {
+      "R": 1,
+      "G": 0.74,
+      "B": 0.44
+    },
+    "Direction": {
+      "X": 0,
+      "Y": 0.5,
+      "Z": 1
+    },
+    "Wrap": 0.25,
+    "Body": 0.4,
+    "FaceFromCm": 150,
+    "FaceFullCm": 162,
+    "HasScreen": false,
+    "ScreenLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "ScreenColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0
+    },
+    "ScreenReachCm": 0,
+    "Note": "Okoye on his step under his two floodlights (theChase.ts: its gain follows the floods, low at the corner, full on the shout): a hard warm top key on his head, shoulders, rig and the front of his coat, so he stands out of the doorway's dark as a lit figure from the corner"
   }
 ]

@@ -10,6 +10,7 @@
       "Z": 85
     },
     "RadiusCm": 35,
+    "HeightCm": 0,
     "Prompt": "Examine",
     "Examine": "test_examine_photo",
     "Sound": "",
@@ -30,6 +31,7 @@
       "Z": 100
     },
     "RadiusCm": 60,
+    "HeightCm": 0,
     "Prompt": "Locked",
     "Examine": "",
     "Sound": "sfx.door.locked",
@@ -50,6 +52,7 @@
       "Z": 105
     },
     "RadiusCm": 35,
+    "HeightCm": 0,
     "Prompt": "Throw the switch",
     "Examine": "",
     "Sound": "sfx.fuse.switch",
@@ -70,6 +73,7 @@
       "Z": 115
     },
     "RadiusCm": 30,
+    "HeightCm": 0,
     "Prompt": "Start the patrol",
     "Examine": "",
     "Sound": "sfx.fuse.switch",
@@ -90,6 +94,7 @@
       "Z": 110
     },
     "RadiusCm": 55,
+    "HeightCm": 0,
     "Prompt": "Pry the boards",
     "Examine": "",
     "Sound": "sfx.fuse.switch",
@@ -110,6 +115,7 @@
       "Z": 75
     },
     "RadiusCm": 50,
+    "HeightCm": 0,
     "Prompt": "Vault",
     "Examine": "",
     "Sound": "",
@@ -130,6 +136,7 @@
       "Z": 110
     },
     "RadiusCm": 45,
+    "HeightCm": 0,
     "Prompt": "Go back through",
     "Examine": "",
     "Sound": "sfx.fuse.switch",
@@ -150,6 +157,7 @@
       "Z": 115
     },
     "RadiusCm": 30,
+    "HeightCm": 0,
     "Prompt": "Stop the patrol",
     "Examine": "",
     "Sound": "sfx.fuse.switch",
@@ -170,6 +178,7 @@
       "Z": 76
     },
     "RadiusCm": 26,
+    "HeightCm": 0,
     "Prompt": "Turn it up",
     "Examine": "",
     "Sound": "sfx.p1.crt_knob",
@@ -190,6 +199,7 @@
       "Z": 105
     },
     "RadiusCm": 30,
+    "HeightCm": 0,
     "Prompt": "Push",
     "Examine": "",
     "Sound": "sfx.p1.barricade",
@@ -210,6 +220,7 @@
       "Z": 78.2
     },
     "RadiusCm": 32,
+    "HeightCm": 0,
     "Prompt": "Try the power",
     "Examine": "",
     "Sound": "",
@@ -230,6 +241,7 @@
       "Z": 147
     },
     "RadiusCm": 14,
+    "HeightCm": 0,
     "Prompt": "Look",
     "Examine": "",
     "Sound": "",
@@ -250,6 +262,7 @@
       "Z": 139
     },
     "RadiusCm": 22,
+    "HeightCm": 0,
     "Prompt": "Take your suit",
     "Examine": "",
     "Sound": "sfx.apt.suit.take",
@@ -270,6 +283,7 @@
       "Z": 142
     },
     "RadiusCm": 7,
+    "HeightCm": 0,
     "Prompt": "Check the deadbolt",
     "Examine": "",
     "Sound": "sfx.apt.lock.bolt",
@@ -290,6 +304,7 @@
       "Z": 102
     },
     "RadiusCm": 7,
+    "HeightCm": 0,
     "Prompt": "Check the lock",
     "Examine": "",
     "Sound": "sfx.apt.lock.knob",
@@ -310,6 +325,7 @@
       "Z": 162
     },
     "RadiusCm": 7,
+    "HeightCm": 0,
     "Prompt": "Check the chain",
     "Examine": "",
     "Sound": "sfx.apt.lock.chain",
@@ -330,6 +346,7 @@
       "Z": 130
     },
     "RadiusCm": 26,
+    "HeightCm": 0,
     "Prompt": "Check them again",
     "Examine": "",
     "Sound": "",
@@ -350,6 +367,7 @@
       "Z": 125
     },
     "RadiusCm": 20,
+    "HeightCm": 0,
     "Prompt": "Unlock the door",
     "Examine": "",
     "Sound": "",
@@ -370,6 +388,7 @@
       "Z": 150
     },
     "RadiusCm": 75,
+    "HeightCm": 0,
     "Prompt": "Go in",
     "Examine": "",
     "Sound": "",
@@ -390,6 +409,7 @@
       "Z": 101.5
     },
     "RadiusCm": 17,
+    "HeightCm": 0,
     "Prompt": "Take",
     "Examine": "",
     "Sound": "sfx.shop.set_down",
@@ -410,6 +430,7 @@
       "Z": 102
     },
     "RadiusCm": 45,
+    "HeightCm": 0,
     "Prompt": "Repair",
     "Examine": "",
     "Sound": "sfx.shop.set_down",
@@ -430,6 +451,7 @@
       "Z": 99
     },
     "RadiusCm": 8,
+    "HeightCm": 0,
     "Prompt": "Ring",
     "Examine": "",
     "Sound": "sfx.shop.counter_bell",
@@ -450,6 +472,7 @@
       "Z": 105
     },
     "RadiusCm": 35,
+    "HeightCm": 0,
     "Prompt": "Open",
     "Examine": "",
     "Sound": "sfx.door.locked",
@@ -470,6 +493,7 @@
       "Z": 205
     },
     "RadiusCm": 60,
+    "HeightCm": 0,
     "Prompt": "Unlock the door",
     "Examine": "",
     "Sound": "sfx.1_3.keys",
@@ -490,6 +514,7 @@
       "Z": 85
     },
     "RadiusCm": 45,
+    "HeightCm": 0,
     "Prompt": "Talk",
     "Examine": "",
     "Sound": "",
@@ -510,6 +535,7 @@
       "Z": 100
     },
     "RadiusCm": 45,
+    "HeightCm": 0,
     "Prompt": "Talk",
     "Examine": "",
     "Sound": "",
@@ -530,6 +556,7 @@
       "Z": 85
     },
     "RadiusCm": 45,
+    "HeightCm": 0,
     "Prompt": "Talk",
     "Examine": "",
     "Sound": "ui.interact",
@@ -550,6 +577,7 @@
       "Z": 100
     },
     "RadiusCm": 45,
+    "HeightCm": 0,
     "Prompt": "Talk",
     "Examine": "",
     "Sound": "ui.interact",
@@ -570,6 +598,7 @@
       "Z": 135
     },
     "RadiusCm": 45,
+    "HeightCm": 0,
     "Prompt": "Talk",
     "Examine": "",
     "Sound": "ui.interact",
@@ -590,6 +619,7 @@
       "Z": 145
     },
     "RadiusCm": 45,
+    "HeightCm": 0,
     "Prompt": "Talk",
     "Examine": "",
     "Sound": "ui.interact",
@@ -610,6 +640,7 @@
       "Z": 80
     },
     "RadiusCm": 12,
+    "HeightCm": 0,
     "Prompt": "Found it",
     "Examine": "",
     "Sound": "",
@@ -630,6 +661,7 @@
       "Z": 95
     },
     "RadiusCm": 12,
+    "HeightCm": 0,
     "Prompt": "Found it",
     "Examine": "",
     "Sound": "",
@@ -650,6 +682,7 @@
       "Z": 97
     },
     "RadiusCm": 20,
+    "HeightCm": 0,
     "Prompt": "Take the plates",
     "Examine": "",
     "Sound": "sfx.1_4.plates",
@@ -670,6 +703,7 @@
       "Z": 80
     },
     "RadiusCm": 60,
+    "HeightCm": 0,
     "Prompt": "Set the plates",
     "Examine": "",
     "Sound": "sfx.1_4.plates",
@@ -690,6 +724,7 @@
       "Z": 100
     },
     "RadiusCm": 10,
+    "HeightCm": 0,
     "Prompt": "Look at the badge",
     "Examine": "",
     "Sound": "",
@@ -710,6 +745,7 @@
       "Z": 100
     },
     "RadiusCm": 30,
+    "HeightCm": 0,
     "Prompt": "Open the fridge",
     "Examine": "",
     "Sound": "sfx.1_4.fridge",
@@ -730,6 +766,7 @@
       "Z": 100
     },
     "RadiusCm": 30,
+    "HeightCm": 0,
     "Prompt": "Open the fridge",
     "Examine": "",
     "Sound": "sfx.1_4.fridge",
@@ -750,6 +787,7 @@
       "Z": 80
     },
     "RadiusCm": 60,
+    "HeightCm": 0,
     "Prompt": "Put the squash down",
     "Examine": "",
     "Sound": "sfx.1_4.squash",
@@ -770,6 +808,7 @@
       "Z": 115
     },
     "RadiusCm": 45,
+    "HeightCm": 0,
     "Prompt": "Step outside",
     "Examine": "",
     "Sound": "sfx.1_4.door",
@@ -790,6 +829,7 @@
       "Z": 100
     },
     "RadiusCm": 12,
+    "HeightCm": 0,
     "Prompt": "Switch the kettle on",
     "Examine": "",
     "Sound": "sfx.apt.kettle.on",
@@ -810,6 +850,7 @@
       "Z": 96
     },
     "RadiusCm": 9,
+    "HeightCm": 0,
     "Prompt": "Pour the tea",
     "Examine": "",
     "Sound": "",
@@ -830,6 +871,7 @@
       "Z": 142
     },
     "RadiusCm": 5,
+    "HeightCm": 0,
     "Prompt": "Check the deadbolt",
     "Examine": "",
     "Sound": "sfx.apt.lock.bolt",
@@ -850,6 +892,7 @@
       "Z": 102
     },
     "RadiusCm": 5,
+    "HeightCm": 0,
     "Prompt": "Check the lock",
     "Examine": "",
     "Sound": "sfx.apt.lock.knob",
@@ -870,6 +913,7 @@
       "Z": 162
     },
     "RadiusCm": 5,
+    "HeightCm": 0,
     "Prompt": "Check the chain",
     "Examine": "",
     "Sound": "sfx.apt.lock.chain",
@@ -890,6 +934,7 @@
       "Z": 70
     },
     "RadiusCm": 75,
+    "HeightCm": 0,
     "Prompt": "Lie down",
     "Examine": "",
     "Sound": "",
@@ -910,6 +955,7 @@
       "Z": 100
     },
     "RadiusCm": 12,
+    "HeightCm": 0,
     "Prompt": "Switch the kettle on",
     "Examine": "",
     "Sound": "sfx.apt.kettle.on",
@@ -930,6 +976,7 @@
       "Z": 96
     },
     "RadiusCm": 9,
+    "HeightCm": 0,
     "Prompt": "Pour the tea",
     "Examine": "",
     "Sound": "",
@@ -950,6 +997,7 @@
       "Z": 142
     },
     "RadiusCm": 5,
+    "HeightCm": 0,
     "Prompt": "Check the deadbolt",
     "Examine": "",
     "Sound": "sfx.apt.lock.bolt",
@@ -970,6 +1018,7 @@
       "Z": 102
     },
     "RadiusCm": 5,
+    "HeightCm": 0,
     "Prompt": "Check the lock",
     "Examine": "",
     "Sound": "sfx.apt.lock.knob",
@@ -990,6 +1039,7 @@
       "Z": 162
     },
     "RadiusCm": 5,
+    "HeightCm": 0,
     "Prompt": "Check the chain",
     "Examine": "",
     "Sound": "sfx.apt.lock.chain",
@@ -1010,6 +1060,7 @@
       "Z": 147
     },
     "RadiusCm": 14,
+    "HeightCm": 0,
     "Prompt": "Straighten the photo",
     "Examine": "",
     "Sound": "",
@@ -1030,6 +1081,7 @@
       "Z": 78.2
     },
     "RadiusCm": 32,
+    "HeightCm": 0,
     "Prompt": "Try the power",
     "Examine": "",
     "Sound": "sfx.apt.tv.power",
@@ -1050,6 +1102,7 @@
       "Z": 130
     },
     "RadiusCm": 26,
+    "HeightCm": 0,
     "Prompt": "Check the locks",
     "Examine": "",
     "Sound": "sfx.apt.locks.recheck",
@@ -1070,6 +1123,7 @@
       "Z": 155
     },
     "RadiusCm": 12,
+    "HeightCm": 0,
     "Prompt": "Look through the peephole",
     "Examine": "",
     "Sound": "",
@@ -1090,6 +1144,7 @@
       "Z": 70
     },
     "RadiusCm": 75,
+    "HeightCm": 0,
     "Prompt": "Sit down",
     "Examine": "",
     "Sound": "",
@@ -1110,6 +1165,7 @@
       "Z": 34
     },
     "RadiusCm": 14,
+    "HeightCm": 0,
     "Prompt": "Pull the plug",
     "Examine": "",
     "Sound": "sfx.apt.plug.yank",
@@ -1130,6 +1186,7 @@
       "Z": 5
     },
     "RadiusCm": 80,
+    "HeightCm": 0,
     "Prompt": "Look",
     "Examine": "",
     "Sound": "",
@@ -1150,6 +1207,7 @@
       "Z": 2
     },
     "RadiusCm": 25,
+    "HeightCm": 0,
     "Prompt": "Look",
     "Examine": "",
     "Sound": "",
@@ -1170,6 +1228,7 @@
       "Z": 6
     },
     "RadiusCm": 30,
+    "HeightCm": 0,
     "Prompt": "Turn it over",
     "Examine": "",
     "Sound": "",
@@ -1190,6 +1249,7 @@
       "Z": 112
     },
     "RadiusCm": 30,
+    "HeightCm": 0,
     "Prompt": "Tune",
     "Examine": "",
     "Sound": "sfx.shop.set_down",
@@ -1210,6 +1270,7 @@
       "Z": 34
     },
     "RadiusCm": 16,
+    "HeightCm": 0,
     "Prompt": "Turn it off at the wall",
     "Examine": "",
     "Sound": "sfx.fuse.switch",
@@ -1230,6 +1291,7 @@
       "Z": 115
     },
     "RadiusCm": 30,
+    "HeightCm": 0,
     "Prompt": "Open",
     "Examine": "",
     "Sound": "",
@@ -1250,6 +1312,7 @@
       "Z": 6
     },
     "RadiusCm": 15,
+    "HeightCm": 0,
     "Prompt": "Look",
     "Examine": "",
     "Sound": "",
@@ -1270,6 +1333,7 @@
       "Z": 98.5
     },
     "RadiusCm": 15,
+    "HeightCm": 0,
     "Prompt": "Take",
     "Examine": "",
     "Sound": "sfx.shop.set_down",
@@ -1290,6 +1354,7 @@
       "Z": 105
     },
     "RadiusCm": 45,
+    "HeightCm": 0,
     "Prompt": "Open",
     "Examine": "",
     "Sound": "sfx.2_6.door.open",
@@ -1310,6 +1375,7 @@
       "Z": 80
     },
     "RadiusCm": 40,
+    "HeightCm": 0,
     "Prompt": "Photograph",
     "Examine": "",
     "Sound": "",
@@ -1330,6 +1396,7 @@
       "Z": 110
     },
     "RadiusCm": 30,
+    "HeightCm": 0,
     "Prompt": "Open",
     "Examine": "",
     "Sound": "sfx.2_6.locker",
@@ -1350,6 +1417,7 @@
       "Z": 152
     },
     "RadiusCm": 30,
+    "HeightCm": 0,
     "Prompt": "Read",
     "Examine": "",
     "Sound": "",
@@ -1370,6 +1438,7 @@
       "Z": 5.5
     },
     "RadiusCm": 30,
+    "HeightCm": 0,
     "Prompt": "Pick up",
     "Examine": "",
     "Sound": "",
@@ -1390,6 +1459,7 @@
       "Z": 100
     },
     "RadiusCm": 50,
+    "HeightCm": 75,
     "Prompt": "Vault",
     "Examine": "",
     "Sound": "",

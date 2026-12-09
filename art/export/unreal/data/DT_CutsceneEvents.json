@@ -19540,7 +19540,7 @@
     "Image": "",
     "Color": "",
     "Value": 0,
-    "Duration": 10,
+    "Duration": 7,
     "Ease": "inOut",
     "HasFrom": true,
     "From": {
@@ -19567,20 +19567,20 @@
       "Location": {
         "X": 4138,
         "Y": 4708.3,
-        "Z": 37
+        "Z": 40
       },
       "Rotation": {
-        "Pitch": 78.0284,
-        "Yaw": -49.0615,
+        "Pitch": 80.8838,
+        "Yaw": 159.1932,
         "Roll": 0
       },
       "LookAt": {
-        "X": 4153.7,
-        "Y": 4690.2,
-        "Z": 150
+        "X": 4123,
+        "Y": 4714,
+        "Z": 140
       },
-      "FovH": 72.9346,
-      "FovV": 58
+      "FovH": 44.3556,
+      "FovV": 34
     },
     "Location": {
       "X": 0,
@@ -20397,42 +20397,42 @@
     "HasFrom": true,
     "From": {
       "Location": {
-        "X": 4484.7,
-        "Y": 4964.9,
-        "Z": 30
+        "X": 4165,
+        "Y": 4985,
+        "Z": 60
       },
       "Rotation": {
-        "Pitch": 4.2557,
-        "Yaw": -138.9695,
+        "Pitch": 6.483,
+        "Yaw": -96.1155,
         "Roll": 0
       },
       "LookAt": {
-        "X": 4160.3,
-        "Y": 4682.6,
-        "Z": 62
+        "X": 4135,
+        "Y": 4705,
+        "Z": 92
       },
-      "FovH": 49.32,
-      "FovV": 38
+      "FovH": 46.8471,
+      "FovV": 36
     },
     "HasTo": true,
     "To": {
       "Location": {
-        "X": 4458.3,
-        "Y": 4941.9,
-        "Z": 32
+        "X": 4163,
+        "Y": 4962,
+        "Z": 62
       },
       "Rotation": {
-        "Pitch": 4.343,
-        "Yaw": -138.9724,
+        "Pitch": 6.6193,
+        "Yaw": -96.2178,
         "Roll": 0
       },
       "LookAt": {
-        "X": 4160.3,
-        "Y": 4682.6,
-        "Z": 62
+        "X": 4135,
+        "Y": 4705,
+        "Z": 92
       },
-      "FovH": 46.8471,
-      "FovV": 36
+      "FovH": 44.3556,
+      "FovV": 34
     },
     "Location": {
       "X": 0,
@@ -20606,6 +20606,148 @@
     "Color": "",
     "Value": 0.5,
     "Duration": 0,
+    "Ease": "",
+    "HasFrom": false,
+    "From": {
+      "Location": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "Rotation": {
+        "Pitch": 0,
+        "Yaw": 0,
+        "Roll": 0
+      },
+      "LookAt": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "FovH": 0,
+      "FovV": 0
+    },
+    "HasTo": false,
+    "To": {
+      "Location": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "Rotation": {
+        "Pitch": 0,
+        "Yaw": 0,
+        "Roll": 0
+      },
+      "LookAt": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "FovH": 0,
+      "FovV": 0
+    },
+    "Location": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Pose": "",
+    "Spawn": "",
+    "FadeOut": -1,
+    "FadeIn": -1,
+    "Payload": "",
+    "On": false,
+    "Auto": false
+  },
+  {
+    "Name": "2_7_ending_side_clear",
+    "Cutscene": "2_7_ending",
+    "Time": 10,
+    "Do": "post",
+    "Mode": "",
+    "Id": "",
+    "Asset": "",
+    "Action": "",
+    "Param": "chromaBleed",
+    "Key": "",
+    "Event": "",
+    "Text": "",
+    "Image": "",
+    "Color": "",
+    "Value": 0.3,
+    "Duration": 0.6,
+    "Ease": "",
+    "HasFrom": false,
+    "From": {
+      "Location": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "Rotation": {
+        "Pitch": 0,
+        "Yaw": 0,
+        "Roll": 0
+      },
+      "LookAt": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "FovH": 0,
+      "FovV": 0
+    },
+    "HasTo": false,
+    "To": {
+      "Location": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "Rotation": {
+        "Pitch": 0,
+        "Yaw": 0,
+        "Roll": 0
+      },
+      "LookAt": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "FovH": 0,
+      "FovV": 0
+    },
+    "Location": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Pose": "",
+    "Spawn": "",
+    "FadeOut": -1,
+    "FadeIn": -1,
+    "Payload": "",
+    "On": false,
+    "Auto": false
+  },
+  {
+    "Name": "2_7_ending_side_tape",
+    "Cutscene": "2_7_ending",
+    "Time": 10,
+    "Do": "post",
+    "Mode": "",
+    "Id": "",
+    "Asset": "",
+    "Action": "",
+    "Param": "tapeDamage",
+    "Key": "",
+    "Event": "",
+    "Text": "",
+    "Image": "",
+    "Color": "",
+    "Value": 0.2,
+    "Duration": 0.6,
     "Ease": "",
     "HasFrom": false,
     "From": {

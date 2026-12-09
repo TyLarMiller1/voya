@@ -661,6 +661,13 @@ export interface InteractableDef {
    * never hides it, while a wall or a closed door in between does.
    */
   radius: number;
+  /**
+   * A tall object (a wall top to vault, a door): it spans `height` metres up from `pos`, and the
+   * look cone aims at the point of that span level with the view ray (nearest the line of sight),
+   * so the prompt shows looking level from close to it as well as looking down from further back.
+   * Default 0: the point. Unreal: DT_Interactables.HeightCm.
+   */
+  height?: number;
   prompt: string;
   examine?: string;
   /**
