@@ -18,13 +18,13 @@ No score threshold and no repeated review rounds.
 
 ### From the FEEL reviews (rounds 8-10)
 - 1.3: close-range surfaces (KEEP OUT hoarding, tarp, the shop's side, under the scaffold) are flat. They need texture work in the shared city atlas.
-- 1.3: Jump 1, Leah's own reflection should stay in the door glass when the figure appears (round 10 fix worker; check it).
-- 1.3: the alley figure reads as a lamp from 20 m; it needs a rim light (round 10 fix worker).
-- 1.3: the barrier line across Main at x 42.6 is unlit (round 10 fix worker).
-- 1.7: the slam figure's hit frame; palms on glass, a print left behind (round 10 fix worker).
+- 1.3: Jump 1, Leah's own reflection should stay in the door glass when the figure appears (fixed in round 10; check it in playtest).
+- 1.3: the alley figure reads as a lamp from 20 m; it needs a rim light (fixed in round 10: `alley_wash`; check it in playtest).
+- 1.3: the barrier line across Main at x 42.6 is unlit (fixed in round 10: hazard band and pool; check it in playtest).
+- 1.7: the slam figure's hit frame; palms on glass, a print left behind (fixed in round 10: re-keyed take, glass smear; check it in playtest).
 - 1.7: at the suit burst, the full-screen static surge dominates and the suit looks small.
-- 1.7 / 1.5 / 1.6: pacing gaps (round 10 fix worker).
-- 1.8: the dawn reads as night.
+- 1.7 / 1.5 / 1.6: pacing gaps (fixed in round 10; check it in playtest).
+- 1.8: the dawn reads as night (lifted in round 10; check it in playtest).
 - A sound pass on real speakers; every sound level so far is measured headless.
 
 ### Art (ART reviews)

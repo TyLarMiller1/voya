@@ -10306,6 +10306,9 @@ async function longNightKnockAndGlass(browser) {
       s.beatT = 14.9;
     });
     const glass = await until(page, () => window.__game.scenes.current.glassBleed.level > 0.6, null, WAIT * 2);
+    // The escalation's beats may ease her look (beatLookAssist); a player at the window looks back out.
+    await aim(page, at, target);
+    await frames(page, 2);
     const seen = await page.evaluate(() => {
       const g = window.__game, cam = g.activeCamera;
       const m = g.scenes.current.scene.getObjectByName('bleed:bleed_glass');
