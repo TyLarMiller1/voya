@@ -394,9 +394,10 @@ async function menusAndSubtitles(browser) {
     const p = document.querySelector('#menu .notice .nt-prompt');
     return { text: p?.textContent ?? '', vis: p ? getComputedStyle(p).visibility : '', want: window.__game.data.ui.title.noticePrompt };
   });
+  // the upper bound allows a slow runner's frames (the CI runners measured 5.2-5.5 s); the floor is the rule
   check(
     'the notice holds ~4 s before it can be dismissed, then shows PRESS ANY KEY (ui.json)',
-    readySecs >= 3.95 && readySecs < 5 && prompt.vis === 'visible' && prompt.text.includes(prompt.want),
+    readySecs >= 3.95 && readySecs < 7 && prompt.vis === 'visible' && prompt.text.includes(prompt.want),
     JSON.stringify({ readySecs, ...prompt }),
   );
   await shot(page, 'start-notice-ready.png');
@@ -4283,7 +4284,10 @@ async function stayBrightTvAndLockRecheck(browser) {
   await page.evaluate(() => window.__game.cutscenes.skip({ fade: false }));
   await inPlay(page);
   await page.evaluate(() => { const g = window.__game; g.dialogue.stop('main'); });
-  await until(page, () => window.__game.flags.get('1_1_broadcast_over') === true);
+  // the broadcast runs on game time: on a slow runner it takes well over WAIT of wall time, and a
+  // press before it is over only answers POWER LOCKED (never MUTE), so give it time and say so
+  const broadcastOver = await until(page, () => window.__game.flags.get('1_1_broadcast_over') === true, undefined, WAIT * 3);
+  check('1.1 the broadcast ends before the TV is pressed', broadcastOver);
   // 1.6 m in front of the screen, looking at it (the prompt shows within 2 m)
   await page.evaluate(() => {
     const g = window.__game;
@@ -6494,19 +6498,31 @@ async function staleSaveAndFrameStats(browser) {
   const page = await newPage(browser, 'engine-r6');
   await stubPointerLock(page);
   await page.goto(`${BASE}?debug=1`);
-  // the first scene in "order" with no file in this build that has a built scene before it
+  // Every scene in "order" has a file now, so the check hides one: the last scene in "order"
+  // (not the end card or the title backdrop) with a built scene before it is made to read as
+  // unbuilt in the page (scenes.has patched on the title card, then the card is shown again,
+  // so CONTINUE is resolved against the build without it: a save outliving a deploy).
   await until(page, () => !!window.__game?.data?.scenes?.order);
-  const stale = await page.evaluate(() => {
+  const pickStale = () => {
     const g = window.__game;
     const order = g?.data?.scenes?.order;
     if (!order) return null;
-    for (let k = 1; k < order.length; k++) if (order[k] !== 'end' && !g.scenes.has(order[k]) && order.slice(0, k).some((id) => g.scenes.has(id))) return order[k];
+    const backdrop = g.data.scenes.titleBackdrop;
+    for (let k = order.length - 1; k >= 1; k--) if (order[k] !== 'end' && order[k] !== backdrop && order.slice(0, k).some((id) => g.scenes.has(id))) return order[k];
     return 'none';
-  });
+  };
+  const stale = await page.evaluate(pickStale);
   await page.evaluate((id) =>
     localStorage.setItem('distortedLight.save.v1', JSON.stringify({ v: 2, scene: id, spawn: 'nowhere', checkpoint: 'cp', objective: 'none_such', flags: { smokeR6: true }, savedAt: 1 })), stale,
   );
   await page.goto(`${BASE}?debug=1`);
+  await onTitle(page);
+  await page.evaluate((id) => {
+    const scenes = window.__game.scenes;
+    const has = scenes.has.bind(scenes);
+    scenes.has = (s) => s !== id && has(s);
+  }, stale);
+  await page.evaluate(() => window.__game.game.toTitle());
   await onTitle(page);
   const plan = await page.evaluate((id) => {
     const g = window.__game;
@@ -6515,7 +6531,7 @@ async function staleSaveAndFrameStats(browser) {
     for (let k = order.indexOf(id) - 1; k >= 0 && !want; k--) if (g.scenes.has(order[k])) want = order[k];
     return { stale: id, want, items: [...document.querySelectorAll('#menu .items button')].map((b) => b.dataset.action) };
   }, stale);
-  if (stale === 'none') check('engine r6: every scene in order is built: the stale-save check needs an unbuilt scene id', false, JSON.stringify(plan));
+  if (stale === 'none') check('engine r6: no scene in order to stand in for an unbuilt one', false, JSON.stringify(plan));
   check('a save for a scene with no file still offers CONTINUE (it resolves to an earlier built scene)', !!plan.want && plan.items.join() === 'continue,new,settings', JSON.stringify(plan));
   await page.keyboard.press('Enter'); // CONTINUE is focused
   const playing = await inPlay(page);
