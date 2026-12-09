@@ -20,15 +20,39 @@ Takes (30 fps):
                       height in the idle's first pose: the legs push first, the spine unrolls
                       from the hips up, the hands leave the floor and drop to hang, the head
                       comes up last. Its end pose is A_SoulEater_Idle's first frame.
+  A_SoulEater_Loom    6 s loop (2.7: Leah down on her back under it): bent over a person on the
+                      ground from the hips, the spine and neck curled down, the face ~1.3 m up and
+                      ~0.55 m in front of its feet (her chest's height on the pavement plus a
+                      metre), the long arms hanging down either side of her, the hands open and
+                      turned in; a slow breathing sway, the head drifting.
+  A_SoulEater_PeelOpen 4 s one-shot from the Loom's first pose: the head opens along the seam.
+                      The two halves of the hood (`peel`, bones head_peel_l / head_peel_r: vertical
+                      hinges at the back of the head) swing back PEEL_OPEN degrees and curl, the
+                      inner petals (`maw`, head_peel_inner_0..3) open behind them in a second
+                      layer, the head swells HEAD_GROW; the throat and its rings of teeth show,
+                      lit from inside. Its last frame is held.
+
+The head's opening (2.7):
+  peel       the hood's front, split from the body along the seam (x = 0, between PEEL_Z): two
+             halves, double-sided (M_SoulEater_Peel), the inside dark flesh.
+  maw        the throat (a funnel into the head), the gums, three rings of teeth (12, 10, 8
+             teeth) on bones teeth_ring_0..2 (parent head; local +Y out of the face: the runtime
+             spins them about it, no take keys them), four inner petals; double-sided
+             (M_SoulEater_Maw, T_SoulEaterMaw_D: teeth, gum, flesh, throat).
+  maw_glow   a 10-triangle disc deep in the throat at GLOW_Y, its own light baked in
+             (`_ps1baked`: setFigureGlow lights it with the screens); the maw's vertex colours
+             carry the light falling from it (bright at the throat, dark at the lips).
 
 Writes (paths from the repository root):
   art/source/SK_SoulEater.blend
-  art/textures/T_SoulEater_D.png
+  art/textures/T_SoulEater_D.png, art/textures/T_SoulEaterMaw_D.png
   art/export/unreal/SK_SoulEater.fbx
   public/assets/models/SK_SoulEater.glb
-  art/previews/SK_SoulEater_{front,threequarter,side,back}.png, SK_SoulEater_Unfold_{t00,t05,t10}.png
+  art/previews/SK_SoulEater_{front,threequarter,side,back}.png, SK_SoulEater_Unfold_{t00,t05,t10}.png,
+  SK_SoulEater_Loom_{side,threequarter}.png, SK_SoulEater_PeelOpen_{t10,t20,t40}.png
 Mesh names the game relies on: screen_front, screen_back (as on the figure), the body's
-"_ps1baked" glow (setFigureGlow).
+"_ps1baked" glow (setFigureGlow), peel, maw, maw_glow. Bones: the figure's, plus head_peel_l/r,
+head_peel_inner_0..3, teeth_ring_0..2. Under 3,000 triangles in all.
 """
 
 import math
@@ -213,6 +237,511 @@ def unfold_arms(ao, t):
 
 
 # ---------------------------------------------------------------------------
+# the ending (2.7): the head that peels open, the rings of teeth, the light inside
+# ---------------------------------------------------------------------------
+#
+# The hood's front (the face's place, the seam down its middle) is cut out of the body into its
+# own mesh `peel`, split down the seam into two halves on hinge bones head_peel_l / head_peel_r
+# (vertical hinges at the hood's cheeks: the halves open outward like doors, then curl back).
+# Under it, the mesh `maw` (built here, in the eater's frame): four inner petals of wet pale
+# membrane (head_peel_inner_0..3: top, the figure's left, bottom, right; hinged on the rim of
+# the opening, they fold out and back over it), the throat behind them running back into the
+# head, and three rings of teeth in it (teeth_ring_0..2, outermost first; each bone's local Y
+# runs out of the face along the throat's axis: the game spins them about it, alternate rings
+# the other way, and no take keys them), and `maw_glow` at the bottom of the throat: the disc
+# the scene gives pale static (BaseScene.liveScreen) so the teeth are lit from deep inside.
+# The maw and the peel carry `_ps1baked` like the body: the inner light baked as a cold pale
+# glow brightest down the throat and on the teeth's tips, scaled at runtime by setFigureGlow.
+
+MAW_TEX = 128
+M_TEETH = (0, 0, 64, 32)       # ivory, darker at the root
+M_GUM = (64, 0, 128, 32)       # wet dark gum
+M_FLESH = (0, 32, 128, 96)     # the inner petals: pale grey membrane, veins, wet
+M_THROAT = (0, 96, 128, 128)   # the throat: dark at the rim to pale down its depth (v runs back)
+
+PEEL_Y = -0.055                # hood faces in front of this (and in PEEL_Z) are the peel
+PEEL_Z = (1.968, 2.168)
+PEEL_HINGE_X = 0.056           # the outer halves' hinges, at the hood's cheeks
+PEEL_HINGE_Y = -0.05
+MAW_C = Vector((0.0, -0.06, 2.066))   # the opening's centre (the throat's axis runs back +Y from it)
+THROAT = [(-0.034, 0.92), (0.0, 0.74), (0.03, 0.5)]   # (y, scale of the rim) rings behind the rim
+RINGS = [(-0.046, 0.043, 12, 0.026), (-0.018, 0.035, 10, 0.022), (0.012, 0.026, 8, 0.016)]   # (y, radius, teeth, length)
+GLOW_Y = 0.036
+
+
+def peel_bones():
+    """The extra bones (eater rest frame): the two outer hinges, the four inner hinges, the three rings."""
+    out = []
+    for side, sx in (('l', 1.0), ('r', -1.0)):
+        x = sx * PEEL_HINGE_X
+        out.append((f'head_peel_{side}', 'head', (x, PEEL_HINGE_Y, PEEL_Z[0]), (x, PEEL_HINGE_Y, PEEL_Z[1]), 0.0))
+    return out
+
+
+def inner_bones(rim):
+    """Inner petal k's hinge: on the rim at its middle (angle k*90 from the top), along the rim's tangent."""
+    out = []
+    for k in range(4):
+        a = k * math.pi / 2
+        p = rim_at(rim, a)
+        t = (rim_at(rim, a + 0.05) - rim_at(rim, a - 0.05)).normalized()
+        out.append((f'head_peel_inner_{k}', 'head', tuple(p), tuple(p + t * 0.04), 0.0))
+    return out
+
+
+def ring_bones():
+    return [(f'teeth_ring_{k}', 'head', (0.0, y, MAW_C.z), (0.0, y - 0.04, MAW_C.z), 0.0) for k, (y, _r, _n, _l) in enumerate(RINGS)]
+
+
+def split_peel(body):
+    """
+    Cut the hood's front out of the body into the object `peel`, split down x = 0 into the two
+    halves (weighted wholly to head_peel_l / head_peel_r). Returns (peel, hole): the hole's rim
+    in the body as a list of points round MAW_C.
+    """
+    import bmesh
+    me = body.data
+    head_g = body.vertex_groups['head'].index
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    dl = bm.verts.layers.deform.active
+
+    def in_peel(f):
+        c = f.calc_center_median()
+        return all(v[dl].get(head_g, 0.0) >= 0.9 for v in f.verts) and c.y < PEEL_Y and PEEL_Z[0] < c.z < PEEL_Z[1]
+    sel = [f for f in bm.faces if in_peel(f)]
+    geom = list({e for f in sel for e in f.edges}) + list({v for f in sel for v in f.verts}) + sel
+    bmesh.ops.bisect_plane(bm, geom=geom, plane_co=(0, 0, 0), plane_no=(1, 0, 0), dist=1e-6)
+    sel = [f for f in bm.faces if in_peel(f)]
+    bmesh.ops.split(bm, geom=sel, use_only_faces=False)
+    sel = [f for f in bm.faces if in_peel(f)]
+    mid = list({e for f in sel for e in f.edges if all(abs(v.co.x) < 1e-5 for v in e.verts)})
+    bmesh.ops.split_edges(bm, edges=mid)
+    for f in bm.faces:
+        f.select = in_peel(f)
+    bm.to_mesh(me)
+    bm.free()
+    me.update()
+    for o in bpy.context.view_layer.objects:
+        o.select_set(o is body)
+    bpy.context.view_layer.objects.active = body
+    bpy.ops.object.mode_set(mode='EDIT')
+    bpy.ops.mesh.separate(type='SELECTED')
+    bpy.ops.object.mode_set(mode='OBJECT')
+    peel = [o for o in bpy.context.selected_objects if o is not body][0]
+    peel.name = 'peel'
+    peel.data.name = 'peel'
+    # the halves to their hinges
+    gl = peel.vertex_groups.new(name='head_peel_l')
+    gr = peel.vertex_groups.new(name='head_peel_r')
+    side = {}
+    for p in peel.data.polygons:
+        s = 1 if p.center.x > 0 else -1
+        for i in p.vertices:
+            side[i] = s
+    for v in peel.data.vertices:
+        for g in list(v.groups):
+            peel.vertex_groups[g.group].remove([v.index])
+        (gl if side.get(v.index, 1) > 0 else gr).add([v.index], 1.0, 'REPLACE')
+    for g in list(peel.vertex_groups):
+        if g.name not in ('head_peel_l', 'head_peel_r'):
+            peel.vertex_groups.remove(g)
+    # the hole's rim left in the body
+    bm = bmesh.new()
+    bm.from_mesh(body.data)
+    rim = []
+    for e in bm.edges:
+        if len(e.link_faces) == 1:
+            for v in e.verts:
+                if v.co.y < PEEL_Y + 0.03 and PEEL_Z[0] - 0.03 < v.co.z < PEEL_Z[1] + 0.03 and abs(v.co.x) < 0.09:
+                    rim.append(v.co.copy())
+    bm.free()
+    uniq = []
+    for p in rim:
+        if all((p - q).length > 1e-5 for q in uniq):
+            uniq.append(p)
+    uniq.sort(key=lambda p: math.atan2(p.x, p.z - MAW_C.z))
+    return peel, uniq
+
+
+def rim_at(rim, a):
+    """The hole's rim at angle a round MAW_C (0 = the top, +pi/2 = the figure's left, +X), interpolated."""
+    def ang(p):
+        return math.atan2(p.x, p.z - MAW_C.z)
+    a = math.atan2(math.sin(a), math.cos(a))
+    pts = sorted(rim, key=ang)
+    for i in range(len(pts)):
+        p, q = pts[i], pts[(i + 1) % len(pts)]
+        a0, a1 = ang(p), ang(q)
+        if i == len(pts) - 1:
+            a1 += 2 * math.pi
+            aa = a if a >= a0 else a + 2 * math.pi
+        else:
+            aa = a
+        if a0 <= aa <= a1:
+            t = (aa - a0) / max(1e-6, a1 - a0)
+            return p.lerp(q, t)
+    return pts[0].copy()
+
+
+def paint_maw(path):
+    P = ck.Painter(MAW_TEX, seed=27)
+    # teeth: ivory going grey-brown at the root (v 0 is the root), hairline cracks
+    P.gradient_v(M_TEETH, '#d8d2bc', '#5a4e40')
+    P.noise(M_TEETH, 3, 0.12)
+    for x in range(2, 64, 5):
+        P.vline(M_TEETH, x, 0.75, 1, 4, 26)
+    # gum: dark, wet, a few pale glints
+    P.fill(M_GUM, '#2a1a1c')
+    P.noise(M_GUM, 4, 0.25)
+    P.speckle(M_GUM, 0.08, 0.9)
+    # the membrane of the inner petals: pale cold grey, veined, darker toward the rim (v 0)
+    P.gradient_v(M_FLESH, '#a8aca6', '#3c3a3a')
+    P.noise(M_FLESH, 6, 0.16)
+    P.noise(M_FLESH, 2, 0.08)
+    reg = P.region(M_FLESH)
+    h, w = reg.shape[:2]
+    for k in range(9):
+        x = int(4 + k * 14 + P.rng.integers(0, 5))
+        for y in range(h):
+            xx = int(x + 3 * math.sin(y * 0.17 + k))
+            if 0 <= xx < w and P.rng.random() < 0.85:
+                reg[y, xx] *= 0.62
+    P.speckle(M_FLESH, 0.06, 0.5)
+    # the throat: black at the rim, a cold pale glow down its depth
+    P.gradient_v(M_THROAT, '#c8dcd8', '#0c0c0e')
+    P.noise(M_THROAT, 4, 0.15)
+    P.posterize(48)
+    return P.save(path, 'T_SoulEaterMaw_D')
+
+
+def build_maw(rim):
+    """The inner petals, the throat and the rings of teeth (one mesh, `maw`); the glow disc (`maw_glow`)."""
+    b = ck.Builder(atlas=MAW_TEX)
+    C = MAW_C
+    N = 16
+
+    def ring_pts(scale, y):
+        out = []
+        for j in range(N):
+            a = j / N * 2 * math.pi
+            p = rim_at(rim, a)
+            q = C + (p - C) * scale
+            q.y = y if y is not None else p.y + 0.004
+            out.append(q)
+        return out
+    # the throat: from just inside the hole's rim back into the head
+    rings = [ring_pts(1.0, None)] + [ring_pts(s, y) for y, s in THROAT]
+    ids = [[b.vert(p, {'head': 1.0}) for p in r] for r in rings]
+    for i in range(len(rings) - 1):
+        for j in range(N):
+            j1 = (j + 1) % N
+            q = [ids[i][j], ids[i][j1], ids[i + 1][j1], ids[i + 1][j]]
+            v0, v1 = i / (len(rings) - 1), (i + 1) / (len(rings) - 1)
+            b.face(q, [b.uv(M_THROAT, j / N, v0), b.uv(M_THROAT, (j + 1) / N, v0), b.uv(M_THROAT, (j + 1) / N, v1), b.uv(M_THROAT, j / N, v1)])
+    # the teeth: a band of gum on each ring, the teeth raked inward and swept round (lamprey)
+    for k, (y, rad, n, ln) in enumerate(RINGS):
+        bone = f'teeth_ring_{k}'
+        W = {bone: 1.0}
+        sweep = 0.5 if k % 2 == 0 else -0.5
+        g_in, g_out = [], []
+        for j in range(n * 2):
+            a = j / (n * 2) * 2 * math.pi
+            d = Vector((math.sin(a), 0, math.cos(a)))
+            g_in.append(b.vert(C + Vector((0, y - C.y, 0)) + d * (rad - 0.004), W))
+            g_out.append(b.vert(C + Vector((0, y - C.y + 0.006, 0)) + d * (rad + 0.004), W))
+        for j in range(n * 2):
+            j1 = (j + 1) % (n * 2)
+            b.face([g_out[j], g_out[j1], g_in[j1], g_in[j]], [b.uv(M_GUM, j / (2 * n), 0), b.uv(M_GUM, (j + 1) / (2 * n), 0), b.uv(M_GUM, (j + 1) / (2 * n), 1), b.uv(M_GUM, j / (2 * n), 1)])
+        for j in range(n):
+            a = (j + 0.5) / n * 2 * math.pi
+            d = Vector((math.sin(a), 0, math.cos(a)))
+            t = Vector((math.cos(a), 0, -math.sin(a)))
+            base = C + Vector((0, y - C.y, 0)) + d * rad
+            wd = 2 * math.pi * rad / n * 0.42
+            b1 = b.vert(base - t * wd, W)
+            b2 = b.vert(base + t * wd, W)
+            b3 = b.vert(base + Vector((0, 0.007, 0)), W)
+            tip = b.vert(base - d * ln + t * (ln * sweep) + Vector((0, 0.006, 0)), W)
+            u0 = (j % 4) / 4
+            for q in ((b1, b2, tip), (b2, b3, tip), (b3, b1, tip)):
+                b.face(q, [b.uv(M_TEETH, u0, 0), b.uv(M_TEETH, u0 + 0.25, 0), b.uv(M_TEETH, u0 + 0.125, 1)])
+    # the inner petals: each a quarter of the opening, from the rim to a tip at the middle,
+    # bowed out a little (a closed bud under the hood)
+    for k in range(4):
+        W = {f'head_peel_inner_{k}': 1.0}
+        a0 = k * math.pi / 2 - math.pi / 4
+        arc = [rim_at(rim, a0 + s / 4 * math.pi / 2) for s in range(5)]
+        arc = [C + (p - C) * 0.97 + Vector((0, 0.006, 0)) for p in arc]
+        tip = C + Vector((0, -0.034, 0))
+        midp = [p.lerp(tip, 0.55) + Vector((0, -0.006, 0)) for p in arc]
+        ra = [b.vert(p, W) for p in arc]
+        rm = [b.vert(p, W) for p in midp]
+        rt = b.vert(tip + Vector((0.0, 0.0, 0.0)), W)
+        for s in range(4):
+            u0, u1 = s / 4, (s + 1) / 4
+            b.face([ra[s], ra[s + 1], rm[s + 1], rm[s]], [b.uv(M_FLESH, u0, 0), b.uv(M_FLESH, u1, 0), b.uv(M_FLESH, u1, 0.55), b.uv(M_FLESH, u0, 0.55)])
+            b.face([rm[s], rm[s + 1], rt], [b.uv(M_FLESH, u0, 0.55), b.uv(M_FLESH, u1, 0.55), b.uv(M_FLESH, (u0 + u1) / 2, 1)])
+    maw = b.to_object('maw')
+    # the glow disc at the bottom of the throat, facing out (UVs 0..1: the scene's static)
+    g = ck.Builder(atlas=MAW_TEX)
+    cen = g.vert(C + Vector((0, GLOW_Y - C.y, 0)), {'head': 1.0})
+    sc = THROAT[-1][1] * 1.05
+    ring = []
+    for j in range(10):
+        a = j / 10 * 2 * math.pi
+        p = rim_at(rim, a)
+        q = C + (p - C) * sc
+        q.y = GLOW_Y
+        ring.append((g.vert(q, {'head': 1.0}), (0.5 + 0.5 * math.sin(a), 0.5 + 0.5 * math.cos(a))))
+    for j in range(10):
+        (i0, uv0), (i1, uv1) = ring[j], ring[(j + 1) % 10]
+        g.face([cen, i1, i0], [(0.5, 0.5), uv1, uv0])
+    glow = g.to_object('maw_glow')
+    return maw, glow
+
+
+def orient_faces(ob, toward):
+    """Wind every face of ob so its normal points toward `toward(face centre)` (a direction)."""
+    import bmesh
+    bm = bmesh.new()
+    bm.from_mesh(ob.data)
+    flip = [f for f in bm.faces if f.normal.dot(toward(f.calc_center_median())) < 0]
+    bmesh.ops.reverse_faces(bm, faces=flip)
+    bm.to_mesh(ob.data)
+    bm.free()
+    ob.data.update()
+
+
+def bake_maw_light(maw, glow):
+    """
+    The light inside, as the body's `_ps1baked`: a cold pale glow from the disc at the bottom of
+    the throat, strongest down the throat and on the teeth (their tips most), the inner petals'
+    insides faint; the vertex colours dark (the maw takes little of the street's light).
+    """
+    src = MAW_C + Vector((0, GLOW_Y - MAW_C.y - 0.01, 0))
+    for ob, base in ((maw, 0.35), (glow, 1.0)):
+        me = ob.data
+        at = me.attributes.get('_ps1baked') or me.attributes.new('_ps1baked', 'FLOAT_VECTOR', 'POINT')
+        for i, v in enumerate(me.vertices):
+            d = (v.co - src).length
+            k = min(2.5, 0.012 / (d * d + 0.004)) if ob is maw else 2.0
+            at.data[i].vector = (0.62 * k, 0.74 * k, 0.78 * k)
+        ca = me.color_attributes.get('Col') or me.color_attributes.new('Col', 'BYTE_COLOR', 'CORNER')
+        me.color_attributes.active_color = ca
+        me.attributes.active_color = ca
+        for d in ca.data:
+            d.color = (base, base, base, 1.0)
+
+
+def peel_material(src):
+    """M_SoulEater_Peel: the body's material, double-sided (the halves show their insides as they open)."""
+    m = src.copy()
+    m.name = 'M_SoulEater_Peel'
+    m.use_backface_culling = False
+    return m
+
+
+def maw_material(img):
+    m = ck.make_material('M_SoulEater_Maw', img)
+    m.use_backface_culling = False
+    return m
+
+
+# ---- the takes ----
+
+LOOM_SECONDS = 6.0
+LOOM_DROP = 0.14           # the hips' drop (knees bent astride her)
+LOOM_SPINE = (40.0, 30.0, 16.0)
+LOOM_NECK = (-14.0, 4.0)   # neck_01 lifts the head to her face, the head tips down onto it
+LOOM_WRIST = (0.3, -0.74, 0.4)   # the wrists low either side of her, reaching down
+LOOM_POLE = (1.0, 0.25, 0.8)
+PEEL_SECONDS = 4.0
+PEEL_OPEN = 128.0          # the outer halves' swing (deg)
+PEEL_CURL = 24.0           # and their curl back over the cheeks
+INNER_OPEN = 112.0         # the inner petals' fold out over the rim
+HEAD_GROW = 1.4           # the head swells as it opens
+
+
+def loom_pose(t, extra=None):
+    """Astride her, bent at the waist over her; head about a metre over her face; breathing slow."""
+    rots, locs = idle_pose(0.0)
+    br = math.sin(2 * math.pi * t / LOOM_SECONDS)
+    br2 = math.sin(2 * math.pi * t * 2 / LOOM_SECONDS + 0.7)
+    a, g = _leg(LOOM_DROP)
+    spread = 9.0
+    pre = []
+    for side, sx in (('l', 1.0), ('r', -1.0)):
+        pre += [
+            ('thigh_' + side, (0, 1, 0), sx * spread),
+            ('thigh_' + side, (1, 0, 0), -a),
+            ('calf_' + side, (1, 0, 0), a + g),
+            ('foot_' + side, (1, 0, 0), -g),
+            ('foot_' + side, (0, 1, 0), -sx * spread),
+        ]
+    e = extra or {}
+    bend = [
+        ('spine_01', (1, 0, 0), LOOM_SPINE[0] + 1.2 * br),
+        ('spine_02', (1, 0, 0), LOOM_SPINE[1] + 1.6 * br),
+        ('spine_03', (1, 0, 0), LOOM_SPINE[2] - 1.0 * br),
+        ('neck_01', (1, 0, 0), LOOM_NECK[0] + e.get('neck', 0.0)),
+        ('head', (1, 0, 0), LOOM_NECK[1] + 2.0 * br2 + e.get('head', 0.0)),
+        ('head', (0, 1, 0), 7.0 + 2.5 * br + e.get('cock', 0.0)),
+    ]
+    locs = dict(locs)
+    locs['pelvis'] = (0.0, 0.16, -LOOM_DROP)
+    return pre + list(rots) + bend, locs
+
+
+def loom_arms(ao, t, spread=0.0):
+    bpy.context.view_layer.update()
+    for side, sx in (('l', 1.0), ('r', -1.0)):
+        w = Vector((LOOM_WRIST[0] * sx * (1 + spread), LOOM_WRIST[1], LOOM_WRIST[2]))
+        sf._place_arm(ao, side, tuple(w), (LOOM_POLE[0] * sx, LOOM_POLE[1], LOOM_POLE[2]))
+        bpy.context.view_layer.update()
+        sf._turn_to(ao, f'hand_{side}', Vector((0.2 * sx, -0.55, -1.0)), 1.0)
+        bpy.context.view_layer.update()
+
+
+def set_local(ao, bone, axis, deg):
+    """A bone's local rotation (its own frame: Y along the bone), absolute."""
+    from mathutils import Quaternion
+    pb = ao.pose.bones[bone]
+    pb.rotation_mode = 'QUATERNION'
+    pb.rotation_quaternion = Quaternion(Vector(axis), math.radians(deg)) @ pb.rotation_quaternion
+    bpy.context.view_layer.update()
+
+
+INNER_SIGN = {}
+
+
+def open_petals(ao, outer, inner, quiver=0.0):
+    """outer, inner: 0 shut .. 1 open. The halves swing out on their hinges and curl back; the inner petals fold out over the rim."""
+    for side, sx in (('l', 1.0), ('r', -1.0)):
+        set_local(ao, f'head_peel_{side}', (0, 1, 0), sx * (PEEL_OPEN * outer + quiver))
+        set_local(ao, f'head_peel_{side}', (0, 0, 1), -sx * PEEL_CURL * outer * outer)
+    for k in range(4):
+        s = INNER_SIGN.get(k, 1.0)
+        set_local(ao, f'head_peel_inner_{k}', (0, 1, 0), s * (INNER_OPEN * inner + quiver * 0.7 * (1 if k % 2 else -1)))
+
+
+def peel_k(t):
+    u = t
+    seam = _ease(u / 0.6) * 0.06               # the seam parts: a crack of light
+    outer = seam + _ease((u - 0.6) / 1.4) * 0.94
+    inner = _ease((u - 1.6) / 1.4)
+    push = _ease((u - 0.4) / 2.6)              # the head pushes down toward her
+    grow = _ease((u - 1.0) / 2.4)
+    quiver = (2.5 * math.sin(u * 37.0) * min(1.0, max(0.0, (u - 0.6) / 0.4))) if u < 3.6 else 0.0
+    return outer, inner, push, grow, quiver
+
+
+def peel_pose(t):
+    outer, inner, push, grow, quiver = peel_k(t)
+    rots, locs = loom_pose(0.0, {'neck': 10.0 * push, 'head': 8.0 * push, 'cock': -5.0 * push})
+    g = 1.0 + (HEAD_GROW - 1.0) * grow
+    return rots, locs, {'head': (g, g, g)}
+
+
+def peel_post(ao, t):
+    loom_arms(ao, 0.0, spread=0.08 * peel_k(t)[3])
+    outer, inner, _push, _grow, quiver = peel_k(t)
+    open_petals(ao, outer, inner, quiver)
+
+
+def calibrate_inner(ao, maw):
+    """Pick each inner hinge's sign so the petal's tip first moves out of the face (-Y)."""
+    for k in range(4):
+        pb = ao.pose.bones[f'head_peel_inner_{k}']
+        bone_axis = (pb.tail - pb.head).normalized()
+        tip = MAW_C + Vector((0, -0.034, 0))
+        h = Vector(pb.head)
+        from mathutils import Matrix
+        R = Matrix.Rotation(math.radians(20), 3, bone_axis)
+        moved = h + R @ (tip - h)
+        INNER_SIGN[k] = 1.0 if moved.y < tip.y else -1.0
+
+
+def key_take(ao, name, seconds, pose_fn, post=None, loop=False):
+    """One-shot (loop False: the last key is the pose at `seconds`) or loop; the teeth rings never keyed."""
+    skip = tuple(f'teeth_ring_{k}' for k in range(len(RINGS)))
+    if loop:
+        return ck.key_idle(ao, name, seconds, 30, pose_fn, step=2, post=post, skip=skip)
+    times = [f / 30 for f in range(0, int(round(seconds * 30)) + 1)]
+    it = iter(times)
+    cur = [0.0]
+
+    def pose(_t):
+        cur[0] = next(it)
+        return pose_fn(cur[0])
+    return ck.key_idle(ao, name, seconds, 30, pose, step=1, skip=skip, post=(lambda a, _t: post(a, cur[0])) if post else None)
+
+
+#: the maw's triangles come out of the legs and feet (the hands, the head, the shoulders are the read)
+EATER_LADDER = [
+    (('foot_', 'ball_'), 0.5),
+    (('calf_',), 0.6),
+    (('thigh_',), 0.75),
+]
+
+
+def face_world(ao, at=None):
+    """MAW_C (or `at`, rest frame) as the posed head carries it (armature space)."""
+    bpy.context.view_layer.update()
+    pb = ao.pose.bones['head']
+    M = pb.matrix @ pb.bone.matrix_local.inverted()
+    return M @ (at if at is not None else MAW_C)
+
+
+def report_loom(ao, loom, peel_take):
+    """Build log: where the face is (the opening's centre, armature space) in the Loom and at the PeelOpen's end, and how high the wrists are."""
+    sc = bpy.context.scene
+    for act, f in ((loom, 0), (peel_take, int(round(PEEL_SECONDS * 30)))):
+        ao.animation_data.action = act
+        sc.frame_set(f)
+        p = face_world(ao)
+        hl = ao.pose.bones['hand_l'].head
+        print(f'[{NAME}] {act.name} frame {f}: face at ({p.x:.3f}, {p.y:.3f}, {p.z:.3f}), left wrist at ({hl.x:.3f}, {hl.y:.3f}, {hl.z:.3f})')
+
+
+def preview_face(ao, path):
+    """Leah's eye view: from on her back under it, looking up into the face (320 x 240), the maw lit from inside."""
+    sc = bpy.context.scene
+    p = face_world(ao)
+    up = face_world(ao, MAW_C + Vector((0, 0, 0.1))) - p
+    cam_d = bpy.data.cameras.new('FaceCam')
+    cam_d.lens = 55
+    cam = bpy.data.objects.new('FaceCam', cam_d)
+    sc.collection.objects.link(cam)
+    eye = Vector((0.0, p.y + 0.12, 0.18))
+    cam.location = eye
+    cam.rotation_euler = (p - eye).to_track_quat('-Z', 'Y').to_euler()
+    ld = bpy.data.lights.new('MawLight', 'POINT')
+    ld.energy = 0.8
+    ld.color = (0.75, 0.9, 0.95)
+    ld.shadow_soft_size = 0.02
+    lo = bpy.data.objects.new('MawLight', ld)
+    sc.collection.objects.link(lo)
+    lo.location = face_world(ao, MAW_C + Vector((0, GLOW_Y - MAW_C.y - 0.01, 0)))
+    kd = bpy.data.lights.new('Street', 'AREA')
+    kd.energy = 40
+    kd.size = 3
+    ko = bpy.data.objects.new('Street', kd)
+    sc.collection.objects.link(ko)
+    ko.location = Vector((1.5, -3.0, 4.0))
+    ko.rotation_euler = (p - ko.location).to_track_quat('-Z', 'Y').to_euler()
+    old = sc.camera
+    sc.camera = cam
+    sc.render.resolution_x, sc.render.resolution_y = 320, 240
+    sc.render.filepath = path
+    _ = up
+    bpy.ops.render.render(write_still=True)
+    sc.camera = old
+    for o in (cam, lo, ko):
+        bpy.data.objects.remove(o, do_unlink=True)
+
+
+# ---------------------------------------------------------------------------
 
 def main():
     bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -242,30 +771,58 @@ def main():
     for o in (body, scr_f, scr_b):
         warp_mesh(o)
 
-    ao = ck.make_armature(BONES)
-    ck.bind([body, scr_f, scr_b], ao)
-    ck.rebind_rest(ao, [body, scr_f, scr_b], [('upperarm_l', (0, 1, 0), -sf.A_POSE), ('upperarm_r', (0, 1, 0), sf.A_POSE)])
-    idle = ck.key_idle(ao, 'A_SoulEater_Idle', 12.0, 30, idle_pose, step=3, skip=('head',))
-    unfold = sf.key_once(ao, 'A_SoulEater_Unfold', UNFOLD_SECONDS, 30, unfold_pose, post=unfold_arms)
-    clear = ck.assert_hands_clear(ao, body, [scr_f, scr_b], [idle, unfold])
+    # the ending's head: the hood's front cut free (peel), the maw under it, the glow in it
+    peel, rim = split_peel(body)
+    peel.data.materials.clear()
+    peel.data.materials.append(peel_material(mat))
+    maw, glow = build_maw(rim)
+    to_front = lambda c: (MAW_C + Vector((0, -0.15, 0))) - c  # noqa: E731
+    orient_faces(maw, to_front)
+    orient_faces(glow, to_front)
+    maw_img = paint_maw(os.path.join(ROOT, 'art/textures/T_SoulEaterMaw_D.png'))
+    maw.data.materials.append(maw_material(maw_img))
+    glow.data.materials.append(maw.data.materials[0])
+    bake_maw_light(maw, glow)
+    meshes = [body, peel, maw, glow, scr_f, scr_b]
+    # the maw's triangles come out of the feet and legs (never the hands, the head or the shoulders)
+    after = ck.decimate_to_budget(meshes, pk.TRI_BUDGET, ladder=EATER_LADDER)
+    print(f'[{NAME}] decimated to {after} triangles')
+
+    bones = BONES + peel_bones() + inner_bones(rim) + ring_bones()
+    ao = ck.make_armature(bones)
+    ck.bind(meshes, ao)
+    ck.rebind_rest(ao, meshes, [('upperarm_l', (0, 1, 0), -sf.A_POSE), ('upperarm_r', (0, 1, 0), sf.A_POSE)])
+    calibrate_inner(ao, maw)
+    rings = tuple(f'teeth_ring_{k}' for k in range(len(RINGS)))
+    idle = ck.key_idle(ao, 'A_SoulEater_Idle', 12.0, 30, idle_pose, step=3, skip=('head',) + rings)
+    unfold = key_take(ao, 'A_SoulEater_Unfold', UNFOLD_SECONDS, unfold_pose, post=unfold_arms)
+    loom = key_take(ao, 'A_SoulEater_Loom', LOOM_SECONDS, loom_pose, post=loom_arms, loop=True)
+    peel_take = key_take(ao, 'A_SoulEater_PeelOpen', PEEL_SECONDS, peel_pose, post=peel_post)
+    takes = [idle, unfold, loom, peel_take]
+    clear = ck.assert_hands_clear(ao, body, [scr_f, scr_b], takes)
     print(f'[{NAME}] hands clear of the screens: {clear}')
+    report_loom(ao, loom, peel_take)
     ao.animation_data.action = idle
     sc.frame_start, sc.frame_end = 0, int(round(12.0 * 30))
 
     hb = max((body.matrix_world @ v.co).z for v in body.data.vertices)
-    tris = ck.tri_count(body) + ck.tri_count(scr_f) + ck.tri_count(scr_b)
-    print(f'[{NAME}] height {hb:.3f} m, seam {n_seam} points; triangles: body {ck.tri_count(body)}, total {tris}')
+    parts = {o.name: ck.tri_count(o) for o in meshes}
+    tris = sum(parts.values())
+    print(f'[{NAME}] height {hb:.3f} m, seam {n_seam} points; triangles: {parts}, total {tris}')
     assert tris < 3000, tris
 
-    objs = [ao, body, scr_f, scr_b]
+    objs = [ao] + meshes
     os.makedirs(os.path.join(ROOT, 'art/source'), exist_ok=True)
     ck.export_glb(os.path.join(ROOT, 'public/assets/models/SK_SoulEater.glb'), objs)
-    takes = pk.export_fbx_takes(os.path.join(ROOT, 'art/export/unreal/SK_SoulEater.fbx'), objs, ao, [idle, unfold])
-    pk.assert_takes(os.path.join(ROOT, 'art/export/unreal/SK_SoulEater.fbx'), ['A_SoulEater_Idle', 'A_SoulEater_Unfold'])
-    print(f'[{NAME}] FBX takes: {takes}')
+    names = ['A_SoulEater_Idle', 'A_SoulEater_Unfold', 'A_SoulEater_Loom', 'A_SoulEater_PeelOpen']
+    fbx_takes = pk.export_fbx_takes(os.path.join(ROOT, 'art/export/unreal/SK_SoulEater.fbx'), objs, ao, takes)
+    pk.assert_takes(os.path.join(ROOT, 'art/export/unreal/SK_SoulEater.fbx'), names)
+    print(f'[{NAME}] FBX takes: {fbx_takes}')
     img.filepath = '//../textures/T_SoulEater_D.png'
+    maw_img.filepath = '//../textures/T_SoulEaterMaw_D.png'
     ck.save_blend(os.path.join(ROOT, 'art/source/SK_SoulEater.blend'))
     img.filepath = tex_path
+    maw_img.filepath = os.path.join(ROOT, 'art/textures/T_SoulEaterMaw_D.png')
     if 'no-previews' not in FLAGS:
         sc.frame_set(0)
         ck.render_turnaround(1.25, 2.2, os.path.join(ROOT, 'art/previews/SK_SoulEater'), dist=4.0)
@@ -274,6 +831,13 @@ def main():
             sc.frame_set(int(round(tt * 30)))
             ck.render_turnaround(0.9, 2.2, os.path.join(ROOT, f'art/previews/SK_SoulEater_Unfold_t{int(tt * 10):02d}'), dist=4.0,
                                  views=[('threequarter', 50)])
+        ao.animation_data.action = loom
+        sc.frame_set(0)
+        ck.render_turnaround(0.9, 2.0, os.path.join(ROOT, 'art/previews/SK_SoulEater_Loom'), dist=3.6, views=[('side', 90), ('threequarter', 40)])
+        ao.animation_data.action = peel_take
+        for tt in (1.0, 2.0, 4.0):
+            sc.frame_set(int(round(tt * 30)))
+            preview_face(ao, os.path.join(ROOT, f'art/previews/SK_SoulEater_PeelOpen_t{int(tt * 10):02d}.png'))
         ao.animation_data.action = idle
         sc.frame_set(0)
     print(f'[{NAME}] done')

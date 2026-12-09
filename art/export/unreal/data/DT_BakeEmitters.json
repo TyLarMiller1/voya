@@ -2828,6 +2828,118 @@
     "Note": "the shop's light out through the glass: a warm pool on the footway, the step and the reveals in front of the window and the door"
   },
   {
+    "Name": "chase_route__night__flood_w",
+    "OwnerKind": "set",
+    "Owner": "chase_route",
+    "Variant": "night",
+    "Index": 0,
+    "Id": "flood_w",
+    "Location": {
+      "X": 5230,
+      "Y": 2880,
+      "Z": 400
+    },
+    "RadiusCm": 1600,
+    "Color": {
+      "R": 1.35,
+      "G": 1.2,
+      "B": 0.92
+    },
+    "Wrap": 0.2,
+    "HasDirection": false,
+    "Direction": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Falloff": 1.4,
+    "Note": ""
+  },
+  {
+    "Name": "chase_route__night__flood_e",
+    "OwnerKind": "set",
+    "Owner": "chase_route",
+    "Variant": "night",
+    "Index": 1,
+    "Id": "flood_e",
+    "Location": {
+      "X": 5230,
+      "Y": 3320,
+      "Z": 400
+    },
+    "RadiusCm": 1600,
+    "Color": {
+      "R": 1.35,
+      "G": 1.2,
+      "B": 0.92
+    },
+    "Wrap": 0.2,
+    "HasDirection": false,
+    "Direction": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Falloff": 1.4,
+    "Note": ""
+  },
+  {
+    "Name": "chase_route__night__okoye_doorway",
+    "OwnerKind": "set",
+    "Owner": "chase_route",
+    "Variant": "night",
+    "Index": 2,
+    "Id": "okoye_doorway",
+    "Location": {
+      "X": 5260,
+      "Y": 3285,
+      "Z": 130
+    },
+    "RadiusCm": 450,
+    "Color": {
+      "R": 0.95,
+      "G": 0.66,
+      "B": 0.34
+    },
+    "Wrap": 0.3,
+    "HasDirection": false,
+    "Direction": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Falloff": 1.8,
+    "Note": ""
+  },
+  {
+    "Name": "chase_route__night__cordon_beacons",
+    "OwnerKind": "set",
+    "Owner": "chase_route",
+    "Variant": "night",
+    "Index": 3,
+    "Id": "cordon_beacons",
+    "Location": {
+      "X": -2450,
+      "Y": 1900,
+      "Z": 140
+    },
+    "RadiusCm": 700,
+    "Color": {
+      "R": 0.22,
+      "G": 0.32,
+      "B": 0.85
+    },
+    "Wrap": 0.3,
+    "HasDirection": false,
+    "Direction": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Falloff": 1.6,
+    "Note": ""
+  },
+  {
     "Name": "curfew_route__night__pool_lamp_4_8",
     "OwnerKind": "set",
     "Owner": "curfew_route",

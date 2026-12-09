@@ -8,6 +8,8 @@ import { clonePS1 } from '../../rendering/ps1Material';
  * moved, everything else identical), shipped as public/assets/textures/faces/T_<Name>_<Expr>_D.png
  * and listed in assets.json as `tex.face.<key>.<expr>`; the neutral face is the character's own
  * atlas (T_<Name>_D, the GLB's). Characters: leah, peter, okoye, okoye_young, dana, mother.
+ * sad, smile and fear are painted for every one of them; `rolled` (the eyes rolled back, the
+ * whites under a heavy lid: 2.7's soul pull) only for Leah (`FACE_ONLY`).
  *
  * Use (scene code):
  *   readonly assets = [..., ...faceAssetIds('leah', 'peter')];   // preload the variants
@@ -29,16 +31,25 @@ import { clonePS1 } from '../../rendering/ps1Material';
  * Allocation-free after `for()`; set() is a beat-time call, not a per-frame one.
  *
  * Unreal: MI_<Name> exposes a texture parameter FaceTexture (T_<Name>_D default; T_<Name>_Sad_D,
- * _Smile_D, _Fear_D imported beside it), set from the Level Sequence by a material parameter
+ * _Smile_D, _Fear_D (and Leah's _Rolled_D) imported beside it), set from the Level Sequence by a material parameter
  * track per beat (or one 2x2 flipbook atlas and a FaceIndex scalar); the lid cue is the
  * LidsOverride float the EyeLids map describes (src/scenes/shared/eyelids.ts).
  */
 
-export const FACE_EXPRESSIONS = ['neutral', 'sad', 'smile', 'fear'] as const;
+export const FACE_EXPRESSIONS = ['neutral', 'sad', 'smile', 'fear', 'rolled'] as const;
 export type FaceExpression = (typeof FACE_EXPRESSIONS)[number];
 
 /** The eyelid opening each expression asks for (EyeLids.hold: 1 = the character's rest opening). */
-export const FACE_LIDS: Readonly<Record<FaceExpression, number>> = { neutral: 1, sad: 0.82, smile: 0.9, fear: 1.2 };
+export const FACE_LIDS: Readonly<Record<FaceExpression, number>> = { neutral: 1, sad: 0.82, smile: 0.9, fear: 1.2, rolled: 0.9 };
+
+/** Expressions painted for some characters only (asset id keys); the rest are painted for all. */
+export const FACE_ONLY: Readonly<Partial<Record<FaceExpression, readonly string[]>>> = { rolled: ['leah'] };
+
+/** Whether character `key` has a variant painted for `expr` (neutral: always). */
+export function hasFaceVariant(key: string, expr: FaceExpression): boolean {
+  const only = FACE_ONLY[expr];
+  return !only || only.includes(key);
+}
 
 /** Atlas name (T_<Name>_D) -> the character's key in the asset ids. */
 const FACE_KEYS: Readonly<Record<string, string>> = {
@@ -69,7 +80,7 @@ export function faceAssetId(key: string, expr: Exclude<FaceExpression, 'neutral'
 /** Every variant asset of these characters, for a scene's `assets` list (preloaded with the scene). */
 export function faceAssetIds(...keys: string[]): string[] {
   const out: string[] = [];
-  for (const k of keys) for (const e of FACE_EXPRESSIONS) if (e !== 'neutral') out.push(faceAssetId(k, e));
+  for (const k of keys) for (const e of FACE_EXPRESSIONS) if (e !== 'neutral' && hasFaceVariant(k, e)) out.push(faceAssetId(k, e));
   return out;
 }
 

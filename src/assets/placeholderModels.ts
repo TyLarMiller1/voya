@@ -1499,6 +1499,14 @@ export function isCollisionHull(name: string): boolean {
 }
 
 /**
+ * An optional part of an authored character (`opt_*`: Okoye's `opt_rig`, 2.7's signal rig): hidden
+ * when the GLB loads, like a hull; a scene that wants it sets the clone's mesh visible.
+ */
+export function isOptionalPart(name: string): boolean {
+  return name.startsWith('opt_');
+}
+
+/**
  * Move a geometry's UVs (whatever their range) onto `rect` (u0, v0, u1, v1) of the static
  * texture, keeping their orientation (idempotent: a screen already on a quarter maps onto
  * the same rect again). BaseScene.liveScreen uses it on a screen's own geometry copy.
@@ -1544,14 +1552,15 @@ const SCREEN_MESHES: Record<string, { rect: [number, number, number, number]; ga
  *  - `UCX_*` collision hulls (data for propColliders / Unreal's convex collision) are
  *    hidden, once, here. Every clone (getModel, addModel, placeProp) inherits it, so no
  *    scene hides them itself. Colliders do not depend on visibility (propColliders reads
- *    the hulls' geometry).
+ *    the hulls' geometry). `opt_*` meshes (a character's optional part, Okoye's `opt_rig`) too:
+ *    a scene shows its clone's part itself.
  * Anything else stays as convertObjectToPS1 made it.
  */
 export function prepareLoadedModel(root: THREE.Object3D): void {
   root.updateMatrixWorld(true);
   const screens: THREE.Mesh[] = [];
   root.traverse((o) => {
-    if (isCollisionHull(o.name)) o.visible = false;
+    if (isCollisionHull(o.name) || isOptionalPart(o.name)) o.visible = false;
     const mesh = o as THREE.Mesh;
     if (!mesh.isMesh) return;
     const geo = mesh.geometry;
@@ -1560,7 +1569,8 @@ export function prepareLoadedModel(root: THREE.Object3D): void {
       geo.setAttribute('ps1Baked', baked);
       geo.deleteAttribute('_ps1baked');
       const src = mesh.material as THREE.MeshLambertMaterial;
-      mesh.material = figureMaterial({ map: src.map, color: src.color, vertexColors: src.vertexColors });
+      // `side` carried over: SK_SoulEater's peel (its head's opening layers) is double-sided
+      mesh.material = figureMaterial({ map: src.map, color: src.color, vertexColors: src.vertexColors, side: src.side });
       src.dispose();
     }
     if (SCREEN_MESHES[mesh.name]) screens.push(mesh);

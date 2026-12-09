@@ -5070,6 +5070,318 @@
     "Note": ""
   },
   {
+    "Name": "chase_route__flood_pool__night__0",
+    "OwnerKind": "set",
+    "Owner": "chase_route",
+    "Id": "flood_pool",
+    "Variant": "night",
+    "Quad": 0,
+    "Color": "#fff0d0",
+    "Opacity": 0.5,
+    "Falloff": "radial",
+    "Location": {
+      "X": 5200,
+      "Y": 3100,
+      "Z": 16.3
+    },
+    "SizeCm": {
+      "X": 900,
+      "Y": 300
+    },
+    "Normal": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Up": {
+      "X": 1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Brightness": 1,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
+    "Note": "Okoye's floodlights blazing on his footway, across Main and onto the far footway: the light at the end of the street"
+  },
+  {
+    "Name": "chase_route__flood_pool__night__1",
+    "OwnerKind": "set",
+    "Owner": "chase_route",
+    "Id": "flood_pool",
+    "Variant": "night",
+    "Quad": 1,
+    "Color": "#fff0d0",
+    "Opacity": 0.5,
+    "Falloff": "radial",
+    "Location": {
+      "X": 4720,
+      "Y": 3100,
+      "Z": 1.2
+    },
+    "SizeCm": {
+      "X": 1400,
+      "Y": 900
+    },
+    "Normal": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Up": {
+      "X": 1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Brightness": 0.8,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
+    "Note": "Okoye's floodlights blazing on his footway, across Main and onto the far footway: the light at the end of the street"
+  },
+  {
+    "Name": "chase_route__flood_pool__night__2",
+    "OwnerKind": "set",
+    "Owner": "chase_route",
+    "Id": "flood_pool",
+    "Variant": "night",
+    "Quad": 2,
+    "Color": "#fff0d0",
+    "Opacity": 0.5,
+    "Falloff": "radial",
+    "Location": {
+      "X": 4220,
+      "Y": 3150,
+      "Z": 16.3
+    },
+    "SizeCm": {
+      "X": 1000,
+      "Y": 400
+    },
+    "Normal": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Up": {
+      "X": 1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Brightness": 0.45,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
+    "Note": "Okoye's floodlights blazing on his footway, across Main and onto the far footway: the light at the end of the street"
+  },
+  {
+    "Name": "chase_route__flood_facade__night__0",
+    "OwnerKind": "set",
+    "Owner": "chase_route",
+    "Id": "flood_facade",
+    "Variant": "night",
+    "Quad": 0,
+    "Color": "#fff0d0",
+    "Opacity": 0.3,
+    "Falloff": "radial",
+    "Location": {
+      "X": 5362,
+      "Y": 3100,
+      "Z": 260
+    },
+    "SizeCm": {
+      "X": 800,
+      "Y": 360
+    },
+    "Normal": {
+      "X": -1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Up": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Brightness": 1,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
+    "Note": "their spill back up his front, under the brackets"
+  },
+  {
+    "Name": "chase_route__doorway_spill__night__0",
+    "OwnerKind": "set",
+    "Owner": "chase_route",
+    "Id": "doorway_spill",
+    "Variant": "night",
+    "Quad": 0,
+    "Color": "#ffb060",
+    "Opacity": 0.42,
+    "Falloff": "radial",
+    "Location": {
+      "X": 5260,
+      "Y": 3285,
+      "Z": 16.3
+    },
+    "SizeCm": {
+      "X": 180,
+      "Y": 220
+    },
+    "Normal": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Up": {
+      "X": 1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Brightness": 1,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
+    "Note": "the shop light through the open door on the step and the footway"
+  },
+  {
+    "Name": "chase_route__cordon_beacon__night__0",
+    "OwnerKind": "set",
+    "Owner": "chase_route",
+    "Id": "cordon_beacon",
+    "Variant": "night",
+    "Quad": 0,
+    "Color": "#5a7cff",
+    "Opacity": 0.28,
+    "Falloff": "radial",
+    "Location": {
+      "X": -2450,
+      "Y": 1860,
+      "Z": 1.2
+    },
+    "SizeCm": {
+      "X": 500,
+      "Y": 900
+    },
+    "Normal": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Up": {
+      "X": 1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Brightness": 1,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
+    "Note": "the cordon's beacons on the wet road in front of it (the scene turns them)"
+  },
+  {
+    "Name": "chase_route__cordon_beacon__night__1",
+    "OwnerKind": "set",
+    "Owner": "chase_route",
+    "Id": "cordon_beacon",
+    "Variant": "night",
+    "Quad": 1,
+    "Color": "#5a7cff",
+    "Opacity": 0.28,
+    "Falloff": "radial",
+    "Location": {
+      "X": -1950,
+      "Y": 1860,
+      "Z": 16.3
+    },
+    "SizeCm": {
+      "X": 400,
+      "Y": 300
+    },
+    "Normal": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Up": {
+      "X": 1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Brightness": 0.7,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
+    "Note": "the cordon's beacons on the wet road in front of it (the scene turns them)"
+  },
+  {
+    "Name": "chase_route__cordon_beacon__night__2",
+    "OwnerKind": "set",
+    "Owner": "chase_route",
+    "Id": "cordon_beacon",
+    "Variant": "night",
+    "Quad": 2,
+    "Color": "#5a7cff",
+    "Opacity": 0.28,
+    "Falloff": "radial",
+    "Location": {
+      "X": -2950,
+      "Y": 1860,
+      "Z": 16.3
+    },
+    "SizeCm": {
+      "X": 400,
+      "Y": 300
+    },
+    "Normal": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Up": {
+      "X": 1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Brightness": 0.7,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
+    "Note": "the cordon's beacons on the wet road in front of it (the scene turns them)"
+  },
+  {
     "Name": "curfew_route__lamp_pools__night__0",
     "OwnerKind": "set",
     "Owner": "curfew_route",

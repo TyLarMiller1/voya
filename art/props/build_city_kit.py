@@ -37,6 +37,13 @@ Pieces (SM_<Name>; metres, Z up, the front faces -Y):
             SM_Barrier_Crowd, SM_RoadWorks, SM_Cone, SM_Scaffold_Bay, SM_Hoarding, SM_Hydrant,
             SM_TrashCan, SM_BinBags, SM_Newsbox, SM_Tree_Bare, SM_StreetSign_Main,
             SM_DoorGlass_Street (the glazed light in Leah's street door: emit_glass, SOCKET_Glass)
+  chase     (2.7, the route of 1.3 with its barriers shifted; sets.json chase_route)
+            SM_OkoyeRepair_Open (the door standing open, emit_doorway, SOCKET_Threshold),
+            SM_Scaffold_Collapsed (across Harlow: the crawl, 1.2 x 1.25 m; SOCKET_CrawlIn/Out),
+            SM_Fence_Torn (the lot's fence cut and peeled: the squeeze, 0.75 x 1.9 m),
+            SM_Barrier_Police (2.6 m panel, emit_beacon, SOCKET_Beacon), SM_LotWall (10 m, broken
+            to 1.0-1.2 m, the vault notch 0.85 m; SOCKET_Vault), SM_Floodlight (wall bracket,
+            emit_lamp, SOCKET_Light)
   decals    SM_Decal_Hopscotch, SM_Decal_Puddle_A, SM_Decal_Puddle_B (flat, 1.2 cm proud)
 
 Every solid piece carries UCX_<name>_NN boxes that hug what is seen; baked AO in the Col
@@ -761,6 +768,8 @@ OK_WIN_DEEP = 0.85    # the display's back (the painted shop), under BACKING_Y
 OK_LEAF_Y = 0.1       # the door leaf's face, back from the building line
 OK_LEAF_T = 0.05      # its thickness
 OK_DOOR_DEEP = 0.9    # the aisle card behind the door
+OK_OPEN_DEEP = 1.5    # SM_OkoyeRepair_Open: the lit vestibule behind the open door
+OK_OPEN_SWING = 78.0  # SM_OkoyeRepair_Open: the leaf swung in on its hinges (degrees)
 
 
 def okoye_display(m):
@@ -809,6 +818,48 @@ def okoye_display(m):
     unit((0.3, Dp - 0.12, shelf + 0.015 + 0.1), (0.34, 0.18, 0.2), H_RADIO, -6, 48)  # noqa: F405
 
 
+def okoye_door_open(m):
+    """
+    SM_OkoyeRepair_Open's door (2.7's last stretch: Okoye in the doorway with his rig on): the
+    leaf swung in OK_OPEN_SWING degrees on its hinges at DOOR_X1, the vestibule opened up to the
+    door's full width and OK_OPEN_DEEP deep, a worn floor carried in from the step, the aisle
+    painted at its back (H_DOORIN; the emit_doorway part in front of it, okoye_repair, is the
+    shop's light the scene burns there). The OPEN card goes with the leaf.
+    """
+    x0, x1, H = DOOR_X0, DOOR_X1, DOOR_H  # noqa: F405
+    L, T, Dp = OK_LEAF_Y, OK_LEAF_T, OK_OPEN_DEEP
+    m.use(KIT)  # noqa: F405
+    m.qn([V(x0, 0, 0), V(x0, L, 0), V(x0, L, H), V(x0, 0, H)], m.sub(K_TRIM, L, H), (1, 0, 0))  # noqa: F405
+    m.qn([V(x1, L, 0), V(x1, 0, 0), V(x1, 0, H), V(x1, L, H)], m.sub(K_TRIM, L, H), (-1, 0, 0))  # noqa: F405
+    m.qn([V(x0, 0, H), V(x1, 0, H), V(x1, L, H), V(x0, L, H)], m.sub(K_TRIM, x1 - x0, L), (0, 0, -1))  # noqa: F405
+    m.use(SHOP)  # noqa: F405
+    m.qn([V(x0, L, 0), V(x0, Dp, 0), V(x0, Dp, H), V(x0, L, H)], H_BOXWALL, (1, 0, 0))  # noqa: F405
+    m.qn([V(x1, Dp, 0), V(x1, L, 0), V(x1, L, H), V(x1, Dp, H)], H_BOXWALL, (-1, 0, 0))  # noqa: F405
+    m.qn([V(x0, Dp, 0), V(x1, Dp, 0), V(x1, Dp, H), V(x0, Dp, H)], H_DOORIN, (0, -1, 0))  # noqa: F405
+    m.use(KIT)  # noqa: F405
+    m.qn([V(x0, L, H), V(x1, L, H), V(x1, Dp, H), V(x0, Dp, H)], K_DARK, (0, 0, -1))  # noqa: F405
+    m.qn([V(x0, 0.2, 0.06), V(x1, 0.2, 0.06), V(x1, Dp, 0.06), V(x0, Dp, 0.06)], m.sub(K_STOOP, x1 - x0, Dp - 0.2), (0, 0, 1))  # noqa: F405
+    # the leaf: hinged at x1, swung in; the bottom panel and kick plate, the stiles and glass above
+    R = pk.rot_z(-OK_OPEN_SWING)
+    hinge = V(x1 - 0.02, L + T / 2, 0)
+    Wl = x1 - x0 - 0.03
+    m.use(SHOP)  # noqa: F405
+    for z0, z1, face, seed in ((0.01, 0.92, H_PANEL, 71), (0.92, H - 0.01, H_STILE, 72)):  # noqa: F405
+        c = hinge + R @ V(-Wl / 2, 0, (z0 + z1) / 2)
+        m.box(c, (Wl, T, z1 - z0), {'-y': face, '+y': face, '+x': H_STILE, '-x': H_STILE, '+z': H_STILE, '-z': H_STILE}, rot=R, by_size=False, seed=seed)  # noqa: F405
+    m.use(KIT)  # noqa: F405
+    for side in (-1, 1):
+        c = hinge + R @ V(-Wl / 2, side * (T / 2 + 0.002), 1.47)
+        m.box(c, (Wl - 0.22, 0.004, 0.94), K_DARK, rot=R, by_size=False, seed=73 + side)  # noqa: F405
+    m.use(SHOP)  # noqa: F405
+    # the brass pull on the lock stile, now out in the vestibule; the bell on its spring overhead
+    pa, pb = hinge + R @ V(-Wl + 0.055, -0.06, 0.96), hinge + R @ V(-Wl + 0.055, -0.06, 1.34)
+    m.cyl(pa, pb, 0.014, 6, H_BRASS, caps=True)  # noqa: F405
+    bx = x1 - 0.32
+    m.cyl(V(bx, 0.42, H - 0.02), V(bx, 0.42, H - 0.13), 0.018, 6, H_BRASS, caps=True, r1=0.055)  # noqa: F405
+    return hinge + R @ V(-Wl, 0, 0)
+
+
 def okoye_door(m):
     """
     Okoye's door (DOOR_X0..DOOR_X1, 0..DOOR_H): a timber frame to the leaf, set OK_LEAF_Y back;
@@ -851,7 +902,7 @@ def okoye_door(m):
     m.cyl(V(bx, 0.34, 1.93), V(bx, 0.34, 1.82), 0.018, 6, H_BRASS, caps=True, r1=0.055)  # noqa: F405
 
 
-def okoye_repair(mats, coll):
+def okoye_repair(mats, coll, open_=False):
     """
     Okoye's Repair: a 6 m front under two rendered storeys. A display window 0.85 m deep (sets
     and radios on a baize bed and a shelf, the lit shop painted behind them: okoye_display),
@@ -859,8 +910,10 @@ def okoye_repair(mats, coll):
     the OPEN card hanging behind it and the aisle beyond: okoye_door), the lightbox sign
     (emit_sign: OKOYE'S REPAIR, the second R dead for eighteen years), a TV . RADIO blade sign
     on an iron bracket. The display and the door are on T_CityShop_D (M_CityShop).
+    open_: SM_OkoyeRepair_Open, the same front with its door standing open (okoye_door_open) and
+    emit_doorway, the shop's light in the vestibule (2.7: Okoye in the doorway).
     """
-    name = 'SM_OkoyeRepair'
+    name = 'SM_OkoyeRepair_Open' if open_ else 'SM_OkoyeRepair'
     m = KMesh()
     W, D, G = 6.0, 9.0, 3.9
     top = G + 2 * 3.0 + 0.8
@@ -888,15 +941,24 @@ def okoye_repair(mats, coll):
     m.trect((0, 0, 0), (1, 0, 0), (0, 0, 1), DOOR_X1, 2.7, 0, WIN_HEAD, K_TRIM, 1.6, 1.6, n=(0, -1, 0))  # noqa: F405
     m.trect((0, 0, 0), (1, 0, 0), (0, 0, 1), DOOR_X0, DOOR_X1, DOOR_H, WIN_HEAD, K_TRIM, 1.6, 1.6, n=(0, -1, 0))  # noqa: F405
     okoye_display(m)
-    okoye_door(m)
+    if open_:
+        leaf_end = okoye_door_open(m)
+        e2 = KMesh()
+        e2.use(SHOP)  # noqa: F405
+        y = OK_OPEN_DEEP - 0.02
+        e2.qn([V(DOOR_X0 + 0.02, y, 0.07), V(DOOR_X1 - 0.02, y, 0.07), V(DOOR_X1 - 0.02, y, DOOR_H - 0.02), V(DOOR_X0 + 0.02, y, DOOR_H - 0.02)], H_DOORIN, (0, -1, 0))  # noqa: F405
+        doorway = e2.to_object('emit_doorway', mats, coll)
+    else:
+        okoye_door(m)
     # the OPEN card hanging inside the glass on its string: its own quad at the signs' density
     # (G_OPENCARD, 114 texels/m), so it reads as sharp as the fascia from the door step
     m.use(SIGNS)  # noqa: F405
     cx = (DOOR_X0 + DOOR_X1) / 2
     cy = OK_LEAF_Y + OK_LEAF_T + 0.03
-    m.qn([V(cx - 0.29, cy, 1.11), V(cx + 0.29, cy, 1.12), V(cx + 0.29, cy, 1.41), V(cx - 0.29, cy, 1.40)], G_OPENCARD, (0, -1, 0), [(0, 0), (1, 0), (1, 1), (0, 1)])  # noqa: F405
+    if not open_:
+        m.qn([V(cx - 0.29, cy, 1.11), V(cx + 0.29, cy, 1.12), V(cx + 0.29, cy, 1.41), V(cx - 0.29, cy, 1.40)], G_OPENCARD, (0, -1, 0), [(0, 0), (1, 0), (1, 1), (0, 1)])  # noqa: F405
     m.use(KIT)  # noqa: F405
-    for sx in (-1, 1):
+    for sx in ((-1, 1) if not open_ else ()):
         # its string, up to a hook on the top rail
         a = V(cx + sx * 0.22, cy + 0.005, 1.4)
         b = V(cx + sx * 0.02, cy + 0.005, 1.6)
@@ -918,11 +980,21 @@ def okoye_repair(mats, coll):
     side_walls(m, W, D, top, r=K_RENDER, t=RENDER_T)  # noqa: F405
     # the mass steps back with the front: the window 0.14 back over its riser, the door 0.2
     # (the glass: on the glazing bars' face; the door: its leaf)
-    cols += shop_cols(W, D, top, DOOR_H, OK_LEAF_Y, [(-W / 2, -2.7, 0.0), (WIN_X1, DOOR_X0, 0.0), (DOOR_X1, W / 2, 0.0)],
+    cols += shop_cols(W, D, top, DOOR_H, OK_OPEN_DEEP if open_ else OK_LEAF_Y, [(-W / 2, -2.7, 0.0), (WIN_X1, DOOR_X0, 0.0), (DOOR_X1, W / 2, 0.0)],
                       [(-2.7, WIN_X1, WIN_SILL, OK_WIN_FRAME - 0.04)])
     for s in (-1, 1):
         cols.append(((s * 2.85, -0.06, G / 2), (0.3, 0.12, G)))
-    return finish(m, name, mats, cols, coll, socks=[('SOCKET_Door', ((DOOR_X0 + DOOR_X1) / 2, -0.05, DOOR_H / 2)), ('SOCKET_Sign', (0, -0.6, (sz0 + sz1) / 2))], emits=[emit])
+    socks = [('SOCKET_Door', ((DOOR_X0 + DOOR_X1) / 2, -0.05, DOOR_H / 2)), ('SOCKET_Sign', (0, -0.6, (sz0 + sz1) / 2))]
+    if not open_:
+        return finish(m, name, mats, cols, coll, socks=socks, emits=[emit])
+    # open: the vestibule's floor (her feet on the step's level), the leaf standing in it by its
+    # hinge, and SOCKET_Threshold where someone stands in the doorway (on the step, facing out)
+    cx = (DOOR_X0 + DOOR_X1) / 2
+    cols.append(((cx, OK_OPEN_DEEP / 2, 0.03), (DOOR_X1 - DOOR_X0, OK_OPEN_DEEP, 0.06)))
+    lx0, ly1 = min(leaf_end.x, DOOR_X1 - 0.06), max(leaf_end.y, OK_LEAF_Y + 0.1)
+    cols.append((((lx0 + DOOR_X1) / 2, (OK_LEAF_Y + ly1) / 2, DOOR_H / 2), (DOOR_X1 - lx0, ly1 - OK_LEAF_Y, DOOR_H)))
+    socks.append(('SOCKET_Threshold', (cx - 0.1, 0.35, 0.06)))
+    return finish(m, name, mats, cols, coll, socks=socks, emits=[emit, doorway])
 
 
 # ---------------------------------------------------------------------------
@@ -1688,6 +1760,359 @@ def door_glass(mats, coll):
     return finish(m, name, mats, [], coll, socks=[('SOCKET_Glass', (0, -0.008, B + H / 2))], emits=[emit])
 
 
+# ---------------------------------------------------------------------------
+# the chase (2.7): the route of 1.3 with its barriers shifted
+# ---------------------------------------------------------------------------
+
+COLLAPSE_HX = 6.5             # half its span: building line to building line across Harlow
+COLLAPSE_HY = 1.2             # half the heap's depth along the street
+CRAWL_X0, CRAWL_X1 = -2.1, -0.9   # the crawl under the fallen platform (1.2 m wide)
+CRAWL_H = 1.25                # its boards' underside: crouched (1.10) passes, standing (1.75) does not
+KERB_X = 3.5                  # the road's kerbs (Harlow's road is 7 m): the footways are 0.15 up
+
+
+def heap_profile(n, top):
+    """The heap's face on the side n (-1 the -Y side, +1 the +Y side): (y, z) rows from its toe up."""
+    return [(n * 1.45, 0.0), (n * 1.25, 0.6), (n * 1.18, 1.3), (n * 0.75, top)]
+
+
+def heap_face(m, xa, xb, n, top, rng, z_from=0.0):
+    """
+    One face of the heap from xa to xb: in strips <= 1.3 m wide, from the toe of broken boards
+    and rubble (0..0.6 m, pushed out to 1.45 m), up the slumped tarps and sheets (to 1.3 m) and
+    the slope over them to the crest (top(x), 0.75 m back). Each strip its own patch and lean.
+    """
+    cuts = [xa]
+    x = xa
+    while x < xb - 1e-6:
+        nxt = min(xb, x + 0.8 + 0.5 * rng.random())
+        for k in (-KERB_X, KERB_X):
+            if x + 1e-6 < k < nxt - 1e-6:
+                nxt = k
+        cuts.append(nxt)
+        x = nxt
+    for a, b in zip(cuts, cuts[1:]):
+        mid = (a + b) / 2
+        base = 0.15 if abs(mid) > KERB_X else 0.0
+        pa, pb = heap_profile(n, top(a)), heap_profile(n, top(b))
+        jit = [(rng.random() - 0.5) * 0.12 for _ in pa]
+        roll = rng.random()
+        bands = [(S_RUBBLE, 0), (S_TARP if roll < 0.55 else (S_PLY if roll < 0.85 else S_HOARD), 1), (S_TARP, 2)]  # noqa: F405
+        m.use(STREET)  # noqa: F405
+        for reg, i in bands:
+            (ya0, za0), (ya1, za1) = pa[i], pa[i + 1]
+            (yb0, zb0), (yb1, zb1) = pb[i], pb[i + 1]
+            za0, zb0 = max(za0, z_from, base if i == 0 else za0), max(zb0, z_from, base if i == 0 else zb0)
+            if za1 <= z_from + 1e-6:
+                continue
+            j0, j1 = n * jit[i], n * jit[i + 1]
+            pts = [V(a, ya0 + j0, za0), V(b, yb0 + j0, zb0), V(b, yb1 + j1, zb1), V(a, ya1 + j1, za1)]
+            h = max(za1, zb1) - min(za0, zb0)
+            rr = m.sub(reg, b - a, min(1.6, max(0.2, h)), rng.random(), rng.random())
+            m.qn(pts, rr, (0, n, 0.3 if i == 2 else 0.0))
+
+
+def scaffold_collapsed(mats, coll):
+    """
+    The scaffold down Harlow's west footway, collapsed across the street (2.7): its last bays
+    sheared off the building and came down, boards, tarps, ply and tubes slumped in a heap 2.4 m
+    high from building line to building line (13 m), the long standards still leaning from the
+    west wall over it, the netting hanging off them, boards fallen against it. One way through: a
+    working platform that came down flat on its transoms and stayed up, a crawl 1.2 m wide and
+    CRAWL_H (1.25 m) high under its boards (crouched she is 1.10 m: passable; standing 1.75: not).
+    Pivot: the middle of Harlow's road at road level (the footways either side 0.15 up, kerbs
+    at x +-3.5); the heap runs across X, its toe 2.9 m deep along Y. The crawl's mouths are at
+    x CRAWL_X0..CRAWL_X1, y -+1.2. UCX in tiers that stay inside the slumped faces: the toe
+    (+-1.4 m, to 0.6), the body (+-1.15, to 1.3), the crest (+-0.75, to 2.4), either side of the
+    crawl; over the crawl its platform (+-1.2, CRAWL_H..1.36) and the crest; nothing in the crawl.
+    SOCKET_CrawlIn (-Y mouth), SOCKET_CrawlOut (+Y mouth), both on the road.
+    """
+    import random
+    name = 'SM_Scaffold_Collapsed'
+    rng = random.Random(2707)
+    m = KMesh(density=40)
+    HX = COLLAPSE_HX
+    r = 0.024
+    crest = [(-HX, 2.65), (-5.4, 2.3), (-4.2, 2.7), (-3.1, 2.45), (-2.1, 2.35), (-0.9, 2.3), (0.4, 2.55),
+             (1.6, 2.75), (2.9, 2.4), (4.1, 2.6), (5.3, 2.35), (HX, 2.55)]
+
+    def top(x):
+        for (xa, za), (xb, zb) in zip(crest, crest[1:]):
+            if xa - 1e-6 <= x <= xb + 1e-6:
+                return za + (zb - za) * (x - xa) / (xb - xa)
+        return 2.4
+
+    for n in (-1, 1):
+        heap_face(m, -HX, CRAWL_X0, n, top, rng)
+        heap_face(m, CRAWL_X1, HX, n, top, rng)
+        # over the crawl: only the slope, from the platform up
+        m.use(STREET)  # noqa: F405
+        a, b = CRAWL_X0, CRAWL_X1
+        m.qn([V(a, n * 1.2, CRAWL_H + 0.1), V(b, n * 1.2, CRAWL_H + 0.1), V(b, n * 0.75, top(b)), V(a, n * 0.75, top(a))],
+             m.sub(S_TARP, 1.2, 1.2, 0.4 + 0.3 * n, 0.5), (0, n, 0.3))  # noqa: F405
+        # the toe's ends at the crawl, and the heap's ends at the building lines
+        for x, nx in ((CRAWL_X0, 1), (CRAWL_X1, -1)):
+            m.qn([V(x, n * 1.2, 0.0), V(x, n * 1.45, 0.0), V(x, n * 1.25, 0.6), V(x, n * 1.2, 0.6)], m.sub(S_RUBBLE, 0.3, 0.6), (nx, 0, 0))  # noqa: F405
+            m.qn([V(x, n * 1.2, 0.6), V(x, n * 1.25, 0.6), V(x, n * 1.18, 1.3), V(x, n * 1.2, CRAWL_H)], m.sub(S_RUBBLE, 0.3, 0.7, 0.5), (nx, 0, 0))  # noqa: F405
+        for x, nx in ((-HX, -1), (HX, 1)):
+            prof = heap_profile(n, top(x))
+            for (y0, z0), (y1, z1) in zip(prof, prof[1:]):
+                m.qn([V(x, 0, max(z0, 0.15)), V(x, y0, max(z0, 0.15)), V(x, y1, z1), V(x, 0, z1)], m.sub(S_PLY, 1.4, 1.2), (nx, 0, 0))  # noqa: F405
+    # the crest: tarp across the top between the faces, sagging in the middle
+    m.use(STREET)  # noqa: F405
+    xs = [p[0] for p in crest]
+    for a, b in zip(xs, xs[1:]):
+        sag = 0.15 * rng.random()
+        for ya, yb in ((-0.75, 0.0), (0.0, 0.75)):
+            za0, zb0 = top(a) - (sag if ya == 0.0 else 0), top(b) - (sag if ya == 0.0 else 0)
+            za1, zb1 = top(a) - (sag if yb == 0.0 else 0), top(b) - (sag if yb == 0.0 else 0)
+            m.qn([V(a, ya, za0), V(b, ya, zb0), V(b, yb, zb1), V(a, yb, za1)], m.sub(S_TARP, b - a, 0.75, rng.random(), rng.random()), (0, 0, 1))  # noqa: F405
+    # the crawl from inside: its walls (tarp, ply and a hoarding sheet on the heap's flanks)
+    for x, n, seed in ((CRAWL_X0, 1, 0.2), (CRAWL_X1, -1, 0.7)):
+        for k in range(3):
+            ya, yb = -1.2 + k * 0.8, -1.2 + (k + 1) * 0.8
+            reg = (S_TARP, S_PLY, S_RUBBLE)[(k + int(seed * 10)) % 3]  # noqa: F405
+            xx = x + n * 0.03 * ((k + 1) % 2)
+            m.qn([V(xx, ya, 0.0), V(xx, yb, 0.0), V(xx, yb, CRAWL_H), V(xx, ya, CRAWL_H)], m.sub(reg, 0.8, CRAWL_H, seed, 0.3 * k), (n, 0, 0))
+    # the fallen platform over the crawl: two transoms on the heap either side, boards across
+    # them (scaffold boards laid along Y, overhanging both mouths), a toe board hanging off it
+    for y in (-1.08, 1.08):
+        m.cyl(V(CRAWL_X0 - 0.3, y, CRAWL_H + 0.025), V(CRAWL_X1 + 0.3, y, CRAWL_H + 0.025), r, 5, S_GALV, caps=True)  # noqa: F405
+    for k in range(5):
+        x = CRAWL_X0 - 0.12 + k * 0.36
+        tilt = pk.rot_xyz(x=(rng.random() - 0.5) * 3, y=(rng.random() - 0.5) * 4)
+        m.box(V(x, (rng.random() - 0.5) * 0.2, CRAWL_H + 0.08), (0.22, 2.75, 0.05), S_PLANK, rot=tilt, seed=40 + k)  # noqa: F405
+    m.box(V((CRAWL_X0 + CRAWL_X1) / 2, -1.36, CRAWL_H + 0.01), (1.5, 0.03, 0.18), S_PLANK, rot=pk.rot_xyz(y=6, x=-12), seed=49)  # noqa: F405
+    # the platform's last legs at the crawl's corners, bent
+    for x in (CRAWL_X0 + 0.04, CRAWL_X1 - 0.04):
+        for y in (-1.08, 1.08):
+            m.cyl(V(x + 0.03 * (rng.random() - 0.5), y + 0.05, 0.0), V(x, y, CRAWL_H), r, 5, S_GALV, caps=False)  # noqa: F405
+    # the long standards: still tied in up the west wall, leaning across the heap and down into
+    # the far side; snapped ledgers and braces stuck out of it at every angle
+    for y, z1, x2, z2 in ((-0.5, 3.7, 5.8, 1.1), (0.4, 3.3, 4.9, 1.6), (-0.1, 4.0, 6.2, 1.9), (0.6, 2.95, 2.2, 2.4)):
+        m.cyl(V(-HX + 0.05, y, z1), V(x2, y + 0.2 * rng.random(), z2), r, 5, S_GALV, caps=True)  # noqa: F405
+    for k in range(16):
+        n = -1 if k % 2 == 0 else 1
+        x = -HX + 0.6 + rng.random() * (2 * HX - 1.2)
+        if CRAWL_X0 - 0.3 < x < CRAWL_X1 + 0.3:
+            x += 1.6
+        z = 0.5 + rng.random() * 1.6
+        y = heap_profile(n, top(x))[2][0] * (1.0 if z < 1.3 else 0.8)
+        ln = 1.0 + rng.random() * 1.6
+        d = Vector((math.cos(rng.random() * math.pi), n * (0.4 + 0.5 * rng.random()), (rng.random() - 0.35) * 0.9)).normalized()
+        p0 = V(x, y - n * 0.3, z) - d * (ln * 0.55)
+        p1 = V(x, y - n * 0.3, z) + d * (ln * 0.45)
+        if abs(p1.y) > 1.38 and p1.z < 0.62:
+            p1.z = 0.62
+        if abs(p1.y) > 1.25 and p1.z < 1.3:
+            p1.y = math.copysign(min(abs(p1.y), 1.4), p1.y)
+        m.cyl(p0, p1, r, 4, S_GALV, caps=True)  # noqa: F405
+    # boards fallen against the faces, at their own angles, and couplers loose at the toe
+    for k in range(12):
+        n = -1 if k % 2 == 0 else 1
+        x = -HX + 0.5 + rng.random() * (2 * HX - 1.0)
+        if CRAWL_X0 - 0.4 < x < CRAWL_X1 + 0.4:
+            x = CRAWL_X1 + 0.6 + rng.random() * 2
+        lean = 14 + rng.random() * 16
+        R = pk.rot_xyz(x=n * lean, y=(rng.random() - 0.5) * 40)
+        c = V(x, n * 1.34, 0.9)
+        m.box(c, (0.22, 0.04, 1.9), S_PLANK, rot=R, seed=100 + k)  # noqa: F405
+    for x, y in ((-2.7, -1.6), (-0.4, -1.7), (1.2, 1.65), (-2.9, 1.55), (2.4, -1.55)):
+        m.box(V(x, y, 0.035), (0.09, 0.07, 0.07), S_GALV, rot=pk.rot_z(rng.random() * 90), seed=int(x * 10))  # noqa: F405
+    # the netting off the standards, torn, hanging down the slope
+    m.use(CUT)  # noqa: F405
+    for xa, xb, za, zb, n in ((-6.3, -3.3, 1.5, 3.4, -1), (1.1, 3.9, 1.4, 2.95, -1), (-4.4, -2.3, 1.5, 3.0, 1)):
+        y0, y1 = n * 1.22, n * 0.55
+        m.qn([V(xa, y0, za), V(xb, y0, za + 0.1), V(xb, y1, zb), V(xa, y1, zb + 0.15)], cut(C_NET), (0, n, 0.3), [(0, 0), (1.0, 0), (1.0, 0.9), (0, 0.9)])  # noqa: F405
+    cols = []
+    for xa, xb in ((-HX, CRAWL_X0), (CRAWL_X1, HX)):
+        cx, w = (xa + xb) / 2, xb - xa
+        cols += [((cx, 0, 0.3), (w, 2.8, 0.6)), ((cx, 0, 0.95), (w, 2.3, 0.7)), ((cx, 0, 1.85), (w, 1.5, 1.1))]
+    cx, w = (CRAWL_X0 + CRAWL_X1) / 2, CRAWL_X1 - CRAWL_X0
+    cols += [((cx, 0, (CRAWL_H + 1.36) / 2), (w, 2.4, 1.36 - CRAWL_H)), ((cx, 0, (1.36 + 2.4) / 2), (w, 1.5, 2.4 - 1.36))]
+    return finish(m, name, mats, cols, coll, socks=[('SOCKET_CrawlIn', (cx, -1.2, 0.0)), ('SOCKET_CrawlOut', (cx, 1.2, 0.0))])
+
+
+TEAR_X0, TEAR_X1, TEAR_H = 0.08, 0.83, 1.9   # SM_Fence_Torn: the gap cut through the mesh
+
+
+def fence_torn(mats, coll):
+    """
+    SM_Fence_ChainLink with its mesh cut and peeled back (2.7: the lot's fence, now the only way
+    through): the cut runs up the middle stile and along under the top rail, the flap folded
+    out and back flat against the panel beside it, the bottom rail sawn through. The gap is
+    TEAR_X0..TEAR_X1 (0.75 m) by TEAR_H (1.9 m): a squeeze, but she passes standing. Pivot,
+    feet and frame as SM_Fence_ChainLink; the gap's sides and the flap's fold are on -Y (the
+    street). UCX: the panel either side of the gap, the mesh over it, the folded flap, the feet.
+    SOCKET_Squeeze: the gap's middle at ground level.
+    """
+    name = 'SM_Fence_Torn'
+    m = KMesh(density=40)
+    m.use(STREET)  # noqa: F405
+    L, H = 3.0, 2.15
+    for x in (-L / 2, L / 2):
+        m.cyl(V(x, 0, 0.12), V(x, 0, H), 0.025, 6, S_GALV, caps=True)  # noqa: F405
+        m.use(KIT)  # noqa: F405
+        m.box(V(x, 0, 0.07), (0.6, 0.22, 0.14), K_CONCRETE, seed=int(x * 10))  # noqa: F405
+        m.use(STREET)  # noqa: F405
+    m.cyl(V(-L / 2, 0, H - 0.03), V(L / 2, 0, H - 0.03), 0.018, 5, S_GALV, caps=False)  # noqa: F405
+    # the bottom rail, sawn at both sides of the gap, the cut ends bent down
+    m.cyl(V(-L / 2, 0, 0.15), V(TEAR_X0 - 0.02, 0, 0.15), 0.018, 5, S_GALV, caps=True)  # noqa: F405
+    m.cyl(V(TEAR_X0 - 0.02, 0, 0.15), V(TEAR_X0 + 0.1, -0.05, 0.05), 0.018, 5, S_GALV, caps=True)  # noqa: F405
+    m.cyl(V(TEAR_X1 + 0.02, 0, 0.15), V(L / 2, 0, 0.15), 0.018, 5, S_GALV, caps=True)  # noqa: F405
+    m.cyl(V(TEAR_X1 + 0.02, 0, 0.15), V(TEAR_X1 - 0.08, -0.06, 0.04), 0.018, 5, S_GALV, caps=True)  # noqa: F405
+    m.box(V(0, 0, H / 2), (0.02, 0.02, H - 0.2), S_GALV, seed=1)  # noqa: F405
+    for x in (-L / 2 + 0.06, L / 2 - 0.06):
+        m.box(V(x, 0, H + 0.02), (0.05, 0.05, 0.06), S_GALV, seed=int(x * 7))  # noqa: F405
+    m.use(CUT)  # noqa: F405
+    ch = cut(C_CHAIN)  # noqa: F405
+    m.trect((0, 0, 0), (1, 0, 0), (0, 0, 1), -L / 2, TEAR_X0, 0.16, H - 0.04, ch, 1.25, 1.25, n=(0, -1, 0))
+    m.trect((0, 0, 0), (1, 0, 0), (0, 0, 1), TEAR_X1, L / 2, 0.16, H - 0.04, ch, 1.25, 1.25, n=(0, -1, 0))
+    m.trect((0, 0, 0), (1, 0, 0), (0, 0, 1), TEAR_X0, TEAR_X1, TEAR_H, H - 0.04, ch, 1.25, 1.25, n=(0, -1, 0))
+    # the flap: the cut mesh folded out round the stile at TEAR_X1 and back along the panel
+    # (two leaves, creased), its free edge curling off the ground
+    w = TEAR_X1 - TEAR_X0
+    a1 = V(TEAR_X1, 0, 0.16)
+    a2 = V(TEAR_X1, 0, TEAR_H)
+    k1 = V(TEAR_X1 + 0.12, -0.2, 0.2)
+    k2 = V(TEAR_X1 + 0.1, -0.22, TEAR_H - 0.05)
+    e1 = V(TEAR_X1 + w * 0.92, -0.12, 0.32)
+    e2 = V(TEAR_X1 + w * 0.88, -0.16, TEAR_H - 0.18)
+    m.qn([a1, k1, k2, a2], ch, (0, -1, 0), [(0, 0), (0.25 / 1.25 * 2, 0), (0.25 / 1.25 * 2, 1), (0, 1)])
+    m.qn([k1, e1, e2, k2], ch, (0, -1, 0), [(0, 0), (0.6, 0), (0.6, 1), (0, 1)])
+    cols = [((( -L / 2 + TEAR_X0) / 2, 0, H / 2), (TEAR_X0 + L / 2, 0.1, H)),
+            (((TEAR_X1 + L / 2) / 2, 0, H / 2), (L / 2 - TEAR_X1, 0.1, H)),
+            (((TEAR_X0 + TEAR_X1) / 2, 0, (TEAR_H + H) / 2), (TEAR_X1 - TEAR_X0, 0.1, H - TEAR_H)),
+            (((TEAR_X1 + e1.x) / 2, -0.13, TEAR_H / 2), (e1.x - TEAR_X1, 0.18, TEAR_H)),
+            ((-L / 2, 0, 0.07), (0.6, 0.22, 0.14)), ((L / 2, 0, 0.07), (0.6, 0.22, 0.14))]
+    return finish(m, name, mats, cols, coll, socks=[('SOCKET_Squeeze', ((TEAR_X0 + TEAR_X1) / 2, 0, 0))])
+
+
+def barrier_police(mats, coll):
+    """
+    A police barricade panel (2.7: the cordon across Cutler at the burned bus): a 2.6 m steel
+    frame on splayed feet, three red-and-white boards, the CLOSED plate, Halcyon's curfew notice
+    cable-tied on, a beacon on the right-hand post (emit_beacon: the scene's turning light;
+    SOCKET_Beacon). Panels butt end to end at 2.6 m. UCX: the panel (1.15 m: too high to step,
+    nothing to see through) and its feet.
+    """
+    name = 'SM_Barrier_Police'
+    m = KMesh(density=40)
+    m.use(STREET)  # noqa: F405
+    L, H = 2.6, 1.15
+    for x in (-L / 2 + 0.06, L / 2 - 0.06):
+        m.box(V(x, 0, (H + 0.06) / 2), (0.05, 0.05, H - 0.06), S_GALV, seed=int(x * 10))  # noqa: F405
+        m.box(V(x, 0, 0.03), (0.07, 0.8, 0.06), S_GALV, seed=int(x * 10) + 1)  # noqa: F405
+        m.tube([V(x, -0.36, 0.05), V(x, 0, 0.46), V(x, 0.36, 0.05)], 0.015, 4, S_GALV, caps=False)  # noqa: F405
+    rw = (S_BARRIER[0], S_BARRIER[1] + 16, S_BARRIER[2], S_BARRIER[3])  # noqa: F405
+    for z0, z1, seed in ((0.14, 0.36, 1), (0.5, 0.72, 2), (0.88, 1.12, 3)):
+        for i, (xa, xb) in enumerate(((-L / 2 + 0.09, 0.0), (0.0, L / 2 - 0.09))):
+            m.box(V((xa + xb) / 2, 0, (z0 + z1) / 2), (xb - xa, 0.025, z1 - z0), {'-y': rw, '+y': rw, '+x': S_GALV, '-x': S_GALV, '+z': S_GALV, '-z': S_GALV}, by_size=False, seed=seed * 3 + i)  # noqa: F405
+    plate = (S_BARRIER[0], S_BARRIER[1], S_BARRIER[2], S_BARRIER[1] + 16)  # noqa: F405
+    for y, n in ((-0.016, -1), (0.016, 1)):
+        m.qn([V(-0.55, y, 0.47), V(0.55, y, 0.47), V(0.55, y, 0.75), V(-0.55, y, 0.75)], plate, (0, n, 0))
+    m.use(SIGNS)  # noqa: F405
+    poster_quad(m, 0.85, 0.74, 0.3, 0.45, G_NOTICE, y=-0.02, tilt=0.04)  # noqa: F405
+    m.use(STREET)  # noqa: F405
+    bx = L / 2 - 0.06
+    m.cyl(V(bx, 0, H), V(bx, 0, H + 0.05), 0.055, 6, S_GALV, caps=True)  # noqa: F405
+    e = KMesh(density=40)
+    e.use(STREET)  # noqa: F405
+    e.cyl(V(bx, 0, H + 0.05), V(bx, 0, H + 0.16), 0.045, 6, S_CONE, caps=True, r1=0.03)  # noqa: F405
+    beacon = e.to_object('emit_beacon', mats, coll)
+    cols = [((0, 0, H / 2), (L, 0.1, H)), ((-L / 2 + 0.06, 0, 0.03), (0.08, 0.8, 0.06)), ((L / 2 - 0.06, 0, 0.03), (0.08, 0.8, 0.06))]
+    return finish(m, name, mats, cols, coll, socks=[('SOCKET_Beacon', (bx, 0, H + 0.1))], emits=[beacon])
+
+
+LOT_WALL_L = 10.0
+LOT_WALL_T = 0.3
+LOT_NOTCH = (1.0, 2.0)        # the vault: the wall knocked down to 0.85 m along this stretch of X
+LOT_NOTCH_H = 0.85
+
+
+def lot_wall(mats, coll):
+    """
+    The lot's old party wall (2.7): a brick wall 10 m long, 0.3 thick, its coping long gone,
+    the top broken to between 1.0 and 1.2 m (too high to step, too low to stop a vault), knocked
+    down to LOT_NOTCH_H (0.85 m) along LOT_NOTCH where the bricks lie on both sides: the vault.
+    A crate tipped at its foot. Pivot: the middle of its foot; the wall runs along X, faces -Y
+    and +Y. UCX: each stretch of wall at its own broken height, the crate. SOCKET_Vault: the
+    notch's middle on the wall top.
+    """
+    import random
+    name = 'SM_LotWall'
+    rng = random.Random(2717)
+    m = KMesh(density=40)
+    m.use(KIT)  # noqa: F405
+    L, T = LOT_WALL_L, LOT_WALL_T
+    edges = [-L / 2, -4.1, -3.0, -2.2, -1.1, 0.0, LOT_NOTCH[0], LOT_NOTCH[1], 2.9, 3.8, L / 2]
+    tops = [1.12, 1.04, 1.18, 1.08, 1.0, 1.06, LOT_NOTCH_H, 1.02, 1.16, 1.1]
+    cols = []
+    for i, ((a, b), h) in enumerate(zip(zip(edges, edges[1:]), tops)):
+        m.box(V((a + b) / 2, 0, h / 2), (b - a, T, h), {'-y': K_BRICK, '+y': K_BRICK, '+x': K_BRICK, '-x': K_BRICK, '+z': K_REVEAL, '-z': K_BRICK}, skip=('-z',), seed=60 + i)  # noqa: F405
+        cols.append((((a + b) / 2, 0, h / 2), (b - a, T, h)))
+        # a few loose bricks still sitting on the broken top
+        if i % 2 == 0 and i != 6:
+            x = a + (b - a) * (0.3 + 0.4 * rng.random())
+            m.box(V(x, 0.02, h + 0.035), (0.22, 0.1, 0.07), K_REVEAL, rot=pk.rot_z(rng.random() * 20 - 10), seed=80 + i)  # noqa: F405
+    # the knocked-down bricks either side of the notch, low (under a step)
+    for k in range(9):
+        side = -1 if k % 2 else 1
+        x = LOT_NOTCH[0] + rng.random() * (LOT_NOTCH[1] - LOT_NOTCH[0])
+        y = side * (0.25 + 0.5 * rng.random())
+        m.box(V(x, y, 0.035), (0.22, 0.1, 0.07), K_REVEAL, rot=pk.rot_z(rng.random() * 180), seed=90 + k)  # noqa: F405
+    # a crate tipped at the wall's foot, clear of the notch
+    m.use(STREET)  # noqa: F405
+    m.box(V(2.75, -0.42, 0.17), (0.5, 0.36, 0.34), S_BIN, rot=pk.rot_z(14), seed=99)  # noqa: F405
+    cols.append(((2.75, -0.42, 0.15), (0.5, 0.36, 0.3), pk.rot_z(14)))
+    cx = (LOT_NOTCH[0] + LOT_NOTCH[1]) / 2
+    return finish(m, name, mats, cols, coll, socks=[('SOCKET_Vault', (cx, 0, LOT_NOTCH_H))])
+
+
+def floodlight(mats, coll):
+    """
+    An old halogen floodlight on a wall bracket (2.7: Okoye's floodlights, blazing at the end of
+    the street): a wall plate, an arm out 0.4 m, a yoke, the finned housing tipped 35 degrees
+    down, a wire guard over the lens; its cable down the wall in clips. The lens is emit_lamp
+    (the scene's light); SOCKET_Light just in front of it, on its axis. Pivot: the wall plate's
+    centre on the wall (the building line); it reaches out -Y. No UCX (over head height).
+    """
+    name = 'SM_Floodlight'
+    m = KMesh(density=80)
+    m.use(KIT)  # noqa: F405
+    m.box(V(0, -0.015, 0), (0.16, 0.03, 0.24), K_IRON, seed=1)  # noqa: F405
+    for z in (-0.08, 0.08):
+        m.cyl(V(-0.05, -0.03, z), V(-0.05, -0.04, z), 0.012, 4, K_IRON, caps=True)  # noqa: F405
+        m.cyl(V(0.05, -0.03, z), V(0.05, -0.04, z), 0.012, 4, K_IRON, caps=True)  # noqa: F405
+    m.tube([V(0, -0.03, 0.0), V(0, -0.3, 0.02), V(0, -0.4, 0.02)], 0.022, 5, K_IRON, caps=True)  # noqa: F405
+    tilt = pk.rot_xyz(x=35)
+    c = V(0, -0.5, -0.02)
+    # the yoke: a U either side of the housing, pinned at its middle
+    for s in (-1, 1):
+        m.tube([V(0, -0.4, 0.02), V(s * 0.25, -0.42, 0.02), c + V(s * 0.25, 0, 0)], 0.012, 4, K_IRON, caps=True)  # noqa: F405
+    m.use(STREET)  # noqa: F405
+    m.box(c, (0.44, 0.16, 0.32), {'-y': S_GREEN, '+y': S_GREEN, '+x': S_GREEN, '-x': S_GREEN, '+z': S_GREEN, '-z': S_GREEN}, rot=tilt, seed=3)  # noqa: F405
+    # heat fins on its back, a bezel round the lens
+    for k in range(4):
+        m.box(c + tilt @ V(-0.15 + k * 0.1, 0.1, 0), (0.015, 0.05, 0.28), S_GREEN, rot=tilt, seed=10 + k)  # noqa: F405
+    for x0, x1, z0, z1 in ((-0.22, 0.22, 0.13, 0.16), (-0.22, 0.22, -0.16, -0.13), (-0.22, -0.19, -0.13, 0.13), (0.19, 0.22, -0.13, 0.13)):
+        m.box(c + tilt @ V((x0 + x1) / 2, -0.09, (z0 + z1) / 2), (x1 - x0, 0.03, z1 - z0), S_GALV, rot=tilt, seed=int(z0 * 100))  # noqa: F405
+    # the wire guard: three bars across the lens
+    for z in (-0.06, 0.0, 0.06):
+        m.cyl(c + tilt @ V(-0.2, -0.115, z), c + tilt @ V(0.2, -0.115, z), 0.005, 3, S_GALV, caps=False)  # noqa: F405
+    # the cable down the wall
+    m.use(KIT)  # noqa: F405
+    m.tube([c + tilt @ V(0.1, 0.1, -0.12), V(0.1, -0.05, -0.2), V(0.1, -0.012, -0.32), V(0.1, -0.012, -1.1)], 0.01, 4, K_DARK, caps=True)  # noqa: F405
+    e = KMesh(density=80)
+    e.use(STREET)  # noqa: F405
+    lens = (S_LAMPHEAD[0] + 2, S_LAMPHEAD[1], S_LAMPHEAD[2] - 2, S_LAMPHEAD[1] + 12)  # noqa: F405
+    pts = [c + tilt @ V(x, -0.096, z) for x, z in ((-0.19, -0.13), (0.19, -0.13), (0.19, 0.13), (-0.19, 0.13))]
+    e.qn(pts, lens, tuple(tilt @ V(0, -1, 0)))
+    emit = e.to_object('emit_lamp', mats, coll)
+    sock = c + tilt @ V(0, -0.2, 0)
+    return finish(m, name, mats, [], coll, socks=[('SOCKET_Light', tuple(sock))], emits=[emit])
+
+
 def materials(imgs):
     mats = {}
     for slot, (mn, img) in enumerate(zip(MAT_NAMES, imgs)):  # noqa: F405
@@ -1745,6 +2170,12 @@ BUILDERS = [
     lambda M, C: decal(M, C, 'SM_Decal_Puddle_B', C_PUDDLE_B, 2.2, 1.1),  # noqa: F405
     lambda M, C: bus_burned(M, C),
     lambda M, C: door_glass(M, C),
+    lambda M, C: okoye_repair(M, C, open_=True),
+    lambda M, C: scaffold_collapsed(M, C),
+    lambda M, C: fence_torn(M, C),
+    lambda M, C: barrier_police(M, C),
+    lambda M, C: lot_wall(M, C),
+    lambda M, C: floodlight(M, C),
 ]
 
 # AO bake settings by piece: (distance, strength, lift)

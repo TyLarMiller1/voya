@@ -22,13 +22,23 @@ tube TV strapped to his chest with nylon webbing and duct tape, its knob panel b
 the screen, a telescopic antenna, a coiled lead down to a battery brick on his belt
 (screen_front shows the static).
 
-Takes: A_Okoye_Idle (8 s); A_OkoyeYoung_Idle (8 s) and A_OkoyeYoung_Kneel (6 s loop:
+Okoye's optional part `opt_rig` (2.7: the signal rig he wears out to Leah): an aluminium
+pack frame round the back unit (two rails), a transmitter box bolted across their feet at
+the small of his back, and a tall whip antenna over his right
+shoulder (~44 triangles: SK_Okoye is at the budget without it). Its own mesh on the body's material; every `opt_*` mesh is hidden
+when the GLB loads (prepareLoadedModel), so 1.2/2.3/2.5b never see it: a scene shows it with
+`getObjectByName('opt_rig').visible = true`. Unreal: the same mesh is a material section
+of SK_Okoye (slot M_Okoye, section opt_rig), hidden by default; the scene shows it.
+
+Takes: A_Okoye_Idle (8 s), A_Okoye_Shout (2 s once: from the idle, the right arm thrown up
+over his head waving wide, the left hand out beckoning, leaning in, the head up to call; back
+to the idle by its end); A_OkoyeYoung_Idle (8 s) and A_OkoyeYoung_Kneel (6 s loop:
 down on his right knee in a doorway, leaning in, his left hand reaching out low).
 The jaw is left unkeyed (the game drives it).
 
 Writes art/source/SK_<Name>.blend, art/textures/T_<Name>_D.png (512: the face at 2x),
 art/export/unreal/SK_<Name>.fbx, public/assets/models/SK_<Name>.glb,
-art/previews/SK_<Name>_*.png.
+art/previews/SK_<Name>_*.png (Okoye also SK_Okoye_Shout_mid_{front,threequarter}.png: the shout at 0.9 s).
 """
 
 import math
@@ -292,6 +302,39 @@ def tv_rig(b):
         coil = 0.012 * math.sin(t * math.pi * 7) if 0.2 < t < 0.8 else 0.0
         lead.append(c + Vector((coil, -0.03 * math.sin(t * math.pi), 0)))
     b.ribbon([tuple(p) for p in lead], [(-1, -0.3, 0)] * len(lead), 0.008, 0.008, lambda p: {'spine_01': 0.3, 'spine_02': 0.4, 'spine_03': 0.3}, swatch(14))
+
+
+def signal_rig():
+    """
+    opt_rig (Okoye only): the homemade signal rig on a pack frame round his suit's back unit,
+    clear of its screen (the back static still shows between the rails). Built in its own
+    Builder on the body's atlas swatches; weighted to the spine like the back unit.
+    """
+    b = ck.Builder()
+    bk = SUIT['back']
+    c, d, a, up = bk.front, bk.d, bk.a, bk.up
+    # a right-handed box frame (the back unit's `a` runs along its glass's u, mirrored from behind)
+    ax = a if a.cross(d).dot(up) > 0 else -a
+    R = Matrix((tuple(ax), tuple(d), tuple(up))).transposed()
+    hi = {'spine_03': 1.0}
+    lo = lambda p: {'spine_02': 0.5, 'spine_03': 0.5}  # noqa: E731
+    base = c - d * 0.07
+    # the two rails either side of the back unit, from the small of his back to over his shoulders
+    for sx in (1, -1):
+        r0 = base + a * (sx * 0.185) - up * 0.27   # foot inside the transmitter
+        r1 = base + a * (sx * 0.185) + up * 0.20
+        fa, fb = frame_for(r1 - r0, FRONT)
+        b.loft([Ring(r0, prof(4, 0.009, 0.009, 0.009, 2.0), hi, fa, fb), Ring(r1, prof(4, 0.009, 0.009, 0.009, 2.0), hi, fa, fb)], swatch(16))   # open tubes: no caps (the budget)
+    # the transmitter: a dented box bolted across the rails' feet under the unit
+    tx = base + d * 0.02 - up * 0.245
+    b.box(tx, (0.37, 0.10, 0.11), lo, swatch(13), rot=R)
+    # the whip antenna off the right rail's top (his right: -x), raked back, tapering
+    ant0 = base + a * (-0.185 if a.x > 0 else 0.185) + up * 0.20
+    ant1 = ant0 + Vector((-0.06, 0.12, 0.62))
+    for p0, p1, r in ((ant0, ant1, 0.005),):
+        aa, bb = frame_for(p1 - p0, FRONT)
+        b.loft([Ring(p0, prof(3, r, r, r, 2.0), hi, aa, bb), Ring(p1, prof(3, r * 0.5, r * 0.5, r * 0.5, 2.0), hi, aa, bb)], swatch(16))
+    return b.to_object('opt_rig', sharp_angle=55)
 
 
 def belt_ring(z, org, d, hw, depth):
@@ -587,6 +630,41 @@ def shop_arms(t):
     ]
 
 
+SHOUT_SECONDS = 2.0
+
+
+def shout(t):
+    """
+    A_Okoye_Shout (2.7: he sees her from his door): from the idle, the right arm thrown up
+    over his head, waving wide (the forearm sweeping), the left hand out to the side and
+    forward, beckoning; leaning in from the hips, the head up to call. Back to the idle by
+    the end (it plays once, then the idle).
+    """
+    rots, locs = pk.standing_idle(t, A_POSE, ARM_IN, breath=4.4, sway=0.7, neck_fwd=6.5, head_fwd=-3.0, head_turn=-1.5, hunch=3.0, elbow=5.0)
+    k = smooth(0.0, 0.32, t) * (1.0 - smooth(1.55, SHOUT_SECONDS, t))
+    wave = math.sin(2 * math.pi * (t - 0.25) / 0.55) * smooth(0.25, 0.45, t)
+    beck = math.sin(2 * math.pi * t / 0.7)
+    rots = rots + [
+        ('spine_01', (1, 0, 0), 5.0 * k),
+        ('spine_02', (1, 0, 0), 4.0 * k),
+        ('spine_03', (0, 0, 1), -5.0 * k),
+        ('clavicle_r', (0, 1, 0), 14.0 * k),
+        ('upperarm_r', (0, 1, 0), 138.0 * k),
+        ('upperarm_r', (1, 0, 0), -10.0 * k),
+        ('lowerarm_r', (1, 0, 0), -26.0 * k),
+        ('lowerarm_r', (0, 1, 0), 24.0 * k * wave),
+        ('hand_r', (0, 1, 0), 10.0 * k * wave),
+        ('upperarm_l', (0, 1, 0), -34.0 * k),
+        ('upperarm_l', (1, 0, 0), -28.0 * k),
+        ('lowerarm_l', (1, 0, 0), (-30.0 - 14.0 * beck) * k),
+        ('hand_l', (1, 0, 0), (-10.0 - 12.0 * beck) * k),
+        ('neck_01', (1, 0, 0), -9.0 * k),
+        ('head', (1, 0, 0), -7.0 * k),
+        ('head', (0, 0, 1), 4.0 * k),
+    ]
+    return rots, locs, pk.lids(BLINK, t)
+
+
 def kneel(t):
     """Down on his right knee in a doorway, leaning in, the left hand out low toward a child."""
     br = 0.5 - 0.5 * math.cos(2 * math.pi * t / 3.0)
@@ -631,11 +709,20 @@ def main():
     img = paint(os.path.join(ROOT, f'art/textures/T_{NAME}_D.png'))
     scr = screens()
     meshes = [(body_ob, ck.make_material(f'M_{NAME}', img))] + pk.screen_pair_materials(scr)
-    takes = [pk.Take('Kneel', 6.0, kneel, step=2, plant=False)] if YOUNG else []
+    if not YOUNG:
+        meshes.append((signal_rig(), meshes[0][1]))   # opt_rig: hidden at load, 2.7 shows it
+    takes = [pk.Take('Kneel', 6.0, kneel, step=2, plant=False)] if YOUNG else [pk.Take('Shout', SHOUT_SECONDS, shout)]
     ao, _, actions = pk.finish(NAME, f'SK_{NAME}.glb', meshes, HEAD, J, A_POSE, idle, 8.0, height=H, takes=takes)
     # the .blend before the previews: it never carries the preview studio, so a no-previews rebuild writes the same file
     pk.save_blend(NAME, img)
     pk.previews(NAME, H, FLAGS, HEAD, ao, actions)
+    if not YOUNG and 'no-previews' not in FLAGS:
+        # the shout at its height (the take's previews are its first frame: the idle)
+        ao.animation_data.action = actions[1]
+        pk.render_previews(os.path.join(ROOT, 'art/previews/SK_Okoye_Shout_mid'), H, views=(('front', 0), ('threequarter', 35)), frame=27,
+                           zrange=pk.posed_z_range(27))
+        ao.animation_data.action = actions[0]
+        bpy.context.scene.frame_set(0)
 
 
 main()

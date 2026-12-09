@@ -1647,15 +1647,18 @@ FACE_DEFAULT = dict(
 #   droop: the outer upper lid hooded down over the eye (sadness)
 #   curve: the mouth's corners up (+) or down (-); wide: the mouth's width x; part: lips parted
 #   cheek: the cheeks lifted (apples lit, the nasolabial folds and crow's feet in); rims: red-rimmed eyes
+#   roll: the eyes rolled back (0..1): iris, pupil and catchlight slide up under the upper lid,
+#         the whites fill the opening (2.7's soul pull: `rolled`, painted for Leah only)
 FACE_EXPRESSIONS = {
     'neutral': {},
     'sad': dict(brow_in=0.0044, brow_out=-0.0014, knit=0.8, worry=0.6, open=0.84, droop=0.0012, curve=-1.5, rims=0.6, chin=0.6),
     'smile': dict(brow_in=0.0006, brow_out=0.0005, open=0.82, low=0.0010, curve=1.7, wide=1.08, cheek=1.2),
     'fear': dict(brow_in=0.0038, brow_out=0.0016, knit=0.5, worry=0.8, open=1.2, low=-0.0012, curve=-0.4, wide=1.08, part=0.8),
+    'rolled': dict(brow_in=0.0030, brow_out=-0.0004, knit=0.3, worry=0.7, open=0.92, low=-0.0006, curve=-0.6, wide=1.04, part=1.0, roll=1.0),
 }
-EXPRESSION_KEYS = ('brow_in', 'brow_out', 'knit', 'worry', 'open', 'low', 'droop', 'curve', 'wide', 'part', 'cheek', 'rims', 'chin')
+EXPRESSION_KEYS = ('brow_in', 'brow_out', 'knit', 'worry', 'open', 'low', 'droop', 'curve', 'wide', 'part', 'cheek', 'rims', 'chin', 'roll')
 # the eyelid cue per expression (EyeLids.hold opening: 1 = the character's rest)
-LIDS = {'neutral': 1.0, 'sad': 0.82, 'smile': 0.9, 'fear': 1.2}
+LIDS = {'neutral': 1.0, 'sad': 0.82, 'smile': 0.9, 'fear': 1.2, 'rolled': 0.9}
 
 
 def soft_shading(shade=1.0, hollow=1.0, fold=1.0):
@@ -1919,13 +1922,15 @@ def paint_face(Q, H, pal, hairline=None, seed=3, expr=None):
         mix(reg, inside, p['white'])
         mix(reg, inside & (np.abs(da) > 0.7), '#8c7c72', 0.6)
         irw = p['iris_r'] / 4.6
-        ir = ((A - s * (H.eye_a - 0.6)) / (4.6 * ew * irw)) ** 2 + ((Z - (L_EYE + 0.0001)) / (0.0038 * eh * irw)) ** 2
+        up = 0.0052 * eh * E['roll']   # rolled back: the iris up under the lid
+        zi = L_EYE + 0.0001 + up
+        ir = ((A - s * (H.eye_a - 0.6)) / (4.6 * ew * irw)) ** 2 + ((Z - zi) / (0.0038 * eh * irw)) ** 2
         mix(reg, inside & (ir < 1), p['iris'])
         mix(reg, inside & (ir < 1) & (ir > 0.6), p['iris_ring'], 0.7)
         mix(reg, inside & (ir < 0.22), '#100b09')
         mix(reg, inside & (Z > zt - 0.0012 * eh), '#1e140f', 0.55)
         cs = p['catch_size']
-        cl = gauss(A, s * (H.eye_a - 1.6 * ew), 0.9 * ew * cs, Z, L_EYE + 0.0013 * eh, 0.0005 * eh * cs)
+        cl = gauss(A, s * (H.eye_a - 1.6 * ew), 0.9 * ew * cs, Z, L_EYE + 0.0013 * eh + up, 0.0005 * eh * cs)
         mix(reg, inside & (cl > 0.5), p['catch'], p['catch_k'])
         lash = (np.abs(da) < 1.12) & (Z >= zt) & (Z < zt + 0.0012 + 0.0004 * np.clip(-inner + 0.3, 0, 1))
         mix(reg, lash, p['lash'], 0.95)
