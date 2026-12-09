@@ -30,6 +30,8 @@ RULES:
 
 ## Look and feel: the bar every change is judged against
 
+**Owner's direction, Phase 8 (supersedes the PS1 rules below and the spec's LOOK list where they conflict).** After playing the live demo the owner moved the target from PS1 to **late-PS2 / early-PS3**: rendered sharp at the display's resolution (no 320x240 target, no vertex snapping, no affine warping, no 15-bit colour or heavy dither; at most a light film grain), real-time lighting with shadows from the few key lights, a world that is brighter and readable (depressing, not pitch black), denser and more real: a city that feels lived in and grim, people in it, characters with more detail. Still gritty, low-key and stylised; still 60 fps on a mid-range laptop in the browser. Where the text below says 320x240, dither, wobble or "PS1", read it as history; the cohesion, cinematic and robustness bars stay. Voices: real-sounding generated voices per character (an open-source TTS model run offline, files named after the line id) replace the murmur until recorded lines exist. The P.1 loss of the parents must be a big, heart-wrenching set piece (their suit screens die, the eaters drag them away screaming), not a quiet disappearance.
+
 The goal is a demo that feels like a lost 1998 PlayStation horror disc played on a CRT through a worn VHS deck: intimate, oppressive, grimy, sad. It should be unsettling before anything happens.
 
 - **Image:** chunky 320x240 pixels, visible but not noisy ordered dither in gradients, faint scanlines, grain that crawls at ~24 Hz, wobbling polygons when the camera moves, textures that swim slightly on large surfaces. Never smooth, never modern-clean, never bloom, never HD.
