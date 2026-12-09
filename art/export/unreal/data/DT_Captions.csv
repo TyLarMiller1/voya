@@ -106,10 +106,14 @@ sfx.scare.slam,[Something slams into the window],2.5,threat,False,0
 sfx.scare.steps,[Footsteps behind],3,threat,False,0
 sfx.scare.steps.stop,[The footsteps stop],2.5,threat,False,0
 sfx.2_2.suit.static,[Static hisses from the water],3,info,True,0
+sfx.2_2.frame,[Peter's screen stutters and freezes],2,threat,False,0
 sfx.2_2.module,[The module clicks free],2,info,False,0
 amb.2_3.rec.steps,[On the recording: footsteps],3,info,True,0
 amb.2_3.rec.breath,[On the recording: breathing],3,info,True,0
 amb.2_3.rec.hum,"[Under the static: a low, wet hum, getting closer]",4,threat,True,0
 sfx.2_3.rec.cut,[The hum swells. The recording cuts],3,threat,False,0
 amb.2_3.replay,[The static plays again],3,info,True,0
+sfx.2_3.hum.spike,"[Okoye turns up the gain. The hum spikes, loud through the speakers]",3,threat,False,0
+sfx.2_5.steps,"[Footsteps outside, on the landing]",3,threat,False,0
+sfx.2_5.tin,[Something set down outside the door],3,threat,False,0
 sfx.2_3.pencil,[A pencil scratches on paper],2,ambience,False,0

@@ -18602,6 +18602,77 @@
     "Auto": false
   },
   {
+    "Name": "2_2_suit_frozen_frame",
+    "Cutscene": "2_2_suit",
+    "Time": 1.25,
+    "Do": "emit",
+    "Mode": "",
+    "Id": "",
+    "Asset": "",
+    "Action": "",
+    "Param": "",
+    "Key": "",
+    "Event": "2_2.frame",
+    "Text": "",
+    "Image": "",
+    "Color": "",
+    "Value": 0,
+    "Duration": 0,
+    "Ease": "",
+    "HasFrom": false,
+    "From": {
+      "Location": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "Rotation": {
+        "Pitch": 0,
+        "Yaw": 0,
+        "Roll": 0
+      },
+      "LookAt": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "FovH": 0,
+      "FovV": 0
+    },
+    "HasTo": false,
+    "To": {
+      "Location": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "Rotation": {
+        "Pitch": 0,
+        "Yaw": 0,
+        "Roll": 0
+      },
+      "LookAt": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "FovH": 0,
+      "FovV": 0
+    },
+    "Location": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Pose": "",
+    "Spawn": "",
+    "FadeOut": -1,
+    "FadeIn": -1,
+    "Payload": "",
+    "On": false,
+    "Auto": false
+  },
+  {
     "Name": "2_2_suit_arms_turn",
     "Cutscene": "2_2_suit",
     "Time": 1.35,

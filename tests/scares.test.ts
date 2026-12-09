@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import * as THREE from 'three';
-import { FollowerSteps, SCARE_DEFAULTS, calmLevel, cutoutLevel, flickerLevel, looksAt, mirrorPoint, patternLevel, pathLength, pointOnPath, projectOnPath } from '../src/scares/scareLogic';
+import { FollowerSteps, SCARE_DEFAULTS, screenFlashHold, calmLevel, cutoutLevel, flickerLevel, looksAt, mirrorPoint, patternLevel, pathLength, pointOnPath, projectOnPath } from '../src/scares/scareLogic';
 import { JUMP_LOW_HOLD, ScareSystem, scareFlag } from '../src/scares/ScareSystem';
 import { EventBus } from '../src/core/EventBus';
 import type { GameEvents } from '../src/core/events';
@@ -131,6 +131,71 @@ describe('scares.json validation', () => {
     expect(checkData(d, sceneModuleFiles()).errors.join('\n')).toMatch(/jump scares/);
     delete d.scares!.scares.j3;
     expect(checkData(d, sceneModuleFiles()).errors.join('\n')).not.toMatch(/jump scares/);
+  });
+});
+
+describe('screenFlash (Act 2: a picture held on a screen for a beat)', () => {
+  it('screenFlashHold: the authored cut, or with REDUCE FLASHING a longer and dimmer one (never shorter)', () => {
+    expect(screenFlashHold(0.07, 0.3, 0.4, false)).toEqual({ seconds: 0.07, level: 1 });
+    expect(screenFlashHold(0.07, 0.3, 0.4, true)).toEqual({ seconds: 0.3, level: 0.4 });
+    expect(screenFlashHold(0.5, 0.2, 1.5, true)).toEqual({ seconds: 0.5, level: 1 });
+  });
+
+  function screen(calm: boolean) {
+    const data: ScaresData = { version: 1, scares: { f: { kind: 'screenFlash', scene: 'test_room', target: 'scr', hold: 0.1, calmHold: 0.4, calmLevel: 0.5, sound: 'sfx.x' } } };
+    const r = rig(data);
+    (r.ctx.settings as unknown as { get: () => boolean }).get = () => calm;
+    const image = new THREE.Mesh();
+    image.visible = false;
+    const glass = new THREE.Mesh();
+    const material = new THREE.MeshLambertMaterial();
+    material.emissiveIntensity = 0.8;
+    r.sys.target('scr', { image, hide: [glass], materials: [material] });
+    return { ...r, image, glass, material };
+  }
+
+  it('cuts the picture in for `hold` s in place of the screen, with its sound, then puts the screen back', async () => {
+    const { sys, ctx, image, glass, material } = screen(false);
+    const p = sys.play('f');
+    expect(image.visible).toBe(true);
+    expect(glass.visible).toBe(false);
+    expect(material.emissiveIntensity).toBeCloseTo(0.8);
+    expect(ctx.audio.play).toHaveBeenCalledWith('sfx.x', expect.objectContaining({ volume: 1 }));
+    sys.update(0.05);
+    expect(image.visible).toBe(true);
+    for (let i = 0; i < 6; i++) sys.update(1 / 60);
+    expect(await p).toBe(true);
+    expect(image.visible).toBe(false);
+    expect(glass.visible).toBe(true);
+    expect(material.emissiveIntensity).toBeCloseTo(0.8);
+  });
+
+  it('REDUCE FLASHING: held longer at calmLevel, then the material is back at its own brightness', async () => {
+    const { sys, image, material } = screen(true);
+    const p = sys.play('f');
+    expect(material.emissiveIntensity).toBeCloseTo(0.4);
+    for (let i = 0; i < 12; i++) sys.update(1 / 60);
+    expect(image.visible).toBe(true);
+    for (let i = 0; i < 20; i++) sys.update(1 / 60);
+    expect(await p).toBe(true);
+    expect(image.visible).toBe(false);
+    expect(material.emissiveIntensity).toBeCloseTo(0.8);
+  });
+
+  it("Act 2's screen beats are dread (no jump), and the demo keeps its three jumps", () => {
+    const d = readGameData();
+    for (const id of ['2_1_rep_face', '2_2_frozen_frame']) {
+      const s = d.scares!.scares[id];
+      expect(s.kind).toBe('screenFlash');
+      expect(s.jump).toBeFalsy();
+    }
+    const jumps = Object.entries(d.scares!.scares).filter(([, s]) => s.jump && d.scenes.order.includes(s.scene));
+    expect(jumps.length).toBeLessThanOrEqual(MAX_JUMP_SCARES);
+    // the face is a frame or a few (~0.1 s at most), the frozen frame a held beat
+    expect((d.scares!.scares['2_1_rep_face'] as { hold: number }).hold).toBeLessThanOrEqual(0.1);
+    const fr = d.scares!.scares['2_2_frozen_frame'] as { hold: number };
+    expect(fr.hold).toBeGreaterThanOrEqual(0.4);
+    expect(fr.hold).toBeLessThanOrEqual(0.6);
   });
 });
 

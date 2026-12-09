@@ -15,6 +15,7 @@ test_room__test_scare_cutout__Actions__0,DT_Triggers,test_room__test_scare_cutou
 test_room__test_scare_slam__Actions__0,DT_Triggers,test_room__test_scare_slam,Actions,0,scare,test_slam,,False,False,0,,,,,-1,-1,,False,False
 test_room__test_scare_reflection__Actions__0,DT_Triggers,test_room__test_scare_reflection,Actions,0,scare,test_reflection,,False,False,0,,,,,-1,-1,,False,False
 test_room__test_scare_steps__Actions__0,DT_Triggers,test_room__test_scare_steps,Actions,0,scare,test_steps,,False,False,0,,,,,-1,-1,,False,False
+test_room__test_scare_screen__Actions__0,DT_Triggers,test_room__test_scare_screen,Actions,0,scare,test_screen,,False,False,0,,,,,-1,-1,,False,False
 test_room__test_fuse__Actions__0,DT_Interactables,test_room__test_fuse,Actions,0,flag,,test_scares,False,True,0,,,,,-1,-1,,False,False
 p1__p1_closet__Actions__0,DT_Triggers,p1__p1_closet,Actions,0,cutscene,p1_closet,,False,False,0,,,,,-1,-1,,False,False
 p1__p1_hall__Actions__0,DT_Triggers,p1__p1_hall,Actions,0,emit,,,False,False,0,p1.hall,,,,-1,-1,,False,False
@@ -140,6 +141,10 @@ p1__p1_barricade__Actions__1,DT_Interactables,p1__p1_barricade,Actions,1,emit,,,
 2_3__2_3_scope__Actions__1,DT_Interactables,2_3__2_3_scope,Actions,1,emit,,,False,False,0,2_3.tune,,,,-1,-1,,False,False
 2_4__2_4_switch__Actions__0,DT_Interactables,2_4__2_4_switch,Actions,0,flag,,2_4_switched,False,True,0,,,,,-1,-1,,False,False
 2_4__2_4_switch__Actions__1,DT_Interactables,2_4__2_4_switch,Actions,1,emit,,,False,False,0,2_4.switch_off,,,,-1,-1,,False,False
+2_5__2_5_door__Actions__0,DT_Interactables,2_5__2_5_door,Actions,0,flag,,2_5_door_open,False,True,0,,,,,-1,-1,,False,False
+2_5__2_5_door__Actions__1,DT_Interactables,2_5__2_5_door,Actions,1,emit,,,False,False,0,2_5.open,,,,-1,-1,,False,False
+2_5__2_5_tin__Actions__0,DT_Interactables,2_5__2_5_tin,Actions,0,flag,,2_5_tin_seen,False,True,0,,,,,-1,-1,,False,False
+2_5__2_5_tin__Actions__1,DT_Interactables,2_5__2_5_tin,Actions,1,emit,,,False,False,0,2_5.tin,,,,-1,-1,,False,False
 2_5b__2_5b_trap__Actions__0,DT_Triggers,2_5b__2_5b_trap,Actions,0,dialogue,,,False,False,0,,2_5b_trap,,,-1,-1,,False,False
 2_5b__2_5b_take__Actions__0,DT_Interactables,2_5b__2_5b_take,Actions,0,flag,,2_5_has_dampener,False,True,0,,,,,-1,-1,,False,False
 2_5b__2_5b_take__Actions__1,DT_Interactables,2_5b__2_5b_take,Actions,1,emit,,,False,False,0,2_5b.taken,,,,-1,-1,,False,False

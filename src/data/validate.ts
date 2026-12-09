@@ -30,7 +30,7 @@ import { CHOICE_LABEL_MAX, MAX_CHOICES, MIN_CHOICES } from '../dialogue/choiceLo
 
 
 /** Every kind in the scare library; the Record type makes the compiler insist the list matches ScareKind. */
-const SCARE_KIND_LIST: Record<ScareKind, true> = { staticCutout: true, flicker: true, windowSlam: true, reflection: true, footstepsStop: true };
+const SCARE_KIND_LIST: Record<ScareKind, true> = { staticCutout: true, flicker: true, windowSlam: true, reflection: true, footstepsStop: true, screenFlash: true };
 export const SCARE_KINDS = Object.keys(SCARE_KIND_LIST) as ScareKind[];
 /** The demo's jump scares (spec: 1.3's reflection, 1.7's window slam, 2.7): scares.json `jump` in scenes of `order`. */
 export const MAX_JUMP_SCARES = 3;
@@ -204,6 +204,7 @@ export const KNOWN_KEYS = {
     windowSlam: ['kind', 'scene', 'jump', 'once', 'note', 'target', 'hold', 'shudder', 'sound', 'volume', 'lean'],
     reflection: ['kind', 'scene', 'jump', 'once', 'note', 'target', 'behind', 'delay', 'hold', 'cone', 'range', 'aim'],
     footstepsStop: ['kind', 'scene', 'jump', 'once', 'note', 'path', 'distance', 'lag', 'after', 'minSteps', 'maxSeconds', 'sound', 'volume'],
+    screenFlash: ['kind', 'scene', 'jump', 'once', 'note', 'target', 'hold', 'calmHold', 'calmLevel', 'sound', 'volume'],
   } as Record<string, string[]>,
 };
 
@@ -1347,6 +1348,14 @@ export function checkScares(sc: ScaresData, d: GameData, err: (m: string) => voi
         if (s.after !== undefined && !(Number.isInteger(s.after) && s.after >= 0 && s.after <= 6)) err(`${w}: "after" must be a whole number 0..6`);
         if (s.minSteps !== undefined && !(Number.isInteger(s.minSteps) && s.minSteps >= 0 && s.minSteps <= 100)) err(`${w}: "minSteps" must be a whole number 0..100`);
         if (!num(s.maxSeconds, 1, 300)) err(`${w}: "maxSeconds" must be 1..300`);
+        if (!num(s.volume, 0, 4)) err(`${w}: "volume" must be 0..4`);
+        sound('sound', s.sound);
+        break;
+      case 'screenFlash':
+        target(s.target);
+        if (!num(s.hold, 0.016, 3)) err(`${w}: "hold" must be 0.016..3 seconds`);
+        if (!num(s.calmHold, 0.05, 5)) err(`${w}: "calmHold" must be 0.05..5 seconds`);
+        if (!num(s.calmLevel, 0.05, 1)) err(`${w}: "calmLevel" must be 0.05..1`);
         if (!num(s.volume, 0, 4)) err(`${w}: "volume" must be 0..4`);
         sound('sound', s.sound);
         break;

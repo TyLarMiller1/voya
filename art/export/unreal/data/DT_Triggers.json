@@ -312,6 +312,30 @@
     "OnExitCount": 0
   },
   {
+    "Name": "test_room__test_scare_screen",
+    "Scene": "test_room",
+    "Id": "test_scare_screen",
+    "Shape": "box",
+    "Location": {
+      "X": 340,
+      "Y": 0,
+      "Z": 130
+    },
+    "BoxExtent": {
+      "X": 30,
+      "Y": 100,
+      "Z": 130
+    },
+    "After": 0,
+    "Once": true,
+    "Condition": "{\"flag\":\"test_scares\"}",
+    "Actions": "[{\"do\":\"scare\",\"id\":\"test_screen\"}]",
+    "OnExit": "",
+    "ConditionRow": "test_room__test_scare_screen__Condition__0",
+    "ActionCount": 1,
+    "OnExitCount": 0
+  },
+  {
     "Name": "p1__p1_closet",
     "Scene": "p1",
     "Id": "p1_closet",

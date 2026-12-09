@@ -13,7 +13,19 @@ export const SCARE_DEFAULTS = {
   windowSlam: { hold: 1.4, shudder: 0.014, sound: 'sfx.scare.slam', volume: 0.6, lean: 0.03 },
   reflection: { behind: 1.1, delay: 0, hold: 6, cone: 24, range: 4.5, aim: [0.3, 0.35] },
   footstepsStop: { distance: 4.5, lag: 0.14, after: 1, minSteps: 6, maxSeconds: 40, sound: 'sfx.scare.step', volume: 0.9 },
+  // a picture held for a beat on a screen: a cut in, a cut out (REDUCE FLASHING: longer and dimmer, never a strobe)
+  screenFlash: { hold: 0.1, calmHold: 0.35, calmLevel: 0.45, sound: '', volume: 1 },
 } as const;
+
+/**
+ * screenFlash: how long the picture holds and how bright it shows (1 = the picture's own
+ * level). REDUCE FLASHING: `calmHold` (never shorter than `hold`) at `calmLevel`, so one short
+ * bright cut becomes one longer, dimmer one.
+ */
+export function screenFlashHold(hold: number, calmHold: number, calmLevel: number, calm: boolean): { seconds: number; level: number } {
+  if (!calm) return { seconds: hold, level: 1 };
+  return { seconds: calmHold > hold ? calmHold : hold, level: calmLevel < 1 ? calmLevel : 1 };
+}
 
 /** Every scare kind: how long its static cut-out holds the picture dark, at `t` s: 0 dead .. 1 back. */
 export function cutoutLevel(t: number, seconds: number, back: number): number {

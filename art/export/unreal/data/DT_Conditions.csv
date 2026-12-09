@@ -5,6 +5,7 @@ test_room__test_scare_cutout__Condition__0,DT_Triggers,test_room__test_scare_cut
 test_room__test_scare_slam__Condition__0,DT_Triggers,test_room__test_scare_slam,Condition,0,-1,flag,test_scares,False,False,True,0
 test_room__test_scare_reflection__Condition__0,DT_Triggers,test_room__test_scare_reflection,Condition,0,-1,flag,test_scares,False,False,True,0
 test_room__test_scare_steps__Condition__0,DT_Triggers,test_room__test_scare_steps,Condition,0,-1,flag,test_scares,False,False,True,0
+test_room__test_scare_screen__Condition__0,DT_Triggers,test_room__test_scare_screen,Condition,0,-1,flag,test_scares,False,False,True,0
 test_room__test_fuse__Condition__0,DT_Interactables,test_room__test_fuse,Condition,0,-1,not,,False,False,True,0
 test_room__test_fuse__Condition__1,DT_Interactables,test_room__test_fuse,Condition,1,0,flag,test_scares,False,False,True,0
 p1__p1_closet__Condition__0,DT_Triggers,p1__p1_closet,Condition,0,-1,all,,False,False,True,0
@@ -208,6 +209,14 @@ p1__p1_barricade__Condition__4,DT_Interactables,p1__p1_barricade,Condition,4,3,f
 2_4__2_4_switch__Condition__1,DT_Interactables,2_4__2_4_switch,Condition,1,0,flag,2_4_end_beat,False,False,True,0
 2_4__2_4_switch__Condition__2,DT_Interactables,2_4__2_4_switch,Condition,2,0,not,,False,False,True,0
 2_4__2_4_switch__Condition__3,DT_Interactables,2_4__2_4_switch,Condition,3,2,flag,2_4_switched,False,False,True,0
+2_5__2_5_door__Condition__0,DT_Interactables,2_5__2_5_door,Condition,0,-1,all,,False,False,True,0
+2_5__2_5_door__Condition__1,DT_Interactables,2_5__2_5_door,Condition,1,0,flag,2_5_tin_left,False,False,True,0
+2_5__2_5_door__Condition__2,DT_Interactables,2_5__2_5_door,Condition,2,0,not,,False,False,True,0
+2_5__2_5_door__Condition__3,DT_Interactables,2_5__2_5_door,Condition,3,2,flag,2_5_door_open,False,False,True,0
+2_5__2_5_tin__Condition__0,DT_Interactables,2_5__2_5_tin,Condition,0,-1,all,,False,False,True,0
+2_5__2_5_tin__Condition__1,DT_Interactables,2_5__2_5_tin,Condition,1,0,flag,2_5_door_open,False,False,True,0
+2_5__2_5_tin__Condition__2,DT_Interactables,2_5__2_5_tin,Condition,2,0,not,,False,False,True,0
+2_5__2_5_tin__Condition__3,DT_Interactables,2_5__2_5_tin,Condition,3,2,flag,2_5_tin_seen,False,False,True,0
 2_5b__2_5b_take__Condition__0,DT_Interactables,2_5b__2_5b_take,Condition,0,-1,all,,False,False,True,0
 2_5b__2_5b_take__Condition__1,DT_Interactables,2_5b__2_5b_take,Condition,1,0,flag,2_5b_slid,False,False,True,0
 2_5b__2_5b_take__Condition__2,DT_Interactables,2_5b__2_5b_take,Condition,2,0,not,,False,False,True,0

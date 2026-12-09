@@ -41,6 +41,14 @@ import { SUIT_ASSETS } from '../suit/SuitOverlay';
  * dim: scenes.json 2_1 `suit`); Dana's look goes down to her hands while he makes the offer
  * (`danaDownDeg`). The hall clock ticks under it all (`clockPeriod`).
  *
+ * The scare (script.md Scare map, 2.1: "For one frame, his static shows Leah's face"; dread, not
+ * a jump): scares.json `2_1_rep_face` (screenFlash) on his perfect smile: `faceAt` s into
+ * "Recovery teams handle that." (2_1_080, the smiling line) or, if she never pushed back, into
+ * "Of course. Stay bright." (2_1_110), the first moment in the next `faceWindow` s his chest
+ * screen is within `faceViewDeg` of her view, his even white is her own face looking back for
+ * a few frames (`hold`; tex.screen.face, art/ui/build_screen_frames.py; REDUCE FLASHING: held a
+ * little longer and dimmer). Nobody reacts. Missed on 080 (looking away), 110 tries again.
+ *
  * Unreal: L_PeterHome with the day-after lighting scenario; the open is a Level Sequence, the
  * talk a dialogue-subsystem sequence with a UMG choice widget (DT_DialogueChoices); the head
  * turns an Anim Blueprint look-at on `head` driven by the dialogue's speaker.
@@ -49,6 +57,10 @@ import { SUIT_ASSETS } from '../suit/SuitOverlay';
 const _v = new THREE.Vector3();
 const _w = new THREE.Vector3();
 const _rot = new THREE.Vector3();
+/** scares.json: his screen shows her face for a frame (2.1's dread beat). */
+const FACE_SCARE = '2_1_rep_face';
+/** The Rep's chest screen below his head bone (m): where the face beat checks her view. */
+const CHEST_DROP = 0.38;
 
 /** What a head looks at. */
 const enum Look {
@@ -75,6 +87,9 @@ class Sitter {
 }
 
 const TUNE = {
+  faceAt: 1.1,
+  faceWindow: 3,
+  faceViewDeg: 24,
   windowLight: 11,
   bakeWindow: 1.15,
   headTurnRate: 2.6,
@@ -92,7 +107,7 @@ export default class TheVisit extends BaseScene {
     ...this.setAssets('peter_home'), 'model.peterhome.door_front', 'model.peterhome.door_back',
     'model.dana', 'model.halcyon_rep', 'model.arms.leah',
     'amb.1_4.street', 'amb.1_4.fridge_hum', 'amb.1_4.tv', 'sfx.shop.clock', 'sfx.shop.clock.tock',
-    'sfx.cine.tone', 'sfx.voice.murmur', 'sfx.footstep.wood', 'ui.interact',
+    'sfx.cine.tone', 'sfx.voice.murmur', 'sfx.footstep.wood', 'ui.interact', 'tex.screen.face',
     ...SUIT_ASSETS,
   ];
 
@@ -100,6 +115,8 @@ export default class TheVisit extends BaseScene {
   stage: 'open' | 'talk' | 'end' = 'open';
   /** True once 2_1_offer has played to its end (read by the smoke test). */
   offerDone = false;
+  /** The scene time his screen showed her face (scare 2_1_rep_face), -1 not yet (read by the smoke test). */
+  faceAt = -1;
 
   private readonly n = {} as Record<TuneKey, number>;
   private windowBake: readonly BakeEmitterDef[] = [];
@@ -111,6 +128,12 @@ export default class TheVisit extends BaseScene {
   private clockVolume = 0.3;
   private clockT = 0;
   private clockTock = false;
+  private t = 0;
+  /** The face beat's window on the current smiling line, scene time (s); -1 none open. */
+  private faceFrom = -1;
+  private faceUntil = -1;
+  private screen: THREE.Mesh | null = null;
+  private picture: { image: THREE.Mesh; material: THREE.MeshLambertMaterial } | null = null;
 
   constructor(ctx: GameContext) {
     super('2_1', ctx);
@@ -163,7 +186,10 @@ export default class TheVisit extends BaseScene {
     this.rep.obj.traverse((o) => {
       const m = o as THREE.Mesh;
       if (m.isMesh && (m.name === 'screen_front' || m.name === 'screen_back')) m.material = white;
+      if (m.isMesh && m.name === 'screen_front') this.screen = m;
     });
+    // the beat's picture: her face, on a copy of his front screen (hidden until the scare)
+    if (this.screen) this.picture = this.screenPicture(this.screen, ctx.assets.getTexture('tex.screen.face'), (scr?.gain ?? 0.6) * 1.15, scr?.tint ?? '#dfe6e4');
 
     const clock = this.soundAt('clock');
     this.clockAt.set(clock.pos[0], clock.pos[1], clock.pos[2]);
@@ -195,6 +221,12 @@ export default class TheVisit extends BaseScene {
     this.dana.look = Look.Rep;
     this.rep.look = Look.Dana;
     this.dana.yaw = this.dana.pitch = this.rep.yaw = this.rep.pitch = 0;
+    this.t = 0;
+    this.faceAt = this.faceFrom = this.faceUntil = -1;
+    if (this.screen && this.picture) ctx.scares.target('2_1_rep_screen', { image: this.picture.image, hide: [this.screen], materials: [this.picture.material] });
+    this.on('scare:start', ({ id }) => {
+      if (id === FACE_SCARE) this.faceAt = this.t;
+    });
     ctx.renderer.desaturate = Math.min(1, ctx.renderer.desaturate + this.n.desaturate);
     // she stands where she came in, by the armchair; she does not walk about while he talks
     ctx.input.lock('2_1:visit', { move: true });
@@ -238,6 +270,11 @@ export default class TheVisit extends BaseScene {
       this.rep.look = Look.Dana;
       this.dana.look = Look.Rep;
     } else if (who === 'rep') {
+      // his perfect smile: her face on his screen for a frame (the first smiling line she sees it on)
+      if ((id === '2_1_080_rep' || id === '2_1_110_rep') && !this.ctx.scares.played(FACE_SCARE)) {
+        this.faceFrom = this.t + this.n.faceAt;
+        this.faceUntil = this.faceFrom + this.n.faceWindow;
+      }
       // his eyes drop to her dim screen on "You should turn that up"
       this.rep.look = id === '2_1_090_rep' ? Look.LeahChest : this.leahSpoke ? Look.LeahEye : Look.Dana;
       // the offer: Dana cannot look at him
@@ -246,6 +283,14 @@ export default class TheVisit extends BaseScene {
   }
 
   update(dt: number, ctx: GameContext): void {
+    this.t += dt;
+    if (this.faceFrom >= 0 && this.t >= this.faceFrom) {
+      if (this.t > this.faceUntil || ctx.scares.played(FACE_SCARE)) this.faceFrom = -1;
+      else if (this.screenInView(ctx)) {
+        this.faceFrom = -1;
+        void ctx.scares.play(FACE_SCARE);
+      }
+    }
     // the hall clock: tick, tock, once a second
     this.clockT += dt;
     if (this.clockT >= this.n.clockPeriod) {
@@ -298,6 +343,20 @@ export default class TheVisit extends BaseScene {
     rotateBoneWorld(head, _rot.set(0, p.yaw, 0));
     const a = p.bodyYaw + p.yaw;
     rotateBoneWorld(head, _rot.set(-Math.cos(a) * p.pitch, 0, Math.sin(a) * p.pitch));
+  }
+
+  /** Is the Rep's chest screen within `faceViewDeg` of her view, through her own eyes? */
+  private screenInView(ctx: GameContext): boolean {
+    if (ctx.activeCamera !== ctx.player.camera) return false;
+    this.headOf(this.rep, _w);
+    _w.y -= CHEST_DROP;
+    const cam = ctx.player.camera;
+    cam.getWorldPosition(_v);
+    _w.sub(_v);
+    const d = _w.length();
+    if (d < 1e-3) return false;
+    cam.getWorldDirection(_v);
+    return _w.dot(_v) / d >= Math.cos(THREE.MathUtils.degToRad(this.n.faceViewDeg));
   }
 
   /** A sitter's head in the world (its mark when it has no head bone). */

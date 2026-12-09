@@ -10,6 +10,7 @@ import { flicker } from './kinds/flicker';
 import { windowSlam } from './kinds/windowSlam';
 import { reflection } from './kinds/reflection';
 import { footstepsStop } from './kinds/footstepsStop';
+import { screenFlash } from './kinds/screenFlash';
 
 /** After a jump scare ends, its captions stay in the low band this long (s, game time) before the band comes back up. */
 export const JUMP_LOW_HOLD = 3;
@@ -47,7 +48,8 @@ interface Running {
  *  - flicker: a registered light stutters through a pattern with its emissive and an arc buzz;
  *  - windowSlam: a figure hits a registered pane (shudder, slam, figure at its mark; a jump);
  *  - reflection: a figure behind Leah, seen only in a registered glass while she looks at it;
- *  - footstepsStop: steps behind her on a path, in time with hers, that stop a beat after hers.
+ *  - footstepsStop: steps behind her on a path, in time with hers, that stop a beat after hers;
+ *  - screenFlash: a screen shows a picture for a beat (a cut in and out; dread, not a jump).
  * Played by a trigger action `{ "do": "scare", "id" }` (TriggerSystem emits `scare:play`), a
  * cutscene `emit`, or `ctx.scares.play(id)` (resolves true when it ran to its end, false when
  * refused or cut short). Scenes register what a scare acts on in enter():
@@ -202,6 +204,9 @@ export class ScareSystem implements System {
         }
         return footstepsStop(env as ScareEnv<typeof def>, pts);
       }
+      case 'screenFlash':
+        if (!target || !('image' in target)) return this.wrongTarget(id, name);
+        return screenFlash(env as ScareEnv<typeof def>);
     }
     return null;
   }

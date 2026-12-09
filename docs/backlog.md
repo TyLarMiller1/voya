@@ -72,3 +72,33 @@ No score threshold and no repeated review rounds.
 - Smoke `walkableFloodFill`'s fall-net part fails on the base commit too (not from this work): its `until` gets `before = [x, y, z]` but reads `([x, z])`, so it compares against y. Read `([x, , z])`.
 
 - CI: the non-blocking `firefox-smoke` job fails on GitHub runners with "Exhausted GL driver options" (headless Firefox gets no WebGL there, even with webgl.force-enabled). Try xvfb-run with headed Firefox, or leave it non-blocking.
+
+## Phase 5 review (combined blind review, polish only; no blockers)
+
+Fixed in the review's fix round: item 1 (Act 2's four scare-map beats: 2.1 her face on the Rep's screen for a frame, 2.2 the frozen frame on Peter's screen, 2.3 the hum spike on the gain, 2.5 Peter's lunch tin outside her door; all dread, no sting) and item 6 (2.2's "[Static hisses from the water]" loop and caption now wait until she is within `staticFrom` of the suit). The rest, in the review's ranking:
+
+2. 2.1: the tablet is missing ("sliding a tablet across", the offer itself); Dana looks at her hands instead. Borderline blocker, owner's call (also listed above).
+3. 2.3: Okoye does not write. There is a pencil sound only: no paper, no take, and he stares at the camera. The static replay plays by itself where the script has her play it.
+4. 2.1 first-person framing: Dana and the Rep sit in the bottom third of the view, under her suit band and behind the subtitle and the choice plate, so the Rep's smile and his eyes dropping to her screen are covered. Start her pitch about 12 degrees down or narrow the FOV, and dock the plate clear of his face.
+5. 2.1: the Rep's suit reads as unlit geometry (flat white boxes, a second white box at his shoulder). Give the "soft, even white" a falloff or vignette and a scanline texture under gain 1. The seated clip is listed above.
+7. 2.2: the suit's prompt needs her almost on top of it. It appears only within ~1.3 m with her looking ~50 degrees down, because reach is measured from the eye to a point at floor level. Raise the interact point or measure the reach flat. The same applies to the scuffs and the 2 cm clip (radius 0.25).
+8. 2.2: the clues say nothing. "Look" is only an FOV push, the scuffs cannot be told from the road's cracks, and the clip is five pixels. A distinct decal and a caption or a held insert would make them clues.
+9. 2.4: the screen dies off-frame. The switch sits at the skirting, so she is looking at the floor when the suit's screen goes dark. Ease her look up to the screen on the clunk, or put the switch at charger height.
+10. 2.4: the look to the photo sweeps 157 degrees through the floor lamp's shade, and the photo is small and dark at the hold. Spawn her turned so the move is short, or cut.
+11. 2.5b: the dampener lies in front of Okoye from the first frame, before "handing her a small device". Keep it out of sight until line 060.
+12. 2.5b "why are you holding Peter's badge?": there is no hand; the badge is a tiny lanyard on the counter (grip take).
+13. 2.2 suit cutscene: her hands hover either side of the suit and never touch it, and the module vanishes instead of ending in her hand.
+14. 2.5 is one ring and one line in an undressed room. Nothing but black marks "three nights later", and the scene ends on black (now after the tin) rather than her heading out.
+15. 2.4 / 2.5: she holds the phone in front of her face for the whole call; there is no ear pose.
+16. Choice plate: W/S move the cursor while her feet are locked, so a player leaning on S "to step back" changes the pick. Consider arrows and digits only while a movement lock holds her, or ignore held keys.
+17. 2.1: after a hold-E skip, the offer (040) starts while the picture is still fading in (fade 0.63).
+18. 2.1: Dana is close to a silhouette from Leah's eye (face fill).
+19. 2.2: the day street is empty and nothing is "off", against the always-on-tension rule of one wrong thing per daytime scene (walkers).
+20. 2.2: Peter's screen is a few pixels from the underpass mouth.
+21. 2.3: Okoye's own chest screen is lit static at his bench at night. That is fine in canon, but it competes with the scope as the brightest thing in the room.
+22. Debug only: the HUD's skip hint and the last title card's text stay in the DOM (hidden) after their cutscene; no visual effect was seen.
+
+New with the fix round (not yet looked at on a real screen):
+- 2.3's hum spike is levelled by estimate (`humSpike` 3.2 x the recording's hum, ~-6.4 dBFS peak after the make-up, under the gameplay ceiling); measure it at the output and add a loudness row.
+- 2.1 / 2.2: the screen pictures (`T_ScreenFace_D`, `T_ScreenFrozen_D` from art/ui/build_screen_frames.py) are placeholders drawn in code; a painted 64x48 frame of each would read better.
+- 2.5: from the doorway the lunch tin reads small and dark on the landing boards (`the-lure-door.png` / `the-lure-tin.png` in the smoke results). A pool from the landing bulb on it, or a closer stop at `tin_stand`, would make the green enamel and the PETA tape read.

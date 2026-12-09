@@ -199,6 +199,9 @@ export default class TestRoom extends BaseScene {
   /** The scare library's demos (scares.json test_*): a figure outside the window, one for the door's glass. */
   private slamFigure!: THREE.Object3D;
   private glassFigure!: THREE.Object3D;
+  /** The corridor figure's chest screen and the picture the screenFlash demo (scares.json test_screen) cuts onto it. */
+  private figScreen: THREE.Mesh | null = null;
+  private figPicture: { image: THREE.Mesh; material: THREE.MeshLambertMaterial } | null = null;
   private red!: THREE.PointLight;
   private redMat!: THREE.MeshLambertMaterial;
   private ledMat!: THREE.MeshLambertMaterial;
@@ -372,7 +375,7 @@ export default class TestRoom extends BaseScene {
     'amb.rain.distant', 'sfx.siren.distant', 'sfx.drip', 'sfx.static.crackle', 'sfx.phone.ring', 'sfx.cutscene.drone',
     'sfx.phone.pickup', 'amb.phone.line', 'amb.cine.bed', 'sfx.cine.tone',
     // the scare library's demos and Leah's suit (Q toggles it here)
-    ...SCARE_ASSETS, ...SUIT_ASSETS,
+    ...SCARE_ASSETS, ...SUIT_ASSETS, 'tex.screen.face',
   ];
 
   constructor(ctx: GameContext) {
@@ -770,6 +773,12 @@ export default class TestRoom extends BaseScene {
     this.playIdle(fig);
     this.figureHead = fig.getObjectByName('head') ?? null;
     if (this.figureHead) this.headRest.copy(this.figureHead.rotation);
+    // the screenFlash demo: for a beat its chest shows a face instead of static (hidden until then)
+    const front = fig.getObjectByName('screen_front') as THREE.Mesh | undefined;
+    if (front?.isMesh) {
+      this.figScreen = front;
+      this.figPicture = this.screenPicture(front, this.ctx.assets.getTexture('tex.screen.face'), 1.2, '#dfe6e4');
+    }
 
     // The scare library's demos (scares.json test_slam, test_reflection): hidden until a scare
     // shows them. One stands outside the barred window at street level (its chest screen fills the
@@ -1587,6 +1596,7 @@ export default class TestRoom extends BaseScene {
       glass: { center: new THREE.Vector3(4.931, 1.64, 1.5), normal: new THREE.Vector3(-1, 0, 0), width: 0.3, height: 0.36 },
       figure: this.glassFigure,
     });
+    if (this.figScreen && this.figPicture) ctx.scares.target('test_figure_screen', { image: this.figPicture.image, hide: [this.figScreen], materials: [this.figPicture.material] });
 
     // gameplay zones live in scenes.json as box triggers; the scene only listens
     this.on('custom', ({ event, payload }) => {

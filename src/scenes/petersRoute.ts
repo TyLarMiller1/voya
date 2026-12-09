@@ -51,6 +51,12 @@ import { routeKeep, suitPose, type SuitPose } from './route/petersRouteLogic';
  *     tone to a low insert on its back (the module, the lanyard), back to her eyes as her hands
  *     draw the memory module (emit 2_2.pull: `pullSeconds`), and the glide back to first person.
  *     Then a held beat (`endHold`), the fade (`endFade`) and the next scene in order (2.3).
+ *     As her hands reach it (emit 2_2.frame) the scare (script.md Scare map, 2.2; dread, not a
+ *     jump): scares.json `2_2_frozen_frame` (screenFlash): his screen's static stutters and holds
+ *     a frozen frame from that night, Peter with a tall shape right behind him
+ *     (tex.screen.frozen, art/ui/build_screen_frames.py, at `frameGain`), then the static is
+ *     back. Not on a skip (its end state is black).
+ *  The suit's hiss in the water starts (and is captioned) only within `staticFrom` m of it.
  *
  * Unreal: the curfew route's level by day with the underpass sub-level (L_PetersRoute); the
  * triggers and interactables from DT_Triggers / DT_Interactables, the cut a Level Sequence
@@ -86,6 +92,7 @@ export default class PetersRoute extends BaseScene {
     'model.prop.peter_suit_flooded', 'model.prop.memory_module', 'model.arms.leah',
     'amb.street.wind', 'amb.street.wires', 'amb.street.traffic', 'sfx.2_2.suit.static', 'sfx.drip', 'sfx.buzz.tube',
     'sfx.2_2.slosh', 'sfx.2_2.module', 'sfx.cine.tone', 'sfx.footstep.water', 'sfx.voice.murmur',
+    'sfx.2_2.frame', 'tex.screen.frozen',
     ...SUIT_ASSETS,
   ];
 
@@ -102,6 +109,12 @@ export default class PetersRoute extends BaseScene {
   private readonly flipper = new THREE.Group();
   private suitModel!: THREE.Object3D;
   private screenMat: THREE.MeshLambertMaterial | null = null;
+  private screen: THREE.Mesh | null = null;
+  private picture: { image: THREE.Mesh; material: THREE.MeshLambertMaterial } | null = null;
+  /** The suit's hiss in the water has started (within `staticFrom`; read by the smoke test). */
+  staticOn = false;
+  /** The scene time the frozen frame showed on his screen (scare 2_2_frozen_frame), -1 not yet (smoke). */
+  frameAt = -1;
   private module: THREE.Object3D | null = null;
   private readonly suitAt = new THREE.Vector3();
   private readonly pose: SuitPose = { lift: 0, roll: 0, pull: 0 };
@@ -219,7 +232,12 @@ export default class PetersRoute extends BaseScene {
       if (!screen && (o as THREE.Mesh).isMesh && o.name.startsWith('emit_screen')) screen = o as THREE.Mesh;
       if (!socket && o.name === 'SOCKET_Module') socket = o;
     });
-    if (screen) this.screenMat = this.liveScreen(screen, undefined, this.n.suitScreenGain, '#c8d2d8');
+    if (screen) {
+      this.screen = screen;
+      this.screenMat = this.liveScreen(screen, undefined, this.n.suitScreenGain, '#c8d2d8');
+      // the frozen frame from that night, on a copy of the glass (hidden until the scare)
+      this.picture = this.screenPicture(screen, ctx.assets.getTexture('tex.screen.frozen'), this.n.frameGain, '#c8d2d8');
+    }
     if (socket) {
       this.module = this.addModel('model.prop.memory_module', [0, 0, 0], 0);
       (socket as THREE.Object3D).add(this.module);
@@ -263,13 +281,22 @@ export default class PetersRoute extends BaseScene {
       this.loop('amb.street.wires', { volume: this.n.bedWires, noCaption: true, fadeIn: 3 }),
       this.loop('amb.street.traffic', { volume: this.n.bedTraffic, noCaption: true, fadeIn: 4 }),
     ];
-    this.playSound('suit_static', { fadeIn: 2 });
+    // the suit's hiss starts once she is near enough to hear it (update)
+    this.staticOn = false;
+    this.frameAt = -1;
     this.playSound('tube', { noCaption: true });
+    if (this.screen && this.picture) ctx.scares.target('2_2_suit_screen', { image: this.picture.image, hide: [this.screen], materials: [this.picture.material] });
+    this.on('scare:start', ({ id }) => {
+      if (id === FRAME_SCARE) this.frameAt = this.t;
+    });
 
     this.on('custom', ({ event, payload }) => {
       if (event === '2_2.clue') this.clue(ctx, (payload as { at?: string } | undefined)?.at ?? '');
       else if (event === '2_2.underpass') this.reachedUnderpass(ctx);
-      else if (event === '2_2.flip') this.flipT = 0;
+      // her hands reach it: the frozen frame (not on a skip: the skip applies its end state in black)
+      else if (event === '2_2.frame') {
+        if (ctx.fade.level < 0.5) void ctx.scares.play(FRAME_SCARE);
+      } else if (event === '2_2.flip') this.flipT = 0;
       else if (event === '2_2.pull') this.pullT = 0;
       else if (event === '2_2.done') void this.finish(ctx);
     });
@@ -283,6 +310,7 @@ export default class PetersRoute extends BaseScene {
     // a skip lands the end state: the suit turned, the module gone
     this.on('cutscene:end', ({ skipped }) => {
       if (!skipped) return;
+      ctx.scares.stop(FRAME_SCARE);
       this.flipT = this.pullT = -1;
       this.pose.roll = this.pose.pull = 1;
       this.pose.lift = 0;
@@ -362,6 +390,15 @@ export default class PetersRoute extends BaseScene {
     }
     // inside the underpass the street's beds fall away
     const p = ctx.player.position;
+    // the suit's hiss in the water: heard (and captioned) from the underpass's mouth, never from the far end
+    if (!this.staticOn) {
+      const dx = p.x - this.suitAt.x;
+      const dz = p.z - this.suitAt.z;
+      if (dx * dx + dz * dz < this.n.staticFrom * this.n.staticFrom) {
+        this.staticOn = true;
+        this.playSound('suit_static', { fadeIn: 2 });
+      }
+    }
     const inside = p.x > 67.5;
     if (inside !== this.inTunnel) {
       this.inTunnel = inside;
@@ -399,8 +436,12 @@ export default class PetersRoute extends BaseScene {
   }
 }
 
+/** scares.json: the frozen frame on Peter's screen (2.2's dread beat). */
+const FRAME_SCARE = '2_2_frozen_frame';
+
 /** The tuning keys read once at load (scenes.json 2_2 `tuning`) and their fallbacks. */
 const TUNING: [string, number][] = [
+  ['staticFrom', 16], ['frameGain', 1.3],
   ['underpassShade', 0.5], ['seeRange', 9], ['seeDeg', 14], ['sawNear', 2.6], ['clueFov', 40], ['clueHold', 2.4], ['clueRate', 2.2],
   ['bedWind', 0.1], ['bedWires', 0.05], ['bedTraffic', 0.06], ['tunnelBeds', 0.4], ['dripEvery', 3.4], ['suitScreenGain', 0.85],
   ['flipSeconds', 0.9], ['pullSeconds', 0.7], ['endHold', 1.6], ['endFade', 2.4],

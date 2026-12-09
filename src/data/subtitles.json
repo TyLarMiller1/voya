@@ -237,12 +237,16 @@
     "sfx.scare.steps": {"text": "[Footsteps behind]", "seconds": 3, "priority": "threat"},
     "sfx.scare.steps.stop": {"text": "[The footsteps stop]", "seconds": 2.5, "priority": "threat"},
     "sfx.2_2.suit.static": {"text": "[Static hisses from the water]", "seconds": 3, "oncePerScene": true, "priority": "info"},
+    "sfx.2_2.frame": {"text": "[Peter's screen stutters and freezes]", "seconds": 2, "priority": "threat"},
     "sfx.2_2.module": {"text": "[The module clicks free]", "seconds": 2, "priority": "info"},
     "amb.2_3.rec.steps": {"text": "[On the recording: footsteps]", "seconds": 3, "oncePerScene": true, "priority": "info"},
     "amb.2_3.rec.breath": {"text": "[On the recording: breathing]", "seconds": 3, "oncePerScene": true, "priority": "info"},
     "amb.2_3.rec.hum": {"text": "[Under the static: a low, wet hum, getting closer]", "seconds": 4, "oncePerScene": true, "priority": "threat"},
     "sfx.2_3.rec.cut": {"text": "[The hum swells. The recording cuts]", "seconds": 3, "priority": "threat"},
     "amb.2_3.replay": {"text": "[The static plays again]", "seconds": 3, "oncePerScene": true, "priority": "info"},
+    "sfx.2_3.hum.spike": {"text": "[Okoye turns up the gain. The hum spikes, loud through the speakers]", "seconds": 3, "priority": "threat"},
+    "sfx.2_5.steps": {"text": "[Footsteps outside, on the landing]", "seconds": 3, "priority": "threat"},
+    "sfx.2_5.tin": {"text": "[Something set down outside the door]", "seconds": 3, "priority": "threat"},
     "sfx.2_3.pencil": {"text": "[A pencil scratches on paper]", "seconds": 2, "priority": "ambience"}
   }
 }

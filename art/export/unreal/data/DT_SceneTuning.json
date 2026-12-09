@@ -3968,6 +3968,30 @@
     "Note": "the day's flat grey: this much of the colour drained (renderer.desaturate)"
   },
   {
+    "Name": "2_1__faceAt",
+    "Scene": "2_1",
+    "Key": "faceAt",
+    "Value": 1.1,
+    "Unit": "s",
+    "Note": "the face beat (scares.json 2_1_rep_face): this far into his smiling line (080, else 110) his screen may show her face"
+  },
+  {
+    "Name": "2_1__faceWindow",
+    "Scene": "2_1",
+    "Key": "faceWindow",
+    "Value": 3,
+    "Unit": "s",
+    "Note": "how long after faceAt the beat waits for his chest screen to be in her view before it gives the line up"
+  },
+  {
+    "Name": "2_1__faceViewDeg",
+    "Scene": "2_1",
+    "Key": "faceViewDeg",
+    "Value": 24,
+    "Unit": "deg",
+    "Note": "his chest screen within this much of her view's centre for the face beat to play (a frame nobody sees is wasted)"
+  },
+  {
     "Name": "2_2__underpassShade",
     "Scene": "2_2",
     "Key": "underpassShade",
@@ -4104,6 +4128,22 @@
     "Note": "the fade to black before 2.3"
   },
   {
+    "Name": "2_2__staticFrom",
+    "Scene": "2_2",
+    "Key": "staticFrom",
+    "Value": 1600,
+    "Unit": "cm",
+    "Note": "the suit's hiss in the water (sounds suit_static) starts, and is captioned, only once she is this close to it: from the underpass's mouth, never from the far end of the route"
+  },
+  {
+    "Name": "2_2__frameGain",
+    "Scene": "2_2",
+    "Key": "frameGain",
+    "Value": 1.3,
+    "Unit": "ratio",
+    "Note": "the frozen frame's brightness on Peter's screen (scares.json 2_2_frozen_frame, tex.screen.frozen)"
+  },
+  {
     "Name": "2_3__recSteps",
     "Scene": "2_3",
     "Key": "recSteps",
@@ -4238,6 +4278,54 @@
     "Value": 1,
     "Unit": "count",
     "Note": "the signal wanders from this layer on (0-based): the breathing and the hum drift, the footsteps hold"
+  },
+  {
+    "Name": "2_3__humSpike",
+    "Scene": "2_3",
+    "Key": "humSpike",
+    "Value": 3.2,
+    "Unit": "ratio",
+    "Note": "Okoye boosts the gain (Scare map 2.3): the hum's level jumps to this times recHum (+10 dB; at 0.83 its peak stays under the gameplay ceiling, the cut stays louder)"
+  },
+  {
+    "Name": "2_3__spikeAttack",
+    "Scene": "2_3",
+    "Key": "spikeAttack",
+    "Value": 0.03,
+    "Unit": "s",
+    "Note": "the jump up: sudden, not a swell"
+  },
+  {
+    "Name": "2_3__spikeHold",
+    "Scene": "2_3",
+    "Key": "spikeHold",
+    "Value": 0.9,
+    "Unit": "s",
+    "Note": "the hum held loud before he rides the gain back"
+  },
+  {
+    "Name": "2_3__spikeBack",
+    "Scene": "2_3",
+    "Key": "spikeBack",
+    "Value": 0.7,
+    "Unit": "s",
+    "Note": "his hand easing the gain back to where the hum sat"
+  },
+  {
+    "Name": "2_3__spikeAfter",
+    "Scene": "2_3",
+    "Key": "spikeAfter",
+    "Value": 0.5,
+    "Unit": "s",
+    "Note": "a breath after it before Peter's voice comes out of the static"
+  },
+  {
+    "Name": "2_3__gainClick",
+    "Scene": "2_3",
+    "Key": "gainClick",
+    "Value": 0.7,
+    "Unit": "ratio",
+    "Note": "the gain knob's detent at the scope (sfx.2_3.gain), as his hand turns it"
   },
   {
     "Name": "2_4__ringAfter",
@@ -4397,7 +4485,7 @@
     "Key": "blackFade",
     "Value": 2.4,
     "Unit": "s",
-    "Note": "the fade to black after the call"
+    "Note": "the fade to black after the tin at her door"
   },
   {
     "Name": "2_5__blackHold",
@@ -4414,6 +4502,134 @@
     "Value": 0.07,
     "Unit": "ratio",
     "Note": "room air at night (linear)"
+  },
+  {
+    "Name": "2_5__stepsIn",
+    "Scene": "2_5",
+    "Key": "stepsIn",
+    "Value": 4,
+    "Unit": "count",
+    "Note": "steps on the landing up to her door after the call (Scare map 2.5)"
+  },
+  {
+    "Name": "2_5__stepsOut",
+    "Scene": "2_5",
+    "Key": "stepsOut",
+    "Value": 3,
+    "Unit": "count",
+    "Note": "steps going away again, fainter"
+  },
+  {
+    "Name": "2_5__stepEvery",
+    "Scene": "2_5",
+    "Key": "stepEvery",
+    "Value": 0.62,
+    "Unit": "s",
+    "Note": "the walk's pace on the landing: slow, deliberate"
+  },
+  {
+    "Name": "2_5__stepVolume",
+    "Scene": "2_5",
+    "Key": "stepVolume",
+    "Value": 1.1,
+    "Unit": "ratio",
+    "Note": "the landing's creaking boards (sfx.apt.floor.creak.step) at the door"
+  },
+  {
+    "Name": "2_5__setDownAfter",
+    "Scene": "2_5",
+    "Key": "setDownAfter",
+    "Value": 1.2,
+    "Unit": "s",
+    "Note": "standing at her door this long before something is set down on the boards"
+  },
+  {
+    "Name": "2_5__tinVolume",
+    "Scene": "2_5",
+    "Key": "tinVolume",
+    "Value": 0.9,
+    "Unit": "ratio",
+    "Note": "the tin set down outside (sfx.2_5.tin)"
+  },
+  {
+    "Name": "2_5__shadowStay",
+    "Scene": "2_5",
+    "Key": "shadowStay",
+    "Value": 2.6,
+    "Unit": "s",
+    "Note": "the feet in the light under the door (doorVisit.ts doorShadow) before they go"
+  },
+  {
+    "Name": "2_5__doorAfter",
+    "Scene": "2_5",
+    "Key": "doorAfter",
+    "Value": 1.6,
+    "Unit": "s",
+    "Note": "silence after the steps go, before 'Check the door'"
+  },
+  {
+    "Name": "2_5__unlockBeat",
+    "Scene": "2_5",
+    "Key": "unlockBeat",
+    "Value": 0.9,
+    "Unit": "s",
+    "Note": "the locks turned back before the door comes open"
+  },
+  {
+    "Name": "2_5__doorOpenDeg",
+    "Scene": "2_5",
+    "Key": "doorOpenDeg",
+    "Value": 78,
+    "Unit": "deg",
+    "Note": "how far she pulls the door open"
+  },
+  {
+    "Name": "2_5__doorSwing",
+    "Scene": "2_5",
+    "Key": "doorSwing",
+    "Value": 1.1,
+    "Unit": "s",
+    "Note": "the door's swing, and her step back out of its way to tin_stand"
+  },
+  {
+    "Name": "2_5__tinLook",
+    "Scene": "2_5",
+    "Key": "tinLook",
+    "Value": 2.2,
+    "Unit": "s",
+    "Note": "her look easing down onto the tin on the landing (never a lock)"
+  },
+  {
+    "Name": "2_5__tinLookRate",
+    "Scene": "2_5",
+    "Key": "tinLookRate",
+    "Value": 3,
+    "Unit": "Hz",
+    "Note": "how fast her look eases onto it (damping rate)"
+  },
+  {
+    "Name": "2_5__tinFov",
+    "Scene": "2_5",
+    "Key": "tinFov",
+    "Value": 46,
+    "Unit": "deg",
+    "Note": "'Look': her view pushed in on the open, empty tin"
+  },
+  {
+    "Name": "2_5__tinHold",
+    "Scene": "2_5",
+    "Key": "tinHold",
+    "Value": 2.6,
+    "Unit": "s",
+    "Note": "held on the tin before the fade to black"
+  },
+  {
+    "Name": "2_5__tinPatience",
+    "Scene": "2_5",
+    "Key": "tinPatience",
+    "Value": 7,
+    "Unit": "s",
+    "Note": "with the door open and no 'Look', the beat ends after this anyway (she has seen it)"
   },
   {
     "Name": "2_5b__badgeLook",

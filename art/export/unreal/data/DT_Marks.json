@@ -4420,6 +4420,84 @@
     "Note": "the suit's hanger on its hook by the door, on the charger"
   },
   {
+    "Name": "2_5__lunch_tin",
+    "Scene": "2_5",
+    "Mark": "lunch_tin",
+    "Location": {
+      "X": -292,
+      "Y": 155,
+      "Z": 0
+    },
+    "Yaw": 14,
+    "MeshYaw": -76,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "model.prop.lunch_tin",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": "Peter's lunch tin on the landing's boards just outside her door (Scare map 2.5), its taped front to the door, the lid open behind: what she sees when she opens it"
+  },
+  {
+    "Name": "2_5__tin_stand",
+    "Scene": "2_5",
+    "Mark": "tin_stand",
+    "Location": {
+      "X": -182,
+      "Y": 142,
+      "Z": 0
+    },
+    "Yaw": 180,
+    "MeshYaw": 90,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": "where she steps back to as she pulls the door open (clear of the leaf's swing), looking down through the doorway at the tin"
+  },
+  {
+    "Name": "2_5__landing_steps",
+    "Scene": "2_5",
+    "Mark": "landing_steps",
+    "Location": {
+      "X": -320,
+      "Y": 175,
+      "Z": 10
+    },
+    "Yaw": 180,
+    "MeshYaw": 90,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": "where the steps outside are heard: on the landing, in front of her door"
+  },
+  {
     "Name": "2_5b__okoye",
     "Scene": "2_5b",
     "Mark": "okoye",

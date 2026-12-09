@@ -169,6 +169,9 @@ p2__young_leah,p2,young_leah,"(X=800,Y=0,Z=0)",180,90,False,"(X=0,Y=0,Z=0)",mode
 2_5__apt_tv_screen,2_5,apt_tv_screen,"(X=10,Y=-252.6,Z=78.2)",90,0,False,"(X=0,Y=0,Z=0)",,False,"(X=0,Y=0,Z=0)",the CRT's glass (faces +X)
 2_5__apt_couch,2_5,apt_couch,"(X=10,Y=-65,Z=0)",-90,180,False,"(X=0,Y=0,Z=0)",model.apt.blanket_legs,False,"(X=0,Y=0,Z=0)",the blankets on the couch (by night the rumpled one over its end)
 2_5__apt_suit,2_5,apt_suit,"(X=-232,Y=255,Z=179)",0,-90,False,"(X=0,Y=0,Z=0)",model.apt.hung_suit,False,"(X=0,Y=0,Z=0)","the suit's hanger on its hook by the door, on the charger"
+2_5__lunch_tin,2_5,lunch_tin,"(X=-292,Y=155,Z=0)",14,-76,False,"(X=0,Y=0,Z=0)",model.prop.lunch_tin,False,"(X=0,Y=0,Z=0)","Peter's lunch tin on the landing's boards just outside her door (Scare map 2.5), its taped front to the door, the lid open behind: what she sees when she opens it"
+2_5__tin_stand,2_5,tin_stand,"(X=-182,Y=142,Z=0)",180,90,False,"(X=0,Y=0,Z=0)",,False,"(X=0,Y=0,Z=0)","where she steps back to as she pulls the door open (clear of the leaf's swing), looking down through the doorway at the tin"
+2_5__landing_steps,2_5,landing_steps,"(X=-320,Y=175,Z=10)",180,90,False,"(X=0,Y=0,Z=0)",,False,"(X=0,Y=0,Z=0)","where the steps outside are heard: on the landing, in front of her door"
 2_5b__okoye,2_5b,okoye,"(X=42,Y=-42,Z=0)",180,90,False,"(X=0,Y=0,Z=0)",model.okoye,False,"(X=0,Y=0,Z=0)",
 2_5b__badge_counter,2_5b,badge_counter,"(X=-55,Y=-66,Z=95.7)",168,78,False,"(X=0,Y=0,Z=0)",model.peterhome.badge,False,"(X=0,Y=0,Z=0)","Peter's Depot Nine badge under her hand on the counter, face up"
 2_5b__dampener_from,2_5b,dampener_from,"(X=-2,Y=-46,Z=95.5)",-155,115,False,"(X=0,Y=0,Z=0)",model.prop.dampener,False,"(X=0,Y=0,Z=0)",the dampener in Okoye's hand on his side of the counter

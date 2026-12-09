@@ -429,7 +429,7 @@ export type TriggerAction =
  * when Leah stops. Adding one: extend this union, SCARE_KIND_LIST in validate.ts and
  * a runner in src/scares/kinds/.
  */
-export type ScareKind = 'staticCutout' | 'flicker' | 'windowSlam' | 'reflection' | 'footstepsStop';
+export type ScareKind = 'staticCutout' | 'flicker' | 'windowSlam' | 'reflection' | 'footstepsStop' | 'screenFlash';
 /** An authored scare instance: a key of scares.json `scares`. */
 export type ScareId = string;
 
@@ -550,7 +550,25 @@ export interface FootstepsStopScare extends ScareBase {
   volume?: number;
 }
 
-export type ScareDef = StaticCutoutScare | FlickerScare | WindowSlamScare | ReflectionScare | FootstepsStopScare;
+/**
+ * A screen shows a picture for a beat instead of its own (a suit's static, the Rep's even
+ * white): the target's `image` (a copy of the screen mesh the scene made, hidden, with the
+ * picture on it) is shown and the screen itself hidden for `hold` s, then the screen is back.
+ * A cut both ways, never a strobe. REDUCE FLASHING: held `calmHold` s instead, the picture at
+ * `calmLevel` of its brightness. `sound` (optional, at the target) plays on the cut. Dread,
+ * not a jump: the Act 2 beats (2.1 the Rep's screen, 2.2 Peter's frozen frame).
+ */
+export interface ScreenFlashScare extends ScareBase {
+  kind: 'screenFlash';
+  target: string;
+  hold?: number;
+  calmHold?: number;
+  calmLevel?: number;
+  sound?: string;
+  volume?: number;
+}
+
+export type ScareDef = StaticCutoutScare | FlickerScare | WindowSlamScare | ReflectionScare | FootstepsStopScare | ScreenFlashScare;
 
 
 interface TriggerBase {
