@@ -1318,7 +1318,12 @@ html:not(.pixel-font) #hud {
 
 /* ---- CONTROLS: key rebinding list, KEY and PAD columns ---- */
 #menu .controls-card .opts {
-  width: calc(var(--u) * 268);
+  /* wide enough that the longest action ("SUIT / DAMPENER") stays on one line: a wrapped row pushed
+     BACK / DEFAULTS off the bottom of the card */
+  width: calc(var(--u) * 284);
+}
+#menu .controls-card .opts .ol {
+  white-space: nowrap;
 }
 /* KEY column: room for "[SHIFT]" plus two characters, so it never touches the PAD column */
 #menu .opts .val.key {

@@ -11414,11 +11414,14 @@ async function depotNine(browser) {
     const panelName = await page.evaluate(() => document.querySelector('.ph-name')?.textContent ?? null);
     await shot(page, 'depot-phone.png');
     // crouched, her back to the bay's east wall (x 38), facing west at the phone: no room straight behind her
-    await page.keyboard.press('KeyC');
+    // (one crouch press, after the teleport has settled: two presses queued on a slow runner could both
+    // land after the aim and toggle her straight back up)
     await aim(page, [37.25, 0, -6.0], [35.6, 0.03, -6.0]);
-    await page.keyboard.press('KeyC');
-    const crouched = await until(page, () => window.__game.player.state.crouched === true);
+    await frames(page, 4);
+    if (!(await page.evaluate(() => window.__game.player.state.crouched))) await page.keyboard.press('KeyC');
+    let crouched = await until(page, () => window.__game.player.state.crouched === true);
     await frames(page, 30);
+    crouched = crouched && (await page.evaluate(() => window.__game.player.state.crouched === true));
     // her look down to the phone again from the crouched eye (no teleport: that stands her up)
     await page.evaluate(() => {
       const g = window.__game;

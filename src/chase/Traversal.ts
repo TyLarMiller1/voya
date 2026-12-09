@@ -244,6 +244,11 @@ export class Traversal {
         best = r;
       }
     }
+    if (k === 0 && this.squeezeK === 0 && !this.squeezeRow) {
+      // nowhere near a squeeze (most frames): nothing to shape
+      this.last.copy(p.position);
+      return;
+    }
     this.squeezeK = k;
     p.traverseSpeed = 1 - (1 - T.squeezeSpeed) * k;
     p.traverseRoll = k * T.squeezeRollDeg * DEG;

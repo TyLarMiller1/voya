@@ -31,6 +31,8 @@ interface BreathEntry {
  */
 export class ScreenBreath {
   private readonly list: BreathEntry[] = [];
+  /** Every window settled at its resting level with no eater (update skips until one comes). */
+  private rested = false;
   private readonly T: ChaseTuning;
 
   constructor(tuning?: ChaseTuning) {
@@ -44,6 +46,7 @@ export class ScreenBreath {
     const b = base ?? (isStatic ? staticGainOf(mat) : (mat as THREE.MeshLambertMaterial).emissiveIntensity);
     // each window breathes a little out of step with its neighbours (a hash of where it is)
     const h = Math.sin(p.x * 12.9898 + p.z * 78.233) * 43758.5453;
+    this.rested = false;
     this.list.push({ mat, pos: p, base: b, phase: (h - Math.floor(h)) * this.T.chaseBreathPeriod, isStatic });
   }
 
@@ -61,24 +64,35 @@ export class ScreenBreath {
 
   /** One frame: `eater` the eater's chest (world m) or null when there is none. */
   update(eater: THREE.Vector3 | null, t: number, dt: number, calm: boolean): void {
+    // no eater and every window already at rest: nothing to do (most of a scene's frames)
+    if (!eater && this.rested) return;
     const T = this.T;
+    let changed = false;
     for (let i = 0; i < this.list.length; i++) {
       const e = this.list[i];
       const d = eater ? e.pos.distanceTo(eater) : Infinity;
       const want = e.base * windowBreath(d, t, e.phase, T, calm);
       if (e.isStatic) {
         let g = want;
+        const cur = staticGainOf(e.mat);
         if (calm && dt > 0) {
-          const cur = staticGainOf(e.mat);
           const step = SCREEN_CALM_RATE * dt;
           g = g > cur + step ? cur + step : g < cur - step ? cur - step : g;
         }
-        setStaticGain(e.mat, g);
-      } else e.mat.emissiveIntensity = want;
+        if (g !== cur) {
+          changed = true;
+          setStaticGain(e.mat, g);
+        }
+      } else if (e.mat.emissiveIntensity !== want) {
+        changed = true;
+        e.mat.emissiveIntensity = want;
+      }
     }
+    this.rested = !eater && !changed;
   }
 
   clear(): void {
     this.list.length = 0;
+    this.rested = false;
   }
 }
