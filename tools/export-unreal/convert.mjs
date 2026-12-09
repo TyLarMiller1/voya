@@ -574,6 +574,34 @@ export const SCENE_COLUMNS = {
   'dust.half': 'DT_DustVolumes.BoxExtent',
   'dust.share': 'DT_DustVolumes.Share',
   'dust.note': 'DT_DustVolumes.Note',
+  stealth: 'DT_Scenes.HasStealth',
+  'stealth.flag': 'DT_Scenes.StealthFlag',
+  'stealth.restart': 'DT_Scenes.StealthRestart',
+  'stealth.note': 'DT_Scenes.StealthNote',
+  'stealth.watchers': 'DT_StealthWatchers.Watcher',
+  'stealth.watchers.kind': 'DT_StealthWatchers.Kind',
+  'stealth.watchers.path': 'DT_StealthWatchers.Path / DT_StealthWatchers.PathPoints / DT_StealthWatchers.SpeedCms / DT_StealthWatchers.Location / DT_StealthWatchers.Yaw',
+  'stealth.watchers.at': 'DT_StealthWatchers.Mark / DT_StealthWatchers.Location / DT_StealthWatchers.Yaw',
+  'stealth.watchers.height': 'DT_StealthWatchers.EyeHeightCm',
+  'stealth.watchers.cone': 'DT_StealthWatchers.ConeDeg',
+  'stealth.watchers.range': 'DT_StealthWatchers.RangeCm',
+  'stealth.watchers.sweep': 'DT_StealthWatchers.SweepDeg / DT_StealthWatchers.SweepPeriod',
+  'stealth.watchers.torch': 'DT_StealthWatchers.HasTorch / DT_StealthWatchers.TorchConeDeg / DT_StealthWatchers.TorchRangeCm',
+  'stealth.watchers.pause': 'DT_StealthWatchers.Pause',
+  'stealth.watchers.model': 'DT_StealthWatchers.Model',
+  'stealth.watchers.note': 'DT_StealthWatchers.Note',
+  'stealth.watchers.sweep.deg': 'DT_StealthWatchers.SweepDeg',
+  'stealth.watchers.sweep.period': 'DT_StealthWatchers.SweepPeriod',
+  'stealth.watchers.torch.cone': 'DT_StealthWatchers.TorchConeDeg',
+  'stealth.watchers.torch.range': 'DT_StealthWatchers.TorchRangeCm',
+  'stealth.dampener': 'DT_Dampener.Scene',
+  'stealth.dampener.flag': 'DT_Dampener.Flag',
+  'stealth.dampener.charge': 'DT_Dampener.ChargeSeconds',
+  'stealth.dampener.recharge': 'DT_Dampener.RechargeRate',
+  'stealth.dampener.low': 'DT_Dampener.Low',
+  'stealth.dampener.minOn': 'DT_Dampener.MinOn',
+  'stealth.dampener.start': 'DT_Dampener.Start',
+  'stealth.dampener.note': 'DT_Dampener.Note',
   scareTargets: 'DT_ScareTargets.Target',
   'scareTargets.at': 'DT_ScareTargets.Mark / DT_ScareTargets.Location / DT_ScareTargets.HasLocation',
   'scareTargets.offset': 'DT_ScareTargets.Offset / DT_ScareTargets.Location',
@@ -1160,6 +1188,69 @@ export function scareTargetRow(scene, id, t, marks) {
   };
 }
 
+/** Watcher eye heights over its feet when the row gives none (StealthSystem WATCHER_EYE). */
+export const WATCHER_EYE_DEFAULT = { guard: 1.62, scanner: 2.1 };
+
+/**
+ * DT_StealthWatchers (`<scene>__<watcher>`): a stealth watcher (scenes.json stealth.watchers):
+ * Kind guard|scanner; a guard's patrol (Path, PathPoints in UE cm, SpeedCms, Pause s at each corner)
+ * or the Mark it stands at; Location/Yaw where it starts (the path's first point facing the second,
+ * or the mark; Yaw a facing yaw like DT_Marks.Yaw); EyeHeightCm over its feet; ConeDeg (full angle),
+ * RangeCm; SweepDeg/SweepPeriod (0 = none); HasTorch/TorchConeDeg/TorchRangeCm. Unreal: an AI
+ * watcher actor (a patrol spline or a fixed gate) with a sight cone; the meter rules are
+ * src/stealth/stealthLogic.ts (DT_SceneTuning `stealth*` rows override its defaults).
+ */
+export function stealthWatcherRow(scene, id, w, s) {
+  const pa = w.path ? s.paths?.[w.path] : null;
+  const mk = w.at ? s.marks?.[w.at] : null;
+  const p0 = pa ? pa.points[0] : mk ? mk.pos : [0, 0, 0];
+  let yaw = 0;
+  if (pa && pa.points.length > 1) yaw = (Math.atan2(pa.points[1][0] - p0[0], pa.points[1][2] - p0[2]) * 180) / Math.PI;
+  else if (mk) yaw = markYawDeg(mk);
+  return {
+    Name: `${scene}__${id}`,
+    Scene: scene,
+    Watcher: id,
+    Kind: w.kind,
+    Path: w.path ?? '',
+    PathPoints: pa ? pa.points.map((pt) => toUELocation(pt)) : [],
+    SpeedCms: pa ? toCm(pa.speed) : 0,
+    Pause: w.pause ?? 0,
+    Mark: w.at ?? '',
+    Location: toUELocation(p0),
+    Yaw: toUEFacingYaw(yaw),
+    EyeHeightCm: toCm(w.height ?? WATCHER_EYE_DEFAULT[w.kind] ?? 1.6),
+    ConeDeg: w.cone,
+    RangeCm: toCm(w.range),
+    SweepDeg: w.sweep?.deg ?? 0,
+    SweepPeriod: w.sweep?.period ?? 0,
+    HasTorch: !!w.torch,
+    TorchConeDeg: w.torch?.cone ?? 0,
+    TorchRangeCm: w.torch ? toCm(w.torch.range) : 0,
+    Model: w.model ?? '',
+    Note: w.note ?? '',
+  };
+}
+
+/**
+ * DT_Dampener (`<scene>`): Okoye's dampener in a scene (scenes.json stealth.dampener): Flag she
+ * has it by ('' = always), ChargeSeconds of use, RechargeRate s per s while off, Low / MinOn / Start
+ * shares 0..1 (MinOn default 0.1, Start default 1). Unreal: the dampener component's battery.
+ */
+export function dampenerRow(scene, dp) {
+  return {
+    Name: scene,
+    Scene: scene,
+    Flag: dp.flag ?? '',
+    ChargeSeconds: dp.charge,
+    RechargeRate: dp.recharge,
+    Low: dp.low,
+    MinOn: dp.minOn ?? 0.1,
+    Start: dp.start ?? 1,
+    Note: dp.note ?? '',
+  };
+}
+
 export function sceneTables(scenes) {
   const sceneRows = [];
   const spawns = [];
@@ -1171,6 +1262,8 @@ export function sceneTables(scenes) {
   const beats = [];
   const dust = [];
   const scareTargets = [];
+  const stealthWatchers = [];
+  const dampeners = [];
   const characterLights = [];
   const cast = [];
   const lights = [];
@@ -1209,6 +1302,12 @@ export function sceneTables(scenes) {
       // random suit-screen flickers a minute (SuitOverlay; seeded per scene) and whether Q toggles it (Act 2)
       SuitFlicker: s.suit?.flicker ?? 0,
       SuitToggle: !!s.suit?.toggle,
+      // stealth (StealthSystem): watchers in DT_StealthWatchers, the dampener in DT_Dampener; the flag
+      // they watch by ('' = always) and the spawn a spotted Leah restarts at without a save of this scene
+      HasStealth: !!s.stealth,
+      StealthFlag: s.stealth?.flag ?? '',
+      StealthRestart: s.stealth ? (s.stealth.restart ?? 'default') : '',
+      StealthNote: s.stealth?.note ?? '',
       IsStartScene: id === scenes.startScene,
       IsTitleBackdrop: id === scenes.titleBackdrop,
       HasTitleView: !!tv,
@@ -1327,6 +1426,9 @@ export function sceneTables(scenes) {
     for (const [did, d] of Object.entries(s.dust ?? {})) {
       dust.push({ Name: `${id}__${did}`, Scene: id, Id: did, Location: toUELocation(d.centre), BoxExtent: toUEExtent(d.half.map((h) => h * 2)), Share: d.share, Note: d.note ?? '' });
     }
+    // the stealth system's watchers and the dampener (scenes.json stealth)
+    for (const [wid, w] of Object.entries(s.stealth?.watchers ?? {})) stealthWatchers.push(stealthWatcherRow(id, wid, w, s));
+    if (s.stealth?.dampener) dampeners.push(dampenerRow(id, s.stealth.dampener));
     // what the scare library acts on (scenes.json scareTargets): marks resolved to world points, in the UE frame
     for (const [tid, t] of Object.entries(s.scareTargets ?? {})) {
       scareTargets.push(scareTargetRow(id, tid, t, s.marks ?? {}));
@@ -1381,7 +1483,7 @@ export function sceneTables(scenes) {
       });
     }
   }
-  return { DT_Scenes: sceneRows, DT_Spawns: spawns, DT_Triggers: triggers, DT_Interactables: interactables, DT_LightZones: lightZones, DT_Marks: marks, DT_Paths: paths, DT_Beats: beats, DT_Lights: lights, DT_BakeEmitters: bake, DT_SoundEmitters: sounds, DT_Glows: glows, DT_SceneTuning: tuning, DT_DustVolumes: dust, DT_ScareTargets: scareTargets, DT_CharacterLights: characterLights, DT_Cast: cast };
+  return { DT_Scenes: sceneRows, DT_Spawns: spawns, DT_Triggers: triggers, DT_Interactables: interactables, DT_LightZones: lightZones, DT_Marks: marks, DT_Paths: paths, DT_Beats: beats, DT_Lights: lights, DT_BakeEmitters: bake, DT_SoundEmitters: sounds, DT_Glows: glows, DT_SceneTuning: tuning, DT_DustVolumes: dust, DT_ScareTargets: scareTargets, DT_StealthWatchers: stealthWatchers, DT_Dampener: dampeners, DT_CharacterLights: characterLights, DT_Cast: cast };
 }
 
 const ZERO = { X: 0, Y: 0, Z: 0 };

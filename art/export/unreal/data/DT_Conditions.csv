@@ -8,6 +8,9 @@ test_room__test_scare_steps__Condition__0,DT_Triggers,test_room__test_scare_step
 test_room__test_scare_screen__Condition__0,DT_Triggers,test_room__test_scare_screen,Condition,0,-1,flag,test_scares,False,False,True,0
 test_room__test_fuse__Condition__0,DT_Interactables,test_room__test_fuse,Condition,0,-1,not,,False,False,True,0
 test_room__test_fuse__Condition__1,DT_Interactables,test_room__test_fuse,Condition,1,0,flag,test_scares,False,False,True,0
+test_room__test_patrol_on__Condition__0,DT_Interactables,test_room__test_patrol_on,Condition,0,-1,not,,False,False,True,0
+test_room__test_patrol_on__Condition__1,DT_Interactables,test_room__test_patrol_on,Condition,1,0,flag,test_stealth,False,False,True,0
+test_room__test_patrol_off__Condition__0,DT_Interactables,test_room__test_patrol_off,Condition,0,-1,flag,test_stealth,False,False,True,0
 p1__p1_closet__Condition__0,DT_Triggers,p1__p1_closet,Condition,0,-1,all,,False,False,True,0
 p1__p1_closet__Condition__1,DT_Triggers,p1__p1_closet,Condition,1,0,flag,p1_closet_now,False,False,True,0
 p1__p1_closet__Condition__2,DT_Triggers,p1__p1_closet,Condition,2,0,not,,False,False,True,0

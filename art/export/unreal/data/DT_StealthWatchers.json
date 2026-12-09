@@ -1,0 +1,87 @@
+[
+  {
+    "Name": "test_room__test_guard",
+    "Scene": "test_room",
+    "Watcher": "test_guard",
+    "Kind": "guard",
+    "Path": "test_patrol",
+    "PathPoints": [
+      {
+        "X": 280,
+        "Y": 160,
+        "Z": 0
+      },
+      {
+        "X": 280,
+        "Y": -20,
+        "Z": 0
+      },
+      {
+        "X": 20,
+        "Y": -20,
+        "Z": 0
+      },
+      {
+        "X": -60,
+        "Y": -100,
+        "Z": 0
+      },
+      {
+        "X": -240,
+        "Y": -100,
+        "Z": 0
+      },
+      {
+        "X": -240,
+        "Y": 160,
+        "Z": 0
+      }
+    ],
+    "SpeedCms": 86,
+    "Pause": 1.5,
+    "Mark": "",
+    "Location": {
+      "X": 280,
+      "Y": 160,
+      "Z": 0
+    },
+    "Yaw": -90,
+    "EyeHeightCm": 162,
+    "ConeDeg": 70,
+    "RangeCm": 700,
+    "SweepDeg": 40,
+    "SweepPeriod": 6,
+    "HasTorch": true,
+    "TorchConeDeg": 26,
+    "TorchRangeCm": 600,
+    "Model": "model.citizen.b",
+    "Note": "a suited guard walking the room's middle through the bulb's pool"
+  },
+  {
+    "Name": "test_room__test_gate",
+    "Scene": "test_room",
+    "Watcher": "test_gate",
+    "Kind": "scanner",
+    "Path": "",
+    "PathPoints": [],
+    "SpeedCms": 0,
+    "Pause": 0,
+    "Mark": "test_scanner",
+    "Location": {
+      "X": -60,
+      "Y": 300,
+      "Z": 0
+    },
+    "Yaw": 180,
+    "EyeHeightCm": 210,
+    "ConeDeg": 60,
+    "RangeCm": 350,
+    "SweepDeg": 50,
+    "SweepPeriod": 4,
+    "HasTorch": false,
+    "TorchConeDeg": 0,
+    "TorchRangeCm": 0,
+    "Model": "",
+    "Note": "the scanner arch by the door: it reads her signal, light or dark"
+  }
+]

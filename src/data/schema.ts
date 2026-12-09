@@ -733,6 +733,13 @@ export interface SceneDef {
    */
   scareTargets?: Record<string, ScareTargetDef>;
   /**
+   * Stealth (StealthSystem, `ctx.stealth`): the scene's watchers (guards on patrol, scanner
+   * gates) and Okoye's dampener. Design numbers are `tuning` keys `stealth*` (stealthLogic.ts
+   * STEALTH_DEFAULTS). Exported as DT_StealthWatchers, DT_Dampener and DT_Scenes
+   * StealthFlag / StealthRestart. See StealthDef.
+   */
+  stealth?: StealthDef;
+  /**
    * Per-character fill rigs (shared/characterLight.ts bakeCharacterLight), by rig name: the
    * light a face carries with it so it reads against the room. Model frame (+Y up, +Z the way
    * the character faces, +X their left), metres. Read with `BaseScene.characterLight(name)`.
@@ -1003,6 +1010,63 @@ export interface CastMemberDef {
 }
 
 /** One scare target's shape (scenes.json `scareTargets`). Marks are the scene's own `marks`. */
+/** A watcher of the stealth system: a guard (walks, a torch, stops and looks when suspicious) or a scanner gate. */
+export type WatcherKind = 'guard' | 'scanner';
+
+/**
+ * One watcher (scenes.json `stealth.watchers.<id>`). World frame (metres, +Y up, -Z forward);
+ * yaw in degrees as a mark's (the model's turn: 0 faces +Z).
+ *  - guard: walks `path` (a `paths` entry of the scene, as a closed loop at its `speed`, standing
+ *    `pause` s at each corner), or stands at mark `at`; sees from `height` m over its feet.
+ *  - scanner: fixed at mark `at` (the gate's base, its facing the mark's yaw), sees from `height`.
+ * `cone` is the full view angle (deg), `range` its reach (m); `sweep` turns the cone +-deg/2
+ * around the facing over `period` s; `torch` (guards): within its narrower cone and range she
+ * counts as fully lit. `model` names the asset the scene stands on it (for the Unreal actor).
+ */
+export interface WatcherDef {
+  kind: WatcherKind;
+  path?: string;
+  at?: string;
+  height?: number;
+  cone: number;
+  range: number;
+  sweep?: { deg: number; period: number };
+  torch?: { cone: number; range: number };
+  pause?: number;
+  model?: string;
+  note?: string;
+}
+
+/**
+ * Okoye's signal dampener in a scene (scenes.json `stealth.dampener`): Leah has it while `flag`
+ * is set (absent: always); the Suit key (Q / pad X) switches it here (her suit's toggle stands
+ * aside while she has it). `charge` s of use on a full battery, `recharge` s regained per s
+ * while off (0: never), `low` the share under which it reads low, `minOn` the share it needs to
+ * switch on again after running flat, `start` its share on entering the scene (default 1).
+ */
+export interface DampenerDef {
+  flag?: string;
+  charge: number;
+  recharge: number;
+  low: number;
+  minOn?: number;
+  start?: number;
+  note?: string;
+}
+
+/**
+ * A scene's stealth (StealthSystem): its watchers by id, the dampener, and `flag` (watchers
+ * watch only while it is set: the test room's demo; absent = always). Spotted, she restarts at
+ * the last save when it is this scene's, else at spawn `restart` (default `default`).
+ */
+export interface StealthDef {
+  flag?: string;
+  restart?: string;
+  watchers: Record<string, WatcherDef>;
+  dampener?: DampenerDef;
+  note?: string;
+}
+
 export interface ScareTargetDef {
   /** A point: where the target's sound plays, or where she must look (a mark of the scene). */
   at?: string;
@@ -1410,6 +1474,9 @@ export interface UiText {
     phoneNoSignal?: string;
     /** The end scene's card (src/scenes/endCard.ts). */
     endThanks: string;
+    /** The dampener's HUD bar (StealthSystem): its label, and the word shown when it has run flat. */
+    dampener?: string;
+    dampenerFlat?: string;
     /** The new-message word: the in-hand phone's notify page (okoyeShop) and the message plate's spoken label (Hud.showMessage). */
     phoneMessage: string;
     /** The prompt to put the phone away once a text has been read (1.2's tail: okoyeShop readText). */

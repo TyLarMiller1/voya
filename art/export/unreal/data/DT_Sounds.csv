@@ -172,3 +172,14 @@ sfx.2_3.hum.spike,,SW_Sfx_2_3_Hum_Spike,S_Sfx_2_3_Hum_Spike,sfx,SC_SFX,False,Fal
 sfx.2_5.steps,,SW_Sfx_2_5_Steps,S_Sfx_2_5_Steps,sfx,SC_SFX,False,False,0,0,sfx.2_5.steps,silence,,,0,0,0
 sfx.2_5.tin,,SW_Sfx_2_5_Tin,S_Sfx_2_5_Tin,sfx,SC_SFX,False,True,0.03,1,sfx.2_5.tin,synth,potLid,,0,0,0
 sfx.2_3.pencil,,SW_Sfx_2_3_Pencil,S_Sfx_2_3_Pencil,sfx,SC_SFX,False,True,0.05,1.5,sfx.2_3.pencil,synth,slide,,0,0,0
+sfx.stealth.guard.step,,SW_Sfx_Stealth_Guard_Step,S_Sfx_Stealth_Guard_Step,sfx,SC_SFX,False,True,0.06,1.5,,synth,stalkerStep,,0,0,0
+sfx.stealth.guard.radio,,SW_Sfx_Stealth_Guard_Radio,S_Sfx_Stealth_Guard_Radio,sfx,SC_SFX,True,False,0,0,sfx.stealth.guard.radio,synth,radioStatic,,0,0,0
+sfx.stealth.guard.stop,,SW_Sfx_Stealth_Guard_Stop,S_Sfx_Stealth_Guard_Stop,sfx,SC_SFX,False,True,0.04,1,sfx.stealth.guard.stop,synth,suitWarn,,0,0,0
+sfx.stealth.guard.calm,,SW_Sfx_Stealth_Guard_Calm,S_Sfx_Stealth_Guard_Calm,sfx,SC_SFX,False,False,0,0,sfx.stealth.guard.calm,silence,,,0,0,0
+sfx.stealth.scanner.hum,,SW_Sfx_Stealth_Scanner_Hum,S_Sfx_Stealth_Scanner_Hum,sfx,SC_SFX,True,False,0,0,sfx.stealth.scanner.hum,synth,tubeBuzz,,0,0,0
+sfx.stealth.scanner.chirp,,SW_Sfx_Stealth_Scanner_Chirp,S_Sfx_Stealth_Scanner_Chirp,sfx,SC_SFX,False,True,0.02,0.5,sfx.stealth.scanner.chirp,synth,tuningLock,,0,0,0
+sfx.stealth.spotted,,SW_Sfx_Stealth_Spotted,S_Sfx_Stealth_Spotted,sfx,SC_SFX,False,True,0.03,1,sfx.stealth.spotted,synth,suitBurst,,0,0,0
+sfx.dampener.on,,SW_Sfx_Dampener_On,S_Sfx_Dampener_On,sfx,SC_SFX,False,True,0.04,1,,synth,switchClick,,0,0,0
+sfx.dampener.off,,SW_Sfx_Dampener_Off,S_Sfx_Dampener_Off,sfx,SC_SFX,False,True,0.04,1,,synth,switchClick,,0,0,0
+sfx.dampener.hum,,SW_Sfx_Dampener_Hum,S_Sfx_Dampener_Hum,sfx,SC_SFX,True,False,0,0,sfx.dampener.hum,synth,suitHum,,0,0,0
+sfx.dampener.die,,SW_Sfx_Dampener_Die,S_Sfx_Dampener_Die,sfx,SC_SFX,False,True,0.03,1,sfx.dampener.die,synth,tvOff,,0,0,0

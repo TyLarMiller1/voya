@@ -28,7 +28,6 @@ export interface GameEvents {
   'cutscene:custom': { name: string; payload?: unknown };
   'game:state': { from: GameState; to: GameState };
   'settings:changed': { key: keyof SettingsData };
-  'stealth:spotted': Record<string, never>;
   'chase:caught': Record<string, never>;
   'save:written': { scene: string; checkpoint: string | null };
   /** A trigger (or a cutscene emit) asked for a scare from the library: ScareSystem plays it (once). */
@@ -39,6 +38,14 @@ export interface GameEvents {
   'scare:end': { id: ScareId; kind: ScareKind; completed: boolean };
   /** Leah's suit screen switched on or off (SuitOverlay); `auto`: by itself. */
   'suit:power': { on: boolean; auto: boolean };
+  /** A stealth watcher's awareness changed (StealthSystem): `state` unaware | suspicious | alerted. */
+  'stealth:state': { id: string; state: 'unaware' | 'suspicious' | 'alerted' };
+  /** Leah has been seen (a watcher alerted): the fade and the restart follow. */
+  'stealth:spotted': { id: string };
+  /** The dampener switched on or off (`empty`: it ran flat and died; `refused`: too flat to switch on). */
+  'dampener:power': { on: boolean; empty: boolean; refused: boolean };
+  /** The dampener's charge fell under its `low` share while in use. */
+  'dampener:low': { level: number };
   /** The game paused (menu up, tab hidden, GL context lost) or resumed. */
   'game:paused': { paused: boolean; reason: 'menu' | 'hidden' | 'context' };
   /** Free-form events fired from JSON ("do": "emit"). */

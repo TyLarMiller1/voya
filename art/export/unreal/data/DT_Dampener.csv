@@ -1,0 +1,2 @@
+Name,Scene,Flag,ChargeSeconds,RechargeRate,Low,MinOn,Start,Note
+test_room,test_room,test_stealth,20,0.25,0.25,0.15,1,"Okoye's dampener for the demo: 20 s of use, a quarter-second back per second off"

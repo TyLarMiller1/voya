@@ -2142,3 +2142,70 @@ html:not(.pixel-font) #hud {
     animation: none;
   }
 }
+
+/*
+ * The dampener's battery (Hud.setDampener, StealthSystem): bottom-left, clear of the subtitle band
+ * and the phone panel, on the prompt's plate. A label in dim type and eight cells; low, the label
+ * goes rust and the last lit cell blinks at 2 Hz (stepped; steady with REDUCE FLASHING or reduced
+ * motion). Steps in and out like the objective line.
+ */
+#objective .dmp {
+  position: absolute;
+  left: calc(var(--u) * 10);
+  bottom: calc(var(--safeb, calc(var(--u) * 12)) + var(--u) * 2);
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u) * 4);
+  padding: calc(var(--u) * 2) calc(var(--u) * 4) calc(var(--u) * 1) calc(var(--u) * 3);
+  background: rgba(4, 4, 6, var(--hintbg));
+  box-shadow: 0 0 0 calc(var(--u) * 1) rgba(0, 0, 0, 0.5);
+  color: var(--dim);
+  letter-spacing: var(--u);
+  opacity: 0;
+  transition: opacity 0.8s steps(4);
+}
+#objective .dmp.show {
+  opacity: 1;
+  transition: none;
+  animation: hud-flicker-in 0.5s steps(1) both;
+}
+#objective .dmp .dmp-c {
+  display: flex;
+  gap: var(--u);
+}
+#objective .dmp .dmp-c i {
+  display: block;
+  width: calc(var(--u) * 3);
+  height: calc(var(--u) * 5);
+  background: rgba(228, 220, 203, 0.12);
+  box-shadow: 0 0 0 var(--u) #000;
+}
+#objective .dmp .dmp-c i.on {
+  background: var(--bone);
+}
+#objective .dmp.low .dmp-l {
+  color: var(--rust);
+}
+#objective .dmp.low .dmp-c i.on {
+  background: var(--rust);
+}
+#objective .dmp.low .dmp-c i.on:not(:has(+ i.on)) {
+  animation: dmp-blink 0.5s steps(1) infinite;
+}
+@keyframes dmp-blink {
+  50% {
+    opacity: 0.15;
+  }
+}
+#hud.reduce-flashing #objective .dmp .dmp-c i,
+#hud.cine #objective .dmp {
+  animation: none !important;
+}
+#hud.cine #objective .dmp {
+  visibility: hidden;
+}
+@media (prefers-reduced-motion: reduce) {
+  #objective .dmp .dmp-c i {
+    animation: none !important;
+  }
+}

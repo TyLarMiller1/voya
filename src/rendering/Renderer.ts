@@ -128,6 +128,7 @@ export class PS1Renderer {
     });
 
     ps1Uniforms.uSnapRes.value.set(INTERNAL_W / 2, INTERNAL_H / 2);
+    this.vignetteBase = this.uniforms.uVignette.value;
     this.postDefaults = this.capturePost();
 
     window.addEventListener('resize', () => this.resize());
@@ -209,9 +210,23 @@ export class PS1Renderer {
   /** Extra VHS damage (tracking, jitter, dropouts) on top of strength: 0 none, 1 chewed tape. */
   get tapeDamage(): number { return this.uniforms.uTapeDamage.value; }
   set tapeDamage(v: number) { this.uniforms.uTapeDamage.value = v; }
-  /** CRT edge darkening, 0..1. */
-  get vignette(): number { return this.uniforms.uVignette.value; }
-  set vignette(v: number) { this.uniforms.uVignette.value = v; }
+  /** CRT edge darkening, 0..1: the scene's own value (cutscene posts, scene code); owner shares (setVignetteShare) add to it. */
+  get vignette(): number { return this.vignetteBase; }
+  set vignette(v: number) {
+    this.vignetteBase = v;
+    this.uniforms.uVignette.value = v + this.vignetteShares.total;
+  }
+  private vignetteBase = 0;
+  private vignetteShares = new SummedShares();
+  /**
+   * An owner's added share of the vignette (the stealth system's suspicion pulse), summed over the
+   * scene's own value; 0 releases it. Every share is released by resetPost (scene exit).
+   */
+  setVignetteShare(owner: string, amount: number): void {
+    this.uniforms.uVignette.value = this.vignetteBase + this.vignetteShares.set(owner, amount);
+  }
+  /** The vignette as drawn now (the scene's value plus every share). */
+  get vignetteShown(): number { return this.uniforms.uVignette.value; }
   /**
    * Exertion darkening, 0..1 (fraction of light taken away, more at the edges
    * than the centre). PlayerController drives it from breath intensity (0-15 %).
@@ -263,6 +278,7 @@ export class PS1Renderer {
     this.desaturate = d.desaturate;
     this.scanlines = d.scanlines;
     this.tapeDamage = d.tapeDamage;
+    this.vignetteShares.clear();
     this.vignette = d.vignette;
     this.chromaBleed = d.chromaBleed;
     this.grade = d.grade;

@@ -234,6 +234,16 @@ describe('export-unreal scenes (ENG r4 #1): every scene key reaches a column', (
         paths: { w: { model: 'model.citizen.a', points: [[0, 0.15, 0], [0, 0.15, -10]], speed: 1.2, start: 3 } },
         beats: { tl: [{ t: 0.5, id: 'a', duration: 2, note: 'n' }, { t: 3, id: 'b' }] },
         dust: { beam: { centre: [1, 1.2, -2], half: [0.5, 0.6, 0.25], share: 1, note: 'n' } },
+        stealth: {
+          flag: 'armed',
+          restart: 'default',
+          note: 'n',
+          watchers: {
+            g: { kind: 'guard', path: 'w', height: 1.6, cone: 70, range: 9, sweep: { deg: 40, period: 5 }, torch: { cone: 30, range: 7 }, pause: 2, model: 'model.citizen.a', note: 'n' },
+            sc: { kind: 'scanner', at: 'm', cone: 50, range: 4 },
+          },
+          dampener: { flag: 'has', charge: 40, recharge: 0.2, low: 0.25, minOn: 0.15, start: 0.8, note: 'n' },
+        },
         scareTargets: { glassy: { at: 'm', offset: [0, 1.2, 0], pane: 'emit_glass', figure: 'm', glass: { at: 'm', normal: [-1, 0, 0], width: 0.64, height: 0.7, inset: 0.01 }, note: 'n' } },
         characterLights: { kid: { fill: [0.38, 0.27, 0.16], dir: [0.55, 0.6, 1], wrap: 0.3, body: 0.3, faceFrom: 0.72, faceFull: 0.82, screen: { at: [0, 0.74, 0.12], color: [0.05, 0.065, 0.075], reach: 0.45 }, note: 'n' } },
         cast: { june: { model: 'model.june', mark: 'm', light: 'kid', takes: { base: 'A_June_Idle', talk2: '' }, flag: '1_4_june_hi', body: [0.17, 1.08], headHeight: 0.92, turn: 0.5, seed: 1.7, traits: ['gaze'], screen: { gain: 0.12, tint: '#7c8284' }, note: 'n' } },
@@ -270,6 +280,11 @@ describe('export-unreal scenes (ENG r4 #1): every scene key reaches a column', (
       dust: k.dustVolume,
       scareTargets: k.scareTarget,
       'scareTargets.glass': k.scareGlass,
+      stealth: k.stealth,
+      'stealth.watchers': k.watcher,
+      'stealth.watchers.sweep': k.watcherSweep,
+      'stealth.watchers.torch': k.watcherTorch,
+      'stealth.dampener': k.dampener,
       characterLights: k.characterLight,
       cast: k.castMember,
       lights: k.light,
@@ -300,6 +315,17 @@ describe('export-unreal scenes (ENG r4 #1): every scene key reaches a column', (
     expect(tables.DT_Interactables[0]).toMatchObject({ Id: 'i', Mark: '', Location: { X: -100, Y: 100, Z: 100 } });
     // mark m at [1, 0, -2] + offset [0, 1.2, 0.1] = [1, 1.2, -1.9] -> UE (X = -z, Y = x, Z = y) cm
     expect(tables.DT_Interactables[1]).toMatchObject({ Id: 'j', Mark: 'm', Location: { X: 190, Y: 100, Z: 120 } });
+  });
+
+  it('stealth arrives as DT_StealthWatchers and DT_Dampener rows: patrols and marks in UE cm, the scene flag on DT_Scenes', () => {
+    const [g, sc] = tables.DT_StealthWatchers;
+    // path w: [0, 0.15, 0] -> [0, 0.15, -10]: starts at its first point, facing -Z (three) = UE +X (facing yaw 0)
+    expect(g).toMatchObject({ Name: 's__g', Kind: 'guard', Path: 'w', SpeedCms: 120, Pause: 2, Location: { X: 0, Y: 0, Z: 15 }, Yaw: 0, EyeHeightCm: 160, ConeDeg: 70, RangeCm: 900, SweepDeg: 40, SweepPeriod: 5, HasTorch: true, TorchConeDeg: 30, TorchRangeCm: 700, Model: 'model.citizen.a' });
+    expect(g.PathPoints).toEqual([{ X: 0, Y: 0, Z: 15 }, { X: 1000, Y: 0, Z: 15 }]);
+    // scanner at mark m ([1, 0, -2], yaw 90): default eye 2.1 m, no path, no torch
+    expect(sc).toMatchObject({ Name: 's__sc', Kind: 'scanner', Mark: 'm', Location: { X: 200, Y: 100, Z: 0 }, EyeHeightCm: 210, HasTorch: false, SweepDeg: 0, PathPoints: [] });
+    expect(tables.DT_Dampener).toEqual([{ Name: 's', Scene: 's', Flag: 'has', ChargeSeconds: 40, RechargeRate: 0.2, Low: 0.25, MinOn: 0.15, Start: 0.8, Note: 'n' }]);
+    expect(tables.DT_Scenes[0]).toMatchObject({ HasStealth: true, StealthFlag: 'armed', StealthRestart: 'default', StealthNote: 'n' });
   });
 
   it('scene tuning arrives as DT_SceneTuning rows in Unreal units (m -> cm), one unit table on both sides', () => {

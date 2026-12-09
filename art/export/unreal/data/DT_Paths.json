@@ -30,6 +30,46 @@
     "StartCm": 0
   },
   {
+    "Name": "test_room__test_patrol",
+    "Scene": "test_room",
+    "Path": "test_patrol",
+    "Model": "model.citizen.b",
+    "Points": [
+      {
+        "X": 280,
+        "Y": 160,
+        "Z": 0
+      },
+      {
+        "X": 280,
+        "Y": -20,
+        "Z": 0
+      },
+      {
+        "X": 20,
+        "Y": -20,
+        "Z": 0
+      },
+      {
+        "X": -60,
+        "Y": -100,
+        "Z": 0
+      },
+      {
+        "X": -240,
+        "Y": -100,
+        "Z": 0
+      },
+      {
+        "X": -240,
+        "Y": 160,
+        "Z": 0
+      }
+    ],
+    "SpeedCms": 86,
+    "StartCm": 0
+  },
+  {
     "Name": "1_1b__citizen_a",
     "Scene": "1_1b",
     "Path": "citizen_a",

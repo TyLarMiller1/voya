@@ -1,0 +1,3 @@
+Name,Scene,Watcher,Kind,Path,PathPoints,SpeedCms,Pause,Mark,Location,Yaw,EyeHeightCm,ConeDeg,RangeCm,SweepDeg,SweepPeriod,HasTorch,TorchConeDeg,TorchRangeCm,Model,Note
+test_room__test_guard,test_room,test_guard,guard,test_patrol,"((X=280,Y=160,Z=0),(X=280,Y=-20,Z=0),(X=20,Y=-20,Z=0),(X=-60,Y=-100,Z=0),(X=-240,Y=-100,Z=0),(X=-240,Y=160,Z=0))",86,1.5,,"(X=280,Y=160,Z=0)",-90,162,70,700,40,6,True,26,600,model.citizen.b,a suited guard walking the room's middle through the bulb's pool
+test_room__test_gate,test_room,test_gate,scanner,,(),0,0,test_scanner,"(X=-60,Y=300,Z=0)",180,210,60,350,50,4,False,0,0,,"the scanner arch by the door: it reads her signal, light or dark"

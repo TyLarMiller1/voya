@@ -183,6 +183,9 @@ export function noiseTile(size: number, mode: 'grain' | 'static'): string {
  * Copy (OBJECTIVE, CLICK TO LOOK AROUND, NO SIGNAL) comes from ui.json
  * "hud" through setText().
  */
+/** Cells in the dampener's battery meter (Hud.setDampener). */
+export const DAMPENER_CELLS = 8;
+
 export class Hud {
   private layers = {} as Record<LayerName, HTMLElement>;
   private promptEl: HTMLElement;
@@ -243,6 +246,14 @@ export class Hud {
   private skipKey: HTMLElement;
   private skipPost: HTMLElement;
   private skipBar: HTMLElement;
+  /** The dampener's meter (StealthSystem: setDampener), bottom-left. */
+  private dmpEl: HTMLElement;
+  private dmpLabel: HTMLElement;
+  private dmpCells: HTMLElement[] = [];
+  private dmpLit = -1;
+  private dmpMode = '';
+  private dmpFlatWord = 'FLAT';
+  private dmpWord = 'DAMPENER';
   private noSig: HTMLElement;
   /** The fault card (Loop: frames keep throwing): the NO SIGNAL card's look, its own words. */
   private faultCard: HTMLElement;
@@ -377,6 +388,22 @@ export class Hud {
     this.skipBar = this.skipEl.querySelector('.sk-bar') as HTMLElement;
     this.layers.card.appendChild(this.skipEl);
 
+    // the dampener's battery (StealthSystem.setDampener): a label and DAMPENER_CELLS cells, bottom-left
+    this.dmpEl = document.createElement('div');
+    this.dmpEl.className = 'dmp';
+    this.dmpEl.setAttribute('aria-hidden', 'true');
+    this.dmpLabel = document.createElement('span');
+    this.dmpLabel.className = 'dmp-l';
+    const cells = document.createElement('span');
+    cells.className = 'dmp-c';
+    for (let i = 0; i < DAMPENER_CELLS; i++) {
+      const c = document.createElement('i');
+      cells.appendChild(c);
+      this.dmpCells.push(c);
+    }
+    this.dmpEl.append(this.dmpLabel, cells);
+    this.layers.objective.appendChild(this.dmpEl);
+
     // NO SIGNAL (lost WebGL context): a VCR card on the fade layer, filled by setText
     this.noSig = document.createElement('div');
     this.noSig.className = 'nosig';
@@ -408,6 +435,9 @@ export class Hud {
     this.messageWord = ui.phoneMessage;
     this.phoneHintText = { answer: ui.phoneAnswer, callBack: ui.phoneCallBack };
     this.choiceWord = ui.choicePick ?? 'CHOOSE';
+    this.dmpWord = ui.dampener ?? 'DAMPENER';
+    this.dmpFlatWord = ui.dampenerFlat ?? 'FLAT';
+    if (this.dmpMode) this.dmpLabel.textContent = this.dmpMode === 'flat' ? this.dmpFlatWord : this.dmpWord;
     const [pre, post = ''] = ui.skipHold.split('{key}');
     this.skipPre.textContent = pre.trimEnd();
     this.skipPost.textContent = post.trimStart();
@@ -840,6 +870,31 @@ export class Hud {
     if (this.skipKey.textContent !== key) this.skipKey.textContent = key;
     this.skipBar.style.transform = `scaleX(${Math.max(0, Math.min(1, progress))})`;
     this.skipEl.classList.add('show');
+  }
+
+  /**
+   * The dampener's battery meter (StealthSystem): `level` 0..1 in DAMPENER_CELLS cells, `mode`
+   * 'on' (in use), 'low' (in use or resting low: the last cell blinks, steady with REDUCE
+   * FLASHING), 'flat' (run flat: the label reads ui.json hud.dampenerFlat) or '' (hidden). Bottom-
+   * left, the objective line's type on the prompt's plate; a cutscene hides it. Touches the DOM only
+   * when a cell or the mode changes.
+   */
+  setDampener(level: number, mode: '' | 'on' | 'low' | 'flat'): void {
+    const lit = mode ? Math.max(0, Math.min(DAMPENER_CELLS, Math.ceil(level * DAMPENER_CELLS - 1e-6))) : -1;
+    if (mode !== this.dmpMode) {
+      this.dmpMode = mode;
+      this.dmpEl.classList.toggle('show', !!mode);
+      this.dmpEl.classList.toggle('low', mode === 'low' || mode === 'flat');
+      if (mode) this.dmpLabel.textContent = mode === 'flat' ? this.dmpFlatWord : this.dmpWord;
+    }
+    if (lit === this.dmpLit) return;
+    this.dmpLit = lit;
+    for (let i = 0; i < this.dmpCells.length; i++) this.dmpCells[i].classList.toggle('on', i < lit);
+  }
+
+  /** The dampener meter as shown: `<mode> <cells lit>`, or null when hidden (tests and tools). */
+  get dampener(): string | null {
+    return this.dmpMode ? `${this.dmpMode} ${this.dmpLit}` : null;
   }
 
   /** The skip hint as shown: its key, or null when hidden (tests and tools). */

@@ -365,6 +365,13 @@ export class ViewArms {
 
   show(rig: ArmsRig, o: { camera?: THREE.Camera | null; raise?: number; carry?: ArmsCarry } = {}): void {
     if (rig === 'leah') rig = this.adult;
+    if (this.lowerRate > 0) {
+      // shown again while lowering: they come back up from where they are
+      this.lowerRate = 0;
+      const r = o.raise ?? 0;
+      this.raiseRate = r > 0 ? 1 / r : 0;
+      if (!(r > 0)) this.raise = 1;
+    }
     this.camera = o.camera ?? null;
     this.carry = o.carry ?? null;
     if (this.rigId !== rig || !this.model) this.load(rig);
@@ -403,7 +410,20 @@ export class ViewArms {
     return model;
   }
 
+  /** Lower the arms out of the frame over `seconds` (s, game time), then hide() them: the way a held thing is put away. */
+  lower(seconds: number): void {
+    if (!this.shown) return;
+    if (!(seconds > 0)) return this.hide();
+    this.lowerRate = 1 / seconds;
+  }
+
+  /** The arms are up (shown and not on their way down). */
+  get up(): boolean {
+    return this.shown && this.lowerRate === 0;
+  }
+
   hide(): void {
+    this.lowerRate = 0;
     this.shown = false;
     this.anchor.visible = false;
     this.finish(false);
@@ -552,7 +572,15 @@ export class ViewArms {
   update(dt: number): void {
     if (!this.model || !this.shown) return;
     this.time += dt;
-    if (this.raise < 1) this.raise = Math.min(1, this.raise + dt * this.raiseRate);
+    if (this.lowerRate > 0) {
+      // lower(): down out of the frame, then hidden (held props go back where they came from)
+      this.raise = Math.max(0, this.raise - dt * this.lowerRate);
+      if (this.raise <= 0) {
+        this.lowerRate = 0;
+        this.hide();
+        return;
+      }
+    } else if (this.raise < 1) this.raise = Math.min(1, this.raise + dt * this.raiseRate);
     this.mixer?.update(dt);
     // held props glide into their sockets; a prop someone else has taken (reparented) is forgotten
     for (let i = this.held.length - 1; i >= 0; i--) {
@@ -902,6 +930,8 @@ export class ViewArms {
   /** 0 = below the frame .. 1 = in place (show's `raise`). */
   private raise = 1;
   private raiseRate = 0;
+  /** lower(): the rate the raise runs back to 0 at (per s; 0 = not lowering). */
+  private lowerRate = 0;
 
   /** 0..1 how far the take is aimed at its target: in by Reach, held to Release (or AimOut), out by the end (or AimOutEnd). */
   private aimWeight(): number {

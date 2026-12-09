@@ -12,6 +12,8 @@ import type { BakeEmitterDef } from '../data/schema';
 import { createGlowMaterial, setFigureGlow, setStaticCalm, staticFlicker } from '../assets/placeholderModels';
 import { SCARE_ASSETS } from '../scares/ScareSystem';
 import { SUIT_ASSETS } from '../suit/SuitOverlay';
+import { DAMPENER_ASSETS, STEALTH_ASSETS } from '../stealth/StealthSystem';
+import { Takes } from './flat/cast';
 
 /**
  * Test room for every system, dressed as a flooded tenement basement.
@@ -361,6 +363,18 @@ export default class TestRoom extends BaseScene {
   private leahTorso: THREE.Object3D | null = null;
   private leahHead: THREE.Object3D | null = null;
   private leahHip = 0;
+  /**
+   * The stealth demo (StealthSystem, scenes.json test_room `stealth`): the patrol switch on the east
+   * wall (flag test_stealth) brings a suited guard walking the room's middle with a torch, wakes the
+   * scanner arch by the door and hands her the dampener (Q). Spotted, the room restarts at its spawn.
+   */
+  private guard: THREE.Object3D | null = null;
+  private guardTakes: Takes | null = null;
+  private torch: THREE.Mesh | null = null;
+  private torchMat!: THREE.MeshLambertMaterial;
+  private gateStripMat!: THREE.MeshLambertMaterial;
+  private gateBead!: THREE.Mesh;
+  private readonly gate = this.mark('test_scanner');
   private leahAnimated = false;
   private readonly leahHeadRest = new THREE.Euler();
 
@@ -376,6 +390,8 @@ export default class TestRoom extends BaseScene {
     'sfx.phone.pickup', 'amb.phone.line', 'amb.cine.bed', 'sfx.cine.tone',
     // the scare library's demos and Leah's suit (Q toggles it here)
     ...SCARE_ASSETS, ...SUIT_ASSETS, 'tex.screen.face',
+    // the stealth demo (scenes.json test_room stealth): the guard, the scanner gate's sounds, the dampener in her hand
+    'model.citizen.b', 'model.arms.leah', ...STEALTH_ASSETS, ...DAMPENER_ASSETS,
   ];
 
   constructor(ctx: GameContext) {
@@ -397,7 +413,84 @@ export default class TestRoom extends BaseScene {
     this.buildReflection();
     this.buildGlows();
     this.buildStains();
+    this.buildStealthDemo();
     this.flushBatches();
+  }
+
+  /**
+   * The stealth demo's pieces: the patrol switch (an isolator box on the east wall), the scanner arch
+   * over the floor by the door (two steel posts with colliders, a lintel, its field strip and the bead
+   * that rides its sweep), and the guard (SK_Citizen_B in its suit, a torch beam from its hand). The
+   * guard is placed and turned by StealthSystem (bind); this file plays its walk and colours the gate.
+   */
+  private buildStealthDemo(): void {
+    this.box([0.08, 0.32, 0.22], [4.955, 1.15, -0.4], 'tex.metal', '#5d6658');
+    this.box([0.04, 0.13, 0.035], [4.895, 1.1, -0.4], 'tex.metal', '#a8442a');
+    this.box([0.012, 0.05, 0.1], [4.91, 1.29, -0.4], 'tex.plaster', '#c4bea6');
+    const [gx, , gz] = this.gate.pos;
+    for (const dx of [-0.8, 0.8]) {
+      this.piece({ size: [0.14, 2.3, 0.24], pos: [gx + dx, 0, gz], tex: 'tex.metal', tint: '#4c524e', cell: 0.6 });
+      this.piece({ size: [0.3, 0.03, 0.36], pos: [gx + dx, 0, gz], tex: 'tex.metal', tint: '#34372f', collide: false });
+    }
+    this.piece({ size: [1.74, 0.22, 0.3], pos: [gx, 2.3, gz], tex: 'tex.metal', tint: '#4c524e', collide: false });
+    const strip = this.glow(new THREE.BoxGeometry(1.4, 0.03, 0.06), '#4fb8b0', 1.1);
+    strip.position.set(gx, 2.285, gz + 0.05);
+    strip.updateMatrix();
+    this.gateStripMat = strip.material as THREE.MeshLambertMaterial;
+    this.gateBead = this.glow(new THREE.BoxGeometry(0.12, 0.034, 0.07), '#e8fff8', 1.5);
+    this.gateBead.matrixAutoUpdate = true;
+    this.gateBead.position.set(gx, 2.28, gz + 0.06);
+
+    const guard = this.addModel('model.citizen.b', [0, 0, 0], 0, { name: 'test_guard' });
+    guard.visible = false;
+    this.guard = guard;
+    this.guardTakes = new Takes(guard);
+    // the torch's beam: a faint additive cone from its right hand, tipped down a little
+    const cone = new THREE.ConeGeometry(0.42, 2.6, 8, 1, true);
+    cone.rotateX(-Math.PI / 2);
+    cone.translate(0, 0, 1.3);
+    this.torchMat = this.ownMat(createPS1Material({ color: '#000000', emissive: '#ffd49a', transparent: true, opacity: 0.1, side: THREE.DoubleSide }));
+    this.torchMat.blending = THREE.AdditiveBlending;
+    this.torchMat.depthWrite = false;
+    this.torch = new THREE.Mesh(cone, this.torchMat);
+    this.torch.position.set(-0.22, 1.08, 0.22);
+    this.torch.rotation.x = 0.2;
+    this.ownGeometry(this.torch, cone);
+    guard.add(this.torch);
+  }
+
+  /** Per frame: the guard's walk or idle and its torch, the gate's strip by its state (REDUCE FLASHING: no blink). */
+  private updateStealthDemo(dt: number, ctx: GameContext): void {
+    const st = ctx.stealth;
+    const on = st.active || !!st.spotted;
+    const w = st.watcher('test_guard');
+    if (this.guard) {
+      this.guard.visible = on;
+      if (on && w && this.guardTakes) {
+        this.guardTakes.play(w.moving ? 'A_Citizen_Walk' : 'A_Citizen_Idle', 0.35);
+        this.guardTakes.update(dt);
+      }
+    }
+    if (this.torch) this.torch.visible = on;
+    const g = st.watcher('test_gate');
+    if (!g || !this.gateStripMat) return;
+    const m = this.gateStripMat;
+    if (!on) {
+      m.emissive.setHex(0x2a5c58);
+      m.emissiveIntensity = 0.35;
+      this.gateBead.visible = false;
+      return;
+    }
+    const calm = ctx.settings.get('reduceFlashing');
+    const state = g.state;
+    m.emissive.setHex(state === 'alerted' ? 0xe03a28 : state === 'suspicious' ? 0xe0a040 : 0x4fb8b0);
+    const pulse = state === 'unaware' || calm ? 1 : 0.75 + 0.25 * Math.sin(this.t * 12);
+    m.emissiveIntensity = (g.dampened ? 0.45 : 1.1) * pulse;
+    // the bead rides the sweep, from post to post
+    const sw = g.def.sweep;
+    const off = sw ? (g.look - g.yaw) / (sw.deg / 2) : 0;
+    this.gateBead.visible = !g.dampened;
+    this.gateBead.position.x = this.gate.pos[0] + 0.62 * Math.max(-1, Math.min(1, off));
   }
 
   // =====================================================================
@@ -1597,6 +1690,8 @@ export default class TestRoom extends BaseScene {
       figure: this.glassFigure,
     });
     if (this.figScreen && this.figPicture) ctx.scares.target('test_figure_screen', { image: this.figPicture.image, hide: [this.figScreen], materials: [this.figPicture.material] });
+    // the stealth demo's guard: StealthSystem walks it on test_patrol
+    ctx.stealth.bind('test_guard', this.guard);
 
     // gameplay zones live in scenes.json as box triggers; the scene only listens
     this.on('custom', ({ event, payload }) => {
@@ -2126,6 +2221,8 @@ export default class TestRoom extends BaseScene {
     this.glassMirror += Math.max(-dt / 0.6, Math.min(dt / 0.6, mirrorTo - this.glassMirror));
     this.doorGlassMat.emissiveIntensity = this.doorGlass * (1 - 0.6 * shade) * (1 - 0.97 * this.glassMirror);
 
+    this.updateStealthDemo(dt, ctx);
+
     // 4. red lamp: slow emergency pulse; fuse-box LED blinks
     const pulse = 0.72 + 0.28 * Math.sin(t * 2.4);
     // the figure browns the lamp out as Leah closes on it: inside ~3 m the end wall's red
@@ -2213,6 +2310,8 @@ export default class TestRoom extends BaseScene {
   dispose(): void {
     super.dispose();
     this.threat?.dispose();
+    this.guardTakes?.dispose();
+    this.guardTakes = null;
     for (const t of this.ownTextures) t.dispose();
     this.ownTextures = [];
     this.waterTex?.dispose();

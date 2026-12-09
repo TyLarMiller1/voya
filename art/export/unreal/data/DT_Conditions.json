@@ -126,6 +126,48 @@
     "EqualsNumber": 0
   },
   {
+    "Name": "test_room__test_patrol_on__Condition__0",
+    "OwnerTable": "DT_Interactables",
+    "Owner": "test_room__test_patrol_on",
+    "Field": "Condition",
+    "Index": 0,
+    "Parent": -1,
+    "Op": "not",
+    "Flag": "",
+    "HasEquals": false,
+    "EqualsIsNumber": false,
+    "EqualsBool": true,
+    "EqualsNumber": 0
+  },
+  {
+    "Name": "test_room__test_patrol_on__Condition__1",
+    "OwnerTable": "DT_Interactables",
+    "Owner": "test_room__test_patrol_on",
+    "Field": "Condition",
+    "Index": 1,
+    "Parent": 0,
+    "Op": "flag",
+    "Flag": "test_stealth",
+    "HasEquals": false,
+    "EqualsIsNumber": false,
+    "EqualsBool": true,
+    "EqualsNumber": 0
+  },
+  {
+    "Name": "test_room__test_patrol_off__Condition__0",
+    "OwnerTable": "DT_Interactables",
+    "Owner": "test_room__test_patrol_off",
+    "Field": "Condition",
+    "Index": 0,
+    "Parent": -1,
+    "Op": "flag",
+    "Flag": "test_stealth",
+    "HasEquals": false,
+    "EqualsIsNumber": false,
+    "EqualsBool": true,
+    "EqualsNumber": 0
+  },
+  {
     "Name": "p1__p1_closet__Condition__0",
     "OwnerTable": "DT_Triggers",
     "Owner": "p1__p1_closet",

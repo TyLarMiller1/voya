@@ -1,5 +1,31 @@
 [
   {
+    "Name": "test_room__test_scanner",
+    "Scene": "test_room",
+    "Mark": "test_scanner",
+    "Location": {
+      "X": -60,
+      "Y": 300,
+      "Z": 0
+    },
+    "Yaw": 180,
+    "MeshYaw": 90,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": "the scanner gate's base centre, its field facing +Z (south, toward the door)"
+  },
+  {
     "Name": "p1__father",
     "Scene": "p1",
     "Mark": "father",

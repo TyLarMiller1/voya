@@ -1228,6 +1228,17 @@
     "sfx.2_3.hum.spike": { "type": "audio", "bus": "sfx", "src": null, "placeholder": { "kind": "silence" } },
     "sfx.2_5.steps": { "type": "audio", "bus": "sfx", "src": null, "placeholder": { "kind": "silence" } },
     "sfx.2_5.tin": { "type": "audio", "bus": "sfx", "src": null, "vary": { "rate": 0.03, "gain": 1 }, "placeholder": { "kind": "synth", "synth": "potLid" } },
-    "sfx.2_3.pencil": { "type": "audio", "bus": "sfx", "src": null, "vary": { "rate": 0.05, "gain": 1.5 }, "placeholder": { "kind": "synth", "synth": "slide" } }
+    "sfx.2_3.pencil": { "type": "audio", "bus": "sfx", "src": null, "vary": { "rate": 0.05, "gain": 1.5 }, "placeholder": { "kind": "synth", "synth": "slide" } },
+    "sfx.stealth.guard.step": { "type": "audio", "bus": "sfx", "src": null, "vary": { "rate": 0.06, "gain": 1.5 }, "placeholder": { "kind": "synth", "synth": "stalkerStep" } },
+    "sfx.stealth.guard.radio": { "type": "audio", "bus": "sfx", "loop": true, "src": null, "placeholder": { "kind": "synth", "synth": "radioStatic" } },
+    "sfx.stealth.guard.stop": { "type": "audio", "bus": "sfx", "src": null, "vary": { "rate": 0.04, "gain": 1 }, "placeholder": { "kind": "synth", "synth": "suitWarn" } },
+    "sfx.stealth.guard.calm": { "type": "audio", "bus": "sfx", "src": null, "placeholder": { "kind": "silence" } },
+    "sfx.stealth.scanner.hum": { "type": "audio", "bus": "sfx", "loop": true, "src": null, "placeholder": { "kind": "synth", "synth": "tubeBuzz" } },
+    "sfx.stealth.scanner.chirp": { "type": "audio", "bus": "sfx", "src": null, "vary": { "rate": 0.02, "gain": 0.5 }, "placeholder": { "kind": "synth", "synth": "tuningLock" } },
+    "sfx.stealth.spotted": { "type": "audio", "bus": "sfx", "src": null, "vary": { "rate": 0.03, "gain": 1 }, "placeholder": { "kind": "synth", "synth": "suitBurst" } },
+    "sfx.dampener.on": { "type": "audio", "bus": "sfx", "src": null, "vary": { "rate": 0.04, "gain": 1 }, "placeholder": { "kind": "synth", "synth": "switchClick" } },
+    "sfx.dampener.off": { "type": "audio", "bus": "sfx", "src": null, "vary": { "rate": 0.04, "gain": 1 }, "placeholder": { "kind": "synth", "synth": "switchClick" } },
+    "sfx.dampener.hum": { "type": "audio", "bus": "sfx", "loop": true, "src": null, "placeholder": { "kind": "synth", "synth": "suitHum" } },
+    "sfx.dampener.die": { "type": "audio", "bus": "sfx", "src": null, "vary": { "rate": 0.03, "gain": 1 }, "placeholder": { "kind": "synth", "synth": "tvOff" } }
   }
 }
