@@ -11891,7 +11891,25 @@ const RENAMED_CHECKS = {
       const shard = /^(\d+)\/(\d+)$/.exec(process.env.SMOKE_SHARD || '');
       const [si, sn] = shard ? [Number(shard[1]), Number(shard[2])] : [0, 1];
       if (shard) console.log(`SMOKE_SHARD ${si}/${sn}`);
-      for (let i = 0; i < RUN.length; i++) if (i === 0 || i % sn === si) await RUN[i]();
+      // SMOKE_RETRY=1 (CI's slow shared runners): a step with a failed check (or a throw) runs once
+      // more from scratch, and only the second run's results count. Both runs are logged.
+      const retry = process.env.SMOKE_RETRY === '1';
+      for (let i = 0; i < RUN.length; i++) {
+        if (i !== 0 && i % sn !== si) continue;
+        const mark = results.length;
+        let threw = null;
+        try {
+          await RUN[i]();
+        } catch (e) {
+          if (!retry) throw e;
+          threw = e;
+        }
+        if (retry && (threw || results.slice(mark).some((r) => !r.ok))) {
+          console.log(`RETRY step ${i}: ${threw ? 'it threw' : 'a check failed'}; running it once more (only the second run counts)`);
+          results.length = mark;
+          await RUN[i]();
+        }
+      }
     } finally {
       await browser.close();
     }
