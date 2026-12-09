@@ -318,5 +318,101 @@
     "LightColor": "",
     "LightIntensity": 0,
     "LightRadius": 0
+  },
+  {
+    "Name": "2_3_recording_bench",
+    "Puzzle": "2_3_recording",
+    "Shot": "bench",
+    "Camera": {
+      "Location": {
+        "X": 178,
+        "Y": -150,
+        "Z": 152
+      },
+      "Rotation": {
+        "Pitch": -23.8724,
+        "Yaw": -0.9392,
+        "Roll": 0
+      },
+      "LookAt": {
+        "X": 300,
+        "Y": -152,
+        "Z": 98
+      },
+      "FovH": 59.0168,
+      "FovV": 46
+    },
+    "LightLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "LightColor": "",
+    "LightIntensity": 0,
+    "LightRadius": 0
+  },
+  {
+    "Name": "2_3_recording_tune",
+    "Puzzle": "2_3_recording",
+    "Shot": "tune",
+    "Camera": {
+      "Location": {
+        "X": 230,
+        "Y": -181,
+        "Z": 126
+      },
+      "Rotation": {
+        "Pitch": -23.8778,
+        "Yaw": -1.6366,
+        "Roll": 0
+      },
+      "LookAt": {
+        "X": 300,
+        "Y": -183,
+        "Z": 95
+      },
+      "FovH": 51.774,
+      "FovV": 40
+    },
+    "LightLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "LightColor": "",
+    "LightIntensity": 0,
+    "LightRadius": 0
+  },
+  {
+    "Name": "2_3_recording_listen",
+    "Puzzle": "2_3_recording",
+    "Shot": "listen",
+    "Camera": {
+      "Location": {
+        "X": 244,
+        "Y": -184.2,
+        "Z": 121
+      },
+      "Rotation": {
+        "Pitch": -24.0539,
+        "Yaw": -1.023,
+        "Roll": 0
+      },
+      "LookAt": {
+        "X": 300,
+        "Y": -185.2,
+        "Z": 96
+      },
+      "FovH": 43.1032,
+      "FovV": 33
+    },
+    "LightLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "LightColor": "",
+    "LightIntensity": 0,
+    "LightRadius": 0
   }
 ]

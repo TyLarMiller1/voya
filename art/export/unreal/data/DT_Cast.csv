@@ -6,3 +6,5 @@ Name,Scene,Character,Model,Mark,Light,Takes,Flag,BodyHalfWidthCm,BodyHeightCm,He
 1_4__peter,1_4,peter,model.peter,peter,peter,"(""base=A_Peter_Idle"",""talk=A_Peter_Talk"",""talk2=A_Peter_Talk2"")",1_4_peter_hi,23,170,162,1,4.6,(),False,1,#ffffff,
 1_5__leah,1_5,leah,model.leah.home,,leah_lamp,"(""open=A_LeahHome_HoldSelf"")",,0,0,0,1,0,(),False,1,#ffffff,"Leah at home at 2 a.m. (her coat and scarf on the hook by the door): the opening's body where she stands (the spawn), arms folded tight across her middle"
 1_6__leah,1_6,leah,model.leah.home,leah_couch,leah_lamp,"(""open=A_LeahHome_SitCouch"")",,0,0,0,1,0,(),False,1,#ffffff,"several nights later: on the edge of the couch by the lamp, elbows on her knees, the mug on the table empty (the opening's first shot)"
+2_3__okoye,2_3,okoye,model.okoye,okoye_bench,okoye_bench,(),,0,0,0,1,0,(),False,1,#ffffff,"at her shoulder by the bench, the module in front of them; his screens on, turned well down"
+2_5b__okoye,2_5b,okoye,model.okoye,okoye,okoye,(),,0,0,0,1,0,(),False,1,#ffffff,"behind his counter, the morning after the call"

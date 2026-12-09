@@ -1122,6 +1122,24 @@
     "sfx.scare.arc": { "type": "audio", "bus": "sfx", "loop": true, "src": null, "placeholder": { "kind": "synth", "synth": "arcBuzz" } },
     "sfx.scare.cutout": { "type": "audio", "bus": "sfx", "src": null, "placeholder": { "kind": "silence" } },
     "sfx.scare.steps": { "type": "audio", "bus": "sfx", "src": null, "placeholder": { "kind": "silence" } },
-    "sfx.scare.steps.stop": { "type": "audio", "bus": "sfx", "src": null, "placeholder": { "kind": "silence" } }
+    "sfx.scare.steps.stop": { "type": "audio", "bus": "sfx", "src": null, "placeholder": { "kind": "silence" } },
+    "model.prop.underpass": { "type": "model", "src": "models/props/SM_Underpass.glb", "placeholder": { "shape": "box", "size": [19, 7.6, 1], "color": "#6c6a62" } },
+    "model.prop.underpass_water": { "type": "model", "src": "models/props/SM_Underpass_Water.glb", "placeholder": { "shape": "box", "size": [7, 0.01, 12], "color": "#1c2422" } },
+    "model.prop.noodle_sign": { "type": "model", "src": "models/props/SM_NoodleSign.glb", "placeholder": { "shape": "box", "size": [0.1, 0.6, 0.9], "color": "#7a2a20" } },
+    "model.prop.scrape_a": { "type": "model", "src": "models/props/SM_Decal_Scrape_A.glb", "placeholder": { "shape": "box", "size": [2.6, 0.01, 0.7], "color": "#9c9a90" } },
+    "model.prop.scrape_b": { "type": "model", "src": "models/props/SM_Decal_Scrape_B.glb", "placeholder": { "shape": "box", "size": [1.6, 0.01, 0.9], "color": "#141412" } },
+    "model.prop.lanyard_clip": { "type": "model", "src": "models/props/SM_LanyardClip.glb", "placeholder": { "shape": "box", "size": [0.13, 0.01, 0.03], "color": "#9a9a92" } },
+    "model.prop.peter_suit_flooded": { "type": "model", "src": "models/props/SM_PeterSuit_Flooded.glb", "placeholder": { "shape": "box", "size": [0.33, 0.19, 0.25], "color": "#5a5244" } },
+    "model.prop.memory_module": { "type": "model", "src": "models/props/SM_MemoryModule.glb", "placeholder": { "shape": "box", "size": [0.076, 0.014, 0.052], "color": "#3a3a36" } },
+    "model.prop.dampener": { "type": "model", "src": "models/props/SM_Dampener.glb", "placeholder": { "shape": "box", "size": [0.11, 0.034, 0.068], "color": "#6a6a62" } },
+    "sfx.2_2.module": { "type": "audio", "bus": "sfx", "src": null, "vary": { "rate": 0.04, "gain": 1 }, "placeholder": { "kind": "synth", "synth": "plugYank" } },
+    "sfx.2_2.slosh": { "type": "audio", "bus": "sfx", "src": null, "vary": { "rate": 0.06, "gain": 1.5 }, "placeholder": { "kind": "synth", "synth": "footstepWater" } },
+    "sfx.2_2.suit.static": { "type": "audio", "bus": "sfx", "loop": true, "src": null, "placeholder": { "kind": "synth", "synth": "tvHiss" } },
+    "amb.2_3.rec.steps": { "type": "audio", "bus": "sfx", "loop": true, "src": null, "placeholder": { "kind": "synth", "synth": "lineSteps" } },
+    "amb.2_3.rec.breath": { "type": "audio", "bus": "sfx", "loop": true, "src": null, "placeholder": { "kind": "synth", "synth": "recBreath" } },
+    "amb.2_3.rec.hum": { "type": "audio", "bus": "sfx", "loop": true, "src": null, "placeholder": { "kind": "synth", "synth": "recHum" } },
+    "sfx.2_3.rec.cut": { "type": "audio", "bus": "sfx", "src": null, "placeholder": { "kind": "synth", "synth": "recCut" } },
+    "amb.2_3.replay": { "type": "audio", "bus": "sfx", "loop": true, "src": null, "placeholder": { "kind": "synth", "synth": "radioStatic" } },
+    "sfx.2_3.pencil": { "type": "audio", "bus": "sfx", "src": null, "vary": { "rate": 0.05, "gain": 1.5 }, "placeholder": { "kind": "synth", "synth": "slide" } }
   }
 }

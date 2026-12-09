@@ -16896,5 +16896,1070 @@
     "Payload": "",
     "On": false,
     "Auto": false
+  },
+  {
+    "Name": "2_2_suit_kneel",
+    "Cutscene": "2_2_suit",
+    "Time": 0,
+    "Do": "camera",
+    "Mode": "third",
+    "Id": "",
+    "Asset": "",
+    "Action": "",
+    "Param": "",
+    "Key": "",
+    "Event": "",
+    "Text": "",
+    "Image": "",
+    "Color": "",
+    "Value": 0,
+    "Duration": 1.3,
+    "Ease": "inOut",
+    "HasFrom": false,
+    "From": {
+      "Location": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "Rotation": {
+        "Pitch": 0,
+        "Yaw": 0,
+        "Roll": 0
+      },
+      "LookAt": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "FovH": 0,
+      "FovV": 0
+    },
+    "HasTo": true,
+    "To": {
+      "Location": {
+        "X": -2352,
+        "Y": 7640,
+        "Z": 84
+      },
+      "Rotation": {
+        "Pitch": -53.2698,
+        "Yaw": 78.6901,
+        "Roll": 0
+      },
+      "LookAt": {
+        "X": -2340,
+        "Y": 7700,
+        "Z": 2
+      },
+      "FovH": 66.0727,
+      "FovV": 52
+    },
+    "Location": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Pose": "",
+    "Spawn": "",
+    "FadeOut": -1,
+    "FadeIn": -1,
+    "Payload": "",
+    "On": false,
+    "Auto": false
+  },
+  {
+    "Name": "2_2_suit_knee_left",
+    "Cutscene": "2_2_suit",
+    "Time": 0.4,
+    "Do": "sound",
+    "Mode": "",
+    "Id": "",
+    "Asset": "sfx.2_2.slosh",
+    "Action": "",
+    "Param": "",
+    "Key": "",
+    "Event": "",
+    "Text": "",
+    "Image": "",
+    "Color": "",
+    "Value": 1.1,
+    "Duration": 0,
+    "Ease": "",
+    "HasFrom": false,
+    "From": {
+      "Location": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "Rotation": {
+        "Pitch": 0,
+        "Yaw": 0,
+        "Roll": 0
+      },
+      "LookAt": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "FovH": 0,
+      "FovV": 0
+    },
+    "HasTo": false,
+    "To": {
+      "Location": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "Rotation": {
+        "Pitch": 0,
+        "Yaw": 0,
+        "Roll": 0
+      },
+      "LookAt": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "FovH": 0,
+      "FovV": 0
+    },
+    "Location": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Pose": "",
+    "Spawn": "",
+    "FadeOut": -1,
+    "FadeIn": -1,
+    "Payload": "",
+    "On": false,
+    "Auto": false
+  },
+  {
+    "Name": "2_2_suit_knee_right",
+    "Cutscene": "2_2_suit",
+    "Time": 0.95,
+    "Do": "sound",
+    "Mode": "",
+    "Id": "",
+    "Asset": "sfx.2_2.slosh",
+    "Action": "",
+    "Param": "",
+    "Key": "",
+    "Event": "",
+    "Text": "",
+    "Image": "",
+    "Color": "",
+    "Value": 0.8,
+    "Duration": 0,
+    "Ease": "",
+    "HasFrom": false,
+    "From": {
+      "Location": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "Rotation": {
+        "Pitch": 0,
+        "Yaw": 0,
+        "Roll": 0
+      },
+      "LookAt": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "FovH": 0,
+      "FovV": 0
+    },
+    "HasTo": false,
+    "To": {
+      "Location": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "Rotation": {
+        "Pitch": 0,
+        "Yaw": 0,
+        "Roll": 0
+      },
+      "LookAt": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "FovH": 0,
+      "FovV": 0
+    },
+    "Location": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Pose": "",
+    "Spawn": "",
+    "FadeOut": -1,
+    "FadeIn": -1,
+    "Payload": "",
+    "On": false,
+    "Auto": false
+  },
+  {
+    "Name": "2_2_suit_arms_turn",
+    "Cutscene": "2_2_suit",
+    "Time": 1.35,
+    "Do": "emit",
+    "Mode": "",
+    "Id": "",
+    "Asset": "",
+    "Action": "",
+    "Param": "",
+    "Key": "",
+    "Event": "arms.play",
+    "Text": "",
+    "Image": "",
+    "Color": "",
+    "Value": 0,
+    "Duration": 0,
+    "Ease": "",
+    "HasFrom": false,
+    "From": {
+      "Location": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "Rotation": {
+        "Pitch": 0,
+        "Yaw": 0,
+        "Roll": 0
+      },
+      "LookAt": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "FovH": 0,
+      "FovV": 0
+    },
+    "HasTo": false,
+    "To": {
+      "Location": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "Rotation": {
+        "Pitch": 0,
+        "Yaw": 0,
+        "Roll": 0
+      },
+      "LookAt": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "FovH": 0,
+      "FovV": 0
+    },
+    "Location": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Pose": "",
+    "Spawn": "",
+    "FadeOut": -1,
+    "FadeIn": -1,
+    "Payload": "{\"take\":\"A_LeahArms_TakeScreen\",\"Location\":{\"X\":-2340,\"Y\":7700,\"Z\":2},\"fade\":0.3}",
+    "On": false,
+    "Auto": false
+  },
+  {
+    "Name": "2_2_suit_flip",
+    "Cutscene": "2_2_suit",
+    "Time": 2.05,
+    "Do": "emit",
+    "Mode": "",
+    "Id": "",
+    "Asset": "",
+    "Action": "",
+    "Param": "",
+    "Key": "",
+    "Event": "2_2.flip",
+    "Text": "",
+    "Image": "",
+    "Color": "",
+    "Value": 0,
+    "Duration": 0,
+    "Ease": "",
+    "HasFrom": false,
+    "From": {
+      "Location": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "Rotation": {
+        "Pitch": 0,
+        "Yaw": 0,
+        "Roll": 0
+      },
+      "LookAt": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "FovH": 0,
+      "FovV": 0
+    },
+    "HasTo": false,
+    "To": {
+      "Location": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "Rotation": {
+        "Pitch": 0,
+        "Yaw": 0,
+        "Roll": 0
+      },
+      "LookAt": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "FovH": 0,
+      "FovV": 0
+    },
+    "Location": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Pose": "",
+    "Spawn": "",
+    "FadeOut": -1,
+    "FadeIn": -1,
+    "Payload": "",
+    "On": false,
+    "Auto": false
+  },
+  {
+    "Name": "2_2_suit_flip_water",
+    "Cutscene": "2_2_suit",
+    "Time": 2.05,
+    "Do": "sound",
+    "Mode": "",
+    "Id": "",
+    "Asset": "sfx.2_2.slosh",
+    "Action": "",
+    "Param": "",
+    "Key": "",
+    "Event": "",
+    "Text": "",
+    "Image": "",
+    "Color": "",
+    "Value": 1.5,
+    "Duration": 0,
+    "Ease": "",
+    "HasFrom": false,
+    "From": {
+      "Location": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "Rotation": {
+        "Pitch": 0,
+        "Yaw": 0,
+        "Roll": 0
+      },
+      "LookAt": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "FovH": 0,
+      "FovV": 0
+    },
+    "HasTo": false,
+    "To": {
+      "Location": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "Rotation": {
+        "Pitch": 0,
+        "Yaw": 0,
+        "Roll": 0
+      },
+      "LookAt": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "FovH": 0,
+      "FovV": 0
+    },
+    "Location": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Pose": "",
+    "Spawn": "",
+    "FadeOut": -1,
+    "FadeIn": -1,
+    "Payload": "",
+    "On": false,
+    "Auto": false
+  },
+  {
+    "Name": "2_2_suit_cut_tone",
+    "Cutscene": "2_2_suit",
+    "Time": 2.4,
+    "Do": "sound",
+    "Mode": "",
+    "Id": "",
+    "Asset": "sfx.cine.tone",
+    "Action": "",
+    "Param": "",
+    "Key": "",
+    "Event": "",
+    "Text": "",
+    "Image": "",
+    "Color": "",
+    "Value": 0.8,
+    "Duration": 0,
+    "Ease": "",
+    "HasFrom": false,
+    "From": {
+      "Location": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "Rotation": {
+        "Pitch": 0,
+        "Yaw": 0,
+        "Roll": 0
+      },
+      "LookAt": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "FovH": 0,
+      "FovV": 0
+    },
+    "HasTo": false,
+    "To": {
+      "Location": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "Rotation": {
+        "Pitch": 0,
+        "Yaw": 0,
+        "Roll": 0
+      },
+      "LookAt": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "FovH": 0,
+      "FovV": 0
+    },
+    "Location": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Pose": "",
+    "Spawn": "",
+    "FadeOut": -1,
+    "FadeIn": -1,
+    "Payload": "",
+    "On": false,
+    "Auto": false
+  },
+  {
+    "Name": "2_2_suit_back_insert",
+    "Cutscene": "2_2_suit",
+    "Time": 3,
+    "Do": "camera",
+    "Mode": "third",
+    "Id": "",
+    "Asset": "",
+    "Action": "",
+    "Param": "",
+    "Key": "",
+    "Event": "",
+    "Text": "",
+    "Image": "",
+    "Color": "",
+    "Value": 0,
+    "Duration": 2,
+    "Ease": "out",
+    "HasFrom": true,
+    "From": {
+      "Location": {
+        "X": -2398,
+        "Y": 7756,
+        "Z": 24
+      },
+      "Rotation": {
+        "Pitch": -14.5996,
+        "Yaw": -43.9949,
+        "Roll": 0
+      },
+      "LookAt": {
+        "X": -2340,
+        "Y": 7700,
+        "Z": 3
+      },
+      "FovH": 54.2084,
+      "FovV": 42
+    },
+    "HasTo": true,
+    "To": {
+      "Location": {
+        "X": -2386,
+        "Y": 7746,
+        "Z": 20
+      },
+      "Rotation": {
+        "Pitch": -14.6451,
+        "Yaw": -45,
+        "Roll": 0
+      },
+      "LookAt": {
+        "X": -2340,
+        "Y": 7700,
+        "Z": 3
+      },
+      "FovH": 46.8471,
+      "FovV": 36
+    },
+    "Location": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Pose": "",
+    "Spawn": "",
+    "FadeOut": -1,
+    "FadeIn": -1,
+    "Payload": "",
+    "On": false,
+    "Auto": false
+  },
+  {
+    "Name": "2_2_suit_pull_pov",
+    "Cutscene": "2_2_suit",
+    "Time": 5,
+    "Do": "camera",
+    "Mode": "third",
+    "Id": "",
+    "Asset": "",
+    "Action": "",
+    "Param": "",
+    "Key": "",
+    "Event": "",
+    "Text": "",
+    "Image": "",
+    "Color": "",
+    "Value": 0,
+    "Duration": 1.9,
+    "Ease": "inOut",
+    "HasFrom": true,
+    "From": {
+      "Location": {
+        "X": -2346,
+        "Y": 7658,
+        "Z": 64
+      },
+      "Rotation": {
+        "Pitch": -53.3008,
+        "Yaw": 79.6952,
+        "Roll": 0
+      },
+      "LookAt": {
+        "X": -2338,
+        "Y": 7702,
+        "Z": 4
+      },
+      "FovH": 51.774,
+      "FovV": 40
+    },
+    "HasTo": true,
+    "To": {
+      "Location": {
+        "X": -2344,
+        "Y": 7664,
+        "Z": 58
+      },
+      "Rotation": {
+        "Pitch": -54.5331,
+        "Yaw": 81.0274,
+        "Roll": 0
+      },
+      "LookAt": {
+        "X": -2338,
+        "Y": 7702,
+        "Z": 4
+      },
+      "FovH": 46.8471,
+      "FovV": 36
+    },
+    "Location": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Pose": "",
+    "Spawn": "",
+    "FadeOut": -1,
+    "FadeIn": -1,
+    "Payload": "",
+    "On": false,
+    "Auto": false
+  },
+  {
+    "Name": "2_2_suit_arms_pull",
+    "Cutscene": "2_2_suit",
+    "Time": 5.15,
+    "Do": "emit",
+    "Mode": "",
+    "Id": "",
+    "Asset": "",
+    "Action": "",
+    "Param": "",
+    "Key": "",
+    "Event": "arms.play",
+    "Text": "",
+    "Image": "",
+    "Color": "",
+    "Value": 0,
+    "Duration": 0,
+    "Ease": "",
+    "HasFrom": false,
+    "From": {
+      "Location": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "Rotation": {
+        "Pitch": 0,
+        "Yaw": 0,
+        "Roll": 0
+      },
+      "LookAt": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "FovH": 0,
+      "FovV": 0
+    },
+    "HasTo": false,
+    "To": {
+      "Location": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "Rotation": {
+        "Pitch": 0,
+        "Yaw": 0,
+        "Roll": 0
+      },
+      "LookAt": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "FovH": 0,
+      "FovV": 0
+    },
+    "Location": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Pose": "",
+    "Spawn": "",
+    "FadeOut": -1,
+    "FadeIn": -1,
+    "Payload": "{\"take\":\"A_LeahArms_TakeScreen\",\"Location\":{\"X\":-2340,\"Y\":7700,\"Z\":8},\"fade\":0.3}",
+    "On": false,
+    "Auto": false
+  },
+  {
+    "Name": "2_2_suit_pull",
+    "Cutscene": "2_2_suit",
+    "Time": 5.9,
+    "Do": "emit",
+    "Mode": "",
+    "Id": "",
+    "Asset": "",
+    "Action": "",
+    "Param": "",
+    "Key": "",
+    "Event": "2_2.pull",
+    "Text": "",
+    "Image": "",
+    "Color": "",
+    "Value": 0,
+    "Duration": 0,
+    "Ease": "",
+    "HasFrom": false,
+    "From": {
+      "Location": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "Rotation": {
+        "Pitch": 0,
+        "Yaw": 0,
+        "Roll": 0
+      },
+      "LookAt": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "FovH": 0,
+      "FovV": 0
+    },
+    "HasTo": false,
+    "To": {
+      "Location": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "Rotation": {
+        "Pitch": 0,
+        "Yaw": 0,
+        "Roll": 0
+      },
+      "LookAt": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "FovH": 0,
+      "FovV": 0
+    },
+    "Location": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Pose": "",
+    "Spawn": "",
+    "FadeOut": -1,
+    "FadeIn": -1,
+    "Payload": "",
+    "On": false,
+    "Auto": false
+  },
+  {
+    "Name": "2_2_suit_pull_click",
+    "Cutscene": "2_2_suit",
+    "Time": 5.9,
+    "Do": "sound",
+    "Mode": "",
+    "Id": "",
+    "Asset": "sfx.2_2.module",
+    "Action": "",
+    "Param": "",
+    "Key": "",
+    "Event": "",
+    "Text": "",
+    "Image": "",
+    "Color": "",
+    "Value": 1,
+    "Duration": 0,
+    "Ease": "",
+    "HasFrom": false,
+    "From": {
+      "Location": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "Rotation": {
+        "Pitch": 0,
+        "Yaw": 0,
+        "Roll": 0
+      },
+      "LookAt": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "FovH": 0,
+      "FovV": 0
+    },
+    "HasTo": false,
+    "To": {
+      "Location": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "Rotation": {
+        "Pitch": 0,
+        "Yaw": 0,
+        "Roll": 0
+      },
+      "LookAt": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "FovH": 0,
+      "FovV": 0
+    },
+    "Location": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Pose": "",
+    "Spawn": "",
+    "FadeOut": -1,
+    "FadeIn": -1,
+    "Payload": "",
+    "On": false,
+    "Auto": false
+  },
+  {
+    "Name": "2_2_suit_eyes",
+    "Cutscene": "2_2_suit",
+    "Time": 7.1,
+    "Do": "camera",
+    "Mode": "first",
+    "Id": "",
+    "Asset": "",
+    "Action": "",
+    "Param": "",
+    "Key": "",
+    "Event": "",
+    "Text": "",
+    "Image": "",
+    "Color": "",
+    "Value": 0,
+    "Duration": 1.4,
+    "Ease": "inOut",
+    "HasFrom": false,
+    "From": {
+      "Location": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "Rotation": {
+        "Pitch": 0,
+        "Yaw": 0,
+        "Roll": 0
+      },
+      "LookAt": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "FovH": 0,
+      "FovV": 0
+    },
+    "HasTo": false,
+    "To": {
+      "Location": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "Rotation": {
+        "Pitch": 0,
+        "Yaw": 0,
+        "Roll": 0
+      },
+      "LookAt": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "FovH": 0,
+      "FovV": 0
+    },
+    "Location": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Pose": "",
+    "Spawn": "",
+    "FadeOut": -1,
+    "FadeIn": -1,
+    "Payload": "",
+    "On": false,
+    "Auto": false
+  },
+  {
+    "Name": "2_2_suit_module_taken",
+    "Cutscene": "2_2_suit",
+    "Time": 7.1,
+    "Do": "flag",
+    "Mode": "",
+    "Id": "",
+    "Asset": "",
+    "Action": "",
+    "Param": "",
+    "Key": "2_2_module",
+    "Event": "",
+    "Text": "",
+    "Image": "",
+    "Color": "",
+    "Value": 1,
+    "Duration": 0,
+    "Ease": "",
+    "HasFrom": false,
+    "From": {
+      "Location": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "Rotation": {
+        "Pitch": 0,
+        "Yaw": 0,
+        "Roll": 0
+      },
+      "LookAt": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "FovH": 0,
+      "FovV": 0
+    },
+    "HasTo": false,
+    "To": {
+      "Location": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "Rotation": {
+        "Pitch": 0,
+        "Yaw": 0,
+        "Roll": 0
+      },
+      "LookAt": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "FovH": 0,
+      "FovV": 0
+    },
+    "Location": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Pose": "",
+    "Spawn": "",
+    "FadeOut": -1,
+    "FadeIn": -1,
+    "Payload": "",
+    "On": false,
+    "Auto": false
+  },
+  {
+    "Name": "2_2_suit_done",
+    "Cutscene": "2_2_suit",
+    "Time": 7.1,
+    "Do": "emit",
+    "Mode": "",
+    "Id": "",
+    "Asset": "",
+    "Action": "",
+    "Param": "",
+    "Key": "",
+    "Event": "2_2.done",
+    "Text": "",
+    "Image": "",
+    "Color": "",
+    "Value": 0,
+    "Duration": 0,
+    "Ease": "",
+    "HasFrom": false,
+    "From": {
+      "Location": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "Rotation": {
+        "Pitch": 0,
+        "Yaw": 0,
+        "Roll": 0
+      },
+      "LookAt": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "FovH": 0,
+      "FovV": 0
+    },
+    "HasTo": false,
+    "To": {
+      "Location": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "Rotation": {
+        "Pitch": 0,
+        "Yaw": 0,
+        "Roll": 0
+      },
+      "LookAt": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "FovH": 0,
+      "FovV": 0
+    },
+    "Location": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Pose": "",
+    "Spawn": "",
+    "FadeOut": -1,
+    "FadeIn": -1,
+    "Payload": "",
+    "On": false,
+    "Auto": false
   }
 ]

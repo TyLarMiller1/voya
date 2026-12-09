@@ -846,5 +846,69 @@
     "Priority": "threat",
     "OncePerScene": false,
     "CooldownSeconds": 0
+  },
+  {
+    "Name": "sfx.2_2.suit.static",
+    "Text": "[Static hisses from the water]",
+    "Seconds": 3,
+    "Priority": "info",
+    "OncePerScene": true,
+    "CooldownSeconds": 0
+  },
+  {
+    "Name": "sfx.2_2.module",
+    "Text": "[The module clicks free]",
+    "Seconds": 2,
+    "Priority": "info",
+    "OncePerScene": false,
+    "CooldownSeconds": 0
+  },
+  {
+    "Name": "amb.2_3.rec.steps",
+    "Text": "[On the recording: footsteps]",
+    "Seconds": 3,
+    "Priority": "info",
+    "OncePerScene": true,
+    "CooldownSeconds": 0
+  },
+  {
+    "Name": "amb.2_3.rec.breath",
+    "Text": "[On the recording: breathing]",
+    "Seconds": 3,
+    "Priority": "info",
+    "OncePerScene": true,
+    "CooldownSeconds": 0
+  },
+  {
+    "Name": "amb.2_3.rec.hum",
+    "Text": "[Under the static: a low, wet hum, getting closer]",
+    "Seconds": 4,
+    "Priority": "threat",
+    "OncePerScene": true,
+    "CooldownSeconds": 0
+  },
+  {
+    "Name": "sfx.2_3.rec.cut",
+    "Text": "[The hum swells. The recording cuts]",
+    "Seconds": 3,
+    "Priority": "threat",
+    "OncePerScene": false,
+    "CooldownSeconds": 0
+  },
+  {
+    "Name": "amb.2_3.replay",
+    "Text": "[The static plays again]",
+    "Seconds": 3,
+    "Priority": "info",
+    "OncePerScene": true,
+    "CooldownSeconds": 0
+  },
+  {
+    "Name": "sfx.2_3.pencil",
+    "Text": "[A pencil scratches on paper]",
+    "Seconds": 2,
+    "Priority": "ambience",
+    "OncePerScene": false,
+    "CooldownSeconds": 0
   }
 ]

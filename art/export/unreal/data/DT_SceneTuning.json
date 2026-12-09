@@ -3896,6 +3896,374 @@
     "Note": "the hold's hand-held drift: her look breathing this far around the photo (two slow incommensurate sines)"
   },
   {
+    "Name": "2_2__underpassShade",
+    "Scene": "2_2",
+    "Key": "underpassShade",
+    "Value": 0.5,
+    "Unit": "ratio",
+    "Note": "the underpass's own batches darkened by this (its concrete out of the daylight: the hemisphere and the sun light it like the street otherwise)"
+  },
+  {
+    "Name": "2_2__seeRange",
+    "Scene": "2_2",
+    "Key": "seeRange",
+    "Value": 900,
+    "Unit": "cm",
+    "Note": "how far off she sees the suit in the water (the look that plays \"Oh, Peta.\")"
+  },
+  {
+    "Name": "2_2__seeDeg",
+    "Scene": "2_2",
+    "Key": "seeDeg",
+    "Value": 14,
+    "Unit": "deg",
+    "Note": "the suit counts as looked at within this of the centre of her view"
+  },
+  {
+    "Name": "2_2__sawNear",
+    "Scene": "2_2",
+    "Key": "sawNear",
+    "Value": 260,
+    "Unit": "cm",
+    "Note": "this close she has seen it whatever her look (the line never waits on a look at her feet)"
+  },
+  {
+    "Name": "2_2__clueFov",
+    "Scene": "2_2",
+    "Key": "clueFov",
+    "Value": 40,
+    "Unit": "deg",
+    "Note": "the push in on a clue as she looks (from the player's 65)"
+  },
+  {
+    "Name": "2_2__clueHold",
+    "Scene": "2_2",
+    "Key": "clueHold",
+    "Value": 2.4,
+    "Unit": "s",
+    "Note": "how long the push holds on a clue before it eases back"
+  },
+  {
+    "Name": "2_2__clueRate",
+    "Scene": "2_2",
+    "Key": "clueRate",
+    "Value": 2.2,
+    "Unit": "ratio",
+    "Note": "the push's ease rate (player.fovRate)"
+  },
+  {
+    "Name": "2_2__bedWind",
+    "Scene": "2_2",
+    "Key": "bedWind",
+    "Value": 0.1,
+    "Unit": "ratio",
+    "Note": "the street wind bed (linear)"
+  },
+  {
+    "Name": "2_2__bedWires",
+    "Scene": "2_2",
+    "Key": "bedWires",
+    "Value": 0.05,
+    "Unit": "ratio",
+    "Note": "the wires singing in the wind (linear)"
+  },
+  {
+    "Name": "2_2__bedTraffic",
+    "Scene": "2_2",
+    "Key": "bedTraffic",
+    "Value": 0.06,
+    "Unit": "ratio",
+    "Note": "traffic streets away (linear)"
+  },
+  {
+    "Name": "2_2__tunnelBeds",
+    "Scene": "2_2",
+    "Key": "tunnelBeds",
+    "Value": 0.4,
+    "Unit": "ratio",
+    "Note": "the street beds inside the underpass (the share left: its walls cut them)"
+  },
+  {
+    "Name": "2_2__dripEvery",
+    "Scene": "2_2",
+    "Key": "dripEvery",
+    "Value": 3.4,
+    "Unit": "s",
+    "Note": "the leak dripping into the flood about this often"
+  },
+  {
+    "Name": "2_2__suitScreenGain",
+    "Scene": "2_2",
+    "Key": "suitScreenGain",
+    "Value": 0.85,
+    "Unit": "ratio",
+    "Note": "Peter's screen's static brightness in the water"
+  },
+  {
+    "Name": "2_2__flipSeconds",
+    "Scene": "2_2",
+    "Key": "flipSeconds",
+    "Value": 0.9,
+    "Unit": "s",
+    "Note": "the suit turned over in her hands, screen down"
+  },
+  {
+    "Name": "2_2__pullSeconds",
+    "Scene": "2_2",
+    "Key": "pullSeconds",
+    "Value": 0.7,
+    "Unit": "s",
+    "Note": "the memory module drawn out of its bay"
+  },
+  {
+    "Name": "2_2__endHold",
+    "Scene": "2_2",
+    "Key": "endHold",
+    "Value": 1.6,
+    "Unit": "s",
+    "Note": "held after the module is in her hand, before the fade"
+  },
+  {
+    "Name": "2_2__endFade",
+    "Scene": "2_2",
+    "Key": "endFade",
+    "Value": 2.4,
+    "Unit": "s",
+    "Note": "the fade to black before 2.3"
+  },
+  {
+    "Name": "2_3__recSteps",
+    "Scene": "2_3",
+    "Key": "recSteps",
+    "Value": 0.32,
+    "Unit": "ratio",
+    "Note": "Peter's footsteps on the recording at the scope (linear; the first layer's lock brings them up)"
+  },
+  {
+    "Name": "2_3__recBreath",
+    "Scene": "2_3",
+    "Key": "recBreath",
+    "Value": 0.3,
+    "Unit": "ratio",
+    "Note": "his breathing on the recording (the second layer)"
+  },
+  {
+    "Name": "2_3__recHum",
+    "Scene": "2_3",
+    "Key": "recHum",
+    "Value": 0.26,
+    "Unit": "ratio",
+    "Note": "the low wet hum under the static (the third layer), at its quietest"
+  },
+  {
+    "Name": "2_3__humRise",
+    "Scene": "2_3",
+    "Key": "humRise",
+    "Value": 2.2,
+    "Unit": "ratio",
+    "Note": "the hum swells to this times its level over the last line"
+  },
+  {
+    "Name": "2_3__recCut",
+    "Scene": "2_3",
+    "Key": "recCut",
+    "Value": 0.8,
+    "Unit": "ratio",
+    "Note": "the swell and the cut (linear)"
+  },
+  {
+    "Name": "2_3__hush",
+    "Scene": "2_3",
+    "Key": "hush",
+    "Value": 1.4,
+    "Unit": "s",
+    "Note": "the minigame hushes this long after the last lock, before his voice"
+  },
+  {
+    "Name": "2_3__afterCut",
+    "Scene": "2_3",
+    "Key": "afterCut",
+    "Value": 2.4,
+    "Unit": "s",
+    "Note": "dead silence after the recording cuts"
+  },
+  {
+    "Name": "2_3__glideBack",
+    "Scene": "2_3",
+    "Key": "glideBack",
+    "Value": 1.4,
+    "Unit": "s",
+    "Note": "the bench camera's glide back into her eyes"
+  },
+  {
+    "Name": "2_3__lookTurn",
+    "Scene": "2_3",
+    "Key": "lookTurn",
+    "Value": 1.6,
+    "Unit": "s",
+    "Note": "her look easing round to Okoye"
+  },
+  {
+    "Name": "2_3__replay",
+    "Scene": "2_3",
+    "Key": "replay",
+    "Value": 0.14,
+    "Unit": "ratio",
+    "Note": "the static played again (linear)"
+  },
+  {
+    "Name": "2_3__replayUnder",
+    "Scene": "2_3",
+    "Key": "replayUnder",
+    "Value": 0.06,
+    "Unit": "ratio",
+    "Note": "the static under his explanation (linear)"
+  },
+  {
+    "Name": "2_3__listenHold",
+    "Scene": "2_3",
+    "Key": "listenHold",
+    "Value": 5.5,
+    "Unit": "s",
+    "Note": "Okoye listening to the static before he writes"
+  },
+  {
+    "Name": "2_3__pencilEvery",
+    "Scene": "2_3",
+    "Key": "pencilEvery",
+    "Value": 1.1,
+    "Unit": "s",
+    "Note": "his pencil on the scrap about this often while he writes"
+  },
+  {
+    "Name": "2_3__writeFor",
+    "Scene": "2_3",
+    "Key": "writeFor",
+    "Value": 4.5,
+    "Unit": "s",
+    "Note": "how long he writes numbers before he speaks"
+  },
+  {
+    "Name": "2_3__endHold",
+    "Scene": "2_3",
+    "Key": "endHold",
+    "Value": 2.2,
+    "Unit": "s",
+    "Note": "held after his last line, before the fade"
+  },
+  {
+    "Name": "2_3__endFade",
+    "Scene": "2_3",
+    "Key": "endFade",
+    "Value": 2.6,
+    "Unit": "s",
+    "Note": "the fade to black before 2.4"
+  },
+  {
+    "Name": "2_3__driftFrom",
+    "Scene": "2_3",
+    "Key": "driftFrom",
+    "Value": 1,
+    "Unit": "count",
+    "Note": "the signal wanders from this layer on (0-based): the breathing and the hum drift, the footsteps hold"
+  },
+  {
+    "Name": "2_5__openFade",
+    "Scene": "2_5",
+    "Key": "openFade",
+    "Value": 3.5,
+    "Unit": "s",
+    "Note": "the room coming up out of black: three nights later"
+  },
+  {
+    "Name": "2_5__ringAfter",
+    "Scene": "2_5",
+    "Key": "ringAfter",
+    "Value": 4.5,
+    "Unit": "s",
+    "Note": "from the picture to the first ring"
+  },
+  {
+    "Name": "2_5__rings",
+    "Scene": "2_5",
+    "Key": "rings",
+    "Value": 9,
+    "Unit": "count",
+    "Note": "rings before she answers on her own (Phone answers it: the player answers)"
+  },
+  {
+    "Name": "2_5__afterCall",
+    "Scene": "2_5",
+    "Key": "afterCall",
+    "Value": 2.6,
+    "Unit": "s",
+    "Note": "the silence after the line goes dead, the phone still at her ear"
+  },
+  {
+    "Name": "2_5__blackFade",
+    "Scene": "2_5",
+    "Key": "blackFade",
+    "Value": 2.4,
+    "Unit": "s",
+    "Note": "the fade to black after the call"
+  },
+  {
+    "Name": "2_5__blackHold",
+    "Scene": "2_5",
+    "Key": "blackHold",
+    "Value": 1,
+    "Unit": "s",
+    "Note": "black before the next morning"
+  },
+  {
+    "Name": "2_5__bedRoom",
+    "Scene": "2_5",
+    "Key": "bedRoom",
+    "Value": 0.07,
+    "Unit": "ratio",
+    "Note": "room air at night (linear)"
+  },
+  {
+    "Name": "2_5b__badgeLook",
+    "Scene": "2_5b",
+    "Key": "badgeLook",
+    "Value": -34,
+    "Unit": "deg",
+    "Note": "her look at the start: down at the badge on the counter (pitch)"
+  },
+  {
+    "Name": "2_5b__slideSeconds",
+    "Scene": "2_5b",
+    "Key": "slideSeconds",
+    "Value": 1.3,
+    "Unit": "s",
+    "Note": "the dampener slid across the counter to her"
+  },
+  {
+    "Name": "2_5b__slideAt",
+    "Scene": "2_5b",
+    "Key": "slideAt",
+    "Value": 1.6,
+    "Unit": "s",
+    "Note": "into Okoye's dampener line: it comes across the counter here"
+  },
+  {
+    "Name": "2_5b__endHold",
+    "Scene": "2_5b",
+    "Key": "endHold",
+    "Value": 1.8,
+    "Unit": "s",
+    "Note": "held after she takes it, before the fade"
+  },
+  {
+    "Name": "2_5b__endFade",
+    "Scene": "2_5b",
+    "Key": "endFade",
+    "Value": 2.2,
+    "Unit": "s",
+    "Note": "the fade to black, then on"
+  },
+  {
     "Name": "end__black",
     "Scene": "end",
     "Key": "black",

@@ -3796,6 +3796,396 @@
     "Note": "where Leah sits on the floor, her back to the couch, facing the kitchen; the photo by the door is to her right"
   },
   {
+    "Name": "2_2__peter_suit",
+    "Scene": "2_2",
+    "Mark": "peter_suit",
+    "Location": {
+      "X": -2340,
+      "Y": 7700,
+      "Z": -12
+    },
+    "Yaw": 145,
+    "MeshYaw": 55,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "model.prop.peter_suit_flooded",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": "Peter's suit where it fell, halfway through the underpass in the flood, screen up (the floor of the dip at -0.12, the water at -0.08)"
+  },
+  {
+    "Name": "2_3__okoye_bench",
+    "Scene": "2_3",
+    "Mark": "okoye_bench",
+    "Location": {
+      "X": 192,
+      "Y": -42,
+      "Z": 0
+    },
+    "Yaw": -46.2961,
+    "MeshYaw": -136.2961,
+    "HasFace": true,
+    "FaceLocation": {
+      "X": 300,
+      "Y": -155,
+      "Z": 0
+    },
+    "Model": "model.okoye",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": "Okoye standing at her right shoulder by the bench, turned to the scope"
+  },
+  {
+    "Name": "2_3__module_bench",
+    "Scene": "2_3",
+    "Mark": "module_bench",
+    "Location": {
+      "X": 286,
+      "Y": -130,
+      "Z": 90
+    },
+    "Yaw": 160,
+    "MeshYaw": 70,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "model.prop.memory_module",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": "Peter's memory module on the bench, its lead clipped to the scope"
+  },
+  {
+    "Name": "2_5__apt_door",
+    "Scene": "2_5",
+    "Mark": "apt_door",
+    "Location": {
+      "X": -244,
+      "Y": 209,
+      "Z": 0
+    },
+    "Yaw": 0,
+    "MeshYaw": -90,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "model.apt.front_door",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": "the front door's hinge (the leaf's base, hinge edge); ApartmentSet swings it"
+  },
+  {
+    "Name": "2_5__apt_lock_upper",
+    "Scene": "2_5",
+    "Mark": "apt_lock_upper",
+    "Location": {
+      "X": -239.3,
+      "Y": 130,
+      "Z": 142
+    },
+    "Yaw": 0,
+    "MeshYaw": -90,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "model.apt.lock_thumb",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": "the deadbolt's thumb turn on the leaf"
+  },
+  {
+    "Name": "2_5__apt_lock_lower",
+    "Scene": "2_5",
+    "Mark": "apt_lock_lower",
+    "Location": {
+      "X": -239.7,
+      "Y": 130,
+      "Z": 105
+    },
+    "Yaw": 0,
+    "MeshYaw": -90,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "model.apt.lock_thumb",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": "the knob lock's thumb turn"
+  },
+  {
+    "Name": "2_5__apt_chain",
+    "Scene": "2_5",
+    "Mark": "apt_chain",
+    "Location": {
+      "X": -237.6,
+      "Y": 114,
+      "Z": 162
+    },
+    "Yaw": 0,
+    "MeshYaw": -90,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "model.apt.door_chain",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": "the chain's anchor on the frame (the kit's chain runs +X: placed mirrored)"
+  },
+  {
+    "Name": "2_5__apt_photo",
+    "Scene": "2_5",
+    "Mark": "apt_photo",
+    "Location": {
+      "X": -239.5,
+      "Y": 60,
+      "Z": 162
+    },
+    "Yaw": 0,
+    "MeshYaw": -90,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "model.apt.photo",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": "the parents' photo on its nail"
+  },
+  {
+    "Name": "2_5__apt_tv_screen",
+    "Scene": "2_5",
+    "Mark": "apt_tv_screen",
+    "Location": {
+      "X": 10,
+      "Y": -252.6,
+      "Z": 78.2
+    },
+    "Yaw": 90,
+    "MeshYaw": 0,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": "the CRT's glass (faces +X)"
+  },
+  {
+    "Name": "2_5__apt_couch",
+    "Scene": "2_5",
+    "Mark": "apt_couch",
+    "Location": {
+      "X": 10,
+      "Y": -65,
+      "Z": 0
+    },
+    "Yaw": -90,
+    "MeshYaw": 180,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "model.apt.blanket_legs",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": "the blankets on the couch (by night the rumpled one over its end)"
+  },
+  {
+    "Name": "2_5__apt_suit",
+    "Scene": "2_5",
+    "Mark": "apt_suit",
+    "Location": {
+      "X": -232,
+      "Y": 255,
+      "Z": 179
+    },
+    "Yaw": 0,
+    "MeshYaw": -90,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "model.apt.hung_suit",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": "the suit's hanger on its hook by the door, on the charger"
+  },
+  {
+    "Name": "2_5b__okoye",
+    "Scene": "2_5b",
+    "Mark": "okoye",
+    "Location": {
+      "X": 42,
+      "Y": -42,
+      "Z": 0
+    },
+    "Yaw": 180,
+    "MeshYaw": 90,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "model.okoye",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": ""
+  },
+  {
+    "Name": "2_5b__badge_counter",
+    "Scene": "2_5b",
+    "Mark": "badge_counter",
+    "Location": {
+      "X": -55,
+      "Y": -66,
+      "Z": 95.7
+    },
+    "Yaw": 168,
+    "MeshYaw": 78,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "model.peterhome.badge",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": "Peter's Depot Nine badge under her hand on the counter, face up"
+  },
+  {
+    "Name": "2_5b__dampener_from",
+    "Scene": "2_5b",
+    "Mark": "dampener_from",
+    "Location": {
+      "X": -2,
+      "Y": -46,
+      "Z": 95.5
+    },
+    "Yaw": -155,
+    "MeshYaw": 115,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "model.prop.dampener",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": "the dampener in Okoye's hand on his side of the counter"
+  },
+  {
+    "Name": "2_5b__dampener_to",
+    "Scene": "2_5b",
+    "Mark": "dampener_to",
+    "Location": {
+      "X": -42,
+      "Y": -50,
+      "Z": 95.5
+    },
+    "Yaw": 172,
+    "MeshYaw": 82,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "model.prop.dampener",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": "where he sets it down in front of her"
+  },
+  {
     "Name": "title_main__figure",
     "Scene": "title_main",
     "Mark": "figure",

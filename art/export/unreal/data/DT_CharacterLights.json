@@ -286,5 +286,69 @@
     },
     "ScreenReachCm": 0,
     "Note": "the floor lamp on Leah sat on the couch (mark leah_couch, facing the set): behind her left shoulder, warm on her cheek, her hair and her back; the set cold on her front"
+  },
+  {
+    "Name": "2_3__okoye_bench",
+    "Scene": "2_3",
+    "Rig": "okoye_bench",
+    "Fill": {
+      "R": 0.46,
+      "G": 0.32,
+      "B": 0.17
+    },
+    "Direction": {
+      "X": 0.25,
+      "Y": 1,
+      "Z": 0.25
+    },
+    "Wrap": 0.6,
+    "Body": 0.3,
+    "FaceFromCm": 142,
+    "FaceFullCm": 154,
+    "HasScreen": false,
+    "ScreenLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "ScreenColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0
+    },
+    "ScreenReachCm": 0,
+    "Note": "the bench lamp in front of him and a little to his left, warm, under the batten"
+  },
+  {
+    "Name": "2_5b__okoye",
+    "Scene": "2_5b",
+    "Rig": "okoye",
+    "Fill": {
+      "R": 0.5,
+      "G": 0.33,
+      "B": 0.16
+    },
+    "Direction": {
+      "X": 0.7,
+      "Y": 1,
+      "Z": 0.1
+    },
+    "Wrap": 0.6,
+    "Body": 0.3,
+    "FaceFromCm": 142,
+    "FaceFullCm": 154,
+    "HasScreen": false,
+    "ScreenLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "ScreenColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0
+    },
+    "ScreenReachCm": 0,
+    "Note": "the warm spill of the radio on the counter at his left hand (sets.json okoye_shop row radio); tuning okoyeKeyRadioOff when he clicks it off"
   }
 ]

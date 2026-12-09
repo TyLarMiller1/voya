@@ -10668,6 +10668,166 @@ async function longNight(browser) {
 }
 
 /**
+ * 2.2 Peter's route: the day route in budget from the spawn, at the bus and in the underpass
+ * (looking in and back out); the clues push her view and lead on to the scrape marks; her steps
+ * splash in the flood; seeing the suit plays "Oh, Peta."; "Turn it over" plays the cutscene (the
+ * suit rolls over, the module drawn out) and ends in first person, then the fade into 2.3.
+ */
+async function petersRoute(browser) {
+  const page = await newPage(browser, 'peters-route');
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=2_2`);
+  const opened = await until(page, () => { const g = window.__game; return g?.scenes.current?.id === '2_2' && g.state === 'playing'; });
+  await inPlay(page);
+  await frames(page, 10);
+  const info = () => page.evaluate(() => { const i = window.__game.renderer.info; return { calls: i.drawCalls, tris: i.triangles }; });
+  const budgets = [];
+  budgets.push({ at: 'spawn', ...(await info()) });
+  const obj0 = await page.evaluate(() => window.__game.objectives.current);
+  await shot(page, 'peters-route-spawn.png');
+  // the bus and its clues
+  await aim(page, [33.0, 0, 25.3], [33.0, 0.05, 24.3]);
+  budgets.push({ at: 'bus', ...(await info()) });
+  const scuffs = await until(page, () => window.__game.interaction.target?.id === '2_2_scuffs');
+  await page.keyboard.press('KeyE');
+  await frames(page, 20);
+  const pushed = await page.evaluate(() => window.__game.player.fovTarget);
+  await shot(page, 'peters-route-scuffs.png');
+  await aim(page, [36.6, 0, 25.1], [36.6, 0.02, 24.1]);
+  const clip = await until(page, () => window.__game.interaction.target?.id === '2_2_clip');
+  await page.keyboard.press('KeyE');
+  const follow = await until(page, () => window.__game.objectives.current === '2_2_follow');
+  check('2.2 the day route from the spawn (objective: walk the route), the clues push her view and lead to the scrape marks',
+    opened && obj0 === '2_2_walk' && scuffs && clip && typeof pushed === 'number' && follow, JSON.stringify({ obj0, scuffs, clip, pushed, follow }));
+  // the underpass's mouth, looking in, then from inside looking back out
+  await aim(page, [64, 0, 24.5], [80, 1.6, 24.5]);
+  budgets.push({ at: 'mouth', ...(await info()) });
+  await shot(page, 'peters-route-underpass.png');
+  await aim(page, [72, 0, 24.5], [40, 1.6, 24.5]);
+  budgets.push({ at: 'inside-back', ...(await info()) });
+  // walking into the flood: her steps splash
+  await aim(page, [73.5, 0, 24.5], [80, 1.5, 24.5]);
+  await page.keyboard.down('KeyW');
+  await frames(page, 40);
+  const surface = await page.evaluate(() => window.__game.player.state.surface);
+  await page.keyboard.up('KeyW');
+  // looking at the suit: "Oh, Peta."
+  await aim(page, [74.6, 0, 24.2], [77, -0.05, 23.4]);
+  const saw = await until(page, () => window.__game.flags.get('2_2_saw_suit') === true);
+  const peta = await until(page, () => window.__game.dialogue.currentOn('main') === '2_2_peta' || window.__game.objectives.current === '2_2_suit');
+  budgets.push({ at: 'suit', ...(await info()) });
+  await shot(page, 'peters-route-suit.png');
+  const inBudget = budgets.every((b) => b.calls < 150 && b.tris < 50000);
+  check('2.2 in budget at the spawn, the bus, the underpass (in and back out) and over the suit', inBudget, JSON.stringify(budgets));
+  check('2.2 her steps splash in the flood; seeing the suit plays "Oh, Peta."', surface === 'water' && saw && peta, JSON.stringify({ surface, saw, peta }));
+  // turn it over
+  await until(page, () => window.__game.dialogue.currentOn('main') === null);
+  await aim(page, [76.2, 0, 24.2], [77, 0.06, 23.4]);
+  const prompt = await until(page, () => window.__game.interaction.target?.id === '2_2_suit');
+  await page.keyboard.press('KeyE');
+  const cine = await until(page, () => window.__game.cutscenes.playing && window.__game.state === 'cutscene');
+  const flipped = await until(page, () => window.__game.scenes.current.pose?.roll >= 1, null, WAIT);
+  await shot(page, 'peters-route-insert.png');
+  const module = await until(page, () => window.__game.flags.get('2_2_module') === true, null, WAIT);
+  const back = await until(page, () => window.__game.state === 'playing' && window.__game.activeCamera === window.__game.player.camera, null, WAIT);
+  const next = await until(page, () => window.__game.scenes.current?.id === '2_3', null, WAIT * 2);
+  check('2.2 "Turn it over": the cutscene turns the suit, the module drawn out, back to her eyes, then 2.3',
+    prompt && cine && flipped && module && back && next, JSON.stringify({ prompt, cine, flipped, module, back, next }));
+  check('no console errors (2.2)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+}
+
+/**
+ * 2.3 The Recording: the evening shop in budget; Okoye's question and her answer, then "Tune" at
+ * the scope frames the bench; the three-layer puzzle solved with A/D (the signal wandering from
+ * the second layer), each lock bringing up a layer of the recording; Peter's line from the scope,
+ * the cut to silence, back to her eyes, Okoye's lines, then the fade into the next scene.
+ */
+async function theRecording(browser) {
+  const page = await newPage(browser, 'the-recording');
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=2_3`);
+  const opened = await until(page, () => { const g = window.__game; return g?.scenes.current?.id === '2_3' && g.state === 'playing'; });
+  await inPlay(page);
+  await frames(page, 10);
+  const room = await page.evaluate(() => { const i = window.__game.renderer.info; return { calls: i.drawCalls, tris: i.triangles }; });
+  await shot(page, 'the-recording-shop.png');
+  const asked = await until(page, () => window.__game.objectives.current === '2_3_tune', null, WAIT);
+  await aim(page, [-1.45, 0, -2.2], [-1.72, 1.12, -2.98]);
+  const prompt = await until(page, () => window.__game.interaction.target?.id === '2_3_scope');
+  await page.keyboard.press('KeyE');
+  const live = await until(page, () => window.__game.scenes.current?.tuning?.active === true, null, WAIT * 2);
+  const framed = await page.evaluate(() => window.__game.activeCamera !== window.__game.player.camera);
+  const layers = [];
+  const t0 = Date.now();
+  for (;;) {
+    const st = await page.evaluate(() => { const sc = window.__game.scenes.current; const t = sc?.tuning; return t ? { v: t.state.value, s: t.state.solution(), done: t.state.done, frozen: t.state.frozen, layer: t.state.layer, drifting: t.state.drifting, playing: sc.layers.length } : null; });
+    if (!st || st.done || Date.now() - t0 > WAIT * 3) break;
+    if (!layers.length || layers[layers.length - 1].layer !== st.layer) layers.push({ layer: st.layer, drifting: st.drifting, playing: st.playing });
+    const d = st.s - st.v;
+    if (st.frozen || Math.abs(d) < 0.006) { await frames(page, 2); continue; }
+    const key = d > 0 ? 'KeyD' : 'KeyA';
+    await page.keyboard.down(key);
+    await frames(page, Math.max(1, Math.min(6, Math.round((Math.abs(d) / 0.22) * 30))));
+    await page.keyboard.up(key);
+  }
+  await shot(page, 'the-recording-scope.png');
+  const solved = await page.evaluate(() => window.__game.scenes.current.tuning?.state.done === true);
+  const layersUp = await page.evaluate(() => window.__game.scenes.current.layers.length);
+  check('2.3 the evening shop in budget, Okoye asks, "Tune" frames the bench, the three layers solved with A/D, the signal wandering from the second',
+    opened && room.calls < 150 && room.tris < 50000 && asked && prompt && live && framed && solved && layersUp === 3 && layers.length === 3 && !layers[0].drifting && layers[1].drifting,
+    JSON.stringify({ room, asked, prompt, live, framed, solved, layersUp, layers }));
+  const voice = await until(page, () => window.__game.dialogue.currentLine === '2_3_030_peter', null, WAIT);
+  const cut = await until(page, () => window.__game.scenes.current.beat === 'cut', null, WAIT);
+  const silent = await until(page, () => window.__game.scenes.current.layers.length === 0, null, WAIT);
+  const eyes = await until(page, () => window.__game.activeCamera === window.__game.player.camera && window.__game.scenes.current.beat === 'quiet', null, WAIT);
+  const quiet = await until(page, () => window.__game.dialogue.currentLine === '2_3_040_okoye', null, WAIT);
+  await shot(page, 'the-recording-okoye.png');
+  const numbers = await until(page, () => window.__game.dialogue.currentLine === '2_3_080_okoye', null, WAIT * 2);
+  const next = await until(page, () => window.__game.scenes.current?.id !== '2_3' && !window.__game.scenes.isLoading, null, WAIT * 2);
+  const nextId = await page.evaluate(() => window.__game.scenes.current?.id);
+  check("2.3 Peter's line from the scope, the cut to silence, back to her eyes, Okoye's lines, then on",
+    voice && cut && silent && eyes && quiet && numbers && next, JSON.stringify({ voice, cut, silent, eyes, quiet, numbers, next, nextId }));
+  check('no console errors (2.3)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+}
+
+/**
+ * 2.5 The Lure: the night apartment, her phone rings PETA (objective "Answer the phone"), Phone
+ * answers and the call plays (2_5_lure), the black, then the morning at Okoye's (2_5b): the badge
+ * on the counter, the talk, the dampener slid across, "Take" sets 2_5_has_dampener, then on.
+ */
+async function theLure(browser) {
+  const page = await newPage(browser, 'the-lure');
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=2_5`);
+  const opened = await until(page, () => { const g = window.__game; return g?.scenes.current?.id === '2_5' && g.state === 'playing'; });
+  const ring = await until(page, () => window.__game.scenes.current.dialer?.state === 'incoming', null, WAIT);
+  const night = await page.evaluate(() => { const g = window.__game; const i = g.renderer.info; return { obj: g.objectives.current, lcd: g.scenes.current.dialer.screen.current, calls: i.drawCalls, tris: i.triangles }; });
+  await shot(page, 'the-lure-ring.png');
+  await page.keyboard.press('KeyF');
+  const call = await until(page, () => window.__game.dialogue.currentOn('phone') === '2_5_lure');
+  check('2.5 night: the phone rings PETA (objective: answer it), Phone answers the call (2_5_lure), in budget',
+    opened && ring && night.obj === '2_5_answer' && night.lcd === 'incoming' && call && night.calls < 150 && night.tris < 50000, JSON.stringify({ ring, night, call }));
+  const morning = await until(page, () => { const g = window.__game; return g.scenes.current?.id === '2_5b' && g.state === 'playing'; }, null, WAIT * 3);
+  await inPlay(page);
+  await frames(page, 10);
+  const shop = await page.evaluate(() => { const g = window.__game; const i = g.renderer.info; return { pitch: g.player.pitch, calls: i.drawCalls, tris: i.triangles }; });
+  await shot(page, 'the-lure-badge.png');
+  const trap = await until(page, () => window.__game.dialogue.currentLine === '2_5b_010_okoye', null, WAIT);
+  const slid = await until(page, () => window.__game.flags.get('2_5b_slid') === true, null, WAIT * 3);
+  const take = await until(page, () => window.__game.objectives.current === '2_5_take', null, WAIT * 2);
+  const to = await page.evaluate(() => window.__game.data.scenes.scenes['2_5b'].marks.dampener_to.pos);
+  await aim(page, [-0.6, 0, 1.15], [to[0], to[1] + 0.03, to[2]]);
+  const prompt = await until(page, () => window.__game.interaction.target?.id === '2_5b_take');
+  await page.keyboard.press('KeyE');
+  const has = await until(page, () => window.__game.flags.get('2_5_has_dampener') === true);
+  await shot(page, 'the-lure-dampener.png');
+  const next = await until(page, () => window.__game.scenes.current?.id !== '2_5b' && !window.__game.scenes.isLoading, null, WAIT * 2);
+  check('2.5 morning at Okoye\'s (2_5b): her look on the badge, the talk, the dampener slid across, "Take" sets 2_5_has_dampener, then on',
+    morning && shop.pitch < -0.3 && shop.calls < 150 && shop.tris < 50000 && trap && slid && take && prompt && has && next, JSON.stringify({ morning, shop, trap, slid, take, prompt, has, next }));
+  check('no console errors (2.5)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+}
+
+/**
  * 1.8 Morning: dawn, Leah on the floor against the couch (eye low, she cannot walk), the phone in
  * her hand rings DANA (INCOMING on its LCD), Phone answers and the call plays (1_8_dana_call),
  * then her look goes to the photo by the door, a cut to black, and the demo moves on to the end
@@ -11400,7 +11560,7 @@ const RENAMED_CHECKS = {
           await firefox.launch({ firefoxUserPrefs: { 'webgl.force-enabled': true, 'media.autoplay.default': 0 } })
         : await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
     const ONLY = process.env.SMOKE_ONLY ? process.env.SMOKE_ONLY.split(',').map((s) => s.trim()) : null;
-    const CHECKS = { browserBasics, allocationRate, testRoomViewGated, robustness, staleSaveAndFrameStats, saves, titleLoadAndHints, assetReleaseAndPadPrompt, chunkFailureAndSharedTextures, cityWindows, characterKits, characterSuitScreens, characterLightAndBreath, characterSmoothFaces, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, peterHomeStaging, peterHomeGreetings, peterHomeExchangeAndDoors, peterHomeTuningAndBackStepKey, peterHomeHallAndOpening, peterHomeBackStep, peterHomeGoals, setLayouts, setDressing, foleyPlaceholders, prologueP1, prologueP2, prologueFixes, prologueClosetToP2, walkToWork, walkToWorkFixes, walkToWorkEdges, walkToWorkSignLineAndWalkers, stayBrightWindowAndLeave, stayBrightSourceLighting, stayBrightTvAndLockRecheck, walkToWorkStillFigure, walkToWorkLookedAtLines, okoyeShop, okoyeBench, stayBright, stayBrightScare, cutscene, sceneFeelBroadcastAndDusk, fpArms, sceneDataStaging, prologueCrackAndSkip, prologueOpeningRoom, titleKeyArt, quitToTitle, quitConfirm, okoyeShopDusk, menuBackdropAndPlayTime, firstPersonHeldProps, prologueCandleCarryAndInserts, menuClockAndPauseObjective, heldPropsWarm, noCompileInCutscenes, nextScenePrefetch, stayBrightMarksAndDaylight, walkToWorkStoop, titleNoticeBenchAndEnd, prologueOpeningFraming, prologueCrackFraming, prologueOpeningGaze, pillarboxSurround, okoyeFaceKey, castFaceShading, apartmentDoorSeams, stayBrightObjectiveAfterBroadcast, streetCaptionsPaced, streetThreatCaptionsDrop, captionsClearOnSceneChange, validatorDebugOnly, closetRailVisible, controlsHintTiming, openingExamines, firstPersonHands, faceExpressions, peterHomeCountByHeading, peterHomeRound2AndCarry, peterHomeStarStickerAndCloth, peterHomeBackStepFaceFill, spawnLookAround, stayBrightNoPromptBeforeControl, interactFocusHysteresis, walkToWorkEnterShotClean, apartmentDressingForm, padGlyphFamilies, hudPlates, okoyeBurstFramed, promptClearAndHintAgain, ps1Materials, sceneTriangleBudget, benchRoute, cutsceneSkipHintAfterBlack, prologueHeldSetAndSilence, prologueDawnRise, stayBrightStareAndOneRecheck, walkToWorkSpawnAndHopscotch, longNight, morningAfter, nightTwoAmCall, nightLastCall, suitOverlay, scareLibrary, curfewWalk, nightCheckpointRestores, curfewDoorMirror, curfewDoorFromSteps, longNightRedialReachesKnock, curfewRouteWalk, phonePanelStates, walkableFloodFill, curfewCallNeverLost, longNightSlamAlways, nightDreadBeats, curfewHarlowLookBack, longNightDeadLine, curfewCallPaths, nightSkippedChores, longNightKnockAndGlass, curfewStoopRingsSettle, nightWindowFirstFigure, nightLastCallFreezeAnywhere, nightIdleChoreWaits, nightWindowFigureFramed, longNightSuitHookClear, longNightSlamFraming, curfewBarrierLit, nightPacing };
+    const CHECKS = { browserBasics, allocationRate, testRoomViewGated, robustness, staleSaveAndFrameStats, saves, titleLoadAndHints, assetReleaseAndPadPrompt, chunkFailureAndSharedTextures, cityWindows, characterKits, characterSuitScreens, characterLightAndBreath, characterSmoothFaces, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, peterHomeStaging, peterHomeGreetings, peterHomeExchangeAndDoors, peterHomeTuningAndBackStepKey, peterHomeHallAndOpening, peterHomeBackStep, peterHomeGoals, setLayouts, setDressing, foleyPlaceholders, prologueP1, prologueP2, prologueFixes, prologueClosetToP2, walkToWork, walkToWorkFixes, walkToWorkEdges, walkToWorkSignLineAndWalkers, stayBrightWindowAndLeave, stayBrightSourceLighting, stayBrightTvAndLockRecheck, walkToWorkStillFigure, walkToWorkLookedAtLines, okoyeShop, okoyeBench, stayBright, stayBrightScare, cutscene, sceneFeelBroadcastAndDusk, fpArms, sceneDataStaging, prologueCrackAndSkip, prologueOpeningRoom, titleKeyArt, quitToTitle, quitConfirm, okoyeShopDusk, menuBackdropAndPlayTime, firstPersonHeldProps, prologueCandleCarryAndInserts, menuClockAndPauseObjective, heldPropsWarm, noCompileInCutscenes, nextScenePrefetch, stayBrightMarksAndDaylight, walkToWorkStoop, titleNoticeBenchAndEnd, prologueOpeningFraming, prologueCrackFraming, prologueOpeningGaze, pillarboxSurround, okoyeFaceKey, castFaceShading, apartmentDoorSeams, stayBrightObjectiveAfterBroadcast, streetCaptionsPaced, streetThreatCaptionsDrop, captionsClearOnSceneChange, validatorDebugOnly, closetRailVisible, controlsHintTiming, openingExamines, firstPersonHands, faceExpressions, peterHomeCountByHeading, peterHomeRound2AndCarry, peterHomeStarStickerAndCloth, peterHomeBackStepFaceFill, spawnLookAround, stayBrightNoPromptBeforeControl, interactFocusHysteresis, walkToWorkEnterShotClean, apartmentDressingForm, padGlyphFamilies, hudPlates, okoyeBurstFramed, promptClearAndHintAgain, ps1Materials, sceneTriangleBudget, benchRoute, cutsceneSkipHintAfterBlack, prologueHeldSetAndSilence, prologueDawnRise, stayBrightStareAndOneRecheck, walkToWorkSpawnAndHopscotch, longNight, morningAfter, nightTwoAmCall, nightLastCall, suitOverlay, scareLibrary, curfewWalk, nightCheckpointRestores, curfewDoorMirror, curfewDoorFromSteps, longNightRedialReachesKnock, curfewRouteWalk, phonePanelStates, walkableFloodFill, curfewCallNeverLost, longNightSlamAlways, nightDreadBeats, curfewHarlowLookBack, longNightDeadLine, curfewCallPaths, nightSkippedChores, longNightKnockAndGlass, curfewStoopRingsSettle, nightWindowFirstFigure, nightLastCallFreezeAnywhere, nightIdleChoreWaits, nightWindowFigureFramed, longNightSuitHookClear, longNightSlamFraming, curfewBarrierLit, nightPacing, petersRoute, theRecording, theLure };
     try {
       if (ONLY) {
         for (const name of ONLY) {
@@ -11558,6 +11718,9 @@ const RENAMED_CHECKS = {
       await sceneTriangleBudget(browser);
       await longNight(browser);
       await morningAfter(browser);
+      await petersRoute(browser);
+      await theRecording(browser);
+      await theLure(browser);
       await benchRoute(browser);
       await uiShots(browser, 1280, 960, '');
       await uiShots(browser, 1920, 1080, '-1080p');

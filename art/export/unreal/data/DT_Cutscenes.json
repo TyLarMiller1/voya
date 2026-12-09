@@ -122,5 +122,12 @@
     "Actors": [
       "leah"
     ]
+  },
+  {
+    "Name": "2_2_suit",
+    "Duration": 8.6,
+    "LockInput": true,
+    "Skippable": true,
+    "Actors": []
   }
 ]

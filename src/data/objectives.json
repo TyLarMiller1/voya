@@ -37,6 +37,13 @@
     "1_6_locks": { "text": "Check the locks" },
     "1_6_pour": { "text": "Pour the tea" },
     "1_6_window": { "text": "Look out of the window" },
-    "1_5_sleep": { "text": "Get some sleep" }
+    "1_5_sleep": { "text": "Get some sleep" },
+    "2_2_walk": { "text": "Walk Peter's route home" },
+    "2_2_search": { "text": "Look around the bus" },
+    "2_2_follow": { "text": "Follow the scrape marks" },
+    "2_2_suit": { "text": "Turn the suit over" },
+    "2_3_tune": { "text": "Pull the audio out of the static" },
+    "2_5_answer": { "text": "Answer the phone" },
+    "2_5_take": { "text": "Take the dampener" }
   }
 }

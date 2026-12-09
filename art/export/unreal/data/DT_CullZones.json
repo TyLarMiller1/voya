@@ -80,6 +80,150 @@
     "Note": ""
   },
   {
+    "Name": "peter_route__cutler__0",
+    "Set": "peter_route",
+    "Zone": "cutler",
+    "Index": 0,
+    "Min": {
+      "X": -3100,
+      "Y": -1950
+    },
+    "Max": {
+      "X": -1800,
+      "Y": 6650
+    },
+    "Stand": false,
+    "Note": "Cutler Street end to end, the vacant lot behind the chain-link, and the underpass to its closure"
+  },
+  {
+    "Name": "peter_route__cutler__1",
+    "Set": "peter_route",
+    "Zone": "cutler",
+    "Index": 1,
+    "Min": {
+      "X": -4100,
+      "Y": 800
+    },
+    "Max": {
+      "X": -3100,
+      "Y": 2300
+    },
+    "Stand": false,
+    "Note": ""
+  },
+  {
+    "Name": "peter_route__cutler__2",
+    "Set": "peter_route",
+    "Zone": "cutler",
+    "Index": 2,
+    "Min": {
+      "X": -2800,
+      "Y": 6650
+    },
+    "Max": {
+      "X": -2100,
+      "Y": 8550
+    },
+    "Stand": false,
+    "Note": ""
+  },
+  {
+    "Name": "peter_route__cutler__stand__0",
+    "Set": "peter_route",
+    "Zone": "cutler",
+    "Index": 0,
+    "Min": {
+      "X": -3100,
+      "Y": -1950
+    },
+    "Max": {
+      "X": -1800,
+      "Y": 6650
+    },
+    "Stand": true,
+    "Note": ""
+  },
+  {
+    "Name": "peter_route__cutler__stand__1",
+    "Set": "peter_route",
+    "Zone": "cutler",
+    "Index": 1,
+    "Min": {
+      "X": -2800,
+      "Y": 6650
+    },
+    "Max": {
+      "X": -2100,
+      "Y": 8550
+    },
+    "Stand": true,
+    "Note": ""
+  },
+  {
+    "Name": "peter_route__harlow__0",
+    "Set": "peter_route",
+    "Zone": "harlow",
+    "Index": 0,
+    "Min": {
+      "X": -1800,
+      "Y": 4450
+    },
+    "Max": {
+      "X": 4050,
+      "Y": 5750
+    },
+    "Stand": false,
+    "Note": "Harlow Street north of its mouth on Cutler, seen past the barriers (she stands only at them)"
+  },
+  {
+    "Name": "peter_route__harlow__stand__0",
+    "Set": "peter_route",
+    "Zone": "harlow",
+    "Index": 0,
+    "Min": {
+      "X": -1800,
+      "Y": 4450
+    },
+    "Max": {
+      "X": -1680,
+      "Y": 5750
+    },
+    "Stand": true,
+    "Note": ""
+  },
+  {
+    "Name": "peter_route__her__0",
+    "Set": "peter_route",
+    "Zone": "her",
+    "Index": 0,
+    "Min": {
+      "X": -1800,
+      "Y": -650
+    },
+    "Max": {
+      "X": 4050,
+      "Y": 650
+    },
+    "Stand": false,
+    "Note": "her street north of Cutler: she starts at its south end, the barriers at z 11.6 behind her"
+  },
+  {
+    "Name": "peter_route__her__stand__0",
+    "Set": "peter_route",
+    "Zone": "her",
+    "Index": 0,
+    "Min": {
+      "X": -1800,
+      "Y": -650
+    },
+    "Max": {
+      "X": -1160,
+      "Y": 650
+    },
+    "Stand": true,
+    "Note": ""
+  },
+  {
     "Name": "curfew_route__main__0",
     "Set": "curfew_route",
     "Zone": "main",

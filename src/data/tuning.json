@@ -43,6 +43,32 @@
           { "on": "text", "shot": "text", "move": 5.5, "ease": "out" }
         ]
       }
+    },
+    "2_3_recording": {
+      "scene": "2_3",
+      "layers": [
+        { "frequency": 2.4, "phase": 0.4, "amplitude": 0.6, "noise": 0.7, "start": 0.85 },
+        { "frequency": 5.3, "phase": 1.3, "amplitude": 0.5, "noise": 0.8, "start": 0.08 },
+        { "frequency": 3.7, "phase": 2.2, "amplitude": 0.42, "noise": 0.9, "start": 0.96 }
+      ],
+      "tolerance": 0.15,
+      "window": 2.2,
+      "hold": 1.8,
+      "decay": 1.8,
+      "drift": { "amount": 0.32, "period": 6.5 },
+      "dial": { "min": 1.0, "max": 7.0, "mouse": 0.0011, "wheel": 0.02, "keys": 0.32, "stick": 0.26, "triggers": 0.2, "detent": 0.025, "tap": 0.02, "keysFine": 0.04, "keysRamp": 0.9, "catch": 0.55 },
+      "bench": {
+        "shots": {
+          "bench": { "pos": [-1.5, 1.52, -1.78], "lookAt": [-1.52, 0.98, -3.0], "fov": 46 },
+          "tune": { "pos": [-1.81, 1.26, -2.3], "lookAt": [-1.83, 0.95, -3.0], "fov": 40 },
+          "listen": { "pos": [-1.842, 1.21, -2.44], "lookAt": [-1.852, 0.96, -3.0], "fov": 33 }
+        },
+        "cues": [
+          { "on": "start", "shot": "bench", "move": 1.4 },
+          { "on": "start", "delay": 1.6, "shot": "tune", "move": 3.5, "ease": "inOut", "dial": "start" },
+          { "on": "lock", "delay": 0.4, "shot": "listen", "move": 5.0, "ease": "out" }
+        ]
+      }
     }
   }
 }

@@ -414,6 +414,78 @@
     "CapsuleRadiusCm": 30
   },
   {
+    "Name": "2_2__default",
+    "Scene": "2_2",
+    "Spawn": "default",
+    "Location": {
+      "X": -1420,
+      "Y": 200,
+      "Z": 0
+    },
+    "Yaw": 150,
+    "CapsuleLocation": {
+      "X": -1420,
+      "Y": 200,
+      "Z": 87.5
+    },
+    "CapsuleHalfHeightCm": 87.5,
+    "CapsuleRadiusCm": 30
+  },
+  {
+    "Name": "2_3__default",
+    "Scene": "2_3",
+    "Spawn": "default",
+    "Location": {
+      "X": 220,
+      "Y": -145,
+      "Z": 0
+    },
+    "Yaw": 0,
+    "CapsuleLocation": {
+      "X": 220,
+      "Y": -145,
+      "Z": 87.5
+    },
+    "CapsuleHalfHeightCm": 87.5,
+    "CapsuleRadiusCm": 30
+  },
+  {
+    "Name": "2_5__default",
+    "Scene": "2_5",
+    "Spawn": "default",
+    "Location": {
+      "X": -125,
+      "Y": -125,
+      "Z": 0
+    },
+    "Yaw": -35,
+    "CapsuleLocation": {
+      "X": -125,
+      "Y": -125,
+      "Z": 87.5
+    },
+    "CapsuleHalfHeightCm": 87.5,
+    "CapsuleRadiusCm": 30
+  },
+  {
+    "Name": "2_5b__default",
+    "Scene": "2_5b",
+    "Spawn": "default",
+    "Location": {
+      "X": -120,
+      "Y": -62,
+      "Z": 0
+    },
+    "Yaw": -4,
+    "CapsuleLocation": {
+      "X": -120,
+      "Y": -62,
+      "Z": 87.5
+    },
+    "CapsuleHalfHeightCm": 87.5,
+    "CapsuleRadiusCm": 30
+  },
+  {
     "Name": "end__default",
     "Scene": "end",
     "Spawn": "default",

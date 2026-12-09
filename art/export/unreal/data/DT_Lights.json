@@ -1302,6 +1302,510 @@
     "Note": "the badge insert (ART r7 #3): the standard lamp stands in for the kitchen shade's warm spill over Leah's shoulder onto the fridge door, raking from above left so the laminate and the magnets model (cutscene event 1_4.insert_key)"
   },
   {
+    "Name": "2_2__sky",
+    "OwnerKind": "scene",
+    "Owner": "2_2",
+    "Id": "sky",
+    "Variant": "",
+    "Type": "hemisphere",
+    "Color": "#aab3b6",
+    "Intensity": 1.2,
+    "IntensityUE": 1.2,
+    "IntensityUnits": "Lux",
+    "CalibrationDistanceCm": 0,
+    "Location": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "AttenuationRadiusCm": 0,
+    "Decay": 0,
+    "HasTarget": false,
+    "TargetLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": 0,
+      "Roll": 0
+    },
+    "OuterConeAngle": 0,
+    "InnerConeAngle": 0,
+    "GroundColor": "#56504a",
+    "Socket": "",
+    "Offset": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Flicker": "",
+    "Note": "flat grey overcast (1.1b's day)"
+  },
+  {
+    "Name": "2_2__sun",
+    "OwnerKind": "scene",
+    "Owner": "2_2",
+    "Id": "sun",
+    "Variant": "",
+    "Type": "directional",
+    "Color": "#c8cdcc",
+    "Intensity": 0.65,
+    "IntensityUE": 0.65,
+    "IntensityUnits": "Lux",
+    "CalibrationDistanceCm": 0,
+    "Location": {
+      "X": -3400,
+      "Y": -1200,
+      "Z": 3000
+    },
+    "AttenuationRadiusCm": 0,
+    "Decay": 0,
+    "HasTarget": true,
+    "TargetLocation": {
+      "X": -2400,
+      "Y": 2000,
+      "Z": 0
+    },
+    "Rotation": {
+      "Pitch": -41.823,
+      "Yaw": 72.646,
+      "Roll": 0
+    },
+    "OuterConeAngle": 0,
+    "InnerConeAngle": 0,
+    "GroundColor": "",
+    "Socket": "",
+    "Offset": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Flicker": "",
+    "Note": "the sun behind the overcast: barely a direction"
+  },
+  {
+    "Name": "2_2__tube",
+    "OwnerKind": "scene",
+    "Owner": "2_2",
+    "Id": "tube",
+    "Variant": "",
+    "Type": "point",
+    "Color": "#bcd0cc",
+    "Intensity": 6,
+    "IntensityUE": 10.4466,
+    "IntensityUnits": "Candelas",
+    "CalibrationDistanceCm": 400,
+    "Location": {
+      "X": -2450,
+      "Y": 7650,
+      "Z": 375
+    },
+    "AttenuationRadiusCm": 800,
+    "Decay": 1.6,
+    "HasTarget": false,
+    "TargetLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": 0,
+      "Roll": 0
+    },
+    "OuterConeAngle": 0,
+    "InnerConeAngle": 0,
+    "GroundColor": "",
+    "Socket": "",
+    "Offset": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Flicker": "",
+    "Note": "the underpass's one live fitting (SM_Underpass SOCKET_Tube), cold over the flood"
+  },
+  {
+    "Name": "2_2__suit_glow",
+    "OwnerKind": "scene",
+    "Owner": "2_2",
+    "Id": "suit_glow",
+    "Variant": "",
+    "Type": "point",
+    "Color": "#a8bccc",
+    "Intensity": 1.4,
+    "IntensityUE": 1.5059,
+    "IntensityUnits": "Candelas",
+    "CalibrationDistanceCm": 120,
+    "Location": {
+      "X": -2340,
+      "Y": 7700,
+      "Z": 40
+    },
+    "AttenuationRadiusCm": 240,
+    "Decay": 1.6,
+    "HasTarget": false,
+    "TargetLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": 0,
+      "Roll": 0
+    },
+    "OuterConeAngle": 0,
+    "InnerConeAngle": 0,
+    "GroundColor": "",
+    "Socket": "",
+    "Offset": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Flicker": "",
+    "Note": "Peter's screen, face-up in the water, still playing static: its light on the water and the walls (the scene breathes it with the static)"
+  },
+  {
+    "Name": "2_3__window",
+    "OwnerKind": "scene",
+    "Owner": "2_3",
+    "Id": "window",
+    "Variant": "",
+    "Type": "spot",
+    "Color": "#5a6ca8",
+    "Intensity": 6,
+    "IntensityUE": 12.6858,
+    "IntensityUnits": "Candelas",
+    "CalibrationDistanceCm": 650,
+    "Location": {
+      "X": -490,
+      "Y": -90,
+      "Z": 260
+    },
+    "AttenuationRadiusCm": 1300,
+    "Decay": 1.6,
+    "HasTarget": true,
+    "TargetLocation": {
+      "X": 220,
+      "Y": -60,
+      "Z": 70
+    },
+    "Rotation": {
+      "Pitch": -14.9689,
+      "Yaw": 2.4195,
+      "Roll": 0
+    },
+    "OuterConeAngle": 44.6907,
+    "InnerConeAngle": 6.7036,
+    "GroundColor": "",
+    "Socket": "",
+    "Offset": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Flicker": "",
+    "Note": "the blue hour through the window: the last of the daylight, cold, low (the evening after the underpass)"
+  },
+  {
+    "Name": "2_3__batten",
+    "OwnerKind": "scene",
+    "Owner": "2_3",
+    "Id": "batten",
+    "Variant": "",
+    "Type": "point",
+    "Color": "#ffc890",
+    "Intensity": 7.5,
+    "IntensityUE": 12.0175,
+    "IntensityUnits": "Candelas",
+    "CalibrationDistanceCm": 325,
+    "Location": {
+      "X": -15,
+      "Y": -100,
+      "Z": 255
+    },
+    "AttenuationRadiusCm": 650,
+    "Decay": 1.6,
+    "HasTarget": false,
+    "TargetLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": 0,
+      "Roll": 0
+    },
+    "OuterConeAngle": 0,
+    "InnerConeAngle": 0,
+    "GroundColor": "",
+    "Socket": "",
+    "Offset": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Flicker": "",
+    "Note": "the shop's batten, warm against the blue outside"
+  },
+  {
+    "Name": "2_3__lamp",
+    "OwnerKind": "scene",
+    "Owner": "2_3",
+    "Id": "lamp",
+    "Variant": "",
+    "Type": "point",
+    "Color": "#ffb468",
+    "Intensity": 2.2,
+    "IntensityUE": 2.2855,
+    "IntensityUnits": "Candelas",
+    "CalibrationDistanceCm": 110,
+    "Location": {
+      "X": 265.016,
+      "Y": -206.844,
+      "Z": 130
+    },
+    "AttenuationRadiusCm": 220,
+    "Decay": 1.6,
+    "HasTarget": false,
+    "TargetLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": 0,
+      "Roll": 0
+    },
+    "OuterConeAngle": 0,
+    "InnerConeAngle": 0,
+    "GroundColor": "",
+    "Socket": "bench_lamp:Light",
+    "Offset": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Flicker": "",
+    "Note": "the bench lamp's warm pool on the bench: the key of the evening"
+  },
+  {
+    "Name": "2_3__street_lamp",
+    "OwnerKind": "scene",
+    "Owner": "2_3",
+    "Id": "street_lamp",
+    "Variant": "",
+    "Type": "point",
+    "Color": "#ff9a40",
+    "Intensity": 30,
+    "IntensityUE": 59.3289,
+    "IntensityUnits": "Candelas",
+    "CalibrationDistanceCm": 550,
+    "Location": {
+      "X": -1230,
+      "Y": -800,
+      "Z": 660
+    },
+    "AttenuationRadiusCm": 1100,
+    "Decay": 1.6,
+    "HasTarget": false,
+    "TargetLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": 0,
+      "Roll": 0
+    },
+    "OuterConeAngle": 0,
+    "InnerConeAngle": 0,
+    "GroundColor": "",
+    "Socket": "",
+    "Offset": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Flicker": "",
+    "Note": "the sodium lamp across the road, lit for the evening (its pool on the far footway)"
+  },
+  {
+    "Name": "2_5b__window",
+    "OwnerKind": "scene",
+    "Owner": "2_5b",
+    "Id": "window",
+    "Variant": "",
+    "Type": "spot",
+    "Color": "#c4ccd0",
+    "Intensity": 44,
+    "IntensityUE": 93.0289,
+    "IntensityUnits": "Candelas",
+    "CalibrationDistanceCm": 650,
+    "Location": {
+      "X": -490,
+      "Y": -90,
+      "Z": 260
+    },
+    "AttenuationRadiusCm": 1300,
+    "Decay": 1.6,
+    "HasTarget": true,
+    "TargetLocation": {
+      "X": 220,
+      "Y": -60,
+      "Z": 70
+    },
+    "Rotation": {
+      "Pitch": -14.9689,
+      "Yaw": 2.4195,
+      "Roll": 0
+    },
+    "OuterConeAngle": 44.6907,
+    "InnerConeAngle": 6.7036,
+    "GroundColor": "",
+    "Socket": "",
+    "Offset": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Flicker": "",
+    "Note": "the daylight: a wide spot outside the glass aimed into the shop (to 13 at dusk, warming)"
+  },
+  {
+    "Name": "2_5b__batten",
+    "OwnerKind": "scene",
+    "Owner": "2_5b",
+    "Id": "batten",
+    "Variant": "",
+    "Type": "point",
+    "Color": "#d8e0d0",
+    "Intensity": 5,
+    "IntensityUE": 8.0117,
+    "IntensityUnits": "Candelas",
+    "CalibrationDistanceCm": 325,
+    "Location": {
+      "X": -15,
+      "Y": -100,
+      "Z": 255
+    },
+    "AttenuationRadiusCm": 650,
+    "Decay": 1.6,
+    "HasTarget": false,
+    "TargetLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": 0,
+      "Roll": 0
+    },
+    "OuterConeAngle": 0,
+    "InnerConeAngle": 0,
+    "GroundColor": "",
+    "Socket": "",
+    "Offset": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Flicker": "",
+    "Note": "the shop's fluorescent batten (x1.5 at dusk)"
+  },
+  {
+    "Name": "2_5b__lamp",
+    "OwnerKind": "scene",
+    "Owner": "2_5b",
+    "Id": "lamp",
+    "Variant": "",
+    "Type": "point",
+    "Color": "#ffb468",
+    "Intensity": 1.8,
+    "IntensityUE": 1.8699,
+    "IntensityUnits": "Candelas",
+    "CalibrationDistanceCm": 110,
+    "Location": {
+      "X": 265.016,
+      "Y": -206.844,
+      "Z": 130
+    },
+    "AttenuationRadiusCm": 220,
+    "Decay": 1.6,
+    "HasTarget": false,
+    "TargetLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": 0,
+      "Roll": 0
+    },
+    "OuterConeAngle": 0,
+    "InnerConeAngle": 0,
+    "GroundColor": "",
+    "Socket": "bench_lamp:Light",
+    "Offset": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Flicker": "",
+    "Note": "the bench lamp's warm pool on the bench"
+  },
+  {
+    "Name": "2_5b__street_lamp",
+    "OwnerKind": "scene",
+    "Owner": "2_5b",
+    "Id": "street_lamp",
+    "Variant": "",
+    "Type": "point",
+    "Color": "#ff9a40",
+    "Intensity": 30,
+    "IntensityUE": 59.3289,
+    "IntensityUnits": "Candelas",
+    "CalibrationDistanceCm": 550,
+    "Location": {
+      "X": -1230,
+      "Y": -800,
+      "Z": 660
+    },
+    "AttenuationRadiusCm": 1100,
+    "Decay": 1.6,
+    "HasTarget": false,
+    "TargetLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": 0,
+      "Roll": 0
+    },
+    "OuterConeAngle": 0,
+    "InnerConeAngle": 0,
+    "GroundColor": "",
+    "Socket": "",
+    "Offset": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Flicker": "",
+    "Note": "the lamp across the road whose pool the figure stands in at dusk: off by day, comes on as dusk falls (this is its lit power)"
+  },
+  {
     "Name": "title_main__sky",
     "OwnerKind": "scene",
     "Owner": "title_main",

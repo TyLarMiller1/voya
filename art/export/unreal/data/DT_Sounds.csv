@@ -158,3 +158,12 @@ sfx.scare.arc,,SW_Sfx_Scare_Arc,S_Sfx_Scare_Arc,sfx,SC_SFX,True,False,0,0,sfx.sc
 sfx.scare.cutout,,SW_Sfx_Scare_Cutout,S_Sfx_Scare_Cutout,sfx,SC_SFX,False,False,0,0,sfx.scare.cutout,silence,,,0,0,0
 sfx.scare.steps,,SW_Sfx_Scare_Steps,S_Sfx_Scare_Steps,sfx,SC_SFX,False,False,0,0,sfx.scare.steps,silence,,,0,0,0
 sfx.scare.steps.stop,,SW_Sfx_Scare_Steps_Stop,S_Sfx_Scare_Steps_Stop,sfx,SC_SFX,False,False,0,0,sfx.scare.steps.stop,silence,,,0,0,0
+sfx.2_2.module,,SW_Sfx_2_2_Module,S_Sfx_2_2_Module,sfx,SC_SFX,False,True,0.04,1,sfx.2_2.module,synth,plugYank,,0,0,0
+sfx.2_2.slosh,,SW_Sfx_2_2_Slosh,S_Sfx_2_2_Slosh,sfx,SC_SFX,False,True,0.06,1.5,,synth,footstepWater,,0,0,0
+sfx.2_2.suit.static,,SW_Sfx_2_2_Suit_Static,S_Sfx_2_2_Suit_Static,sfx,SC_SFX,True,False,0,0,sfx.2_2.suit.static,synth,tvHiss,,0,0,0
+amb.2_3.rec.steps,,SW_Amb_2_3_Rec_Steps,S_Amb_2_3_Rec_Steps,sfx,SC_SFX,True,False,0,0,amb.2_3.rec.steps,synth,lineSteps,,0,0,0
+amb.2_3.rec.breath,,SW_Amb_2_3_Rec_Breath,S_Amb_2_3_Rec_Breath,sfx,SC_SFX,True,False,0,0,amb.2_3.rec.breath,synth,recBreath,,0,0,0
+amb.2_3.rec.hum,,SW_Amb_2_3_Rec_Hum,S_Amb_2_3_Rec_Hum,sfx,SC_SFX,True,False,0,0,amb.2_3.rec.hum,synth,recHum,,0,0,0
+sfx.2_3.rec.cut,,SW_Sfx_2_3_Rec_Cut,S_Sfx_2_3_Rec_Cut,sfx,SC_SFX,False,False,0,0,sfx.2_3.rec.cut,synth,recCut,,0,0,0
+amb.2_3.replay,,SW_Amb_2_3_Replay,S_Amb_2_3_Replay,sfx,SC_SFX,True,False,0,0,amb.2_3.replay,synth,radioStatic,,0,0,0
+sfx.2_3.pencil,,SW_Sfx_2_3_Pencil,S_Sfx_2_3_Pencil,sfx,SC_SFX,False,True,0.05,1.5,sfx.2_3.pencil,synth,slide,,0,0,0

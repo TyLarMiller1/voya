@@ -1006,5 +1006,125 @@
     "ConditionRow": "",
     "ActionCount": 1,
     "OnExitCount": 1
+  },
+  {
+    "Name": "2_2__2_2_noodle",
+    "Scene": "2_2",
+    "Id": "2_2_noodle",
+    "Shape": "box",
+    "Location": {
+      "X": -2450,
+      "Y": 2250,
+      "Z": 150
+    },
+    "BoxExtent": {
+      "X": 650,
+      "Y": 300,
+      "Z": 150
+    },
+    "After": 0,
+    "Once": true,
+    "Condition": "",
+    "Actions": "[{\"do\":\"dialogue\",\"sequence\":\"2_2_noodle\"}]",
+    "OnExit": "",
+    "ConditionRow": "",
+    "ActionCount": 1,
+    "OnExitCount": 0
+  },
+  {
+    "Name": "2_2__2_2_bus",
+    "Scene": "2_2",
+    "Id": "2_2_bus",
+    "Shape": "box",
+    "Location": {
+      "X": -2450,
+      "Y": 3350,
+      "Z": 150
+    },
+    "BoxExtent": {
+      "X": 650,
+      "Y": 200,
+      "Z": 150
+    },
+    "After": 0,
+    "Once": true,
+    "Condition": "",
+    "Actions": "[{\"do\":\"dialogue\",\"sequence\":\"2_2_behind\"}]",
+    "OnExit": "",
+    "ConditionRow": "",
+    "ActionCount": 1,
+    "OnExitCount": 0
+  },
+  {
+    "Name": "2_2__2_2_underpass",
+    "Scene": "2_2",
+    "Id": "2_2_underpass",
+    "Shape": "box",
+    "Location": {
+      "X": -2450,
+      "Y": 7100,
+      "Z": 150
+    },
+    "BoxExtent": {
+      "X": 350,
+      "Y": 350,
+      "Z": 150
+    },
+    "After": 0,
+    "Once": true,
+    "Condition": "",
+    "Actions": "[{\"do\":\"emit\",\"event\":\"2_2.underpass\"}]",
+    "OnExit": "",
+    "ConditionRow": "",
+    "ActionCount": 1,
+    "OnExitCount": 0
+  },
+  {
+    "Name": "2_3__2_3_where",
+    "Scene": "2_3",
+    "Id": "2_3_where",
+    "Shape": "timer",
+    "Location": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "BoxExtent": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "After": 1.8,
+    "Once": false,
+    "Condition": "",
+    "Actions": "[{\"do\":\"dialogue\",\"sequence\":\"2_3_where\"}]",
+    "OnExit": "",
+    "ConditionRow": "",
+    "ActionCount": 1,
+    "OnExitCount": 0
+  },
+  {
+    "Name": "2_5b__2_5b_trap",
+    "Scene": "2_5b",
+    "Id": "2_5b_trap",
+    "Shape": "timer",
+    "Location": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "BoxExtent": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "After": 1.8,
+    "Once": false,
+    "Condition": "",
+    "Actions": "[{\"do\":\"dialogue\",\"sequence\":\"2_5b_trap\"}]",
+    "OnExit": "",
+    "ConditionRow": "",
+    "ActionCount": 1,
+    "OnExitCount": 0
   }
 ]

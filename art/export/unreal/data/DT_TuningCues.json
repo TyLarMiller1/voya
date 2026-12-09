@@ -193,5 +193,44 @@
     "Ease": "out",
     "Dial": "",
     "Emit": ""
+  },
+  {
+    "Name": "2_3_recording_cue00",
+    "Puzzle": "2_3_recording",
+    "Index": 0,
+    "On": "start",
+    "Line": "",
+    "Delay": 0,
+    "Shot": "2_3_recording_bench",
+    "Move": 1.4,
+    "Ease": "inOut",
+    "Dial": "",
+    "Emit": ""
+  },
+  {
+    "Name": "2_3_recording_cue01",
+    "Puzzle": "2_3_recording",
+    "Index": 1,
+    "On": "start",
+    "Line": "",
+    "Delay": 1.6,
+    "Shot": "2_3_recording_tune",
+    "Move": 3.5,
+    "Ease": "inOut",
+    "Dial": "start",
+    "Emit": ""
+  },
+  {
+    "Name": "2_3_recording_cue02",
+    "Puzzle": "2_3_recording",
+    "Index": 2,
+    "On": "lock",
+    "Line": "",
+    "Delay": 0.4,
+    "Shot": "2_3_recording_listen",
+    "Move": 5,
+    "Ease": "out",
+    "Dial": "",
+    "Emit": ""
   }
 ]

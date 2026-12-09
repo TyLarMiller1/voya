@@ -183,5 +183,40 @@
     "Name": "1_5_sleep",
     "Text": "Get some sleep",
     "DisplaySeconds": 5
+  },
+  {
+    "Name": "2_2_walk",
+    "Text": "Walk Peter's route home",
+    "DisplaySeconds": 5
+  },
+  {
+    "Name": "2_2_search",
+    "Text": "Look around the bus",
+    "DisplaySeconds": 5
+  },
+  {
+    "Name": "2_2_follow",
+    "Text": "Follow the scrape marks",
+    "DisplaySeconds": 5
+  },
+  {
+    "Name": "2_2_suit",
+    "Text": "Turn the suit over",
+    "DisplaySeconds": 5
+  },
+  {
+    "Name": "2_3_tune",
+    "Text": "Pull the audio out of the static",
+    "DisplaySeconds": 5
+  },
+  {
+    "Name": "2_5_answer",
+    "Text": "Answer the phone",
+    "DisplaySeconds": 5
+  },
+  {
+    "Name": "2_5_take",
+    "Text": "Take the dampener",
+    "DisplaySeconds": 5
   }
 ]
