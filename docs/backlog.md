@@ -129,3 +129,19 @@ Polish, ranked by the review (screenshots in its run, `p6r1/shots/`):
 17. Not checked by the review: sound levels and mix, real-GPU frame rate, running versus walking detection rate, whether a guard sees into the office during the photographs.
 
 From the scene worker: `art/sets/depot_nine.py` `clearance()` built lowercase GLB names that do not exist on a case-sensitive file system, so most hull checks were skipped. Fixed in the fix round without changing a row: it resolves each asset's file through assets.json `src`, skips the three hinged leaves the scene swings (`door_side`, `office_door`, `locker_peter`: their rows stand shut), and its office goal stands short of the chair (35.0, -23.3) instead of under its hull; every goal is reachable.
+
+## Phase 7 review (2.7 The Chase and the ending: combined blind review; polish only, the blockers fixed)
+
+Evidence was kept with the review (headless Chromium at 1280x960; SwiftShader at 11-17 fps, so frame rate and audio were not judged). Blockers fixed in the fix round: the winded vault, the chase's balance, the shout shot, the open maw, the side shot. Open:
+
+1. End card shows two of the spec's five buttons: Wishlist on Steam, Join the Discord and Get updates stay hidden while `links.json` urls are empty. Owner content: fill the urls (or decide to show them without).
+2. Grab from the wrong side: if she turns to face the eater after the shout, at the yank she is thrown 5 m backwards to the catch mark while it stands 4 m in front of her, then it pops on top of her.
+3. The eater has no run or lunge take: it slides upright in its idle pose and stands on top of the collapsed scaffold as it crosses.
+4. The torn fence does not read as a gap (the mesh appears to cover everything; no hint), and the lot wall's notch is indistinguishable from the rest of the dark wall.
+5. Window suits barely register: ~8 px pale squares that read as porch lamps (the Harlow one on bare wall beside its window); no visible change with the eater's distance.
+6. HOLD E TO SKIP sits over the loom shot for its first 3 s, and a 1 s hold skips the whole ending: consider making the ending unskippable or hiding the hint.
+7. Two stacked captions cover the bottom of the loom frame ("[Static roars]" over "[Something tears her off her feet]").
+8. Cutler west is an unmarked 18 m dead end into a dark wall, fatal as a wrong turn.
+9. The dark slab barriers at the last corner read as unlit black boxes in the foreground of the shout view.
+10. "Go, go, go…" replays on every restart from the start spawn.
+11. End music `music.endRock` is a drone placeholder (synth `endDrone`), not the rock breakdown: swap in the real track.
