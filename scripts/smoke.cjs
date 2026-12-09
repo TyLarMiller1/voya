@@ -11733,161 +11733,169 @@ const RENAMED_CHECKS = {
         await browserBasics(browser);
         throw Object.assign(new Error('only'), { only: true });
       }
-      await testRoomAutostart(browser);
-      await browserBasics(browser);
-      await suitOverlay(browser);
-      await scareLibrary(browser);
-      await menusAndSubtitles(browser);
-      await titleKeyArt(browser);
-      await robustness(browser);
-      await prologueP1(browser);
-      await prologueP2(browser);
-      await contextLoss(browser);
-      await gamepadMenus(browser);
-      await saves(browser);
-      await sceneFlow(browser);
-      await quitToTitle(browser);
-      await quitConfirm(browser);
-      await staleContinuations(browser);
-      await throwingSystem(browser);
-      await gpuMemory(browser);
-      await staleSaveAndFrameStats(browser);
-      await cutscene(browser);
-      await peterHome(browser);
-      await peterHomeActing(browser);
-      await peterHomeStaging(browser);
-      await peterHomeGreetings(browser);
-      await peterHomeExchangeAndDoors(browser);
-      await peterHomeTuningAndBackStepKey(browser);
-      await peterHomeHallAndOpening(browser);
-      await peterHomeBackStep(browser);
-      await peterHomeGoals(browser);
-      await peterHomeCountByHeading(browser);
-      await peterHomeRound2AndCarry(browser);
-      await peterHomeStarStickerAndCloth(browser);
-      await peterHomeBackStepFaceFill(browser);
-      await foleyPlaceholders(browser);
-      await endCard(browser);
-      await engineFixes(browser);
-      await stayBright(browser);
-      await stayBrightScare(browser);
-      await stayBrightWindowAndLeave(browser);
-      await stayBrightSourceLighting(browser);
-      await stayBrightTvAndLockRecheck(browser);
-      await stayBrightMarksAndDaylight(browser);
-      await prologueFixes(browser);
-      await prologueClosetToP2(browser);
-      await prologueCrackAndSkip(browser);
-      await prologueOpeningRoom(browser);
-      await prologueCandleCarryAndInserts(browser);
-      await prologueOpeningFraming(browser);
-      await prologueCrackFraming(browser);
-      await prologueOpeningGaze(browser);
-      await closetRailVisible(browser);
-      await controlsHintTiming(browser);
-      await openingExamines(browser);
-      await testSaves(browser);
-      await walkToWork(browser);
-      await walkToWorkFixes(browser);
-      await walkToWorkEdges(browser);
-      await walkToWorkSignLineAndWalkers(browser);
-      await walkToWorkStillFigure(browser);
-      await walkToWorkLookedAtLines(browser);
-      await walkToWorkStoop(browser);
-      await spawnLookAround(browser);
-      await stayBrightNoPromptBeforeControl(browser);
-      await interactFocusHysteresis(browser);
-      await walkToWorkEnterShotClean(browser);
-      await apartmentDressingForm(browser);
-      await nightTwoAmCall(browser);
-      await nightLastCall(browser);
-      await okoyeShop(browser);
-      await curfewWalk(browser);
-      await nightCheckpointRestores(browser);
-      await curfewDoorMirror(browser);
-      await curfewDoorFromSteps(browser);
-      await curfewRouteWalk(browser);
-      await walkableFloodFill(browser);
-      await phonePanelStates(browser);
-      await curfewCallNeverLost(browser);
-      await longNightSlamAlways(browser);
-      await longNightRedialReachesKnock(browser);
-      await nightDreadBeats(browser);
-      await curfewHarlowLookBack(browser);
-      await longNightDeadLine(browser);
-      await curfewCallPaths(browser);
-      await nightSkippedChores(browser);
-      await longNightKnockAndGlass(browser);
-      await curfewStoopRingsSettle(browser);
-      await nightWindowFirstFigure(browser);
-      await nightLastCallFreezeAnywhere(browser);
-      await nightIdleChoreWaits(browser);
-      await nightWindowFigureFramed(browser);
-      await longNightSuitHookClear(browser);
-      await longNightSlamFraming(browser);
-      await curfewBarrierLit(browser);
-      await nightPacing(browser);
-      await okoyeBench(browser);
-      await okoyeShopDusk(browser);
-      await menuBackdropAndPlayTime(browser);
-      await menuClockAndPauseObjective(browser);
-      await titleNoticeBenchAndEnd(browser);
-      await pillarboxSurround(browser);
-      await okoyeFaceKey(browser);
-      await padGlyphFamilies(browser);
-      await hudPlates(browser);
-      await okoyeBurstFramed(browser);
-      await promptClearAndHintAgain(browser);
-      await cutsceneSkipHintAfterBlack(browser);
-      await prologueHeldSetAndSilence(browser);
-      await prologueDawnRise(browser);
-      await stayBrightStareAndOneRecheck(browser);
-      await walkToWorkSpawnAndHopscotch(browser);
-      await sceneFeelBroadcastAndDusk(browser);
-      await fpArms(browser);
-      await firstPersonHeldProps(browser);
-      await heldPropsWarm(browser);
-      await noCompileInCutscenes(browser);
-      await nextScenePrefetch(browser);
-      await captionsClearOnSceneChange(browser);
-      await validatorDebugOnly(browser);
-      await characterKits(browser);
-      await characterSuitScreens(browser);
-      await characterLightAndBreath(browser);
-      await castFaceShading(browser);
-      await characterSmoothFaces(browser);
-      await apartmentDoorSeams(browser);
-      await stayBrightObjectiveAfterBroadcast(browser);
-      await streetCaptionsPaced(browser);
-      await streetThreatCaptionsDrop(browser);
-      await firstPersonHands(browser);
-      await faceExpressions(browser);
-      await characterNamesAndExpressions(browser);
-      await cityWindows(browser);
-      await setLayouts(browser);
-      await setDressing(browser);
-      await assetReleaseAndPadPrompt(browser);
-      await chunkFailureAndSharedTextures(browser);
-      await allocationRate(browser);
-      await testRoomViewGated(browser);
-      await titleLoadAndHints(browser);
-      await sceneDataStaging(browser);
-      await ps1Materials(browser);
-      await sceneTriangleBudget(browser);
-      await longNight(browser);
-      await morningAfter(browser);
-      await theVisitChoices(browser);
-      await fakeCallChoices(browser);
-      await petersRoute(browser);
-      await theRecording(browser);
-      await theLure(browser);
-      await benchRoute(browser);
-      await uiShots(browser, 1280, 960, '');
-      await uiShots(browser, 1920, 1080, '-1080p');
+      // SMOKE_SHARD=i/n (CI): run every n-th step from i, so the run splits over parallel jobs.
+      // Each step opens its own pages; shard 0 also runs the boot check.
+      const RUN = [
+        () => testRoomAutostart(browser),
+        () => browserBasics(browser),
+        () => suitOverlay(browser),
+        () => scareLibrary(browser),
+        () => menusAndSubtitles(browser),
+        () => titleKeyArt(browser),
+        () => robustness(browser),
+        () => prologueP1(browser),
+        () => prologueP2(browser),
+        () => contextLoss(browser),
+        () => gamepadMenus(browser),
+        () => saves(browser),
+        () => sceneFlow(browser),
+        () => quitToTitle(browser),
+        () => quitConfirm(browser),
+        () => staleContinuations(browser),
+        () => throwingSystem(browser),
+        () => gpuMemory(browser),
+        () => staleSaveAndFrameStats(browser),
+        () => cutscene(browser),
+        () => peterHome(browser),
+        () => peterHomeActing(browser),
+        () => peterHomeStaging(browser),
+        () => peterHomeGreetings(browser),
+        () => peterHomeExchangeAndDoors(browser),
+        () => peterHomeTuningAndBackStepKey(browser),
+        () => peterHomeHallAndOpening(browser),
+        () => peterHomeBackStep(browser),
+        () => peterHomeGoals(browser),
+        () => peterHomeCountByHeading(browser),
+        () => peterHomeRound2AndCarry(browser),
+        () => peterHomeStarStickerAndCloth(browser),
+        () => peterHomeBackStepFaceFill(browser),
+        () => foleyPlaceholders(browser),
+        () => endCard(browser),
+        () => engineFixes(browser),
+        () => stayBright(browser),
+        () => stayBrightScare(browser),
+        () => stayBrightWindowAndLeave(browser),
+        () => stayBrightSourceLighting(browser),
+        () => stayBrightTvAndLockRecheck(browser),
+        () => stayBrightMarksAndDaylight(browser),
+        () => prologueFixes(browser),
+        () => prologueClosetToP2(browser),
+        () => prologueCrackAndSkip(browser),
+        () => prologueOpeningRoom(browser),
+        () => prologueCandleCarryAndInserts(browser),
+        () => prologueOpeningFraming(browser),
+        () => prologueCrackFraming(browser),
+        () => prologueOpeningGaze(browser),
+        () => closetRailVisible(browser),
+        () => controlsHintTiming(browser),
+        () => openingExamines(browser),
+        () => testSaves(browser),
+        () => walkToWork(browser),
+        () => walkToWorkFixes(browser),
+        () => walkToWorkEdges(browser),
+        () => walkToWorkSignLineAndWalkers(browser),
+        () => walkToWorkStillFigure(browser),
+        () => walkToWorkLookedAtLines(browser),
+        () => walkToWorkStoop(browser),
+        () => spawnLookAround(browser),
+        () => stayBrightNoPromptBeforeControl(browser),
+        () => interactFocusHysteresis(browser),
+        () => walkToWorkEnterShotClean(browser),
+        () => apartmentDressingForm(browser),
+        () => nightTwoAmCall(browser),
+        () => nightLastCall(browser),
+        () => okoyeShop(browser),
+        () => curfewWalk(browser),
+        () => nightCheckpointRestores(browser),
+        () => curfewDoorMirror(browser),
+        () => curfewDoorFromSteps(browser),
+        () => curfewRouteWalk(browser),
+        () => walkableFloodFill(browser),
+        () => phonePanelStates(browser),
+        () => curfewCallNeverLost(browser),
+        () => longNightSlamAlways(browser),
+        () => longNightRedialReachesKnock(browser),
+        () => nightDreadBeats(browser),
+        () => curfewHarlowLookBack(browser),
+        () => longNightDeadLine(browser),
+        () => curfewCallPaths(browser),
+        () => nightSkippedChores(browser),
+        () => longNightKnockAndGlass(browser),
+        () => curfewStoopRingsSettle(browser),
+        () => nightWindowFirstFigure(browser),
+        () => nightLastCallFreezeAnywhere(browser),
+        () => nightIdleChoreWaits(browser),
+        () => nightWindowFigureFramed(browser),
+        () => longNightSuitHookClear(browser),
+        () => longNightSlamFraming(browser),
+        () => curfewBarrierLit(browser),
+        () => nightPacing(browser),
+        () => okoyeBench(browser),
+        () => okoyeShopDusk(browser),
+        () => menuBackdropAndPlayTime(browser),
+        () => menuClockAndPauseObjective(browser),
+        () => titleNoticeBenchAndEnd(browser),
+        () => pillarboxSurround(browser),
+        () => okoyeFaceKey(browser),
+        () => padGlyphFamilies(browser),
+        () => hudPlates(browser),
+        () => okoyeBurstFramed(browser),
+        () => promptClearAndHintAgain(browser),
+        () => cutsceneSkipHintAfterBlack(browser),
+        () => prologueHeldSetAndSilence(browser),
+        () => prologueDawnRise(browser),
+        () => stayBrightStareAndOneRecheck(browser),
+        () => walkToWorkSpawnAndHopscotch(browser),
+        () => sceneFeelBroadcastAndDusk(browser),
+        () => fpArms(browser),
+        () => firstPersonHeldProps(browser),
+        () => heldPropsWarm(browser),
+        () => noCompileInCutscenes(browser),
+        () => nextScenePrefetch(browser),
+        () => captionsClearOnSceneChange(browser),
+        () => validatorDebugOnly(browser),
+        () => characterKits(browser),
+        () => characterSuitScreens(browser),
+        () => characterLightAndBreath(browser),
+        () => castFaceShading(browser),
+        () => characterSmoothFaces(browser),
+        () => apartmentDoorSeams(browser),
+        () => stayBrightObjectiveAfterBroadcast(browser),
+        () => streetCaptionsPaced(browser),
+        () => streetThreatCaptionsDrop(browser),
+        () => firstPersonHands(browser),
+        () => faceExpressions(browser),
+        () => characterNamesAndExpressions(browser),
+        () => cityWindows(browser),
+        () => setLayouts(browser),
+        () => setDressing(browser),
+        () => assetReleaseAndPadPrompt(browser),
+        () => chunkFailureAndSharedTextures(browser),
+        () => allocationRate(browser),
+        () => testRoomViewGated(browser),
+        () => titleLoadAndHints(browser),
+        () => sceneDataStaging(browser),
+        () => ps1Materials(browser),
+        () => sceneTriangleBudget(browser),
+        () => longNight(browser),
+        () => morningAfter(browser),
+        () => theVisitChoices(browser),
+        () => fakeCallChoices(browser),
+        () => petersRoute(browser),
+        () => theRecording(browser),
+        () => theLure(browser),
+        () => benchRoute(browser),
+        () => uiShots(browser, 1280, 960, ''),
+        () => uiShots(browser, 1920, 1080, '-1080p'),
+      ];
+      const shard = /^(\d+)\/(\d+)$/.exec(process.env.SMOKE_SHARD || '');
+      const [si, sn] = shard ? [Number(shard[1]), Number(shard[2])] : [0, 1];
+      if (shard) console.log(`SMOKE_SHARD ${si}/${sn}`);
+      for (let i = 0; i < RUN.length; i++) if (i === 0 || i % sn === si) await RUN[i]();
     } finally {
       await browser.close();
     }
-    await noWebGL();
+    if (!process.env.SMOKE_SHARD || /^0\//.test(process.env.SMOKE_SHARD)) await noWebGL();
   } catch (e) {
     if (!e.only) check('smoke test ran to the end', false, e.stack || String(e));
   } finally {

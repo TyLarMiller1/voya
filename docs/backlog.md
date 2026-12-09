@@ -70,3 +70,5 @@ No score threshold and no repeated review rounds.
 - Choices: the plate's mouse click works only with the pointer locked (play); a free cursor (menus) is not offered on the plate.
 - Choices: no voice files yet, so every line's length is its `duration`; check the choice timeouts (2.1: 12 s, 2.4: 10 s) once lines are recorded.
 - Smoke `walkableFloodFill`'s fall-net part fails on the base commit too (not from this work): its `until` gets `before = [x, y, z]` but reads `([x, z])`, so it compares against y. Read `([x, , z])`.
+
+- CI: the non-blocking `firefox-smoke` job fails on GitHub runners with "Exhausted GL driver options" (headless Firefox gets no WebGL there, even with webgl.force-enabled). Try xvfb-run with headed Firefox, or leave it non-blocking.

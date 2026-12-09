@@ -24,8 +24,14 @@ jobs:
   # Nothing is published unless all of it passes. Pull requests run this job only.
   test:
     runs-on: ubuntu-latest
+    # the smoke takes ~2 h in one process: it runs as four shards in parallel (SMOKE_SHARD=i/n,
+    # every n-th step), each with its own build; deploy waits for all four
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3]
     # a hung browser must not hold the pages concurrency group for GitHub's default 6 hours
-    timeout-minutes: 60
+    timeout-minutes: 90
     permissions:
       contents: read
     steps:
@@ -36,19 +42,22 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
+        if: matrix.shard == 0
       - run: npx playwright install --with-deps chromium
       - run: npm run build
       - run: npm run smoke
+        env:
+          SMOKE_SHARD: ${{ matrix.shard }}/4
       - name: Upload smoke screenshots
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: test-results
+          name: test-results-${{ matrix.shard }}
           path: test-results/
           if-no-files-found: ignore
       # the tested build, handed to the deploy job (main only)
       - name: Keep the tested build
-        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        if: matrix.shard == 0 && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         uses: actions/upload-artifact@v4
         with:
           name: dist
