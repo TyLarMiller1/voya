@@ -12246,6 +12246,747 @@
     "Note": "the alley's caged bulb on the slabs where the figure stands"
   },
   {
+    "Name": "curfew_route__barrier_band__night__0",
+    "OwnerKind": "set",
+    "Owner": "curfew_route",
+    "Id": "barrier_band",
+    "Variant": "night",
+    "Quad": 0,
+    "Color": "#ffd9a0",
+    "Opacity": 0.26,
+    "Falloff": "flat",
+    "Location": {
+      "X": 5032,
+      "Y": 4242,
+      "Z": 55
+    },
+    "SizeCm": {
+      "X": 48,
+      "Y": 14
+    },
+    "Normal": {
+      "X": 0,
+      "Y": -1,
+      "Z": 0
+    },
+    "Up": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Brightness": 1,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
+    "Note": "the white strips of the hazard band on the jersey barriers across Main (west faces): the lamps catch them, so the line reads as a barrier in the dark"
+  },
+  {
+    "Name": "curfew_route__barrier_band__night__1",
+    "OwnerKind": "set",
+    "Owner": "curfew_route",
+    "Id": "barrier_band",
+    "Variant": "night",
+    "Quad": 1,
+    "Color": "#ffd9a0",
+    "Opacity": 0.26,
+    "Falloff": "flat",
+    "Location": {
+      "X": 4936,
+      "Y": 4242,
+      "Z": 55
+    },
+    "SizeCm": {
+      "X": 48,
+      "Y": 14
+    },
+    "Normal": {
+      "X": 0,
+      "Y": -1,
+      "Z": 0
+    },
+    "Up": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Brightness": 1,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
+    "Note": "the white strips of the hazard band on the jersey barriers across Main (west faces): the lamps catch them, so the line reads as a barrier in the dark"
+  },
+  {
+    "Name": "curfew_route__barrier_band__night__2",
+    "OwnerKind": "set",
+    "Owner": "curfew_route",
+    "Id": "barrier_band",
+    "Variant": "night",
+    "Quad": 2,
+    "Color": "#ffd9a0",
+    "Opacity": 0.26,
+    "Falloff": "flat",
+    "Location": {
+      "X": 4847,
+      "Y": 4242,
+      "Z": 55
+    },
+    "SizeCm": {
+      "X": 48,
+      "Y": 14
+    },
+    "Normal": {
+      "X": 0,
+      "Y": -1,
+      "Z": 0
+    },
+    "Up": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Brightness": 1,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
+    "Note": "the white strips of the hazard band on the jersey barriers across Main (west faces): the lamps catch them, so the line reads as a barrier in the dark"
+  },
+  {
+    "Name": "curfew_route__barrier_band__night__3",
+    "OwnerKind": "set",
+    "Owner": "curfew_route",
+    "Id": "barrier_band",
+    "Variant": "night",
+    "Quad": 3,
+    "Color": "#ffd9a0",
+    "Opacity": 0.26,
+    "Falloff": "flat",
+    "Location": {
+      "X": 4751,
+      "Y": 4242,
+      "Z": 55
+    },
+    "SizeCm": {
+      "X": 48,
+      "Y": 14
+    },
+    "Normal": {
+      "X": 0,
+      "Y": -1,
+      "Z": 0
+    },
+    "Up": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Brightness": 1,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
+    "Note": "the white strips of the hazard band on the jersey barriers across Main (west faces): the lamps catch them, so the line reads as a barrier in the dark"
+  },
+  {
+    "Name": "curfew_route__barrier_band__night__4",
+    "OwnerKind": "set",
+    "Owner": "curfew_route",
+    "Id": "barrier_band",
+    "Variant": "night",
+    "Quad": 4,
+    "Color": "#ffd9a0",
+    "Opacity": 0.26,
+    "Falloff": "flat",
+    "Location": {
+      "X": 4662,
+      "Y": 4242,
+      "Z": 55
+    },
+    "SizeCm": {
+      "X": 48,
+      "Y": 14
+    },
+    "Normal": {
+      "X": 0,
+      "Y": -1,
+      "Z": 0
+    },
+    "Up": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Brightness": 1,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
+    "Note": "the white strips of the hazard band on the jersey barriers across Main (west faces): the lamps catch them, so the line reads as a barrier in the dark"
+  },
+  {
+    "Name": "curfew_route__barrier_band__night__5",
+    "OwnerKind": "set",
+    "Owner": "curfew_route",
+    "Id": "barrier_band",
+    "Variant": "night",
+    "Quad": 5,
+    "Color": "#ffd9a0",
+    "Opacity": 0.26,
+    "Falloff": "flat",
+    "Location": {
+      "X": 4566,
+      "Y": 4242,
+      "Z": 55
+    },
+    "SizeCm": {
+      "X": 48,
+      "Y": 14
+    },
+    "Normal": {
+      "X": 0,
+      "Y": -1,
+      "Z": 0
+    },
+    "Up": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Brightness": 1,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
+    "Note": "the white strips of the hazard band on the jersey barriers across Main (west faces): the lamps catch them, so the line reads as a barrier in the dark"
+  },
+  {
+    "Name": "curfew_route__barrier_band__night__6",
+    "OwnerKind": "set",
+    "Owner": "curfew_route",
+    "Id": "barrier_band",
+    "Variant": "night",
+    "Quad": 6,
+    "Color": "#ffd9a0",
+    "Opacity": 0.26,
+    "Falloff": "flat",
+    "Location": {
+      "X": 4492,
+      "Y": 4242,
+      "Z": 55
+    },
+    "SizeCm": {
+      "X": 48,
+      "Y": 14
+    },
+    "Normal": {
+      "X": 0,
+      "Y": -1,
+      "Z": 0
+    },
+    "Up": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Brightness": 1,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
+    "Note": "the white strips of the hazard band on the jersey barriers across Main (west faces): the lamps catch them, so the line reads as a barrier in the dark"
+  },
+  {
+    "Name": "curfew_route__barrier_band__night__7",
+    "OwnerKind": "set",
+    "Owner": "curfew_route",
+    "Id": "barrier_band",
+    "Variant": "night",
+    "Quad": 7,
+    "Color": "#ffd9a0",
+    "Opacity": 0.26,
+    "Falloff": "flat",
+    "Location": {
+      "X": 4396,
+      "Y": 4242,
+      "Z": 55
+    },
+    "SizeCm": {
+      "X": 48,
+      "Y": 14
+    },
+    "Normal": {
+      "X": 0,
+      "Y": -1,
+      "Z": 0
+    },
+    "Up": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Brightness": 1,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
+    "Note": "the white strips of the hazard band on the jersey barriers across Main (west faces): the lamps catch them, so the line reads as a barrier in the dark"
+  },
+  {
+    "Name": "curfew_route__barrier_band_red__night__0",
+    "OwnerKind": "set",
+    "Owner": "curfew_route",
+    "Id": "barrier_band_red",
+    "Variant": "night",
+    "Quad": 0,
+    "Color": "#ff3a1c",
+    "Opacity": 0.7,
+    "Falloff": "flat",
+    "Location": {
+      "X": 4984,
+      "Y": 4242,
+      "Z": 55
+    },
+    "SizeCm": {
+      "X": 48,
+      "Y": 14
+    },
+    "Normal": {
+      "X": 0,
+      "Y": -1,
+      "Z": 0
+    },
+    "Up": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Brightness": 1,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
+    "Note": "the red strips between them"
+  },
+  {
+    "Name": "curfew_route__barrier_band_red__night__1",
+    "OwnerKind": "set",
+    "Owner": "curfew_route",
+    "Id": "barrier_band_red",
+    "Variant": "night",
+    "Quad": 1,
+    "Color": "#ff3a1c",
+    "Opacity": 0.7,
+    "Falloff": "flat",
+    "Location": {
+      "X": 4888,
+      "Y": 4242,
+      "Z": 55
+    },
+    "SizeCm": {
+      "X": 48,
+      "Y": 14
+    },
+    "Normal": {
+      "X": 0,
+      "Y": -1,
+      "Z": 0
+    },
+    "Up": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Brightness": 1,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
+    "Note": "the red strips between them"
+  },
+  {
+    "Name": "curfew_route__barrier_band_red__night__2",
+    "OwnerKind": "set",
+    "Owner": "curfew_route",
+    "Id": "barrier_band_red",
+    "Variant": "night",
+    "Quad": 2,
+    "Color": "#ff3a1c",
+    "Opacity": 0.7,
+    "Falloff": "flat",
+    "Location": {
+      "X": 4799,
+      "Y": 4242,
+      "Z": 55
+    },
+    "SizeCm": {
+      "X": 48,
+      "Y": 14
+    },
+    "Normal": {
+      "X": 0,
+      "Y": -1,
+      "Z": 0
+    },
+    "Up": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Brightness": 1,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
+    "Note": "the red strips between them"
+  },
+  {
+    "Name": "curfew_route__barrier_band_red__night__3",
+    "OwnerKind": "set",
+    "Owner": "curfew_route",
+    "Id": "barrier_band_red",
+    "Variant": "night",
+    "Quad": 3,
+    "Color": "#ff3a1c",
+    "Opacity": 0.7,
+    "Falloff": "flat",
+    "Location": {
+      "X": 4703,
+      "Y": 4242,
+      "Z": 55
+    },
+    "SizeCm": {
+      "X": 48,
+      "Y": 14
+    },
+    "Normal": {
+      "X": 0,
+      "Y": -1,
+      "Z": 0
+    },
+    "Up": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Brightness": 1,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
+    "Note": "the red strips between them"
+  },
+  {
+    "Name": "curfew_route__barrier_band_red__night__4",
+    "OwnerKind": "set",
+    "Owner": "curfew_route",
+    "Id": "barrier_band_red",
+    "Variant": "night",
+    "Quad": 4,
+    "Color": "#ff3a1c",
+    "Opacity": 0.7,
+    "Falloff": "flat",
+    "Location": {
+      "X": 4614,
+      "Y": 4242,
+      "Z": 55
+    },
+    "SizeCm": {
+      "X": 48,
+      "Y": 14
+    },
+    "Normal": {
+      "X": 0,
+      "Y": -1,
+      "Z": 0
+    },
+    "Up": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Brightness": 1,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
+    "Note": "the red strips between them"
+  },
+  {
+    "Name": "curfew_route__barrier_band_red__night__5",
+    "OwnerKind": "set",
+    "Owner": "curfew_route",
+    "Id": "barrier_band_red",
+    "Variant": "night",
+    "Quad": 5,
+    "Color": "#ff3a1c",
+    "Opacity": 0.7,
+    "Falloff": "flat",
+    "Location": {
+      "X": 4518,
+      "Y": 4242,
+      "Z": 55
+    },
+    "SizeCm": {
+      "X": 48,
+      "Y": 14
+    },
+    "Normal": {
+      "X": 0,
+      "Y": -1,
+      "Z": 0
+    },
+    "Up": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Brightness": 1,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
+    "Note": "the red strips between them"
+  },
+  {
+    "Name": "curfew_route__barrier_band_red__night__6",
+    "OwnerKind": "set",
+    "Owner": "curfew_route",
+    "Id": "barrier_band_red",
+    "Variant": "night",
+    "Quad": 6,
+    "Color": "#ff3a1c",
+    "Opacity": 0.7,
+    "Falloff": "flat",
+    "Location": {
+      "X": 4444,
+      "Y": 4242,
+      "Z": 55
+    },
+    "SizeCm": {
+      "X": 48,
+      "Y": 14
+    },
+    "Normal": {
+      "X": 0,
+      "Y": -1,
+      "Z": 0
+    },
+    "Up": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Brightness": 1,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
+    "Note": "the red strips between them"
+  },
+  {
+    "Name": "curfew_route__barrier_band_red__night__7",
+    "OwnerKind": "set",
+    "Owner": "curfew_route",
+    "Id": "barrier_band_red",
+    "Variant": "night",
+    "Quad": 7,
+    "Color": "#ff3a1c",
+    "Opacity": 0.7,
+    "Falloff": "flat",
+    "Location": {
+      "X": 4348,
+      "Y": 4242,
+      "Z": 55
+    },
+    "SizeCm": {
+      "X": 48,
+      "Y": 14
+    },
+    "Normal": {
+      "X": 0,
+      "Y": -1,
+      "Z": 0
+    },
+    "Up": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Brightness": 1,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
+    "Note": "the red strips between them"
+  },
+  {
+    "Name": "curfew_route__barrier_pool__night__0",
+    "OwnerKind": "set",
+    "Owner": "curfew_route",
+    "Id": "barrier_pool",
+    "Variant": "night",
+    "Quad": 0,
+    "Color": "#ff9c48",
+    "Opacity": 0.22,
+    "Falloff": "radial",
+    "Location": {
+      "X": 4690,
+      "Y": 4140,
+      "Z": 1.2
+    },
+    "SizeCm": {
+      "X": 340,
+      "Y": 640
+    },
+    "Normal": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Up": {
+      "X": 1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Brightness": 1,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
+    "Note": "lamp_37_43's sodium on the wet road at the barriers' feet"
+  },
+  {
+    "Name": "curfew_route__alley_wash__night__0",
+    "OwnerKind": "set",
+    "Owner": "curfew_route",
+    "Id": "alley_wash",
+    "Variant": "night",
+    "Quad": 0,
+    "Color": "#a6d6cc",
+    "Opacity": 0.5,
+    "Falloff": "radial",
+    "Location": {
+      "X": 1535,
+      "Y": 6643,
+      "Z": 130
+    },
+    "SizeCm": {
+      "X": 190,
+      "Y": 230
+    },
+    "Normal": {
+      "X": 0,
+      "Y": -1,
+      "Z": 0
+    },
+    "Up": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Brightness": 1,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
+    "Note": "the alley figure's chest screen on the back wall it faces and on the slabs at its feet: its silhouette against cold light from the alley mouth (shown while it stands there)"
+  },
+  {
+    "Name": "curfew_route__alley_wash__night__1",
+    "OwnerKind": "set",
+    "Owner": "curfew_route",
+    "Id": "alley_wash",
+    "Variant": "night",
+    "Quad": 1,
+    "Color": "#a6d6cc",
+    "Opacity": 0.5,
+    "Falloff": "radial",
+    "Location": {
+      "X": 1535,
+      "Y": 6600,
+      "Z": 16.3
+    },
+    "SizeCm": {
+      "X": 120,
+      "Y": 90
+    },
+    "Normal": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Up": {
+      "X": 1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Brightness": 0.6,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
+    "Note": "the alley figure's chest screen on the back wall it faces and on the slabs at its feet: its silhouette against cold light from the alley mouth (shown while it stands there)"
+  },
+  {
     "Name": "curfew_route__billboard_wash__night__0",
     "OwnerKind": "set",
     "Owner": "curfew_route",

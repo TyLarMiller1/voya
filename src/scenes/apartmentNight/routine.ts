@@ -115,8 +115,10 @@ export function figureArmed(s: RoutineState): boolean {
  * through 20-24 s of an open line in the warm call). It runs only while she does nothing toward the
  * chore: further than `near` m from it and not closing on it (her approach speed, smoothed over
  * ~0.25 s, under `approach` m/s). NightApartment lets the call move on (DialogueSystem.releaseWait)
- * once it reaches the scene's `choreIdleWait`; a player walking to the kettle or standing at the
- * locks keeps the line's own timeout. Pure, allocation-free (tests/nightApartment.test.ts).
+ * once it reaches the scene's `choreIdleWait`; a player walking to the kettle keeps the line's own
+ * timeout. Standing at the chore without doing it counts too, at `nearRate` of the time (FEEL p4r10
+ * #7: parked at the locks the line sat silent ~19 s): doing it ends the wait anyway, so a slow hand
+ * at it still has time. Pure, allocation-free (tests/nightApartment.test.ts).
  */
 export class ChoreIdleClock {
   /** Seconds idle since the clock was started. */
@@ -125,7 +127,7 @@ export class ChoreIdleClock {
   speed = 0;
   private prev = -1;
 
-  constructor(public near = 1.6, public approach = 0.3) {}
+  constructor(public near = 1.6, public approach = 0.3, public nearRate = 0) {}
 
   reset(): void {
     this.idle = 0;
@@ -141,7 +143,7 @@ export class ChoreIdleClock {
       this.speed += (v - this.speed) * Math.min(1, dt * 4);
     }
     this.prev = dist;
-    if (dist > this.near && this.speed < this.approach) this.idle += dt;
+    if (this.speed < this.approach) this.idle += dist > this.near ? dt : dt * this.nearRate;
     return this.idle;
   }
 }

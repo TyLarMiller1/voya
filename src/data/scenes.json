@@ -3375,6 +3375,7 @@
         "armsRig": "home",
         "tuning": {
             "ringDelay": {"value": 2.2, "unit": "s", "note": "the opening's glide lands, then this long before the phone rings on the table"},
+            "ringAgainAfter": {"value": 10, "unit": "s", "note": "his call left to ring out (dialogue.json ring.maxRings 4, FEEL p4r10 #9: it rang forever): the phone goes dark, Phone still calls him back, and he rings again this long after"},
             "windowDot": {"value": 0.965, "unit": "ratio", "note": "the window counts when her view is within this dot of the street target (about 15 deg)"},
             "windowHintAfter": {"value": 25, "unit": "s", "note": "with the window objective up this long, 'Look down at the street.' shows again"},
             "kettleSteamFrom": {"value": 6, "unit": "s", "note": "the kettle starts to steam this far into the boil (full at the click, KETTLE_CLICK_AT 14.6 s)"},
@@ -3432,7 +3433,8 @@
             "suitGain": {"value": 0.62, "unit": "ratio", "note": "the suit's chest static brightens to this (0.45 at rest)"},
             "lineStepsWaitVolume": {"value": 0.55, "unit": "ratio", "note": "his steps and breath on the speaker while the call waits for her: on the kettle (1_5_030 waitFor) and at the window (1_5_090 waitFor): the line stays alive"},
             "choreIdleWait": {"value": 10, "unit": "s", "note": "the call waiting on the tea or the locks (its line's waitFor) moves on after this long, counted from the line before it, of her doing nothing toward the chore (further than choreNear and not walking to it): no 20 s gaps in the warm call for a player who skips them (FEEL p4r9 #5); walking to it or at it, the line's own timeout holds"},
-            "choreNear": {"value": 1.6, "unit": "m", "note": "within this of the kettle or the front door she is at the chore: the idle clock stands still"},
+            "choreNear": {"value": 1.6, "unit": "m", "note": "within this of the kettle or the front door she is at the chore: the idle clock runs at choreNearIdleRate"},
+            "choreNearIdleRate": {"value": 0.75, "unit": "ratio", "note": "at the chore but not doing it (and not closing on it), the idle clock runs at this share of real time (FEEL p4r10 #7: parked at the locks the line sat ~19 s silent); 0.75 lets the call move on ~13 s after the line before"},
             "sleepObjectiveAfter": {"value": 3.5, "unit": "s", "note": "after the call, the street held empty this long (the lamp's stutter, the figure gone) before 'Get some sleep' comes up, quietly"},
             "fridgeStop": {"value": 2.2, "unit": "s", "note": "after she sees it the fridge's compressor cuts out: the room goes quieter"},
             "figureScreenGain": {"value": 1.5, "unit": "ratio", "note": "the figure's chest and back static, its own bright copy: a lit box in the lamp's pool that reads from three floors up (FEEL p4r1 #2)"},
@@ -3514,6 +3516,7 @@
         "armsRig": "home",
         "tuning": {
             "ringDelay": {"value": 2.2, "unit": "s", "note": "the opening's glide lands, then this long before the phone rings on the table"},
+            "ringAgainAfter": {"value": 10, "unit": "s", "note": "his call left to ring out (dialogue.json ring.maxRings 4, FEEL p4r10 #9: it rang forever): the phone goes dark, Phone still calls him back, and he rings again this long after"},
             "windowDot": {"value": 0.965, "unit": "ratio", "note": "the window counts when her view is within this dot of the street target (about 15 deg)"},
             "windowHintAfter": {"value": 25, "unit": "s", "note": "with the window objective up this long, 'Look down at the street.' shows again"},
             "kettleSteamFrom": {"value": 6, "unit": "s", "note": "the kettle starts to steam this far into the boil (full at the click, KETTLE_CLICK_AT 14.6 s)"},
@@ -3581,14 +3584,16 @@
             "freezeDrift": {"value": 0.3, "unit": "deg", "note": "once the input is locked her held eyes drift at most this much (two slow sines): a person standing very still, not a frozen frame"},
             "freezeLookPull": {"value": 7, "unit": "s", "note": "she freezes wherever she stands (FEEL p4r9 #1: the attack no longer waits for her at the window); away from it her head eases toward the window for at most this long from 'It's still there' (a damped pull, faded in and out, before the lock)"},
             "freezeLookPullRate": {"value": 0.9, "unit": "hz", "note": "how hard that pull eases her look toward the window (1/s of the remaining angle)"},
-            "freezeLookNear": {"value": 1.6, "unit": "m", "note": "within this of the window's glass she is at it: no pull (the look is hers, the lean and the street)"},
+            "freezeLookNear": {"value": 1.6, "unit": "m", "note": "within this of the window's glass she is at it: no pull unless she is turned away from it (freezeLookOffDeg)"},
+            "freezeLookOffDeg": {"value": 60, "unit": "deg", "note": "at the window but turned more than this away from the glass when she freezes (FEEL p4r10 #8: locked facing the kitchen counter): her head eases round to it too"},
             "attackVolume": {"value": 1.1, "unit": "ratio", "note": "the attack's take out of the phone (linear)"},
             "burstLiftDb": {"value": 1, "unit": "db", "note": "the scream turning into the static (the take's scream..drop marks), after the loudspeaker's clip: lifted by what her distance from the phone has taken off it plus this, so it is the loudest moment of 1.6 wherever she froze (over the impact, over her 'Peta?')"},
             "burstMaxDb": {"value": 10, "unit": "db", "note": "the most that lift may be"},
             "burstDistanceScale": {"value": 1.8, "unit": "ratio", "note": "the distance loss counted this many times over: the air and the room take more off the scream's highs than the rolloff alone (measured from the window: x1 left it 6 dB under the couch)"},
             "lineStepsWaitVolume": {"value": 0.55, "unit": "ratio", "note": "his steps and breath on the speaker while the call waits on the kettle (1_6_030 waitFor): the line stays alive, as 1.5's"},
             "choreIdleWait": {"value": 10, "unit": "s", "note": "the call waiting on the tea or the locks (its line's waitFor) moves on after this long, counted from the line before it, of her doing nothing toward the chore (further than choreNear and not walking to it): no 20 s gaps in the warm call for a player who skips them (FEEL p4r9 #5); walking to it or at it, the line's own timeout holds"},
-            "choreNear": {"value": 1.6, "unit": "m", "note": "within this of the kettle or the front door she is at the chore: the idle clock stands still"},
+            "choreNear": {"value": 1.6, "unit": "m", "note": "within this of the kettle or the front door she is at the chore: the idle clock runs at choreNearIdleRate"},
+            "choreNearIdleRate": {"value": 0.75, "unit": "ratio", "note": "at the chore but not doing it (and not closing on it), the idle clock runs at this share of real time (FEEL p4r10 #7: parked at the locks the line sat ~19 s silent); 0.75 lets the call move on ~13 s after the line before"},
             "beepsVolume": {"value": 0.8, "unit": "ratio", "note": "the three beeps (linear)"},
             "holdAfter": {"value": 4, "unit": "s", "note": "she stands there this long after the beeps"},
             "fadeOutEnd": {"value": 3.5, "unit": "s", "note": "then the picture goes to black over this"}
@@ -4102,19 +4107,19 @@
             "note": "the landing bulb starts to flicker: under the door, its buzz behind it"
           },
           {
-            "t": 15,
+            "t": 12,
             "id": "bleed",
             "duration": 16,
             "note": "the neighbours' suit screens come up through the walls, one by one"
           },
           {
-            "t": 40,
+            "t": 34,
             "id": "hush",
             "duration": 2.6,
             "note": "every static source cuts to silence (the silence before)"
           },
           {
-            "t": 42.6,
+            "t": 36.6,
             "id": "knock",
             "note": "three slow knocks; 'Peter?' after them"
           }
@@ -4180,9 +4185,9 @@
           "note": "an escalation beat that is due waits at most this long for a ring-back to end, then the call is dropped (the escalation's clock runs through calls: FEEL p4r5 #2, redialling as told stalled the night)"
         },
         "escalateAfter": {
-          "value": 70,
+          "value": 30,
           "unit": "s",
-          "note": "the escalation starts this long after the scene opens even if she never calls"
+          "note": "the escalation starts this long after the scene opens even if she never calls (FEEL p4r10 #6: at 70 s a non-caller waited ~100 s for the knock)"
         },
         "callNudge": {
           "value": 30,
@@ -4548,6 +4553,36 @@
           "value": 1.25,
           "unit": "deg",
           "note": "Jump 2: the hit's jolt through her view at its first peak (~4 px at 320x240), rung down in ~0.3 s; half under REDUCE FLASHING"
+        },
+        "smearAfter": {
+          "value": 0.12,
+          "unit": "s",
+          "note": "Jump 2: this long into the press its palm prints and the mist of its face are put on the glass where its bones are (FEEL p4r10 #2: no contact cue on the pane); they stay after it is gone"
+        },
+        "smearFadeIn": {
+          "value": 0.25,
+          "unit": "s",
+          "note": "Jump 2: the prints come up on the glass over this long"
+        },
+        "slamGlow": {
+          "value": 1.6,
+          "unit": "ratio",
+          "note": "Jump 2: the figure's baked glow (its screen's spill, the rim from the dawn behind: setFigureGlow) from the hit, so its outline and hood catch light pressed to the glass (FEEL p4r10 #2: the head read as a featureless hole); 0.55 before"
+        },
+        "beatLookAssist": {
+          "value": 1.6,
+          "unit": "s",
+          "note": "the escalation's flicker (the light under the door) and bleed (the landing wall) with her turned away: her head eases round to them for at most this long (FEEL p4r10 #6: a window-watcher saw them only as a faint blob in the glass); a damped pull, never a lock"
+        },
+        "beatLookRate": {
+          "value": 2.2,
+          "unit": "hz",
+          "note": "how hard that pull eases her look (1/s of the remaining angle)"
+        },
+        "beatLookDeg": {
+          "value": 60,
+          "unit": "deg",
+          "note": "only when the beat is further than this off her view"
         }
       }
     },
@@ -4565,8 +4600,8 @@
           "far": 42.0
         },
         "ambient": {
-          "color": "#7a828c",
-          "intensity": 0.28
+          "color": "#868c94",
+          "intensity": 0.44
         }
       },
       "spawns": {
@@ -4718,9 +4753,9 @@
           "note": "room air at dawn (linear)"
         },
         "dawnDesaturate": {
-          "value": 0.25,
+          "value": 0.35,
           "unit": "ratio",
-          "note": "the dawn's grade: this much of the colour drained out (renderer.desaturate, added to the scene's own)"
+          "note": "the dawn's grade (FEEL p4r10 #10: it read as night): this much of the colour drained out (renderer.desaturate, added to the scene's own)"
         },
         "photoFov": {
           "value": 18,

@@ -81,7 +81,7 @@ export default class LastCall extends NightApartmentScene {
     freezeVignette: 1.5, freezeDesaturate: 0.35, attackVolume: 1.1, beepsVolume: 0.8, holdAfter: 4, fadeOutEnd: 3.5,
     burstLiftDb: 1, burstMaxDb: 10, burstDistanceScale: 1.8,
     freezeFovPush: 3, freezeFovSeconds: 30, freezeDrift: 0.3,
-    freezeLookPull: 7, freezeLookPullRate: 0.9, freezeLookNear: 1.6,
+    freezeLookPull: 7, freezeLookPullRate: 0.9, freezeLookNear: 1.6, freezeLookOffDeg: 60,
   };
   /** Seconds the freeze's look toward the window has run (-1: none; freezeLookPull). */
   private pullT = -1;
@@ -126,6 +126,7 @@ export default class LastCall extends NightApartmentScene {
     l.freezeLookPull = v('freezeLookPull', l.freezeLookPull);
     l.freezeLookPullRate = v('freezeLookPullRate', l.freezeLookPullRate);
     l.freezeLookNear = v('freezeLookNear', l.freezeLookNear);
+    l.freezeLookOffDeg = v('freezeLookOffDeg', l.freezeLookOffDeg);
     this.freeze = new FreezeRamp({
       moveSeconds: v('freezeMove', 5),
       lookSeconds: v('freezeLook', 12),
@@ -201,7 +202,7 @@ export default class LastCall extends NightApartmentScene {
         this.bedsTo(this.lt.bedsFreeze, 8);
         // frozen wherever she stands: the window objective goes; away from it her head turns to it
         this.refreshObjective(ctx);
-        this.pullT = this.windowFar(ctx) ? 0 : -1;
+        this.pullT = this.windowFar(ctx) || this.windowOffView(ctx) ? 0 : -1;
         break;
       case '1_6_130_sound':
         // the attack: one take, out of the phone; the walking line stops under it
@@ -266,7 +267,27 @@ export default class LastCall extends NightApartmentScene {
   }
 
   /**
-   * The freeze away from the window (FEEL p4r9 #1): her head eases toward the glass, a damped pull at
+   * Whether she is turned away from the window (FEEL p4r10 #8: at the window, turned to the kitchen,
+   * the freeze locked her facing the counter): the glass more than `freezeLookOffDeg` off her view
+   * across the floor. Allocation-free.
+   */
+  private windowOffView(ctx: GameContext): boolean {
+    const g = this.set.windowGlass;
+    if (g.isEmpty()) return false;
+    g.getCenter(_ear);
+    const p = ctx.player;
+    const dx = _ear.x - p.position.x;
+    const dz = _ear.z - p.position.z;
+    const d = Math.hypot(dx, dz);
+    if (d < 1e-3) return false;
+    // her facing across the floor: yaw 0 looks down -Z
+    const fx = -Math.sin(p.yaw);
+    const fz = -Math.cos(p.yaw);
+    return (dx * fx + dz * fz) / d < Math.cos(THREE.MathUtils.degToRad(this.lt.freezeLookOffDeg));
+  }
+
+  /**
+   * The freeze away from the window (FEEL p4r9 #1), or turned away from it at it (FEEL p4r10 #8): her head eases toward the glass, a damped pull at
    * `freezeLookPullRate` /s that fades in over 0.6 s and lets go after `freezeLookPull` s (before the
    * lock's drift takes over), as 1.7's suitLookPull: never a snap. Allocation-free.
    */

@@ -1074,7 +1074,7 @@
     "WaitEvent": "",
     "WaitFlag": "",
     "WaitTimeout": 0,
-    "Condition": "{\"not\":{\"flag\":\"1_3_call_late\"}}",
+    "Condition": "{\"any\":[{\"not\":{\"flag\":\"1_3_call_late\"}},{\"flag\":\"1_3_call_home\"}]}",
     "Choices": ""
   },
   {
@@ -1096,7 +1096,7 @@
     "WaitEvent": "",
     "WaitFlag": "",
     "WaitTimeout": 0,
-    "Condition": "{\"not\":{\"flag\":\"1_3_call_late\"}}",
+    "Condition": "{\"any\":[{\"not\":{\"flag\":\"1_3_call_late\"}},{\"flag\":\"1_3_call_home\"}]}",
     "Choices": ""
   },
   {

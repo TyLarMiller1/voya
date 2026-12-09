@@ -204,8 +204,8 @@
       },
       "lines": [
         { "id": "1_3_010_peter", "speaker": "peter", "text": "Lee Lee! Tell me you're inside." },
-        { "id": "1_3_020_leah", "speaker": "leah", "text": "Four blocks. Sirens just started.", "delay": 0.35, "if": { "not": { "flag": "1_3_call_late" } } },
-        { "id": "1_3_030_peter", "speaker": "peter", "text": "Four blocks. Okay. You got your suit up?", "delay": 0.3, "if": { "not": { "flag": "1_3_call_late" } } },
+        { "id": "1_3_020_leah", "speaker": "leah", "text": "Four blocks. Sirens just started.", "delay": 0.35, "if": { "any": [{ "not": { "flag": "1_3_call_late" } }, { "flag": "1_3_call_home" }] } },
+        { "id": "1_3_030_peter", "speaker": "peter", "text": "Four blocks. Okay. You got your suit up?", "delay": 0.3, "if": { "any": [{ "not": { "flag": "1_3_call_late" } }, { "flag": "1_3_call_home" }] } },
         { "id": "1_3_040_leah", "speaker": "leah", "text": "It's on.", "delay": 0.4, "if": { "any": [{ "not": { "flag": "1_3_call_late" } }, { "flag": "1_3_call_home" }] } },
         { "id": "1_3_050_peter", "speaker": "peter", "text": "On on, or Leah on?", "delay": 0.25, "if": { "any": [{ "not": { "flag": "1_3_call_late" } }, { "flag": "1_3_call_home" }] } },
         { "id": "1_3_060_leah", "speaker": "leah", "text": "It's on, Peta.", "delay": 0.6, "if": { "any": [{ "not": { "flag": "1_3_call_late" } }, { "flag": "1_3_call_home" }] } },
@@ -221,7 +221,8 @@
       "phoneCall": {
         "caller": "peter",
         "speaker": true,
-        "ring": {"pattern": [0.4, 0.2, 0.4, 2.0], "pickup": 0.6, "volume": 1.6},
+        "ring": {"pattern": [0.4, 0.2, 0.4, 2.0], "pickup": 0.6, "volume": 1.6, "maxRings": 4 },
+        "onMissed": [{ "do": "emit", "event": "1_5.missed" }],
         "onAnswer": [{"do": "flag", "key": "1_5_answered", "value": true}, {"do": "emit", "event": "1_5.answered"}],
         "onEnd": [{"do": "flag", "key": "1_5_call_over", "value": true}]
       },
@@ -244,7 +245,8 @@
         "caller": "peter",
         "speaker": true,
         "hangUp": false,
-        "ring": {"pattern": [0.4, 0.2, 0.4, 2.0], "pickup": 0.6, "volume": 1.6},
+        "ring": {"pattern": [0.4, 0.2, 0.4, 2.0], "pickup": 0.6, "volume": 1.6, "maxRings": 4 },
+        "onMissed": [{ "do": "emit", "event": "1_6.missed" }],
         "onAnswer": [{"do": "flag", "key": "1_6_answered", "value": true}, {"do": "emit", "event": "1_6.answered"}],
         "onEnd": [{"do": "flag", "key": "1_6_call_over", "value": true}]
       },

@@ -2408,6 +2408,14 @@
     "Note": "the opening's glide lands, then this long before the phone rings on the table"
   },
   {
+    "Name": "1_5__ringAgainAfter",
+    "Scene": "1_5",
+    "Key": "ringAgainAfter",
+    "Value": 10,
+    "Unit": "s",
+    "Note": "his call left to ring out (dialogue.json ring.maxRings 4, FEEL p4r10 #9: it rang forever): the phone goes dark, Phone still calls him back, and he rings again this long after"
+  },
+  {
     "Name": "1_5__windowDot",
     "Scene": "1_5",
     "Key": "windowDot",
@@ -2613,7 +2621,15 @@
     "Key": "choreNear",
     "Value": 160,
     "Unit": "cm",
-    "Note": "within this of the kettle or the front door she is at the chore: the idle clock stands still"
+    "Note": "within this of the kettle or the front door she is at the chore: the idle clock runs at choreNearIdleRate"
+  },
+  {
+    "Name": "1_5__choreNearIdleRate",
+    "Scene": "1_5",
+    "Key": "choreNearIdleRate",
+    "Value": 0.75,
+    "Unit": "ratio",
+    "Note": "at the chore but not doing it (and not closing on it), the idle clock runs at this share of real time (FEEL p4r10 #7: parked at the locks the line sat ~19 s silent); 0.75 lets the call move on ~13 s after the line before"
   },
   {
     "Name": "1_5__sleepObjectiveAfter",
@@ -2662,6 +2678,14 @@
     "Value": 2.2,
     "Unit": "s",
     "Note": "the opening's glide lands, then this long before the phone rings on the table"
+  },
+  {
+    "Name": "1_6__ringAgainAfter",
+    "Scene": "1_6",
+    "Key": "ringAgainAfter",
+    "Value": 10,
+    "Unit": "s",
+    "Note": "his call left to ring out (dialogue.json ring.maxRings 4, FEEL p4r10 #9: it rang forever): the phone goes dark, Phone still calls him back, and he rings again this long after"
   },
   {
     "Name": "1_6__windowDot",
@@ -2949,7 +2973,15 @@
     "Key": "freezeLookNear",
     "Value": 160,
     "Unit": "cm",
-    "Note": "within this of the window's glass she is at it: no pull (the look is hers, the lean and the street)"
+    "Note": "within this of the window's glass she is at it: no pull unless she is turned away from it (freezeLookOffDeg)"
+  },
+  {
+    "Name": "1_6__freezeLookOffDeg",
+    "Scene": "1_6",
+    "Key": "freezeLookOffDeg",
+    "Value": 60,
+    "Unit": "deg",
+    "Note": "at the window but turned more than this away from the glass when she freezes (FEEL p4r10 #8: locked facing the kitchen counter): her head eases round to it too"
   },
   {
     "Name": "1_6__attackVolume",
@@ -3005,7 +3037,15 @@
     "Key": "choreNear",
     "Value": 160,
     "Unit": "cm",
-    "Note": "within this of the kettle or the front door she is at the chore: the idle clock stands still"
+    "Note": "within this of the kettle or the front door she is at the chore: the idle clock runs at choreNearIdleRate"
+  },
+  {
+    "Name": "1_6__choreNearIdleRate",
+    "Scene": "1_6",
+    "Key": "choreNearIdleRate",
+    "Value": 0.75,
+    "Unit": "ratio",
+    "Note": "at the chore but not doing it (and not closing on it), the idle clock runs at this share of real time (FEEL p4r10 #7: parked at the locks the line sat ~19 s silent); 0.75 lets the call move on ~13 s after the line before"
   },
   {
     "Name": "1_6__beepsVolume",
@@ -3107,9 +3147,9 @@
     "Name": "1_7__escalateAfter",
     "Scene": "1_7",
     "Key": "escalateAfter",
-    "Value": 70,
+    "Value": 30,
     "Unit": "s",
-    "Note": "the escalation starts this long after the scene opens even if she never calls"
+    "Note": "the escalation starts this long after the scene opens even if she never calls (FEEL p4r10 #6: at 70 s a non-caller waited ~100 s for the knock)"
   },
   {
     "Name": "1_7__callNudge",
@@ -3696,6 +3736,54 @@
     "Note": "Jump 2: the hit's jolt through her view at its first peak (~4 px at 320x240), rung down in ~0.3 s; half under REDUCE FLASHING"
   },
   {
+    "Name": "1_7__smearAfter",
+    "Scene": "1_7",
+    "Key": "smearAfter",
+    "Value": 0.12,
+    "Unit": "s",
+    "Note": "Jump 2: this long into the press its palm prints and the mist of its face are put on the glass where its bones are (FEEL p4r10 #2: no contact cue on the pane); they stay after it is gone"
+  },
+  {
+    "Name": "1_7__smearFadeIn",
+    "Scene": "1_7",
+    "Key": "smearFadeIn",
+    "Value": 0.25,
+    "Unit": "s",
+    "Note": "Jump 2: the prints come up on the glass over this long"
+  },
+  {
+    "Name": "1_7__slamGlow",
+    "Scene": "1_7",
+    "Key": "slamGlow",
+    "Value": 1.6,
+    "Unit": "ratio",
+    "Note": "Jump 2: the figure's baked glow (its screen's spill, the rim from the dawn behind: setFigureGlow) from the hit, so its outline and hood catch light pressed to the glass (FEEL p4r10 #2: the head read as a featureless hole); 0.55 before"
+  },
+  {
+    "Name": "1_7__beatLookAssist",
+    "Scene": "1_7",
+    "Key": "beatLookAssist",
+    "Value": 1.6,
+    "Unit": "s",
+    "Note": "the escalation's flicker (the light under the door) and bleed (the landing wall) with her turned away: her head eases round to them for at most this long (FEEL p4r10 #6: a window-watcher saw them only as a faint blob in the glass); a damped pull, never a lock"
+  },
+  {
+    "Name": "1_7__beatLookRate",
+    "Scene": "1_7",
+    "Key": "beatLookRate",
+    "Value": 2.2,
+    "Unit": "Hz",
+    "Note": "how hard that pull eases her look (1/s of the remaining angle)"
+  },
+  {
+    "Name": "1_7__beatLookDeg",
+    "Scene": "1_7",
+    "Key": "beatLookDeg",
+    "Value": 60,
+    "Unit": "deg",
+    "Note": "only when the beat is further than this off her view"
+  },
+  {
     "Name": "1_8__eyeSeated",
     "Scene": "1_8",
     "Key": "eyeSeated",
@@ -3779,9 +3867,9 @@
     "Name": "1_8__dawnDesaturate",
     "Scene": "1_8",
     "Key": "dawnDesaturate",
-    "Value": 0.25,
+    "Value": 0.35,
     "Unit": "ratio",
-    "Note": "the dawn's grade: this much of the colour drained out (renderer.desaturate, added to the scene's own)"
+    "Note": "the dawn's grade (FEEL p4r10 #10: it read as night): this much of the colour drained out (renderer.desaturate, added to the scene's own)"
   },
   {
     "Name": "1_8__photoFov",

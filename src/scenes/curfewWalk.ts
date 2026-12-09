@@ -16,7 +16,9 @@ import { ThreatPresence } from './shared/ThreatPresence';
 import { Rain, buildGlowMeshes, flushGlow, setGlowQuad } from './curfew/nightDressing';
 import type { GlowMesh } from './curfew/nightDressing';
 import { DoorReflection, REFLECT_CULL, REFLECT_NEAR } from './curfew/doorGlass';
+import { callResume } from './curfew/callResume';
 import { SCARE_ASSETS } from '../scares/ScareSystem';
+import { ReflectionOccluder } from '../scares/reflectionSlot';
 import { SUIT_ASSETS } from '../suit/SuitOverlay';
 
 /**
@@ -66,11 +68,13 @@ import { SUIT_ASSETS } from '../suit/SuitOverlay';
  *    - answered late (no line heard by the Cutler trigger or her street: LATE_FLAG): connected on
  *      Cutler, the call's middle ("Four blocks", the suit talk) is skipped by its lines' `if`, so
  *      it goes from "Tell me you're inside." to the alley line and "Keep walking"; first connected
- *      in her own street (HOME_FLAG) only "Four blocks" is skipped: the suit talk and the Unity
+ *      in her own street (HOME_FLAG) nothing of the middle is skipped (FEEL p4r10 #1: "It's on."
+ *      needs "You got your suit up?"): "Four blocks", the suit talk and the Unity
  *      Night line play, the door waiting for them, and the alley talk does not (two streets on it no
  *      longer fits: FEEL p4r9 #6) (script lines only);
- *    - restored at the Cutler checkpoint: saved on one of its last `callDoneWithin` lines it
- *      counts as heard; otherwise it resumes one line before the saved one.
+ *    - restored at a checkpoint: saved on one of its last `callDoneWithin` lines it counts as
+ *      heard; otherwise he rings again and it opens on his first line, as a late call if she had
+ *      reached her alley line (curfew/callResume.ts: no reply without its question).
  *  - The quiet on Cutler: once, `cutlerShiftAfter` s in, her suit shifts for no reason
  *    (updateCutlerShift).
  *  - The alley figure (mark figure_alley; one model, `figure`, moved to mark figure_next later): at the end of the alley off Harlow, under a caged bulb,
@@ -195,6 +199,12 @@ const LEAH_SCREEN_GLASS = 0.03;
  */
 const LEAH_REFLECT_TINT = new THREE.Color(0.48, 0.53, 0.64);
 /**
+ * Her stand-in drawn in front of the glass's figure (Jump 1, ReflectionOccluder) is lit from the
+ * glass's far side there (the stoop lamp on her face): dimmed by this it matches her reflection a
+ * frame before (FEEL p4r10 #3).
+ */
+const LEAH_OCCLUDER_DIM = 0.32;
+/**
  * The door glass's level with her gaze: looking down at the lock the pane is a dark smear at the
  * top of the view (the reflection there was her, stretched up the glass), coming up to full as her
  * eyes reach it. Pitch (rad) at which it starts to rise and is full, and its floor.
@@ -273,6 +283,8 @@ export default class CurfewWalk extends BaseScene {
 
   // light and weather
   private glows = new Map<string, GlowMesh>();
+  /** The alley figure's screen on its wall (FEEL p4r10 #4): shown with the figure. */
+  private alleyWash: GlowMesh | null = null;
   private rain!: Rain;
   private sky: THREE.HemisphereLight | null = null;
   private skyBase = 0;
@@ -309,6 +321,9 @@ export default class CurfewWalk extends BaseScene {
   // the reflection in her door
   private mirror: DoorReflection | null = null;
   private leahBody!: THREE.Object3D;
+  /** Her stand-in drawn in front of the glass's figure (Jump 1), and its rest scale x. */
+  private leahOccluder: ReflectionOccluder | null = null;
+  private leahScaleX = 1;
   private leahScreens: THREE.MeshLambertMaterial[] = [];
 
   // the still figure (one eater: the alley, then the next street)
@@ -611,6 +626,7 @@ export default class CurfewWalk extends BaseScene {
 
     // night light on the wet street and in the windows (sets.json curfew_route glows, variant night)
     this.glows = buildGlowMeshes(this.scene, set?.glows ?? [], 'night', (m) => this.own(m), (m, geo) => this.ownGeometry(m, geo), (id) => ctx.assets.getTexture(id));
+    this.alleyWash = this.glows.get('alley_wash') ?? null;
     this.rain = new Rain(this.tv('rainOpacity', 0.2));
     this.own(this.rain.material);
     this.ownGeometry(this.rain.mesh, this.rain.geometry);
@@ -671,6 +687,8 @@ export default class CurfewWalk extends BaseScene {
     });
     this.playIdle(this.leahBody);
     this.mirror?.extras.push(this.leahBody);
+    this.leahScaleX = this.leahBody.scale.x;
+    this.leahOccluder = new ReflectionOccluder(this.leahBody, LEAH_OCCLUDER_DIM);
 
     // people's cull records: the three street figures on their marks
     this.peopleRec = new Float64Array(3 * CULL_STRIDE);
@@ -783,20 +801,19 @@ export default class CurfewWalk extends BaseScene {
       // what she saw comes from the save; past the alley's trigger she has passed it (as that trigger marks)
       this.sawFigure = ctx.flags.get(SAW_FLAG) === true;
       if (!this.sawFigure) this.markSeen(ctx, false);
-      // Peter's call, if the save cut it short: he rings again a beat after the fade-in and the call
-      // picks up at the line she was hearing (flag CALL_LINE_FLAG), so no line of it is lost
+      // Peter's call, if the save cut it short (flag CALL_LINE_FLAG: the line she was hearing): he
+      // rings again a beat after the fade-in, so no part of it is lost
       const at = ctx.flags.get(CALL_LINE_FLAG);
-      const i = typeof at === 'number' && at >= 0 && at < this.callLines.length ? at : -1;
       // a save made on the call's last lines (FEEL p4r7 #4: CONTINUE rang again just for "Keep
-      // walking, Lee Lee."): the call counts as heard; within `callDoneWithin` lines of its end
-      if (i >= 0 && i >= this.callLines.length - this.tv('callDoneWithin', 2)) ctx.flags.set(CALL_DONE_FLAG, true);
+      // walking, Lee Lee."): the call counts as heard; within `callDoneWithin` lines of its end.
+      // Otherwise he rings again and the call opens on his first line; past her alley line it
+      // plays as a late call (FEEL p4r10 #1: no reply ever comes back without its question)
+      const r = callResume(this.callLines, typeof at === 'number' ? at : -1, this.tv('callDoneWithin', 2), '1_3_080_leah');
+      if (r.done) ctx.flags.set(CALL_DONE_FLAG, true);
       if (ctx.flags.get(CALL_DONE_FLAG) !== true) {
-        // one line before the one she was hearing, so a reply comes back with its question
-        const from = i > 0 ? i - 1 : 0;
-        this.callFrom = this.callLines[from] ?? null;
-        // a save made with her alley line already started (or past it) resumes there: its gate is open
-        const alleyAt = this.callLines.indexOf('1_3_080_leah');
-        if (alleyAt >= 0 && i >= alleyAt) ctx.flags.set(ALLEY_LINE_FLAG, true);
+        this.callFrom = r.from;
+        if (r.late) ctx.flags.set(LATE_FLAG, true);
+        if (r.alleyOpen) ctx.flags.set(ALLEY_LINE_FLAG, true);
         this.callAt = this.tv('callResumeAfter', 2.5);
       }
       this.nextArmed = spawn === 'cutler';
@@ -809,7 +826,9 @@ export default class CurfewWalk extends BaseScene {
       const i = this.callLines.indexOf(id);
       if (i < 0) return;
       // a late call's first line in her street: it plays whole but for "Four blocks" (HOME_FLAG)
-      if (i === 0 && this.inHerStreet && ctx.flags.get(LATE_FLAG) === true && ctx.flags.get(ON_CALL_FLAG) !== true) ctx.flags.set(HOME_FLAG, true);
+      // (a call resumed after a restore keeps its saved path: CALL_LINE_FLAG is still the saved line)
+      const before = ctx.flags.get(CALL_LINE_FLAG);
+      if (i === 0 && this.inHerStreet && ctx.flags.get(LATE_FLAG) === true && ctx.flags.get(ON_CALL_FLAG) !== true && !(typeof before === 'number' && before >= 0)) ctx.flags.set(HOME_FLAG, true);
       ctx.flags.set(CALL_LINE_FLAG, i);
       // connected: her door waits for the call (it is short; Jump 1 never lands on his voice)
       ctx.flags.set(ON_CALL_FLAG, true);
@@ -1230,6 +1249,8 @@ export default class CurfewWalk extends BaseScene {
     }
 
     this.updateFigure(dt, ctx, playing);
+    // the alley figure's screen on the wall it faces: only while it stands there (sets.json alley_wash)
+    if (this.alleyWash) this.alleyWash.mesh.visible = this.figAt === 1;
     this.alleyLineGate(dt, ctx, playing);
     this.updateNight(dt, ctx);
     this.updateRim(dt);
@@ -1574,11 +1595,37 @@ export default class CurfewWalk extends BaseScene {
       const g = THREE.MathUtils.smoothstep(pitch, GLASS_GAZE_LOW, GLASS_GAZE_FULL);
       this.mirror.material.emissiveIntensity = this.glassLevel * (GLASS_GAZE_MIN + (1 - GLASS_GAZE_MIN) * g);
       const p = ctx.player.position;
-      this.leahBody.position.set(p.x, p.y, p.z);
-      this.leahBody.rotation.y = ctx.player.yaw + Math.PI;
-      this.leahBody.updateMatrixWorld(true);
+      const body = this.leahBody;
+      this.leahOccluder?.mask(false);
+      body.visible = false;
+      body.scale.x = this.leahScaleX;
+      body.position.set(p.x, p.y, p.z);
+      body.rotation.y = ctx.player.yaw + Math.PI;
+      body.updateMatrixWorld(true);
       // the mirror's pass counts in the frame's budget (Renderer sums every pass)
-      if (this.mirror.render(ctx.renderer.webgl, this.scene, cam, this.cullFor)) ctx.renderer.countPass();
+      if (this.mirror.render(ctx.renderer.webgl, this.scene, cam, this.cullFor)) {
+        ctx.renderer.countPass();
+        // Jump 1: the figure in the glass stands behind her own reflection, never over it (FEEL
+        // p4r10 #3: drawn over her, her reflection left the pane and the figure read as someone in
+        // the lobby). Her stand-in is drawn again at its mirror image behind the glass, dimmed,
+        // masked to it after the figure and depth-tested against it (ReflectionOccluder): her
+        // dark shoulder and hood stay in the glass's foreground with the figure over them
+        if (this.glassMode && this.figure.visible && this.leahOccluder) {
+          const n = this.doorNormal;
+          const c = this.mirror.glassCentre;
+          const d = (p.x - c.x) * n.x + (p.z - c.z) * n.z;
+          body.position.set(p.x - 2 * d * n.x, p.y, p.z - 2 * d * n.z);
+          const ry = ctx.player.yaw + Math.PI;
+          const fx = Math.sin(ry);
+          const fz = Math.cos(ry);
+          const fd = fx * n.x + fz * n.z;
+          body.rotation.y = Math.atan2(fx - 2 * fd * n.x, fz - 2 * fd * n.z);
+          body.scale.x = -this.leahScaleX;
+          body.updateMatrixWorld(true);
+          body.visible = true;
+          this.leahOccluder.mask(true);
+        }
+      }
     }
     cam.getWorldPosition(_eye);
     cam.getWorldDirection(_fwd);

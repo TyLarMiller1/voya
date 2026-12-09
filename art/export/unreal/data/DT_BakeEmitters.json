@@ -2574,5 +2574,33 @@
     },
     "Falloff": 1.4,
     "Note": "Halcyon's billboard lit over the lot: a cold wash on the fence and the footway"
+  },
+  {
+    "Name": "curfew_route__night__barrier_main",
+    "OwnerKind": "set",
+    "Owner": "curfew_route",
+    "Variant": "night",
+    "Index": 28,
+    "Id": "barrier_main",
+    "Location": {
+      "X": 4690,
+      "Y": 3960,
+      "Z": 180
+    },
+    "RadiusCm": 500,
+    "Color": {
+      "R": 1.05,
+      "G": 0.58,
+      "B": 0.22
+    },
+    "Wrap": 0.4,
+    "HasDirection": true,
+    "Direction": {
+      "X": 0,
+      "Y": 1,
+      "Z": 0
+    },
+    "Falloff": 1,
+    "Note": "lamp_37_43's sodium carried on down Main onto the jersey barriers' west faces and tops (and the road at their feet)"
   }
 ]

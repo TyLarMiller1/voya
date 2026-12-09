@@ -60,6 +60,77 @@ function after(this: THREE.Object3D, _r: THREE.WebGLRenderer, _s: THREE.Scene, _
   m.stencilWriteMask = saved.stencilWriteMask;
 }
 
+/**
+ * Something that stands in front of the figure in the glass (1.3: Leah's own reflection, FEEL
+ * p4r10 #3: drawn over by the figure, her reflection left the pane and the figure read as someone
+ * inside the lobby). Drawn after the figure (ORDER + 3), stencil-masked to the glass the same way
+ * and depth-tested against it, so the figure stands behind her shoulder, never over it. The scene
+ * poses the object at its mirror image and calls `mask(true)` for the main pass only (the same
+ * object may also draw in a planar reflection pass: `mask(false)` puts it back first). The meshes
+ * are listed once; mask() allocates nothing.
+ */
+export class ReflectionOccluder {
+  private readonly meshes: THREE.Mesh[] = [];
+  private readonly orders: number[] = [];
+  private readonly culled: boolean[] = [];
+  private readonly befores: THREE.Mesh['onBeforeRender'][] = [];
+  private readonly afters: THREE.Mesh['onAfterRender'][] = [];
+  /** The object's own materials and their colours, dimmed while masked (`dim`). */
+  private readonly mats: THREE.MeshLambertMaterial[] = [];
+  private readonly colors: THREE.Color[] = [];
+  private on = false;
+
+  /**
+   * @param dim its colours scaled by this while masked (uniform values only: no new program; 1 =
+   *   as lit). Posed behind the glass it is lit from the wrong side (1.3: the stoop's lamp on her
+   *   face, brighter than her reflection a frame before): dimmed it matches the glass's picture
+   */
+  constructor(readonly object: THREE.Object3D, private readonly dim = 1) {
+    object.traverse((o) => {
+      const m = o as THREE.Mesh;
+      if (!m.isMesh) return;
+      const list = Array.isArray(m.material) ? m.material : [m.material];
+      for (const mat of list) {
+        const l = mat as THREE.MeshLambertMaterial;
+        if (!l.color || this.mats.includes(l)) continue;
+        this.mats.push(l);
+        this.colors.push(l.color.clone());
+      }
+      this.meshes.push(m);
+      this.orders.push(m.renderOrder);
+      this.culled.push(m.frustumCulled);
+      this.befores.push(m.onBeforeRender);
+      this.afters.push(m.onAfterRender);
+    });
+  }
+
+  mask(on: boolean): void {
+    if (on === this.on) return;
+    this.on = on;
+    for (let i = 0; i < this.meshes.length; i++) {
+      const m = this.meshes[i];
+      m.renderOrder = on ? ORDER + 3 : this.orders[i];
+      m.onBeforeRender = on ? before : this.befores[i];
+      m.onAfterRender = on ? after : this.afters[i];
+      m.frustumCulled = on ? false : this.culled[i];
+    }
+    if (this.dim === 1) return;
+    for (let i = 0; i < this.mats.length; i++) {
+      const l = this.mats[i];
+      if (on) {
+        this.colors[i].copy(l.color);
+        l.color.multiplyScalar(this.dim);
+      } else {
+        l.color.copy(this.colors[i]);
+      }
+    }
+  }
+
+  get masked(): boolean {
+    return this.on;
+  }
+}
+
 const FAR_VERT = /* glsl */ `
 void main() {
   vec4 p = projectionMatrix * modelViewMatrix * vec4(position, 1.0);

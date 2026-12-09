@@ -300,6 +300,7 @@ p2__closetOpenTime,p2,closetOpenTime,1.3,s,over this
 1_4__stepFogFar,1_4,stepFogFar,3000,cm,the back step's fog is full here (the yards and the city beyond the fence)
 1_4__stepFillGain,1_4,stepFillGain,0.7,ratio,the family's baked face fill out on the back step (1 indoors): warm skin under the overcast
 1_5__ringDelay,1_5,ringDelay,2.2,s,"the opening's glide lands, then this long before the phone rings on the table"
+1_5__ringAgainAfter,1_5,ringAgainAfter,10,s,"his call left to ring out (dialogue.json ring.maxRings 4, FEEL p4r10 #9: it rang forever): the phone goes dark, Phone still calls him back, and he rings again this long after"
 1_5__windowDot,1_5,windowDot,0.965,ratio,the window counts when her view is within this dot of the street target (about 15 deg)
 1_5__windowHintAfter,1_5,windowHintAfter,25,s,"with the window objective up this long, 'Look down at the street.' shows again"
 1_5__kettleSteamFrom,1_5,kettleSteamFrom,6,s,"the kettle starts to steam this far into the boil (full at the click, KETTLE_CLICK_AT 14.6 s)"
@@ -325,13 +326,15 @@ p2__closetOpenTime,p2,closetOpenTime,1.3,s,over this
 1_5__suitGain,1_5,suitGain,0.62,ratio,the suit's chest static brightens to this (0.45 at rest)
 1_5__lineStepsWaitVolume,1_5,lineStepsWaitVolume,0.55,ratio,his steps and breath on the speaker while the call waits for her: on the kettle (1_5_030 waitFor) and at the window (1_5_090 waitFor): the line stays alive
 1_5__choreIdleWait,1_5,choreIdleWait,10,s,"the call waiting on the tea or the locks (its line's waitFor) moves on after this long, counted from the line before it, of her doing nothing toward the chore (further than choreNear and not walking to it): no 20 s gaps in the warm call for a player who skips them (FEEL p4r9 #5); walking to it or at it, the line's own timeout holds"
-1_5__choreNear,1_5,choreNear,160,cm,within this of the kettle or the front door she is at the chore: the idle clock stands still
+1_5__choreNear,1_5,choreNear,160,cm,within this of the kettle or the front door she is at the chore: the idle clock runs at choreNearIdleRate
+1_5__choreNearIdleRate,1_5,choreNearIdleRate,0.75,ratio,"at the chore but not doing it (and not closing on it), the idle clock runs at this share of real time (FEEL p4r10 #7: parked at the locks the line sat ~19 s silent); 0.75 lets the call move on ~13 s after the line before"
 1_5__sleepObjectiveAfter,1_5,sleepObjectiveAfter,3.5,s,"after the call, the street held empty this long (the lamp's stutter, the figure gone) before 'Get some sleep' comes up, quietly"
 1_5__fridgeStop,1_5,fridgeStop,2.2,s,after she sees it the fridge's compressor cuts out: the room goes quieter
 1_5__figureScreenGain,1_5,figureScreenGain,1.5,ratio,"the figure's chest and back static, its own bright copy: a lit box in the lamp's pool that reads from three floors up (FEEL p4r1 #2)"
 1_5__figureFrameRate,1_5,figureFrameRate,1.6,Hz,"leaning in on the figure, how fast her look eases to frame it (street_look) in the upper middle of the view (1/s of the remaining angle; never a lock)"
 1_5__figureFrameDeg,1_5,figureFrameDeg,17,deg,"the framing eases her look only while her view is within this of street_look: about half the leaned-in view (windowLeanFov 32), so whenever the figure is in the picture"
 1_6__ringDelay,1_6,ringDelay,2.2,s,"the opening's glide lands, then this long before the phone rings on the table"
+1_6__ringAgainAfter,1_6,ringAgainAfter,10,s,"his call left to ring out (dialogue.json ring.maxRings 4, FEEL p4r10 #9: it rang forever): the phone goes dark, Phone still calls him back, and he rings again this long after"
 1_6__windowDot,1_6,windowDot,0.965,ratio,the window counts when her view is within this dot of the street target (about 15 deg)
 1_6__windowHintAfter,1_6,windowHintAfter,25,s,"with the window objective up this long, 'Look down at the street.' shows again"
 1_6__kettleSteamFrom,1_6,kettleSteamFrom,6,s,"the kettle starts to steam this far into the boil (full at the click, KETTLE_CLICK_AT 14.6 s)"
@@ -367,14 +370,16 @@ p2__closetOpenTime,p2,closetOpenTime,1.3,s,over this
 1_6__freezeDrift,1_6,freezeDrift,0.3,deg,"once the input is locked her held eyes drift at most this much (two slow sines): a person standing very still, not a frozen frame"
 1_6__freezeLookPull,1_6,freezeLookPull,7,s,"she freezes wherever she stands (FEEL p4r9 #1: the attack no longer waits for her at the window); away from it her head eases toward the window for at most this long from 'It's still there' (a damped pull, faded in and out, before the lock)"
 1_6__freezeLookPullRate,1_6,freezeLookPullRate,0.9,Hz,how hard that pull eases her look toward the window (1/s of the remaining angle)
-1_6__freezeLookNear,1_6,freezeLookNear,160,cm,"within this of the window's glass she is at it: no pull (the look is hers, the lean and the street)"
+1_6__freezeLookNear,1_6,freezeLookNear,160,cm,within this of the window's glass she is at it: no pull unless she is turned away from it (freezeLookOffDeg)
+1_6__freezeLookOffDeg,1_6,freezeLookOffDeg,60,deg,at the window but turned more than this away from the glass when she freezes (FEEL p4r10 #8: locked facing the kitchen counter): her head eases round to it too
 1_6__attackVolume,1_6,attackVolume,1.1,ratio,the attack's take out of the phone (linear)
 1_6__burstLiftDb,1_6,burstLiftDb,1,dB,"the scream turning into the static (the take's scream..drop marks), after the loudspeaker's clip: lifted by what her distance from the phone has taken off it plus this, so it is the loudest moment of 1.6 wherever she froze (over the impact, over her 'Peta?')"
 1_6__burstMaxDb,1_6,burstMaxDb,10,dB,the most that lift may be
 1_6__burstDistanceScale,1_6,burstDistanceScale,1.8,ratio,the distance loss counted this many times over: the air and the room take more off the scream's highs than the rolloff alone (measured from the window: x1 left it 6 dB under the couch)
 1_6__lineStepsWaitVolume,1_6,lineStepsWaitVolume,0.55,ratio,"his steps and breath on the speaker while the call waits on the kettle (1_6_030 waitFor): the line stays alive, as 1.5's"
 1_6__choreIdleWait,1_6,choreIdleWait,10,s,"the call waiting on the tea or the locks (its line's waitFor) moves on after this long, counted from the line before it, of her doing nothing toward the chore (further than choreNear and not walking to it): no 20 s gaps in the warm call for a player who skips them (FEEL p4r9 #5); walking to it or at it, the line's own timeout holds"
-1_6__choreNear,1_6,choreNear,160,cm,within this of the kettle or the front door she is at the chore: the idle clock stands still
+1_6__choreNear,1_6,choreNear,160,cm,within this of the kettle or the front door she is at the chore: the idle clock runs at choreNearIdleRate
+1_6__choreNearIdleRate,1_6,choreNearIdleRate,0.75,ratio,"at the chore but not doing it (and not closing on it), the idle clock runs at this share of real time (FEEL p4r10 #7: parked at the locks the line sat ~19 s silent); 0.75 lets the call move on ~13 s after the line before"
 1_6__beepsVolume,1_6,beepsVolume,0.8,ratio,the three beeps (linear)
 1_6__holdAfter,1_6,holdAfter,4,s,she stands there this long after the beeps
 1_6__fadeOutEnd,1_6,fadeOutEnd,3.5,s,then the picture goes to black over this
@@ -387,7 +392,7 @@ p2__closetOpenTime,p2,closetOpenTime,1.3,s,over this
 1_7__redialLineEvery,1_7,redialLineEvery,3,count,"'Come on, come on, come on.' on the first redial of Peter and every Nth after it (3: calls 1, 4, 7...; FEEL p4r5 #2: on every one it went stale by the third)"
 1_7__danaWait,1_7,danaWait,25,s,"after her 'It was the signal' talk, the night starts by itself this long after 'Call Dana' if she never calls (FEEL p4r5 #9: the objective lingered ~100 s)"
 1_7__beatWaitMax,1_7,beatWaitMax,6,s,"an escalation beat that is due waits at most this long for a ring-back to end, then the call is dropped (the escalation's clock runs through calls: FEEL p4r5 #2, redialling as told stalled the night)"
-1_7__escalateAfter,1_7,escalateAfter,70,s,the escalation starts this long after the scene opens even if she never calls
+1_7__escalateAfter,1_7,escalateAfter,30,s,the escalation starts this long after the scene opens even if she never calls (FEEL p4r10 #6: at 70 s a non-caller waited ~100 s for the knock)
 1_7__callNudge,1_7,callNudge,30,s,re-show the call hint after this long without a call
 1_7__bleedStagger,1_7,bleedStagger,4.5,s,between one neighbour's screen and the next
 1_7__bleedStatic,1_7,bleedStatic,0.06,ratio,"the picture's static while the walls glow (renderer, owner 1_7_bleed)"
@@ -461,6 +466,12 @@ p2__closetOpenTime,p2,closetOpenTime,1.3,s,over this
 1_7__slamMullionClear,1_7,slamMullionClear,20,cm,"Jump 2: her eye (and the figure with it) at least this far either side of the sash's centre bar, so the bar falls beside the chest screen, not across it"
 1_7__slamTurnRate,1_7,slamTurnRate,150,deg,Jump 2: degrees a second the lean in turns her to the pane at most (a fallback when she faced away)
 1_7__slamJolt,1_7,slamJolt,1.25,deg,"Jump 2: the hit's jolt through her view at its first peak (~4 px at 320x240), rung down in ~0.3 s; half under REDUCE FLASHING"
+1_7__smearAfter,1_7,smearAfter,0.12,s,Jump 2: this long into the press its palm prints and the mist of its face are put on the glass where its bones are (FEEL p4r10 #2: no contact cue on the pane); they stay after it is gone
+1_7__smearFadeIn,1_7,smearFadeIn,0.25,s,Jump 2: the prints come up on the glass over this long
+1_7__slamGlow,1_7,slamGlow,1.6,ratio,"Jump 2: the figure's baked glow (its screen's spill, the rim from the dawn behind: setFigureGlow) from the hit, so its outline and hood catch light pressed to the glass (FEEL p4r10 #2: the head read as a featureless hole); 0.55 before"
+1_7__beatLookAssist,1_7,beatLookAssist,1.6,s,"the escalation's flicker (the light under the door) and bleed (the landing wall) with her turned away: her head eases round to them for at most this long (FEEL p4r10 #6: a window-watcher saw them only as a faint blob in the glass); a damped pull, never a lock"
+1_7__beatLookRate,1_7,beatLookRate,2.2,Hz,how hard that pull eases her look (1/s of the remaining angle)
+1_7__beatLookDeg,1_7,beatLookDeg,60,deg,only when the beat is further than this off her view
 1_8__eyeSeated,1_8,eyeSeated,82,cm,her eye height sitting on the floor against the couch
 1_8__openFade,1_8,openFade,4.5,s,the grey coming up from black
 1_8__ringAfter,1_8,ringAfter,4,s,from the picture to the first ring
@@ -471,7 +482,7 @@ p2__closetOpenTime,p2,closetOpenTime,1.3,s,over this
 1_8__photoHold,1_8,photoHold,3.2,s,"held on the photo once the look is there (the push still settling), then the cut: about 3 s of a readable frame (ART p4r1 #7 wanted ~2 s; FEEL p4r4 #8 a held, readable last image)"
 1_8__blackHold,1_8,blackHold,1.2,s,"black after the cut, before the demo moves on (the end scene adds its own second of black: ~3 s in all before the card, FEEL p4r4 #8: it was 5-6 s)"
 1_8__bedRoom,1_8,bedRoom,0.06,ratio,room air at dawn (linear)
-1_8__dawnDesaturate,1_8,dawnDesaturate,0.25,ratio,"the dawn's grade: this much of the colour drained out (renderer.desaturate, added to the scene's own)"
+1_8__dawnDesaturate,1_8,dawnDesaturate,0.35,ratio,"the dawn's grade (FEEL p4r10 #10: it read as night): this much of the colour drained out (renderer.desaturate, added to the scene's own)"
 1_8__photoFov,1_8,photoFov,18,deg,"the slow push in on her parents' photo as her look reaches it (from the player's 65): the frame ends on the photo, centred, its frame about 75 px tall at 320x240, a third of the picture (ART p4r2 #3: at 50 it was 3 %; FEEL p4r4 #8: at 22 ~60 px)"
 1_8__photoPushRate,1_8,photoPushRate,0.7,Hz,"how fast the push eases in (damping rate: under way through the turn, still settling in the hold)"
 1_8__photoDrift,1_8,photoDrift,0.18,deg,the hold's hand-held drift: her look breathing this far around the photo (two slow incommensurate sines)
