@@ -100,7 +100,9 @@ function waitForServer(proc) {
   return new Promise((resolve, reject) => {
     const t = setTimeout(() => reject(new Error('preview server did not start')), 20000);
     const onData = (d) => {
-      const text = String(d);
+      // CI sets CI=true, which turns on Vite's colours: the port is printed in bold
+      // ("localhost:\x1b[1m4173\x1b[22m"), so strip escape codes before matching.
+      const text = String(d).replace(/\x1b\[[0-9;]*m/g, '');
       // Another server already on the port would otherwise be tested by mistake.
       // Vite refuses to start a second preview of the same project ("Found another
       // Vite preview process"): same remedy, but it is not our server to stop.

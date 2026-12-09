@@ -27,6 +27,9 @@ No score threshold and no repeated review rounds.
 - 1.8: the dawn reads as night (lifted in round 10; check it in playtest).
 - A sound pass on real speakers; every sound level so far is measured headless.
 
+### CI
+- The `Art exports rebuild` workflow fails on GitHub's runners: every character (`SK_*` GLB and FBX, plus Okoye's hires face textures) rebuilds differently there than in the dev container. Props and sets rebuild byte for byte. This is probably float or library nondeterminism in the character kit (decimation or weights). It is not part of the deploy gate. Investigate with the run's diff, then either make the character export deterministic across machines or compare characters with a tolerance.
+
 ### Art (ART reviews)
 - 1.7: the blind and the glass.
 - 1.5: the lampshade.
