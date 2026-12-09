@@ -33,6 +33,7 @@
     },
     "CalmHold": 0,
     "CalmLevel": 0,
+    "Turn": 0,
     "Note": "test room: walk past the figure into the corridor: every static source dies for 2.6 s"
   },
   {
@@ -69,6 +70,7 @@
     },
     "CalmHold": 0,
     "CalmLevel": 0,
+    "Turn": 0,
     "Note": "test room: step under the bulb: it stutters and arcs"
   },
   {
@@ -105,6 +107,7 @@
     },
     "CalmHold": 0,
     "CalmLevel": 0,
+    "Turn": 0,
     "Note": "test room: walk up to the barred window: a figure slams into it (the demo's jump scares are 1.3, 1.7, 2.7)"
   },
   {
@@ -141,6 +144,7 @@
     },
     "CalmHold": 0,
     "CalmLevel": 0,
+    "Turn": 0,
     "Note": "test room: look into the locked door's wired glass: someone stands behind you"
   },
   {
@@ -177,7 +181,45 @@
     },
     "CalmHold": 0.35,
     "CalmLevel": 0.45,
+    "Turn": 0,
     "Note": "test room: walk up to the corridor's mouth: for a beat the figure's chest shows a face instead of static (the Act 2 screen beats)"
+  },
+  {
+    "Name": "test_unfold",
+    "Kind": "unfold",
+    "Scene": "test_room",
+    "Jump": true,
+    "Once": "visit",
+    "Target": "test_eater",
+    "Path": "",
+    "Seconds": 0,
+    "Back": 0,
+    "BedDb": 0,
+    "Pattern": "",
+    "Rate": 0,
+    "Sound": "sfx.2_6.unfold",
+    "Volume": 0.6,
+    "EndOff": false,
+    "Hold": 0.8,
+    "ShudderCm": 0,
+    "BehindCm": 85,
+    "Delay": 0,
+    "ConeDeg": 28,
+    "RangeCm": 0,
+    "DistanceCm": 0,
+    "Lag": 0,
+    "After": 0,
+    "MinSteps": 0,
+    "MaxSeconds": 0,
+    "LeanCm": 0,
+    "Aim": {
+      "X": 0,
+      "Y": 0
+    },
+    "CalmHold": 0,
+    "CalmLevel": 0,
+    "Turn": 0.6,
+    "Note": "test room: walk into the north-east corner past the patrol switch: something unfolds right behind you and your look is turned to it (2.6's jump)"
   },
   {
     "Name": "test_steps",
@@ -213,6 +255,7 @@
     },
     "CalmHold": 0,
     "CalmLevel": 0,
+    "Turn": 0,
     "Note": "test room: walk the east wall: steps follow and stop when you stop"
   },
   {
@@ -249,6 +292,7 @@
     },
     "CalmHold": 0,
     "CalmLevel": 0,
+    "Turn": 0,
     "Note": "Jump 1: at her street door, the key in the lock, the figure is in the glass right behind her, its head over her right shoulder in the upper half of the pane; she turns and the street is empty (curfewWalk.ts doorBeat turns her after its glassHold and ends the scare there)"
   },
   {
@@ -285,6 +329,7 @@
     },
     "CalmHold": 0,
     "CalmLevel": 0,
+    "Turn": 0,
     "Note": "1.5: the call ends while she watches the figure: the sodium lamp over it stutters (two dips, dark, back); in its first dark step the pavement is empty. Dread, not a jump"
   },
   {
@@ -321,6 +366,7 @@
     },
     "CalmHold": 0,
     "CalmLevel": 0,
+    "Turn": 0,
     "Note": "1.5, FEEL p4r8 #1: a player already looking out when the figure is armed (window first, no chores) sees the sodium lamp stutter; in its first dark step the figure is there in the road. Dread, not a jump"
   },
   {
@@ -357,6 +403,7 @@
     },
     "CalmHold": 0,
     "CalmLevel": 0,
+    "Turn": 0,
     "Note": "1.6: Peter's line drops: every static in the room dies with it (the suit's standby screen on its hook, the set's picture and light, the beds), held through 'Peta?', then creeps back. Not a jump"
   },
   {
@@ -393,6 +440,7 @@
     },
     "CalmHold": 0,
     "CalmLevel": 0,
+    "Turn": 0,
     "Note": "1.7: the landing bulb outside her door starts to go (seen as its line of light under the door, heard behind it); the scene's own stutter carries on after it"
   },
   {
@@ -429,6 +477,7 @@
     },
     "CalmHold": 0,
     "CalmLevel": 0,
+    "Turn": 0,
     "Note": "1.7: the silence before the knock: every static source dies, the knocks land in it. The scene takes its own beds down to a faint room floor (tuning hushRoomTone); no bed cut here, so the knocks and the room's tail on them come through at full level (FEEL p4r4 #2: under a -24 dB bed cut they peaked -34 dBFS, 18 dB under her whisper)"
   },
   {
@@ -465,7 +514,8 @@
     },
     "CalmHold": 0,
     "CalmLevel": 0,
-    "Note": "1.7, Jump 2 of the demo's three: dawn just up, she leans in at the sill and something slams against the glass inches from her face (its take A_SuitedFigure_SlamHit presses palms, face and chest box to the pane: no extra lean); the slam at 0.45 (not the 0.6 default) so slam and sting together peak under -3 dBFS at the output (FEEL p4r3 #6); held 0.45 s, just past the moment she reels (1_7 tuning slamFallAfter 0.4), so the window is empty over her on the floor (FEEL p4r9 #3)"
+    "Turn": 0,
+    "Note": "1.7, Jump 2 of the demo's four: dawn just up, she leans in at the sill and something slams against the glass inches from her face (its take A_SuitedFigure_SlamHit presses palms, face and chest box to the pane: no extra lean); the slam at 0.45 (not the 0.6 default) so slam and sting together peak under -3 dBFS at the output (FEEL p4r3 #6); held 0.45 s, just past the moment she reels (1_7 tuning slamFallAfter 0.4), so the window is empty over her on the floor (FEEL p4r9 #3)"
   },
   {
     "Name": "2_1_rep_face",
@@ -501,6 +551,7 @@
     },
     "CalmHold": 0.3,
     "CalmLevel": 0.4,
+    "Turn": 0,
     "Note": "2.1 (Scare map: 'For one frame, his static shows Leah's face'): on his perfect smile his even white screen is her own face for a few frames (tex.screen.face), then white again; nobody reacts. theVisit.ts plays it once his chest screen is in her view (tuning faceAt, faceWindow, faceViewDeg). Dread, not a jump: no sound, no sting"
   },
   {
@@ -537,6 +588,44 @@
     },
     "CalmHold": 0.8,
     "CalmLevel": 0.5,
+    "Turn": 0,
     "Note": "2.2 (Scare map: 'Peter's suit flashes a frozen frame from that night: a tall shape right behind him'): as her hands reach the suit in the flood (cutscene 2_2_suit emit 2_2.frame), its static stutters and holds a frame (tex.screen.frozen: Peter, and something tall right behind him), then the static is back and she turns it over. Dread, not a jump"
+  },
+  {
+    "Name": "2_6_eater_unfold",
+    "Kind": "unfold",
+    "Scene": "2_6",
+    "Jump": true,
+    "Once": "save",
+    "Target": "2_6_eater",
+    "Path": "",
+    "Seconds": 0,
+    "Back": 0,
+    "BedDb": 0,
+    "Pattern": "",
+    "Rate": 0,
+    "Sound": "sfx.2_6.unfold",
+    "Volume": 0.6,
+    "EndOff": false,
+    "Hold": 1.5,
+    "ShudderCm": 0,
+    "BehindCm": 85,
+    "Delay": 0,
+    "ConeDeg": 28,
+    "RangeCm": 0,
+    "DistanceCm": 0,
+    "Lag": 0,
+    "After": 0,
+    "MinSteps": 0,
+    "MaxSeconds": 0,
+    "LeanCm": 0,
+    "Aim": {
+      "X": 0,
+      "Y": 0
+    },
+    "CalmHold": 0,
+    "CalmLevel": 0,
+    "Turn": 0.6,
+    "Note": "2.6, Jump 3 of the demo's four (Scare map: 'the eater unfolds behind her'): Peter's phone in her hand, every suit silent, two beats of total silence (2_6 tuning silenceBeat); then a soul eater (SK_SoulEater, A_SoulEater_Unfold) unfolds out of the dark 0.85 m behind her, her look is turned round to it over her right shoulder in 0.6 s and up to its face, her phone hand dropping with the turn, the sting as it fills the centre of her view; held 1.5 s (its 1.5 s take stands it to its full height over her before the cut), then depotNine.ts cuts to black (endBlack) and on"
   }
 ]

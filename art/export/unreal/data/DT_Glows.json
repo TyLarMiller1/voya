@@ -858,6 +858,1176 @@
     "Note": "the street lamp's sodium pool on the far pavement, and its throw across the wet road out to where the figure stands in 1.5 (the second quad)"
   },
   {
+    "Name": "2_6__pools__0",
+    "OwnerKind": "scene",
+    "Owner": "2_6",
+    "Id": "pools",
+    "Variant": "",
+    "Quad": 0,
+    "Color": "#ff9a48",
+    "Opacity": 0.2,
+    "Falloff": "radial",
+    "Location": {
+      "X": 500,
+      "Y": 300,
+      "Z": 1.2
+    },
+    "SizeCm": {
+      "X": 720,
+      "Y": 720
+    },
+    "Normal": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Up": {
+      "X": 1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Brightness": 1,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0.1,
+    "Note": "the sodium pools under the working high-bays"
+  },
+  {
+    "Name": "2_6__pools__1",
+    "OwnerKind": "scene",
+    "Owner": "2_6",
+    "Id": "pools",
+    "Variant": "",
+    "Quad": 1,
+    "Color": "#ff9a48",
+    "Opacity": 0.2,
+    "Falloff": "radial",
+    "Location": {
+      "X": 2360,
+      "Y": 1715,
+      "Z": 1.2
+    },
+    "SizeCm": {
+      "X": 760,
+      "Y": 720
+    },
+    "Normal": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Up": {
+      "X": 1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Brightness": 1,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0.1,
+    "Note": "the sodium pools under the working high-bays"
+  },
+  {
+    "Name": "2_6__pools__2",
+    "OwnerKind": "scene",
+    "Owner": "2_6",
+    "Id": "pools",
+    "Variant": "",
+    "Quad": 2,
+    "Color": "#ff9a48",
+    "Opacity": 0.2,
+    "Falloff": "radial",
+    "Location": {
+      "X": 230,
+      "Y": 2295,
+      "Z": 1.2
+    },
+    "SizeCm": {
+      "X": 640,
+      "Y": 460
+    },
+    "Normal": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Up": {
+      "X": 1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Brightness": 0.8,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0.1,
+    "Note": "the sodium pools under the working high-bays"
+  },
+  {
+    "Name": "2_6__cold_pool__0",
+    "OwnerKind": "scene",
+    "Owner": "2_6",
+    "Id": "cold_pool",
+    "Variant": "",
+    "Quad": 0,
+    "Color": "#9fc4bc",
+    "Opacity": 0.12,
+    "Falloff": "radial",
+    "Location": {
+      "X": 2100,
+      "Y": 100,
+      "Z": 1.2
+    },
+    "SizeCm": {
+      "X": 600,
+      "Y": 600
+    },
+    "Normal": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Up": {
+      "X": 1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Brightness": 1,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
+    "Note": "the cold high-bay's pool by the locker room"
+  },
+  {
+    "Name": "2_6__bay_pool__0",
+    "OwnerKind": "scene",
+    "Owner": "2_6",
+    "Id": "bay_pool",
+    "Variant": "",
+    "Quad": 0,
+    "Color": "#ffb066",
+    "Opacity": 0.3,
+    "Falloff": "radial",
+    "Location": {
+      "X": 600,
+      "Y": 3570,
+      "Z": 1.3
+    },
+    "SizeCm": {
+      "X": 440,
+      "Y": 400
+    },
+    "Normal": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Up": {
+      "X": 1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Brightness": 1,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0.2,
+    "Note": "the bay lamp's pool on the concrete, Peter's phone at its heart"
+  },
+  {
+    "Name": "2_6__desk_pool__0",
+    "OwnerKind": "scene",
+    "Owner": "2_6",
+    "Id": "desk_pool",
+    "Variant": "",
+    "Quad": 0,
+    "Color": "#ffc078",
+    "Opacity": 0.22,
+    "Falloff": "radial",
+    "Location": {
+      "X": 2530,
+      "Y": 3490,
+      "Z": 76.2
+    },
+    "SizeCm": {
+      "X": 140,
+      "Y": 90
+    },
+    "Normal": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Up": {
+      "X": 1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Brightness": 1,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
+    "Note": "the desk lamp's light on the manifests"
+  },
+  {
+    "Name": "2_6__rows_spill__0",
+    "OwnerKind": "scene",
+    "Owner": "2_6",
+    "Id": "rows_spill",
+    "Variant": "",
+    "Quad": 0,
+    "Color": "#7fa4b4",
+    "Opacity": 0.07,
+    "Falloff": "radial",
+    "Location": {
+      "X": 650,
+      "Y": 700,
+      "Z": 1.1
+    },
+    "SizeCm": {
+      "X": 560,
+      "Y": 220
+    },
+    "Normal": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Up": {
+      "X": 0,
+      "Y": -1,
+      "Z": 0
+    },
+    "Brightness": 1,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
+    "Note": "the screens' cold flicker on the floor under every rail (taken down at once at the pickup)"
+  },
+  {
+    "Name": "2_6__rows_spill__1",
+    "OwnerKind": "scene",
+    "Owner": "2_6",
+    "Id": "rows_spill",
+    "Variant": "",
+    "Quad": 1,
+    "Color": "#7fa4b4",
+    "Opacity": 0.07,
+    "Falloff": "radial",
+    "Location": {
+      "X": 1300,
+      "Y": 700,
+      "Z": 1.1
+    },
+    "SizeCm": {
+      "X": 560,
+      "Y": 220
+    },
+    "Normal": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Up": {
+      "X": 0,
+      "Y": -1,
+      "Z": 0
+    },
+    "Brightness": 1,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
+    "Note": "the screens' cold flicker on the floor under every rail (taken down at once at the pickup)"
+  },
+  {
+    "Name": "2_6__rows_spill__2",
+    "OwnerKind": "scene",
+    "Owner": "2_6",
+    "Id": "rows_spill",
+    "Variant": "",
+    "Quad": 2,
+    "Color": "#7fa4b4",
+    "Opacity": 0.07,
+    "Falloff": "radial",
+    "Location": {
+      "X": 1950,
+      "Y": 700,
+      "Z": 1.1
+    },
+    "SizeCm": {
+      "X": 560,
+      "Y": 220
+    },
+    "Normal": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Up": {
+      "X": 0,
+      "Y": -1,
+      "Z": 0
+    },
+    "Brightness": 1,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
+    "Note": "the screens' cold flicker on the floor under every rail (taken down at once at the pickup)"
+  },
+  {
+    "Name": "2_6__rows_spill__3",
+    "OwnerKind": "scene",
+    "Owner": "2_6",
+    "Id": "rows_spill",
+    "Variant": "",
+    "Quad": 3,
+    "Color": "#7fa4b4",
+    "Opacity": 0.07,
+    "Falloff": "radial",
+    "Location": {
+      "X": 650,
+      "Y": 990,
+      "Z": 1.1
+    },
+    "SizeCm": {
+      "X": 560,
+      "Y": 220
+    },
+    "Normal": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Up": {
+      "X": 0,
+      "Y": -1,
+      "Z": 0
+    },
+    "Brightness": 1,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
+    "Note": "the screens' cold flicker on the floor under every rail (taken down at once at the pickup)"
+  },
+  {
+    "Name": "2_6__rows_spill__4",
+    "OwnerKind": "scene",
+    "Owner": "2_6",
+    "Id": "rows_spill",
+    "Variant": "",
+    "Quad": 4,
+    "Color": "#7fa4b4",
+    "Opacity": 0.07,
+    "Falloff": "radial",
+    "Location": {
+      "X": 1300,
+      "Y": 990,
+      "Z": 1.1
+    },
+    "SizeCm": {
+      "X": 560,
+      "Y": 220
+    },
+    "Normal": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Up": {
+      "X": 0,
+      "Y": -1,
+      "Z": 0
+    },
+    "Brightness": 1,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
+    "Note": "the screens' cold flicker on the floor under every rail (taken down at once at the pickup)"
+  },
+  {
+    "Name": "2_6__rows_spill__5",
+    "OwnerKind": "scene",
+    "Owner": "2_6",
+    "Id": "rows_spill",
+    "Variant": "",
+    "Quad": 5,
+    "Color": "#7fa4b4",
+    "Opacity": 0.07,
+    "Falloff": "radial",
+    "Location": {
+      "X": 1950,
+      "Y": 990,
+      "Z": 1.1
+    },
+    "SizeCm": {
+      "X": 560,
+      "Y": 220
+    },
+    "Normal": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Up": {
+      "X": 0,
+      "Y": -1,
+      "Z": 0
+    },
+    "Brightness": 1,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
+    "Note": "the screens' cold flicker on the floor under every rail (taken down at once at the pickup)"
+  },
+  {
+    "Name": "2_6__rows_spill__6",
+    "OwnerKind": "scene",
+    "Owner": "2_6",
+    "Id": "rows_spill",
+    "Variant": "",
+    "Quad": 6,
+    "Color": "#7fa4b4",
+    "Opacity": 0.07,
+    "Falloff": "radial",
+    "Location": {
+      "X": 650,
+      "Y": 1280,
+      "Z": 1.1
+    },
+    "SizeCm": {
+      "X": 560,
+      "Y": 220
+    },
+    "Normal": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Up": {
+      "X": 0,
+      "Y": -1,
+      "Z": 0
+    },
+    "Brightness": 1,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
+    "Note": "the screens' cold flicker on the floor under every rail (taken down at once at the pickup)"
+  },
+  {
+    "Name": "2_6__rows_spill__7",
+    "OwnerKind": "scene",
+    "Owner": "2_6",
+    "Id": "rows_spill",
+    "Variant": "",
+    "Quad": 7,
+    "Color": "#7fa4b4",
+    "Opacity": 0.07,
+    "Falloff": "radial",
+    "Location": {
+      "X": 1300,
+      "Y": 1280,
+      "Z": 1.1
+    },
+    "SizeCm": {
+      "X": 560,
+      "Y": 220
+    },
+    "Normal": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Up": {
+      "X": 0,
+      "Y": -1,
+      "Z": 0
+    },
+    "Brightness": 1,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
+    "Note": "the screens' cold flicker on the floor under every rail (taken down at once at the pickup)"
+  },
+  {
+    "Name": "2_6__rows_spill__8",
+    "OwnerKind": "scene",
+    "Owner": "2_6",
+    "Id": "rows_spill",
+    "Variant": "",
+    "Quad": 8,
+    "Color": "#7fa4b4",
+    "Opacity": 0.07,
+    "Falloff": "radial",
+    "Location": {
+      "X": 1950,
+      "Y": 1280,
+      "Z": 1.1
+    },
+    "SizeCm": {
+      "X": 560,
+      "Y": 220
+    },
+    "Normal": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Up": {
+      "X": 0,
+      "Y": -1,
+      "Z": 0
+    },
+    "Brightness": 1,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
+    "Note": "the screens' cold flicker on the floor under every rail (taken down at once at the pickup)"
+  },
+  {
+    "Name": "2_6__rows_spill__9",
+    "OwnerKind": "scene",
+    "Owner": "2_6",
+    "Id": "rows_spill",
+    "Variant": "",
+    "Quad": 9,
+    "Color": "#7fa4b4",
+    "Opacity": 0.07,
+    "Falloff": "radial",
+    "Location": {
+      "X": 650,
+      "Y": 1570,
+      "Z": 1.1
+    },
+    "SizeCm": {
+      "X": 560,
+      "Y": 220
+    },
+    "Normal": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Up": {
+      "X": 0,
+      "Y": -1,
+      "Z": 0
+    },
+    "Brightness": 1,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
+    "Note": "the screens' cold flicker on the floor under every rail (taken down at once at the pickup)"
+  },
+  {
+    "Name": "2_6__rows_spill__10",
+    "OwnerKind": "scene",
+    "Owner": "2_6",
+    "Id": "rows_spill",
+    "Variant": "",
+    "Quad": 10,
+    "Color": "#7fa4b4",
+    "Opacity": 0.07,
+    "Falloff": "radial",
+    "Location": {
+      "X": 1300,
+      "Y": 1570,
+      "Z": 1.1
+    },
+    "SizeCm": {
+      "X": 560,
+      "Y": 220
+    },
+    "Normal": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Up": {
+      "X": 0,
+      "Y": -1,
+      "Z": 0
+    },
+    "Brightness": 1,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
+    "Note": "the screens' cold flicker on the floor under every rail (taken down at once at the pickup)"
+  },
+  {
+    "Name": "2_6__rows_spill__11",
+    "OwnerKind": "scene",
+    "Owner": "2_6",
+    "Id": "rows_spill",
+    "Variant": "",
+    "Quad": 11,
+    "Color": "#7fa4b4",
+    "Opacity": 0.07,
+    "Falloff": "radial",
+    "Location": {
+      "X": 1950,
+      "Y": 1570,
+      "Z": 1.1
+    },
+    "SizeCm": {
+      "X": 560,
+      "Y": 220
+    },
+    "Normal": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Up": {
+      "X": 0,
+      "Y": -1,
+      "Z": 0
+    },
+    "Brightness": 1,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
+    "Note": "the screens' cold flicker on the floor under every rail (taken down at once at the pickup)"
+  },
+  {
+    "Name": "2_6__rows_spill__12",
+    "OwnerKind": "scene",
+    "Owner": "2_6",
+    "Id": "rows_spill",
+    "Variant": "",
+    "Quad": 12,
+    "Color": "#7fa4b4",
+    "Opacity": 0.07,
+    "Falloff": "radial",
+    "Location": {
+      "X": 650,
+      "Y": 1860,
+      "Z": 1.1
+    },
+    "SizeCm": {
+      "X": 560,
+      "Y": 220
+    },
+    "Normal": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Up": {
+      "X": 0,
+      "Y": -1,
+      "Z": 0
+    },
+    "Brightness": 1,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
+    "Note": "the screens' cold flicker on the floor under every rail (taken down at once at the pickup)"
+  },
+  {
+    "Name": "2_6__rows_spill__13",
+    "OwnerKind": "scene",
+    "Owner": "2_6",
+    "Id": "rows_spill",
+    "Variant": "",
+    "Quad": 13,
+    "Color": "#7fa4b4",
+    "Opacity": 0.07,
+    "Falloff": "radial",
+    "Location": {
+      "X": 1300,
+      "Y": 1860,
+      "Z": 1.1
+    },
+    "SizeCm": {
+      "X": 560,
+      "Y": 220
+    },
+    "Normal": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Up": {
+      "X": 0,
+      "Y": -1,
+      "Z": 0
+    },
+    "Brightness": 1,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
+    "Note": "the screens' cold flicker on the floor under every rail (taken down at once at the pickup)"
+  },
+  {
+    "Name": "2_6__rows_spill__14",
+    "OwnerKind": "scene",
+    "Owner": "2_6",
+    "Id": "rows_spill",
+    "Variant": "",
+    "Quad": 14,
+    "Color": "#7fa4b4",
+    "Opacity": 0.07,
+    "Falloff": "radial",
+    "Location": {
+      "X": 1950,
+      "Y": 1860,
+      "Z": 1.1
+    },
+    "SizeCm": {
+      "X": 560,
+      "Y": 220
+    },
+    "Normal": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Up": {
+      "X": 0,
+      "Y": -1,
+      "Z": 0
+    },
+    "Brightness": 1,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
+    "Note": "the screens' cold flicker on the floor under every rail (taken down at once at the pickup)"
+  },
+  {
+    "Name": "2_6__rows_spill__15",
+    "OwnerKind": "scene",
+    "Owner": "2_6",
+    "Id": "rows_spill",
+    "Variant": "",
+    "Quad": 15,
+    "Color": "#7fa4b4",
+    "Opacity": 0.07,
+    "Falloff": "radial",
+    "Location": {
+      "X": 650,
+      "Y": 2150,
+      "Z": 1.1
+    },
+    "SizeCm": {
+      "X": 560,
+      "Y": 220
+    },
+    "Normal": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Up": {
+      "X": 0,
+      "Y": -1,
+      "Z": 0
+    },
+    "Brightness": 1,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
+    "Note": "the screens' cold flicker on the floor under every rail (taken down at once at the pickup)"
+  },
+  {
+    "Name": "2_6__rows_spill__16",
+    "OwnerKind": "scene",
+    "Owner": "2_6",
+    "Id": "rows_spill",
+    "Variant": "",
+    "Quad": 16,
+    "Color": "#7fa4b4",
+    "Opacity": 0.07,
+    "Falloff": "radial",
+    "Location": {
+      "X": 1300,
+      "Y": 2150,
+      "Z": 1.1
+    },
+    "SizeCm": {
+      "X": 560,
+      "Y": 220
+    },
+    "Normal": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Up": {
+      "X": 0,
+      "Y": -1,
+      "Z": 0
+    },
+    "Brightness": 1,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
+    "Note": "the screens' cold flicker on the floor under every rail (taken down at once at the pickup)"
+  },
+  {
+    "Name": "2_6__rows_spill__17",
+    "OwnerKind": "scene",
+    "Owner": "2_6",
+    "Id": "rows_spill",
+    "Variant": "",
+    "Quad": 17,
+    "Color": "#7fa4b4",
+    "Opacity": 0.07,
+    "Falloff": "radial",
+    "Location": {
+      "X": 1950,
+      "Y": 2150,
+      "Z": 1.1
+    },
+    "SizeCm": {
+      "X": 560,
+      "Y": 220
+    },
+    "Normal": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Up": {
+      "X": 0,
+      "Y": -1,
+      "Z": 0
+    },
+    "Brightness": 1,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
+    "Note": "the screens' cold flicker on the floor under every rail (taken down at once at the pickup)"
+  },
+  {
+    "Name": "2_6__rows_spill__18",
+    "OwnerKind": "scene",
+    "Owner": "2_6",
+    "Id": "rows_spill",
+    "Variant": "",
+    "Quad": 18,
+    "Color": "#7fa4b4",
+    "Opacity": 0.07,
+    "Falloff": "radial",
+    "Location": {
+      "X": 650,
+      "Y": 2440,
+      "Z": 1.1
+    },
+    "SizeCm": {
+      "X": 560,
+      "Y": 220
+    },
+    "Normal": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Up": {
+      "X": 0,
+      "Y": -1,
+      "Z": 0
+    },
+    "Brightness": 1,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
+    "Note": "the screens' cold flicker on the floor under every rail (taken down at once at the pickup)"
+  },
+  {
+    "Name": "2_6__rows_spill__19",
+    "OwnerKind": "scene",
+    "Owner": "2_6",
+    "Id": "rows_spill",
+    "Variant": "",
+    "Quad": 19,
+    "Color": "#7fa4b4",
+    "Opacity": 0.07,
+    "Falloff": "radial",
+    "Location": {
+      "X": 1300,
+      "Y": 2440,
+      "Z": 1.1
+    },
+    "SizeCm": {
+      "X": 560,
+      "Y": 220
+    },
+    "Normal": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Up": {
+      "X": 0,
+      "Y": -1,
+      "Z": 0
+    },
+    "Brightness": 1,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
+    "Note": "the screens' cold flicker on the floor under every rail (taken down at once at the pickup)"
+  },
+  {
+    "Name": "2_6__rows_spill__20",
+    "OwnerKind": "scene",
+    "Owner": "2_6",
+    "Id": "rows_spill",
+    "Variant": "",
+    "Quad": 20,
+    "Color": "#7fa4b4",
+    "Opacity": 0.07,
+    "Falloff": "radial",
+    "Location": {
+      "X": 1950,
+      "Y": 2440,
+      "Z": 1.1
+    },
+    "SizeCm": {
+      "X": 560,
+      "Y": 220
+    },
+    "Normal": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Up": {
+      "X": 0,
+      "Y": -1,
+      "Z": 0
+    },
+    "Brightness": 1,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
+    "Note": "the screens' cold flicker on the floor under every rail (taken down at once at the pickup)"
+  },
+  {
+    "Name": "2_6__rows_spill__21",
+    "OwnerKind": "scene",
+    "Owner": "2_6",
+    "Id": "rows_spill",
+    "Variant": "",
+    "Quad": 21,
+    "Color": "#7fa4b4",
+    "Opacity": 0.07,
+    "Falloff": "radial",
+    "Location": {
+      "X": 650,
+      "Y": 2730,
+      "Z": 1.1
+    },
+    "SizeCm": {
+      "X": 560,
+      "Y": 220
+    },
+    "Normal": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Up": {
+      "X": 0,
+      "Y": -1,
+      "Z": 0
+    },
+    "Brightness": 1,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
+    "Note": "the screens' cold flicker on the floor under every rail (taken down at once at the pickup)"
+  },
+  {
+    "Name": "2_6__rows_spill__22",
+    "OwnerKind": "scene",
+    "Owner": "2_6",
+    "Id": "rows_spill",
+    "Variant": "",
+    "Quad": 22,
+    "Color": "#7fa4b4",
+    "Opacity": 0.07,
+    "Falloff": "radial",
+    "Location": {
+      "X": 1300,
+      "Y": 2730,
+      "Z": 1.1
+    },
+    "SizeCm": {
+      "X": 560,
+      "Y": 220
+    },
+    "Normal": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Up": {
+      "X": 0,
+      "Y": -1,
+      "Z": 0
+    },
+    "Brightness": 1,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
+    "Note": "the screens' cold flicker on the floor under every rail (taken down at once at the pickup)"
+  },
+  {
+    "Name": "2_6__rows_spill__23",
+    "OwnerKind": "scene",
+    "Owner": "2_6",
+    "Id": "rows_spill",
+    "Variant": "",
+    "Quad": 23,
+    "Color": "#7fa4b4",
+    "Opacity": 0.07,
+    "Falloff": "radial",
+    "Location": {
+      "X": 1950,
+      "Y": 2730,
+      "Z": 1.1
+    },
+    "SizeCm": {
+      "X": 560,
+      "Y": 220
+    },
+    "Normal": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Up": {
+      "X": 0,
+      "Y": -1,
+      "Z": 0
+    },
+    "Brightness": 1,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
+    "Note": "the screens' cold flicker on the floor under every rail (taken down at once at the pickup)"
+  },
+  {
     "Name": "title_main__sign_pool__0",
     "OwnerKind": "scene",
     "Owner": "title_main",

@@ -255,6 +255,14 @@
     "sfx.stealth.scanner.chirp": {"text": "[The scanner chirps]", "seconds": 2, "cooldown": 4, "priority": "threat"},
     "sfx.stealth.spotted": {"text": "[Static roars. She has been seen]", "seconds": 2.5, "priority": "threat"},
     "sfx.dampener.hum": {"text": "[The dampener hums, low]", "seconds": 2, "cooldown": 30, "priority": "info"},
-    "sfx.dampener.die": {"text": "[The dampener whines and dies]", "seconds": 2.5, "priority": "info"}
+    "sfx.dampener.die": {"text": "[The dampener whines and dies]", "seconds": 2.5, "priority": "info"},
+    "amb.2_6.hiss.rows": {"text": "[Static hisses from every row, in time]", "seconds": 3, "oncePerScene": true, "priority": "ambience"},
+    "sfx.2_6.badge": {"text": "[The reader beeps. The lock lets go]", "seconds": 2.5, "priority": "info"},
+    "sfx.2_6.door.shut": {"text": "[The door shuts behind her]", "seconds": 2, "priority": "info"},
+    "sfx.2_6.locker": {"text": "[A locker door creaks open]", "seconds": 2, "priority": "info"},
+    "sfx.2_6.shutter": {"text": "[Her phone's camera clicks]", "seconds": 1.6, "cooldown": 1, "priority": "info"},
+    "sfx.2_6.ring": {"text": "[A phone rings. Peter's ringtone]", "seconds": 3.2, "priority": "threat"},
+    "sfx.2_6.silence": {"text": "[Every suit goes silent at once]", "seconds": 2.2, "priority": "threat"},
+    "sfx.2_6.unfold": {"text": "[Something unfolds behind her]", "seconds": 2.4, "priority": "threat"}
   }
 }

@@ -4672,6 +4672,278 @@
     "Note": "the fade to black, then on"
   },
   {
+    "Name": "2_6__badgeAt",
+    "Scene": "2_6",
+    "Key": "badgeAt",
+    "Value": 0.7,
+    "Unit": "s",
+    "Note": "the opening in the black: Peter's badge on the reader"
+  },
+  {
+    "Name": "2_6__doorOpenAt",
+    "Scene": "2_6",
+    "Key": "doorOpenAt",
+    "Value": 1.5,
+    "Unit": "s",
+    "Note": "the side door pushed open"
+  },
+  {
+    "Name": "2_6__fadeInAt",
+    "Scene": "2_6",
+    "Key": "fadeInAt",
+    "Value": 1.9,
+    "Unit": "s",
+    "Note": "the picture comes up, her just inside the door"
+  },
+  {
+    "Name": "2_6__openingFade",
+    "Scene": "2_6",
+    "Key": "openingFade",
+    "Value": 2.2,
+    "Unit": "s",
+    "Note": "the opening's fade in"
+  },
+  {
+    "Name": "2_6__shutAt",
+    "Scene": "2_6",
+    "Key": "shutAt",
+    "Value": 4.4,
+    "Unit": "s",
+    "Note": "the closer starts pulling the door shut behind her"
+  },
+  {
+    "Name": "2_6__shutSeconds",
+    "Scene": "2_6",
+    "Key": "shutSeconds",
+    "Value": 1.2,
+    "Unit": "s",
+    "Note": "the door's swing shut"
+  },
+  {
+    "Name": "2_6__doorOpenDeg",
+    "Scene": "2_6",
+    "Key": "doorOpenDeg",
+    "Value": 78,
+    "Unit": "deg",
+    "Note": "how far the side door stands open in the opening"
+  },
+  {
+    "Name": "2_6__ledGreenFor",
+    "Scene": "2_6",
+    "Key": "ledGreenFor",
+    "Value": 3,
+    "Unit": "s",
+    "Note": "the reader's LED green after the badge, then red again"
+  },
+  {
+    "Name": "2_6__seeRange",
+    "Scene": "2_6",
+    "Key": "seeRange",
+    "Value": 1500,
+    "Unit": "cm",
+    "Note": "the rows count as seen (her whisper) within this"
+  },
+  {
+    "Name": "2_6__seeDeg",
+    "Scene": "2_6",
+    "Key": "seeDeg",
+    "Value": 24,
+    "Unit": "deg",
+    "Note": "and within this of her view's centre"
+  },
+  {
+    "Name": "2_6__whisperDelay",
+    "Scene": "2_6",
+    "Key": "whisperDelay",
+    "Value": 0.6,
+    "Unit": "s",
+    "Note": "a held beat between the rows coming into view and her whisper"
+  },
+  {
+    "Name": "2_6__screenGain",
+    "Scene": "2_6",
+    "Key": "screenGain",
+    "Value": 0.6,
+    "Unit": "ratio",
+    "Note": "the rows' one static's brightness"
+  },
+  {
+    "Name": "2_6__screenPulse",
+    "Scene": "2_6",
+    "Key": "screenPulse",
+    "Value": 0.22,
+    "Unit": "ratio",
+    "Note": "the slow swell every screen takes together (share of screenGain)"
+  },
+  {
+    "Name": "2_6__screenPulsePeriod",
+    "Scene": "2_6",
+    "Key": "screenPulsePeriod",
+    "Value": 3.4,
+    "Unit": "s",
+    "Note": "one swell of the synced static"
+  },
+  {
+    "Name": "2_6__yardShut",
+    "Scene": "2_6",
+    "Key": "yardShut",
+    "Value": 0.15,
+    "Unit": "ratio",
+    "Note": "the yard's wind left once the door is shut"
+  },
+  {
+    "Name": "2_6__officeDoorDeg",
+    "Scene": "2_6",
+    "Key": "officeDoorDeg",
+    "Value": 92,
+    "Unit": "deg",
+    "Note": "the office door's swing open"
+  },
+  {
+    "Name": "2_6__officeDoorSeconds",
+    "Scene": "2_6",
+    "Key": "officeDoorSeconds",
+    "Value": 1.3,
+    "Unit": "s",
+    "Note": "its swing"
+  },
+  {
+    "Name": "2_6__lockerDeg",
+    "Scene": "2_6",
+    "Key": "lockerDeg",
+    "Value": 105,
+    "Unit": "deg",
+    "Note": "Peter's locker door's swing open"
+  },
+  {
+    "Name": "2_6__lockerSeconds",
+    "Scene": "2_6",
+    "Key": "lockerSeconds",
+    "Value": 0.8,
+    "Unit": "s",
+    "Note": "its swing"
+  },
+  {
+    "Name": "2_6__noteHold",
+    "Scene": "2_6",
+    "Key": "noteHold",
+    "Value": 5,
+    "Unit": "s",
+    "Note": "Peter's note held on its plate"
+  },
+  {
+    "Name": "2_6__noteAway",
+    "Scene": "2_6",
+    "Key": "noteAway",
+    "Value": 250,
+    "Unit": "cm",
+    "Note": "the note's plate goes down once she is this far from it"
+  },
+  {
+    "Name": "2_6__photoRaise",
+    "Scene": "2_6",
+    "Key": "photoRaise",
+    "Value": 1,
+    "Unit": "s",
+    "Note": "her phone up before the first picture"
+  },
+  {
+    "Name": "2_6__manifestRead",
+    "Scene": "2_6",
+    "Key": "manifestRead",
+    "Value": 3.4,
+    "Unit": "s",
+    "Note": "each manifest page's words held on the plate after its shutter"
+  },
+  {
+    "Name": "2_6__photoLook",
+    "Scene": "2_6",
+    "Key": "photoLook",
+    "Value": -38,
+    "Unit": "deg",
+    "Note": "her look down at the desk while she photographs (pitch)"
+  },
+  {
+    "Name": "2_6__photoLookRate",
+    "Scene": "2_6",
+    "Key": "photoLookRate",
+    "Value": 3,
+    "Unit": "ratio",
+    "Note": "how fast her look eases down to the desk (share a second)"
+  },
+  {
+    "Name": "2_6__ringAfter",
+    "Scene": "2_6",
+    "Key": "ringAfter",
+    "Value": 4,
+    "Unit": "s",
+    "Note": "after the last picture: Peter's ringtone from the bay"
+  },
+  {
+    "Name": "2_6__ringRestoreAfter",
+    "Scene": "2_6",
+    "Key": "ringRestoreAfter",
+    "Value": 2.5,
+    "Unit": "s",
+    "Note": "restored after the pictures: the ring starts this soon"
+  },
+  {
+    "Name": "2_6__ringCaptionEvery",
+    "Scene": "2_6",
+    "Key": "ringCaptionEvery",
+    "Value": 6.4,
+    "Unit": "s",
+    "Note": "the ring's caption re-shown every two cycles while it rings"
+  },
+  {
+    "Name": "2_6__phoneNear",
+    "Scene": "2_6",
+    "Key": "phoneNear",
+    "Value": 500,
+    "Unit": "cm",
+    "Note": "within this of the phone the objective is to pick it up"
+  },
+  {
+    "Name": "2_6__silenceBeat",
+    "Scene": "2_6",
+    "Key": "silenceBeat",
+    "Value": 2,
+    "Unit": "s",
+    "Note": "total silence after the suits die: one beat, two"
+  },
+  {
+    "Name": "2_6__eaterFace",
+    "Scene": "2_6",
+    "Key": "eaterFace",
+    "Value": 205,
+    "Unit": "cm",
+    "Note": "the eater's face over its feet: her look rises to it"
+  },
+  {
+    "Name": "2_6__endBlack",
+    "Scene": "2_6",
+    "Key": "endBlack",
+    "Value": 1.5,
+    "Unit": "s",
+    "Note": "the black after the eater before the next scene"
+  },
+  {
+    "Name": "2_6__torchOpacity",
+    "Scene": "2_6",
+    "Key": "torchOpacity",
+    "Value": 0.07,
+    "Unit": "ratio",
+    "Note": "a guard's torch beam's opacity"
+  },
+  {
+    "Name": "2_6__phoneScale",
+    "Scene": "2_6",
+    "Key": "phoneScale",
+    "Value": 1.4,
+    "Unit": "ratio",
+    "Note": "Peter's phone on the floor, scaled up from the apartment's so its body reads at 320x240 from where she stands (a 13 cm handset is a few pixels at 1.7 m)"
+  },
+  {
     "Name": "end__black",
     "Scene": "end",
     "Key": "black",

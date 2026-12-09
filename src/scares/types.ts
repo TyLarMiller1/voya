@@ -10,7 +10,8 @@ import type { ScareDef } from '../data/schema';
  *  - windowSlam: PaneTarget (the pane that shudders, the figure posed outside it, hidden);
  *  - reflection: ReflectionTarget (the glass rectangle and the figure that appears in it);
  *  - footstepsStop: PathTarget (points), when the path is not a scenes.json `paths` entry;
- *  - screenFlash: ScreenTarget (the picture's mesh, hidden, and the screen it stands in for).
+ *  - screenFlash: ScreenTarget (the picture's mesh, hidden, and the screen it stands in for);
+ *  - unfold: UnfoldTarget (the figure, hidden; its face's height; the scene's call to start its take).
  */
 export interface FlickerTarget {
   /** Lights whose intensity follows the flicker (x their intensity when it starts). */
@@ -74,7 +75,16 @@ export interface ScreenTarget {
   at?: THREE.Vector3;
 }
 
-export type ScareTarget = FlickerTarget | PaneTarget | ReflectionTarget | PathTarget | ScreenTarget;
+export interface UnfoldTarget {
+  /** The figure (a model the scene added, hidden): moved behind her, turned to her and shown on the start. */
+  figure: THREE.Object3D;
+  /** The height of its face over its feet (m): her look rises to it. */
+  face: number;
+  /** Called as it is shown (the scene starts its unfold take, its own light). */
+  onShow?: () => void;
+}
+
+export type ScareTarget = FlickerTarget | PaneTarget | ReflectionTarget | PathTarget | ScreenTarget | UnfoldTarget;
 
 /** One running scare (src/scares/kinds/*): built by ScareSystem.play, ticked on game time. */
 export interface ScareRunner {

@@ -177,4 +177,9 @@ p2__young_leah,p2,young_leah,"(X=800,Y=0,Z=0)",180,90,False,"(X=0,Y=0,Z=0)",mode
 2_5b__badge_counter,2_5b,badge_counter,"(X=-55,Y=-66,Z=95.7)",168,78,False,"(X=0,Y=0,Z=0)",model.peterhome.badge,False,"(X=0,Y=0,Z=0)","Peter's Depot Nine badge under her hand on the counter, face up"
 2_5b__dampener_from,2_5b,dampener_from,"(X=-2,Y=-46,Z=95.5)",-155,115,False,"(X=0,Y=0,Z=0)",model.prop.dampener,False,"(X=0,Y=0,Z=0)",the dampener in Okoye's hand on his side of the counter
 2_5b__dampener_to,2_5b,dampener_to,"(X=-42,Y=-50,Z=95.5)",172,82,False,"(X=0,Y=0,Z=0)",model.prop.dampener,False,"(X=0,Y=0,Z=0)",where he sets it down in front of her
+2_6__scan_a,2_6,scan_a,"(X=355,Y=845,Z=0)",0,-90,False,"(X=0,Y=0,Z=0)",model.depot.scannergate,False,"(X=0,Y=0,Z=0)",scanner_a's base centre: its field faces north into aisle 1 (watcher scan_a)
+2_6__scan_b,2_6,scan_b,"(X=2245,Y=1715,Z=0)",180,90,False,"(X=0,Y=0,Z=0)",model.depot.scannergate,False,"(X=0,Y=0,Z=0)",scanner_b: faces south into aisle 4
+2_6__scan_c,2_6,scan_c,"(X=355,Y=2295,Z=0)",0,-90,False,"(X=0,Y=0,Z=0)",model.depot.scannergate,False,"(X=0,Y=0,Z=0)",scanner_c: faces north into aisle 6
+2_6__scan_d,2_6,scan_d,"(X=2245,Y=1135,Z=0)",180,90,False,"(X=0,Y=0,Z=0)",model.depot.scannergate,False,"(X=0,Y=0,Z=0)",scanner_d: faces south into aisle 2
+2_6__bay_phone,2_6,bay_phone,"(X=600,Y=3560,Z=2.5)",110,20,False,"(X=0,Y=0,Z=0)",model.apt.phone,False,"(X=0,Y=0,Z=0)",Peter's phone face up on the concrete in the bay lamp's pool (its screen: LEAH); lifted 2.5 cm so the floor's snapped polygons never swallow its 2 cm body
 title_main__figure,title_main,figure,"(X=5060,Y=3240,Z=15)",118,28,False,"(X=0,Y=0,Z=0)",model.figure,False,"(X=0,Y=0,Z=0)",

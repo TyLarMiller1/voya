@@ -8,6 +8,38 @@ test_room__default__bulb_uplight,scene,test_room,default,5,bulb_uplight,"(X=45,Y
 test_room__default__tv_spill,scene,test_room,default,6,tv_spill,"(X=312,Y=392,Z=60)",80,"(R=0.8,G=1.15,B=1.5)",0.3,False,"(X=0,Y=0,Z=0)",2,the screen's spill straight down over the cabinet it stands on
 test_room__default__bulb_bounce,scene,test_room,default,7,bulb_bounce,"(X=45,Y=30,Z=25)",420,"(R=0.24,G=0.14,B=0.065)",1,False,"(X=0,Y=0,Z=0)",1.5,"the bulb's floor pool bounces warm light back up: the undersides and far faces round it (the pillar, the beams, the crate) never go fully dead"
 test_room__default__window_street,scene,test_room,default,8,window_street,"(X=-390,Y=-380,Z=230)",1000,"(R=0.07,G=0.11,B=0.13)",0.9,False,"(X=0,Y=0,Z=0)",1.2,"street light through the barred window, washing round edges the real light misses"
+2_6__default__hb_west,scene,2_6,default,0,hb_west,"(X=500,Y=300,Z=540)",860,"(R=0.95,G=0.52,B=0.19)",0.25,False,"(X=0,Y=0,Z=0)",1.8,the west high-bay's sodium pool by the side door (light west_sodium is its real part)
+2_6__default__hb_north,scene,2_6,default,1,hb_north,"(X=2300,Y=1715,Z=540)",860,"(R=0.95,G=0.52,B=0.19)",0.25,False,"(X=0,Y=0,Z=0)",1.8,the north high-bay over the north walkway and the scanner gates (light north_sodium)
+2_6__default__hb_south,scene,2_6,default,2,hb_south,"(X=220,Y=2295,Z=540)",760,"(R=0.78,G=0.43,B=0.16)",0.25,False,"(X=0,Y=0,Z=0)",1.9,"the south high-bay over the south walkway, guard_south's beat (baked only)"
+2_6__default__hb_lockers,scene,2_6,default,3,hb_lockers,"(X=2100,Y=100,Z=540)",720,"(R=0.34,G=0.5,B=0.46)",0.3,False,"(X=0,Y=0,Z=0)",1.9,a cold fluorescent-white fitting over the pallets by the locker room: the one cold high-bay
+2_6__default__bay_lamp,scene,2_6,default,4,bay_lamp,"(X=600,Y=3750,Z=440)",700,"(R=1.25,G=0.78,B=0.38)",0.15,True,"(X=0,Y=-0.45,Z=-0.89)",1.6,the loading bay's wall lamp: the one warm pool on the concrete where Peter's phone lies (light bay_lamp)
+2_6__default__desk_lamp,scene,2_6,default,5,desk_lamp,"(X=2550,Y=3490,Z=110)",260,"(R=1.6,G=0.95,B=0.45)",0.2,False,"(X=0,Y=0,Z=0)",1.6,the shipping office's desk lamp on the manifests (light desk_lamp)
+2_6__default__exit_door,scene,2_6,default,6,exit_door,"(X=25,Y=0,Z=245)",260,"(R=0.08,G=0.36,B=0.16)",0.3,False,"(X=0,Y=0,Z=0)",1.8,the EXIT sign's green over the side door
+2_6__default__exit_bay,scene,2_6,default,7,exit_bay,"(X=600,Y=3775,Z=530)",240,"(R=0.07,G=0.3,B=0.13)",0.3,False,"(X=0,Y=0,Z=0)",1.8,the EXIT sign's green over the bay shutters
+2_6__default__rows_00,scene,2_6,default,8,rows_00,"(X=650,Y=700,Z=190)",320,"(R=0.07,G=0.11,B=0.13)",0.5,False,"(X=0,Y=0,Z=0)",2,
+2_6__default__rows_01,scene,2_6,default,9,rows_01,"(X=1300,Y=700,Z=190)",320,"(R=0.07,G=0.11,B=0.13)",0.5,False,"(X=0,Y=0,Z=0)",2,
+2_6__default__rows_02,scene,2_6,default,10,rows_02,"(X=1950,Y=700,Z=190)",320,"(R=0.07,G=0.11,B=0.13)",0.5,False,"(X=0,Y=0,Z=0)",2,
+2_6__default__rows_03,scene,2_6,default,11,rows_03,"(X=650,Y=990,Z=190)",320,"(R=0.07,G=0.11,B=0.13)",0.5,False,"(X=0,Y=0,Z=0)",2,
+2_6__default__rows_04,scene,2_6,default,12,rows_04,"(X=1300,Y=990,Z=190)",320,"(R=0.07,G=0.11,B=0.13)",0.5,False,"(X=0,Y=0,Z=0)",2,
+2_6__default__rows_05,scene,2_6,default,13,rows_05,"(X=1950,Y=990,Z=190)",320,"(R=0.07,G=0.11,B=0.13)",0.5,False,"(X=0,Y=0,Z=0)",2,
+2_6__default__rows_06,scene,2_6,default,14,rows_06,"(X=650,Y=1280,Z=190)",320,"(R=0.07,G=0.11,B=0.13)",0.5,False,"(X=0,Y=0,Z=0)",2,
+2_6__default__rows_07,scene,2_6,default,15,rows_07,"(X=1300,Y=1280,Z=190)",320,"(R=0.07,G=0.11,B=0.13)",0.5,False,"(X=0,Y=0,Z=0)",2,
+2_6__default__rows_08,scene,2_6,default,16,rows_08,"(X=1950,Y=1280,Z=190)",320,"(R=0.07,G=0.11,B=0.13)",0.5,False,"(X=0,Y=0,Z=0)",2,
+2_6__default__rows_09,scene,2_6,default,17,rows_09,"(X=650,Y=1570,Z=190)",320,"(R=0.07,G=0.11,B=0.13)",0.5,False,"(X=0,Y=0,Z=0)",2,
+2_6__default__rows_10,scene,2_6,default,18,rows_10,"(X=1300,Y=1570,Z=190)",320,"(R=0.07,G=0.11,B=0.13)",0.5,False,"(X=0,Y=0,Z=0)",2,
+2_6__default__rows_11,scene,2_6,default,19,rows_11,"(X=1950,Y=1570,Z=190)",320,"(R=0.07,G=0.11,B=0.13)",0.5,False,"(X=0,Y=0,Z=0)",2,
+2_6__default__rows_12,scene,2_6,default,20,rows_12,"(X=650,Y=1860,Z=190)",320,"(R=0.07,G=0.11,B=0.13)",0.5,False,"(X=0,Y=0,Z=0)",2,
+2_6__default__rows_13,scene,2_6,default,21,rows_13,"(X=1300,Y=1860,Z=190)",320,"(R=0.07,G=0.11,B=0.13)",0.5,False,"(X=0,Y=0,Z=0)",2,
+2_6__default__rows_14,scene,2_6,default,22,rows_14,"(X=1950,Y=1860,Z=190)",320,"(R=0.07,G=0.11,B=0.13)",0.5,False,"(X=0,Y=0,Z=0)",2,
+2_6__default__rows_15,scene,2_6,default,23,rows_15,"(X=650,Y=2150,Z=190)",320,"(R=0.07,G=0.11,B=0.13)",0.5,False,"(X=0,Y=0,Z=0)",2,
+2_6__default__rows_16,scene,2_6,default,24,rows_16,"(X=1300,Y=2150,Z=190)",320,"(R=0.07,G=0.11,B=0.13)",0.5,False,"(X=0,Y=0,Z=0)",2,
+2_6__default__rows_17,scene,2_6,default,25,rows_17,"(X=1950,Y=2150,Z=190)",320,"(R=0.07,G=0.11,B=0.13)",0.5,False,"(X=0,Y=0,Z=0)",2,
+2_6__default__rows_18,scene,2_6,default,26,rows_18,"(X=650,Y=2440,Z=190)",320,"(R=0.07,G=0.11,B=0.13)",0.5,False,"(X=0,Y=0,Z=0)",2,
+2_6__default__rows_19,scene,2_6,default,27,rows_19,"(X=1300,Y=2440,Z=190)",320,"(R=0.07,G=0.11,B=0.13)",0.5,False,"(X=0,Y=0,Z=0)",2,
+2_6__default__rows_20,scene,2_6,default,28,rows_20,"(X=1950,Y=2440,Z=190)",320,"(R=0.07,G=0.11,B=0.13)",0.5,False,"(X=0,Y=0,Z=0)",2,
+2_6__default__rows_21,scene,2_6,default,29,rows_21,"(X=650,Y=2730,Z=190)",320,"(R=0.07,G=0.11,B=0.13)",0.5,False,"(X=0,Y=0,Z=0)",2,
+2_6__default__rows_22,scene,2_6,default,30,rows_22,"(X=1300,Y=2730,Z=190)",320,"(R=0.07,G=0.11,B=0.13)",0.5,False,"(X=0,Y=0,Z=0)",2,
+2_6__default__rows_23,scene,2_6,default,31,rows_23,"(X=1950,Y=2730,Z=190)",320,"(R=0.07,G=0.11,B=0.13)",0.5,False,"(X=0,Y=0,Z=0)",2,rows_*: each rail's screens' cold static spill on the suits and the floor around it (the static dies at the pickup; the bake stays: Unreal a dynamic light channel)
 flat__night__table_pool,set,flat,night,0,table_pool,"(X=-38,Y=-172,Z=95)",90,"(R=2.6,G=1.2,B=0.34)",0.2,False,"(X=0,Y=0,Z=0)",1.6,"the dinner table's two candles: a tight warm pool, then a low wash over the room's west half"
 flat__night__table_wash,set,flat,night,1,table_wash,"(X=-38,Y=-172,Z=100)",230,"(R=0.24,G=0.1,B=0.03)",0.35,False,"(X=0,Y=0,Z=0)",1.8,
 flat__night__kitchen,set,flat,night,2,kitchen,"(X=80,Y=-250,Z=102)",140,"(R=1.4,G=0.64,B=0.18)",0.2,False,"(X=0,Y=0,Z=0)",1.6,the kitchen candle against the splashback

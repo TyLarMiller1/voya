@@ -72,7 +72,7 @@ import { FaceExpressions, faceAssetIds, type FaceExpression } from './shared/fac
  *     clock), the dead suit on the bench starts
  *     to crackle (its last WARN_SEC: sfx.suit.warn, building), then switches itself
  *     on: a static burst that swells in (its own hiss layered with the eaters' suit
- *     static: the same voice; dread, not one of the three jump scares, levelled in
+ *     static: the same voice; dread, not one of the four jump scares, levelled in
  *     the loudness table), its screen, the lamp dipping, a touch of screen static (reduce
  *     flashing: one soft dip, no flicker, less static). The camera goes with the sound
  *     so the burst is seen: on the crackle the cue "warn" turns off the scope into a two-shot with the
@@ -207,7 +207,7 @@ export const OKOYE_MIX = {
   slide: 0.4,
   radioOff: 0.35,
   /**
-   * The suit's burst: dread, not one of the demo's three jump scares. In the
+   * The suit's burst: dread, not one of the demo's four jump scares. In the
    * hush the dead suit starts to crackle (warn: sfx.suit.warn, WARN_SEC, building from the
    * hush's M ~-41 to ~-27), then it bursts on: its hiss (a 90 ms entry ~8 dB down, swelling
    * over BURST_SWELL) and, fading in under it, the eaters' own suit static (the same voice).

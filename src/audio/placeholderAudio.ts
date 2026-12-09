@@ -3,6 +3,7 @@ import { Biquad, Drift, env, levelK, levelSoft, levelTo, loopCrossfade, maxWindo
 import { FOLEY_LEVELS, synthFoley } from './foley';
 import { NIGHT_LEVELS, synthNight } from './nightFoley';
 import { REC_LEVELS, synthRecording } from './recordingFoley';
+import { DEPOT_LEVELS, synthDepot } from './depotFoley';
 
 export { maxWindowRms, rng };
 
@@ -288,6 +289,8 @@ export const SYNTH_LEVELS = {
   night: NIGHT_LEVELS,
   /** Peter's recording (recordingFoley.ts, 2.3), the same way. */
   recording: REC_LEVELS,
+  /** Depot Nine (depotFoley.ts, 2.6), the same way. */
+  depot: DEPOT_LEVELS,
 } as const;
 
 /** Render a named placeholder (one channel). Deterministic per name (seeded). */
@@ -359,7 +362,7 @@ export function synthNamed(name: AudioSynthName | string, sr: number): Float32Ar
     case 'footstepTile':
       return synthFootstep('tile', sr, 1);
     default:
-      return synthFoley(name, sr) ?? synthNight(name, sr) ?? synthRecording(name, sr);
+      return synthFoley(name, sr) ?? synthNight(name, sr) ?? synthRecording(name, sr) ?? synthDepot(name, sr);
   }
 }
 

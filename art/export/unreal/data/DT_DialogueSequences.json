@@ -954,5 +954,26 @@
       "2_5b_070_leah",
       "2_5b_080_okoye"
     ]
+  },
+  {
+    "Name": "2_6_sync",
+    "Scene": "2_6",
+    "PhoneCaller": "",
+    "PhoneRing": false,
+    "RingPattern": [],
+    "MaxRings": 0,
+    "Pickup": 0,
+    "CallBack": 0,
+    "Speaker": false,
+    "HangUp": false,
+    "OnAnswer": "",
+    "OnMissed": "",
+    "OnEnd": "",
+    "SequenceOnEnd": "",
+    "LockInput": false,
+    "Progression": false,
+    "Lines": [
+      "2_6_010_leah"
+    ]
   }
 ]

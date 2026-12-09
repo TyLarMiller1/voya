@@ -50,7 +50,7 @@ const _eye = new THREE.Vector3();
  *  - 170 / 180: "Peta?" ... "Peter?" into the dead line (Leah's voice, in the room).
  *  - 190: three soft beeps (`sfx.phone.ended`), CALL ENDED on the phone's LCD.
  * Then `holdAfter` s of the room with her standing there, a slow fade (`fadeOutEnd`), and the
- * next scene. No jump scare (the demo's three are 1.3, 1.7 and 2.7).
+ * next scene. No jump scare (the demo's four are 1.3, 1.7, 2.6 and 2.7).
  *
  * Unreal: the call is a DT_DialogueSequences row; its line events drive a level Blueprint
  * timeline (the line static's volume and pitch, the bed levels as Submix sends); the freeze is

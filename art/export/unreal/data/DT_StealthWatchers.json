@@ -83,5 +83,237 @@
     "TorchRangeCm": 0,
     "Model": "",
     "Note": "the scanner arch by the door: it reads her signal, light or dark"
+  },
+  {
+    "Name": "2_6__guard_south",
+    "Scene": "2_6",
+    "Watcher": "guard_south",
+    "Kind": "guard",
+    "Path": "patrol_south",
+    "PathPoints": [
+      {
+        "X": 200,
+        "Y": 1100,
+        "Z": 0
+      },
+      {
+        "X": 200,
+        "Y": 2850,
+        "Z": 0
+      }
+    ],
+    "SpeedCms": 86,
+    "Pause": 2.5,
+    "Mark": "",
+    "Location": {
+      "X": 200,
+      "Y": 1100,
+      "Z": 0
+    },
+    "Yaw": 90,
+    "EyeHeightCm": 162,
+    "ConeDeg": 70,
+    "RangeCm": 800,
+    "SweepDeg": 30,
+    "SweepPeriod": 7,
+    "HasTorch": true,
+    "TorchConeDeg": 24,
+    "TorchRangeCm": 650,
+    "Model": "model.depot_guard",
+    "Note": "the south walkway, east from the side door's light to the bay and back through the south high-bay's pool"
+  },
+  {
+    "Name": "2_6__guard_north",
+    "Scene": "2_6",
+    "Watcher": "guard_north",
+    "Kind": "guard",
+    "Path": "patrol_north",
+    "PathPoints": [
+      {
+        "X": 2430,
+        "Y": 2760,
+        "Z": 0
+      },
+      {
+        "X": 2430,
+        "Y": 800,
+        "Z": 0
+      }
+    ],
+    "SpeedCms": 86,
+    "Pause": 3,
+    "Mark": "",
+    "Location": {
+      "X": 2430,
+      "Y": 2760,
+      "Z": 0
+    },
+    "Yaw": -90,
+    "EyeHeightCm": 162,
+    "ConeDeg": 70,
+    "RangeCm": 800,
+    "SweepDeg": 30,
+    "SweepPeriod": 7,
+    "HasTorch": true,
+    "TorchConeDeg": 24,
+    "TorchRangeCm": 650,
+    "Model": "model.depot_guard",
+    "Note": "the north walkway under the north high-bay, past the scanner gates' backs: the way to the office for one who waits for its back"
+  },
+  {
+    "Name": "2_6__guard_rows",
+    "Scene": "2_6",
+    "Watcher": "guard_rows",
+    "Kind": "guard",
+    "Path": "patrol_rows",
+    "PathPoints": [
+      {
+        "X": 290,
+        "Y": 2060,
+        "Z": 0
+      },
+      {
+        "X": 1625,
+        "Y": 2060,
+        "Z": 0
+      },
+      {
+        "X": 1625,
+        "Y": 2585,
+        "Z": 0
+      },
+      {
+        "X": 290,
+        "Y": 2585,
+        "Z": 0
+      }
+    ],
+    "SpeedCms": 86,
+    "Pause": 2,
+    "Mark": "",
+    "Location": {
+      "X": 290,
+      "Y": 2060,
+      "Z": 0
+    },
+    "Yaw": 0,
+    "EyeHeightCm": 162,
+    "ConeDeg": 70,
+    "RangeCm": 750,
+    "SweepDeg": 30,
+    "SweepPeriod": 7,
+    "HasTorch": true,
+    "TorchConeDeg": 24,
+    "TorchRangeCm": 650,
+    "Model": "model.depot_guard",
+    "Note": "down aisle 5, along the second cross aisle, up aisle 7 and back along the south walkway"
+  },
+  {
+    "Name": "2_6__scan_a",
+    "Scene": "2_6",
+    "Watcher": "scan_a",
+    "Kind": "scanner",
+    "Path": "",
+    "PathPoints": [],
+    "SpeedCms": 0,
+    "Pause": 0,
+    "Mark": "scan_a",
+    "Location": {
+      "X": 355,
+      "Y": 845,
+      "Z": 0
+    },
+    "Yaw": 0,
+    "EyeHeightCm": 240,
+    "ConeDeg": 70,
+    "RangeCm": 320,
+    "SweepDeg": 50,
+    "SweepPeriod": 4,
+    "HasTorch": false,
+    "TorchConeDeg": 0,
+    "TorchRangeCm": 0,
+    "Model": "",
+    "Note": "scanner_a at aisle 1's south mouth, reading north up the aisle"
+  },
+  {
+    "Name": "2_6__scan_b",
+    "Scene": "2_6",
+    "Watcher": "scan_b",
+    "Kind": "scanner",
+    "Path": "",
+    "PathPoints": [],
+    "SpeedCms": 0,
+    "Pause": 0,
+    "Mark": "scan_b",
+    "Location": {
+      "X": 2245,
+      "Y": 1715,
+      "Z": 0
+    },
+    "Yaw": 180,
+    "EyeHeightCm": 240,
+    "ConeDeg": 70,
+    "RangeCm": 320,
+    "SweepDeg": 50,
+    "SweepPeriod": 4,
+    "HasTorch": false,
+    "TorchConeDeg": 0,
+    "TorchRangeCm": 0,
+    "Model": "",
+    "Note": "scanner_b at aisle 4's north mouth, reading south"
+  },
+  {
+    "Name": "2_6__scan_c",
+    "Scene": "2_6",
+    "Watcher": "scan_c",
+    "Kind": "scanner",
+    "Path": "",
+    "PathPoints": [],
+    "SpeedCms": 0,
+    "Pause": 0,
+    "Mark": "scan_c",
+    "Location": {
+      "X": 355,
+      "Y": 2295,
+      "Z": 0
+    },
+    "Yaw": 0,
+    "EyeHeightCm": 240,
+    "ConeDeg": 70,
+    "RangeCm": 320,
+    "SweepDeg": 50,
+    "SweepPeriod": 4,
+    "HasTorch": false,
+    "TorchConeDeg": 0,
+    "TorchRangeCm": 0,
+    "Model": "",
+    "Note": "scanner_c at aisle 6's south mouth, reading north"
+  },
+  {
+    "Name": "2_6__scan_d",
+    "Scene": "2_6",
+    "Watcher": "scan_d",
+    "Kind": "scanner",
+    "Path": "",
+    "PathPoints": [],
+    "SpeedCms": 0,
+    "Pause": 0,
+    "Mark": "scan_d",
+    "Location": {
+      "X": 2245,
+      "Y": 1135,
+      "Z": 0
+    },
+    "Yaw": 180,
+    "EyeHeightCm": 240,
+    "ConeDeg": 70,
+    "RangeCm": 320,
+    "SweepDeg": 50,
+    "SweepPeriod": 4,
+    "HasTorch": false,
+    "TorchConeDeg": 0,
+    "TorchRangeCm": 0,
+    "Model": "",
+    "Note": "scanner_d at aisle 2's north mouth, reading south"
   }
 ]

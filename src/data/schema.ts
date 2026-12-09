@@ -30,7 +30,9 @@ export type AudioSynthName =
   // nightFoley.ts (NIGHT_LEVELS: 1.5 / 1.6)
   | 'kettleBoil' | 'teaPour' | 'lineSteps' | 'lineAttack' | 'callEnded'
   // recordingFoley.ts (REC_LEVELS: 2.3)
-  | 'recBreath' | 'recHum' | 'recCut';
+  | 'recBreath' | 'recHum' | 'recCut'
+  // depotFoley.ts (DEPOT_LEVELS: 2.6)
+  | 'peterRing' | 'phoneShutter' | 'badgeBeep' | 'eaterUnfold';
 /**
  * Per-play variation of a one-shot (AudioSystem.play): each play picks a playback rate
  * within 1 +- `rate` (pitch and speed; skipped when the caller passes its own rate) and a
@@ -429,7 +431,7 @@ export type TriggerAction =
  * when Leah stops. Adding one: extend this union, SCARE_KIND_LIST in validate.ts and
  * a runner in src/scares/kinds/.
  */
-export type ScareKind = 'staticCutout' | 'flicker' | 'windowSlam' | 'reflection' | 'footstepsStop' | 'screenFlash';
+export type ScareKind = 'staticCutout' | 'flicker' | 'windowSlam' | 'reflection' | 'footstepsStop' | 'screenFlash' | 'unfold';
 /** An authored scare instance: a key of scares.json `scares`. */
 export type ScareId = string;
 
@@ -461,7 +463,7 @@ export interface ScaresData {
 interface ScareBase {
   /** The scene it belongs to (it plays only there). */
   scene: string;
-  /** A jump scare: the sting (`sfx.scare.sting`, `{ scare: true }` audio) on its hit. The demo has exactly three. */
+  /** A jump scare: the sting (`sfx.scare.sting`, `{ scare: true }` audio) on its hit. The demo has exactly four. */
   jump?: boolean;
   /** "save" (default): once per save, remembered in the flags as `scare.<id>`; "visit": once per scene visit (the test room's demos). */
   once?: 'save' | 'visit';
@@ -568,7 +570,26 @@ export interface ScreenFlashScare extends ScareBase {
   volume?: number;
 }
 
-export type ScareDef = StaticCutoutScare | FlickerScare | WindowSlamScare | ReflectionScare | FootstepsStopScare | ScreenFlashScare;
+/**
+ * Something unfolds out of the dark directly behind Leah (2.6's jump): on its start the target's
+ * figure (a hidden model the scene added) is put `behind` m behind her, turned to her, and shown
+ * (the scene starts its unfold take); her feet and look are held and her look is eased round to it
+ * over `turn` s (over her right shoulder, rising to its head); the sting (when `jump`) and `sound`
+ * hit as it comes within `cone` degrees of the centre of her view, close enough to fill it; `hold`
+ * s later the run ends with the figure still there (the scene cuts to black over it).
+ */
+export interface UnfoldScare extends ScareBase {
+  kind: 'unfold';
+  target: string;
+  behind?: number;
+  turn?: number;
+  cone?: number;
+  hold?: number;
+  sound?: string;
+  volume?: number;
+}
+
+export type ScareDef = StaticCutoutScare | FlickerScare | WindowSlamScare | ReflectionScare | FootstepsStopScare | ScreenFlashScare | UnfoldScare;
 
 
 interface TriggerBase {

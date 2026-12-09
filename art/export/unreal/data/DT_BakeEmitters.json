@@ -252,6 +252,902 @@
     "Note": "street light through the barred window, washing round edges the real light misses"
   },
   {
+    "Name": "2_6__default__hb_west",
+    "OwnerKind": "scene",
+    "Owner": "2_6",
+    "Variant": "default",
+    "Index": 0,
+    "Id": "hb_west",
+    "Location": {
+      "X": 500,
+      "Y": 300,
+      "Z": 540
+    },
+    "RadiusCm": 860,
+    "Color": {
+      "R": 0.95,
+      "G": 0.52,
+      "B": 0.19
+    },
+    "Wrap": 0.25,
+    "HasDirection": false,
+    "Direction": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Falloff": 1.8,
+    "Note": "the west high-bay's sodium pool by the side door (light west_sodium is its real part)"
+  },
+  {
+    "Name": "2_6__default__hb_north",
+    "OwnerKind": "scene",
+    "Owner": "2_6",
+    "Variant": "default",
+    "Index": 1,
+    "Id": "hb_north",
+    "Location": {
+      "X": 2300,
+      "Y": 1715,
+      "Z": 540
+    },
+    "RadiusCm": 860,
+    "Color": {
+      "R": 0.95,
+      "G": 0.52,
+      "B": 0.19
+    },
+    "Wrap": 0.25,
+    "HasDirection": false,
+    "Direction": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Falloff": 1.8,
+    "Note": "the north high-bay over the north walkway and the scanner gates (light north_sodium)"
+  },
+  {
+    "Name": "2_6__default__hb_south",
+    "OwnerKind": "scene",
+    "Owner": "2_6",
+    "Variant": "default",
+    "Index": 2,
+    "Id": "hb_south",
+    "Location": {
+      "X": 220,
+      "Y": 2295,
+      "Z": 540
+    },
+    "RadiusCm": 760,
+    "Color": {
+      "R": 0.78,
+      "G": 0.43,
+      "B": 0.16
+    },
+    "Wrap": 0.25,
+    "HasDirection": false,
+    "Direction": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Falloff": 1.9,
+    "Note": "the south high-bay over the south walkway, guard_south's beat (baked only)"
+  },
+  {
+    "Name": "2_6__default__hb_lockers",
+    "OwnerKind": "scene",
+    "Owner": "2_6",
+    "Variant": "default",
+    "Index": 3,
+    "Id": "hb_lockers",
+    "Location": {
+      "X": 2100,
+      "Y": 100,
+      "Z": 540
+    },
+    "RadiusCm": 720,
+    "Color": {
+      "R": 0.34,
+      "G": 0.5,
+      "B": 0.46
+    },
+    "Wrap": 0.3,
+    "HasDirection": false,
+    "Direction": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Falloff": 1.9,
+    "Note": "a cold fluorescent-white fitting over the pallets by the locker room: the one cold high-bay"
+  },
+  {
+    "Name": "2_6__default__bay_lamp",
+    "OwnerKind": "scene",
+    "Owner": "2_6",
+    "Variant": "default",
+    "Index": 4,
+    "Id": "bay_lamp",
+    "Location": {
+      "X": 600,
+      "Y": 3750,
+      "Z": 440
+    },
+    "RadiusCm": 700,
+    "Color": {
+      "R": 1.25,
+      "G": 0.78,
+      "B": 0.38
+    },
+    "Wrap": 0.15,
+    "HasDirection": true,
+    "Direction": {
+      "X": 0,
+      "Y": -0.45,
+      "Z": -0.89
+    },
+    "Falloff": 1.6,
+    "Note": "the loading bay's wall lamp: the one warm pool on the concrete where Peter's phone lies (light bay_lamp)"
+  },
+  {
+    "Name": "2_6__default__desk_lamp",
+    "OwnerKind": "scene",
+    "Owner": "2_6",
+    "Variant": "default",
+    "Index": 5,
+    "Id": "desk_lamp",
+    "Location": {
+      "X": 2550,
+      "Y": 3490,
+      "Z": 110
+    },
+    "RadiusCm": 260,
+    "Color": {
+      "R": 1.6,
+      "G": 0.95,
+      "B": 0.45
+    },
+    "Wrap": 0.2,
+    "HasDirection": false,
+    "Direction": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Falloff": 1.6,
+    "Note": "the shipping office's desk lamp on the manifests (light desk_lamp)"
+  },
+  {
+    "Name": "2_6__default__exit_door",
+    "OwnerKind": "scene",
+    "Owner": "2_6",
+    "Variant": "default",
+    "Index": 6,
+    "Id": "exit_door",
+    "Location": {
+      "X": 25,
+      "Y": 0,
+      "Z": 245
+    },
+    "RadiusCm": 260,
+    "Color": {
+      "R": 0.08,
+      "G": 0.36,
+      "B": 0.16
+    },
+    "Wrap": 0.3,
+    "HasDirection": false,
+    "Direction": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Falloff": 1.8,
+    "Note": "the EXIT sign's green over the side door"
+  },
+  {
+    "Name": "2_6__default__exit_bay",
+    "OwnerKind": "scene",
+    "Owner": "2_6",
+    "Variant": "default",
+    "Index": 7,
+    "Id": "exit_bay",
+    "Location": {
+      "X": 600,
+      "Y": 3775,
+      "Z": 530
+    },
+    "RadiusCm": 240,
+    "Color": {
+      "R": 0.07,
+      "G": 0.3,
+      "B": 0.13
+    },
+    "Wrap": 0.3,
+    "HasDirection": false,
+    "Direction": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Falloff": 1.8,
+    "Note": "the EXIT sign's green over the bay shutters"
+  },
+  {
+    "Name": "2_6__default__rows_00",
+    "OwnerKind": "scene",
+    "Owner": "2_6",
+    "Variant": "default",
+    "Index": 8,
+    "Id": "rows_00",
+    "Location": {
+      "X": 650,
+      "Y": 700,
+      "Z": 190
+    },
+    "RadiusCm": 320,
+    "Color": {
+      "R": 0.07,
+      "G": 0.11,
+      "B": 0.13
+    },
+    "Wrap": 0.5,
+    "HasDirection": false,
+    "Direction": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Falloff": 2,
+    "Note": ""
+  },
+  {
+    "Name": "2_6__default__rows_01",
+    "OwnerKind": "scene",
+    "Owner": "2_6",
+    "Variant": "default",
+    "Index": 9,
+    "Id": "rows_01",
+    "Location": {
+      "X": 1300,
+      "Y": 700,
+      "Z": 190
+    },
+    "RadiusCm": 320,
+    "Color": {
+      "R": 0.07,
+      "G": 0.11,
+      "B": 0.13
+    },
+    "Wrap": 0.5,
+    "HasDirection": false,
+    "Direction": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Falloff": 2,
+    "Note": ""
+  },
+  {
+    "Name": "2_6__default__rows_02",
+    "OwnerKind": "scene",
+    "Owner": "2_6",
+    "Variant": "default",
+    "Index": 10,
+    "Id": "rows_02",
+    "Location": {
+      "X": 1950,
+      "Y": 700,
+      "Z": 190
+    },
+    "RadiusCm": 320,
+    "Color": {
+      "R": 0.07,
+      "G": 0.11,
+      "B": 0.13
+    },
+    "Wrap": 0.5,
+    "HasDirection": false,
+    "Direction": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Falloff": 2,
+    "Note": ""
+  },
+  {
+    "Name": "2_6__default__rows_03",
+    "OwnerKind": "scene",
+    "Owner": "2_6",
+    "Variant": "default",
+    "Index": 11,
+    "Id": "rows_03",
+    "Location": {
+      "X": 650,
+      "Y": 990,
+      "Z": 190
+    },
+    "RadiusCm": 320,
+    "Color": {
+      "R": 0.07,
+      "G": 0.11,
+      "B": 0.13
+    },
+    "Wrap": 0.5,
+    "HasDirection": false,
+    "Direction": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Falloff": 2,
+    "Note": ""
+  },
+  {
+    "Name": "2_6__default__rows_04",
+    "OwnerKind": "scene",
+    "Owner": "2_6",
+    "Variant": "default",
+    "Index": 12,
+    "Id": "rows_04",
+    "Location": {
+      "X": 1300,
+      "Y": 990,
+      "Z": 190
+    },
+    "RadiusCm": 320,
+    "Color": {
+      "R": 0.07,
+      "G": 0.11,
+      "B": 0.13
+    },
+    "Wrap": 0.5,
+    "HasDirection": false,
+    "Direction": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Falloff": 2,
+    "Note": ""
+  },
+  {
+    "Name": "2_6__default__rows_05",
+    "OwnerKind": "scene",
+    "Owner": "2_6",
+    "Variant": "default",
+    "Index": 13,
+    "Id": "rows_05",
+    "Location": {
+      "X": 1950,
+      "Y": 990,
+      "Z": 190
+    },
+    "RadiusCm": 320,
+    "Color": {
+      "R": 0.07,
+      "G": 0.11,
+      "B": 0.13
+    },
+    "Wrap": 0.5,
+    "HasDirection": false,
+    "Direction": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Falloff": 2,
+    "Note": ""
+  },
+  {
+    "Name": "2_6__default__rows_06",
+    "OwnerKind": "scene",
+    "Owner": "2_6",
+    "Variant": "default",
+    "Index": 14,
+    "Id": "rows_06",
+    "Location": {
+      "X": 650,
+      "Y": 1280,
+      "Z": 190
+    },
+    "RadiusCm": 320,
+    "Color": {
+      "R": 0.07,
+      "G": 0.11,
+      "B": 0.13
+    },
+    "Wrap": 0.5,
+    "HasDirection": false,
+    "Direction": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Falloff": 2,
+    "Note": ""
+  },
+  {
+    "Name": "2_6__default__rows_07",
+    "OwnerKind": "scene",
+    "Owner": "2_6",
+    "Variant": "default",
+    "Index": 15,
+    "Id": "rows_07",
+    "Location": {
+      "X": 1300,
+      "Y": 1280,
+      "Z": 190
+    },
+    "RadiusCm": 320,
+    "Color": {
+      "R": 0.07,
+      "G": 0.11,
+      "B": 0.13
+    },
+    "Wrap": 0.5,
+    "HasDirection": false,
+    "Direction": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Falloff": 2,
+    "Note": ""
+  },
+  {
+    "Name": "2_6__default__rows_08",
+    "OwnerKind": "scene",
+    "Owner": "2_6",
+    "Variant": "default",
+    "Index": 16,
+    "Id": "rows_08",
+    "Location": {
+      "X": 1950,
+      "Y": 1280,
+      "Z": 190
+    },
+    "RadiusCm": 320,
+    "Color": {
+      "R": 0.07,
+      "G": 0.11,
+      "B": 0.13
+    },
+    "Wrap": 0.5,
+    "HasDirection": false,
+    "Direction": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Falloff": 2,
+    "Note": ""
+  },
+  {
+    "Name": "2_6__default__rows_09",
+    "OwnerKind": "scene",
+    "Owner": "2_6",
+    "Variant": "default",
+    "Index": 17,
+    "Id": "rows_09",
+    "Location": {
+      "X": 650,
+      "Y": 1570,
+      "Z": 190
+    },
+    "RadiusCm": 320,
+    "Color": {
+      "R": 0.07,
+      "G": 0.11,
+      "B": 0.13
+    },
+    "Wrap": 0.5,
+    "HasDirection": false,
+    "Direction": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Falloff": 2,
+    "Note": ""
+  },
+  {
+    "Name": "2_6__default__rows_10",
+    "OwnerKind": "scene",
+    "Owner": "2_6",
+    "Variant": "default",
+    "Index": 18,
+    "Id": "rows_10",
+    "Location": {
+      "X": 1300,
+      "Y": 1570,
+      "Z": 190
+    },
+    "RadiusCm": 320,
+    "Color": {
+      "R": 0.07,
+      "G": 0.11,
+      "B": 0.13
+    },
+    "Wrap": 0.5,
+    "HasDirection": false,
+    "Direction": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Falloff": 2,
+    "Note": ""
+  },
+  {
+    "Name": "2_6__default__rows_11",
+    "OwnerKind": "scene",
+    "Owner": "2_6",
+    "Variant": "default",
+    "Index": 19,
+    "Id": "rows_11",
+    "Location": {
+      "X": 1950,
+      "Y": 1570,
+      "Z": 190
+    },
+    "RadiusCm": 320,
+    "Color": {
+      "R": 0.07,
+      "G": 0.11,
+      "B": 0.13
+    },
+    "Wrap": 0.5,
+    "HasDirection": false,
+    "Direction": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Falloff": 2,
+    "Note": ""
+  },
+  {
+    "Name": "2_6__default__rows_12",
+    "OwnerKind": "scene",
+    "Owner": "2_6",
+    "Variant": "default",
+    "Index": 20,
+    "Id": "rows_12",
+    "Location": {
+      "X": 650,
+      "Y": 1860,
+      "Z": 190
+    },
+    "RadiusCm": 320,
+    "Color": {
+      "R": 0.07,
+      "G": 0.11,
+      "B": 0.13
+    },
+    "Wrap": 0.5,
+    "HasDirection": false,
+    "Direction": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Falloff": 2,
+    "Note": ""
+  },
+  {
+    "Name": "2_6__default__rows_13",
+    "OwnerKind": "scene",
+    "Owner": "2_6",
+    "Variant": "default",
+    "Index": 21,
+    "Id": "rows_13",
+    "Location": {
+      "X": 1300,
+      "Y": 1860,
+      "Z": 190
+    },
+    "RadiusCm": 320,
+    "Color": {
+      "R": 0.07,
+      "G": 0.11,
+      "B": 0.13
+    },
+    "Wrap": 0.5,
+    "HasDirection": false,
+    "Direction": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Falloff": 2,
+    "Note": ""
+  },
+  {
+    "Name": "2_6__default__rows_14",
+    "OwnerKind": "scene",
+    "Owner": "2_6",
+    "Variant": "default",
+    "Index": 22,
+    "Id": "rows_14",
+    "Location": {
+      "X": 1950,
+      "Y": 1860,
+      "Z": 190
+    },
+    "RadiusCm": 320,
+    "Color": {
+      "R": 0.07,
+      "G": 0.11,
+      "B": 0.13
+    },
+    "Wrap": 0.5,
+    "HasDirection": false,
+    "Direction": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Falloff": 2,
+    "Note": ""
+  },
+  {
+    "Name": "2_6__default__rows_15",
+    "OwnerKind": "scene",
+    "Owner": "2_6",
+    "Variant": "default",
+    "Index": 23,
+    "Id": "rows_15",
+    "Location": {
+      "X": 650,
+      "Y": 2150,
+      "Z": 190
+    },
+    "RadiusCm": 320,
+    "Color": {
+      "R": 0.07,
+      "G": 0.11,
+      "B": 0.13
+    },
+    "Wrap": 0.5,
+    "HasDirection": false,
+    "Direction": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Falloff": 2,
+    "Note": ""
+  },
+  {
+    "Name": "2_6__default__rows_16",
+    "OwnerKind": "scene",
+    "Owner": "2_6",
+    "Variant": "default",
+    "Index": 24,
+    "Id": "rows_16",
+    "Location": {
+      "X": 1300,
+      "Y": 2150,
+      "Z": 190
+    },
+    "RadiusCm": 320,
+    "Color": {
+      "R": 0.07,
+      "G": 0.11,
+      "B": 0.13
+    },
+    "Wrap": 0.5,
+    "HasDirection": false,
+    "Direction": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Falloff": 2,
+    "Note": ""
+  },
+  {
+    "Name": "2_6__default__rows_17",
+    "OwnerKind": "scene",
+    "Owner": "2_6",
+    "Variant": "default",
+    "Index": 25,
+    "Id": "rows_17",
+    "Location": {
+      "X": 1950,
+      "Y": 2150,
+      "Z": 190
+    },
+    "RadiusCm": 320,
+    "Color": {
+      "R": 0.07,
+      "G": 0.11,
+      "B": 0.13
+    },
+    "Wrap": 0.5,
+    "HasDirection": false,
+    "Direction": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Falloff": 2,
+    "Note": ""
+  },
+  {
+    "Name": "2_6__default__rows_18",
+    "OwnerKind": "scene",
+    "Owner": "2_6",
+    "Variant": "default",
+    "Index": 26,
+    "Id": "rows_18",
+    "Location": {
+      "X": 650,
+      "Y": 2440,
+      "Z": 190
+    },
+    "RadiusCm": 320,
+    "Color": {
+      "R": 0.07,
+      "G": 0.11,
+      "B": 0.13
+    },
+    "Wrap": 0.5,
+    "HasDirection": false,
+    "Direction": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Falloff": 2,
+    "Note": ""
+  },
+  {
+    "Name": "2_6__default__rows_19",
+    "OwnerKind": "scene",
+    "Owner": "2_6",
+    "Variant": "default",
+    "Index": 27,
+    "Id": "rows_19",
+    "Location": {
+      "X": 1300,
+      "Y": 2440,
+      "Z": 190
+    },
+    "RadiusCm": 320,
+    "Color": {
+      "R": 0.07,
+      "G": 0.11,
+      "B": 0.13
+    },
+    "Wrap": 0.5,
+    "HasDirection": false,
+    "Direction": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Falloff": 2,
+    "Note": ""
+  },
+  {
+    "Name": "2_6__default__rows_20",
+    "OwnerKind": "scene",
+    "Owner": "2_6",
+    "Variant": "default",
+    "Index": 28,
+    "Id": "rows_20",
+    "Location": {
+      "X": 1950,
+      "Y": 2440,
+      "Z": 190
+    },
+    "RadiusCm": 320,
+    "Color": {
+      "R": 0.07,
+      "G": 0.11,
+      "B": 0.13
+    },
+    "Wrap": 0.5,
+    "HasDirection": false,
+    "Direction": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Falloff": 2,
+    "Note": ""
+  },
+  {
+    "Name": "2_6__default__rows_21",
+    "OwnerKind": "scene",
+    "Owner": "2_6",
+    "Variant": "default",
+    "Index": 29,
+    "Id": "rows_21",
+    "Location": {
+      "X": 650,
+      "Y": 2730,
+      "Z": 190
+    },
+    "RadiusCm": 320,
+    "Color": {
+      "R": 0.07,
+      "G": 0.11,
+      "B": 0.13
+    },
+    "Wrap": 0.5,
+    "HasDirection": false,
+    "Direction": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Falloff": 2,
+    "Note": ""
+  },
+  {
+    "Name": "2_6__default__rows_22",
+    "OwnerKind": "scene",
+    "Owner": "2_6",
+    "Variant": "default",
+    "Index": 30,
+    "Id": "rows_22",
+    "Location": {
+      "X": 1300,
+      "Y": 2730,
+      "Z": 190
+    },
+    "RadiusCm": 320,
+    "Color": {
+      "R": 0.07,
+      "G": 0.11,
+      "B": 0.13
+    },
+    "Wrap": 0.5,
+    "HasDirection": false,
+    "Direction": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Falloff": 2,
+    "Note": ""
+  },
+  {
+    "Name": "2_6__default__rows_23",
+    "OwnerKind": "scene",
+    "Owner": "2_6",
+    "Variant": "default",
+    "Index": 31,
+    "Id": "rows_23",
+    "Location": {
+      "X": 1950,
+      "Y": 2730,
+      "Z": 190
+    },
+    "RadiusCm": 320,
+    "Color": {
+      "R": 0.07,
+      "G": 0.11,
+      "B": 0.13
+    },
+    "Wrap": 0.5,
+    "HasDirection": false,
+    "Direction": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Falloff": 2,
+    "Note": "rows_*: each rail's screens' cold static spill on the suits and the floor around it (the static dies at the pickup; the bake stays: Unreal a dynamic light channel)"
+  },
+  {
     "Name": "flat__night__table_pool",
     "OwnerKind": "set",
     "Owner": "flat",

@@ -72,7 +72,7 @@ export interface PlayOptions {
    * A jump scare: goes around the gameplay ceiling (GAMEPLAY_CEIL_DB) straight
    * to the master, so it can land 6 dB and more above anything in play. The
    * output limiter and safety clipper (SAFETY_CEIL_DB) still catch stacked
-   * scares. Never ducked by speech. Use for the demo's three scares only.
+   * scares. Never ducked by speech. Use for the demo's four jump scares only.
    */
   scare?: boolean;
   /**
@@ -277,7 +277,7 @@ const THUMP_FROM = 0.45;
 const THUMP_FULL = 1.05;
 const THUMP_GAIN = 0.2;
 /**
- * Body peak control (round 6, headroom for the three jump scares): Leah's
+ * Body peak control (round 6, headroom for the jump scares): Leah's
  * own dry sounds (footsteps, thump, breath, wading) are summed through one
  * soft clipper (makeStepClipper) before the effects bus: linear below
  * STEP_KNEE_DB, then a tanh shoulder that never passes STEP_CEIL_DB (dBFS

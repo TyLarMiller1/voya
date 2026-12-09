@@ -228,5 +228,25 @@
     "Name": "2_5_take",
     "Text": "Take the dampener",
     "DisplaySeconds": 5
+  },
+  {
+    "Name": "2_6_office",
+    "Text": "Reach the shipping office",
+    "DisplaySeconds": 5
+  },
+  {
+    "Name": "2_6_manifests",
+    "Text": "Photograph the manifests",
+    "DisplaySeconds": 5
+  },
+  {
+    "Name": "2_6_ring",
+    "Text": "Follow the ringing",
+    "DisplaySeconds": 5
+  },
+  {
+    "Name": "2_6_phone",
+    "Text": "Pick up the phone",
+    "DisplaySeconds": 5
   }
 ]

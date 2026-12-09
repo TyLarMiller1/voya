@@ -126,10 +126,10 @@ describe('scares.json validation', () => {
     const d = fresh();
     // count from none: the story's own jump scares (1.7's window slam, ...) are set aside
     for (const [k, v] of Object.entries(d.scares!.scares)) if (v.jump && v.scene !== 'test_room') delete d.scares!.scares[k];
-    const story = d.scenes.order.filter((s) => s !== 'end').slice(0, 4);
+    const story = d.scenes.order.filter((s) => s !== 'end').slice(0, MAX_JUMP_SCARES + 1);
     story.forEach((s, i) => (d.scares!.scares[`j${i}`] = { kind: 'staticCutout', scene: s, jump: true }));
     expect(checkData(d, sceneModuleFiles()).errors.join('\n')).toMatch(/jump scares/);
-    delete d.scares!.scares.j3;
+    delete d.scares!.scares[`j${MAX_JUMP_SCARES}`];
     expect(checkData(d, sceneModuleFiles()).errors.join('\n')).not.toMatch(/jump scares/);
   });
 });
@@ -182,7 +182,7 @@ describe('screenFlash (Act 2: a picture held on a screen for a beat)', () => {
     expect(material.emissiveIntensity).toBeCloseTo(0.8);
   });
 
-  it("Act 2's screen beats are dread (no jump), and the demo keeps its three jumps", () => {
+  it("Act 2's screen beats are dread (no jump), and the demo keeps its four jumps", () => {
     const d = readGameData();
     for (const id of ['2_1_rep_face', '2_2_frozen_frame']) {
       const s = d.scares!.scares[id];

@@ -130,5 +130,71 @@
       "Z": 0
     },
     "RadiusCm": 90
+  },
+  {
+    "Name": "2_6__0",
+    "Scene": "2_6",
+    "Index": 0,
+    "Location": {
+      "X": 500,
+      "Y": 300,
+      "Z": 0
+    },
+    "RadiusCm": 320
+  },
+  {
+    "Name": "2_6__1",
+    "Scene": "2_6",
+    "Index": 1,
+    "Location": {
+      "X": 2320,
+      "Y": 1715,
+      "Z": 0
+    },
+    "RadiusCm": 340
+  },
+  {
+    "Name": "2_6__2",
+    "Scene": "2_6",
+    "Index": 2,
+    "Location": {
+      "X": 230,
+      "Y": 2295,
+      "Z": 0
+    },
+    "RadiusCm": 280
+  },
+  {
+    "Name": "2_6__3",
+    "Scene": "2_6",
+    "Index": 3,
+    "Location": {
+      "X": 2100,
+      "Y": 100,
+      "Z": 0
+    },
+    "RadiusCm": 260
+  },
+  {
+    "Name": "2_6__4",
+    "Scene": "2_6",
+    "Index": 4,
+    "Location": {
+      "X": 600,
+      "Y": 3560,
+      "Z": 0
+    },
+    "RadiusCm": 220
+  },
+  {
+    "Name": "2_6__5",
+    "Scene": "2_6",
+    "Index": 5,
+    "Location": {
+      "X": 2480,
+      "Y": 3490,
+      "Z": 0
+    },
+    "RadiusCm": 160
   }
 ]

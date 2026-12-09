@@ -355,6 +355,15 @@
           ]
         },
         {
+          "id": "test_scare_unfold",
+          "shape": "box",
+          "pos": [3.4, 1.3, -2.8],
+          "size": [1.4, 2.6, 1.2],
+          "once": true,
+          "if": { "flag": "test_scares" },
+          "actions": [{ "do": "scare", "id": "test_unfold" }]
+        },
+        {
           "id": "test_scare_screen",
           "shape": "box",
           "pos": [0, 1.3, -3.4],
@@ -6695,7 +6704,1849 @@
     },
     "2_6": {
       "title": "Depot Nine",
-      "module": null
+      "module": "depotNine",
+      "roomTone": 0.6,
+      "reverb": "corridor",
+      "fadeIn": 1.2,
+      "fadeOut": 0.8,
+      "environment": {
+        "background": "#06080a",
+        "fog": {
+          "color": "#07090b",
+          "near": 6.0,
+          "far": 30.0
+        },
+        "ambient": {
+          "color": "#2c3842",
+          "intensity": 0.36
+        }
+      },
+      "suit": {
+        "on": false,
+        "strength": 0.5
+      },
+      "spawns": {
+        "default": {
+          "pos": [
+            -0.05,
+            0,
+            -1.5
+          ],
+          "yaw": -50
+        },
+        "office": {
+          "pos": [
+            31.3,
+            0,
+            -21.5
+          ],
+          "yaw": -45
+        }
+      },
+      "objective": "2_6_office",
+      "lights": [
+        {
+          "id": "west_sodium",
+          "type": "point",
+          "color": "#ffa050",
+          "intensity": 5.5,
+          "pos": [
+            3.0,
+            5.45,
+            -5.0
+          ],
+          "range": 10,
+          "note": "the west high-bay (sets.json depot_nine hb_west, its lamp 1.6 m under the roof): the guards and her hands in its pool"
+        },
+        {
+          "id": "north_sodium",
+          "type": "point",
+          "color": "#ffa050",
+          "intensity": 5.5,
+          "pos": [
+            17.15,
+            5.45,
+            -23.0
+          ],
+          "range": 10,
+          "note": "the north high-bay (hb_north) over the north walkway"
+        },
+        {
+          "id": "bay_lamp",
+          "type": "spot",
+          "color": "#ffb066",
+          "intensity": 9,
+          "pos": [
+            37.55,
+            4.45,
+            -6.0
+          ],
+          "target": [
+            35.6,
+            0.0,
+            -6.0
+          ],
+          "range": 9,
+          "angle": 38,
+          "penumbra": 0.55,
+          "note": "the loading bay's wall lamp (bay_light) down onto Peter's phone: what lights the eater behind her"
+        },
+        {
+          "id": "desk_lamp",
+          "type": "point",
+          "color": "#ffc078",
+          "intensity": 1.1,
+          "pos": [
+            34.9,
+            1.12,
+            -25.5
+          ],
+          "range": 2.8,
+          "note": "the shipping office's desk lamp on the manifests"
+        }
+      ],
+      "bake": [
+        {
+          "id": "hb_west",
+          "pos": [
+            3.0,
+            5.4,
+            -5.0
+          ],
+          "radius": 8.6,
+          "color": [
+            0.95,
+            0.52,
+            0.19
+          ],
+          "wrap": 0.25,
+          "pow": 1.8,
+          "note": "the west high-bay's sodium pool by the side door (light west_sodium is its real part)"
+        },
+        {
+          "id": "hb_north",
+          "pos": [
+            17.15,
+            5.4,
+            -23.0
+          ],
+          "radius": 8.6,
+          "color": [
+            0.95,
+            0.52,
+            0.19
+          ],
+          "wrap": 0.25,
+          "pow": 1.8,
+          "note": "the north high-bay over the north walkway and the scanner gates (light north_sodium)"
+        },
+        {
+          "id": "hb_south",
+          "pos": [
+            22.95,
+            5.4,
+            -2.2
+          ],
+          "radius": 7.6,
+          "color": [
+            0.78,
+            0.43,
+            0.16
+          ],
+          "wrap": 0.25,
+          "pow": 1.9,
+          "note": "the south high-bay over the south walkway, guard_south's beat (baked only)"
+        },
+        {
+          "id": "hb_lockers",
+          "pos": [
+            1.0,
+            5.4,
+            -21.0
+          ],
+          "radius": 7.2,
+          "color": [
+            0.34,
+            0.5,
+            0.46
+          ],
+          "wrap": 0.3,
+          "pow": 1.9,
+          "note": "a cold fluorescent-white fitting over the pallets by the locker room: the one cold high-bay"
+        },
+        {
+          "id": "bay_lamp",
+          "pos": [
+            37.5,
+            4.4,
+            -6.0
+          ],
+          "radius": 7.0,
+          "color": [
+            1.25,
+            0.78,
+            0.38
+          ],
+          "wrap": 0.15,
+          "pow": 1.6,
+          "dir": [
+            -0.45,
+            -0.89,
+            0.0
+          ],
+          "note": "the loading bay's wall lamp: the one warm pool on the concrete where Peter's phone lies (light bay_lamp)"
+        },
+        {
+          "id": "desk_lamp",
+          "pos": [
+            34.9,
+            1.1,
+            -25.5
+          ],
+          "radius": 2.6,
+          "color": [
+            1.6,
+            0.95,
+            0.45
+          ],
+          "wrap": 0.2,
+          "pow": 1.6,
+          "note": "the shipping office's desk lamp on the manifests (light desk_lamp)"
+        },
+        {
+          "id": "exit_door",
+          "pos": [
+            0.0,
+            2.45,
+            -0.25
+          ],
+          "radius": 2.6,
+          "color": [
+            0.08,
+            0.36,
+            0.16
+          ],
+          "wrap": 0.3,
+          "pow": 1.8,
+          "note": "the EXIT sign's green over the side door"
+        },
+        {
+          "id": "exit_bay",
+          "pos": [
+            37.75,
+            5.3,
+            -6.0
+          ],
+          "radius": 2.4,
+          "color": [
+            0.07,
+            0.3,
+            0.13
+          ],
+          "wrap": 0.3,
+          "pow": 1.8,
+          "note": "the EXIT sign's green over the bay shutters"
+        },
+        {
+          "id": "rows_00",
+          "pos": [
+            7.0,
+            1.9,
+            -6.5
+          ],
+          "radius": 3.2,
+          "color": [
+            0.07,
+            0.11,
+            0.13
+          ],
+          "wrap": 0.5,
+          "pow": 2.0
+        },
+        {
+          "id": "rows_01",
+          "pos": [
+            7.0,
+            1.9,
+            -13.0
+          ],
+          "radius": 3.2,
+          "color": [
+            0.07,
+            0.11,
+            0.13
+          ],
+          "wrap": 0.5,
+          "pow": 2.0
+        },
+        {
+          "id": "rows_02",
+          "pos": [
+            7.0,
+            1.9,
+            -19.5
+          ],
+          "radius": 3.2,
+          "color": [
+            0.07,
+            0.11,
+            0.13
+          ],
+          "wrap": 0.5,
+          "pow": 2.0
+        },
+        {
+          "id": "rows_03",
+          "pos": [
+            9.9,
+            1.9,
+            -6.5
+          ],
+          "radius": 3.2,
+          "color": [
+            0.07,
+            0.11,
+            0.13
+          ],
+          "wrap": 0.5,
+          "pow": 2.0
+        },
+        {
+          "id": "rows_04",
+          "pos": [
+            9.9,
+            1.9,
+            -13.0
+          ],
+          "radius": 3.2,
+          "color": [
+            0.07,
+            0.11,
+            0.13
+          ],
+          "wrap": 0.5,
+          "pow": 2.0
+        },
+        {
+          "id": "rows_05",
+          "pos": [
+            9.9,
+            1.9,
+            -19.5
+          ],
+          "radius": 3.2,
+          "color": [
+            0.07,
+            0.11,
+            0.13
+          ],
+          "wrap": 0.5,
+          "pow": 2.0
+        },
+        {
+          "id": "rows_06",
+          "pos": [
+            12.8,
+            1.9,
+            -6.5
+          ],
+          "radius": 3.2,
+          "color": [
+            0.07,
+            0.11,
+            0.13
+          ],
+          "wrap": 0.5,
+          "pow": 2.0
+        },
+        {
+          "id": "rows_07",
+          "pos": [
+            12.8,
+            1.9,
+            -13.0
+          ],
+          "radius": 3.2,
+          "color": [
+            0.07,
+            0.11,
+            0.13
+          ],
+          "wrap": 0.5,
+          "pow": 2.0
+        },
+        {
+          "id": "rows_08",
+          "pos": [
+            12.8,
+            1.9,
+            -19.5
+          ],
+          "radius": 3.2,
+          "color": [
+            0.07,
+            0.11,
+            0.13
+          ],
+          "wrap": 0.5,
+          "pow": 2.0
+        },
+        {
+          "id": "rows_09",
+          "pos": [
+            15.7,
+            1.9,
+            -6.5
+          ],
+          "radius": 3.2,
+          "color": [
+            0.07,
+            0.11,
+            0.13
+          ],
+          "wrap": 0.5,
+          "pow": 2.0
+        },
+        {
+          "id": "rows_10",
+          "pos": [
+            15.7,
+            1.9,
+            -13.0
+          ],
+          "radius": 3.2,
+          "color": [
+            0.07,
+            0.11,
+            0.13
+          ],
+          "wrap": 0.5,
+          "pow": 2.0
+        },
+        {
+          "id": "rows_11",
+          "pos": [
+            15.7,
+            1.9,
+            -19.5
+          ],
+          "radius": 3.2,
+          "color": [
+            0.07,
+            0.11,
+            0.13
+          ],
+          "wrap": 0.5,
+          "pow": 2.0
+        },
+        {
+          "id": "rows_12",
+          "pos": [
+            18.6,
+            1.9,
+            -6.5
+          ],
+          "radius": 3.2,
+          "color": [
+            0.07,
+            0.11,
+            0.13
+          ],
+          "wrap": 0.5,
+          "pow": 2.0
+        },
+        {
+          "id": "rows_13",
+          "pos": [
+            18.6,
+            1.9,
+            -13.0
+          ],
+          "radius": 3.2,
+          "color": [
+            0.07,
+            0.11,
+            0.13
+          ],
+          "wrap": 0.5,
+          "pow": 2.0
+        },
+        {
+          "id": "rows_14",
+          "pos": [
+            18.6,
+            1.9,
+            -19.5
+          ],
+          "radius": 3.2,
+          "color": [
+            0.07,
+            0.11,
+            0.13
+          ],
+          "wrap": 0.5,
+          "pow": 2.0
+        },
+        {
+          "id": "rows_15",
+          "pos": [
+            21.5,
+            1.9,
+            -6.5
+          ],
+          "radius": 3.2,
+          "color": [
+            0.07,
+            0.11,
+            0.13
+          ],
+          "wrap": 0.5,
+          "pow": 2.0
+        },
+        {
+          "id": "rows_16",
+          "pos": [
+            21.5,
+            1.9,
+            -13.0
+          ],
+          "radius": 3.2,
+          "color": [
+            0.07,
+            0.11,
+            0.13
+          ],
+          "wrap": 0.5,
+          "pow": 2.0
+        },
+        {
+          "id": "rows_17",
+          "pos": [
+            21.5,
+            1.9,
+            -19.5
+          ],
+          "radius": 3.2,
+          "color": [
+            0.07,
+            0.11,
+            0.13
+          ],
+          "wrap": 0.5,
+          "pow": 2.0
+        },
+        {
+          "id": "rows_18",
+          "pos": [
+            24.4,
+            1.9,
+            -6.5
+          ],
+          "radius": 3.2,
+          "color": [
+            0.07,
+            0.11,
+            0.13
+          ],
+          "wrap": 0.5,
+          "pow": 2.0
+        },
+        {
+          "id": "rows_19",
+          "pos": [
+            24.4,
+            1.9,
+            -13.0
+          ],
+          "radius": 3.2,
+          "color": [
+            0.07,
+            0.11,
+            0.13
+          ],
+          "wrap": 0.5,
+          "pow": 2.0
+        },
+        {
+          "id": "rows_20",
+          "pos": [
+            24.4,
+            1.9,
+            -19.5
+          ],
+          "radius": 3.2,
+          "color": [
+            0.07,
+            0.11,
+            0.13
+          ],
+          "wrap": 0.5,
+          "pow": 2.0
+        },
+        {
+          "id": "rows_21",
+          "pos": [
+            27.3,
+            1.9,
+            -6.5
+          ],
+          "radius": 3.2,
+          "color": [
+            0.07,
+            0.11,
+            0.13
+          ],
+          "wrap": 0.5,
+          "pow": 2.0
+        },
+        {
+          "id": "rows_22",
+          "pos": [
+            27.3,
+            1.9,
+            -13.0
+          ],
+          "radius": 3.2,
+          "color": [
+            0.07,
+            0.11,
+            0.13
+          ],
+          "wrap": 0.5,
+          "pow": 2.0
+        },
+        {
+          "id": "rows_23",
+          "pos": [
+            27.3,
+            1.9,
+            -19.5
+          ],
+          "radius": 3.2,
+          "color": [
+            0.07,
+            0.11,
+            0.13
+          ],
+          "wrap": 0.5,
+          "pow": 2.0,
+          "note": "rows_*: each rail's screens' cold static spill on the suits and the floor around it (the static dies at the pickup; the bake stays: Unreal a dynamic light channel)"
+        }
+      ],
+      "glows": [
+        {
+          "id": "pools",
+          "color": "#ff9a48",
+          "opacity": 0.2,
+          "falloff": "radial",
+          "fogFloor": 0.1,
+          "quads": [
+            {
+              "size": [
+                7.2,
+                7.2
+              ],
+              "pos": [
+                3.0,
+                0.012,
+                -5.0
+              ],
+              "rx": -90,
+              "c": 1.0
+            },
+            {
+              "size": [
+                7.6,
+                7.2
+              ],
+              "pos": [
+                17.15,
+                0.012,
+                -23.6
+              ],
+              "rx": -90,
+              "c": 1.0
+            },
+            {
+              "size": [
+                6.4,
+                4.6
+              ],
+              "pos": [
+                22.95,
+                0.012,
+                -2.3
+              ],
+              "rx": -90,
+              "c": 0.8
+            }
+          ],
+          "note": "the sodium pools under the working high-bays"
+        },
+        {
+          "id": "cold_pool",
+          "color": "#9fc4bc",
+          "opacity": 0.12,
+          "falloff": "radial",
+          "quads": [
+            {
+              "size": [
+                6.0,
+                6.0
+              ],
+              "pos": [
+                1.0,
+                0.012,
+                -21.0
+              ],
+              "rx": -90
+            }
+          ],
+          "note": "the cold high-bay's pool by the locker room"
+        },
+        {
+          "id": "bay_pool",
+          "color": "#ffb066",
+          "opacity": 0.3,
+          "falloff": "radial",
+          "fogFloor": 0.2,
+          "quads": [
+            {
+              "size": [
+                4.4,
+                4.0
+              ],
+              "pos": [
+                35.7,
+                0.013,
+                -6.0
+              ],
+              "rx": -90
+            }
+          ],
+          "note": "the bay lamp's pool on the concrete, Peter's phone at its heart"
+        },
+        {
+          "id": "desk_pool",
+          "color": "#ffc078",
+          "opacity": 0.22,
+          "falloff": "radial",
+          "quads": [
+            {
+              "size": [
+                1.4,
+                0.9
+              ],
+              "pos": [
+                34.9,
+                0.762,
+                -25.3
+              ],
+              "rx": -90
+            }
+          ],
+          "note": "the desk lamp's light on the manifests"
+        },
+        {
+          "id": "rows_spill",
+          "color": "#7fa4b4",
+          "opacity": 0.07,
+          "falloff": "radial",
+          "quads": [
+            {
+              "size": [
+                5.6,
+                2.2
+              ],
+              "pos": [
+                7.0,
+                0.011,
+                -6.5
+              ],
+              "rx": -90,
+              "ry": 90
+            },
+            {
+              "size": [
+                5.6,
+                2.2
+              ],
+              "pos": [
+                7.0,
+                0.011,
+                -13.0
+              ],
+              "rx": -90,
+              "ry": 90
+            },
+            {
+              "size": [
+                5.6,
+                2.2
+              ],
+              "pos": [
+                7.0,
+                0.011,
+                -19.5
+              ],
+              "rx": -90,
+              "ry": 90
+            },
+            {
+              "size": [
+                5.6,
+                2.2
+              ],
+              "pos": [
+                9.9,
+                0.011,
+                -6.5
+              ],
+              "rx": -90,
+              "ry": 90
+            },
+            {
+              "size": [
+                5.6,
+                2.2
+              ],
+              "pos": [
+                9.9,
+                0.011,
+                -13.0
+              ],
+              "rx": -90,
+              "ry": 90
+            },
+            {
+              "size": [
+                5.6,
+                2.2
+              ],
+              "pos": [
+                9.9,
+                0.011,
+                -19.5
+              ],
+              "rx": -90,
+              "ry": 90
+            },
+            {
+              "size": [
+                5.6,
+                2.2
+              ],
+              "pos": [
+                12.8,
+                0.011,
+                -6.5
+              ],
+              "rx": -90,
+              "ry": 90
+            },
+            {
+              "size": [
+                5.6,
+                2.2
+              ],
+              "pos": [
+                12.8,
+                0.011,
+                -13.0
+              ],
+              "rx": -90,
+              "ry": 90
+            },
+            {
+              "size": [
+                5.6,
+                2.2
+              ],
+              "pos": [
+                12.8,
+                0.011,
+                -19.5
+              ],
+              "rx": -90,
+              "ry": 90
+            },
+            {
+              "size": [
+                5.6,
+                2.2
+              ],
+              "pos": [
+                15.7,
+                0.011,
+                -6.5
+              ],
+              "rx": -90,
+              "ry": 90
+            },
+            {
+              "size": [
+                5.6,
+                2.2
+              ],
+              "pos": [
+                15.7,
+                0.011,
+                -13.0
+              ],
+              "rx": -90,
+              "ry": 90
+            },
+            {
+              "size": [
+                5.6,
+                2.2
+              ],
+              "pos": [
+                15.7,
+                0.011,
+                -19.5
+              ],
+              "rx": -90,
+              "ry": 90
+            },
+            {
+              "size": [
+                5.6,
+                2.2
+              ],
+              "pos": [
+                18.6,
+                0.011,
+                -6.5
+              ],
+              "rx": -90,
+              "ry": 90
+            },
+            {
+              "size": [
+                5.6,
+                2.2
+              ],
+              "pos": [
+                18.6,
+                0.011,
+                -13.0
+              ],
+              "rx": -90,
+              "ry": 90
+            },
+            {
+              "size": [
+                5.6,
+                2.2
+              ],
+              "pos": [
+                18.6,
+                0.011,
+                -19.5
+              ],
+              "rx": -90,
+              "ry": 90
+            },
+            {
+              "size": [
+                5.6,
+                2.2
+              ],
+              "pos": [
+                21.5,
+                0.011,
+                -6.5
+              ],
+              "rx": -90,
+              "ry": 90
+            },
+            {
+              "size": [
+                5.6,
+                2.2
+              ],
+              "pos": [
+                21.5,
+                0.011,
+                -13.0
+              ],
+              "rx": -90,
+              "ry": 90
+            },
+            {
+              "size": [
+                5.6,
+                2.2
+              ],
+              "pos": [
+                21.5,
+                0.011,
+                -19.5
+              ],
+              "rx": -90,
+              "ry": 90
+            },
+            {
+              "size": [
+                5.6,
+                2.2
+              ],
+              "pos": [
+                24.4,
+                0.011,
+                -6.5
+              ],
+              "rx": -90,
+              "ry": 90
+            },
+            {
+              "size": [
+                5.6,
+                2.2
+              ],
+              "pos": [
+                24.4,
+                0.011,
+                -13.0
+              ],
+              "rx": -90,
+              "ry": 90
+            },
+            {
+              "size": [
+                5.6,
+                2.2
+              ],
+              "pos": [
+                24.4,
+                0.011,
+                -19.5
+              ],
+              "rx": -90,
+              "ry": 90
+            },
+            {
+              "size": [
+                5.6,
+                2.2
+              ],
+              "pos": [
+                27.3,
+                0.011,
+                -6.5
+              ],
+              "rx": -90,
+              "ry": 90
+            },
+            {
+              "size": [
+                5.6,
+                2.2
+              ],
+              "pos": [
+                27.3,
+                0.011,
+                -13.0
+              ],
+              "rx": -90,
+              "ry": 90
+            },
+            {
+              "size": [
+                5.6,
+                2.2
+              ],
+              "pos": [
+                27.3,
+                0.011,
+                -19.5
+              ],
+              "rx": -90,
+              "ry": 90
+            }
+          ],
+          "note": "the screens' cold flicker on the floor under every rail (taken down at once at the pickup)"
+        }
+      ],
+      "sounds": {
+        "hiss_west": {
+          "sound": "amb.2_6.hiss.rows",
+          "pos": [
+            11.35,
+            2.0,
+            -9.75
+          ],
+          "volume": 0.3,
+          "refDistance": 4,
+          "loop": true,
+          "note": "the rows' synced static, west half (one of three layers that build the hall's hiss)"
+        },
+        "hiss_east": {
+          "sound": "amb.2_6.hiss.rows",
+          "pos": [
+            23.0,
+            2.0,
+            -16.25
+          ],
+          "volume": 0.3,
+          "refDistance": 4,
+          "loop": true,
+          "note": "the rows' synced static, east half"
+        },
+        "hiss_mid": {
+          "sound": "amb.2_6.hiss.near",
+          "pos": [
+            17.15,
+            1.9,
+            -6.5
+          ],
+          "volume": 0.16,
+          "refDistance": 2.5,
+          "loop": true,
+          "note": "the nearer, flatter hiss between the middle rails"
+        },
+        "hiss_store": {
+          "sound": "amb.2_6.hiss.store",
+          "pos": [
+            18.0,
+            2.0,
+            -38.0
+          ],
+          "volume": 0.4,
+          "refDistance": 8,
+          "loop": true,
+          "note": "thousands more in the store beyond the fence: a far wash"
+        },
+        "charge_a": {
+          "sound": "amb.2_6.charge",
+          "pos": [
+            6.0,
+            1.5,
+            -25.2
+          ],
+          "volume": 0.1,
+          "refDistance": 2,
+          "loop": true,
+          "note": "a charge cabinet's mains hum"
+        },
+        "charge_b": {
+          "sound": "amb.2_6.charge",
+          "pos": [
+            28.5,
+            1.5,
+            -25.2
+          ],
+          "volume": 0.1,
+          "refDistance": 2,
+          "loop": true,
+          "note": "a charge cabinet's mains hum"
+        },
+        "charge_c": {
+          "sound": "amb.2_6.charge",
+          "pos": [
+            25.08,
+            1.5,
+            -19.5
+          ],
+          "volume": 0.1,
+          "refDistance": 2,
+          "loop": true,
+          "note": "a charge cabinet's mains hum"
+        },
+        "yard": {
+          "sound": "amb.2_6.yard",
+          "pos": [
+            0.0,
+            1.6,
+            1.6
+          ],
+          "volume": 0.22,
+          "refDistance": 3,
+          "loop": true,
+          "note": "the yard's wind outside the side door (falls away as it shuts: the scene's own level)"
+        },
+        "badge": {
+          "sound": "sfx.2_6.badge",
+          "pos": [
+            0.85,
+            1.3,
+            -0.05
+          ],
+          "volume": 0.8,
+          "refDistance": 2,
+          "note": "Peter's badge on the reader"
+        },
+        "door_open": {
+          "sound": "sfx.2_6.door.open",
+          "pos": [
+            0.0,
+            1.2,
+            -0.1
+          ],
+          "volume": 0.7,
+          "refDistance": 2,
+          "note": "the side door pushed open"
+        },
+        "door_shut": {
+          "sound": "sfx.2_6.door.shut",
+          "pos": [
+            0.0,
+            1.2,
+            -0.1
+          ],
+          "volume": 0.6,
+          "refDistance": 2,
+          "note": "the closer pulls it shut behind her"
+        },
+        "ring": {
+          "sound": "sfx.2_6.ring",
+          "pos": [
+            35.6,
+            0.05,
+            -6.0
+          ],
+          "volume": 1.0,
+          "refDistance": 3,
+          "loop": true,
+          "note": "Peter's ringtone from his phone on the bay floor"
+        }
+      },
+      "marks": {
+        "scan_a": {
+          "pos": [
+            8.45,
+            0,
+            -3.55
+          ],
+          "yaw": 180,
+          "model": "model.depot.scannergate",
+          "note": "scanner_a's base centre: its field faces north into aisle 1 (watcher scan_a)"
+        },
+        "scan_b": {
+          "pos": [
+            17.15,
+            0,
+            -22.45
+          ],
+          "yaw": 0,
+          "model": "model.depot.scannergate",
+          "note": "scanner_b: faces south into aisle 4"
+        },
+        "scan_c": {
+          "pos": [
+            22.95,
+            0,
+            -3.55
+          ],
+          "yaw": 180,
+          "model": "model.depot.scannergate",
+          "note": "scanner_c: faces north into aisle 6"
+        },
+        "scan_d": {
+          "pos": [
+            11.35,
+            0,
+            -22.45
+          ],
+          "yaw": 0,
+          "model": "model.depot.scannergate",
+          "note": "scanner_d: faces south into aisle 2"
+        },
+        "bay_phone": {
+          "pos": [
+            35.6,
+            0.025,
+            -6.0
+          ],
+          "yaw": 70,
+          "model": "model.apt.phone",
+          "note": "Peter's phone face up on the concrete in the bay lamp's pool (its screen: LEAH); lifted 2.5 cm so the floor's snapped polygons never swallow its 2 cm body"
+        }
+      },
+      "paths": {
+        "patrol_south": {
+          "model": "model.depot_guard",
+          "points": [
+            [
+              11.0,
+              0,
+              -2.0
+            ],
+            [
+              28.5,
+              0,
+              -2.0
+            ]
+          ],
+          "speed": 0.86
+        },
+        "patrol_north": {
+          "model": "model.depot_guard",
+          "points": [
+            [
+              27.6,
+              0,
+              -24.3
+            ],
+            [
+              8.0,
+              0,
+              -24.3
+            ]
+          ],
+          "speed": 0.86
+        },
+        "patrol_rows": {
+          "model": "model.depot_guard",
+          "points": [
+            [
+              20.6,
+              0,
+              -2.9
+            ],
+            [
+              20.6,
+              0,
+              -16.25
+            ],
+            [
+              25.85,
+              0,
+              -16.25
+            ],
+            [
+              25.85,
+              0,
+              -2.9
+            ]
+          ],
+          "speed": 0.86
+        }
+      },
+      "triggers": [
+        {
+          "id": "2_6_office",
+          "shape": "box",
+          "pos": [
+            34.0,
+            1.2,
+            -22.0
+          ],
+          "size": [
+            7.4,
+            2.4,
+            7.4
+          ],
+          "once": true,
+          "if": {
+            "not": {
+              "flag": "2_6_photographed"
+            }
+          },
+          "actions": [
+            {
+              "do": "objective",
+              "id": "2_6_manifests"
+            },
+            {
+              "do": "checkpoint",
+              "id": "2_6_office",
+              "spawn": "office"
+            }
+          ]
+        }
+      ],
+      "interactables": [
+        {
+          "id": "2_6_office_door",
+          "pos": [
+            29.95,
+            1.05,
+            -21.45
+          ],
+          "radius": 0.45,
+          "prompt": "Open",
+          "sound": "sfx.2_6.door.open",
+          "if": {
+            "not": {
+              "flag": "2_6_office_open"
+            }
+          },
+          "actions": [
+            {
+              "do": "flag",
+              "key": "2_6_office_open",
+              "value": true
+            },
+            {
+              "do": "emit",
+              "event": "2_6.office_door"
+            }
+          ]
+        },
+        {
+          "id": "2_6_manifests",
+          "pos": [
+            34.95,
+            0.8,
+            -25.15
+          ],
+          "radius": 0.4,
+          "prompt": "Photograph",
+          "if": {
+            "all": [
+              {
+                "not": {
+                  "flag": "2_6_photographed"
+                }
+              },
+              {
+                "not": {
+                  "flag": "2_6_photo"
+                }
+              }
+            ]
+          },
+          "actions": [
+            {
+              "do": "flag",
+              "key": "2_6_photo",
+              "value": true
+            },
+            {
+              "do": "emit",
+              "event": "2_6.photo"
+            }
+          ]
+        },
+        {
+          "id": "2_6_locker",
+          "pos": [
+            -1.38,
+            1.1,
+            -14.6
+          ],
+          "radius": 0.3,
+          "prompt": "Open",
+          "sound": "sfx.2_6.locker",
+          "if": {
+            "not": {
+              "flag": "2_6_locker_open"
+            }
+          },
+          "actions": [
+            {
+              "do": "flag",
+              "key": "2_6_locker_open",
+              "value": true
+            },
+            {
+              "do": "emit",
+              "event": "2_6.locker"
+            }
+          ]
+        },
+        {
+          "id": "2_6_note",
+          "pos": [
+            -1.62,
+            1.52,
+            -14.6
+          ],
+          "radius": 0.3,
+          "prompt": "Read",
+          "if": {
+            "flag": "2_6_locker_open"
+          },
+          "actions": [
+            {
+              "do": "flag",
+              "key": "2_6_note_read",
+              "value": true
+            },
+            {
+              "do": "emit",
+              "event": "2_6.note"
+            }
+          ]
+        },
+        {
+          "id": "2_6_phone",
+          "at": "bay_phone",
+          "offset": [
+            0.0,
+            0.03,
+            0.0
+          ],
+          "radius": 0.3,
+          "prompt": "Pick up",
+          "if": {
+            "all": [
+              {
+                "flag": "2_6_ringing"
+              },
+              {
+                "not": {
+                  "flag": "2_6_picked"
+                }
+              }
+            ]
+          },
+          "actions": [
+            {
+              "do": "flag",
+              "key": "2_6_picked",
+              "value": true
+            },
+            {
+              "do": "emit",
+              "event": "2_6.pickup"
+            }
+          ]
+        }
+      ],
+      "lightZones": [
+        {
+          "pos": [
+            3.0,
+            0,
+            -5.0
+          ],
+          "radius": 3.2
+        },
+        {
+          "pos": [
+            17.15,
+            0,
+            -23.2
+          ],
+          "radius": 3.4
+        },
+        {
+          "pos": [
+            22.95,
+            0,
+            -2.3
+          ],
+          "radius": 2.8
+        },
+        {
+          "pos": [
+            1.0,
+            0,
+            -21.0
+          ],
+          "radius": 2.6
+        },
+        {
+          "pos": [
+            35.6,
+            0,
+            -6.0
+          ],
+          "radius": 2.2
+        },
+        {
+          "pos": [
+            34.9,
+            0,
+            -24.8
+          ],
+          "radius": 1.6
+        }
+      ],
+      "stealth": {
+        "flag": "2_6_watch",
+        "restart": "default",
+        "note": "Depot Nine's watch: three suited guards on their beats (the south walkway, the north walkway, a loop down aisles 5 and 7 and the cross aisle) and four scanner gates at aisle mouths; armed once she is inside (flag 2_6_watch), off at the pickup",
+        "watchers": {
+          "guard_south": {
+            "kind": "guard",
+            "path": "patrol_south",
+            "cone": 70,
+            "range": 8,
+            "sweep": {
+              "deg": 30,
+              "period": 7
+            },
+            "torch": {
+              "cone": 24,
+              "range": 6.5
+            },
+            "pause": 2.5,
+            "model": "model.depot_guard",
+            "note": "the south walkway, east from the side door's light to the bay and back through the south high-bay's pool"
+          },
+          "guard_north": {
+            "kind": "guard",
+            "path": "patrol_north",
+            "cone": 70,
+            "range": 8,
+            "sweep": {
+              "deg": 30,
+              "period": 7
+            },
+            "torch": {
+              "cone": 24,
+              "range": 6.5
+            },
+            "pause": 3.0,
+            "model": "model.depot_guard",
+            "note": "the north walkway under the north high-bay, past the scanner gates' backs: the way to the office for one who waits for its back"
+          },
+          "guard_rows": {
+            "kind": "guard",
+            "path": "patrol_rows",
+            "cone": 70,
+            "range": 7.5,
+            "sweep": {
+              "deg": 30,
+              "period": 7
+            },
+            "torch": {
+              "cone": 24,
+              "range": 6.5
+            },
+            "pause": 2.0,
+            "model": "model.depot_guard",
+            "note": "down aisle 5, along the second cross aisle, up aisle 7 and back along the south walkway"
+          },
+          "scan_a": {
+            "kind": "scanner",
+            "at": "scan_a",
+            "height": 2.4,
+            "cone": 70,
+            "range": 3.2,
+            "sweep": {
+              "deg": 50,
+              "period": 4
+            },
+            "note": "scanner_a at aisle 1's south mouth, reading north up the aisle"
+          },
+          "scan_b": {
+            "kind": "scanner",
+            "at": "scan_b",
+            "height": 2.4,
+            "cone": 70,
+            "range": 3.2,
+            "sweep": {
+              "deg": 50,
+              "period": 4
+            },
+            "note": "scanner_b at aisle 4's north mouth, reading south"
+          },
+          "scan_c": {
+            "kind": "scanner",
+            "at": "scan_c",
+            "height": 2.4,
+            "cone": 70,
+            "range": 3.2,
+            "sweep": {
+              "deg": 50,
+              "period": 4
+            },
+            "note": "scanner_c at aisle 6's south mouth, reading north"
+          },
+          "scan_d": {
+            "kind": "scanner",
+            "at": "scan_d",
+            "height": 2.4,
+            "cone": 70,
+            "range": 3.2,
+            "sweep": {
+              "deg": 50,
+              "period": 4
+            },
+            "note": "scanner_d at aisle 2's north mouth, reading south"
+          }
+        },
+        "dampener": {
+          "flag": "2_5_has_dampener",
+          "charge": 25,
+          "recharge": 0.15,
+          "low": 0.25,
+          "minOn": 0.15,
+          "note": "Okoye's dampener: 25 s of use, back at 0.15 s a second off; enough for two gates and a tight pass, not the whole hall"
+        }
+      },
+      "scareTargets": {
+        "2_6_eater": {
+          "note": "the soul eater (SK_SoulEater): not a mark: scares.json 2_6_eater_unfold puts it `behind` m behind her wherever she picks the phone up; depotNine.ts registers it with its face height (tuning eaterFace)"
+        }
+      },
+      "tuning": {
+        "badgeAt": {
+          "value": 0.7,
+          "unit": "s",
+          "note": "the opening in the black: Peter's badge on the reader"
+        },
+        "doorOpenAt": {
+          "value": 1.5,
+          "unit": "s",
+          "note": "the side door pushed open"
+        },
+        "fadeInAt": {
+          "value": 1.9,
+          "unit": "s",
+          "note": "the picture comes up, her just inside the door"
+        },
+        "openingFade": {
+          "value": 2.2,
+          "unit": "s",
+          "note": "the opening's fade in"
+        },
+        "shutAt": {
+          "value": 4.4,
+          "unit": "s",
+          "note": "the closer starts pulling the door shut behind her"
+        },
+        "shutSeconds": {
+          "value": 1.2,
+          "unit": "s",
+          "note": "the door's swing shut"
+        },
+        "doorOpenDeg": {
+          "value": 78,
+          "unit": "deg",
+          "note": "how far the side door stands open in the opening"
+        },
+        "ledGreenFor": {
+          "value": 3.0,
+          "unit": "s",
+          "note": "the reader's LED green after the badge, then red again"
+        },
+        "seeRange": {
+          "value": 15,
+          "unit": "m",
+          "note": "the rows count as seen (her whisper) within this"
+        },
+        "seeDeg": {
+          "value": 24,
+          "unit": "deg",
+          "note": "and within this of her view's centre"
+        },
+        "whisperDelay": {
+          "value": 0.6,
+          "unit": "s",
+          "note": "a held beat between the rows coming into view and her whisper"
+        },
+        "screenGain": {
+          "value": 0.6,
+          "unit": "ratio",
+          "note": "the rows' one static's brightness"
+        },
+        "screenPulse": {
+          "value": 0.22,
+          "unit": "ratio",
+          "note": "the slow swell every screen takes together (share of screenGain)"
+        },
+        "screenPulsePeriod": {
+          "value": 3.4,
+          "unit": "s",
+          "note": "one swell of the synced static"
+        },
+        "yardShut": {
+          "value": 0.15,
+          "unit": "ratio",
+          "note": "the yard's wind left once the door is shut"
+        },
+        "officeDoorDeg": {
+          "value": 92,
+          "unit": "deg",
+          "note": "the office door's swing open"
+        },
+        "officeDoorSeconds": {
+          "value": 1.3,
+          "unit": "s",
+          "note": "its swing"
+        },
+        "lockerDeg": {
+          "value": 105,
+          "unit": "deg",
+          "note": "Peter's locker door's swing open"
+        },
+        "lockerSeconds": {
+          "value": 0.8,
+          "unit": "s",
+          "note": "its swing"
+        },
+        "noteHold": {
+          "value": 5.0,
+          "unit": "s",
+          "note": "Peter's note held on its plate"
+        },
+        "noteAway": {
+          "value": 2.5,
+          "unit": "m",
+          "note": "the note's plate goes down once she is this far from it"
+        },
+        "photoRaise": {
+          "value": 1.0,
+          "unit": "s",
+          "note": "her phone up before the first picture"
+        },
+        "manifestRead": {
+          "value": 3.4,
+          "unit": "s",
+          "note": "each manifest page's words held on the plate after its shutter"
+        },
+        "photoLook": {
+          "value": -38,
+          "unit": "deg",
+          "note": "her look down at the desk while she photographs (pitch)"
+        },
+        "photoLookRate": {
+          "value": 3.0,
+          "unit": "ratio",
+          "note": "how fast her look eases down to the desk (share a second)"
+        },
+        "ringAfter": {
+          "value": 4.0,
+          "unit": "s",
+          "note": "after the last picture: Peter's ringtone from the bay"
+        },
+        "ringRestoreAfter": {
+          "value": 2.5,
+          "unit": "s",
+          "note": "restored after the pictures: the ring starts this soon"
+        },
+        "ringCaptionEvery": {
+          "value": 6.4,
+          "unit": "s",
+          "note": "the ring's caption re-shown every two cycles while it rings"
+        },
+        "phoneNear": {
+          "value": 5.0,
+          "unit": "m",
+          "note": "within this of the phone the objective is to pick it up"
+        },
+        "silenceBeat": {
+          "value": 2.0,
+          "unit": "s",
+          "note": "total silence after the suits die: one beat, two"
+        },
+        "eaterFace": {
+          "value": 2.05,
+          "unit": "m",
+          "note": "the eater's face over its feet: her look rises to it"
+        },
+        "endBlack": {
+          "value": 1.5,
+          "unit": "s",
+          "note": "the black after the eater before the next scene"
+        },
+        "torchOpacity": {
+          "value": 0.07,
+          "unit": "ratio",
+          "note": "a guard's torch beam's opacity"
+        },
+        "phoneScale": {
+          "value": 1.4,
+          "unit": "ratio",
+          "note": "Peter's phone on the floor, scaled up from the apartment's so its body reads at 320x240 from where she stands (a 13 cm handset is a few pixels at 1.7 m)"
+        }
+      }
     },
     "2_7": {
       "title": "The Chase",

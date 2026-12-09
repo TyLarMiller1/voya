@@ -91,3 +91,15 @@ p2__birds,p2,birds,amb.p2.birds,"(X=610,Y=-260,Z=200)",0.022,300,True,"the morni
 2_5__tv_bed,2_5,tv_bed,amb.apt.tv.bed,"(X=10,Y=-252.6,Z=78.2)",0.05,140,True,the night programme with the sound almost all the way down
 2_5b__hum,2_5b,hum,amb.shop.hum,"(X=160,Y=-50,Z=160)",1,300,True,"the shop's fluorescent hum, from the batten (OKOYE_MIX.hum)"
 2_5b__street,2_5b,street,amb.shop.street,"(X=-420,Y=-90,Z=140)",1,300,True,the street through the window glass (occluded; OKOYE_MIX.street)
+2_6__hiss_west,2_6,hiss_west,amb.2_6.hiss.rows,"(X=975,Y=1135,Z=200)",0.3,400,True,"the rows' synced static, west half (one of three layers that build the hall's hiss)"
+2_6__hiss_east,2_6,hiss_east,amb.2_6.hiss.rows,"(X=1625,Y=2300,Z=200)",0.3,400,True,"the rows' synced static, east half"
+2_6__hiss_mid,2_6,hiss_mid,amb.2_6.hiss.near,"(X=650,Y=1715,Z=190)",0.16,250,True,"the nearer, flatter hiss between the middle rails"
+2_6__hiss_store,2_6,hiss_store,amb.2_6.hiss.store,"(X=3800,Y=1800,Z=200)",0.4,800,True,thousands more in the store beyond the fence: a far wash
+2_6__charge_a,2_6,charge_a,amb.2_6.charge,"(X=2520,Y=600,Z=150)",0.1,200,True,a charge cabinet's mains hum
+2_6__charge_b,2_6,charge_b,amb.2_6.charge,"(X=2520,Y=2850,Z=150)",0.1,200,True,a charge cabinet's mains hum
+2_6__charge_c,2_6,charge_c,amb.2_6.charge,"(X=1950,Y=2508,Z=150)",0.1,200,True,a charge cabinet's mains hum
+2_6__yard,2_6,yard,amb.2_6.yard,"(X=-160,Y=0,Z=160)",0.22,300,True,the yard's wind outside the side door (falls away as it shuts: the scene's own level)
+2_6__badge,2_6,badge,sfx.2_6.badge,"(X=5,Y=85,Z=130)",0.8,200,False,Peter's badge on the reader
+2_6__door_open,2_6,door_open,sfx.2_6.door.open,"(X=10,Y=0,Z=120)",0.7,200,False,the side door pushed open
+2_6__door_shut,2_6,door_shut,sfx.2_6.door.shut,"(X=10,Y=0,Z=120)",0.6,200,False,the closer pulls it shut behind her
+2_6__ring,2_6,ring,sfx.2_6.ring,"(X=600,Y=3560,Z=5)",1,300,True,Peter's ringtone from his phone on the bay floor

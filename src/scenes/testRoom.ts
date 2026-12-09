@@ -201,6 +201,10 @@ export default class TestRoom extends BaseScene {
   /** The scare library's demos (scares.json test_*): a figure outside the window, one for the door's glass. */
   private slamFigure!: THREE.Object3D;
   private glassFigure!: THREE.Object3D;
+  /** The unfold demo's soul eater (scares.json test_unfold): put behind her by the scare, its take started on show. */
+  private eater!: THREE.Object3D;
+  private eaterMixer: THREE.AnimationMixer | null = null;
+  private eaterAction: THREE.AnimationAction | null = null;
   /** The corridor figure's chest screen and the picture the screenFlash demo (scares.json test_screen) cuts onto it. */
   private figScreen: THREE.Mesh | null = null;
   private figPicture: { image: THREE.Mesh; material: THREE.MeshLambertMaterial } | null = null;
@@ -391,6 +395,7 @@ export default class TestRoom extends BaseScene {
     // the scare library's demos and Leah's suit (Q toggles it here)
     ...SCARE_ASSETS, ...SUIT_ASSETS, 'tex.screen.face',
     // the stealth demo (scenes.json test_room stealth): the guard, the scanner gate's sounds, the dampener in her hand
+    'model.soul_eater', 'sfx.2_6.unfold',
     'model.citizen.b', 'model.arms.leah', ...STEALTH_ASSETS, ...DAMPENER_ASSETS,
   ];
 
@@ -885,6 +890,21 @@ export default class TestRoom extends BaseScene {
     // the one in the glass is lit by its own chest screen (cold), never a black cut-out against
     // the lamp: a reflection of something in the room, not someone standing outside
     setFigureGlow(this.glassFigure, 0.6);
+    // the unfold demo's eater (SK_SoulEater): hidden until the scare puts it behind her
+    this.eater = this.addModel('model.soul_eater', [0, 0, 0], 0, { name: 'test_eater' });
+    this.eater.visible = false;
+    // bounds taken in the folded pose would cull the risen body: never culled (2.6 does the same)
+    this.eater.traverse((o) => { if ((o as THREE.Mesh).isMesh) o.frustumCulled = false; });
+    setFigureGlow(this.eater, 0.8);
+    const unfold = ((this.eater.userData.animations as THREE.AnimationClip[] | undefined) ?? []).find((c) => c.name === 'A_SoulEater_Unfold');
+    if (unfold) {
+      this.eaterMixer = new THREE.AnimationMixer(this.eater);
+      this.eaterAction = this.eaterMixer.clipAction(unfold);
+      this.eaterAction.setLoop(THREE.LoopOnce, 1);
+      this.eaterAction.clampWhenFinished = true;
+      this.eaterAction.play();
+      this.eaterMixer.update(0);
+    }
 
     // Leah's body, for the cutscene's third-person shots only (an actor: hidden in play)
     this.leah = this.addModel('model.leah', [0, 0, 0], 0);
@@ -1689,6 +1709,19 @@ export default class TestRoom extends BaseScene {
       glass: { center: new THREE.Vector3(4.931, 1.64, 1.5), normal: new THREE.Vector3(-1, 0, 0), width: 0.3, height: 0.36 },
       figure: this.glassFigure,
     });
+    this.eater.visible = false;
+    ctx.scares.target('test_eater', {
+      figure: this.eater,
+      face: 2.05,
+      onShow: () => {
+        this.eaterAction?.reset().play();
+        this.eaterMixer?.update(0);
+      },
+    });
+    // the test room has no cut to black: the eater goes when the scare ends
+    this.on('scare:end', ({ id }) => {
+      if (id === 'test_unfold') this.eater.visible = false;
+    });
     if (this.figScreen && this.figPicture) ctx.scares.target('test_figure_screen', { image: this.figPicture.image, hide: [this.figScreen], materials: [this.figPicture.material] });
     // the stealth demo's guard: StealthSystem walks it on test_patrol
     ctx.stealth.bind('test_guard', this.guard);
@@ -2140,6 +2173,7 @@ export default class TestRoom extends BaseScene {
 
   update(dt: number, ctx: GameContext): void {
     const t = (this.t += dt);
+    if (this.eater.visible) this.eaterMixer?.update(dt);
     // reduce flashing: every flicker, dip and sweep below becomes a gentle change
     const calm = ctx.settings.get('reduceFlashing');
     if (calm !== this.calm) {

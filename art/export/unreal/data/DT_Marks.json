@@ -4628,6 +4628,136 @@
     "Note": "where he sets it down in front of her"
   },
   {
+    "Name": "2_6__scan_a",
+    "Scene": "2_6",
+    "Mark": "scan_a",
+    "Location": {
+      "X": 355,
+      "Y": 845,
+      "Z": 0
+    },
+    "Yaw": 0,
+    "MeshYaw": -90,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "model.depot.scannergate",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": "scanner_a's base centre: its field faces north into aisle 1 (watcher scan_a)"
+  },
+  {
+    "Name": "2_6__scan_b",
+    "Scene": "2_6",
+    "Mark": "scan_b",
+    "Location": {
+      "X": 2245,
+      "Y": 1715,
+      "Z": 0
+    },
+    "Yaw": 180,
+    "MeshYaw": 90,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "model.depot.scannergate",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": "scanner_b: faces south into aisle 4"
+  },
+  {
+    "Name": "2_6__scan_c",
+    "Scene": "2_6",
+    "Mark": "scan_c",
+    "Location": {
+      "X": 355,
+      "Y": 2295,
+      "Z": 0
+    },
+    "Yaw": 0,
+    "MeshYaw": -90,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "model.depot.scannergate",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": "scanner_c: faces north into aisle 6"
+  },
+  {
+    "Name": "2_6__scan_d",
+    "Scene": "2_6",
+    "Mark": "scan_d",
+    "Location": {
+      "X": 2245,
+      "Y": 1135,
+      "Z": 0
+    },
+    "Yaw": 180,
+    "MeshYaw": 90,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "model.depot.scannergate",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": "scanner_d: faces south into aisle 2"
+  },
+  {
+    "Name": "2_6__bay_phone",
+    "Scene": "2_6",
+    "Mark": "bay_phone",
+    "Location": {
+      "X": 600,
+      "Y": 3560,
+      "Z": 2.5
+    },
+    "Yaw": 110,
+    "MeshYaw": 20,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "model.apt.phone",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": "Peter's phone face up on the concrete in the bay lamp's pool (its screen: LEAH); lifted 2.5 cm so the floor's snapped polygons never swallow its 2 cm body"
+  },
+  {
     "Name": "title_main__figure",
     "Scene": "title_main",
     "Mark": "figure",

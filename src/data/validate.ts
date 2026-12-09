@@ -31,10 +31,10 @@ import { STEALTH_TUNING_UNITS } from '../stealth/stealthLogic.js';
 
 
 /** Every kind in the scare library; the Record type makes the compiler insist the list matches ScareKind. */
-const SCARE_KIND_LIST: Record<ScareKind, true> = { staticCutout: true, flicker: true, windowSlam: true, reflection: true, footstepsStop: true, screenFlash: true };
+const SCARE_KIND_LIST: Record<ScareKind, true> = { staticCutout: true, flicker: true, windowSlam: true, reflection: true, footstepsStop: true, screenFlash: true, unfold: true };
 export const SCARE_KINDS = Object.keys(SCARE_KIND_LIST) as ScareKind[];
 /** The demo's jump scares (spec: 1.3's reflection, 1.7's window slam, 2.7): scares.json `jump` in scenes of `order`. */
-export const MAX_JUMP_SCARES = 3;
+export const MAX_JUMP_SCARES = 4;
 /** Every rebindable action (the same trick: the compiler keeps it equal to BindableActionId). */
 const BINDABLE_LIST: Record<BindableActionId, true> = { forward: true, back: true, left: true, right: true, run: true, crouch: true, interact: true, phone: true, suit: true, objective: true };
 const BINDABLE_ACTIONS = Object.keys(BINDABLE_LIST) as BindableActionId[];
@@ -211,6 +211,7 @@ export const KNOWN_KEYS = {
     reflection: ['kind', 'scene', 'jump', 'once', 'note', 'target', 'behind', 'delay', 'hold', 'cone', 'range', 'aim'],
     footstepsStop: ['kind', 'scene', 'jump', 'once', 'note', 'path', 'distance', 'lag', 'after', 'minSteps', 'maxSeconds', 'sound', 'volume'],
     screenFlash: ['kind', 'scene', 'jump', 'once', 'note', 'target', 'hold', 'calmHold', 'calmLevel', 'sound', 'volume'],
+    unfold: ['kind', 'scene', 'jump', 'once', 'note', 'target', 'behind', 'turn', 'cone', 'hold', 'sound', 'volume'],
   } as Record<string, string[]>,
 };
 
@@ -1427,9 +1428,18 @@ export function checkScares(sc: ScaresData, d: GameData, err: (m: string) => voi
         if (!num(s.volume, 0, 4)) err(`${w}: "volume" must be 0..4`);
         sound('sound', s.sound);
         break;
+      case 'unfold':
+        target(s.target);
+        if (!num(s.behind, 0.4, 3)) err(`${w}: "behind" must be 0.4..3 m`);
+        if (!num(s.turn, 0.2, 3)) err(`${w}: "turn" must be 0.2..3 seconds`);
+        if (!num(s.cone, 5, 90)) err(`${w}: "cone" must be 5..90 degrees`);
+        if (!num(s.hold, 0.1, 10)) err(`${w}: "hold" must be 0.1..10 seconds`);
+        if (!num(s.volume, 0, 4)) err(`${w}: "volume" must be 0..4`);
+        sound('sound', s.sound);
+        break;
     }
   }
-  if (jumps.length > MAX_JUMP_SCARES) err(`scares: the demo has ${jumps.length} jump scares (${jumps.join(', ')}); it has exactly ${MAX_JUMP_SCARES} (1.3, 1.7, 2.7): make the rest dread (no "jump")`);
+  if (jumps.length > MAX_JUMP_SCARES) err(`scares: the demo has ${jumps.length} jump scares (${jumps.join(', ')}); it has exactly ${MAX_JUMP_SCARES} (1.3, 1.7, 2.6, 2.7): make the rest dread (no "jump")`);
 }
 
 function checkUi(ui: UiText | undefined, err: (m: string) => void): void {

@@ -1017,6 +1017,8 @@ struct DISTORTEDLIGHTDATA_API FDLScaresRow : public FTableRowBase
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "DistortedLight")
 	float CalmLevel = 0.f;
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "DistortedLight")
+	float Turn = 0.f;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "DistortedLight")
 	FString Note;
 };
 
