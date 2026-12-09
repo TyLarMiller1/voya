@@ -40,6 +40,7 @@ import numpy as np  # noqa: E402
 from mathutils import Matrix, Vector  # noqa: E402
 import charkit as ck  # noqa: E402
 import peoplekit as pk  # noqa: E402
+import nightkit as nk  # noqa: E402
 from charkit import Ring, prof, frame_for, FRONT, UP  # noqa: E402,F401
 from peoplekit import swatch, smooth, sided, wsum  # noqa: E402,F401
 
@@ -550,6 +551,335 @@ def kneel_offer(t):
     return rots, {'pelvis': (0.0, -0.03, -(B.knee_z + 0.03))}, pk.lids(BLINK, t * 0.8)
 
 
+
+# ---------------------------------------------------------------------------
+# The taking (P.1's set piece; art/lib/nightkit.py): the limbs are placed on targets in the
+# character's own frame (metres; they face -Y, +X is their left, the origin between the feet
+# where they stood). The scene moves the root; the eaters' hands are kept on by the runtime.
+# ---------------------------------------------------------------------------
+
+PZ = J['pelvis']
+SH = Vector(J['shoulder'])
+ANK = Vector(J['ankle'])
+FOOT_REST = (Vector(J['ball']) - ANK).normalized()
+WIDE = lambda _t: HEAD.lid_open * 0.78  # noqa: E731  eyes wide, no blink
+
+
+def mirror(v, sx):
+    return Vector((v[0] * sx, v[1], v[2]))
+
+
+def _stand_legs(ao, lift=(0.0, 0.0)):
+    for (side, sx), up in zip((('l', 1.0), ('r', -1.0)), lift):
+        nk.place_leg(ao, side, mirror(ANK, sx) + Vector((0, 0, up)), (sx * 0.1, -1, 0.1))
+        nk.foot(ao, side, mirror(FOOT_REST, sx))
+
+
+if not FATHER:
+    PRONE_Z = 0.118                    # her hips' height lying on her front
+    PRONE_Y = -(PZ - 0.08)             # and how far ahead of where she stood they come down
+    #: the closet's crack from where she lies (scenes.json p1 marks mother_watch -> Leah's eye)
+    LOOK_AT = Vector((0.0, -2.80, 0.72))
+    TAKEN_S = 1.5
+    REACH_S = 3.6
+    DRAG_S = 1.2
+    #: hugging the dead set: the wrists in the chest's rest frame (carried by spine_03)
+    HUG = Vector((0.105, -0.185, J['s3'] + 0.02))
+    #: lying: the propping (left) forearm's wrist, the reaching (right) hand on the boards, lifted, and drawn back in
+    PROP_L = Vector((0.23, -1.50, 0.035))
+    REACH_R0 = Vector((-0.17, -1.66, 0.045))
+    REACH_R1 = Vector((-0.10, -1.80, 0.27))
+    REACH_R2 = Vector((-0.14, -1.70, 0.04))
+    #: the ankles lying: the left where it fell, the right held off the boards by the thing's hand
+    LIE_L = Vector((0.095, -0.02, 0.065))
+    HELD_R = Vector((-0.095, -0.05, 0.24))
+    EXT = (-9.0, -11.0, -10.0)         # the back's arch propped on the forearm (spine_01..03)
+    TWIST = (14.0, 12.0, 14.0, 16.0, 22.0, 36.0)   # pelvis, spine_01..03, neck, head: looking back over her left shoulder
+
+    def _twist(k, extra=0.0):
+        return [
+            ('head', (0, 0, 1), TWIST[5] * k + extra), ('neck_01', (0, 0, 1), TWIST[4] * k),
+            ('spine_03', (0, 0, 1), TWIST[3] * k), ('spine_02', (0, 0, 1), TWIST[2] * k), ('spine_01', (0, 0, 1), TWIST[1] * k),
+            ('pelvis', (0, 0, 1), TWIST[0] * k),
+        ]
+
+    def _hug(ao):
+        """Both wrists on the set held to her chest (carried by the chest, so a twist takes them with it)."""
+        for side, sx in (('l', 1.0), ('r', -1.0)):
+            w = nk.carried(ao, 'spine_03', mirror(HUG, sx))
+            nk.place_arm(ao, side, w, (sx * 0.8, 0.35, -0.6))
+            nk.hand(ao, side, nk.carried_dir(ao, 'spine_03', (-sx * 0.55, -0.8, 0.25)))
+
+    def look_back(t):
+        """
+        A_Mother_LookBack (4 s loop): where she stood watching the closet, twisted round at the
+        waist to the hall behind her over her left shoulder, the dead set clutched to her
+        chest in both arms, her weight back on her heels; a fast shallow breath high in the
+        chest, a tremor in the head, eyes wide.
+        """
+        br = 0.5 - 0.5 * math.cos(2 * math.pi * t / 1.0)
+        tr = math.sin(2 * math.pi * t * 5.0) * 0.5
+        sw = math.sin(2 * math.pi * t / 4.0)
+        rots = [
+            ('spine_02', (1, 0, 0), 4.0 - 1.8 * br), ('spine_03', (1, 0, 0), 5.0 - 1.4 * br),
+            ('clavicle_l', (0, 1, 0), -5.0 - 2.5 * br), ('clavicle_r', (0, 1, 0), 5.0 + 2.5 * br),
+            ('neck_01', (1, 0, 0), 2.0), ('head', (1, 0, 0), -4.0),
+        ] + _twist(1.0, 1.5 * sw + tr)
+        return rots, {'pelvis': (0.0, 0.02, -0.02 - 0.003 * br)}, pk.lids(WIDE, t)
+
+    def look_back_post(ao, t):
+        _hug(ao)
+        _stand_legs(ao)
+
+    def _fall(t):
+        """The fall's angle (deg from standing), 0 until the ankle goes, 90 on the boards at 1.0 s."""
+        u = min(1.0, max(0.0, (t - 0.30) / 0.70))
+        return 90.0 * (u ** 1.7)
+
+    def taken(t):
+        """
+        A_Mother_Taken (1.5 s, one shot, from A_Mother_LookBack's pose): she tears herself round
+        toward the closet and gets a lean into it; her right ankle is snatched from under her
+        (0.3 s) and she goes down full length on the boards toward the closet, the set gone
+        from her arms, her hands out too late (0.95 s), her chest hitting (1.0 s); then up
+        onto her left forearm, the head coming up to the crack. Ends on A_Mother_Reach's
+        first pose.
+        """
+        tw = 1.0 - nk.ramp(0.0, 0.30, t)
+        th = _fall(t)
+        s, c = math.sin(math.radians(th)), math.cos(math.radians(th))
+        hit = nk.bump(0.92, 1.03, 1.06, 1.3, t)       # the chest slams and comes back up
+        up = nk.ramp(1.08, 1.5, t)                    # onto the forearm
+        arch = 6.0 * nk.ramp(0.3, 0.8, t) * (1.0 - nk.ramp(0.9, 1.02, t))
+        air = nk.ramp(0.3, 0.9, t) * (1.0 - up)
+        rots = [
+            ('spine_01', (1, 0, 0), -arch + EXT[0] * up + 3.0 * hit), ('spine_02', (1, 0, 0), -arch + EXT[1] * up + 4.0 * hit),
+            ('spine_03', (1, 0, 0), -arch + EXT[2] * up + 4.0 * hit),
+            ('neck_01', (1, 0, 0), -10.0 * air + 8.0 * hit), ('head', (1, 0, 0), -14.0 * air + 10.0 * hit),
+        ] + _twist(tw) + [('pelvis', (1, 0, 0), th)]
+        crouch = 0.05 * nk.bump(0.05, 0.25, 0.3, 0.5, t)
+        return rots, {'pelvis': (0.0, PRONE_Y * s + 0.02 * tw, (PZ - PRONE_Z) * (c - 1.0) - 0.02 * tw - crouch - 0.012 * hit)}, pk.lids(WIDE, t)
+
+    def taken_post(ao, t):
+        th = _fall(t)
+        down = nk.ramp(0.55, 0.97, t)                 # the hands find the boards
+        up = nk.ramp(1.08, 1.5, t)
+        fling = nk.ramp(0.12, 0.5, t)
+        for side, sx in (('l', 1.0), ('r', -1.0)):
+            hug = nk.carried(ao, 'spine_03', mirror(HUG, sx))
+            out = nk.carried(ao, 'spine_03', Vector((sx * 0.24, -0.46, SH.z - 0.02)))
+            land = Vector((0.25, -1.38, 0.035)) if side == 'l' else Vector((-0.22, -1.52, 0.04))
+            end = PROP_L if side == 'l' else REACH_R0
+            w = hug.lerp(out, fling).lerp(land, down).lerp(end, up)
+            nk.place_arm(ao, side, w, (sx * 0.9, 0.5, -0.4 - 0.6 * down))
+            nk.hand(ao, side, Vector((sx * -0.1, -1.0, -0.2 * (1 - down))), (0, 0, -1) if down > 0.5 else None, max(fling, down))
+        # the legs: the left stays where she stood and ends lying; the right is snatched back and up
+        k = nk.ramp(0.0, 90.0, th)
+        yank = nk.ramp(0.24, 0.46, t)
+        la = mirror(ANK, 1.0).lerp(LIE_L, k)
+        ra = mirror(ANK, -1.0).lerp(Vector((-0.10, 0.26, 0.36)), yank).lerp(HELD_R, nk.ramp(0.6, 1.0, t))
+        nk.place_leg(ao, 'l', la, (0.1, -1, 0.3 - 1.2 * k))
+        nk.place_leg(ao, 'r', ra, (-0.1, -1, 0.3 - 1.2 * k))
+        lie = Vector((0.0, 1.0, -0.12))
+        nk.foot(ao, 'l', mirror(FOOT_REST, 1.0).lerp(lie, k))
+        nk.foot(ao, 'r', mirror(FOOT_REST, -1.0).lerp(lie, max(k, yank)))
+        nk.look_at(ao, LOOK_AT, nk.ramp(1.12, 1.5, t))
+
+    def _lying(t, heave=1.0, ext=1.0):
+        br = 0.5 - 0.5 * math.cos(2 * math.pi * t / 0.9)
+        rots = [
+            ('spine_01', (1, 0, 0), EXT[0] * ext), ('spine_02', (1, 0, 0), EXT[1] * ext - 1.6 * br * heave),
+            ('spine_03', (1, 0, 0), EXT[2] * ext - 1.2 * br * heave),
+            ('clavicle_l', (0, 1, 0), -3.0 * br * heave), ('clavicle_r', (0, 1, 0), 3.0 * br * heave),
+            ('pelvis', (1, 0, 0), 90.0),
+        ]
+        return rots, {'pelvis': (0.0, PRONE_Y, PRONE_Z - PZ + 0.004 * br * heave)}
+
+    def _lying_legs(ao, kick=0.0):
+        nk.place_leg(ao, 'l', LIE_L + Vector((0.0, -0.10 * kick, 0.10 * kick)), (0.1, -1, -0.9))
+        nk.place_leg(ao, 'r', HELD_R, (-0.1, -1, -0.9))
+        lie = Vector((0.0, 1.0, -0.12))
+        nk.foot(ao, 'l', lie)
+        nk.foot(ao, 'r', lie)
+
+    def reach(t):
+        """
+        A_Mother_Reach (3.6 s, one shot, its last frame held): her last look. On her front, up on
+        her left forearm, her face lifted to the crack in the closet door a body's length away.
+        Her right hand comes off the boards toward it, the arm straight (0.3-1.1 s), and shakes
+        there; then she takes it back (1.9-2.6 s): the hand comes down flat on the floor and
+        stays. A small shake of the head, twice (2.5-3.3 s): stay. Her eyes never leave the
+        crack and she does not blink.
+        """
+        rots, locs = _lying(t, heave=1.0 - 0.5 * nk.ramp(0.5, 2.5, t))
+        return rots, locs, pk.lids(WIDE, t)
+
+    def reach_post(ao, t):
+        lift = nk.bump(0.3, 1.1, 1.9, 2.6, t)
+        back = nk.ramp(1.9, 2.6, t)
+        tr = math.sin(2 * math.pi * t * 7.0) * 0.012 * nk.bump(0.9, 1.3, 1.8, 2.2, t)
+        w = REACH_R0.lerp(REACH_R1, lift).lerp(REACH_R2, back) + Vector((tr, 0, tr * 0.6))
+        nk.place_arm(ao, 'l', PROP_L, (0.5, 0.6, -1.0))
+        nk.hand(ao, 'l', (-0.25, -1.0, 0.0), (0, 0, -1))
+        nk.place_arm(ao, 'r', w, (-0.4, 0.2, -1.0))
+        nk.hand(ao, 'r', Vector((0.05, -1.0, 0.25 * lift)), (0, 0, -1))
+        _lying_legs(ao)
+        nk.look_at(ao, LOOK_AT)
+        shake = math.sin(2 * math.pi * (t - 2.5) / 0.4) * 6.0 * nk.bump(2.5, 2.6, 3.2, 3.3, t)
+        if abs(shake) > 1e-3:
+            ck.pose_rotate(ao, 'head', tuple(nk.carried_dir(ao, 'head', (0, 0, 1))), shake)
+
+    def dragged(t):
+        """
+        A_Mother_Dragged (1.2 s loop): hauled back over the boards by the ankle, on her front,
+        her arms out ahead of her clawing at the floor in turn: each hand slaps down close,
+        is dragged out to the arm's full stretch as she goes, lets go and snatches again.
+        Her head stays up, her face to the closet; the free leg kicks.
+        """
+        rots, locs = _lying(t, heave=0.6, ext=0.75)
+        rk = math.sin(2 * math.pi * t / DRAG_S)
+        rots = [('spine_03', (0, 1, 0), 5.0 * rk), ('spine_02', (0, 1, 0), 3.0 * rk)] + rots
+        return rots, locs, pk.lids(WIDE, t)
+
+    def _claw(t, phase):
+        """A clawing hand's (reach 0 near .. 1 at full stretch, lift) at time t."""
+        u = ((t / DRAG_S) + phase) % 1.0
+        if u < 0.72:
+            return nk.ease(u / 0.72), 0.0
+        v = (u - 0.72) / 0.28
+        return 1.0 - nk.ease(v), math.sin(math.pi * v)
+
+    def dragged_post(ao, t):
+        for side, sx, ph in (('l', 1.0, 0.0), ('r', -1.0, 0.5)):
+            r, up = _claw(t, ph)
+            w = Vector((sx * 0.20, -1.42 - 0.36 * r, 0.035 + 0.09 * up))
+            nk.place_arm(ao, side, w, (sx * 0.5, 0.4, -1.0))
+            nk.hand(ao, side, (sx * -0.1, -1.0, 0.0), (0, 0, -1))
+        kick = 0.5 + 0.5 * math.sin(2 * math.pi * t / DRAG_S + 1.0)
+        _lying_legs(ao, kick)
+        nk.look_at(ao, LOOK_AT + Vector((0, 0, -0.1)), 0.9)
+
+    def night_takes(ex):
+        return [
+            lambda ao: nk.loop(ao, 'A_Mother_LookBack', 4.0, ex(look_back, 'frightened', 1.3), look_back_post),
+            lambda ao: nk.one_shot(ao, 'A_Mother_Taken', TAKEN_S, ex(taken, 'frightened', 1.5), taken_post),
+            lambda ao: nk.one_shot(ao, 'A_Mother_Reach', REACH_S, ex(reach, 'grief', 1.3), reach_post),
+            lambda ao: nk.loop(ao, 'A_Mother_Dragged', DRAG_S, ex(dragged, 'frightened', 1.5), dragged_post),
+        ]
+
+    NIGHT_PREVIEWS = [('LookBack', (0.0,), (0, 0, 0.9), 3.2), ('Taken', (0.3, 0.6, 0.9, 1.1), (0, -0.7, 0.6), 3.6),
+                      ('Reach', (0.0, 1.2, 3.6), (0, -0.9, 0.25), 2.8), ('Dragged', (0.0, 0.6), (0, -0.9, 0.25), 2.8)]
+else:
+    SEIZED_S = 1.6
+    GRIP_S = 3.4
+    #: the thing's forearm lies across his collar, over the top of the set: his hands go to it (chest frame, carried by spine_03)
+    COLLAR = Vector((0.115, -0.17, SH.z + 0.075))
+    #: the door frame's edge where his left hand catches it (his own frame, from where he stood on guard:
+    #: scenes.json p1 marks father_guard -> father_grip; p1.ts puts his root so this point is the jamb)
+    JAMB = Vector((0.24, -0.37, 1.20))
+    #: how far the thing hauls his hips back while he holds on, and at the snap when the hand goes
+    HAUL, SNAP = 0.26, 0.34
+
+    def _seized_trunk(t, k=1.0):
+        th = math.sin(2 * math.pi * t / 0.8)
+        th2 = math.sin(2 * math.pi * t / 0.8 + 1.9)
+        hv = 0.5 - 0.5 * math.cos(2 * math.pi * t / 0.8)
+        rots = [
+            ('spine_01', (1, 0, 0), -5.0 * k), ('spine_02', (1, 0, 0), (-7.0 - 2.0 * hv) * k), ('spine_03', (1, 0, 0), (-6.0 - 2.0 * hv) * k),
+            ('clavicle_l', (0, 1, 0), -6.0 * k), ('clavicle_r', (0, 1, 0), 6.0 * k),
+            ('neck_01', (1, 0, 0), -8.0 * k), ('head', (1, 0, 0), (-12.0 + 6.0 * th2) * k),
+            ('head', (0, 0, 1), 22.0 * th2 * k), ('neck_01', (0, 0, 1), 8.0 * th2 * k),
+            ('spine_03', (0, 0, 1), 10.0 * th * k), ('spine_02', (0, 0, 1), 6.0 * th * k),
+            ('pelvis', (0, 0, 1), -5.0 * th * k), ('pelvis', (1, 0, 0), -6.0 * k),
+        ]
+        return rots, {'pelvis': (0.012 * th * k, 0.06 * k, (0.05 + 0.012 * hv) * k)}
+
+    def seized(t):
+        """
+        A_Father_Seized (1.6 s loop): taken from behind and lifted off his heels: a long forearm
+        locked across his collar over the set, another round his waist. Arched back against it,
+        both hands up clawing at the arm on his throat, his head thrown back and thrashing side
+        to side, his legs kicking and scrabbling for the floor in turn. The scene drags his root.
+        """
+        rots, locs = _seized_trunk(t)
+        return rots, locs, pk.lids(WIDE, t)
+
+    def _seized_limbs(ao, t, k=1.0, hands=(1.0, 1.0)):
+        for (side, sx, ph), hk in zip((('l', 1.0, 0.0), ('r', -1.0, 0.5)), hands):
+            if hk > 0:
+                j = math.sin(2 * math.pi * (t / 0.4 + ph))
+                w = nk.carried(ao, 'spine_03', mirror(COLLAR, sx) + Vector((0.012 * j * sx, 0.0, 0.016 * j)))
+                nk.place_arm(ao, side, w, (sx * 0.9, -0.1, -0.7))
+                nk.hand(ao, side, nk.carried_dir(ao, 'spine_03', (-sx * 0.8, 0.1, 0.55)), None, hk)
+            a = 0.5 + 0.5 * math.sin(2 * math.pi * (t / 0.8 + ph))
+            ank = mirror(ANK, sx) + Vector((0.0, (0.05 - 0.24 * a) * k, (0.035 + 0.11 * a) * k))
+            nk.place_leg(ao, side, ank, (sx * 0.15, -1, 0.2))
+            nk.foot(ao, side, mirror(FOOT_REST, sx).lerp(Vector((0, -0.45, -1.0)), 0.8 * k))
+
+    def seized_post(ao, t):
+        _seized_limbs(ao, t)
+
+    def _haul(t):
+        """His hips' way back along the hall while he holds the frame: three yanks, then the snap as the hand goes."""
+        y = HAUL * (0.45 * nk.ramp(0.3, 0.9, t) + 0.25 * nk.ramp(1.25, 1.5, t) + 0.3 * nk.ramp(1.95, 2.2, t))
+        y -= 0.05 * (nk.bump(0.9, 1.0, 1.05, 1.3, t) + nk.bump(1.5, 1.6, 1.65, 1.95, t))   # he pulls himself back toward it between
+        return y + (SNAP - HAUL) * nk.ramp(2.72, 3.0, t)
+
+    def grip_frame(t):
+        """
+        A_Father_GripFrame (3.4 s, one shot, into A_Father_Seized): held round the chest and
+        hauled back, he throws his left hand out and catches the frame of Leah's door (0.3 s).
+        The thing pulls: three yanks (0.9, 1.5, 2.2 s) stretch him out between the frame and
+        its arms, his hips going back down the hall, his chest pitched toward the door, his
+        right hand out toward his wife and then tearing at the arm on his throat; he looks at
+        his hand as it goes (2.4 s). The fingers slide off the wood (2.6-2.9 s) and he is
+        snatched back upright into the thing's hold. Ends on A_Father_Seized's first pose,
+        SNAP m further back (p1.ts moves his root that far as it cross-fades).
+        """
+        on = nk.ramp(0.0, 0.3, t) * (1.0 - nk.ramp(2.72, 3.1, t))      # holding on
+        k = 1.0 - on
+        rots, locs = _seized_trunk(t, k)
+        pitch = 15.0 * on + 5.0 * nk.ramp(1.95, 2.2, t) * on
+        yank = nk.bump(0.84, 0.92, 0.95, 1.2, t) + nk.bump(1.44, 1.52, 1.55, 1.8, t) + nk.bump(2.14, 2.22, 2.25, 2.5, t)
+        rots = rots + [
+            ('spine_02', (1, 0, 0), 7.0 * on - 3.0 * yank * on), ('spine_03', (1, 0, 0), 6.0 * on - 3.0 * yank * on),
+            ('spine_03', (0, 0, 1), 14.0 * on), ('spine_02', (0, 0, 1), 8.0 * on),      # the left shoulder leads to the frame
+            ('pelvis', (1, 0, 0), pitch),
+        ]
+        p = locs['pelvis']
+        locs = {'pelvis': (p[0], p[1] + _haul(t) - 0.06 * on * 0.0, p[2] - 0.075 * on)}
+        return rots, locs, pk.lids(WIDE, t)
+
+    def grip_frame_post(ao, t):
+        on = nk.ramp(0.0, 0.3, t) * (1.0 - nk.ramp(2.72, 3.1, t))
+        catch = nk.ramp(0.05, 0.3, t)
+        slip = nk.ramp(2.55, 2.85, t)
+        # the right hand: at the arm on his throat, out toward her (0.5-1.9 s), back to the arm
+        out = nk.bump(0.45, 0.9, 1.7, 2.1, t)
+        _seized_limbs(ao, t, k=0.35 + 0.65 * (1.0 - on), hands=(0.0, 1.0))
+        if out > 0:
+            w = nk.carried(ao, 'spine_03', mirror(COLLAR, -1.0)).lerp(Vector((-0.20, -0.72, 1.22)), out)
+            nk.place_arm(ao, 'r', w, (-0.9, -0.1, -0.7))
+            nk.hand(ao, 'r', Vector((0.15, -1.0, 0.05)), (0, 0, -1), out)
+        # the left: from his throat to the frame, held there while he is stretched, then sliding off its edge
+        col = nk.carried(ao, 'spine_03', mirror(COLLAR, 1.0))
+        gone = nk.ramp(2.85, 3.2, t)
+        w = col.lerp(JAMB, catch).lerp(JAMB + Vector((-0.03, 0.10, 0.03)), slip).lerp(col, gone)
+        nk.place_arm(ao, 'l', w, (0.5, 0.2, -1.0))
+        nk.hand(ao, 'l', Vector((0.35, -1.0, 0.1)).lerp(nk.carried_dir(ao, 'spine_03', (-0.8, 0.1, 0.55)), gone), (1, 0, 0) if gone < 0.5 else None, max(catch, 0.2))
+        # his eyes: on her and the closet, then on his own hand as it goes
+        look = Vector((-0.25, -1.6, 1.25)).lerp(JAMB, nk.ramp(2.25, 2.5, t))
+        nk.look_at(ao, look, on * 0.85)
+
+    def night_takes(ex):
+        return [
+            lambda ao: nk.loop(ao, 'A_Father_Seized', SEIZED_S, ex(seized, 'frightened', 1.5), seized_post),
+            lambda ao: nk.one_shot(ao, 'A_Father_GripFrame', GRIP_S, ex(grip_frame, 'frightened', 1.5), grip_frame_post),
+        ]
+
+    NIGHT_PREVIEWS = [('Seized', (0.0, 0.4), (0, 0, 1.0), 3.4), ('GripFrame', (0.4, 1.6, 2.4, 3.0, 3.4), (0, 0, 1.0), 3.6)]
+
+
 def main():
     pk.new_scene()
     b = ck.Builder()
@@ -567,10 +897,15 @@ def main():
         takes = [pk.Take('HoldTV', 4.0, ex(hold_tv, 'frightened'), plant=False), pk.Take('Kneel', 6.0, ex(kneel, 'grief'), step=2, plant=False),
                  pk.Take('KneelOffer', 6.0, ex(kneel_offer, 'grief'), step=2, plant=False),
                  pk.Take('Dread', 6.0, ex(dread, 'frightened'), plant=False)]
+    takes += night_takes(ex)
     ao, _, actions = pk.finish(NAME, f'SK_{NAME}.glb', meshes, HEAD, J, A_POSE, ex(idle, 'frightened', 0.8), 6.0, height=H, takes=takes)
     # the .blend before the previews: it never carries the preview studio, so a no-previews rebuild writes the same file
     pk.save_blend(NAME, img)
     pk.previews(NAME, H, FLAGS, HEAD, ao, actions)
+    if 'no-previews' not in FLAGS or 'night-previews' in FLAGS:
+        by = {x.name: x for x in actions}
+        for take, times, center, dist in NIGHT_PREVIEWS:
+            nk.preview(ao, by[f'A_{NAME}_{take}'], times, os.path.join(KV.get('previews', os.path.join(ROOT, 'art/previews')), f'SK_{NAME}_{take}'), center, dist)
 
 
 main()

@@ -26,6 +26,14 @@ bone), `UCX_SM_PortableTV_00`. Pivot at the base centre, front -Y, metres; 256 p
 atlas `T_CastProps_D`, AO in vertex colour. Exports: public/assets/models/props/
 SM_PortableTV.glb, art/export/unreal/props/SM_PortableTV.fbx (read back by
 charkit.assert_fbx_unreal_prop), art/source/SM_CastProps.blend.
+
+SM_Slipper (model.prop.slipper): one of the mother's grey felt slippers (her left: the pair she
+wears in SK_Mother), lying on its side where it came off her foot when she was dragged out
+of Leah's room (P.1: the thing the empty room keeps). 0.235 m long: a felt upper worn
+smooth at the toe with a darker binding round the foot's opening, the opening itself (the
+dark worn lining, a quad just proud of the upper), a thin rubber sole gone pale at the heel.
+Pivot under the sole's middle, toe toward -Y, metres; lay it on its side with the placement's
+own rotation (the scene's mark). Mesh `SM_Slipper`, `UCX_SM_Slipper_00`; the same atlas.
 """
 
 import math
@@ -75,6 +83,10 @@ R_RUBBER = (112, 96, 128, 112)
 R_TAPE = (0, 32, 64, 48)        # masking tape: "KITCHEN" in biro
 R_PLATE = (0, 48, 64, 64)       # the brand plate
 R_BUTTON = (96, 112, 128, 128)
+R_FELT = (64, 32, 128, 64)      # the slipper's felt upper (u round the foot, v heel -> toe)
+R_FELT_SOLE = (128, 32, 160, 64)
+R_FELT_IN = (160, 32, 192, 64)  # the opening: the worn lining, dark
+SLIPPER = (0.235, 0.088, 0.062)  # length, width, height
 
 
 def face_uv(x, z):
@@ -328,12 +340,38 @@ def paint_parts(P):
     P.reg(R_PLATE)[14:16, :] *= 1.3
 
 
+def paint_slipper(P):
+    """The mother's felt slipper (SK_Mother's own grey-blue felt, art/build_parents.py R_BOOT): pilled, flattened, dirty at the toe."""
+    P.fill(R_FELT, '#5a6068')
+    P.grain(R_FELT, 0.10)
+    F = P.reg(R_FELT)
+    F *= (0.9 + 0.2 * P.rng.random((F.shape[0] // 2, F.shape[1] // 2, 1))).repeat(2, 0).repeat(2, 1)   # pilling
+    F[26:32, :] *= 0.72                         # the toe's grime (v runs heel -> toe)
+    F[0:3, :] *= 0.8
+    F[:, 0:2] *= 0.78                           # the seam along the sole
+    F[:, 62:64] *= 0.78
+    P.stain(R_FELT, 40, 18, 7, 5, '#3a3c40', k=0.35, rim=0.8)
+    P.fill(R_FELT_SOLE, '#2a2624')
+    P.grain(R_FELT_SOLE, 0.10)
+    S = P.reg(R_FELT_SOLE)
+    S[0:8, :] *= 1.35                           # worn pale at the heel
+    S[::4, :] *= 0.8                            # the tread's ribs
+    P.fill(R_FELT_IN, '#1c1a1c')
+    P.grain(R_FELT_IN, 0.12)
+    I = P.reg(R_FELT_IN)  # noqa: E741
+    I[0:3, :] = P.hex('#3e4248')                # the binding round the opening
+    I[29:32, :] = P.hex('#3e4248')
+    I[:, 0:3] = P.hex('#3e4248')
+    I[:, 29:32] = P.hex('#3e4248')
+
+
 def paint(path):
     P = pk.Paint(N, seed=5)
     P.fill((0, 0, N, N), '#1a1a19')
     paint_case(P)
     paint_face(P)
     paint_parts(P)
+    paint_slipper(P)
     P.posterize(48)
     return P.save(path, 'T_CastProps_D')
 
@@ -461,6 +499,30 @@ def portable_tv(mat, coll):
     return ob, [glass], cols, socks
 
 
+def slipper(mat, coll):
+    """SM_Slipper: propkit.shoe as a low felt slipper, toe toward -Y, with the foot's opening on top of its heel half."""
+    L, Wd, Ht = SLIPPER
+    m = pk.PMesh(atlas=N, density=640)
+    pk.shoe(m, (0, 0, 0), -90, L, Wd, Ht, R_FELT, R_FELT_SOLE)
+    # the opening: from just inside the heel to the instep, following the upper's fall (shoe(): the top is
+    # at height Ht over the heel third, 0.95 Ht at 0.3 of the length, 0.62 Ht at 0.62); toe along -Y
+    z = lambda t: Ht * (1.0 if t <= 0.0 else (1.0 - 0.05 * t / 0.3 if t <= 0.3 else 0.95 - 0.33 * (t - 0.3) / 0.32)) + 0.0012  # noqa: E731
+    y = lambda t: -(t - 0.5) * L  # noqa: E731
+    hw = 0.2 * Wd
+    for t0, t1 in ((0.04, 0.3), (0.3, 0.46)):
+        w0, w1 = hw * (0.82 if t0 < 0.1 else 1.0), hw * (1.0 if t1 < 0.4 else 0.7)
+        u0, u1 = (t0 - 0.04) / 0.42, (t1 - 0.04) / 0.42
+        r = (R_FELT_IN[0], R_FELT_IN[1] + 32 * u0, R_FELT_IN[2], R_FELT_IN[1] + 32 * u1)
+        m.quad([Vector((-w0, y(t0), z(t0))), Vector((w0, y(t0), z(t0))), Vector((w1, y(t1), z(t1))), Vector((-w1, y(t1), z(t1)))], r)
+    ob = m.to_object('SM_Slipper', mat, coll)
+    me = ob.data
+    for pl in me.polygons[-2:]:
+        if pl.normal.z < 0:
+            pl.flip()
+    cols = pk.ucx('SM_Slipper', [((0, 0, Ht / 2), (Wd, L, Ht))], coll)
+    return ob, cols
+
+
 def export_glb(path, objs):
     os.makedirs(os.path.dirname(path), exist_ok=True)
     pk.plain_names(objs)  # no Blender .001 suffix on a socket or emit part
@@ -493,6 +555,13 @@ def main():
     print(f'{ob.name}: {tris} tris, {len(emits)} emit, {len(cols)} UCX, sockets {[s.name for s in socks]}')
     export_glb(os.path.join(ROOT, 'public/assets/models/props/SM_PortableTV.glb'), objs)
     pk.export_fbx(os.path.join(ROOT, 'art/export/unreal/props/SM_PortableTV.fbx'), objs, ob.name, empties=True)
+    # the mother's slipper (after the set, so the set's export is untouched by it)
+    sl, sl_cols = slipper(mat, coll)
+    pk.bake_ao(sl, samples=32, distance=0.05, strength=0.7, lift=0.3)
+    sl_objs = [sl, *sl_cols]
+    print(f'{sl.name}: {sum(len(pl.vertices) - 2 for pl in sl.data.polygons)} tris, {len(sl_cols)} UCX')
+    export_glb(os.path.join(ROOT, 'public/assets/models/props/SM_Slipper.glb'), sl_objs)
+    pk.export_fbx(os.path.join(ROOT, 'art/export/unreal/props/SM_Slipper.fbx'), sl_objs, sl.name)
     img.filepath = '//../textures/T_CastProps_D.png'
     os.makedirs(os.path.join(ROOT, 'art/source'), exist_ok=True)
     bpy.ops.wm.save_as_mainfile(filepath=os.path.join(ROOT, 'art/source/SM_CastProps.blend'), relative_remap=True)

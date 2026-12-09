@@ -34,6 +34,7 @@ import numpy as np  # noqa: E402
 from mathutils import Vector  # noqa: E402
 import charkit as ck  # noqa: E402
 import peoplekit as pk  # noqa: E402
+import nightkit as nk  # noqa: E402
 from peoplekit import swatch  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -271,6 +272,51 @@ def huddle_look(t):
     return rots, {'pelvis': (0.0, 0.03, -0.47)}, pk.lids(BLINK, t * 1.3)
 
 
+MOUTH = HEAD.pt(0, HEAD.Z(pk.L_LIPS))
+HUSH_S = 6.0
+
+
+def hush(t):
+    """
+    A_LeahYoung_Hush (6 s loop; P.1's last shot, in the closet after they are gone): the
+    huddle on the closet floor, the set held to her by her left arm, her right hand clamped
+    over her own mouth; her head up to the crack in the door, her eyes wide. She has been
+    told to stay and to keep it on. The breath comes in short pulls through her nose that
+    shake her shoulders (0.9 s), and twice in the loop a sob gets as far as her chest and is
+    held down (1.6-2.2 s, 4.2-4.8 s): the shoulders jump, the head dips, the hand presses.
+    """
+    br = 0.5 - 0.5 * math.cos(2 * math.pi * t / 0.9)
+    sob = nk.bump(1.6, 1.75, 1.85, 2.3, t) + nk.bump(4.2, 4.35, 4.45, 4.9, t)
+    rk = math.sin(2 * math.pi * t / 6.0)
+    rots = [
+        ('pelvis', (1, 0, 0), -12.0),
+        ('thigh_l', (1, 0, 0), -116.0), ('thigh_r', (1, 0, 0), -112.0),
+        ('thigh_l', (0, 1, 0), 4.0), ('thigh_r', (0, 1, 0), -4.0),
+        ('calf_l', (1, 0, 0), 140.0), ('calf_r', (1, 0, 0), 134.0),
+        ('foot_l', (1, 0, 0), -18.0), ('foot_r', (1, 0, 0), -12.0),
+        ('spine_01', (1, 0, 0), 12.0 + 0.8 * rk),
+        ('spine_02', (1, 0, 0), 7.0 - 1.8 * br + 3.0 * sob),
+        ('spine_03', (1, 0, 0), 3.0 - 1.4 * br + 3.0 * sob),
+    ] + hug_arms(br, 1.4) + [
+        ('clavicle_l', (0, 1, 0), -3.0 * sob), ('clavicle_r', (0, 1, 0), 5.0 + 3.0 * sob),
+        ('neck_01', (1, 0, 0), -2.0 + 2.0 * sob),
+        ('head', (1, 0, 0), -9.0 + 0.8 * br + 5.0 * sob),
+        ('head', (0, 1, 0), -3.0),
+    ]
+    return rots, {'pelvis': (0.0, 0.03, -0.47)}, pk.lids(lambda _t: HEAD.lid_open * (0.8 + 0.6 * sob), t)
+
+
+def hush_post(ao, t):
+    sob = nk.bump(1.6, 1.75, 1.85, 2.3, t) + nk.bump(4.2, 4.35, 4.45, 4.9, t)
+    m = nk.carried(ao, 'head', MOUTH)
+    out = nk.carried_dir(ao, 'head', (0, -1, 0))
+    up = nk.carried_dir(ao, 'head', (0.32, 0, 1))
+    # the heel of her right hand under her chin's corner, the palm over the mouth, the fingers up her left cheek
+    w = m + out * (0.014 - 0.004 * sob) - up * 0.078
+    nk.place_arm(ao, 'r', w, (-0.7, -0.2, -0.8))
+    nk.hand(ao, 'r', up, -out)
+
+
 def main():
     pk.new_scene()
     b = ck.Builder()
@@ -282,11 +328,15 @@ def main():
     # through the night, numb the morning after ("I kept it on": wrecked, never a smile)
     ex = lambda fn, name, k=1.0: pk.with_expression(fn, HEAD, name, k)  # noqa: E731
     takes = [pk.Take('HoldTV', 4.0, ex(hold_tv, 'frightened'), plant=False), pk.Take('Huddle', 6.0, ex(huddle, 'frightened'), step=2, plant=False),
-             pk.Take('HuddleLook', 6.0, ex(huddle_look, 'numb', 1.15), step=2, plant=False)]
+             pk.Take('HuddleLook', 6.0, ex(huddle_look, 'numb', 1.15), step=2, plant=False),
+             lambda ao: nk.loop(ao, 'A_LeahYoung_Hush', HUSH_S, ex(hush, 'frightened', 1.5), hush_post)]
     ao, _, actions = pk.finish(NAME, 'SK_LeahYoung.glb', meshes, HEAD, J, A_POSE, ex(idle, 'frightened', 0.7), 6.0, height=H, takes=takes)
     # the .blend before the previews: it never carries the preview studio, so a no-previews rebuild writes the same file
     pk.save_blend(NAME, img)
     pk.previews(NAME, H, FLAGS, HEAD, ao, actions)
+    if 'no-previews' not in FLAGS or 'night-previews' in FLAGS:
+        nk.preview(ao, actions[-1], (0.0, 1.8), os.path.join(KV.get('previews', os.path.join(ROOT, 'art/previews')), 'SK_LeahYoung_Hush'),
+                   (0, -0.1, 0.42), 1.9, views=(('front', 0), ('threequarter', 35), ('side', 90)))
 
 
 main()

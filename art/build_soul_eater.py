@@ -68,6 +68,7 @@ from mathutils import Vector  # noqa: E402
 import charkit as ck  # noqa: E402
 import peoplekit as pk  # noqa: E402
 import build_suited_figure as sf  # noqa: E402
+import nightkit as nk  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 NAME = 'SoulEater'
@@ -667,6 +668,109 @@ def calibrate_inner(ao, maw):
         INNER_SIGN[k] = 1.0 if moved.y < tip.y else -1.0
 
 
+# ---------------------------------------------------------------------------
+# The taking (P.1: the night the eaters take Leah's parents; art/lib/nightkit.py). Two holds,
+# authored in the eater's own frame; the scene glides its root backward up the hall (the eater
+# does not walk: it is moved, like the figure, and that is worse) and keeps the gripping hand
+# on the parent's bone at runtime (src/scenes/flat/taking.ts).
+# ---------------------------------------------------------------------------
+
+SEIZE_SECONDS = 3.0
+#: its right forearm across a man's collar (he stands SEIZE_GAP m in front of its axis, his back on its chest unit)
+SEIZE_WRIST_R = (0.12, -0.50, 1.53)
+SEIZE_POLE_R = (-1.0, -0.55, -0.25)
+#: its left round his waist under his set
+SEIZE_WRIST_L = (-0.05, -0.58, 1.04)
+SEIZE_POLE_L = (1.0, -0.45, -0.35)
+SEIZE_GAP = 0.44
+
+DRAG_SECONDS = 4.0
+DRAG_DROP = 0.36
+DRAG_SPINE = (38.0, 30.0, 18.0)
+#: its right hand round an ankle a hand off the boards, well out in front of its feet
+DRAG_WRIST_R = (-0.12, -0.84, 0.30)
+DRAG_POLE_R = (-1.0, 0.5, 0.5)
+#: the other hand's fingertips trailing by its knee
+DRAG_WRIST_L = (0.40, -0.36, 0.34)
+DRAG_POLE_L = (1.0, 0.4, 0.3)
+#: where its face points while it holds her: the crack in the closet door (the same point her take looks at)
+DRAG_LOOK = (0.0, -3.5, 0.72)
+
+
+def seize_pose(t):
+    """
+    A_SoulEater_Seize (3 s loop): upright behind a man, leaning back against his weight, the
+    right forearm locked across his collar and the left arm round his waist, the hood bent
+    down over his shoulder and cocked; a slow sway, and a haul every second and a half.
+    """
+    rots, locs = idle_pose(0.0)
+    sw = math.sin(2 * math.pi * t / SEIZE_SECONDS)
+    haul = max(0.0, math.sin(2 * math.pi * t / 1.5)) ** 3
+    rots = list(rots) + [
+        ('spine_03', (1, 0, 0), 7.0 - 3.0 * haul), ('spine_02', (1, 0, 0), 3.0 - 2.0 * haul),
+        ('neck_01', (1, 0, 0), 15.0 + 1.5 * sw), ('head', (1, 0, 0), 15.0 + 2.0 * sw), ('head', (0, 1, 0), 9.0 + 2.0 * sw),
+        ('spine_01', (0, 1, 0), 1.5 * sw),
+        ('pelvis', (1, 0, 0), -4.0 - 2.5 * haul),
+    ]
+    locs = dict(locs)
+    locs['pelvis'] = (0.0, 0.02 * haul, -0.02)
+    return rots, locs
+
+
+def seize_arms(ao, t):
+    t = t % SEIZE_SECONDS
+    haul = max(0.0, math.sin(2 * math.pi * t / 1.5)) ** 3
+    pull = Vector((0.0, 0.025 * haul, 0.0))
+    nk.place_arm(ao, 'r', Vector(SEIZE_WRIST_R) + pull, SEIZE_POLE_R)
+    nk.hand(ao, 'r', (1.0, 0.25, -0.1), (0, 1, 0))
+    nk.place_arm(ao, 'l', Vector(SEIZE_WRIST_L) + pull, SEIZE_POLE_L)
+    nk.hand(ao, 'l', (-1.0, 0.2, -0.15), (0, 1, 0))
+    _plant(ao)
+
+
+def _plant(ao, drop=0.0):
+    """The ankles back under it where the rest pose has them (a lean or a stoop must not swing the boots)."""
+    for side, sx in (('l', 1.0), ('r', -1.0)):
+        ank = Vector(next(tl for n, _p, _h, tl, _r in BONES if n == 'calf_l'))
+        ball = Vector(next(tl for n, _p, _h, tl, _r in BONES if n == 'foot_l'))
+        d = ball - ank
+        nk.place_leg(ao, side, Vector((ank.x * sx * (1.0 + 0.6 * drop), ank.y, ank.z)), (sx * (0.15 + 1.2 * drop), -1, 0.1))
+        nk.foot(ao, side, Vector((d.x * sx, d.y, d.z)))
+
+
+def drag_pose(t):
+    """
+    A_SoulEater_DragLow (4 s loop): stooped almost double over a body on the floor, the knees
+    out, the right arm down and out ahead of it with an ankle in its hand a hand's height off
+    the boards, the other hand's fingers trailing by its knee; the hood is lifted, the seam of
+    its face turned to the closet door, and it does not move: a slow breath, the head tipping.
+    """
+    rots, locs = idle_pose(0.0)
+    br = math.sin(2 * math.pi * t / DRAG_SECONDS)
+    br2 = math.sin(2 * math.pi * t * 2 / DRAG_SECONDS + 0.7)
+    rots = list(rots) + [
+        ('spine_01', (1, 0, 0), DRAG_SPINE[0] + 1.0 * br), ('spine_02', (1, 0, 0), DRAG_SPINE[1] + 1.4 * br),
+        ('spine_03', (1, 0, 0), DRAG_SPINE[2] - 0.8 * br),
+        ('spine_03', (0, 0, 1), -7.0),                    # the right shoulder goes down with the arm
+        ('pelvis', (1, 0, 0), 12.0),
+    ]
+    locs = dict(locs)
+    locs['pelvis'] = (0.0, 0.22, -DRAG_DROP + 0.006 * br2)
+    return rots, locs
+
+
+def drag_arms(ao, t):
+    t = t % DRAG_SECONDS
+    br = math.sin(2 * math.pi * t / DRAG_SECONDS)
+    nk.place_arm(ao, 'r', DRAG_WRIST_R, DRAG_POLE_R)
+    nk.hand(ao, 'r', (0.05, -0.8, -0.6), (0, 0.3, -1))
+    nk.place_arm(ao, 'l', DRAG_WRIST_L, DRAG_POLE_L)
+    nk.hand(ao, 'l', (0.0, -0.25, -1.0))
+    _plant(ao, DRAG_DROP)
+    nk.look_at(ao, Vector(DRAG_LOOK), 1.0, neck=0.5)
+    ck.pose_rotate(ao, 'head', tuple(nk.carried_dir(ao, 'head', (0, -1, 0))), 10.0 + 4.0 * br)   # cocked, listening
+
+
 def key_take(ao, name, seconds, pose_fn, post=None, loop=False):
     """One-shot (loop False: the last key is the pose at `seconds`) or loop; the teeth rings never keyed."""
     skip = tuple(f'teeth_ring_{k}' for k in range(len(RINGS)))
@@ -803,7 +907,9 @@ def main():
     unfold = key_take(ao, 'A_SoulEater_Unfold', UNFOLD_SECONDS, unfold_pose, post=unfold_arms)
     loom = key_take(ao, 'A_SoulEater_Loom', LOOM_SECONDS, loom_pose, post=loom_arms, loop=True)
     peel_take = key_take(ao, 'A_SoulEater_PeelOpen', PEEL_SECONDS, peel_pose, post=peel_post)
-    takes = [idle, unfold, loom, peel_take]
+    seize = key_take(ao, 'A_SoulEater_Seize', SEIZE_SECONDS, seize_pose, post=seize_arms, loop=True)
+    drag = key_take(ao, 'A_SoulEater_DragLow', DRAG_SECONDS, drag_pose, post=drag_arms, loop=True)
+    takes = [idle, unfold, loom, peel_take, seize, drag]
     clear = ck.assert_hands_clear(ao, body, [scr_f, scr_b], takes)
     print(f'[{NAME}] hands clear of the screens: {clear}')
     report_loom(ao, loom, peel_take)
@@ -819,7 +925,7 @@ def main():
     objs = [ao] + meshes
     os.makedirs(os.path.join(ROOT, 'art/source'), exist_ok=True)
     ck.export_glb(os.path.join(ROOT, 'public/assets/models/SK_SoulEater.glb'), objs)
-    names = ['A_SoulEater_Idle', 'A_SoulEater_Unfold', 'A_SoulEater_Loom', 'A_SoulEater_PeelOpen']
+    names = ['A_SoulEater_Idle', 'A_SoulEater_Unfold', 'A_SoulEater_Loom', 'A_SoulEater_PeelOpen', 'A_SoulEater_Seize', 'A_SoulEater_DragLow']
     fbx_takes = pk.export_fbx_takes(os.path.join(ROOT, 'art/export/unreal/SK_SoulEater.fbx'), objs, ao, takes)
     pk.assert_takes(os.path.join(ROOT, 'art/export/unreal/SK_SoulEater.fbx'), names)
     print(f'[{NAME}] FBX takes: {fbx_takes}')
@@ -843,6 +949,17 @@ def main():
         for tt in (1.0, 2.0, 4.0):
             sc.frame_set(int(round(tt * 30)))
             preview_face(ao, os.path.join(ROOT, f'art/previews/SK_SoulEater_PeelOpen_t{int(tt * 10):02d}.png'))
+        ao.animation_data.action = idle
+        sc.frame_set(0)
+    if 'no-previews' not in FLAGS or 'night-previews' in FLAGS:
+        pdir = KV.get('previews', os.path.join(ROOT, 'art/previews'))
+        nk.preview(ao, seize, (0.0, 0.4), os.path.join(pdir, 'SK_SoulEater_Seize'), (0, -0.2, 1.2), 4.2)
+        nk.preview(ao, drag, (0.0,), os.path.join(pdir, 'SK_SoulEater_DragLow'), (0, -0.4, 0.8), 4.2)
+        bpy.context.view_layer.update()
+        for act, bones in ((seize, ('hand_r', 'hand_l')), (drag, ('hand_r', 'hand_l', 'head'))):
+            ao.animation_data.action = act
+            sc.frame_set(0)
+            print(f'[{NAME}] {act.name}:', {b: tuple(round(v, 3) for v in ao.pose.bones[b].head) for b in bones})
         ao.animation_data.action = idle
         sc.frame_set(0)
     print(f'[{NAME}] done')
