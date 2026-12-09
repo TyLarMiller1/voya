@@ -37,6 +37,7 @@
     "1_6_locks": { "text": "Check the locks" },
     "1_6_pour": { "text": "Pour the tea" },
     "1_6_window": { "text": "Look out of the window" },
-    "1_5_sleep": { "text": "Get some sleep" }
+    "1_5_sleep": { "text": "Get some sleep" },
+    "2_4_suit_off": { "text": "Turn the suit off at the wall" }
   }
 }

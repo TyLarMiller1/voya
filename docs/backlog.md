@@ -44,3 +44,15 @@ No score threshold and no repeated review rounds.
 
 ### Budget
 - 1.3's scene graph is at the 100k-triangle cap; anything added there must be paid for.
+
+## Phase 5 (Act 2 investigation): open items
+
+### 2.1 / 2.4 and the choice system
+- 2.1: the Rep's seated thighs pass into the front of his chest unit (the citizens' suit box on a seated body; `actingtakes.sit_step` with `lean` 5). A seated variant of the suit, or a pose that pushes the box up, would fix it.
+- 2.1: the script's tablet ("sliding a tablet across") has no prop; Dana looks down at her hands instead. A `SM_PH_Tablet` slid across the rug on 040 would carry the beat.
+- 2.1: Dana's and the Rep's faces read dark on the far side in the flat window light. A soft face fill (a `characterLights` tweak) after a look on a real screen.
+- 2.1: the kids are only heard (their set behind the closed door); no bedroom is built behind `door_inner`.
+- 2.4: the opening reuses 1.5's two shots with a new card. A shot of its own (the phone on the table, before it lights) would set the night apart.
+- Choices: the plate's mouse click works only with the pointer locked (play); a free cursor (menus) is not offered on the plate.
+- Choices: no voice files yet, so every line's length is its `duration`; check the choice timeouts (2.1: 12 s, 2.4: 10 s) once lines are recorded.
+- Smoke `walkableFloodFill`'s fall-net part fails on the base commit too (not from this work): its `until` gets `before = [x, y, z]` but reads `([x, z])`, so it compares against y. Read `([x, , z])`.

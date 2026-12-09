@@ -162,5 +162,71 @@
     "ScreenGain": 1,
     "ScreenTint": "#ffffff",
     "Note": "several nights later: on the edge of the couch by the lamp, elbows on her knees, the mug on the table empty (the opening's first shot)"
+  },
+  {
+    "Name": "2_1__dana",
+    "Scene": "2_1",
+    "Character": "dana",
+    "Model": "model.dana",
+    "Mark": "dana_couch",
+    "Light": "dana_window",
+    "Takes": [
+      "base=A_Dana_SitCouch"
+    ],
+    "Flag": "",
+    "BodyHalfWidthCm": 0,
+    "BodyHeightCm": 0,
+    "HeadHeightCm": 152,
+    "Turn": 1,
+    "Seed": 3.1,
+    "Traits": [],
+    "HasScreen": false,
+    "ScreenGain": 1,
+    "ScreenTint": "#ffffff",
+    "Note": "Dana on the couch, apron off (2.1: script.md 'Dana on the couch')"
+  },
+  {
+    "Name": "2_1__rep",
+    "Scene": "2_1",
+    "Character": "rep",
+    "Model": "model.halcyon_rep",
+    "Mark": "rep_seat",
+    "Light": "rep_window",
+    "Takes": [
+      "base=A_HalcyonRep_SitStep"
+    ],
+    "Flag": "",
+    "BodyHalfWidthCm": 0,
+    "BodyHeightCm": 0,
+    "HeadHeightCm": 166,
+    "Turn": 1,
+    "Seed": 5.3,
+    "Traits": [],
+    "HasScreen": true,
+    "ScreenGain": 0.6,
+    "ScreenTint": "#dfe6e4",
+    "Note": "the Halcyon Rep (SK_HalcyonRep, art/build_citizens.py variant rep): spotless grey suit, his screen a soft, even white (no static)"
+  },
+  {
+    "Name": "2_4__leah",
+    "Scene": "2_4",
+    "Character": "leah",
+    "Model": "model.leah.home",
+    "Mark": "",
+    "Light": "leah_lamp",
+    "Takes": [
+      "open=A_LeahHome_HoldSelf"
+    ],
+    "Flag": "",
+    "BodyHalfWidthCm": 0,
+    "BodyHeightCm": 0,
+    "HeadHeightCm": 0,
+    "Turn": 1,
+    "Seed": 0,
+    "Traits": [],
+    "HasScreen": false,
+    "ScreenGain": 1,
+    "ScreenTint": "#ffffff",
+    "Note": "Leah at home, two weeks on: the opening's body where she stands (the spawn), arms folded across her middle"
   }
 ]

@@ -1,0 +1,10 @@
+Name,Line,Sequence,Order,Choice,Label,SetFlags,Goto,BranchSequence,IsDefault
+2_1_040_rep__quiet,2_1_040_rep,2_1_offer,0,quiet,Stay quiet,"((Flag=2_1_push,ValueIsNumber=True,BoolValue=False,NumberValue=0))",2_1_090_rep,,True
+2_1_040_rep__polite,2_1_040_rep,2_1_offer,1,polite,Push back,"((Flag=2_1_push,ValueIsNumber=True,BoolValue=False,NumberValue=1),(Flag=2_1_pushed,ValueIsNumber=False,BoolValue=True,NumberValue=0))",,,False
+2_1_040_rep__hard,2_1_040_rep,2_1_offer,2,hard,Push back hard,"((Flag=2_1_push,ValueIsNumber=True,BoolValue=False,NumberValue=2),(Flag=2_1_pushed,ValueIsNumber=False,BoolValue=True,NumberValue=0),(Flag=2_1_pushed_hard,ValueIsNumber=False,BoolValue=True,NumberValue=0))",,,False
+2_4_020_peta__ask,2_4_020_peta,2_4_call,0,ask,Ask where he is,"((Flag=2_4_asked,ValueIsNumber=False,BoolValue=True,NumberValue=0))",,,False
+2_4_020_peta__silent,2_4_020_peta,2_4_call,1,silent,Say nothing,"((Flag=2_4_asked,ValueIsNumber=False,BoolValue=False,NumberValue=0))",2_4_040_peta,,True
+2_4_060_peta__test,2_4_060_peta,2_4_call,0,test,Test him,"((Flag=2_4_tested,ValueIsNumber=False,BoolValue=True,NumberValue=0))",,,False
+2_4_060_peta__silent,2_4_060_peta,2_4_call,1,silent,Say nothing,"((Flag=2_4_tested,ValueIsNumber=False,BoolValue=False,NumberValue=0))",2_4_110_peta,,True
+2_4_070_peta__test,2_4_070_peta,2_4_call,0,test,Test him,"((Flag=2_4_tested,ValueIsNumber=False,BoolValue=True,NumberValue=0))",,,False
+2_4_070_peta__silent,2_4_070_peta,2_4_call,1,silent,Say nothing,"((Flag=2_4_tested,ValueIsNumber=False,BoolValue=False,NumberValue=0))",2_4_110_peta,,True

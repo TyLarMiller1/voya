@@ -16896,5 +16896,1496 @@
     "Payload": "",
     "On": false,
     "Auto": false
+  },
+  {
+    "Name": "2_1_open_0000_fade",
+    "Cutscene": "2_1_open",
+    "Time": 0,
+    "Do": "fade",
+    "Mode": "",
+    "Id": "",
+    "Asset": "",
+    "Action": "",
+    "Param": "",
+    "Key": "",
+    "Event": "",
+    "Text": "",
+    "Image": "",
+    "Color": "#000000",
+    "Value": 1,
+    "Duration": 0,
+    "Ease": "",
+    "HasFrom": false,
+    "From": {
+      "Location": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "Rotation": {
+        "Pitch": 0,
+        "Yaw": 0,
+        "Roll": 0
+      },
+      "LookAt": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "FovH": 0,
+      "FovV": 0
+    },
+    "HasTo": false,
+    "To": {
+      "Location": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "Rotation": {
+        "Pitch": 0,
+        "Yaw": 0,
+        "Roll": 0
+      },
+      "LookAt": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "FovH": 0,
+      "FovV": 0
+    },
+    "Location": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Pose": "",
+    "Spawn": "",
+    "FadeOut": -1,
+    "FadeIn": -1,
+    "Payload": "",
+    "On": false,
+    "Auto": false
+  },
+  {
+    "Name": "2_1_open_title",
+    "Cutscene": "2_1_open",
+    "Time": 0.3,
+    "Do": "card",
+    "Mode": "",
+    "Id": "",
+    "Asset": "",
+    "Action": "",
+    "Param": "",
+    "Key": "",
+    "Event": "",
+    "Text": "The Visit",
+    "Image": "",
+    "Color": "",
+    "Value": 0,
+    "Duration": 2.2,
+    "Ease": "",
+    "HasFrom": false,
+    "From": {
+      "Location": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "Rotation": {
+        "Pitch": 0,
+        "Yaw": 0,
+        "Roll": 0
+      },
+      "LookAt": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "FovH": 0,
+      "FovV": 0
+    },
+    "HasTo": false,
+    "To": {
+      "Location": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "Rotation": {
+        "Pitch": 0,
+        "Yaw": 0,
+        "Roll": 0
+      },
+      "LookAt": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "FovH": 0,
+      "FovV": 0
+    },
+    "Location": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Pose": "",
+    "Spawn": "",
+    "FadeOut": -1,
+    "FadeIn": -1,
+    "Payload": "",
+    "On": false,
+    "Auto": false
+  },
+  {
+    "Name": "2_1_open_card_hit",
+    "Cutscene": "2_1_open",
+    "Time": 0.3,
+    "Do": "sound",
+    "Mode": "",
+    "Id": "",
+    "Asset": "sfx.cine.tone",
+    "Action": "",
+    "Param": "",
+    "Key": "",
+    "Event": "",
+    "Text": "",
+    "Image": "",
+    "Color": "",
+    "Value": 0.7,
+    "Duration": 0,
+    "Ease": "",
+    "HasFrom": false,
+    "From": {
+      "Location": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "Rotation": {
+        "Pitch": 0,
+        "Yaw": 0,
+        "Roll": 0
+      },
+      "LookAt": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "FovH": 0,
+      "FovV": 0
+    },
+    "HasTo": false,
+    "To": {
+      "Location": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "Rotation": {
+        "Pitch": 0,
+        "Yaw": 0,
+        "Roll": 0
+      },
+      "LookAt": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "FovH": 0,
+      "FovV": 0
+    },
+    "Location": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Pose": "",
+    "Spawn": "",
+    "FadeOut": -1,
+    "FadeIn": -1,
+    "Payload": "",
+    "On": false,
+    "Auto": false
+  },
+  {
+    "Name": "2_1_open_room",
+    "Cutscene": "2_1_open",
+    "Time": 2.6,
+    "Do": "camera",
+    "Mode": "third",
+    "Id": "",
+    "Asset": "",
+    "Action": "",
+    "Param": "",
+    "Key": "",
+    "Event": "",
+    "Text": "",
+    "Image": "",
+    "Color": "",
+    "Value": 0,
+    "Duration": 5,
+    "Ease": "linear",
+    "HasFrom": true,
+    "From": {
+      "Location": {
+        "X": 225,
+        "Y": -342,
+        "Z": 152
+      },
+      "Rotation": {
+        "Pitch": -13.4281,
+        "Yaw": 158.1986,
+        "Roll": 0
+      },
+      "LookAt": {
+        "X": -55,
+        "Y": -230,
+        "Z": 80
+      },
+      "FovH": 63.742,
+      "FovV": 50
+    },
+    "HasTo": true,
+    "To": {
+      "Location": {
+        "X": 212,
+        "Y": -336,
+        "Z": 150
+      },
+      "Rotation": {
+        "Pitch": -13.6945,
+        "Yaw": 158.3467,
+        "Roll": 0
+      },
+      "LookAt": {
+        "X": -55,
+        "Y": -230,
+        "Z": 80
+      },
+      "FovH": 60.206,
+      "FovV": 47
+    },
+    "Location": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Pose": "",
+    "Spawn": "",
+    "FadeOut": -1,
+    "FadeIn": -1,
+    "Payload": "",
+    "On": false,
+    "Auto": false
+  },
+  {
+    "Name": "2_1_open_fade_in",
+    "Cutscene": "2_1_open",
+    "Time": 2.6,
+    "Do": "fade",
+    "Mode": "",
+    "Id": "",
+    "Asset": "",
+    "Action": "",
+    "Param": "",
+    "Key": "",
+    "Event": "",
+    "Text": "",
+    "Image": "",
+    "Color": "#000000",
+    "Value": 0,
+    "Duration": 2,
+    "Ease": "",
+    "HasFrom": false,
+    "From": {
+      "Location": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "Rotation": {
+        "Pitch": 0,
+        "Yaw": 0,
+        "Roll": 0
+      },
+      "LookAt": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "FovH": 0,
+      "FovV": 0
+    },
+    "HasTo": false,
+    "To": {
+      "Location": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "Rotation": {
+        "Pitch": 0,
+        "Yaw": 0,
+        "Roll": 0
+      },
+      "LookAt": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "FovH": 0,
+      "FovV": 0
+    },
+    "Location": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Pose": "",
+    "Spawn": "",
+    "FadeOut": -1,
+    "FadeIn": -1,
+    "Payload": "",
+    "On": false,
+    "Auto": false
+  },
+  {
+    "Name": "2_1_open_condolence",
+    "Cutscene": "2_1_open",
+    "Time": 3.6,
+    "Do": "line",
+    "Mode": "",
+    "Id": "2_1_010_rep",
+    "Asset": "",
+    "Action": "",
+    "Param": "",
+    "Key": "",
+    "Event": "",
+    "Text": "",
+    "Image": "",
+    "Color": "",
+    "Value": 0,
+    "Duration": 0,
+    "Ease": "",
+    "HasFrom": false,
+    "From": {
+      "Location": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "Rotation": {
+        "Pitch": 0,
+        "Yaw": 0,
+        "Roll": 0
+      },
+      "LookAt": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "FovH": 0,
+      "FovV": 0
+    },
+    "HasTo": false,
+    "To": {
+      "Location": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "Rotation": {
+        "Pitch": 0,
+        "Yaw": 0,
+        "Roll": 0
+      },
+      "LookAt": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "FovH": 0,
+      "FovV": 0
+    },
+    "Location": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Pose": "",
+    "Spawn": "",
+    "FadeOut": -1,
+    "FadeIn": -1,
+    "Payload": "",
+    "On": false,
+    "Auto": false
+  },
+  {
+    "Name": "2_1_open_cut_tone",
+    "Cutscene": "2_1_open",
+    "Time": 7,
+    "Do": "sound",
+    "Mode": "",
+    "Id": "",
+    "Asset": "sfx.cine.tone",
+    "Action": "",
+    "Param": "",
+    "Key": "",
+    "Event": "",
+    "Text": "",
+    "Image": "",
+    "Color": "",
+    "Value": 0.4,
+    "Duration": 0,
+    "Ease": "",
+    "HasFrom": false,
+    "From": {
+      "Location": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "Rotation": {
+        "Pitch": 0,
+        "Yaw": 0,
+        "Roll": 0
+      },
+      "LookAt": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "FovH": 0,
+      "FovV": 0
+    },
+    "HasTo": false,
+    "To": {
+      "Location": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "Rotation": {
+        "Pitch": 0,
+        "Yaw": 0,
+        "Roll": 0
+      },
+      "LookAt": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "FovH": 0,
+      "FovV": 0
+    },
+    "Location": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Pose": "",
+    "Spawn": "",
+    "FadeOut": -1,
+    "FadeIn": -1,
+    "Payload": "",
+    "On": false,
+    "Auto": false
+  },
+  {
+    "Name": "2_1_open_dana",
+    "Cutscene": "2_1_open",
+    "Time": 7.6,
+    "Do": "camera",
+    "Mode": "third",
+    "Id": "",
+    "Asset": "",
+    "Action": "",
+    "Param": "",
+    "Key": "",
+    "Event": "",
+    "Text": "",
+    "Image": "",
+    "Color": "",
+    "Value": 0,
+    "Duration": 8.3,
+    "Ease": "linear",
+    "HasFrom": true,
+    "From": {
+      "Location": {
+        "X": 60,
+        "Y": -174,
+        "Z": 130
+      },
+      "Rotation": {
+        "Pitch": -6.427,
+        "Yaw": -145.008,
+        "Roll": 0
+      },
+      "LookAt": {
+        "X": -100,
+        "Y": -286,
+        "Z": 108
+      },
+      "FovH": 51.774,
+      "FovV": 40
+    },
+    "HasTo": true,
+    "To": {
+      "Location": {
+        "X": 50,
+        "Y": -179,
+        "Z": 129
+      },
+      "Rotation": {
+        "Pitch": -6.5022,
+        "Yaw": -144.4985,
+        "Roll": 0
+      },
+      "LookAt": {
+        "X": -100,
+        "Y": -286,
+        "Z": 108
+      },
+      "FovH": 46.8471,
+      "FovV": 36
+    },
+    "Location": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Pose": "",
+    "Spawn": "",
+    "FadeOut": -1,
+    "FadeIn": -1,
+    "Payload": "",
+    "On": false,
+    "Auto": false
+  },
+  {
+    "Name": "2_1_open_kept_clean",
+    "Cutscene": "2_1_open",
+    "Time": 12,
+    "Do": "line",
+    "Mode": "",
+    "Id": "2_1_020_dana",
+    "Asset": "",
+    "Action": "",
+    "Param": "",
+    "Key": "",
+    "Event": "",
+    "Text": "",
+    "Image": "",
+    "Color": "",
+    "Value": 0,
+    "Duration": 0,
+    "Ease": "",
+    "HasFrom": false,
+    "From": {
+      "Location": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "Rotation": {
+        "Pitch": 0,
+        "Yaw": 0,
+        "Roll": 0
+      },
+      "LookAt": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "FovH": 0,
+      "FovV": 0
+    },
+    "HasTo": false,
+    "To": {
+      "Location": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "Rotation": {
+        "Pitch": 0,
+        "Yaw": 0,
+        "Roll": 0
+      },
+      "LookAt": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "FovH": 0,
+      "FovV": 0
+    },
+    "Location": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Pose": "",
+    "Spawn": "",
+    "FadeOut": -1,
+    "FadeIn": -1,
+    "Payload": "",
+    "On": false,
+    "Auto": false
+  },
+  {
+    "Name": "2_1_open_rep",
+    "Cutscene": "2_1_open",
+    "Time": 16,
+    "Do": "camera",
+    "Mode": "third",
+    "Id": "",
+    "Asset": "",
+    "Action": "",
+    "Param": "",
+    "Key": "",
+    "Event": "",
+    "Text": "",
+    "Image": "",
+    "Color": "",
+    "Value": 0,
+    "Duration": 3.8,
+    "Ease": "linear",
+    "HasFrom": true,
+    "From": {
+      "Location": {
+        "X": -126,
+        "Y": -330,
+        "Z": 136
+      },
+      "Rotation": {
+        "Pitch": -5.5483,
+        "Yaw": 32.6609,
+        "Roll": 0
+      },
+      "LookAt": {
+        "X": 30,
+        "Y": -230,
+        "Z": 118
+      },
+      "FovH": 46.8471,
+      "FovV": 36
+    },
+    "HasTo": true,
+    "To": {
+      "Location": {
+        "X": -118,
+        "Y": -327,
+        "Z": 135
+      },
+      "Rotation": {
+        "Pitch": -5.4875,
+        "Yaw": 33.2411,
+        "Roll": 0
+      },
+      "LookAt": {
+        "X": 30,
+        "Y": -230,
+        "Z": 118
+      },
+      "FovH": 43.1032,
+      "FovV": 33
+    },
+    "Location": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Pose": "",
+    "Spawn": "",
+    "FadeOut": -1,
+    "FadeIn": -1,
+    "Payload": "",
+    "On": false,
+    "Auto": false
+  },
+  {
+    "Name": "2_1_open_did_right",
+    "Cutscene": "2_1_open",
+    "Time": 16.2,
+    "Do": "line",
+    "Mode": "",
+    "Id": "2_1_030_rep",
+    "Asset": "",
+    "Action": "",
+    "Param": "",
+    "Key": "",
+    "Event": "",
+    "Text": "",
+    "Image": "",
+    "Color": "",
+    "Value": 0,
+    "Duration": 0,
+    "Ease": "",
+    "HasFrom": false,
+    "From": {
+      "Location": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "Rotation": {
+        "Pitch": 0,
+        "Yaw": 0,
+        "Roll": 0
+      },
+      "LookAt": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "FovH": 0,
+      "FovV": 0
+    },
+    "HasTo": false,
+    "To": {
+      "Location": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "Rotation": {
+        "Pitch": 0,
+        "Yaw": 0,
+        "Roll": 0
+      },
+      "LookAt": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "FovH": 0,
+      "FovV": 0
+    },
+    "Location": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Pose": "",
+    "Spawn": "",
+    "FadeOut": -1,
+    "FadeIn": -1,
+    "Payload": "",
+    "On": false,
+    "Auto": false
+  },
+  {
+    "Name": "2_1_open_eyes",
+    "Cutscene": "2_1_open",
+    "Time": 19.8,
+    "Do": "camera",
+    "Mode": "first",
+    "Id": "",
+    "Asset": "",
+    "Action": "",
+    "Param": "",
+    "Key": "",
+    "Event": "",
+    "Text": "",
+    "Image": "",
+    "Color": "",
+    "Value": 0,
+    "Duration": 1.4,
+    "Ease": "inOut",
+    "HasFrom": false,
+    "From": {
+      "Location": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "Rotation": {
+        "Pitch": 0,
+        "Yaw": 0,
+        "Roll": 0
+      },
+      "LookAt": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "FovH": 0,
+      "FovV": 0
+    },
+    "HasTo": false,
+    "To": {
+      "Location": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "Rotation": {
+        "Pitch": 0,
+        "Yaw": 0,
+        "Roll": 0
+      },
+      "LookAt": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "FovH": 0,
+      "FovV": 0
+    },
+    "Location": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Pose": "",
+    "Spawn": "",
+    "FadeOut": -1,
+    "FadeIn": -1,
+    "Payload": "",
+    "On": false,
+    "Auto": false
+  },
+  {
+    "Name": "2_4_open_0000_fade",
+    "Cutscene": "2_4_open",
+    "Time": 0,
+    "Do": "fade",
+    "Mode": "",
+    "Id": "",
+    "Asset": "",
+    "Action": "",
+    "Param": "",
+    "Key": "",
+    "Event": "",
+    "Text": "",
+    "Image": "",
+    "Color": "#000000",
+    "Value": 1,
+    "Duration": 0,
+    "Ease": "",
+    "HasFrom": false,
+    "From": {
+      "Location": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "Rotation": {
+        "Pitch": 0,
+        "Yaw": 0,
+        "Roll": 0
+      },
+      "LookAt": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "FovH": 0,
+      "FovV": 0
+    },
+    "HasTo": false,
+    "To": {
+      "Location": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "Rotation": {
+        "Pitch": 0,
+        "Yaw": 0,
+        "Roll": 0
+      },
+      "LookAt": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "FovH": 0,
+      "FovV": 0
+    },
+    "Location": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Pose": "",
+    "Spawn": "",
+    "FadeOut": -1,
+    "FadeIn": -1,
+    "Payload": "",
+    "On": false,
+    "Auto": false
+  },
+  {
+    "Name": "2_4_open_0000_actor",
+    "Cutscene": "2_4_open",
+    "Time": 0,
+    "Do": "actor",
+    "Mode": "",
+    "Id": "leah",
+    "Asset": "",
+    "Action": "show",
+    "Param": "",
+    "Key": "",
+    "Event": "",
+    "Text": "",
+    "Image": "",
+    "Color": "",
+    "Value": 0,
+    "Duration": 0,
+    "Ease": "",
+    "HasFrom": false,
+    "From": {
+      "Location": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "Rotation": {
+        "Pitch": 0,
+        "Yaw": 0,
+        "Roll": 0
+      },
+      "LookAt": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "FovH": 0,
+      "FovV": 0
+    },
+    "HasTo": false,
+    "To": {
+      "Location": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "Rotation": {
+        "Pitch": 0,
+        "Yaw": 0,
+        "Roll": 0
+      },
+      "LookAt": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "FovH": 0,
+      "FovV": 0
+    },
+    "Location": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Pose": "",
+    "Spawn": "",
+    "FadeOut": -1,
+    "FadeIn": -1,
+    "Payload": "",
+    "On": false,
+    "Auto": false
+  },
+  {
+    "Name": "2_4_open_street",
+    "Cutscene": "2_4_open",
+    "Time": 0,
+    "Do": "camera",
+    "Mode": "third",
+    "Id": "",
+    "Asset": "",
+    "Action": "",
+    "Param": "",
+    "Key": "",
+    "Event": "",
+    "Text": "",
+    "Image": "",
+    "Color": "",
+    "Value": 0,
+    "Duration": 6.2,
+    "Ease": "linear",
+    "HasFrom": true,
+    "From": {
+      "Location": {
+        "X": 145,
+        "Y": -20,
+        "Z": 155
+      },
+      "Rotation": {
+        "Pitch": -28.5453,
+        "Yaw": 3.718,
+        "Roll": 0
+      },
+      "LookAt": {
+        "X": 1530,
+        "Y": 70,
+        "Z": -600
+      },
+      "FovH": 63.742,
+      "FovV": 50
+    },
+    "HasTo": true,
+    "To": {
+      "Location": {
+        "X": 160,
+        "Y": -18,
+        "Z": 154
+      },
+      "Rotation": {
+        "Pitch": -28.777,
+        "Yaw": 3.6753,
+        "Roll": 0
+      },
+      "LookAt": {
+        "X": 1530,
+        "Y": 70,
+        "Z": -600
+      },
+      "FovH": 59.0168,
+      "FovV": 46
+    },
+    "Location": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Pose": "",
+    "Spawn": "",
+    "FadeOut": -1,
+    "FadeIn": -1,
+    "Payload": "",
+    "On": false,
+    "Auto": false
+  },
+  {
+    "Name": "2_4_open_later",
+    "Cutscene": "2_4_open",
+    "Time": 0.3,
+    "Do": "card",
+    "Mode": "",
+    "Id": "",
+    "Asset": "",
+    "Action": "",
+    "Param": "",
+    "Key": "",
+    "Event": "",
+    "Text": "Two weeks later.",
+    "Image": "",
+    "Color": "",
+    "Value": 0,
+    "Duration": 2.2,
+    "Ease": "",
+    "HasFrom": false,
+    "From": {
+      "Location": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "Rotation": {
+        "Pitch": 0,
+        "Yaw": 0,
+        "Roll": 0
+      },
+      "LookAt": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "FovH": 0,
+      "FovV": 0
+    },
+    "HasTo": false,
+    "To": {
+      "Location": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "Rotation": {
+        "Pitch": 0,
+        "Yaw": 0,
+        "Roll": 0
+      },
+      "LookAt": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "FovH": 0,
+      "FovV": 0
+    },
+    "Location": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Pose": "",
+    "Spawn": "",
+    "FadeOut": -1,
+    "FadeIn": -1,
+    "Payload": "",
+    "On": false,
+    "Auto": false
+  },
+  {
+    "Name": "2_4_open_card_hit",
+    "Cutscene": "2_4_open",
+    "Time": 0.3,
+    "Do": "sound",
+    "Mode": "",
+    "Id": "",
+    "Asset": "sfx.cine.tone",
+    "Action": "",
+    "Param": "",
+    "Key": "",
+    "Event": "",
+    "Text": "",
+    "Image": "",
+    "Color": "",
+    "Value": 0.7,
+    "Duration": 0,
+    "Ease": "",
+    "HasFrom": false,
+    "From": {
+      "Location": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "Rotation": {
+        "Pitch": 0,
+        "Yaw": 0,
+        "Roll": 0
+      },
+      "LookAt": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "FovH": 0,
+      "FovV": 0
+    },
+    "HasTo": false,
+    "To": {
+      "Location": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "Rotation": {
+        "Pitch": 0,
+        "Yaw": 0,
+        "Roll": 0
+      },
+      "LookAt": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "FovH": 0,
+      "FovV": 0
+    },
+    "Location": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Pose": "",
+    "Spawn": "",
+    "FadeOut": -1,
+    "FadeIn": -1,
+    "Payload": "",
+    "On": false,
+    "Auto": false
+  },
+  {
+    "Name": "2_4_open_fade_in",
+    "Cutscene": "2_4_open",
+    "Time": 2.6,
+    "Do": "fade",
+    "Mode": "",
+    "Id": "",
+    "Asset": "",
+    "Action": "",
+    "Param": "",
+    "Key": "",
+    "Event": "",
+    "Text": "",
+    "Image": "",
+    "Color": "#000000",
+    "Value": 0,
+    "Duration": 2,
+    "Ease": "",
+    "HasFrom": false,
+    "From": {
+      "Location": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "Rotation": {
+        "Pitch": 0,
+        "Yaw": 0,
+        "Roll": 0
+      },
+      "LookAt": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "FovH": 0,
+      "FovV": 0
+    },
+    "HasTo": false,
+    "To": {
+      "Location": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "Rotation": {
+        "Pitch": 0,
+        "Yaw": 0,
+        "Roll": 0
+      },
+      "LookAt": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "FovH": 0,
+      "FovV": 0
+    },
+    "Location": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Pose": "",
+    "Spawn": "",
+    "FadeOut": -1,
+    "FadeIn": -1,
+    "Payload": "",
+    "On": false,
+    "Auto": false
+  },
+  {
+    "Name": "2_4_open_cut_tone",
+    "Cutscene": "2_4_open",
+    "Time": 5.6,
+    "Do": "sound",
+    "Mode": "",
+    "Id": "",
+    "Asset": "sfx.cine.tone",
+    "Action": "",
+    "Param": "",
+    "Key": "",
+    "Event": "",
+    "Text": "",
+    "Image": "",
+    "Color": "",
+    "Value": 0.45,
+    "Duration": 0,
+    "Ease": "",
+    "HasFrom": false,
+    "From": {
+      "Location": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "Rotation": {
+        "Pitch": 0,
+        "Yaw": 0,
+        "Roll": 0
+      },
+      "LookAt": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "FovH": 0,
+      "FovV": 0
+    },
+    "HasTo": false,
+    "To": {
+      "Location": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "Rotation": {
+        "Pitch": 0,
+        "Yaw": 0,
+        "Roll": 0
+      },
+      "LookAt": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "FovH": 0,
+      "FovV": 0
+    },
+    "Location": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Pose": "",
+    "Spawn": "",
+    "FadeOut": -1,
+    "FadeIn": -1,
+    "Payload": "",
+    "On": false,
+    "Auto": false
+  },
+  {
+    "Name": "2_4_open_room",
+    "Cutscene": "2_4_open",
+    "Time": 6.2,
+    "Do": "camera",
+    "Mode": "third",
+    "Id": "",
+    "Asset": "",
+    "Action": "",
+    "Param": "",
+    "Key": "",
+    "Event": "",
+    "Text": "",
+    "Image": "",
+    "Color": "",
+    "Value": 0,
+    "Duration": 3.8,
+    "Ease": "linear",
+    "HasFrom": true,
+    "From": {
+      "Location": {
+        "X": -225,
+        "Y": 10,
+        "Z": 135
+      },
+      "Rotation": {
+        "Pitch": 0,
+        "Yaw": -44.1186,
+        "Roll": 0
+      },
+      "LookAt": {
+        "X": -60,
+        "Y": -150,
+        "Z": 135
+      },
+      "FovH": 56.6228,
+      "FovV": 44
+    },
+    "HasTo": true,
+    "To": {
+      "Location": {
+        "X": -215,
+        "Y": 0,
+        "Z": 136
+      },
+      "Rotation": {
+        "Pitch": -0.2656,
+        "Yaw": -44.0608,
+        "Roll": 0
+      },
+      "LookAt": {
+        "X": -60,
+        "Y": -150,
+        "Z": 135
+      },
+      "FovH": 54.2084,
+      "FovV": 42
+    },
+    "Location": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Pose": "",
+    "Spawn": "",
+    "FadeOut": -1,
+    "FadeIn": -1,
+    "Payload": "",
+    "On": false,
+    "Auto": false
+  },
+  {
+    "Name": "2_4_open_eyes",
+    "Cutscene": "2_4_open",
+    "Time": 10,
+    "Do": "camera",
+    "Mode": "first",
+    "Id": "",
+    "Asset": "",
+    "Action": "",
+    "Param": "",
+    "Key": "",
+    "Event": "",
+    "Text": "",
+    "Image": "",
+    "Color": "",
+    "Value": 0,
+    "Duration": 1.4,
+    "Ease": "inOut",
+    "HasFrom": false,
+    "From": {
+      "Location": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "Rotation": {
+        "Pitch": 0,
+        "Yaw": 0,
+        "Roll": 0
+      },
+      "LookAt": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "FovH": 0,
+      "FovV": 0
+    },
+    "HasTo": false,
+    "To": {
+      "Location": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "Rotation": {
+        "Pitch": 0,
+        "Yaw": 0,
+        "Roll": 0
+      },
+      "LookAt": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "FovH": 0,
+      "FovV": 0
+    },
+    "Location": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Pose": "",
+    "Spawn": "",
+    "FadeOut": -1,
+    "FadeIn": -1,
+    "Payload": "",
+    "On": false,
+    "Auto": false
   }
 ]

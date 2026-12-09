@@ -79,7 +79,8 @@ const USE = { id: '' };
  * - Examine lines play on the 'main' dialogue channel, so a phone call
  *   ('phone' channel) carries on underneath. While a lockInput sequence
  *   plays (dialogue.inputLocked), or a progression sequence plays on 'main'
- *   (dialogue.progressionPlaying: a line the scene's progress waits on), the
+ *   (dialogue.progressionPlaying: a line the scene's progress waits on), or a
+ *   choice plate waits for a pick (dialogue.choosing: Interact confirms it), the
  *   prompt is held and nothing can be used: no examine or interactable
  *   cutscene can cut a line a scene waits on. Unreal: the interaction
  *   subsystem refuses uses while the dialogue subsystem reports either.
@@ -166,7 +167,7 @@ export class InteractionSystem implements System {
     // while the scene's progress waits on it, so no examine or cutscene can cut it
     // a first-person arms take in progress (ViewArms: the hand on its way to a lock) holds the prompt too
     // and never over a black screen (a scene's first frame before its opening cutscene takes the HUD)
-    if (ctx.state !== 'playing' || !ctx.player.controlsCamera || ctx.dialogue.inputLocked || ctx.dialogue.progressionPlaying || ctx.player.arms?.playing || (ctx.fade?.level ?? 0) > 0.95) {
+    if (ctx.state !== 'playing' || !ctx.player.controlsCamera || ctx.dialogue.inputLocked || ctx.dialogue.progressionPlaying || ctx.dialogue.choosing || ctx.player.arms?.playing || (ctx.fade?.level ?? 0) > 0.95) {
       this.target = null;
       this.show(ctx, null);
       return;

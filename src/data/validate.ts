@@ -3,6 +3,8 @@ import type {
   Condition,
   CutscenesData,
   DialogueData,
+  DialogueLine,
+  DialogueSequence,
   LinksData,
   ObjectivesData,
   ScenesData,
@@ -24,6 +26,7 @@ import type {
 } from './schema';
 import { AFTER_HANDOVER_EVENTS } from './schema.js';
 import { SETTING_ROWS } from '../menus/settingRows.js';
+import { CHOICE_LABEL_MAX, MAX_CHOICES, MIN_CHOICES } from '../dialogue/choiceLogic.js';
 
 
 /** Every kind in the scare library; the Record type makes the compiler insist the list matches ScareKind. */
@@ -110,9 +113,9 @@ export const KNOWN_KEYS = {
   sequence: ['scene', 'phoneCall', 'lockInput', 'progression', 'onEnd', 'lines'],
   phoneCall: ['caller', 'ring', 'onAnswer', 'onMissed', 'onEnd', 'speaker', 'hangUp'],
   phoneRing: ['pattern', 'maxRings', 'pickup', 'callBack', 'volume'],
-  line: ['id', 'type', 'speaker', 'text', 'direction', 'voice', 'sound', 'delivery', 'phone', 'waitFor', 'delay', 'duration', 'volume', 'if', 'choices'],
+  line: ['id', 'type', 'speaker', 'text', 'direction', 'voice', 'sound', 'delivery', 'phone', 'waitFor', 'delay', 'duration', 'volume', 'if', 'choices', 'choiceTimeout'],
   waitFor: ['trigger', 'event', 'flag', 'timeout'],
-  choice: ['id', 'text', 'setFlags', 'goto'],
+  choice: ['id', 'text', 'setFlags', 'goto', 'sequence', 'if', 'default'],
   scenes: ['startScene', 'titleBackdrop', 'order', 'scenes'],
   scene: ['title', 'module', 'environment', 'suit', 'spawns', 'objective', 'fadeIn', 'fadeOut', 'triggers', 'interactables', 'lightZones', 'titleView', 'tvBattery', 'marks', 'paths', 'beats', 'roomTone', 'reverb', 'armsRig', 'lights', 'bake', 'sounds', 'glows', 'tuning', 'dust', 'characterLights', 'cast', 'scareTargets'],
   sceneTuning: ['value', 'unit', 'note'],
@@ -239,7 +242,7 @@ const UI_STRINGS: Record<string, Record<string, string[]>> = {
     padStick: ['action'],
     padNote: PAD_FILL,
   },
-  hud: { objective: [], lockHint: [], noSignalOsd: [], noSignal: [], noSignalBody: [], noSignalHint: [], faultOsd: [], fault: [], faultBody: [], faultHint: [], loadFailOsd: [], loadFail: [], loadFailBody: [], loadFailReload: [], phoneIncoming: [], phoneDialing: [], phoneConnected: [], phoneMissed: [], phoneNoAnswer: [], phoneEnded: [], phoneNoSignal: [], phoneMessage: [], phoneLower: [], tuneHint: [], tuneKeys: ['left', 'right'], tunePad: ['stick', 'lt', 'rt'], skipHold: ['key'], phoneAnswer: [], phoneCallBack: [], endThanks: [] },
+  hud: { objective: [], lockHint: [], noSignalOsd: [], noSignal: [], noSignalBody: [], noSignalHint: [], faultOsd: [], fault: [], faultBody: [], faultHint: [], loadFailOsd: [], loadFail: [], loadFailBody: [], loadFailReload: [], phoneIncoming: [], phoneDialing: [], phoneConnected: [], phoneMissed: [], phoneNoAnswer: [], phoneEnded: [], phoneNoSignal: [], phoneMessage: [], phoneLower: [], tuneHint: [], tuneKeys: ['left', 'right'], tunePad: ['stick', 'lt', 'rt'], skipHold: ['key'], phoneAnswer: [], phoneCallBack: [], choicePick: [], endThanks: [] },
   end: { osd: [], tease: [], playAgain: [], mainMenu: [] },
   boot: { loading: [], brand: [], webglOsd: [], webglTitle: [], webglBody: [], webglHint: [], startOsd: [], startTitle: [], startBody: [], startHint: [] },
 };
@@ -887,7 +890,6 @@ export function checkData(d: GameData, sceneModules: string[]): ValidationReport
       for (const k of ['speaker', 'hangUp'] as const)
         if (seq.phoneCall[k] !== undefined && typeof seq.phoneCall[k] !== 'boolean') err(`dialogue ${sid} phoneCall.${k}: must be true or false`);
     }
-    const seqLineIds = new Set((seq.lines ?? []).map((l) => l.id));
     const sceneTriggers = new Set((d.scenes.scenes[seq.scene]?.triggers ?? []).map((t) => t.id));
     for (const line of seq.lines ?? []) {
       const where = `dialogue ${sid} line ${line.id}`;
@@ -913,7 +915,7 @@ export function checkData(d: GameData, sceneModules: string[]): ValidationReport
       else if (type === 'sound' && !/^\[[^\[\]]+\]$/.test(line.text.trim())) err(`${where}: a "sound" line is a bracketed sound description like "[Curfew sirens]", got "${line.text}"`);
       if (line.text && (line.text.split('*').length - 1) % 2) warn(`${where}: unmatched * (emphasis) in text`);
       if (line.waitFor?.trigger && !sceneTriggers.has(line.waitFor.trigger)) err(`${where}: waits for trigger "${line.waitFor.trigger}" that scene ${seq.scene} does not have`);
-      for (const ch of line.choices ?? []) if (ch.goto && !seqLineIds.has(ch.goto)) err(`${where}: choice ${ch.id} goes to unknown line "${ch.goto}"`);
+      checkChoices(line, seq, sid, where, d.dialogue.sequences, err);
       checkCondition(line.if, where, err);
 
       // naming convention: <scene>_<nnn>_<speaker>
@@ -1717,4 +1719,57 @@ export function checkScript(dialogue: DialogueData, script: string, warn?: (msg:
           if (!used.has(`${l.lineNo}:${k}`)) warn(`script.md:${l.lineNo} (scene ${scene}, ${l.speaker}): no dialogue line uses "${p}"`);
         });
   return errors;
+}
+
+/**
+ * A choice point (a line's `choices`, src/dialogue/choiceLogic.ts): 2-3 options with unique ids
+ * and short labels, a `goto` to a LATER line of the same sequence (never back: no loop can hold a
+ * player forever), a `sequence` of the same scene that is not a phone call (not both), flag values
+ * that are true/false or numbers, at most one `default`; `choiceTimeout` only with choices, 1-60 s.
+ */
+function checkChoices(line: DialogueLine, seq: DialogueSequence, sid: string, where: string, sequences: Record<string, DialogueSequence>, err: (m: string) => void): void {
+  const list = line.choices;
+  if (line.choiceTimeout !== undefined) {
+    if (!list?.length) err(`${where}: "choiceTimeout" without "choices"`);
+    if (!(typeof line.choiceTimeout === 'number' && line.choiceTimeout >= 1 && line.choiceTimeout <= 60)) err(`${where}: "choiceTimeout" must be seconds (1-60), got ${line.choiceTimeout}`);
+  }
+  if (list === undefined) return;
+  if (!Array.isArray(list) || list.length < MIN_CHOICES || list.length > MAX_CHOICES) {
+    err(`${where}: a choice point offers ${MIN_CHOICES}-${MAX_CHOICES} options`);
+    if (!Array.isArray(list)) return;
+  }
+  const here = seq.lines.findIndex((l) => l.id === line.id);
+  const ids = new Set<string>();
+  let defaults = 0;
+  for (const ch of list) {
+    const w = `${where} choice ${ch.id}`;
+    if (!ch.id || typeof ch.id !== 'string') err(`${where}: a choice has no id`);
+    else if (ids.has(ch.id)) err(`${where}: duplicate choice id "${ch.id}"`);
+    ids.add(ch.id);
+    if (!ch.text?.trim()) err(`${w}: empty label`);
+    else if (ch.text.length > CHOICE_LABEL_MAX) err(`${w}: the label is a short UI label (<= ${CHOICE_LABEL_MAX} characters), got "${ch.text}"`);
+    if (ch.goto !== undefined) {
+      const to = seq.lines.findIndex((l) => l.id === ch.goto);
+      if (to < 0) err(`${w}: goes to unknown line "${ch.goto}" (a goto stays in its sequence ${sid})`);
+      else if (to <= here) err(`${w}: goes back to "${ch.goto}" (a goto only jumps forward)`);
+    }
+    if (ch.sequence !== undefined) {
+      const target = sequences[ch.sequence];
+      if (ch.goto !== undefined) err(`${w}: "goto" and "sequence" together`);
+      if (!target) err(`${w}: unknown sequence "${ch.sequence}"`);
+      else {
+        if (target.scene !== seq.scene) err(`${w}: sequence "${ch.sequence}" is in scene ${target.scene}, not ${seq.scene}`);
+        if (target.phoneCall) err(`${w}: sequence "${ch.sequence}" is a phone call (a choice carries a run on, it never places a call)`);
+        if (ch.sequence === sid) err(`${w}: carries on into its own sequence`);
+      }
+    }
+    if (ch.setFlags !== undefined) {
+      if (typeof ch.setFlags !== 'object' || ch.setFlags === null || Array.isArray(ch.setFlags)) err(`${w}: "setFlags" is { flag: true | false | number }`);
+      else for (const [k, v] of Object.entries(ch.setFlags)) if (typeof v !== 'boolean' && typeof v !== 'number') err(`${w}: flag "${k}" must be true, false or a number`);
+    }
+    if (ch.default !== undefined && typeof ch.default !== 'boolean') err(`${w}: "default" must be true or false`);
+    if (ch.default) defaults++;
+    checkCondition(ch.if, w, err);
+  }
+  if (defaults > 1) err(`${where}: more than one default choice`);
 }

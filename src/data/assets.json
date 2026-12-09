@@ -331,6 +331,16 @@
         "color": "#121416"
       }
     },
+    "model.halcyon_rep": {
+      "type": "model",
+      "src": "models/SK_HalcyonRep.glb",
+      "scale": 1,
+      "placeholder": {
+        "shape": "humanoid",
+        "height": 1.78,
+        "color": "#6c7074"
+      }
+    },
     "model.tv": {
       "type": "model",
       "src": null,

@@ -1818,7 +1818,8 @@ html:not(.pixel-font) #hud {
 #hud.reduce-flashing #objective .o,
 #hud.reduce-flashing #phone .ph,
 #hud.reduce-flashing #phone .ph-status,
-#hud.reduce-flashing #phone .ph-clock {
+#hud.reduce-flashing #phone .ph-clock,
+#hud.reduce-flashing #subtitles .choices {
   animation: none !important;
 }
 #hud.reduce-flashing #menu .fx.grain,
@@ -2028,4 +2029,116 @@ html:not(.pixel-font) #hud {
   background: var(--bone);
   text-shadow: none;
   box-shadow: 0 calc(var(--u) * 1) 0 0 var(--dim), 0 0 0 calc(var(--u) * 1) #000;
+}
+/*
+ * A dialogue choice point (Hud.showChoices; src/dialogue/choiceLogic.ts): one plate under the
+ * line it answers, in the subtitle band (order 1: below the spoken line), the subtitle plate's
+ * ink and outline. One row per option, left-aligned, each with its key box (the number key on
+ * the keyboard; on a pad the focused row carries a cursor block instead); the focused row reads
+ * in bone, the rest dim. The footer names the confirm key (ui.json hud.choicePick). A timed
+ * choice drains a 1-pixel amber bar along the plate's foot (transform only: no layout per frame).
+ * It comes up with the HUD's flicker-in, never a slide; held off while a cutscene owns the frame.
+ */
+#subtitles .choices {
+  order: 1;
+  position: relative;
+  flex: none;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--u);
+  min-width: calc(var(--u) * 112);
+  max-width: calc(var(--u) * 200);
+  margin-top: var(--u);
+  padding: calc(var(--u) * 3) calc(var(--u) * 6) calc(var(--u) * 3) calc(var(--u) * 4);
+  background: rgba(4, 4, 6, var(--hintbg));
+  box-shadow: 0 0 0 calc(var(--u) * 1) rgba(0, 0, 0, 0.5);
+  font-size: calc(var(--subu, var(--u)) * 10);
+  line-height: calc(var(--subu, var(--u)) * 11);
+  color: var(--dim);
+  text-shadow: var(--outline);
+  animation: ch-in 0.18s steps(3, end) both;
+}
+#subtitles .choices.held {
+  display: none;
+}
+#subtitles .choices .ch-row {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u) * 4);
+  cursor: pointer;
+  white-space: nowrap;
+}
+#subtitles .choices .ch-row.on {
+  color: var(--bone);
+}
+#subtitles .choices .key {
+  flex: none;
+  min-width: calc(var(--u) * 7);
+  text-align: center;
+  padding: calc(var(--u) * 1) calc(var(--u) * 2) 0;
+  color: #111;
+  background: var(--dim);
+  text-shadow: none;
+  box-shadow: 0 calc(var(--u) * 1) 0 0 #4a453c, 0 0 0 calc(var(--u) * 1) #000;
+}
+#subtitles .choices .ch-row.on .key {
+  background: var(--bone);
+  box-shadow: 0 calc(var(--u) * 1) 0 0 var(--dim), 0 0 0 calc(var(--u) * 1) #000;
+}
+/* on a pad: no number keys; the focused row's cursor is a small bone block in the key box's place */
+#subtitles .choices .ch-row .key.mark {
+  min-width: calc(var(--u) * 3);
+  height: calc(var(--u) * 7);
+  margin: 0 calc(var(--u) * 2);
+  padding: 0;
+  background: transparent;
+  box-shadow: none;
+}
+#subtitles .choices .ch-row.on .key.mark {
+  background: var(--bone);
+  box-shadow: 0 0 0 calc(var(--u) * 1) #000;
+}
+#subtitles .choices .ch-foot {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: calc(var(--u) * 3);
+  margin-top: calc(var(--u) * 2);
+  color: var(--dim);
+  font-size: calc(var(--u) * 10);
+  line-height: calc(var(--u) * 11);
+}
+#subtitles .choices .ch-foot .key {
+  background: var(--bone);
+}
+#subtitles .choices .ch-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: var(--u);
+  background: var(--amber);
+  opacity: 0.7;
+  transform-origin: left center;
+}
+@keyframes ch-in {
+  0% {
+    opacity: 0;
+  }
+  34% {
+    opacity: 0.6;
+  }
+  67% {
+    opacity: 0.3;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #subtitles .choices {
+    animation: none;
+  }
 }

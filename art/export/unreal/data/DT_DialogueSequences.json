@@ -651,5 +651,88 @@
       "1_8_020_leah",
       "1_8_030_dana"
     ]
+  },
+  {
+    "Name": "2_1_open",
+    "Scene": "2_1",
+    "PhoneCaller": "",
+    "PhoneRing": false,
+    "RingPattern": [],
+    "MaxRings": 0,
+    "Pickup": 0,
+    "CallBack": 0,
+    "Speaker": false,
+    "HangUp": false,
+    "OnAnswer": "",
+    "OnMissed": "",
+    "OnEnd": "",
+    "SequenceOnEnd": "",
+    "LockInput": false,
+    "Progression": false,
+    "Lines": [
+      "2_1_010_rep",
+      "2_1_020_dana",
+      "2_1_030_rep"
+    ]
+  },
+  {
+    "Name": "2_1_offer",
+    "Scene": "2_1",
+    "PhoneCaller": "",
+    "PhoneRing": false,
+    "RingPattern": [],
+    "MaxRings": 0,
+    "Pickup": 0,
+    "CallBack": 0,
+    "Speaker": false,
+    "HangUp": false,
+    "OnAnswer": "",
+    "OnMissed": "",
+    "OnEnd": "",
+    "SequenceOnEnd": "[{\"do\":\"emit\",\"event\":\"2_1.offer_end\"}]",
+    "LockInput": false,
+    "Progression": false,
+    "Lines": [
+      "2_1_040_rep",
+      "2_1_050_leah",
+      "2_1_060_rep",
+      "2_1_070_leah",
+      "2_1_080_rep",
+      "2_1_090_rep",
+      "2_1_100_leah",
+      "2_1_110_rep"
+    ]
+  },
+  {
+    "Name": "2_4_call",
+    "Scene": "2_4",
+    "PhoneCaller": "peta",
+    "PhoneRing": false,
+    "RingPattern": [],
+    "MaxRings": 0,
+    "Pickup": 0,
+    "CallBack": 0,
+    "Speaker": false,
+    "HangUp": true,
+    "OnAnswer": "",
+    "OnMissed": "",
+    "OnEnd": "[{\"do\":\"emit\",\"event\":\"2_4.call_end\"}]",
+    "SequenceOnEnd": "",
+    "LockInput": false,
+    "Progression": false,
+    "Lines": [
+      "2_4_010_leah",
+      "2_4_020_peta",
+      "2_4_030_leah",
+      "2_4_040_peta",
+      "2_4_050_leah",
+      "2_4_060_peta",
+      "2_4_070_peta",
+      "2_4_080_leah",
+      "2_4_090_peta",
+      "2_4_100_leah",
+      "2_4_110_peta",
+      "2_4_120_leah"
+    ]
   }
 ]

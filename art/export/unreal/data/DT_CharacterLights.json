@@ -286,5 +286,101 @@
     },
     "ScreenReachCm": 0,
     "Note": "the floor lamp on Leah sat on the couch (mark leah_couch, facing the set): behind her left shoulder, warm on her cheek, her hair and her back; the set cold on her front"
+  },
+  {
+    "Name": "2_1__dana_window",
+    "Scene": "2_1",
+    "Rig": "dana_window",
+    "Fill": {
+      "R": 0.21,
+      "G": 0.23,
+      "B": 0.26
+    },
+    "Direction": {
+      "X": 0.8,
+      "Y": 0.5,
+      "Z": 0.35
+    },
+    "Wrap": 0.45,
+    "Body": 0.45,
+    "FaceFromCm": 130,
+    "FaceFullCm": 142,
+    "HasScreen": false,
+    "ScreenLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "ScreenColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0
+    },
+    "ScreenReachCm": 0,
+    "Note": "the west window's grey on Dana's left side (she faces north, the window on her left): flat daylight, no warmth"
+  },
+  {
+    "Name": "2_1__rep_window",
+    "Scene": "2_1",
+    "Rig": "rep_window",
+    "Fill": {
+      "R": 0.2,
+      "G": 0.22,
+      "B": 0.25
+    },
+    "Direction": {
+      "X": -0.8,
+      "Y": 0.45,
+      "Z": 0.35
+    },
+    "Wrap": 0.4,
+    "Body": 0.4,
+    "FaceFromCm": 145,
+    "FaceFullCm": 158,
+    "HasScreen": true,
+    "ScreenLocation": {
+      "X": 0,
+      "Y": 18,
+      "Z": 125
+    },
+    "ScreenColor": {
+      "R": 0.16,
+      "G": 0.17,
+      "B": 0.17
+    },
+    "ScreenReachCm": 60,
+    "Note": "the window on his right; his white screen's even light under his chin"
+  },
+  {
+    "Name": "2_4__leah_lamp",
+    "Scene": "2_4",
+    "Rig": "leah_lamp",
+    "Fill": {
+      "R": 0.55,
+      "G": 0.32,
+      "B": 0.13
+    },
+    "Direction": {
+      "X": -0.84,
+      "Y": -0.43,
+      "Z": 0.12
+    },
+    "Wrap": 0.3,
+    "Body": 0.55,
+    "FaceFromCm": 140,
+    "FaceFullCm": 152,
+    "HasScreen": false,
+    "ScreenLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "ScreenColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0
+    },
+    "ScreenReachCm": 0,
+    "Note": "the floor lamp by the couch on Leah (scenes.json cast leah, A_LeahHome_HoldSelf at the spawn, facing yaw 35): behind her right shoulder, a warm rim on her cheek, ear, ponytail and the jumper's shoulder against the cold room"
   }
 ]

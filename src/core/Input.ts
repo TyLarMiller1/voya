@@ -59,6 +59,12 @@ function padButtonMap(bindings: Partial<Record<PadAction, number>> | null | unde
   return out;
 }
 const ACTIONS: ReadonlyArray<Action> = ['run', 'crouch', 'interact', 'phone', 'suit', 'pause', 'objective'];
+/** Number keys that pick a choice-plate option (choiceNav): the row above the letters and the keypad, 1-9. */
+const DIGIT_CODES: ReadonlyArray<readonly [string, string]> = [1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => [`Digit${n}`, `Numpad${n}`] as const);
+/** Keys that confirm the focused choice-plate option besides Interact. */
+const CONFIRM_CODES: ReadonlyArray<string> = ['Enter', 'NumpadEnter', 'Space'];
+/** The moving stick's y past which a flick moves a choice plate's focus (edge-triggered, back under half of it to re-arm). */
+const NAV_STICK = 0.6;
 
 /** Stick tuning. Exposed so a settings screen can tweak them later. */
 export const STICK = {
@@ -241,6 +247,13 @@ export class Input {
   private readonly moveOut = { x: 0, y: 0 };
   private readonly lookOut = { dx: 0, dy: 0 };
   private readonly tmp = { x: 0, y: 0 };
+  /** choiceNav(): this frame's focus moves from the movement keys (forward = up), a left click (pointer locked). */
+  private navKb = 0;
+  private clicked = false;
+  /** Pad d-pad / stick focus moves: last poll's direction (-1 up, 1 down, 0 none) and this poll's edge. */
+  private padNavPrev = 0;
+  private padNav = 0;
+  private readonly navOut = { step: 0, digit: 0, confirm: false };
   /** Fired when pointer lock is lost (used to pause). */
   onUnlock: (() => void) | null = null;
 
@@ -275,6 +288,10 @@ export class Input {
       },
       { passive: true },
     );
+    // a left click while the pointer is locked confirms a choice plate's focused option (choiceNav)
+    document.addEventListener('mousedown', (e) => {
+      if (this._locked && e.button === 0) this.clicked = true;
+    });
     document.addEventListener('pointerlockchange', () => {
       const was = this._locked;
       this._locked = document.pointerLockElement === this.canvas;
@@ -500,6 +517,18 @@ export class Input {
       for (let b = 0; !anyButton && b < pad.buttons.length; b++) anyButton = !!pad.buttons[b]?.pressed;
       if (mm || lm || anyButton) this.lastDevice = 'gamepad';
     }
+    // a choice plate's focus moves on the d-pad's up/down or a flick of the moving stick: edges only
+    let nav = 0;
+    for (let pi = 0; pi < pads.length; pi++) {
+      const pad = pads[pi];
+      if (!pad || !pad.connected) continue;
+      const sy = pad.axes[mv + 1] ?? 0;
+      if (pad.buttons[12]?.pressed || sy < -NAV_STICK) nav = -1;
+      else if (pad.buttons[13]?.pressed || sy > NAV_STICK) nav = 1;
+      else if (this.padNavPrev !== 0 && Math.abs(sy) > NAV_STICK * 0.5) nav = this.padNavPrev; // still past the re-arm line
+    }
+    this.padNav = nav !== 0 && nav !== this.padNavPrev ? nav : 0;
+    this.padNavPrev = nav;
     const padMoveLen = Math.hypot(this.padMove.x, this.padMove.y);
     if (padMoveLen > this.padMoveMag) this.padMoveMag = Math.min(1, padMoveLen);
 
@@ -527,6 +556,8 @@ export class Input {
     // (Set.clear() allocates a new table even on an empty set: skip the empty ones, every frame)
     if (this.pressed.size) this.pressed.clear();
     if (this.rawPressed.size) this.rawPressed.clear();
+    this.navKb = 0;
+    this.clicked = false;
     this.mouseDX = 0;
     this.mouseDY = 0;
     this.wheel = 0;
@@ -546,6 +577,28 @@ export class Input {
     o.keys = (this.kbDown.has('right') ? 1 : 0) - (this.kbDown.has('left') ? 1 : 0);
     o.stick = this.padLook.x;
     o.triggers = this.padTrig;
+    return o;
+  }
+
+  /**
+   * Input for a dialogue choice plate (DialogueSystem), read whatever input locks are held (a
+   * choice locks movement and then moves its focus with the same keys): `step` -1 / +1 moves the
+   * focus up / down (forward / back keys, W S or the arrows or their rebinds; the d-pad or a flick
+   * of the moving stick; the wheel), `digit` a number key pressed this frame (1-9, the keypad too;
+   * 0 none), `confirm` Interact (E / the pad's interact button), Enter, Space or a left click with
+   * the pointer locked. Edges only: a held key moves once. Reused object: read, don't keep.
+   */
+  choiceNav(): { readonly step: number; readonly digit: number; readonly confirm: boolean } {
+    const o = this.navOut;
+    o.step = this.navKb !== 0 ? this.navKb : this.padNav !== 0 ? this.padNav : this.wheel > 0 ? -1 : this.wheel < 0 ? 1 : 0;
+    o.digit = 0;
+    const raw = this.rawPressed;
+    if (raw.size) {
+      for (let i = 0; i < DIGIT_CODES.length && !o.digit; i++) if (raw.has(DIGIT_CODES[i][0]) || raw.has(DIGIT_CODES[i][1])) o.digit = i + 1;
+    }
+    let confirm = this.pressed.has('interact') || this.clicked;
+    for (let i = 0; !confirm && raw.size && i < CONFIRM_CODES.length; i++) confirm = raw.has(CONFIRM_CODES[i]);
+    o.confirm = confirm;
     return o;
   }
 
@@ -637,6 +690,8 @@ export class Input {
     if (a) {
       this.kbDown.add(a);
       if (a !== 'forward' && a !== 'back' && a !== 'left' && a !== 'right') this.pressed.add(a);
+      else if (a === 'forward') this.navKb = -1;
+      else if (a === 'back') this.navKb = 1;
       if (a === 'run' && this.runMode === 'toggle') {
         this.kbRunLatch = !this.kbRunLatch;
         this.kbIdle = 0; // Shift then W: a moment's grace to start moving

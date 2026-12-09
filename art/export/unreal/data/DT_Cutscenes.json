@@ -122,5 +122,21 @@
     "Actors": [
       "leah"
     ]
+  },
+  {
+    "Name": "2_1_open",
+    "Duration": 21.2,
+    "LockInput": true,
+    "Skippable": true,
+    "Actors": []
+  },
+  {
+    "Name": "2_4_open",
+    "Duration": 11.4,
+    "LockInput": true,
+    "Skippable": true,
+    "Actors": [
+      "leah"
+    ]
   }
 ]

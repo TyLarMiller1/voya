@@ -145,4 +145,17 @@ p2__young_leah,p2,young_leah,"(X=800,Y=0,Z=0)",180,90,False,"(X=0,Y=0,Z=0)",mode
 1_8__apt_couch,1_8,apt_couch,"(X=10,Y=-65,Z=0)",-90,180,False,"(X=0,Y=0,Z=0)",model.apt.blanket_legs,False,"(X=0,Y=0,Z=0)",the blankets on the couch (the wake-up throws one off)
 1_8__apt_suit,1_8,apt_suit,"(X=-232,Y=255,Z=179)",0,-90,False,"(X=0,Y=0,Z=0)",model.apt.hung_suit,False,"(X=0,Y=0,Z=0)","the suit's hanger on its hook by the door, on the charger"
 1_8__apt_floor_seat,1_8,apt_floor_seat,"(X=12,Y=14,Z=0)",-90,180,False,"(X=0,Y=0,Z=0)",,False,"(X=0,Y=0,Z=0)","where Leah sits on the floor, her back to the couch, facing the kitchen; the photo by the door is to her right"
+2_1__door_front,2_1,door_front,"(X=-326,Y=262.5,Z=1.2)",0,-90,False,"(X=0,Y=0,Z=0)",model.peterhome.door_front,False,"(X=0,Y=0,Z=0)",
+2_1__door_back,2_1,door_back,"(X=306,Y=27.5,Z=0)",180,90,False,"(X=0,Y=0,Z=0)",model.peterhome.door_back,False,"(X=0,Y=0,Z=0)",
+2_1__dana_couch,2_1,dana_couch,"(X=-105,Y=-288,Z=50)",0,-90,False,"(X=0,Y=0,Z=0)",model.dana,False,"(X=0,Y=0,Z=0)","Dana on the sofa's far cushion (the middle one, Peter's, sags empty beside her): A_Dana_SitCouch's tread is the cushion top, her feet 0.49 m below on the boards"
+2_1__rep_seat,2_1,rep_seat,"(X=31,Y=-230,Z=46)",172,82,False,"(X=0,Y=0,Z=0)",model.halcyon_rep,False,"(X=0,Y=0,Z=0)","the Rep on a dining chair brought in from the table (sets.json peter_home row rep_chair), across from Dana, turned a little toward Leah: A_HalcyonRep_SitStep's tread is the seat"
+2_4__apt_door,2_4,apt_door,"(X=-244,Y=209,Z=0)",0,-90,False,"(X=0,Y=0,Z=0)",model.apt.front_door,False,"(X=0,Y=0,Z=0)","the front door's hinge (the leaf's base, hinge edge); ApartmentSet swings it"
+2_4__apt_lock_upper,2_4,apt_lock_upper,"(X=-239.3,Y=130,Z=142)",0,-90,False,"(X=0,Y=0,Z=0)",model.apt.lock_thumb,False,"(X=0,Y=0,Z=0)",the deadbolt's thumb turn on the leaf
+2_4__apt_lock_lower,2_4,apt_lock_lower,"(X=-239.7,Y=130,Z=105)",0,-90,False,"(X=0,Y=0,Z=0)",model.apt.lock_thumb,False,"(X=0,Y=0,Z=0)",the knob lock's thumb turn
+2_4__apt_chain,2_4,apt_chain,"(X=-237.6,Y=114,Z=162)",0,-90,False,"(X=0,Y=0,Z=0)",model.apt.door_chain,False,"(X=0,Y=0,Z=0)",the chain's anchor on the frame (the kit's chain runs +X: placed mirrored)
+2_4__apt_photo,2_4,apt_photo,"(X=-239.5,Y=60,Z=162)",0,-90,False,"(X=0,Y=0,Z=0)",model.apt.photo,False,"(X=0,Y=0,Z=0)",the parents' photo on its nail (crooked until she straightens it)
+2_4__apt_tv_screen,2_4,apt_tv_screen,"(X=10,Y=-252.6,Z=78.2)",90,0,False,"(X=0,Y=0,Z=0)",,False,"(X=0,Y=0,Z=0)",the CRT's glass (faces +X): the broadcast speaks from here; its OSD sits on it
+2_4__apt_couch,2_4,apt_couch,"(X=10,Y=-65,Z=0)",-90,180,False,"(X=0,Y=0,Z=0)",model.apt.blanket_legs,False,"(X=0,Y=0,Z=0)",the blankets on the couch (the wake-up throws one off)
+2_4__apt_suit,2_4,apt_suit,"(X=-232,Y=255,Z=179)",0,-90,False,"(X=0,Y=0,Z=0)",model.apt.hung_suit,False,"(X=0,Y=0,Z=0)","the suit's hanger on its hook by the door, on the charger"
+2_4__apt_charger,2_4,apt_charger,"(X=-233,Y=245,Z=34)",180,90,False,"(X=0,Y=0,Z=0)",,False,"(X=0,Y=0,Z=0)",the suit's charger plug at the hook's base (its LED is the hook's emit_led): 'Pull the plug'
 title_main__figure,title_main,figure,"(X=5060,Y=3240,Z=15)",118,28,False,"(X=0,Y=0,Z=0)",model.figure,False,"(X=0,Y=0,Z=0)",

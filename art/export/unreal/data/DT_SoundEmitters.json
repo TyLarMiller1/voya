@@ -1063,5 +1063,155 @@
     "RefDistanceCm": 300,
     "Loop": true,
     "Note": "birds on the roofs opposite"
+  },
+  {
+    "Name": "2_1__street",
+    "Scene": "2_1",
+    "Id": "street",
+    "Sound": "amb.1_4.street",
+    "Location": {
+      "X": -350,
+      "Y": -205,
+      "Z": 140
+    },
+    "Volume": 0.08,
+    "RefDistanceCm": 300,
+    "Loop": true,
+    "Note": "the street through the front window: a weekday, far off"
+  },
+  {
+    "Name": "2_1__fridge",
+    "Scene": "2_1",
+    "Id": "fridge",
+    "Sound": "amb.1_4.fridge_hum",
+    "Location": {
+      "X": 150,
+      "Y": 340,
+      "Z": 40
+    },
+    "Volume": 0.07,
+    "RefDistanceCm": 80,
+    "Loop": true,
+    "Note": "the fridge's hum: the loudest thing in the house"
+  },
+  {
+    "Name": "2_1__kids_tv",
+    "Scene": "2_1",
+    "Id": "kids_tv",
+    "Sound": "amb.1_4.tv",
+    "Location": {
+      "X": -140,
+      "Y": 470,
+      "Z": 100
+    },
+    "Volume": 0.05,
+    "RefDistanceCm": 120,
+    "Loop": true,
+    "Note": "the kids' set behind their door (east of the hall), turned right down"
+  },
+  {
+    "Name": "2_1__clock",
+    "Scene": "2_1",
+    "Id": "clock",
+    "Sound": "sfx.shop.clock",
+    "Location": {
+      "X": -312,
+      "Y": 160,
+      "Z": 145
+    },
+    "Volume": 0.3,
+    "RefDistanceCm": 120,
+    "Loop": false,
+    "Note": "the hall clock's tick (tock: sfx.shop.clock.tock), one a second under the talk"
+  },
+  {
+    "Name": "2_4__city",
+    "Scene": "2_4",
+    "Id": "city",
+    "Sound": "amb.apt.city",
+    "Location": {
+      "X": 260,
+      "Y": -30,
+      "Z": 140
+    },
+    "Volume": 0.12,
+    "RefDistanceCm": 220,
+    "Loop": true,
+    "Note": "the street three floors down at two in the morning, through the window glass"
+  },
+  {
+    "Name": "2_4__fridge",
+    "Scene": "2_4",
+    "Id": "fridge",
+    "Sound": "sfx.apt.fridge",
+    "Location": {
+      "X": 208,
+      "Y": 239,
+      "Z": 90
+    },
+    "Volume": 0.06,
+    "RefDistanceCm": 100,
+    "Loop": true,
+    "Note": "the fridge's compressor"
+  },
+  {
+    "Name": "2_4__tv_hum",
+    "Scene": "2_4",
+    "Id": "tv_hum",
+    "Sound": "amb.apt.tv.hum",
+    "Location": {
+      "X": 10,
+      "Y": -252.6,
+      "Z": 78.2
+    },
+    "Volume": 0.045,
+    "RefDistanceCm": 120,
+    "Loop": true,
+    "Note": "the set's hiss (mark apt_tv_screen)"
+  },
+  {
+    "Name": "2_4__suit",
+    "Scene": "2_4",
+    "Id": "suit",
+    "Sound": "amb.apt.suit.standby",
+    "Location": {
+      "X": -224,
+      "Y": 255,
+      "Z": 145
+    },
+    "Volume": 0.035,
+    "RefDistanceCm": 70,
+    "Loop": true,
+    "Note": "the suit's chest screen hissing on its charger by the door"
+  },
+  {
+    "Name": "2_4__sirens",
+    "Scene": "2_4",
+    "Id": "sirens",
+    "Sound": "amb.apt.night.sirens",
+    "Location": {
+      "X": 3000,
+      "Y": -600,
+      "Z": 400
+    },
+    "Volume": 0.04,
+    "RefDistanceCm": 600,
+    "Loop": true,
+    "Note": "curfew sirens far across the city, through the glass"
+  },
+  {
+    "Name": "2_4__suit_dead",
+    "Scene": "2_4",
+    "Id": "suit_dead",
+    "Sound": "sfx.apt.suit.dead",
+    "Location": {
+      "X": -230,
+      "Y": 255,
+      "Z": 145
+    },
+    "Volume": 0.7,
+    "RefDistanceCm": 140,
+    "Loop": false,
+    "Note": "the suit's screen dying as she switches it off at the wall"
   }
 ]

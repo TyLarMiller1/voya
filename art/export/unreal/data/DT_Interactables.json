@@ -1018,5 +1018,25 @@
     "Actions": "[{\"do\":\"emit\",\"event\":\"1_7.plug\"}]",
     "ConditionRow": "1_7__1_7_plug__Condition__0",
     "ActionCount": 1
+  },
+  {
+    "Name": "2_4__2_4_switch",
+    "Scene": "2_4",
+    "Id": "2_4_switch",
+    "Mark": "apt_charger",
+    "Location": {
+      "X": -233,
+      "Y": 245,
+      "Z": 34
+    },
+    "RadiusCm": 16,
+    "Prompt": "Turn it off at the wall",
+    "Examine": "",
+    "Sound": "sfx.fuse.switch",
+    "Arms": "",
+    "Condition": "{\"all\":[{\"flag\":\"2_4_end_beat\"},{\"not\":{\"flag\":\"2_4_switched\"}}]}",
+    "Actions": "[{\"do\":\"flag\",\"key\":\"2_4_switched\",\"value\":true},{\"do\":\"emit\",\"event\":\"2_4.switch_off\"}]",
+    "ConditionRow": "2_4__2_4_switch__Condition__0",
+    "ActionCount": 2
   }
 ]

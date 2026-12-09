@@ -79,11 +79,26 @@ export type Delivery = 'live' | 'phone' | 'vo' | 'recording' | 'os' | 'pa' | 'br
 
 export interface WaitFor { trigger?: string; event?: string; flag?: string; timeout?: number }
 
+/**
+ * One option of a choice point (a line's `choices`; src/dialogue/choiceLogic.ts has the rules).
+ * `text` is a short UI label on the choice plate, never a spoken line: what Leah says after the
+ * pick is the next line of the script. Unreal: a DT_DialogueChoices row.
+ */
 export interface DialogueChoice {
+  /** Unique within its line; the DT_DialogueChoices row is `<line id>__<choice id>`. */
   id: string;
+  /** The plate's label (short, <= 24 characters, e.g. "Stay quiet"). */
   text: string;
+  /** Flags set when it is picked. */
   setFlags?: Record<string, boolean | number>;
+  /** Jump to this later line of the same sequence (absent: the next line). */
   goto?: string;
+  /** Carry on into this sequence of the same scene (not a phone call) instead; not with `goto`. */
+  sequence?: string;
+  /** Offered only while this holds (a choice point with no option left is passed by). */
+  if?: Condition;
+  /** The option a `choiceTimeout` picks (at most one; else the first). */
+  default?: boolean;
 }
 
 export interface DialogueLine {
@@ -107,7 +122,13 @@ export interface DialogueLine {
    */
   volume?: number;
   if?: Condition;
+  /** A choice point: after the line, the plate offers these 2-3 options (DialogueSystem waits for a pick). */
   choices?: DialogueChoice[];
+  /**
+   * Seconds of game time the choice plate waits before it picks the `default` option (else the
+   * first) by itself; absent = it waits for the player. Only on a line with `choices`.
+   */
+  choiceTimeout?: number;
 }
 
 export interface DialogueSequence {
@@ -1385,6 +1406,8 @@ export interface UiText {
     phoneAnswer: string;
     /** Beside the key box under a missed call. */
     phoneCallBack: string;
+    /** Beside the confirm key box on a dialogue choice plate (Hud.showChoices). */
+    choicePick: string;
   };
   /** The boot screen: LOADING, and the card shown when the game can't start (main.ts). */
   /**

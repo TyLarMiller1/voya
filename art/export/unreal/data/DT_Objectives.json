@@ -183,5 +183,10 @@
     "Name": "1_5_sleep",
     "Text": "Get some sleep",
     "DisplaySeconds": 5
+  },
+  {
+    "Name": "2_4_suit_off",
+    "Text": "Turn the suit off at the wall",
+    "DisplaySeconds": 5
   }
 ]

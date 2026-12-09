@@ -28,6 +28,21 @@ struct DISTORTEDLIGHTDATA_API FDLCameraKey
 };
 
 USTRUCT(BlueprintType)
+struct DISTORTEDLIGHTDATA_API FDLDialogueChoicesSetFlagsItem
+{
+	GENERATED_BODY()
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "DistortedLight")
+	FString Flag;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "DistortedLight")
+	bool ValueIsNumber = false;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "DistortedLight")
+	bool BoolValue = false;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "DistortedLight")
+	float NumberValue = 0.f;
+};
+
+USTRUCT(BlueprintType)
 struct DISTORTEDLIGHTDATA_API FDLScenesTvBattery
 {
 	GENERATED_BODY()
@@ -571,6 +586,34 @@ struct DISTORTEDLIGHTDATA_API FDLDialogueRow : public FTableRowBase
 	FString Condition;
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "DistortedLight")
 	FString Choices;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "DistortedLight")
+	float ChoiceTimeout = 0.f;
+};
+
+/** DT_DialogueChoices: see docs/UNREAL_HANDOFF.md ("Content data -> DataTables"). */
+USTRUCT(BlueprintType)
+struct DISTORTEDLIGHTDATA_API FDLDialogueChoicesRow : public FTableRowBase
+{
+	GENERATED_BODY()
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "DistortedLight")
+	FString Line;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "DistortedLight")
+	FString Sequence;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "DistortedLight")
+	int32 Order = 0;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "DistortedLight")
+	FString Choice;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "DistortedLight")
+	FString Label;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "DistortedLight")
+	TArray<FDLDialogueChoicesSetFlagsItem> SetFlags;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "DistortedLight")
+	FString Goto;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "DistortedLight")
+	FString BranchSequence;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "DistortedLight")
+	bool IsDefault = false;
 };
 
 /** DT_DialogueSequences: see docs/UNREAL_HANDOFF.md ("Content data -> DataTables"). */

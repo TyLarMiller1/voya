@@ -190,6 +190,10 @@ p1__p1_barricade__Condition__4,DT_Interactables,p1__p1_barricade,Condition,4,3,f
 1_7__1_7_plug__Condition__1,DT_Interactables,1_7__1_7_plug,Condition,1,0,flag,1_7_suit_on,False,False,True,0
 1_7__1_7_plug__Condition__2,DT_Interactables,1_7__1_7_plug,Condition,2,0,not,,False,False,True,0
 1_7__1_7_plug__Condition__3,DT_Interactables,1_7__1_7_plug,Condition,3,2,flag,1_7_unplugged,False,False,True,0
+2_4__2_4_switch__Condition__0,DT_Interactables,2_4__2_4_switch,Condition,0,-1,all,,False,False,True,0
+2_4__2_4_switch__Condition__1,DT_Interactables,2_4__2_4_switch,Condition,1,0,flag,2_4_end_beat,False,False,True,0
+2_4__2_4_switch__Condition__2,DT_Interactables,2_4__2_4_switch,Condition,2,0,not,,False,False,True,0
+2_4__2_4_switch__Condition__3,DT_Interactables,2_4__2_4_switch,Condition,3,2,flag,2_4_switched,False,False,True,0
 1_3_020_leah__Condition__0,DT_Dialogue,1_3_020_leah,Condition,0,-1,any,,False,False,True,0
 1_3_020_leah__Condition__1,DT_Dialogue,1_3_020_leah,Condition,1,0,not,,False,False,True,0
 1_3_020_leah__Condition__2,DT_Dialogue,1_3_020_leah,Condition,2,1,flag,1_3_call_late,False,False,True,0
@@ -222,3 +226,10 @@ p1__p1_barricade__Condition__4,DT_Interactables,p1__p1_barricade,Condition,4,3,f
 1_3_100_leah__Condition__1,DT_Dialogue,1_3_100_leah,Condition,1,0,flag,1_3_call_home,False,False,True,0
 1_3_110_peter__Condition__0,DT_Dialogue,1_3_110_peter,Condition,0,-1,not,,False,False,True,0
 1_3_110_peter__Condition__1,DT_Dialogue,1_3_110_peter,Condition,1,0,flag,1_3_call_home,False,False,True,0
+2_1_060_rep__Condition__0,DT_Dialogue,2_1_060_rep,Condition,0,-1,flag,2_1_pushed_hard,False,False,True,0
+2_1_070_leah__Condition__0,DT_Dialogue,2_1_070_leah,Condition,0,-1,flag,2_1_pushed_hard,False,False,True,0
+2_4_060_peta__test__Condition__0,DT_DialogueChoices,2_4_060_peta__test,Condition,0,-1,not,,False,False,True,0
+2_4_060_peta__test__Condition__1,DT_DialogueChoices,2_4_060_peta__test,Condition,1,0,flag,2_1_pushed_hard,False,False,True,0
+2_4_060_peta__silent__Condition__0,DT_DialogueChoices,2_4_060_peta__silent,Condition,0,-1,not,,False,False,True,0
+2_4_060_peta__silent__Condition__1,DT_DialogueChoices,2_4_060_peta__silent,Condition,1,0,flag,2_1_pushed_hard,False,False,True,0
+2_4_070_peta__Condition__0,DT_Dialogue,2_4_070_peta,Condition,0,-1,flag,2_1_pushed_hard,False,False,True,0

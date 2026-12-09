@@ -83,6 +83,10 @@ export const CARD_SKIP_HOLD = 1.5;
 /** Title-safe margin, as a fraction of the view height (the low caption band never comes closer to the edge). */
 export const TITLE_SAFE = 0.05;
 
+/** The choice plate's timeout bar is drawn in this many steps (its transforms are built once). */
+const CHOICE_BAR_STEPS = 64;
+const CHOICE_BAR_SCALES: readonly string[] = Array.from({ length: CHOICE_BAR_STEPS + 1 }, (_, i) => `scaleX(${(i / CHOICE_BAR_STEPS).toFixed(4)})`);
+
 /** A text message's plate stays until the scene takes it down (showMessage / hideMessage): its time never runs out first. */
 const MESSAGE_SECONDS = 1e6;
 
@@ -403,6 +407,7 @@ export class Hud {
     this.phoneWords = { incoming: ui.phoneIncoming, dialing: ui.phoneDialing, connected: ui.phoneConnected, missed: ui.phoneMissed, noAnswer: ui.phoneNoAnswer ?? 'NO ANSWER', ended: ui.phoneEnded ?? 'LOST', noSignal: ui.phoneNoSignal ?? 'NO SIGNAL' };
     this.messageWord = ui.phoneMessage;
     this.phoneHintText = { answer: ui.phoneAnswer, callBack: ui.phoneCallBack };
+    this.choiceWord = ui.choicePick ?? 'CHOOSE';
     const [pre, post = ''] = ui.skipHold.split('{key}');
     this.skipPre.textContent = pre.trimEnd();
     this.skipPost.textContent = post.trimStart();
@@ -645,6 +650,8 @@ export class Hud {
   clearSubtitles(): void {
     this.subs.clear();
     this.layers.subtitles.replaceChildren();
+    // the choice plate is not a subtitle: it stays up whatever the SUBTITLES setting
+    if (this.choiceEl) this.layers.subtitles.appendChild(this.choiceEl);
     this.promptDirty = true;
     // a text message is the words on screen, not a voice: it stays (showMessage)
     if (this.msgText !== null && this.msgRemove) this.showMessage(this.msgFrom, this.msgText);
@@ -1000,6 +1007,153 @@ export class Hud {
   /** The text message while its plate is up, else null (tests and tools). */
   get message(): string | null {
     return this.msgText !== null && !!this.msgEl?.isConnected ? this.msgText : null;
+  }
+
+  // ------------------------------------------------------------------ choice plate
+
+  /** ui.json hud.choicePick: the word beside the confirm key on the choice plate. */
+  private choiceWord = 'CHOOSE';
+  private choiceEl: HTMLElement | null = null;
+  private choiceRows: HTMLElement[] = [];
+  private choiceKeys: HTMLElement[] = [];
+  private choiceBar: HTMLElement | null = null;
+  private choiceFootKey: HTMLElement | null = null;
+  private choiceFocusAt = -1;
+  /** The timer bar's last drawn step (CHOICE_BAR_STEPS), so the style is written only when it moves. */
+  private choiceBarStep = -1;
+  private choiceLabels: string[] | null = null;
+  /** A row clicked with the pointer (unlocked): DialogueSystem reads it once (takeChoiceClick). */
+  private choiceClick = -1;
+
+  /**
+   * A dialogue choice point (DialogueSystem, src/dialogue/choiceLogic.ts): a plate in the
+   * subtitle band, under the line it answers, one row per option (`labels`: short UI labels,
+   * never spoken lines). `keys` are the row key boxes (the number keys on the keyboard; empty
+   * strings on a pad, where the focused row carries the arrow), `confirm` the key or pad glyph
+   * that picks the focused row, drawn in the footer beside ui.json hud.choicePick. `timed`
+   * draws the timeout's bar under the rows (setChoiceTime). Shown whatever the SUBTITLES setting
+   * (it is a control, not a caption); hidden under the pause card like every subtitle, and held
+   * off while a cutscene owns the frame (setChoiceHeld). A pointer click on a row (pointer
+   * unlocked) is read back by takeChoiceClick(). Unreal: the choice widget in the subtitle band.
+   */
+  showChoices(labels: readonly string[], keys: readonly string[], confirm: string, focus: number, timed: boolean): void {
+    this.hideChoices();
+    const el = document.createElement('div');
+    el.className = 'choices';
+    el.setAttribute('role', 'listbox');
+    el.setAttribute('aria-label', this.choiceWord);
+    this.choiceRows = [];
+    this.choiceKeys = [];
+    for (let i = 0; i < labels.length; i++) {
+      const row = document.createElement('div');
+      row.className = 'ch-row';
+      row.setAttribute('role', 'option');
+      const k = document.createElement('span');
+      k.className = 'key';
+      const t = document.createElement('span');
+      t.className = 'ch-t';
+      t.textContent = labels[i];
+      row.append(k, t);
+      row.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        this.choiceClick = i;
+      });
+      el.appendChild(row);
+      this.choiceRows.push(row);
+      this.choiceKeys.push(k);
+    }
+    const foot = document.createElement('div');
+    foot.className = 'ch-foot';
+    const fk = document.createElement('span');
+    fk.className = 'key';
+    const fw = document.createElement('span');
+    fw.textContent = this.choiceWord;
+    foot.append(fk, fw);
+    el.appendChild(foot);
+    this.choiceFootKey = fk;
+    if (timed) {
+      const bar = document.createElement('div');
+      bar.className = 'ch-bar';
+      el.appendChild(bar);
+      this.choiceBar = bar;
+    }
+    this.choiceEl = el;
+    this.choiceLabels = labels.slice();
+    this.choiceFocusAt = -1;
+    this.choiceBarStep = -1;
+    this.choiceClick = -1;
+    this.setChoiceKeys(keys, confirm);
+    this.setChoiceFocus(focus);
+    this.layers.subtitles.appendChild(el);
+    this.promptDirty = true;
+  }
+
+  /** Relabel the plate's key boxes (the device or the pad's glyph family changed). */
+  setChoiceKeys(keys: readonly string[], confirm: string): void {
+    for (let i = 0; i < this.choiceKeys.length; i++) {
+      const k = this.choiceKeys[i];
+      const label = keys[i] ?? '';
+      k.textContent = label;
+      k.classList.toggle('mark', !label);
+    }
+    if (this.choiceFootKey) this.choiceFootKey.textContent = confirm;
+  }
+
+  /** Move the focus mark to row `i`. */
+  setChoiceFocus(i: number): void {
+    if (i === this.choiceFocusAt) return;
+    this.choiceFocusAt = i;
+    for (let r = 0; r < this.choiceRows.length; r++) {
+      const on = r === i;
+      this.choiceRows[r].classList.toggle('on', on);
+      this.choiceRows[r].setAttribute('aria-selected', on ? 'true' : 'false');
+    }
+  }
+
+  /** The timeout bar's length, 0..1 (drawn in CHOICE_BAR_STEPS whole steps: no per-frame string). */
+  setChoiceTime(k: number): void {
+    const bar = this.choiceBar;
+    if (!bar) return;
+    const step = Math.max(0, Math.min(CHOICE_BAR_STEPS, Math.round(k * CHOICE_BAR_STEPS)));
+    if (step === this.choiceBarStep) return;
+    this.choiceBarStep = step;
+    bar.style.transform = CHOICE_BAR_SCALES[step];
+  }
+
+  /** Hold the plate off screen (a cutscene owns the frame) and bring it back, as it was. */
+  setChoiceHeld(held: boolean): void {
+    this.choiceEl?.classList.toggle('held', held);
+  }
+
+  /** A row clicked with the pointer since the last call (-1: none); reading clears it. */
+  takeChoiceClick(): number {
+    const c = this.choiceClick;
+    this.choiceClick = -1;
+    return c;
+  }
+
+  /** Take the plate down. */
+  hideChoices(): void {
+    if (!this.choiceEl) return;
+    this.choiceEl.remove();
+    this.choiceEl = null;
+    this.choiceRows = [];
+    this.choiceKeys = [];
+    this.choiceBar = null;
+    this.choiceFootKey = null;
+    this.choiceLabels = null;
+    this.choiceClick = -1;
+    this.promptDirty = true;
+  }
+
+  /** The plate's labels while it is up (and not held), else null (tests and tools). */
+  get choices(): string[] | null {
+    return this.choiceEl && !this.choiceEl.classList.contains('held') ? this.choiceLabels : null;
+  }
+
+  /** The focused row while the plate is up, else -1 (tests and tools). */
+  get choiceFocus(): number {
+    return this.choiceEl ? this.choiceFocusAt : -1;
   }
 
   /**

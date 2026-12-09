@@ -215,6 +215,7 @@
     "skipHold": "HOLD {key} TO SKIP",
     "phoneAnswer": "ANSWER",
     "phoneCallBack": "REDIAL",
+    "choicePick": "CHOOSE",
     "endThanks": "Thanks for playing the demo"
   },
   "strip": [

@@ -10,6 +10,8 @@
     "milo": { "name": "MILO" },
     "june": { "name": "JUNE" },
     "halcyon": { "name": "VOICE OF HALCYON" },
+    "rep": { "name": "HALCYON REP" },
+    "peta": { "name": "PETA" },
     "okoye": { "name": "MR. OKOYE" }
   },
   "sequences": {
@@ -300,6 +302,44 @@
         { "id": "1_8_010_dana", "speaker": "dana", "text": "Leah. Is he with you? Tell me he's with you.", "duration": 4.2 },
         { "id": "1_8_020_leah", "speaker": "leah", "direction": "long pause", "text": "No.", "delay": 4.6, "duration": 1.6, "volume": 0.55 },
         { "id": "1_8_030_dana", "speaker": "dana", "text": "He didn't come home. He always comes home. His suit was on, Leah. His suit was on.", "delay": 1.1, "duration": 7.6 }
+      ]
+    },
+    "2_1_open": {
+      "scene": "2_1",
+      "lines": [
+        {"id": "2_1_010_rep", "speaker": "rep", "text": "Mrs. — Dana. I'm so sorry. What happened to Peter was a component failure. A one-in-a-million malfunction. His model has been recalled.", "duration": 8.2},
+        {"id": "2_1_020_dana", "speaker": "dana", "text": "He kept it clean. He checked it every night.", "duration": 3.8},
+        {"id": "2_1_030_rep", "speaker": "rep", "text": "He did everything right. That's what makes this so hard.", "duration": 3.6}
+      ]
+    },
+    "2_1_offer": {
+      "scene": "2_1", "onEnd": [{"do": "emit", "event": "2_1.offer_end"}],
+      "lines": [
+        {"id": "2_1_040_rep", "speaker": "rep", "direction": "sliding a tablet across", "text": "Halcyon will cover a full family upgrade. New suits for you and the children. Just in time for Unity Night.", "duration": 6.6, "choices": [{"id": "quiet", "text": "Stay quiet", "default": true, "goto": "2_1_090_rep", "setFlags": {"2_1_push": 0}}, {"id": "polite", "text": "Push back", "setFlags": {"2_1_push": 1, "2_1_pushed": true}}, {"id": "hard", "text": "Push back hard", "setFlags": {"2_1_push": 2, "2_1_pushed": true, "2_1_pushed_hard": true}}], "choiceTimeout": 12},
+        {"id": "2_1_050_leah", "speaker": "leah", "text": "Where is he?", "delay": 0.3, "duration": 1.6},
+        {"id": "2_1_060_rep", "speaker": "rep", "text": "I'm sorry?", "delay": 0.6, "duration": 1.5, "if": {"flag": "2_1_pushed_hard"}},
+        {"id": "2_1_070_leah", "speaker": "leah", "text": "Peter. If it was a malfunction, where's his body? Where's his suit?", "delay": 0.4, "duration": 4.6, "if": {"flag": "2_1_pushed_hard"}},
+        {"id": "2_1_080_rep", "speaker": "rep", "direction": "smiling", "text": "Recovery teams handle that. It's kinder for families not to see.", "delay": 0.9, "duration": 4.6},
+        {"id": "2_1_090_rep", "speaker": "rep", "direction": "his eyes drop to Leah's dim screen", "text": "You should turn that up, Ms. —", "delay": 1.4, "duration": 2.6},
+        {"id": "2_1_100_leah", "speaker": "leah", "text": "I'm good.", "delay": 0.8, "duration": 1.4},
+        {"id": "2_1_110_rep", "speaker": "rep", "text": "Of course. Stay bright.", "delay": 0.9, "duration": 2.8}
+      ]
+    },
+    "2_4_call": {
+      "scene": "2_4", "phoneCall": {"caller": "peta", "onEnd": [{"do": "emit", "event": "2_4.call_end"}]},
+      "lines": [
+        {"id": "2_4_010_leah", "speaker": "leah", "direction": "answering", "text": "…Hello?", "duration": 1.8, "volume": 0.7},
+        {"id": "2_4_020_peta", "speaker": "peta", "text": "Hey. Hey, it's me. I'm okay.", "delay": 1.2, "duration": 3.4, "choices": [{"id": "ask", "text": "Ask where he is", "setFlags": {"2_4_asked": true}}, {"id": "silent", "text": "Say nothing", "default": true, "goto": "2_4_040_peta", "setFlags": {"2_4_asked": false}}], "choiceTimeout": 10},
+        {"id": "2_4_030_leah", "speaker": "leah", "text": "Peter? Where are you? Dana's been… everyone thinks…", "delay": 0.2, "duration": 4.4},
+        {"id": "2_4_040_peta", "speaker": "peta", "text": "I know. I'm sorry. The signal dropped that night. I got hurt, and Halcyon's people picked me up. I'm somewhere safe. They're taking care of me.", "delay": 0.6, "duration": 9.6},
+        {"id": "2_4_050_leah", "speaker": "leah", "text": "Then come home.", "delay": 0.8, "duration": 1.8},
+        {"id": "2_4_060_peta", "speaker": "peta", "text": "Soon. I just need you to do something for me. Stop looking for me, okay? You're scaring Dana. Just… let it go.", "delay": 0.5, "duration": 7.8, "choices": [{"id": "test", "text": "Test him", "setFlags": {"2_4_tested": true}, "if": {"not": {"flag": "2_1_pushed_hard"}}}, {"id": "silent", "text": "Say nothing", "default": true, "goto": "2_4_110_peta", "setFlags": {"2_4_tested": false}, "if": {"not": {"flag": "2_1_pushed_hard"}}}], "choiceTimeout": 10},
+        {"id": "2_4_070_peta", "speaker": "peta", "text": "You've been asking a lot of questions.", "delay": 0.9, "duration": 2.8, "if": {"flag": "2_1_pushed_hard"}, "choices": [{"id": "test", "text": "Test him", "setFlags": {"2_4_tested": true}}, {"id": "silent", "text": "Say nothing", "default": true, "goto": "2_4_110_peta", "setFlags": {"2_4_tested": false}}], "choiceTimeout": 10},
+        {"id": "2_4_080_leah", "speaker": "leah", "direction": "testing", "text": "Tell me the soul eater joke.", "delay": 0.4, "duration": 2.4},
+        {"id": "2_4_090_peta", "speaker": "peta", "direction": "a pause, slightly too long", "text": "What joke?", "delay": 2.1, "duration": 1.4},
+        {"id": "2_4_100_leah", "speaker": "leah", "text": "The one you always tell.", "delay": 0.5, "duration": 1.9},
+        {"id": "2_4_110_peta", "speaker": "peta", "text": "I don't… I'm tired. I've been through a lot. Please. Just be safe and stay home. Goodnight, Leah.", "delay": 1.0, "duration": 8.6},
+        {"id": "2_4_120_leah", "speaker": "leah", "direction": "barely a whisper", "text": "He never calls me that.", "delay": 2.6, "duration": 2.6, "volume": 0.4}
       ]
     }
   },

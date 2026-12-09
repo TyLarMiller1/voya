@@ -42,10 +42,15 @@ export interface DialSpec {
   volume?: number;
   /** On/off seconds, alternating, starting with a burst (default: the double ring). */
   pattern?: readonly number[];
+  /**
+   * incoming() only: after `rings` cycles nobody answers: the call rings out (MISSED on the panel,
+   * the LCD back to idle, the phone stays up) and resolves 'missed' (2.4: she may let PETA ring).
+   */
+  ringOut?: boolean;
 }
 
 export type DialResult = 'noAnswer' | 'stopped';
-export type IncomingResult = 'answered' | 'stopped';
+export type IncomingResult = 'answered' | 'missed' | 'stopped';
 
 /** The number going through before the first ring-back burst (s). */
 export const DIAL_LEAD = 0.9;
@@ -74,7 +79,7 @@ type Phase = 'idle' | 'lead' | 'ringback' | 'noAnswer' | 'incoming';
 export class PhoneDialer {
   readonly screen: CallScreen;
   private phase: Phase = 'idle';
-  private spec: Required<DialSpec> = { rings: 1, volume: 1, pattern: DEFAULT_RING_PATTERN };
+  private spec: Required<DialSpec> = { rings: 1, volume: 1, pattern: DEFAULT_RING_PATTERN, ringOut: false };
   private name = '';
   /** Seconds left in the phase's current step. */
   private t = 0;
@@ -161,7 +166,7 @@ export class PhoneDialer {
   private begin(name: string, spec: DialSpec): void {
     this.deadT = 0;
     this.name = name;
-    this.spec = { rings: Math.max(1, spec.rings), volume: spec.volume ?? 1, pattern: spec.pattern && spec.pattern.length >= 2 ? spec.pattern : DEFAULT_RING_PATTERN };
+    this.spec = { rings: Math.max(1, spec.rings), volume: spec.volume ?? 1, pattern: spec.pattern && spec.pattern.length >= 2 ? spec.pattern : DEFAULT_RING_PATTERN, ringOut: !!spec.ringOut };
     this.step = -1;
     this.rings = 0;
   }
@@ -303,9 +308,16 @@ export class PhoneDialer {
         const rang = !answer && this.stepRing(dt, false) && ++this.rings >= this.spec.rings;
         if (!answer && !rang) return;
         this.end();
-        if (ctx.assets.has(PICKUP_SOUND)) ctx.audio.play(PICKUP_SOUND, { noCaption: true });
         const r = this.resolveIn;
         this.resolveIn = null;
+        if (!answer && this.spec.ringOut) {
+          // rung out: MISSED on the panel, the LCD back to its idle face; the phone stays in her hand
+          ctx.hud.showPhone(this.name, 'missed');
+          this.screen.show('idle');
+          r?.('missed');
+          return;
+        }
+        if (ctx.assets.has(PICKUP_SOUND)) ctx.audio.play(PICKUP_SOUND, { noCaption: true });
         r?.('answered');
         return;
       }
