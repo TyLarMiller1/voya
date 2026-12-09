@@ -434,6 +434,6 @@ Later phases build on these. One rule per bullet; the code comments have the det
 - [x] Phase 3: prologue and Act 1 daytime (P.1, P.2, 1.1, 1.1b, 1.2, 1.4; ten blind review rounds; the last round's art/feel notes are carried into Phase 4's fix work)
 - [x] Phase 4: Act 1 nights: the suit overlay `ctx.suit` and the scare library `ctx.scares` (every kind shown in the test room), scenes 1.3 and 1.5-1.8 built (accepted after ten review rounds; open items in `docs/backlog.md`, which also describes the per-phase process from Phase 5 on)
 - [x] Phase 5: Act 2 investigation (dialogue choices; 2.1, 2.2, 2.3, 2.4, 2.5, 2.5b; one combined review, no blockers; its four missing Scare-map beats built as dread with scare kind `screenFlash` and 2.5's door visit; polish in `docs/backlog.md`)
-- [x] Phase 6: Depot Nine (the depot set, `ctx.stealth` and the dampener, scene 2.6 with the demo's third jump scare `2_6_eater_unfold`; review pending)
+- [x] Phase 6: Depot Nine (2.6: the stealth system and the dampener, the depot set, guards and scanners, the manifests, the locker note, Peter's phone and the eater's unfold, the demo's fourth jump scare; one combined review, its two blockers fixed (the eater's placement clear of walls, LEAH on the phone panel); polish in `docs/backlog.md`)
 - [ ] Phase 7: the chase and the ending
 - [ ] Phase 8: polish
