@@ -72,6 +72,22 @@ J = dict(
     ball=(0.108, -0.10, 0.026), toe=(0.111, -0.170, 0.026),
 )
 A_POSE = 30.0
+# Phase 8 (late-PS2 look, rendered sharp): the lead cast keeps its authored hands, feet and limbs (no
+# decimation to the old 3,000 budget) and ships its atlas at the painted 512 px
+CAST_BUDGET = 4600
+SHIP = 512
+
+
+def ship_faces(paths):
+    """The expression atlases at the neutral atlas's 512 px: save_expressions ships 256; its 512 source (hires/) goes out instead."""
+    import shutil
+    for dst in paths:
+        base = os.path.basename(dst)
+        src = os.path.join(pk.ROOT, 'art/textures/hires', base)
+        shutil.copyfile(src, os.path.join(pk.ROOT, 'art/textures', base))
+        shutil.copyfile(src, dst)
+    return paths
+
 
 
 def hairline(a):
@@ -486,8 +502,8 @@ def paint(path):
     ph[:, -2:] = hexa('#b0a88e')
     ph *= (1 - 0.15 * Q.value_noise(Ww, hp, 3))[..., None]
     Q.posterize(64)
-    img = Q.save(path, f'T_{NAME}_D')
-    pk.save_expressions(Q, NAME, path)   # T_<Name>_{Sad,Smile,Fear}_D (faceExpressions.ts)
+    img = Q.save(path, f'T_{NAME}_D', ship=SHIP)
+    ship_faces(pk.save_expressions(Q, NAME, path))   # T_<Name>_{Sad,Smile,Fear}_D (faceExpressions.ts)
     return img
 
 
@@ -522,7 +538,7 @@ def main():
     pose = pk.idle(9.0, A_POSE, arm_in=3.0, breath=4.5, sway=0.8, head_bow=3.0, nod=1.0, neck=6.0, head_turn=-1.5, elbow=5.0,
                    clav_drop=5.0, blinks=(2.1, 5.9, 6.3), lid_open=HEAD.lid_open, extra=idle_extra)
     # the acting takes (art/lib/actingtakes.py): 1.4's back step, a talking beat
-    ao, _, actions = pk.finish(NAME, 'SK_Peter.glb', meshes, HEAD, J, A_POSE, pose, 9.0, height=1.8,
+    ao, _, actions = pk.finish(NAME, 'SK_Peter.glb', meshes, HEAD, J, A_POSE, pose, 9.0, height=1.8, budget=CAST_BUDGET,
                                takes=[lambda a: at.sit_step(a, NAME, a_pose=A_POSE, arm_in=3.0, hands='lean', lid_open=HEAD.lid_open,
                                                             blinks=(2.1, 6.3)),
                                       lambda a: at.gesture(a, NAME, pose, seconds=2.4, side='r'),

@@ -1,5 +1,71 @@
 [
   {
+    "Name": "1_1b__bus_f",
+    "Scene": "1_1b",
+    "Character": "bus_f",
+    "Model": "model.citizen.f",
+    "Mark": "citizen_bus",
+    "Light": "",
+    "Takes": [
+      "idle=A_Citizen_Wait"
+    ],
+    "Flag": "",
+    "BodyHalfWidthCm": 0,
+    "BodyHeightCm": 0,
+    "HeadHeightCm": 0,
+    "Turn": 1,
+    "Seed": 0,
+    "Traits": [],
+    "HasScreen": false,
+    "ScreenGain": 1,
+    "ScreenTint": "#ffffff",
+    "Note": "the one at the bus stop: waits, looks down the road for it"
+  },
+  {
+    "Name": "1_1b__queue_d",
+    "Scene": "1_1b",
+    "Character": "queue_d",
+    "Model": "model.citizen.d",
+    "Mark": "citizen_queue",
+    "Light": "",
+    "Takes": [
+      "idle=A_Citizen_Wait"
+    ],
+    "Flag": "",
+    "BodyHalfWidthCm": 0,
+    "BodyHeightCm": 0,
+    "HeadHeightCm": 0,
+    "Turn": 1,
+    "Seed": 0,
+    "Traits": [],
+    "HasScreen": false,
+    "ScreenGain": 1,
+    "ScreenTint": "#ffffff",
+    "Note": "behind her in the queue"
+  },
+  {
+    "Name": "1_1b__bench_e",
+    "Scene": "1_1b",
+    "Character": "bench_e",
+    "Model": "model.citizen.e",
+    "Mark": "citizen_bench",
+    "Light": "",
+    "Takes": [
+      "idle=A_Citizen_SitStep"
+    ],
+    "Flag": "",
+    "BodyHalfWidthCm": 0,
+    "BodyHeightCm": 0,
+    "HeadHeightCm": 0,
+    "Turn": 1,
+    "Seed": 0,
+    "Traits": [],
+    "HasScreen": false,
+    "ScreenGain": 1,
+    "ScreenTint": "#ffffff",
+    "Note": "on the bench"
+  },
+  {
     "Name": "1_2__okoye",
     "Scene": "1_2",
     "Character": "okoye",
@@ -206,6 +272,138 @@
     "ScreenGain": 0.6,
     "ScreenTint": "#dfe6e4",
     "Note": "the Halcyon Rep (SK_HalcyonRep, art/build_citizens.py variant rep): spotless grey suit, his screen a soft, even white (no static)"
+  },
+  {
+    "Name": "2_2__citizen_wait_a",
+    "Scene": "2_2",
+    "Character": "citizen_wait_a",
+    "Model": "model.citizen.a",
+    "Mark": "citizen_wait_a",
+    "Light": "",
+    "Takes": [
+      "idle=A_Citizen_Wait"
+    ],
+    "Flag": "",
+    "BodyHalfWidthCm": 0,
+    "BodyHeightCm": 0,
+    "HeadHeightCm": 0,
+    "Turn": 1,
+    "Seed": 0,
+    "Traits": [],
+    "HasScreen": false,
+    "ScreenGain": 1,
+    "ScreenTint": "#ffffff",
+    "Note": ""
+  },
+  {
+    "Name": "2_2__citizen_wait_b",
+    "Scene": "2_2",
+    "Character": "citizen_wait_b",
+    "Model": "model.citizen.b",
+    "Mark": "citizen_wait_b",
+    "Light": "",
+    "Takes": [
+      "idle=A_Citizen_Wait"
+    ],
+    "Flag": "",
+    "BodyHalfWidthCm": 0,
+    "BodyHeightCm": 0,
+    "HeadHeightCm": 0,
+    "Turn": 1,
+    "Seed": 0,
+    "Traits": [],
+    "HasScreen": false,
+    "ScreenGain": 1,
+    "ScreenTint": "#ffffff",
+    "Note": ""
+  },
+  {
+    "Name": "2_2__citizen_still_c",
+    "Scene": "2_2",
+    "Character": "citizen_still_c",
+    "Model": "model.citizen.c",
+    "Mark": "citizen_still_c",
+    "Light": "",
+    "Takes": [
+      "idle=A_Citizen_Idle"
+    ],
+    "Flag": "",
+    "BodyHalfWidthCm": 0,
+    "BodyHeightCm": 0,
+    "HeadHeightCm": 0,
+    "Turn": 1,
+    "Seed": 0,
+    "Traits": [],
+    "HasScreen": false,
+    "ScreenGain": 1,
+    "ScreenTint": "#ffffff",
+    "Note": ""
+  },
+  {
+    "Name": "2_2__citizen_wait_f",
+    "Scene": "2_2",
+    "Character": "citizen_wait_f",
+    "Model": "model.citizen.f",
+    "Mark": "citizen_wait_f",
+    "Light": "",
+    "Takes": [
+      "idle=A_Citizen_Wait"
+    ],
+    "Flag": "",
+    "BodyHalfWidthCm": 0,
+    "BodyHeightCm": 0,
+    "HeadHeightCm": 0,
+    "Turn": 1,
+    "Seed": 0,
+    "Traits": [],
+    "HasScreen": false,
+    "ScreenGain": 1,
+    "ScreenTint": "#ffffff",
+    "Note": ""
+  },
+  {
+    "Name": "2_2__citizen_still_d",
+    "Scene": "2_2",
+    "Character": "citizen_still_d",
+    "Model": "model.citizen.d",
+    "Mark": "citizen_still_d",
+    "Light": "",
+    "Takes": [
+      "idle=A_Citizen_Idle"
+    ],
+    "Flag": "",
+    "BodyHalfWidthCm": 0,
+    "BodyHeightCm": 0,
+    "HeadHeightCm": 0,
+    "Turn": 1,
+    "Seed": 0,
+    "Traits": [],
+    "HasScreen": false,
+    "ScreenGain": 1,
+    "ScreenTint": "#ffffff",
+    "Note": ""
+  },
+  {
+    "Name": "2_2__citizen_still_e",
+    "Scene": "2_2",
+    "Character": "citizen_still_e",
+    "Model": "model.citizen.e",
+    "Mark": "citizen_still_e",
+    "Light": "",
+    "Takes": [
+      "idle=A_Citizen_Idle"
+    ],
+    "Flag": "",
+    "BodyHalfWidthCm": 0,
+    "BodyHeightCm": 0,
+    "HeadHeightCm": 0,
+    "Turn": 1,
+    "Seed": 0,
+    "Traits": [],
+    "HasScreen": false,
+    "ScreenGain": 1,
+    "ScreenTint": "#ffffff",
+    "Note": ""
   },
   {
     "Name": "2_3__okoye",

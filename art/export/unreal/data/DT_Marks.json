@@ -1186,7 +1186,7 @@
       "Y": 0,
       "Z": 0
     },
-    "Model": "model.citizen.b",
+    "Model": "model.citizen.f",
     "HasGaze": false,
     "GazeLocation": {
       "X": 0,
@@ -1246,6 +1246,58 @@
       "Z": 0
     },
     "Note": "Leah's block, across the road: one by the laundry's door, facing up the street toward her stoop"
+  },
+  {
+    "Name": "1_1b__citizen_queue",
+    "Scene": "1_1b",
+    "Mark": "citizen_queue",
+    "Location": {
+      "X": 5230,
+      "Y": 1415,
+      "Z": 15
+    },
+    "Yaw": 164,
+    "MeshYaw": 74,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "model.citizen.d",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": "the bus queue: an old woman behind the one at the stop, a pace back, waiting on a bus that is late (cast queue_d, A_Citizen_Wait)"
+  },
+  {
+    "Name": "1_1b__citizen_bench",
+    "Scene": "1_1b",
+    "Mark": "citizen_bench",
+    "Location": {
+      "X": 5305,
+      "Y": 1125,
+      "Z": 63.5
+    },
+    "Yaw": 180,
+    "MeshYaw": 90,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "model.citizen.e",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": "sat on the shelter's bench (its seat's top, 0.485 over the footway), forearms on his thighs, looking at the ground (cast bench_e, A_Citizen_SitStep)"
   },
   {
     "Name": "1_2__suit_bench",
@@ -4002,6 +4054,162 @@
       "Z": 0
     },
     "Note": "Peter's suit where it fell, halfway through the underpass in the flood, screen up (the floor of the dip at -0.12, the water at -0.08)"
+  },
+  {
+    "Name": "2_2__citizen_wait_a",
+    "Scene": "2_2",
+    "Mark": "citizen_wait_a",
+    "Location": {
+      "X": -1950,
+      "Y": 1400,
+      "Z": 15
+    },
+    "Yaw": 176,
+    "MeshYaw": 86,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "model.citizen.a",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": "two neighbours on Cutler's north footway, stood together saying nothing, looking down the road"
+  },
+  {
+    "Name": "2_2__citizen_wait_b",
+    "Scene": "2_2",
+    "Mark": "citizen_wait_b",
+    "Location": {
+      "X": -1980,
+      "Y": 1510,
+      "Z": 15
+    },
+    "Yaw": -156,
+    "MeshYaw": 114,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "model.citizen.b",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": "with him"
+  },
+  {
+    "Name": "2_2__citizen_still_c",
+    "Scene": "2_2",
+    "Mark": "citizen_still_c",
+    "Location": {
+      "X": -2960,
+      "Y": 3800,
+      "Z": 15
+    },
+    "Yaw": 0,
+    "MeshYaw": -90,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "model.citizen.c",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": "across the road, further on: a young man by the wall, facing the street, too still"
+  },
+  {
+    "Name": "2_2__citizen_wait_f",
+    "Scene": "2_2",
+    "Mark": "citizen_wait_f",
+    "Location": {
+      "X": -1940,
+      "Y": 3050,
+      "Z": 15
+    },
+    "Yaw": 168,
+    "MeshYaw": 78,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "model.citizen.f",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": "waiting on the north footway with her bag"
+  },
+  {
+    "Name": "2_2__citizen_still_d",
+    "Scene": "2_2",
+    "Mark": "citizen_still_d",
+    "Location": {
+      "X": -1950,
+      "Y": 5200,
+      "Z": 15
+    },
+    "Yaw": -150,
+    "MeshYaw": 120,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "model.citizen.d",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": "an old woman near the corner of Harlow, looking toward the underpass"
+  },
+  {
+    "Name": "2_2__citizen_still_e",
+    "Scene": "2_2",
+    "Mark": "citizen_still_e",
+    "Location": {
+      "X": -2930,
+      "Y": 6150,
+      "Z": 15
+    },
+    "Yaw": 80,
+    "MeshYaw": -10,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "model.citizen.e",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": "the last one before Fifth: a tall man facing back up Cutler, the way she comes"
   },
   {
     "Name": "2_3__okoye_bench",

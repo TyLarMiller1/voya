@@ -1480,7 +1480,7 @@
             -52.45
           ],
           "yaw": 8,
-          "model": "model.citizen.b"
+          "model": "model.citizen.f"
         },
         "citizen_stoop": {
           "pos": [-6.24, 1.05, -19.0],
@@ -1493,7 +1493,14 @@
           "face": [-1.0, -5.0],
           "model": "model.citizen.a",
           "note": "Leah's block, across the road: one by the laundry's door, facing up the street toward her stoop"
-        }
+        },
+        "citizen_queue": {"pos": [14.15, 0.15, -52.3], "yaw": 16, "model": "model.citizen.d", "note": "the bus queue: an old woman behind the one at the stop, a pace back, waiting on a bus that is late (cast queue_d, A_Citizen_Wait)"},
+        "citizen_bench": {"pos": [11.25, 0.635, -53.05], "yaw": 0, "model": "model.citizen.e", "note": "sat on the shelter's bench (its seat's top, 0.485 over the footway), forearms on his thighs, looking at the ground (cast bench_e, A_Citizen_SitStep)"}
+      },
+      "cast": {
+        "bus_f": {"model": "model.citizen.f", "mark": "citizen_bus", "takes": {"idle": "A_Citizen_Wait"}, "note": "the one at the bus stop: waits, looks down the road for it"},
+        "queue_d": {"model": "model.citizen.d", "mark": "citizen_queue", "takes": {"idle": "A_Citizen_Wait"}, "note": "behind her in the queue"},
+        "bench_e": {"model": "model.citizen.e", "mark": "citizen_bench", "takes": {"idle": "A_Citizen_SitStep"}, "note": "on the bench"}
       },
       "paths": {
         "citizen_a": {
@@ -5258,7 +5265,21 @@
           "yaw": 35,
           "model": "model.prop.peter_suit_flooded",
           "note": "Peter's suit where it fell, halfway through the underpass in the flood, screen up (the floor of the dip at -0.12, the water at -0.08)"
-        }
+        },
+        "citizen_wait_a": {"pos": [14.0, 0.15, 19.5], "yaw": 4, "model": "model.citizen.a", "note": "two neighbours on Cutler's north footway, stood together saying nothing, looking down the road"},
+        "citizen_wait_b": {"pos": [15.1, 0.15, 19.8], "yaw": -24, "model": "model.citizen.b", "note": "with him"},
+        "citizen_still_c": {"pos": [38.0, 0.15, 29.6], "yaw": 180, "model": "model.citizen.c", "note": "across the road, further on: a young man by the wall, facing the street, too still"},
+        "citizen_wait_f": {"pos": [30.5, 0.15, 19.4], "yaw": 12, "model": "model.citizen.f", "note": "waiting on the north footway with her bag"},
+        "citizen_still_d": {"pos": [52.0, 0.15, 19.5], "yaw": -30, "model": "model.citizen.d", "note": "an old woman near the corner of Harlow, looking toward the underpass"},
+        "citizen_still_e": {"pos": [61.5, 0.15, 29.3], "yaw": 100, "model": "model.citizen.e", "note": "the last one before Fifth: a tall man facing back up Cutler, the way she comes"}
+      },
+      "cast": {
+        "citizen_wait_a": {"model": "model.citizen.a", "mark": "citizen_wait_a", "takes": {"idle": "A_Citizen_Wait"}},
+        "citizen_wait_b": {"model": "model.citizen.b", "mark": "citizen_wait_b", "takes": {"idle": "A_Citizen_Wait"}},
+        "citizen_still_c": {"model": "model.citizen.c", "mark": "citizen_still_c", "takes": {"idle": "A_Citizen_Idle"}},
+        "citizen_wait_f": {"model": "model.citizen.f", "mark": "citizen_wait_f", "takes": {"idle": "A_Citizen_Wait"}},
+        "citizen_still_d": {"model": "model.citizen.d", "mark": "citizen_still_d", "takes": {"idle": "A_Citizen_Idle"}},
+        "citizen_still_e": {"model": "model.citizen.e", "mark": "citizen_still_e", "takes": {"idle": "A_Citizen_Idle"}}
       },
       "triggers": [
         {

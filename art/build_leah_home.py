@@ -324,7 +324,7 @@ def main():
     takes = [idle, hold, sit_couch(ao)]
     ao.animation_data.action = takes[0]
     ck.cull_hidden_faces([body], ao, takes, keep_groups=('eyelid_upper_l', 'eyelid_upper_r'))
-    ck.decimate_to_budget([body], pk.TRI_BUDGET)
+    ck.decimate_to_budget([body], L.CAST_BUDGET)
     print(f'[{NAME}] triangles: {ck.tri_count(body)}')
     os.makedirs(os.path.join(ROOT, 'art/source'), exist_ok=True)
     at.export_takes(NAME, os.path.join(ROOT, f'public/assets/models/SK_{NAME}.glb'), ao, meshes, takes)
