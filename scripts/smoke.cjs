@@ -179,6 +179,59 @@ const shot = async (page, name, opts = {}) => {
  * is about to fail anyway.
  */
 const WAIT = Number(process.env.SMOKE_WAIT) || 45000;
+/**
+ * Timeouts run on the game's clock, not the wall's. The game steps at most 1/20 s a frame
+ * (Loop), so at 8 fps (GitHub's software-GL runners under the Phase 8 look; 4 fps in the streets)
+ * a second of game time takes 2.5-5 s of wall time: a 15 s cutscene beat, a phone call or a walk
+ * that fits a 45 s wall timeout here ran out of it there, and the check then read the game
+ * mid-way and failed (the back-step key, the 1.3 calls, 1.1b's door, 1.5's goodnight).
+ * So every page's `waitForFunction` (and with it `until`, `inPlay`, `walkUntil`...) counts its
+ * timeout on a clock that advances like the game's: the page's own frames, each capped at 50 ms.
+ * At 20 fps or more that is wall time, unchanged; on a slow machine the wait stretches exactly as
+ * far as the game slowed down. A wait still ends: `CLOCK_WALL_CAP` times the timeout of wall time
+ * at the latest (frames stopped altogether: at 1 fps the clock runs at a twentieth of wall time).
+ */
+const CLOCK_WALL_CAP = 20;
+let waitSeq = 0;
+/** Runs in the page: starts its clock (ms of frames, each capped at the game's 50 ms step). After a reload it starts again. */
+const startClock = () => {
+  const c = (window.__smokeClock = { t: 0, last: performance.now(), fns: {}, from: {} });
+  const tick = (now) => {
+    c.t += Math.min(Math.max(now - c.last, 0), 50);
+    c.last = now;
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+  return c;
+};
+const CLOCK_SRC = `(${startClock.toString()})()`;
+/** The page's game clock now (ms): for a loop's own deadline (`clockNow(page) - t0 > WAIT * 2`), never Date.now(). */
+const clockNow = (page) => page.evaluate((src) => (window.__smokeClock ?? (0, eval)(src)).t, CLOCK_SRC);
+function onGameClock(page) {
+  const raw = page.waitForFunction.bind(page);
+  page.waitForFunction = (fn, arg, opts = {}) => {
+    if (typeof fn !== 'function') return raw(fn, arg, opts);
+    const timeout = opts.timeout ?? 30000;
+    return raw(
+      ([src, arg, id, limit, clock]) => {
+        // after a reload the clock (and the wait's budget) starts again: the wall cap bounds it
+        const c = window.__smokeClock ?? (0, eval)(clock);
+        const f = (c.fns[id] ??= (0, eval)(`(${src})`));
+        const r = f(arg);
+        if (r) {
+          delete c.fns[id];
+          delete c.from[id];
+          return r;
+        }
+        if (c.t - (c.from[id] ??= c.t) >= limit) throw new Error(`timed out after ${limit} ms of game clock`);
+        return r;
+      },
+      [fn.toString(), arg, ++waitSeq, timeout, CLOCK_SRC],
+      { ...opts, timeout: timeout * CLOCK_WALL_CAP },
+    );
+  };
+  return page;
+}
 const SHOT_TIMEOUT = Math.max(90000, WAIT * 2);
 /** Wait for a condition in the page; true when it held, false on timeout (the check then reports it). */
 const until = (page, fn, arg = null, timeout = WAIT) => page.waitForFunction(fn, arg, { timeout, polling: 50 }).then(() => true, () => false);
@@ -194,35 +247,35 @@ const frames = (page, n = 3) =>
     n,
   );
 /**
- * A pad tap in the menus: button `i` of the fake pad down for a few of the game's polls (the pad
- * is polled once a frame), then up, all inside the page. A tap is a short press: it is held for
- * three polls at speed (frames under PAD_TAP_FRAME_MS), and for exactly one when the frames are
- * long. On a loaded software-GL runner (4-5 fps behind the pause card, and uneven) three frames,
- * or even two, outlasted the menus' hold-repeat delay (REPEAT_DELAY_MS, 400 ms of wall time) and
- * the "tap" moved the focus twice.
+ * A pad tap in the menus: button `i` of the fake pad down for exactly one of the game's polls
+ * (Input.poll, once a frame, stamps `lastPoll`; the menus read the pad in the same tick), then up,
+ * all inside the page. Counting frames or milliseconds was wrong either way on a software-GL
+ * runner: its frames are long and uneven (125-450 ms behind the pause card), so a press held
+ * for "three fast frames" (one short interval measured, long ones after it) outlasted the
+ * menus' hold-repeat delay (REPEAT_DELAY_MS, 400 ms of wall time) and the "tap" moved the
+ * focus twice (RESUME -> QUIT); and a press let go after one frame is missed when this callback
+ * runs before the game's tick. One poll is never missed and never repeats, whatever the order.
  */
-const PAD_TAP_FRAME_MS = 50;
 const padTap = (page, i) =>
   page.evaluate(
-    ([i, ms]) =>
+    (i) =>
       new Promise((r) => {
         const set = (on) => (window.__pad.buttons[i] = { pressed: on, value: on ? 1 : 0, touched: on });
-        requestAnimationFrame((a) =>
-          requestAnimationFrame((b) => {
-            // pressed after this frame's poll: the next `n` frames see it, the last one lets go
-            const n = b - a < ms ? 3 : 1;
-            let k = 0;
-            const f = () => {
-              if (++k < n) return void requestAnimationFrame(f);
-              set(false);
-              r();
-            };
-            set(true);
-            requestAnimationFrame(f);
-          }),
-        );
+        requestAnimationFrame(() => {
+          const input = window.__game?.input;
+          const at = performance.now();
+          let k = 0;
+          const f = () => {
+            // the game polled after the press (no game object to ask: three frames, as before)
+            if (input ? !(input.lastPoll > at) : ++k < 3) return void requestAnimationFrame(f);
+            set(false);
+            r();
+          };
+          set(true);
+          requestAnimationFrame(f);
+        });
       }),
-    [i, PAD_TAP_FRAME_MS],
+    i,
   );
 /**
  * How long to wait for P.1 to play itself out from the hold to P.2 (ms). The hold-still timeline
@@ -2233,10 +2286,10 @@ async function noCompileInCutscenes(browser) {
   await until(page, () => window.__game.interaction.target?.id === '1_2_bench');
   await page.keyboard.press('KeyE');
   await until(page, () => window.__game.scenes.current?.tuning?.active === true, null, WAIT * 2);
-  const t0 = Date.now();
+  const t0 = await clockNow(page);
   for (;;) {
     const st = await page.evaluate(() => { const t = window.__game.scenes.current?.tuning; return t ? { v: t.state.value, s: t.state.solution(), done: t.state.done, frozen: t.state.frozen } : null; });
-    if (!st || st.done || Date.now() - t0 > WAIT * 2) break;
+    if (!st || st.done || (await clockNow(page)) - t0 > WAIT * 2) break;
     if (await tuneGain(page)) continue;
     const d = st.s - st.v;
     if (st.frozen || Math.abs(d) < 0.012) { await frames(page, 3); continue; }
@@ -5774,15 +5827,18 @@ async function sceneDataStaging(browser) {
   await onTitle(page);
   await page.keyboard.press('Enter');
   await inPlay(page);
+  // the crawl is a drop from the page's own frame rate: measured against 30 frames of play before
+  // the pause, in the page, not against a wall-time bound that only a fast machine keeps (6 s:
+  // a loaded software-GL runner draws the test room at 5-8 fps without any crawl)
+  const span30 = () => page.evaluate(() => new Promise((r) => { const t0 = performance.now(); let k = 0; const f = () => (++k >= 30 ? r(performance.now() - t0) : requestAnimationFrame(f)); requestAnimationFrame(f); }));
+  const base = await span30();
   await page.keyboard.press('Escape');
   await until(page, () => window.__game.state === 'paused');
   await page.keyboard.press('Escape');
   await until(page, () => window.__game.state === 'playing');
-  const t0 = Date.now();
-  await frames(page, 30);
-  const dt = Date.now() - t0;
+  const dt = await span30();
   const asks = await page.evaluate(() => window.__pointerLockAsks);
-  check('smoke pointer-lock stub: the resume asks for the lock and 30 frames take under 6 s (no 2 fps crawl)', asks >= 1 && dt < 6000, `asks ${asks}, 30 frames in ${dt} ms`);
+  check('smoke pointer-lock stub: the resume asks for the lock and 30 frames take no longer than before the pause (under 1.6x + 0.5 s: no 2 fps crawl)', asks >= 1 && dt < base * 1.6 + 500, `asks ${asks}, 30 frames in ${Math.round(dt)} ms (${Math.round(base)} ms before the pause)`);
   await shot(page, 'unreal-r3-resumed.png');
   check('no console errors (unreal r3, pointer lock)', page.errors.length === 0, page.errors.join('\n'));
   await page.close();
@@ -5804,10 +5860,10 @@ async function okoyeShop(browser) {
   const tuning = await until(page, () => window.__game.scenes.current?.tuning?.active === true && window.__game.objectives.current === '1_2_tune', null, WAIT * 2);
   // solve by hand: hold D or A toward the target; the bench suit bursts on the way (the dial freezes, then is knocked off)
   let sawBurst = false;
-  const t0 = Date.now();
+  const t0 = await clockNow(page);
   for (;;) {
     const st = await page.evaluate(() => { const t = window.__game.scenes.current?.tuning; return t ? { v: t.state.value, s: t.state.solution(), done: t.state.done, frozen: t.state.frozen, burst: !!window.__game.scenes.current.suitStatic?.visible } : null; });
-    if (!st || st.done || Date.now() - t0 > WAIT * 2) break;
+    if (!st || st.done || (await clockNow(page)) - t0 > WAIT * 2) break;
     sawBurst = sawBurst || st.burst;
     if (await tuneGain(page)) continue;
     const d = st.s - st.v;
@@ -6676,9 +6732,11 @@ async function staleSaveAndFrameStats(browser) {
   console.log(`        frameStats after CONTINUE: ${JSON.stringify(fs)}`);
   check('frameStats: the worst visible frame belongs to the scene that entered, counts visible frames and shows in the overlay (vis)', fs.sceneId === plan.want && fs.frames > 60 && fs.worstMs > 0 && Number.isFinite(fs.worstMs) && fs.overlay, JSON.stringify(fs));
   // the pause card stops the count (no frame of it is a visible game frame)
-  const before = await page.evaluate(() => window.__game.frameStats.frames);
+  // counted from the frame the card is up: read before the key press, the frames drawn until a slow
+  // runner had handled it were counted against the card (145 -> 148 at 9 fps)
   await page.keyboard.press('Escape');
   const paused = await until(page, () => window.__game.state === 'paused');
+  const before = await page.evaluate(() => window.__game.frameStats.frames);
   await frames(page, 20);
   const held = await page.evaluate(() => window.__game.frameStats.frames);
   await page.keyboard.press('Escape');
@@ -8618,13 +8676,13 @@ async function titleNoticeBenchAndEnd(browser) {
   // human-style A/D: holds of 100-400 ms by how far off the trace looks (a player reads the scope, not a number)
   const t0 = await page.evaluate(() => window.__game.scenes.current.t);
   let presses = 0;
-  const wall = Date.now();
+  const wall = await clockNow(page);
   for (;;) {
     const st = await page.evaluate(() => {
       const t = window.__game.scenes.current?.tuning;
       return t ? { d: t.state.solution() - t.state.value, done: t.state.done, frozen: t.state.frozen, inTol: t.state.inTolerance, playing: window.__game.state === 'playing' } : null;
     });
-    if (!st || st.done || Date.now() - wall > WAIT * 4) break;
+    if (!st || st.done || (await clockNow(page)) - wall > WAIT * 4) break;
     if (await tuneGain(page)) continue;
     if (st.frozen || st.inTol || !st.playing) {
       await frames(page, 4);
@@ -11034,10 +11092,10 @@ async function theRecording(browser) {
   const live = await until(page, () => window.__game.scenes.current?.tuning?.active === true, null, WAIT * 2);
   const framed = await page.evaluate(() => window.__game.activeCamera !== window.__game.player.camera);
   const layers = [];
-  const t0 = Date.now();
+  const t0 = await clockNow(page);
   for (;;) {
     const st = await page.evaluate(() => { const sc = window.__game.scenes.current; const t = sc?.tuning; return t ? { v: t.state.value, s: t.state.solution(), done: t.state.done, frozen: t.state.frozen, layer: t.state.layer, drifting: t.state.drifting, playing: sc.layers.length } : null; });
-    if (!st || st.done || Date.now() - t0 > WAIT * 3) break;
+    if (!st || st.done || (await clockNow(page)) - t0 > WAIT * 3) break;
     if (!layers.length || layers[layers.length - 1].layer !== st.layer) layers.push({ layer: st.layer, drifting: st.drifting, playing: st.playing });
     // a layer wanders if any read of it found it wandering: the scene sets `drifting` from the
     // layer before the frame's tuning update, so the very frame a lock moves the layer on still
@@ -12879,11 +12937,11 @@ async function longNightRedialReachesKnock(browser) {
   const still = await page.evaluate(() => window.__game.scenes.current.dialer.state);
   check('1.7: Phone pressed again while CALLING does not hang up (the ring-back goes on)', ringing && still === 'ringback', `state ${still}`);
   // redial every time the phone is free, until the knock
-  const deadline = Date.now() + WAIT * 6;
+  const deadline = (await clockNow(page)) + WAIT * 6;
   let presses = 1;
   for (;;) {
     const st = await page.evaluate(() => { const g = window.__game; const s = g.scenes.current; return { id: s.id, stage: s.stage, idle: s.dialer.state === 'idle', main: !!g.dialogue.currentOn('main') }; });
-    if (st.id !== '1_7' || st.stage === 'knock' || st.stage === 'knocked' || Date.now() > deadline) break;
+    if (st.id !== '1_7' || st.stage === 'knock' || st.stage === 'knocked' || (await clockNow(page)) > deadline) break;
     if (st.idle && !st.main) {
       await page.keyboard.press('KeyF');
       presses++;
@@ -12960,6 +13018,25 @@ const RENAMED_CHECKS = {
         ? // headless Firefox: WebGL on its software rasteriser (forced on: headless may block the GPU)
           await firefox.launch({ firefoxUserPrefs: { 'webgl.force-enabled': true, 'media.autoplay.default': 0 } })
         : await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+    // every page of the run waits on the game's clock (onGameClock)
+    // and is closed when its step is over (closeLeftPages)
+    const openPage = browser.newPage.bind(browser);
+    const openPages = new Set();
+    browser.newPage = async (o) => {
+      const page = onGameClock(await openPage(o));
+      openPages.add(page);
+      page.once('close', () => openPages.delete(page));
+      return page;
+    };
+    /**
+     * A step that throws never reaches its `page.close()`, and a page left open keeps drawing the
+     * game on the software rasteriser for the rest of the run. One such page (the gamepad step's
+     * first try on CI) took the shard from 8 fps to ~2: every later timeline outran its wait, seven
+     * steps were retried and the job hit its time limit. So whatever a step leaves open is closed.
+     */
+    const closeLeftPages = async () => {
+      for (const page of [...openPages]) await page.close().catch(() => {});
+    };
     const ONLY = process.env.SMOKE_ONLY ? process.env.SMOKE_ONLY.split(',').map((s) => s.trim()) : null;
     const CHECKS = { testRoomAutostart, browserBasics, menusAndSubtitles, gamepadMenus, contextLoss, sceneFlow, allocationRate, testRoomViewGated, robustness, staleSaveAndFrameStats, saves, titleLoadAndHints, assetReleaseAndPadPrompt, chunkFailureAndSharedTextures, cityWindows, characterKits, characterSuitScreens, characterLightAndBreath, characterSmoothFaces, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, peterHomeStaging, peterHomeGreetings, peterHomeExchangeAndDoors, peterHomeTuningAndBackStepKey, peterHomeHallAndOpening, peterHomeBackStep, peterHomeGoals, setLayouts, setDressing, foleyPlaceholders, prologueP1, prologueP2, prologueFixes, prologueClosetToP2, walkToWork, walkToWorkFixes, walkToWorkEdges, walkToWorkSignLineAndWalkers, stayBrightWindowAndLeave, stayBrightSourceLighting, stayBrightTvAndLockRecheck, walkToWorkStillFigure, walkToWorkLookedAtLines, okoyeShop, okoyeBench, stayBright, stayBrightScare, cutscene, sceneFeelBroadcastAndDusk, fpArms, sceneDataStaging, prologueCrackAndSkip, prologueOpeningRoom, titleKeyArt, quitToTitle, quitConfirm, okoyeShopDusk, menuBackdropAndPlayTime, firstPersonHeldProps, prologueCandleCarryAndInserts, menuClockAndPauseObjective, heldPropsWarm, noCompileInCutscenes, nextScenePrefetch, stayBrightMarksAndDaylight, walkToWorkStoop, titleNoticeBenchAndEnd, prologueOpeningFraming, prologueCrackFraming, prologueOpeningGaze, pillarboxSurround, okoyeFaceKey, castFaceShading, apartmentDoorSeams, stayBrightObjectiveAfterBroadcast, streetCaptionsPaced, streetThreatCaptionsDrop, captionsClearOnSceneChange, validatorDebugOnly, closetRailVisible, controlsHintTiming, openingExamines, firstPersonHands, faceExpressions, peterHomeCountByHeading, peterHomeRound2AndCarry, peterHomeStarStickerAndCloth, peterHomeBackStepFaceFill, spawnLookAround, stayBrightNoPromptBeforeControl, interactFocusHysteresis, walkToWorkEnterShotClean, apartmentDressingForm, padGlyphFamilies, hudPlates, okoyeBurstFramed, promptClearAndHintAgain, ps1Materials, sceneTriangleBudget, benchRoute, cutsceneSkipHintAfterBlack, prologueHeldSetAndSilence, prologueDawnRise, stayBrightStareAndOneRecheck, walkToWorkSpawnAndHopscotch, longNight, morningAfter, nightTwoAmCall, nightLastCall, suitOverlay, scareLibrary, curfewWalk, nightCheckpointRestores, curfewDoorMirror, curfewDoorFromSteps, longNightRedialReachesKnock, curfewRouteWalk, phonePanelStates, walkableFloodFill, curfewCallNeverLost, longNightSlamAlways, nightDreadBeats, curfewHarlowLookBack, longNightDeadLine, curfewCallPaths, nightSkippedChores, longNightKnockAndGlass, curfewStoopRingsSettle, nightWindowFirstFigure, nightLastCallFreezeAnywhere, nightIdleChoreWaits, nightWindowFigureFramed, longNightSuitHookClear, longNightSlamFraming, curfewBarrierLit, nightPacing, theVisitChoices, fakeCallChoices, petersRoute, theRecording, theLure, stealthBasics, chaseBasics, depotNine, theChase };
     try {
@@ -12967,7 +13044,13 @@ const RENAMED_CHECKS = {
         for (const name of ONLY) {
           const fn = CHECKS[name] ?? CHECKS[RENAMED_CHECKS[name]];
           if (RENAMED_CHECKS[name]) console.log(`SMOKE_ONLY: "${name}" is now "${RENAMED_CHECKS[name]}"`);
-          if (fn) await fn(browser);
+          if (fn) {
+            try {
+              await fn(browser);
+            } finally {
+              await closeLeftPages();
+            }
+          }
           else check(`SMOKE_ONLY: "${name}" is a check function`, false, Object.keys(CHECKS).join(', '));
         }
         throw Object.assign(new Error('only'), { only: true });
@@ -13148,13 +13231,19 @@ const RENAMED_CHECKS = {
         try {
           await RUN[i]();
         } catch (e) {
+          await closeLeftPages();
           if (!retry) throw e;
           threw = e;
         }
+        await closeLeftPages();
         if (retry && (threw || results.slice(mark).some((r) => !r.ok))) {
-          console.log(`RETRY step ${i}: ${threw ? 'it threw' : 'a check failed'}; running it once more (only the second run counts)`);
+          console.log(`RETRY step ${i}: ${threw ? `it threw (${String(threw.stack || threw).split('\n').slice(0, 4).join(' | ')})` : 'a check failed'}; running it once more (only the second run counts)`);
           results.length = mark;
-          await RUN[i]();
+          try {
+            await RUN[i]();
+          } finally {
+            await closeLeftPages();
+          }
         }
       }
     } finally {

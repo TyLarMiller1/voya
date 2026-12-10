@@ -24,12 +24,14 @@ jobs:
   # Nothing is published unless all of it passes. Pull requests run this job only.
   test:
     runs-on: ubuntu-latest
-    # the smoke takes ~2 h in one process: it runs as four shards in parallel (SMOKE_SHARD=i/n,
-    # every n-th step), each with its own build; deploy waits for all four
+    # the smoke takes hours in one process: it runs as six shards in parallel (SMOKE_SHARD=i/n,
+    # every n-th step), each with its own build; deploy waits for all six. Six since Phase 8: its
+    # look draws at 8-13 fps on the runners' software GL (12+ before), four shards then took
+    # 52-67 min each on a good run, too near the 90 min limit below for a slow runner or a retry
     strategy:
       fail-fast: false
       matrix:
-        shard: [0, 1, 2, 3]
+        shard: [0, 1, 2, 3, 4, 5]
     # a hung browser must not hold the pages concurrency group for GitHub's default 6 hours
     timeout-minutes: 90
     permissions:
@@ -47,7 +49,7 @@ jobs:
       - run: npm run build
       - run: npm run smoke
         env:
-          SMOKE_SHARD: ${{ matrix.shard }}/4
+          SMOKE_SHARD: ${{ matrix.shard }}/6
           SMOKE_RETRY: '1'
           # checks that fail on the runners but pass locally (docs/backlog.md, CI section): warn only
           SMOKE_SOFT: "title key art:|1_1b Okoye's window is lit|a scene chunk that fails twice|2.3 the evening shop|1_4 back step:|1.1 the TV answers during the broadcast"
