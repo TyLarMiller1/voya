@@ -114,7 +114,7 @@ const RAIN_SLANT_Z = 0.03;
 export const RAIN_HALF_NEAR = 0.0012;
 export const RAIN_HALF_PER_M = 0.0008;
 /** The streaks' own light: brighter than the old wide streak's #8b98a3, so the thinner line keeps the rain's weight at the scenes' opacities. */
-const RAIN_COLOR = '#c2d0da';
+const RAIN_COLOR = '#aab8c3';
 
 export class Rain {
   readonly mesh: THREE.Mesh;
