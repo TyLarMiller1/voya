@@ -4832,12 +4832,12 @@ async function prologueCrackAndSkip(browser) {
   await until(page, () => window.__game.state === 'playing' && window.__game.flags.get('p1_in_closet') === true);
   const shut = await page.evaluate(() => {
     const s = window.__game.scenes.current;
-    return { deg: +s.doors.closetL.deg.toFixed(2), mother: s.mother.obj.visible, leave: s.motherLeave };
+    const mk = s.def.marks.mother_watch.pos;
+    return { deg: +s.doors.closetL.deg.toFixed(2), mother: s.mother.obj.visible, off: +Math.hypot(s.mother.obj.position.x - mk[0], s.mother.obj.position.z - mk[2]).toFixed(2) };
   });
-  check('P.1 closet skip: the door near shut (< 10 deg) and the mother gone, as the played cutscene leaves them', shut.deg < 10 && !shut.mother, JSON.stringify(shut));
-  // the hold: wait for the crack (door eased back) and the thing crossing behind him
-  await until(page, () => window.__game.scenes.current.figure.visible && window.__game.fade.level < 0.05, null, WAIT);
-  await until(page, () => window.__game.scenes.current.figureWalk && window.__game.scenes.current.figureWalk.t > 2.5, null, WAIT);
+  check('P.1 closet skip: the door near shut (< 10 deg) and her mother backed away to her watch (mark mother_watch), as the played cutscene leaves them', shut.deg < 10 && shut.mother && shut.off < 0.05, JSON.stringify(shut));
+  // the hold: wait for the crack (the leaves eased back), her parents in the lit hall, every set still on
+  await until(page, () => window.__game.scenes.current.phase === 'hold' && window.__game.scenes.current.holdTime > 3.6 && window.__game.fade.level < 0.05, null, WAIT);
   const crack = await page.evaluate(async () => {
     const g = window.__game;
     const s = g.scenes.current;
@@ -5267,18 +5267,18 @@ async function prologueCrackFraming(browser) {
     p.yaw = Math.PI - 0.55;
     p.pitch = -0.3;
   });
-  await until(page, () => window.__game.scenes.current.figure.visible === true, null, WAIT * 2);
+  await until(page, () => window.__game.scenes.current.figure.visible === true && window.__game.scenes.current.pullLeft > 0, null, WAIT * 2);
   const y0 = await page.evaluate(() => window.__game.player.yaw);
-  await until(page, () => (window.__game.scenes.current.figureWalk?.t ?? 0) > 3.5, null, WAIT);
+  await until(page, () => window.__game.scenes.current.holdTime > 19.9, null, WAIT);
   const y1 = await page.evaluate(() => ({ yaw: +window.__game.player.yaw.toFixed(3), pitch: +window.__game.player.pitch.toFixed(3) }));
-  await shot(page, 'p1-crack-pull.png');
-  check('P.1 hold (FEEL r8 #6): while the figure crosses, a look left alone eases back to the crack', Math.abs(y1.yaw - Math.PI) < Math.abs(y0 - Math.PI) * 0.4 && y1.pitch > -0.2, JSON.stringify({ y0: +y0.toFixed(3), y1 }));
+  check('P.1 hold (FEEL r8 #6): while the thing unfolds behind her father, a look left alone eases back to the crack', Math.abs(y1.yaw - Math.PI) < Math.abs(y0 - Math.PI) * 0.4 && y1.pitch > -0.2, JSON.stringify({ y0: +y0.toFixed(3), y1 }));
   await page.evaluate(() => {
     window.__game.player.yaw = Math.PI + 0.4;
   });
-  await frames(page, 20);
+  await frames(page, 8);
   const y2 = await page.evaluate(() => window.__game.player.yaw);
   check('P.1 hold: the player\'s own look ends the pull (the look they set holds)', Math.abs(y2 - (Math.PI + 0.4)) < 0.02, String(y2));
+  await shot(page, 'p1-crack-pull.png');
   check('no console errors (prologue crack framing)', page.errors.length === 0, page.errors.join('\n'));
   await page.close();
 }
@@ -5537,7 +5537,7 @@ async function prologueCandleCarryAndInserts(browser) {
   await frames(page, 8);
   await page.evaluate(() => window.__game.cutscenes.skip());
   await until(page, () => window.__game.state === 'playing' && window.__game.objectives.current === 'p1_still' && window.__game.fade.level < 0.05, null, WAIT);
-  await until(page, () => window.__game.scenes.current.figureWalk && window.__game.scenes.current.figureWalk.t > 1.0, null, WAIT);
+  await until(page, () => window.__game.scenes.current.phase === 'hold' && window.__game.scenes.current.holdTime > 3.6, null, WAIT);
   const lips = await page.evaluate(() => {
     const c = window.__game.scenes.current.crack;
     return { visible: c.meshes.every((m) => m.visible && m.parent), rim: +c.rimMat.opacity.toFixed(3), lick: +c.lickMat.opacity.toFixed(3), n: c.meshes.length };

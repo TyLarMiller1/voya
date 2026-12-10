@@ -7,7 +7,7 @@
     "Beat": "door_crack",
     "Time": 0.3,
     "Duration": 2.4,
-    "Note": "The closet doors, not latched, ease back to their crack as the glide into her eyes begins (tuning crackDeg / crackDegRight over the duration), so the hand-over lands on a widening strip of lit hall with the father in it; a soft creak at the door (sfx.p1.door_crack, uncaptioned)."
+    "Note": "The closet doors, not latched, ease back to their crack as the glide into her eyes begins (tuning crackDeg / crackDegRight over the duration): a strip of lit hall, her father on guard in it, her mother nearer with the other small set in her arms, watching the closet. A soft creak at the door (uncaptioned)."
   },
   {
     "Name": "p1__hold_still__floorboard",
@@ -15,99 +15,239 @@
     "Timeline": "hold_still",
     "Order": 1,
     "Beat": "floorboard",
-    "Time": 3.6,
+    "Time": 3.2,
     "Duration": 0,
-    "Note": "A floorboard down the hall (sfx.p1.creak, 0.6, at (0.1, 0.1, -3.2), captioned)."
+    "Note": "A floorboard down the hall (sounds.floorboard, captioned)."
+  },
+  {
+    "Name": "p1__hold_still__crt_dies",
+    "Scene": "p1",
+    "Timeline": "hold_still",
+    "Order": 2,
+    "Beat": "crt_dies",
+    "Time": 5.4,
+    "Duration": 0,
+    "Note": "The first screen to go: the living room's set, out of sight (sounds.crt_dies; its hiss stops)."
+  },
+  {
+    "Name": "p1__hold_still__set_bends",
+    "Scene": "p1",
+    "Timeline": "hold_still",
+    "Order": 3,
+    "Beat": "set_bends",
+    "Time": 7.6,
+    "Duration": 2.2,
+    "Note": "The set in her mother's arms bends: its picture swells, sags and rolls dark (sfx.p1.warp at it, up to 0.8 x tuning warpVol over the duration)."
+  },
+  {
+    "Name": "p1__hold_still__set_dies",
+    "Scene": "p1",
+    "Timeline": "hold_still",
+    "Order": 4,
+    "Beat": "set_dies",
+    "Time": 9.8,
+    "Duration": 0,
+    "Note": "Her mother's set dies: the picture collapses to a line, a dot, black (flat/screenDeath.ts; REDUCE FLASHING: it sinks, no spike); its hiss and its light on her face go with it (sounds.set_dies)."
+  },
+  {
+    "Name": "p1__hold_still__look_back",
+    "Scene": "p1",
+    "Timeline": "hold_still",
+    "Order": 5,
+    "Beat": "look_back",
+    "Time": 10.9,
+    "Duration": 0,
+    "Note": "She twists round to her husband over her shoulder, the dead set clutched to her chest (A_Mother_LookBack, cross-faded 0.9 s)."
   },
   {
     "Name": "p1__hold_still__screen_bends",
     "Scene": "p1",
     "Timeline": "hold_still",
-    "Order": 2,
+    "Order": 6,
     "Beat": "screen_bends",
-    "Time": 5.8,
-    "Duration": 2.5,
-    "Note": "The father's screen bends: sfx.p1.warp loops at his chest (father_guard, 1.3 m up), 0 to 0.25 over the duration (p1 WARP_VOL); his static warps."
-  },
-  {
-    "Name": "p1__hold_still__figure_crosses",
-    "Scene": "p1",
-    "Timeline": "hold_still",
-    "Order": 3,
-    "Beat": "figure_crosses",
-    "Time": 8.2,
-    "Duration": 7,
-    "Note": "Something tall crosses the hall behind him: figure_from to figure_to over the duration (eased), out of the parents’ room into the bathroom."
-  },
-  {
-    "Name": "p1__hold_still__father_turns",
-    "Scene": "p1",
-    "Timeline": "hold_still",
-    "Order": 4,
-    "Beat": "father_turns",
-    "Time": 14,
+    "Time": 12.2,
     "Duration": 2.2,
-    "Note": "The father turns to it (to yaw 0.05 rad over the duration)."
+    "Note": "Now his: the father's chest screen bends (sfx.p1.warp at his chest, 0 to tuning warpVol over the duration)."
   },
   {
     "Name": "p1__hold_still__flicker",
     "Scene": "p1",
     "Timeline": "hold_still",
-    "Order": 5,
+    "Order": 7,
     "Beat": "flicker",
-    "Time": 16.6,
-    "Duration": 1.5,
-    "Note": "The scare, dread not a sting: every TV in the flat flickers at once, harder and harder (dims and swells with REDUCE FLASHING); the warp rises to 0.42 (p1 WARP_PEAK) over 80 % of the time to the next beat."
+    "Time": 14.4,
+    "Duration": 1.3,
+    "Note": "Every TV left flickers at once, harder and harder (dims and swells with REDUCE FLASHING); the warp rises to tuning warpPeak."
   },
   {
     "Name": "p1__hold_still__silence",
     "Scene": "p1",
     "Timeline": "hold_still",
-    "Order": 6,
+    "Order": 8,
     "Beat": "silence",
-    "Time": 17.8,
-    "Duration": 1.9,
-    "Note": "Cut to silence: every screen black, every hiss gone (the father's, the CRT's, the warp), the room tone down to air (0.06), her own set black for the duration; he and the figure are gone, the hall candle snuffed. The flicker's stutter is cut with its caption, and the silence has its own (sfx.p1.silence, a caption-only asset, threat: \"[His static cuts out. Silence.]\")."
+    "Time": 15.6,
+    "Duration": 2.4,
+    "Note": "His static stops: the picture collapses to a dot and is gone (sounds.father_dies), and everything cuts to silence: the warp, his hiss, the room tone down to air (tuning silenceAir), her own set black for the duration. Caption sfx.p1.silence. Only the candle in her parents' room lights them, from behind."
   },
   {
-    "Name": "p1__hold_still__groan",
+    "Name": "p1__hold_still__eater_rises",
     "Scene": "p1",
     "Timeline": "hold_still",
-    "Order": 7,
-    "Beat": "groan",
-    "Time": 19.2,
+    "Order": 9,
+    "Beat": "eater_rises",
+    "Time": 18.4,
+    "Duration": 2.6,
+    "Note": "Something tall unfolds behind him out of the dark of the hall (SK_SoulEater, A_SoulEater_Unfold, tuning seizeGap behind his hips), against the candlelight; its hum comes in under the silence (sounds.eater_hum over the duration). Her set's light spills cold through the crack (tuning spillSoft). A look left alone is drawn back to the crack."
+  },
+  {
+    "Name": "p1__hold_still__seize",
+    "Scene": "p1",
+    "Timeline": "hold_still",
+    "Order": 10,
+    "Beat": "seize",
+    "Time": 21,
+    "Duration": 3.4,
+    "Note": "It takes him: an arm across his collar, another round his waist (A_SoulEater_Seize), and hauls. He throws his left hand out and catches the frame of Leah's door (A_Father_GripFrame, his root eased to mark father_grip over tuning gripCatch): three yanks stretch him between the frame and its arms. sounds.father_cry, sounds.struggle."
+  },
+  {
+    "Name": "p1__hold_still__mother_screams",
+    "Scene": "p1",
+    "Timeline": "hold_still",
+    "Order": 11,
+    "Beat": "mother_screams",
+    "Time": 21.7,
+    "Duration": 2.2,
+    "Note": "Her mother screams, wordless (sounds.mother_scream; her jaw wide for the duration)."
+  },
+  {
+    "Name": "p1__hold_still__grip_slips",
+    "Scene": "p1",
+    "Timeline": "hold_still",
+    "Order": 12,
+    "Beat": "grip_slips",
+    "Time": 23.5,
     "Duration": 0,
-    "Note": "In the silence one floorboard takes a weight where he stood (sfx.p1.creak, 0.5, rate 0.5, uncaptioned)."
+    "Note": "His fingers slide off the wood (sounds.nails at the frame)."
+  },
+  {
+    "Name": "p1__hold_still__father_dragged",
+    "Scene": "p1",
+    "Timeline": "hold_still",
+    "Order": 13,
+    "Beat": "father_dragged",
+    "Time": 24.4,
+    "Duration": 3.1,
+    "Note": "Snatched back upright (A_Father_Seized) and dragged backward up the hall along paths.father_dragged, kicking: the candle on the hall floor is kicked out as he passes (candle hall snuffed), her parents' door is shouldered wide (tuning parentsWide) and he is hauled through it into the candlelight. sounds.drag follows him."
+  },
+  {
+    "Name": "p1__hold_still__father_cries",
+    "Scene": "p1",
+    "Timeline": "hold_still",
+    "Order": 14,
+    "Beat": "father_cries",
+    "Time": 25.4,
+    "Duration": 0,
+    "Note": "He cries out once more, further off (sounds.father_cry, rate 0.9, lower)."
+  },
+  {
+    "Name": "p1__hold_still__slam",
+    "Scene": "p1",
+    "Timeline": "hold_still",
+    "Order": 15,
+    "Beat": "slam",
+    "Time": 27.5,
+    "Duration": 0.2,
+    "Note": "Her parents' door slams on them (swung shut over the duration; sounds.slam): the candlelight is cut with it, and the drag and the hum. Behind it the struggle goes on, muffled (sounds.behind_door, fully occluded). The room is dark but for her set's spill through the crack (tuning spill)."
+  },
+  {
+    "Name": "p1__hold_still__quiet",
+    "Scene": "p1",
+    "Timeline": "hold_still",
+    "Order": 16,
+    "Beat": "quiet",
+    "Time": 29.3,
+    "Duration": 0,
+    "Note": "The sounds behind the door stop. Her mother has not moved."
+  },
+  {
+    "Name": "p1__hold_still__eater_returns",
+    "Scene": "p1",
+    "Timeline": "hold_still",
+    "Order": 17,
+    "Beat": "eater_returns",
+    "Time": 30.6,
+    "Duration": 1.9,
+    "Note": "A second one unfolds in Leah's doorway behind her mother (tuning grabBehind behind her), lit only by the spill; its hum comes in (over the duration)."
+  },
+  {
+    "Name": "p1__hold_still__reach_down",
+    "Scene": "p1",
+    "Timeline": "hold_still",
+    "Order": 18,
+    "Beat": "reach_down",
+    "Time": 32.5,
+    "Duration": 0.5,
+    "Note": "It folds down toward her ankle (A_SoulEater_DragLow, cross-faded over the duration)."
+  },
+  {
+    "Name": "p1__hold_still__taken",
+    "Scene": "p1",
+    "Timeline": "hold_still",
+    "Order": 19,
+    "Beat": "taken",
+    "Time": 33,
+    "Duration": 1.5,
+    "Note": "She tears herself round toward the closet; her ankle is snatched from under her and she goes down full length on the boards toward Leah (A_Mother_Taken, turned to mark fall_aim), the dead set thrown from her arms to mark set_rest (sounds.fall, tuning fallSoundAt in). The thing's hand stays on her ankle (flat/taking.ts holdOn)."
+  },
+  {
+    "Name": "p1__hold_still__last_look",
+    "Scene": "p1",
+    "Timeline": "hold_still",
+    "Order": 20,
+    "Beat": "last_look",
+    "Time": 34.5,
+    "Duration": 5,
+    "Note": "The last look. On her front a body's length from the closet, up on one forearm, her face lifted to the crack: her hand comes off the boards toward it, shakes, and she takes it back and lays it flat; a small shake of the head: stay (A_Mother_Reach, held). Leah's eye presses to the crack (tuning lookFov, lookLean; the leaves give to crackWide / crackWideRight); the hum drops, Leah's breath comes up behind her fingers. Behind her mother the thing crouches with her ankle in its hand, its face to the crack. A look left alone is drawn to her."
+  },
+  {
+    "Name": "p1__hold_still__mother_dragged",
+    "Scene": "p1",
+    "Timeline": "hold_still",
+    "Order": 21,
+    "Beat": "mother_dragged",
+    "Time": 39.5,
+    "Duration": 3.4,
+    "Note": "Hauled back by the ankle out of the room and up the dark hall along paths.mother_dragged, clawing at the boards (A_Mother_Dragged; sounds.drag with her, sounds.nails at her hands). One slipper stays where she lay (SM_Slipper at her left foot)."
   },
   {
     "Name": "p1__hold_still__scream",
     "Scene": "p1",
     "Timeline": "hold_still",
-    "Order": 8,
+    "Order": 22,
     "Beat": "scream",
-    "Time": 20.8,
+    "Time": 40.2,
     "Duration": 0,
-    "Note": "The mother screams through the wall (sfx.p1.scream, volume 3.9, ref 6 m, occluded 0.45): the loudest thing in the scene, ~4 LU over the dialogue, never a sting."
+    "Note": "She screams Leah's name once (sounds.scream at her head, tuning screamOcclusion): the loudest thing in the scene, never a sting."
   },
   {
-    "Name": "p1__hold_still__black",
+    "Name": "p1__hold_still__gone",
     "Scene": "p1",
     "Timeline": "hold_still",
-    "Order": 9,
-    "Beat": "black",
-    "Time": 27.3,
+    "Order": 23,
+    "Beat": "gone",
+    "Time": 42.9,
     "Duration": 0,
-    "Note": "Hard cut to black; only her TV hisses in her arms."
+    "Note": "Then nothing: she is gone into the dark of the hall, the drag and the hum with her. Only Leah's TV hisses in her arms, and her breath."
   },
   {
-    "Name": "p1__hold_still__to_p2",
+    "Name": "p1__hold_still__after",
     "Scene": "p1",
     "Timeline": "hold_still",
-    "Order": 10,
-    "Beat": "to_p2",
-    "Time": 28.9,
+    "Order": 24,
+    "Beat": "after",
+    "Time": 45.8,
     "Duration": 0,
-    "Note": "The hiss is handed over to P.2 (it plays on over the load) and the scene advances with no fade."
+    "Note": "Cutscene p1_after: the slipper on the boards with the closet's crack flickering beyond it; then the crack from outside, her eye in it, her hand over her mouth; cut to black; the hiss is handed over to P.2."
   },
   {
     "Name": "1_7__escalation__flicker",

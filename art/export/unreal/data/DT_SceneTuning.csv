@@ -15,8 +15,8 @@ p1__doorBathOpen,p1,doorBathOpen,34,deg,the bathroom door (mark door_bath): ajar
 p1__doorFrontOpen,p1,doorFrontOpen,0,deg,the front door (mark door_front): shut behind the barricade
 p1__closetLeftOpen,p1,closetLeftOpen,82,deg,"the closet's left leaf (mark door_closet_l), open for her (and as the closet cutscene starts)"
 p1__closetRightOpen,p1,closetRightOpen,78,deg,"the closet's right leaf (mark door_closet_r), open"
-p1__holdParentsOpen,p1,holdParentsOpen,40,deg,the hold: the parents' door left ajar behind the father (the way the thing comes)
-p1__holdBathOpen,p1,holdBathOpen,80,deg,the hold: the bathroom door open (the way the thing goes)
+p1__holdParentsOpen,p1,holdParentsOpen,40,deg,"the hold: the parents' door left ajar behind the father, the candle in that room the light he is seen against"
+p1__holdLeahOpen,p1,holdLeahOpen,106,deg,"the hold: Leah's own door thrown wide, clear of where her mother stands (mark mother_watch)"
 p1__openingPace,p1,openingPace,0.7,ratio,her pace while the opening has her free in the living room (Input.moveScale): a frightened child's shuffle
 p1__youngWalk,p1,youngWalk,100,cm/s,young Leah's walk
 p1__youngRun,p1,youngRun,240,cm/s,young Leah's run (it costs the set's battery runFactor times faster)
@@ -49,24 +49,24 @@ p1__tvKeyShut,p1,tvKeyShut,0.35,ratio,that key as the leaf closes between them
 p1__closetShut,p1,closetShut,1.4,s,her mother pulls the closet door to
 p1__closetShutDeg,p1,closetShutDeg,4,deg,how far it is left open: a finger's width
 p1__motherLeaveAt,p1,motherLeaveAt,1.5,s,"the door shut, her mother gets up and goes"
-p1__motherLeave,p1,motherLeave,1.8,s,her exit past the crack (marks mother_closet to mother_gone)
-p1__crackDeg,p1,crackDeg,30,deg,the hold: the left leaf eases back open to this
-p1__crackDegRight,p1,crackDegRight,16,deg,"the hold: the right leaf eases open to this (a strip of hall about a quarter of the frame, ART r6 #7)"
+p1__motherLeave,p1,motherLeave,2.2,s,"she rises and backs away from the closet door, her eyes on it (marks mother_closet to mother_watch)"
+p1__crackDeg,p1,crackDeg,40,deg,the hold: the left leaf eases back open to this
+p1__crackDegRight,p1,crackDegRight,26,deg,the hold: the right leaf eases open to this (a strip of hall and of her own room about a third of the frame: wide enough for two people and what takes them)
 p1__holdTvKey,p1,holdTvKey,0.18,ratio,"the hold: her set's light (x its power), low just inside the leaves, licking up their inner faces"
 p1__holdTvLightY,p1,holdTvLightY,25,cm,the hold: that light's height (her lap)
 p1__holdTvLightZ,p1,holdTvLightZ,-772,cm,"the hold: that light's z (world: 12 cm inside the leaves' hinge line, z -7.6)"
 p1__holdTvRange,p1,holdTvRange,120,cm,the hold: that light's reach
 p1__holdAmbient,p1,holdAmbient,0.25,ratio,"the hold: the room's ambient x this (the closet near black, the hall keeps its baked light)"
-p1__rimWarm,p1,rimWarm,0.26,ratio,the hold: the warm rim of hall candlelight on each crack lip (opacity; 18 % of it after the silence)
+p1__rimWarm,p1,rimWarm,0.26,ratio,the hold: the warm rim of hall candlelight on each crack lip (opacity; 18 % of it once her parents' door has slammed on the candle)
 p1__lickCold,p1,lickCold,0.12,ratio,"the hold: her set's static licking up each leaf's inner edge (opacity, x the set's flicker)"
-p1__backlightPower,p1,backlightPower,2.1,ratio,"the hold: the candle in her parents' room, the light the thing is seen against (the table light moved to mark hold_backlight)"
-p1__backlightRange,p1,backlightRange,420,cm,its reach
+p1__backlightPower,p1,backlightPower,2.8,ratio,"the hold: the candle in her parents' room, the light the thing is seen against (the table light moved to mark hold_backlight)"
+p1__backlightRange,p1,backlightRange,500,cm,its reach
 p1__guardLight,p1,guardLight,1.05,ratio,the hold: his chest set's cold light on the hall walls
 p1__guardRange,p1,guardRange,300,cm,its reach
 p1__warpVol,p1,warpVol,0.25,ratio,the father's screen bend (sfx.p1.warp) once it has bent in
 p1__warpPeak,p1,warpPeak,0.42,ratio,the bend at the flicker
 p1__silenceAir,p1,silenceAir,0.06,ratio,"the room tone in the scare's silence: air, never a dropout"
-p1__screamOcclusion,p1,screamOcclusion,0.45,ratio,"the scream through the wall (0..1 occlusion): M -8.6 LUFS, ~4 LU over the dialogue"
+p1__screamOcclusion,p1,screamOcclusion,0.1,ratio,"the scream of her name from the hall (0..1 occlusion): in the open, a few metres off; sounds.scream's volume keeps it at about M -8.6 LUFS, ~4 LU over the dialogue (estimated from the old measured mix; re-measure with real voice files)"
 p1__ledBlinkLow,p1,ledBlinkLow,1.2,Hz,the battery lamp blinks amber when low
 p1__ledBlinkEmpty,p1,ledBlinkEmpty,2.2,Hz,and red near empty
 p1__moveHintDelay,p1,moveHintDelay,1,s,"the WASD MOVE / MOUSE LOOK hint comes this long after the move is first hers, in the calm of the family's first lines (never over the dread or the run to the closet)"
@@ -82,7 +82,7 @@ p1__crtUp,p1,crtUp,2.2,ratio,"the examine p1_crt: turned up, the living room CRT
 p1__crtUpGlide,p1,crtUpGlide,0.5,s,the CRT's hiss swells over this
 p1__barricadeShake,p1,barricadeShake,0.5,s,the examine p1_barricade: the upturned chair on top judders this long
 p1__handoverPull,p1,handoverPull,2.4,s,"on 'Leah, baby' her eyes are drawn to her mother's face (the soft look-at with no idle wait) for this long, from any heading; a look of the player's takes it back (ART r8 #6)"
-p1__crackPullRate,p1,crackPullRate,0.9,Hz,"the hold: while the figure crosses, a look left alone eases back to the crack at this rate (1 - exp(-rate dt) a frame); any look of the player's ends it (FEEL r8 #6)"
+p1__crackPullRate,p1,crackPullRate,0.9,Hz,"the hold: while the thing rises, takes him, and through her mother's last look, a look left alone eases back to the crack at this rate (1 - exp(-rate dt) a frame); any look of the player's ends it"
 p1__crackPullPitch,p1,crackPullPitch,2,deg,the pitch that pull rests at (a hair up: the father's screen and the hall behind him mid-frame)
 p1__fillR,p1,fillR,0.006,ratio,"the night's bounce floor in the flat (linear red at full height, before the candles' bake; FlatScene.prelight): bruise blue, near black, so past a candle's ~2 m the room falls to blue-black"
 p1__fillG,p1,fillG,0.009,ratio,its green
@@ -97,6 +97,37 @@ p1__holdCarryUp,p1,holdCarryUp,2.5,cm,the whole carry (arms and set) raised: her
 p1__holdCarryAhead,p1,holdCarryAhead,7,cm,"and held out ahead of her: the set a little smaller in the frame, the arms reaching for it"
 p1__walkTvRange,p1,walkTvRange,190,cm,the walk: the set's light in her arms reaches this far (a pool round her; the hall beyond is left to its candles and the dark; ART r7 #7)
 p1__walkTvAhead,p1,walkTvAhead,50,cm,"the walk: that light this far ahead of her eye (camera space, low)"
+p1__holdBathOpen,p1,holdBathOpen,80,deg,the hold: the bathroom door open
+p1__setLight,p1,setLight,0.5,ratio,the taking: the light of the set in her mother's arms on her face and front (the crt light moved to it at the hold)
+p1__setRange,p1,setRange,180,cm,its reach
+p1__spillSoft,p1,spillSoft,0.35,ratio,the taking: Leah's set's light spilling out through the crack into her room once her father's set is dead (the aux light moved to mark crack_spill; x her set's flicker)
+p1__spill,p1,spill,0.9,ratio,and once her parents' door has slammed on the candle: the only light on her mother and the thing behind her
+p1__spillRange,p1,spillRange,560,cm,"its reach: the hall past Leah's door falls to black, so what is dragged up it goes into the dark"
+p1__seizeGap,p1,seizeGap,38,cm,the thing that takes her father stands this far behind his hips (it follows them: A_SoulEater_Seize's arms are authored for it)
+p1__gripCatch,p1,gripCatch,0.35,s,his root eased from mark father_guard to father_grip as his hand catches the door frame
+p1__parentsWide,p1,parentsWide,88,deg,her parents' door shouldered open as he is dragged through it
+p1__parentsWideOver,p1,parentsWideOver,0.9,s,over this long
+p1__dragAccel,p1,dragAccel,6,ratio,the father's drag gathers way at this (m/s2): snatched
+p1__dragAccelSlow,p1,dragAccelSlow,1.3,ratio,"her mother's (m/s2): she holds the boards a moment, then goes"
+p1__kickAtZ,p1,kickAtZ,-320,cm,the hall candle is kicked out as his root passes this z
+p1__grabBehind,p1,grabBehind,79,cm,the second thing unfolds this far behind her mother (A_SoulEater_DragLow's reach to her ankle)
+p1__grabFrom,p1,grabFrom,0.24,s,into A_Mother_Taken: its hand closes on her ankle from here
+p1__grabOver,p1,grabOver,0.18,s,over this long (the hold-on's weight 0 to 1)
+p1__fallTurn,p1,fallTurn,0.3,s,she turns to mark fall_aim over this long as she tears round
+p1__fallSoundAt,p1,fallSoundAt,0.26,s,"sounds.fall starts this far into beat taken (its clatter on the set's landing, its thud on her chest hitting at 1.0 s)"
+p1__setDrop,p1,setDrop,0.3,s,the dead set's fall from her arms to mark set_rest
+p1__lookFov,p1,lookFov,0.85,ratio,the last look: Leah's field of view x this (a push on her mother's face)
+p1__lookLean,p1,lookLean,5,cm,"and her eye this far forward, to the crack"
+p1__lookRate,p1,lookRate,0.7,Hz,both eased at this rate
+p1__lookPitch,p1,lookPitch,6,deg,the last look: a look left alone rests this far above her mother's face (the thing behind her kept in the frame)
+p1__crackWide,p1,crackWide,47,deg,the last look: the left leaf gives to this as she presses to the crack
+p1__crackWideRight,p1,crackWideRight,33,deg,and the right leaf to this
+p1__crackWideOver,p1,crackWideOver,1.8,s,over this long
+p1__eaterHum,p1,eaterHum,0.5,ratio,the thing's hum once risen (sounds.eater_hum volume; half of it through the last look)
+p1__breath,p1,breath,0.3,ratio,"Leah's breath behind her fingers (sfx.p1.breath, 2D) from the seizing on"
+p1__breathLook,p1,breathLook,0.55,ratio,and through the last look and after
+p1__afterTvKey,p1,afterTvKey,0.75,ratio,cutscene p1_after's last shot: her set's light on her face behind the crack (x its power)
+p1__afterSpill,p1,afterSpill,0.3,ratio,cutscene p1_after: the spill through the crack seen from outside the closet (lower: the leaves' faces are close to it)
 p2__hiss,p2,hiss,0.03,ratio,"her set's hiss, carried over from P.1 (volume)"
 p2__okoyeKey,p2,okoyeKey,2.2,ratio,on Okoye's singles her set is his key from below: its light x this
 p2__lookUpFade,p2,lookUpFade,1.2,s,young Leah lifts her head to him (crossfade)

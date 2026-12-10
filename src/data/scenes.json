@@ -574,7 +574,20 @@
         "stairwell_near": { "sound": "sfx.p1.stairwell", "pos": [2.4, 1.0, 2.0], "volume": 2.6, "refDistance": 2.2, "note": "the stairwell again, at the door (occluded 0.25)" },
         "door_crack": { "sound": "sfx.p1.creak", "pos": [-0.4, 1.0, -7.6], "volume": 0.35, "refDistance": 1.0, "note": "beat door_crack: the closet door eases back to its crack" },
         "floorboard": { "sound": "sfx.p1.creak", "pos": [0.1, 0.1, -3.2], "volume": 0.6, "refDistance": 1.5, "note": "beat floorboard: a board in the hall" },
-        "scream": { "sound": "sfx.p1.scream", "pos": [-0.8, 1.5, -0.2], "volume": 3.9, "refDistance": 6, "note": "through the wall (occluded p1 SCREAM_OCCLUSION 0.45): M -8.6 LUFS, ~4 LU over the dialogue, peak -2.2 dBFS" }
+        "scream": { "sound": "sfx.p1.scream", "pos": [0, 0.4, -4.5], "volume": 2.4, "refDistance": 6, "note": "beat scream: her mother screams her name as she is dragged out (moved to her head; tuning screamOcclusion): the loudest thing in the scene, never a sting" },
+        "set_hiss": { "sound": "sfx.p1.tv", "pos": [0.12, 1.0, -5.2], "volume": 0.03, "refDistance": 1.0, "loop": true, "note": "the hold: the set in her mother's arms" },
+        "crt_dies": { "sound": "sfx.p1.tv.dead", "pos": [-2.5, 0.75, 1.6], "volume": 1.2, "refDistance": 4, "note": "beat crt_dies: the living room's set, out of sight up the hall" },
+        "set_dies": { "sound": "sfx.p1.tv.dead", "pos": [0.12, 1.0, -5.2], "volume": 0.8, "refDistance": 2, "note": "beat set_dies: her mother's set" },
+        "father_dies": { "sound": "sfx.p1.tv.dead", "pos": [-0.3, 1.3, -4.35], "volume": 0.9, "refDistance": 2.5, "note": "beat silence: her father's chest set" },
+        "eater_hum": { "sound": "sfx.p1.eater", "pos": [-0.3, 1.4, -3.8], "volume": 0.5, "refDistance": 2.5, "loop": true, "note": "the thing's own low hum (moved with it; faded in as it rises)" },
+        "father_cry": { "sound": "sfx.p1.father.cry", "pos": [-0.2, 1.5, -4.3], "volume": 1.6, "refDistance": 4, "note": "beat seize (and father_cries, lower and slower, as he is dragged)" },
+        "struggle": { "sound": "sfx.p1.struggle", "pos": [-0.2, 0.6, -4.2], "volume": 1.3, "refDistance": 3, "note": "beat seize: his heels on the boards, the wall" },
+        "mother_scream": { "sound": "sfx.p1.mother.scream", "pos": [0.12, 1.5, -5.0], "volume": 1.5, "refDistance": 4, "note": "beat mother_screams: wordless, about 3 LU under the scream of her name" },
+        "nails": { "sound": "sfx.p1.nails", "pos": [-0.4, 1.2, -4.57], "volume": 1.6, "refDistance": 2.5, "note": "beat grip_slips: his fingers dragged off Leah's door frame (again, lower, at her hands on the boards: mother_dragged)" },
+        "drag": { "sound": "sfx.p1.drag", "pos": [-0.15, 0.2, -3.8], "volume": 1.2, "refDistance": 3, "loop": true, "note": "a body hauled over the boards (moved with it: father_dragged, mother_dragged)" },
+        "slam": { "sound": "sfx.p1.slam", "pos": [-0.5, 1.0, -2.25], "volume": 1.8, "refDistance": 5, "note": "beat slam: her parents' door" },
+        "behind_door": { "sound": "sfx.p1.struggle", "pos": [-1.2, 0.6, -2.2], "volume": 0.9, "refDistance": 3, "note": "beat slam: the struggle going on behind the shut door (fully occluded), stopped at beat quiet" },
+        "fall": { "sound": "sfx.p1.fall", "pos": [0.1, 0.2, -5.8], "volume": 1.5, "refDistance": 3, "note": "beat taken: the dead set dropped, then her mother full length on the boards (played tuning fallSoundAt s in)" }
       },
       "lights": [
         {"id": "table", "type": "point", "color": "#ff9a4c", "intensity": 1.4, "pos": [-1.72, 1.08, 0.38], "range": 2.5, "flicker": "candle", "note": "the dinner table's two candles: a second, smaller pool (the dark between it and the barricade's)"},
@@ -631,8 +644,8 @@
         "doorFrontOpen": { "value": 0, "unit": "deg", "note": "the front door (mark door_front): shut behind the barricade" },
         "closetLeftOpen": { "value": 82, "unit": "deg", "note": "the closet's left leaf (mark door_closet_l), open for her (and as the closet cutscene starts)" },
         "closetRightOpen": { "value": 78, "unit": "deg", "note": "the closet's right leaf (mark door_closet_r), open" },
-        "holdParentsOpen": { "value": 40, "unit": "deg", "note": "the hold: the parents' door left ajar behind the father (the way the thing comes)" },
-        "holdBathOpen": { "value": 80, "unit": "deg", "note": "the hold: the bathroom door open (the way the thing goes)" },
+        "holdParentsOpen": { "value": 40, "unit": "deg", "note": "the hold: the parents' door left ajar behind the father, the candle in that room the light he is seen against" },
+        "holdLeahOpen": { "value": 106, "unit": "deg", "note": "the hold: Leah's own door thrown wide, clear of where her mother stands (mark mother_watch)" },
         "openingPace": { "value": 0.7, "unit": "ratio", "note": "her pace while the opening has her free in the living room (Input.moveScale): a frightened child's shuffle" },
         "youngWalk": { "value": 1.0, "unit": "mps", "note": "young Leah's walk" },
         "youngRun": { "value": 2.4, "unit": "mps", "note": "young Leah's run (it costs the set's battery runFactor times faster)" },
@@ -665,24 +678,24 @@
         "closetShut": { "value": 1.4, "unit": "s", "note": "her mother pulls the closet door to" },
         "closetShutDeg": { "value": 4, "unit": "deg", "note": "how far it is left open: a finger's width" },
         "motherLeaveAt": { "value": 1.5, "unit": "s", "note": "the door shut, her mother gets up and goes" },
-        "motherLeave": { "value": 1.8, "unit": "s", "note": "her exit past the crack (marks mother_closet to mother_gone)" },
-        "crackDeg": { "value": 30, "unit": "deg", "note": "the hold: the left leaf eases back open to this" },
-        "crackDegRight": { "value": 16, "unit": "deg", "note": "the hold: the right leaf eases open to this (a strip of hall about a quarter of the frame, ART r6 #7)" },
+        "motherLeave": { "value": 2.2, "unit": "s", "note": "she rises and backs away from the closet door, her eyes on it (marks mother_closet to mother_watch)" },
+        "crackDeg": { "value": 40, "unit": "deg", "note": "the hold: the left leaf eases back open to this" },
+        "crackDegRight": { "value": 26, "unit": "deg", "note": "the hold: the right leaf eases open to this (a strip of hall and of her own room about a third of the frame: wide enough for two people and what takes them)" },
         "holdTvKey": { "value": 0.18, "unit": "ratio", "note": "the hold: her set's light (x its power), low just inside the leaves, licking up their inner faces" },
         "holdTvLightY": { "value": 0.25, "unit": "m", "note": "the hold: that light's height (her lap)" },
         "holdTvLightZ": { "value": -7.72, "unit": "m", "note": "the hold: that light's z (world: 12 cm inside the leaves' hinge line, z -7.6)" },
         "holdTvRange": { "value": 1.2, "unit": "m", "note": "the hold: that light's reach" },
         "holdAmbient": { "value": 0.25, "unit": "ratio", "note": "the hold: the room's ambient x this (the closet near black, the hall keeps its baked light)" },
-        "rimWarm": { "value": 0.26, "unit": "ratio", "note": "the hold: the warm rim of hall candlelight on each crack lip (opacity; 18 % of it after the silence)" },
+        "rimWarm": { "value": 0.26, "unit": "ratio", "note": "the hold: the warm rim of hall candlelight on each crack lip (opacity; 18 % of it once her parents' door has slammed on the candle)" },
         "lickCold": { "value": 0.12, "unit": "ratio", "note": "the hold: her set's static licking up each leaf's inner edge (opacity, x the set's flicker)" },
-        "backlightPower": { "value": 2.1, "unit": "ratio", "note": "the hold: the candle in her parents' room, the light the thing is seen against (the table light moved to mark hold_backlight)" },
-        "backlightRange": { "value": 4.2, "unit": "m", "note": "its reach" },
+        "backlightPower": { "value": 2.8, "unit": "ratio", "note": "the hold: the candle in her parents' room, the light the thing is seen against (the table light moved to mark hold_backlight)" },
+        "backlightRange": { "value": 5.0, "unit": "m", "note": "its reach" },
         "guardLight": { "value": 1.05, "unit": "ratio", "note": "the hold: his chest set's cold light on the hall walls" },
         "guardRange": { "value": 3.0, "unit": "m", "note": "its reach" },
         "warpVol": { "value": 0.25, "unit": "ratio", "note": "the father's screen bend (sfx.p1.warp) once it has bent in" },
         "warpPeak": { "value": 0.42, "unit": "ratio", "note": "the bend at the flicker" },
         "silenceAir": { "value": 0.06, "unit": "ratio", "note": "the room tone in the scare's silence: air, never a dropout" },
-        "screamOcclusion": { "value": 0.45, "unit": "ratio", "note": "the scream through the wall (0..1 occlusion): M -8.6 LUFS, ~4 LU over the dialogue" },
+        "screamOcclusion": { "value": 0.1, "unit": "ratio", "note": "the scream of her name from the hall (0..1 occlusion): in the open, a few metres off; sounds.scream's volume keeps it at about M -8.6 LUFS, ~4 LU over the dialogue (estimated from the old measured mix; re-measure with real voice files)" },
         "ledBlinkLow": { "value": 1.2, "unit": "hz", "note": "the battery lamp blinks amber when low" },
         "ledBlinkEmpty": { "value": 2.2, "unit": "hz", "note": "and red near empty" },
         "moveHintDelay": { "value": 1.0, "unit": "s", "note": "the WASD MOVE / MOUSE LOOK hint comes this long after the move is first hers, in the calm of the family's first lines (never over the dread or the run to the closet)" },
@@ -698,7 +711,7 @@
         "crtUpGlide": { "value": 0.5, "unit": "s", "note": "the CRT's hiss swells over this" },
         "barricadeShake": { "value": 0.5, "unit": "s", "note": "the examine p1_barricade: the upturned chair on top judders this long" },
         "handoverPull": { "value": 2.4, "unit": "s", "note": "on 'Leah, baby' her eyes are drawn to her mother's face (the soft look-at with no idle wait) for this long, from any heading; a look of the player's takes it back (ART r8 #6)" },
-        "crackPullRate": { "value": 0.9, "unit": "hz", "note": "the hold: while the figure crosses, a look left alone eases back to the crack at this rate (1 - exp(-rate dt) a frame); any look of the player's ends it (FEEL r8 #6)" },
+        "crackPullRate": { "value": 0.9, "unit": "hz", "note": "the hold: while the thing rises, takes him, and through her mother's last look, a look left alone eases back to the crack at this rate (1 - exp(-rate dt) a frame); any look of the player's ends it" },
         "crackPullPitch": { "value": 2, "unit": "deg", "note": "the pitch that pull rests at (a hair up: the father's screen and the hall behind him mid-frame)" },
         "fillR": { "value": 0.006, "unit": "ratio", "note": "the night's bounce floor in the flat (linear red at full height, before the candles' bake; FlatScene.prelight): bruise blue, near black, so past a candle's ~2 m the room falls to blue-black" },
         "fillG": { "value": 0.009, "unit": "ratio", "note": "its green" },
@@ -712,7 +725,38 @@
         "holdCarryUp": { "value": 0.025, "unit": "m", "note": "the whole carry (arms and set) raised: her hands under the set's bottom corners and her sleeves in the frame (ART r10 #1)" },
         "holdCarryAhead": { "value": 0.07, "unit": "m", "note": "and held out ahead of her: the set a little smaller in the frame, the arms reaching for it" },
         "walkTvRange": { "value": 1.9, "unit": "m", "note": "the walk: the set's light in her arms reaches this far (a pool round her; the hall beyond is left to its candles and the dark; ART r7 #7)" },
-        "walkTvAhead": { "value": 0.5, "unit": "m", "note": "the walk: that light this far ahead of her eye (camera space, low)" }
+        "walkTvAhead": { "value": 0.5, "unit": "m", "note": "the walk: that light this far ahead of her eye (camera space, low)" },
+        "holdBathOpen": { "value": 80, "unit": "deg", "note": "the hold: the bathroom door open" },
+        "setLight": { "value": 0.5, "unit": "ratio", "note": "the taking: the light of the set in her mother's arms on her face and front (the crt light moved to it at the hold)" },
+        "setRange": { "value": 1.8, "unit": "m", "note": "its reach" },
+        "spillSoft": { "value": 0.35, "unit": "ratio", "note": "the taking: Leah's set's light spilling out through the crack into her room once her father's set is dead (the aux light moved to mark crack_spill; x her set's flicker)" },
+        "spill": { "value": 0.9, "unit": "ratio", "note": "and once her parents' door has slammed on the candle: the only light on her mother and the thing behind her" },
+        "spillRange": { "value": 5.6, "unit": "m", "note": "its reach: the hall past Leah's door falls to black, so what is dragged up it goes into the dark" },
+        "seizeGap": { "value": 0.38, "unit": "m", "note": "the thing that takes her father stands this far behind his hips (it follows them: A_SoulEater_Seize's arms are authored for it)" },
+        "gripCatch": { "value": 0.35, "unit": "s", "note": "his root eased from mark father_guard to father_grip as his hand catches the door frame" },
+        "parentsWide": { "value": 88, "unit": "deg", "note": "her parents' door shouldered open as he is dragged through it" },
+        "parentsWideOver": { "value": 0.9, "unit": "s", "note": "over this long" },
+        "dragAccel": { "value": 6, "unit": "ratio", "note": "the father's drag gathers way at this (m/s2): snatched" },
+        "dragAccelSlow": { "value": 1.3, "unit": "ratio", "note": "her mother's (m/s2): she holds the boards a moment, then goes" },
+        "kickAtZ": { "value": -3.2, "unit": "m", "note": "the hall candle is kicked out as his root passes this z" },
+        "grabBehind": { "value": 0.79, "unit": "m", "note": "the second thing unfolds this far behind her mother (A_SoulEater_DragLow's reach to her ankle)" },
+        "grabFrom": { "value": 0.24, "unit": "s", "note": "into A_Mother_Taken: its hand closes on her ankle from here" },
+        "grabOver": { "value": 0.18, "unit": "s", "note": "over this long (the hold-on's weight 0 to 1)" },
+        "fallTurn": { "value": 0.3, "unit": "s", "note": "she turns to mark fall_aim over this long as she tears round" },
+        "fallSoundAt": { "value": 0.26, "unit": "s", "note": "sounds.fall starts this far into beat taken (its clatter on the set's landing, its thud on her chest hitting at 1.0 s)" },
+        "setDrop": { "value": 0.3, "unit": "s", "note": "the dead set's fall from her arms to mark set_rest" },
+        "lookFov": { "value": 0.85, "unit": "ratio", "note": "the last look: Leah's field of view x this (a push on her mother's face)" },
+        "lookLean": { "value": 0.05, "unit": "m", "note": "and her eye this far forward, to the crack" },
+        "lookRate": { "value": 0.7, "unit": "hz", "note": "both eased at this rate" },
+        "lookPitch": { "value": 6, "unit": "deg", "note": "the last look: a look left alone rests this far above her mother's face (the thing behind her kept in the frame)" },
+        "crackWide": { "value": 47, "unit": "deg", "note": "the last look: the left leaf gives to this as she presses to the crack" },
+        "crackWideRight": { "value": 33, "unit": "deg", "note": "and the right leaf to this" },
+        "crackWideOver": { "value": 1.8, "unit": "s", "note": "over this long" },
+        "eaterHum": { "value": 0.5, "unit": "ratio", "note": "the thing's hum once risen (sounds.eater_hum volume; half of it through the last look)" },
+        "breath": { "value": 0.3, "unit": "ratio", "note": "Leah's breath behind her fingers (sfx.p1.breath, 2D) from the seizing on" },
+        "breathLook": { "value": 0.55, "unit": "ratio", "note": "and through the last look and after" },
+        "afterTvKey": { "value": 0.75, "unit": "ratio", "note": "cutscene p1_after's last shot: her set's light on her face behind the crack (x its power)" },
+        "afterSpill": { "value": 0.3, "unit": "ratio", "note": "cutscene p1_after: the spill through the crack seen from outside the closet (lower: the leaves' faces are close to it)" }
       },
       "triggers": [
         {
@@ -753,180 +797,62 @@
         { "id": "p1_barricade", "pos": [1.25, 1.05, 1.82], "radius": 0.3, "prompt": "Push", "sound": "sfx.p1.barricade", "if": { "all": [{ "not": { "flag": "p1_closet_now" } }, { "not": { "flag": "p1_barricade_pushed" } }] }, "actions": [{ "do": "flag", "key": "p1_barricade_pushed", "value": true }, { "do": "emit", "event": "p1.barricade" }] }
       ],
       "marks": {
-        "father": {
-          "pos": [
-            0.52,
-            0,
-            1.56
-          ],
-          "yaw": 150,
-          "model": "model.father"
-        },
-        "mother": {
-          "pos": [-0.5, 0, 1.02],
-          "face": [0.12, -0.55],
-          "model": "model.mother"
-        },
-        "figure": {
-          "pos": [
-            -2.6,
-            0,
-            0.95
-          ],
-          "yaw": 90,
-          "model": "model.figure"
-        },
-        "young_leah": {
-          "pos": [
-            0,
-            0,
-            -8.0
-          ],
-          "yaw": 0,
-          "model": "model.leah_young"
-        },
-        "mother_kneel": {
-          "pos": [
-            0.04,
-            0,
-            0.56
-          ],
-          "model": "model.mother"
-        },
-        "mother_aside": {
-          "pos": [-0.88, 0, 1.22],
-          "yaw": 68,
-          "model": "model.mother"
-        },
-        "mother_closet": {
-          "pos": [
-            -0.2,
-            0,
-            -7.06
-          ],
-          "yaw": 180,
-          "model": "model.mother"
-        },
-        "mother_gone": {
-          "pos": [
-            -0.75,
-            0,
-            -6.35
-          ],
-          "model": "model.mother"
-        },
-        "father_guard": {
-          "pos": [
-            0.0,
-            0,
-            -4.2
-          ],
-          "yaw": 180,
-          "model": "model.father"
-        },
-        "figure_from": {
-          "pos": [
-            -0.95,
-            0,
-            -2.5
-          ],
-          "model": "model.figure"
-        },
-        "figure_to": {
-          "pos": [
-            1.15,
-            0,
-            -3.8
-          ],
-          "model": "model.figure"
-        },
-        "hold_backlight": {
-          "pos": [-1.25, 1.75, -2.1]
-        },
-        "arch_blanket": {
-          "pos": [0, 0, -0.95],
-          "yaw": 0
-        },
-        "mother_arch": {
-          "pos": [-0.62, 0, -0.42],
-          "face": [-0.2, -0.95],
-          "model": "model.mother"
-        },
-        "tv_rest": {
-          "pos": [0, 0.35, -7.82]
-        },
+        "father": { "pos": [0.52, 0, 1.56], "yaw": 150, "model": "model.father" },
+        "mother": { "pos": [-0.5, 0, 1.02], "face": [0.12, -0.55], "model": "model.mother" },
+        "young_leah": { "pos": [0, 0, -8.0], "yaw": 0, "model": "model.leah_young" },
+        "mother_kneel": { "pos": [0.04, 0, 0.56], "model": "model.mother" },
+        "mother_aside": { "pos": [-0.88, 0, 1.22], "yaw": 68, "model": "model.mother" },
+        "mother_closet": { "pos": [-0.2, 0, -7.06], "yaw": 180, "model": "model.mother" },
+        "father_guard": { "pos": [-0.3, 0, -4.2], "yaw": 180, "model": "model.father" },
+        "hold_backlight": { "pos": [-1.25, 1.75, -2.1] },
+        "arch_blanket": { "pos": [0, 0, -0.95], "yaw": 0 },
+        "mother_arch": { "pos": [-0.62, 0, -0.42], "face": [-0.2, -0.95], "model": "model.mother" },
+        "tv_rest": { "pos": [0, 0.35, -7.82] },
         "door_leah": { "pos": [0, 0, -4.6], "yaw": 180, "model": "model.flat.door" },
         "door_parents": { "pos": [-0.5, 0, -2.25], "yaw": 90, "model": "model.flat.door" },
         "door_bath": { "pos": [0.5, 0, -3.55], "yaw": -90, "model": "model.flat.door" },
         "door_front": { "pos": [2.0, 0, 2.0], "yaw": -90, "model": "model.flat.front_door" },
         "door_closet_l": { "pos": [-0.32, 0, -7.6], "yaw": 0, "model": "model.flat.closet_door" },
         "door_closet_r": { "pos": [0.32, 0, -7.6], "yaw": 180, "model": "model.flat.closet_door_r" },
-        "barricade_chair": { "pos": [0.88, 1.55, 2.02], "yaw": -84, "model": "model.prop.chair" }
+        "barricade_chair": { "pos": [0.88, 1.55, 2.02], "yaw": -84, "model": "model.prop.chair" },
+        "father_grip": { "pos": [-0.16, 0, -4.2], "yaw": 180, "model": "model.father" },
+        "mother_watch": { "pos": [0.22, 0, -5.0], "yaw": 180, "model": "model.mother" },
+        "fall_aim": { "pos": [-0.13, 0, -7.8] },
+        "set_rest": { "pos": [-0.3, 0.09, -5.46], "yaw": 150, "model": "model.prop.portable_tv" },
+        "crack_spill": { "pos": [0, 0.5, -7.2] }
       },
       "beats": {
         "hold_still": [
-          {
-            "t": 0.3,
-            "id": "door_crack",
-            "duration": 2.4,
-            "note": "The closet doors, not latched, ease back to their crack as the glide into her eyes begins (tuning crackDeg / crackDegRight over the duration), so the hand-over lands on a widening strip of lit hall with the father in it; a soft creak at the door (sfx.p1.door_crack, uncaptioned)."
-          },
-          {
-            "t": 3.6,
-            "id": "floorboard",
-            "note": "A floorboard down the hall (sfx.p1.creak, 0.6, at (0.1, 0.1, -3.2), captioned)."
-          },
-          {
-            "t": 5.8,
-            "id": "screen_bends",
-            "duration": 2.5,
-            "note": "The father's screen bends: sfx.p1.warp loops at his chest (father_guard, 1.3 m up), 0 to 0.25 over the duration (p1 WARP_VOL); his static warps."
-          },
-          {
-            "t": 8.2,
-            "id": "figure_crosses",
-            "duration": 7.0,
-            "note": "Something tall crosses the hall behind him: figure_from to figure_to over the duration (eased), out of the parents’ room into the bathroom."
-          },
-          {
-            "t": 14.0,
-            "id": "father_turns",
-            "duration": 2.2,
-            "note": "The father turns to it (to yaw 0.05 rad over the duration)."
-          },
-          {
-            "t": 16.6,
-            "id": "flicker",
-            "duration": 1.5,
-            "note": "The scare, dread not a sting: every TV in the flat flickers at once, harder and harder (dims and swells with REDUCE FLASHING); the warp rises to 0.42 (p1 WARP_PEAK) over 80 % of the time to the next beat."
-          },
-          {
-            "t": 17.8,
-            "id": "silence",
-            "duration": 1.9,
-            "note": "Cut to silence: every screen black, every hiss gone (the father's, the CRT's, the warp), the room tone down to air (0.06), her own set black for the duration; he and the figure are gone, the hall candle snuffed. The flicker's stutter is cut with its caption, and the silence has its own (sfx.p1.silence, a caption-only asset, threat: \"[His static cuts out. Silence.]\")."
-          },
-          {
-            "t": 19.2,
-            "id": "groan",
-            "note": "In the silence one floorboard takes a weight where he stood (sfx.p1.creak, 0.5, rate 0.5, uncaptioned)."
-          },
-          {
-            "t": 20.8,
-            "id": "scream",
-            "note": "The mother screams through the wall (sfx.p1.scream, volume 3.9, ref 6 m, occluded 0.45): the loudest thing in the scene, ~4 LU over the dialogue, never a sting."
-          },
-          {
-            "t": 27.3,
-            "id": "black",
-            "note": "Hard cut to black; only her TV hisses in her arms."
-          },
-          {
-            "t": 28.9,
-            "id": "to_p2",
-            "note": "The hiss is handed over to P.2 (it plays on over the load) and the scene advances with no fade."
-          }
+          { "t": 0.3, "id": "door_crack", "duration": 2.4, "note": "The closet doors, not latched, ease back to their crack as the glide into her eyes begins (tuning crackDeg / crackDegRight over the duration): a strip of lit hall, her father on guard in it, her mother nearer with the other small set in her arms, watching the closet. A soft creak at the door (uncaptioned)." },
+          { "t": 3.2, "id": "floorboard", "note": "A floorboard down the hall (sounds.floorboard, captioned)." },
+          { "t": 5.4, "id": "crt_dies", "note": "The first screen to go: the living room's set, out of sight (sounds.crt_dies; its hiss stops)." },
+          { "t": 7.6, "id": "set_bends", "duration": 2.2, "note": "The set in her mother's arms bends: its picture swells, sags and rolls dark (sfx.p1.warp at it, up to 0.8 x tuning warpVol over the duration)." },
+          { "t": 9.8, "id": "set_dies", "note": "Her mother's set dies: the picture collapses to a line, a dot, black (flat/screenDeath.ts; REDUCE FLASHING: it sinks, no spike); its hiss and its light on her face go with it (sounds.set_dies)." },
+          { "t": 10.9, "id": "look_back", "note": "She twists round to her husband over her shoulder, the dead set clutched to her chest (A_Mother_LookBack, cross-faded 0.9 s)." },
+          { "t": 12.2, "id": "screen_bends", "duration": 2.2, "note": "Now his: the father's chest screen bends (sfx.p1.warp at his chest, 0 to tuning warpVol over the duration)." },
+          { "t": 14.4, "id": "flicker", "duration": 1.3, "note": "Every TV left flickers at once, harder and harder (dims and swells with REDUCE FLASHING); the warp rises to tuning warpPeak." },
+          { "t": 15.6, "id": "silence", "duration": 2.4, "note": "His static stops: the picture collapses to a dot and is gone (sounds.father_dies), and everything cuts to silence: the warp, his hiss, the room tone down to air (tuning silenceAir), her own set black for the duration. Caption sfx.p1.silence. Only the candle in her parents' room lights them, from behind." },
+          { "t": 18.4, "id": "eater_rises", "duration": 2.6, "note": "Something tall unfolds behind him out of the dark of the hall (SK_SoulEater, A_SoulEater_Unfold, tuning seizeGap behind his hips), against the candlelight; its hum comes in under the silence (sounds.eater_hum over the duration). Her set's light spills cold through the crack (tuning spillSoft). A look left alone is drawn back to the crack." },
+          { "t": 21.0, "id": "seize", "duration": 3.4, "note": "It takes him: an arm across his collar, another round his waist (A_SoulEater_Seize), and hauls. He throws his left hand out and catches the frame of Leah's door (A_Father_GripFrame, his root eased to mark father_grip over tuning gripCatch): three yanks stretch him between the frame and its arms. sounds.father_cry, sounds.struggle." },
+          { "t": 21.7, "id": "mother_screams", "duration": 2.2, "note": "Her mother screams, wordless (sounds.mother_scream; her jaw wide for the duration)." },
+          { "t": 23.5, "id": "grip_slips", "note": "His fingers slide off the wood (sounds.nails at the frame)." },
+          { "t": 24.4, "id": "father_dragged", "duration": 3.1, "note": "Snatched back upright (A_Father_Seized) and dragged backward up the hall along paths.father_dragged, kicking: the candle on the hall floor is kicked out as he passes (candle hall snuffed), her parents' door is shouldered wide (tuning parentsWide) and he is hauled through it into the candlelight. sounds.drag follows him." },
+          { "t": 25.4, "id": "father_cries", "note": "He cries out once more, further off (sounds.father_cry, rate 0.9, lower)." },
+          { "t": 27.5, "id": "slam", "duration": 0.2, "note": "Her parents' door slams on them (swung shut over the duration; sounds.slam): the candlelight is cut with it, and the drag and the hum. Behind it the struggle goes on, muffled (sounds.behind_door, fully occluded). The room is dark but for her set's spill through the crack (tuning spill)." },
+          { "t": 29.3, "id": "quiet", "note": "The sounds behind the door stop. Her mother has not moved." },
+          { "t": 30.6, "id": "eater_returns", "duration": 1.9, "note": "A second one unfolds in Leah's doorway behind her mother (tuning grabBehind behind her), lit only by the spill; its hum comes in (over the duration)." },
+          { "t": 32.5, "id": "reach_down", "duration": 0.5, "note": "It folds down toward her ankle (A_SoulEater_DragLow, cross-faded over the duration)." },
+          { "t": 33.0, "id": "taken", "duration": 1.5, "note": "She tears herself round toward the closet; her ankle is snatched from under her and she goes down full length on the boards toward Leah (A_Mother_Taken, turned to mark fall_aim), the dead set thrown from her arms to mark set_rest (sounds.fall, tuning fallSoundAt in). The thing's hand stays on her ankle (flat/taking.ts holdOn)." },
+          { "t": 34.5, "id": "last_look", "duration": 5.0, "note": "The last look. On her front a body's length from the closet, up on one forearm, her face lifted to the crack: her hand comes off the boards toward it, shakes, and she takes it back and lays it flat; a small shake of the head: stay (A_Mother_Reach, held). Leah's eye presses to the crack (tuning lookFov, lookLean; the leaves give to crackWide / crackWideRight); the hum drops, Leah's breath comes up behind her fingers. Behind her mother the thing crouches with her ankle in its hand, its face to the crack. A look left alone is drawn to her." },
+          { "t": 39.5, "id": "mother_dragged", "duration": 3.4, "note": "Hauled back by the ankle out of the room and up the dark hall along paths.mother_dragged, clawing at the boards (A_Mother_Dragged; sounds.drag with her, sounds.nails at her hands). One slipper stays where she lay (SM_Slipper at her left foot)." },
+          { "t": 40.2, "id": "scream", "note": "She screams Leah's name once (sounds.scream at her head, tuning screamOcclusion): the loudest thing in the scene, never a sting." },
+          { "t": 42.9, "id": "gone", "note": "Then nothing: she is gone into the dark of the hall, the drag and the hum with her. Only Leah's TV hisses in her arms, and her breath." },
+          { "t": 45.8, "id": "after", "note": "Cutscene p1_after: the slipper on the boards with the closet's crack flickering beyond it; then the crack from outside, her eye in it, her hand over her mouth; cut to black; the hiss is handed over to P.2." }
         ]
+      },
+      "paths": {
+        "father_dragged": { "model": "model.father", "points": [[-0.16, 0, -4.2], [-0.16, 0, -3.86], [-0.12, 0, -3.0], [-0.3, 0, -2.5], [-0.95, 0, -2.25], [-1.7, 0, -2.2]], "speed": 1.2 },
+        "mother_dragged": { "model": "model.mother", "points": [[0.12, 0, -5.0], [0.04, 0, -4.3], [0, 0, -3.0], [0, 0, -1.3]], "speed": 1.5 }
       }
     },
     "p2": {

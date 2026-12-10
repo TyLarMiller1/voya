@@ -192,6 +192,70 @@
     "CooldownSeconds": 0
   },
   {
+    "Name": "sfx.p1.mother.scream",
+    "Text": "[Her mother screams]",
+    "Seconds": 2.5,
+    "Priority": "threat",
+    "OncePerScene": false,
+    "CooldownSeconds": 0
+  },
+  {
+    "Name": "sfx.p1.father.cry",
+    "Text": "[Her father cries out. It is cut off.]",
+    "Seconds": 2.5,
+    "Priority": "threat",
+    "OncePerScene": false,
+    "CooldownSeconds": 0
+  },
+  {
+    "Name": "sfx.p1.struggle",
+    "Text": "[A struggle in the hall]",
+    "Seconds": 3,
+    "Priority": "threat",
+    "OncePerScene": false,
+    "CooldownSeconds": 0
+  },
+  {
+    "Name": "sfx.p1.nails",
+    "Text": "[Fingernails drag down the door frame]",
+    "Seconds": 2,
+    "Priority": "threat",
+    "OncePerScene": false,
+    "CooldownSeconds": 0
+  },
+  {
+    "Name": "sfx.p1.drag",
+    "Text": "[Something is dragged away over the boards]",
+    "Seconds": 3,
+    "Priority": "threat",
+    "OncePerScene": false,
+    "CooldownSeconds": 0
+  },
+  {
+    "Name": "sfx.p1.slam",
+    "Text": "[A door slams]",
+    "Seconds": 2,
+    "Priority": "threat",
+    "OncePerScene": false,
+    "CooldownSeconds": 0
+  },
+  {
+    "Name": "sfx.p1.fall",
+    "Text": "[She falls]",
+    "Seconds": 2,
+    "Priority": "threat",
+    "OncePerScene": false,
+    "CooldownSeconds": 0
+  },
+  {
+    "Name": "sfx.p1.breath",
+    "Text": "[Leah breathes through her fingers]",
+    "Seconds": 3,
+    "Priority": "info",
+    "OncePerScene": true,
+    "CooldownSeconds": 0
+  },
+  {
     "Name": "sfx.p1.crt_knob",
     "Text": "[She turns the set up. The static swells.]",
     "Seconds": 2.5,

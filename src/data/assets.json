@@ -261,6 +261,11 @@
       "src": "models/props/SM_PortableTV.glb",
       "placeholder": { "shape": "tv", "size": [0.2, 0.16, 0.15], "color": "#2c2c2a" }
     },
+    "model.prop.slipper": {
+      "type": "model",
+      "src": "models/props/SM_Slipper.glb",
+      "placeholder": { "shape": "box", "size": [0.09, 0.06, 0.24], "color": "#6b5a52" }
+    },
     "model.peter": {
       "type": "model",
       "src": "models/SK_Peter.glb",
@@ -823,6 +828,15 @@
     "sfx.p1.handover": { "type": "audio", "bus": "sfx", "src": null, "vary": { "rate": 0.05, "gain": 1 }, "placeholder": { "kind": "synth", "synth": "handover" } },
     "sfx.p1.crt_knob": { "type": "audio", "bus": "sfx", "src": null, "vary": { "rate": 0.05, "gain": 1 }, "placeholder": { "kind": "synth", "synth": "dialDetent" } },
     "sfx.p1.barricade": { "type": "audio", "bus": "sfx", "src": null, "vary": { "rate": 0.06, "gain": 1 }, "placeholder": { "kind": "synth", "synth": "creakBoard" } },
+    "sfx.p1.mother.scream": { "type": "audio", "bus": "voice", "src": null, "placeholder": { "kind": "synth", "synth": "motherScream" } },
+    "sfx.p1.father.cry": { "type": "audio", "bus": "voice", "src": null, "placeholder": { "kind": "synth", "synth": "fatherCry" } },
+    "sfx.p1.struggle": { "type": "audio", "bus": "sfx", "src": null, "placeholder": { "kind": "synth", "synth": "struggle" } },
+    "sfx.p1.nails": { "type": "audio", "bus": "sfx", "src": null, "placeholder": { "kind": "synth", "synth": "nails" } },
+    "sfx.p1.drag": { "type": "audio", "bus": "sfx", "loop": true, "src": null, "placeholder": { "kind": "synth", "synth": "dragBody" } },
+    "sfx.p1.slam": { "type": "audio", "bus": "sfx", "src": null, "placeholder": { "kind": "synth", "synth": "doorSlam" } },
+    "sfx.p1.fall": { "type": "audio", "bus": "sfx", "src": null, "placeholder": { "kind": "synth", "synth": "bodyFall" } },
+    "sfx.p1.breath": { "type": "audio", "bus": "voice", "loop": true, "src": null, "placeholder": { "kind": "synth", "synth": "hushBreath" } },
+    "sfx.p1.eater": { "type": "audio", "bus": "sfx", "loop": true, "src": null, "placeholder": { "kind": "synth", "synth": "eaterHum" } },
     "sfx.p2.steps": { "type": "audio", "bus": "sfx", "src": null, "vary": { "rate": 0.06, "gain": 1.5 }, "placeholder": { "kind": "synth", "synth": "stepWood" } },
     "sfx.p2.door": { "type": "audio", "bus": "sfx", "src": null, "vary": { "rate": 0.04, "gain": 1 }, "placeholder": { "kind": "synth", "synth": "closetOpen" } },
     "amb.p2.birds": { "type": "audio", "bus": "sfx", "loop": true, "src": null, "placeholder": { "kind": "synth", "synth": "birdsMorning" } },
