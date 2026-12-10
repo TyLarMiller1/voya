@@ -112,7 +112,7 @@ interface TakeMarks {
 export const TAKE_MARKS: Record<string, TakeMarks> = {
   A_LeahArms_TurnLock: { reach: 0.62, release: 1.4, contact: [-0.052, 0.396, -0.02] },
   A_LeahArms_PullChain: { reach: 0.62, release: 1.5, contact: [-0.047, 0.374, 0.016] },
-  A_LeahArms_TouchFrame: { reach: 0.72, release: 1.7, contact: [0.038, 0.419, -0.005] },
+  A_LeahArms_TouchFrame: { reach: 0.72, release: 1.7, contact: [-0.037, 0.429, -0.074] },
   A_LeahArms_TakeSuit: { reach: 0.78, grab: 0.8, aimOut: 1.0, aimOutEnd: 1.7, release: 2.75, contact: [0, 0.4, -0.06] },
   A_LeahArms_PhoneRead: { reach: 0.68, release: 3.6, parts: ['phone', 'phone_screen'] },
   A_LeahArms_TakeScreen: { reach: 0.72, grab: 0.74, release: 2.45, contact: [0, 0.36, -0.13] },
@@ -664,7 +664,7 @@ export class ViewArms {
       if (mesh.isMesh && o.name === 'phone_screen') {
         // the LCD's backlight: its own material (the clone shares the cache's)
         const src = mesh.material as THREE.MeshLambertMaterial;
-        const lit = createPS1Material({ map: src.map, color: '#d8e0c8', emissive: '#6e7c58', vertexColors: src.vertexColors });
+        const lit = createPS1Material({ map: src.map, color: '#000000', emissive: '#ffffff', vertexColors: src.vertexColors });
         lit.emissiveMap = src.map;
         mesh.material = lit;
         this.ownMaterials.push(lit);

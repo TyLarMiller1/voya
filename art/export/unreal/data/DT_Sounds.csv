@@ -218,3 +218,6 @@ sfx.2_7.whine,,SW_Sfx_2_7_Whine,S_Sfx_2_7_Whine,sfx,SC_SFX,False,False,0,0,sfx.2
 sfx.2_7.heart,,SW_Sfx_2_7_Heart,S_Sfx_2_7_Heart,sfx,SC_SFX,False,False,0,0,sfx.2_7.heart,synth,heartSlow,,0,0,0
 sfx.2_7.hum,,SW_Sfx_2_7_Hum,S_Sfx_2_7_Hum,sfx,SC_SFX,True,False,0,0,sfx.2_7.hum,synth,eaterHum,,0,0,0
 sfx.2_7.drain,,SW_Sfx_2_7_Drain,S_Sfx_2_7_Drain,sfx,SC_SFX,True,False,0,0,sfx.2_7.drain,synth,soulStatic,,0,0,0
+sfx.2_7.hit,,SW_Sfx_2_7_Hit,S_Sfx_2_7_Hit,sfx,SC_SFX,False,False,0,0,sfx.2_7.hit,synth,endHit,,0,0,0
+sfx.2_7.scream,,SW_Sfx_2_7_Scream,S_Sfx_2_7_Scream,sfx,SC_SFX,False,False,0,0,sfx.2_7.scream,synth,leahScream,,0,0,0
+music.end.metal,,SW_Music_End_Metal,S_Music_End_Metal,music,SC_Music,True,False,0,0,,synth,metalDrop,,0,0,0

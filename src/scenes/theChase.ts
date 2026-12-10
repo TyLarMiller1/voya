@@ -6,6 +6,7 @@ import type { AudioHandle } from '../audio/AudioSystem';
 import type { CutsceneEvent, SetPlacement } from '../data/schema';
 import { createPS1Material } from '../rendering/ps1Material';
 import { createGlowMaterial, createStaticMaterial, setFigureGlow } from '../assets/placeholderModels';
+import { talk } from '../assets/modelAnimation';
 import { bakeEmitters } from '../rendering/lighting';
 import type { BakeEmitterDef, CullZoneDef } from '../data/schema';
 import { CB_FAR, CULL_STRIDE, ViewCuller } from './blocks/viewCull';
@@ -63,21 +64,30 @@ import { SCARE_ASSETS } from '../scares/ScareSystem';
  *       locked, the chase music cut; her eye thrown back and down onto the wet road over
  *       `dropSeconds` to land on the first shot of cutscene 2_7_ending (event `down`). Rain and
  *       the eater's hum (sfx.2_7.hum) stay.
- *  0:04 cutscene 2_7_ending (cutscenes.json; t = 0 here): flat on her back, the eater looming
- *       over her (A_SoulEater_Loom); at 0:06 (emit 2_7.peel) the seam splits and the head peels
- *       open (A_SoulEater_PeelOpen), its teeth rings spin (`teethSpin`), the pale static light
- *       deep in it (`mawLight`: the stoop's light, moved down the throat behind the teeth,
- *       MAW_LIGHT_DEEP, so the teeth stay dark-edged against the core), the shot pushed in on
- *       the maw by 0:11, wet tearing and a rising whine; at 0:10
- *       (2_7.drain) her picture drains to grey and blurs (post), pale wisps pull from her mouth to
- *       its face (Wisps: additive quads, allocation-free), muffled static and a slowing heartbeat,
- *       rain and wind down (`drainBeds`); at 0:14 (2_7.side) a hard cut to the side: her body
- *       (model.leah, A_Leah_SoulPull, the `rolled` face) with a thread of light from her mouth to
- *       its maw (a hard thin line, THREAD_WIDTH), held 3 s: framed from beside her head, the
- *       eater's open face down over hers, the rain thinned (`sideRain`), the beacon light moved
- *       to mark ending_fill as her face's fill (`sideFill`), the tape and bleed eased; at 0:17 (2_7.black) a hard cut to black and silence, scene `end`
- *       (its second of black, then "Thanks for playing the demo" with the rock at ~0:18, the
- *       logo at ~0:22: MenuSystem END_TIMING).
+ *  0:04 cutscene 2_7_ending (cutscenes.json; t = 0 here; Phase 8, the owner: "the eater should
+ *       pull leah up in the air with her face about a foot from his, her eyes rolled back and
+ *       side view close up with a loud noise and a scream, then ... a hardcore metal music
+ *       drop"): flat on her back, the eater looming over her (A_SoulEater_Loom); at 1.3 s (emit
+ *       2_7.lift) it stands and hauls her up off the road by the arms (A_SoulEater_Lift), her
+ *       eye carried up with it (camera `lifted`) to hang a foot from its blank face, a whine
+ *       rising; held; at 3.6 s (2_7.peel) the seam splits and the head peels open in her face
+ *       (A_SoulEater_LiftPeel), its teeth rings spin (`teethSpin`), the pale static light deep in
+ *       it (`mawLight`: the stoop's light, moved down the throat behind the teeth, MAW_LIGHT_DEEP),
+ *       wet tearing; at 4.3 s (2_7.drain) her picture drains toward grey and closes in (post),
+ *       pale wisps pull from her mouth to its face (Wisps: additive quads, allocation-free),
+ *       muffled static and a slowing heartbeat, rain and wind down (`drainBeds`); at 6.0 s
+ *       (2_7.side) a HARD CUT to the side close-up on a hit and her scream (sfx.2_7.hit,
+ *       sfx.2_7.scream, played round the gameplay ceiling: the loudest moment of the demo, under
+ *       the output's safety clipper; a static jolt `hitJolt`, a third with REDUCE FLASHING): the
+ *       two faces in profile a foot apart, her body (model.leah, A_Leah_Lifted, at mark
+ *       ending_leah_lifted) hanging from its hands off the ground, her eyes rolled back (the
+ *       `rolled` face), her jaw wide (`jawOpen`), a thread of light from her mouth to its maw (a
+ *       hard thin line, THREAD_WIDTH), the rain thinned (`sideRain`), the beacon light moved to
+ *       mark ending_fill as the fill (`sideFill`), pushed in over 2.8 s; at 8.8 s (2_7.black) a
+ *       hard cut to black, the scream cut dead with every bus, scene `end`: a breath of black
+ *       (0.6 s), then the metal drop (music.end.metal) with "Thanks for playing the demo", the
+ *       logo two bars on, the buttons on the fourth bar's crash (MenuSystem END_TIMING).
+ *       The grab stays the demo's fourth and last jump (scares.json 2_7_yank); the cut is its end.
  *
  * LIGHT (four): the night sky, Okoye's floodlights, the cordon's blue beacons, the stoop's bulb
  * (the start; at the ending the same light is in the maw). Baked: curfew_route's night bake and
@@ -229,7 +239,7 @@ export default class TheChase extends BaseScene {
     'model.soul_eater', 'model.okoye', 'model.leah', 'model.arms.leah', ...faceAssetIds('leah'),
     'amb.rain.distant', 'amb.street.wind', 'sfx.siren.distant', 'sfx.buzz.tube', 'sfx.voice.murmur',
     'sfx.footstep.concrete', 'sfx.footstep.water',
-    'sfx.2_7.yank', 'sfx.2_7.tear', 'sfx.2_7.whine', 'sfx.2_7.heart', 'sfx.2_7.hum', 'sfx.2_7.drain', 'sfx.cine.tone',
+    'sfx.2_7.yank', 'sfx.2_7.tear', 'sfx.2_7.whine', 'sfx.2_7.heart', 'sfx.2_7.hum', 'sfx.2_7.drain', 'sfx.2_7.hit', 'sfx.2_7.scream', 'sfx.cine.tone',
     ...CHASE_ASSETS, ...STEALTH_ASSETS, ...DAMPENER_ASSETS, ...SCARE_ASSETS,
   ];
 
@@ -303,6 +313,10 @@ export default class TheChase extends BaseScene {
   private beds: { h: AudioHandle; vol: number }[] = [];
   private hum: AudioHandle | null = null;
   private drain: AudioHandle | null = null;
+  /** The cut to the side close-up: the hit and her scream (cut dead by the black), the picture's jolt (s since the cut, -1 = none). */
+  private endHit: AudioHandle | null = null;
+  private scream: AudioHandle | null = null;
+  private joltT = -1;
   // wisps and the thread
   private readonly wisps: THREE.Mesh[] = [];
   private readonly wispMats: THREE.MeshLambertMaterial[] = [];
@@ -572,8 +586,8 @@ export default class TheChase extends BaseScene {
     // the floods' key on him (its gain follows them: applyFlood), so he reads lit in his doorway from the corner
     bakeCharacterLight(this.okoye, this.characterLight('okoye_flood'), (mesh, g) => this.ownGeometry(mesh, g), (mat) => this.own(mat), this.okoyeKey);
     this.okoyeTakes = new Takes(this.okoye);
-    // her body for the side shot, flat on her back at the catch (hidden until the cut)
-    const lm = this.mark('ending_leah');
+    // her body for the side close-up, hanging from the eater's hands (hidden until the cut)
+    const lm = this.mark('ending_leah_lifted');
     this.leahBody = this.addModel('model.leah', lm.pos, lm.yaw, { name: 'leah_body' });
     this.leahBody.visible = false;
     this.leahBody.traverse((o) => {
@@ -584,7 +598,7 @@ export default class TheChase extends BaseScene {
     });
     FaceExpressions.for(this.leahBody, ctx.assets, { inPlace: true })?.set('rolled');
     this.leahTakes = new Takes(this.leahBody);
-    this.leahTakes.play('A_Leah_SoulPull', 0);
+    this.leahTakes.play('A_Leah_Lifted', 0);
 
     // the wisps and the thread (shown at the end only)
     for (let i = 0; i < WISP_MAX; i++) {
@@ -726,13 +740,21 @@ export default class TheChase extends BaseScene {
     for (const id of ['siren_west', 'siren_north', 'cordon_buzz', 'okoye_tube']) this.beds.push({ h: this.playSound(id, { noCaption: true, offset: Math.random() * 4 }, 0.05), vol: this.soundAt(id).volume ?? 1 });
 
     this.on('chase:scripted', () => this.final(ctx));
-    this.on('chase:start', () => void this.burstHint(ctx));
+    // the way on, said each time she runs it (a catch restarts the run: the hints come again): the cut
+    // in the fence at the corner (trigger 2_7_gap), the wall as she comes out of the cut, the burst's key
+    // once she is over it (one hint at a time: the burst's used to come up over the corner)
+    this.on('traverse:squeeze', ({ inside }) => {
+      if (!inside && this.phase === 'run') ctx.hud.hint('chase_vault', { again: true });
+    });
+    this.on('traverse:vault', () => void this.burstHint(ctx));
     this.on('custom', ({ event }) => {
       if (event === '2_7.crawl') ctx.hud.hint('crouch');
+      else if (event === '2_7.gap') ctx.hud.hint('chase_gap', { again: true });
       else if (event === '2_7.loom') this.eaterTakes?.play('A_SoulEater_Loom', 0.35, 0, true);
+      else if (event === '2_7.lift') this.eaterTakes?.play('A_SoulEater_Lift', 0.25, 0, true);
       else if (event === '2_7.peel') this.peel();
       else if (event === '2_7.drain') this.startDrain();
-      else if (event === '2_7.side') this.sideShot();
+      else if (event === '2_7.side') this.sideShot(ctx);
       else if (event === '2_7.black') this.black(ctx);
     });
     void this.begin(ctx);
@@ -744,9 +766,9 @@ export default class TheChase extends BaseScene {
     ctx.chase.start();
   }
 
-  /** Once it has her scent: the burst's key, if she has the dampener (once a visit). */
+  /** Over the wall with it still behind her: the burst's key, if she has the dampener (once a save). */
   private async burstHint(ctx: GameContext): Promise<void> {
-    if (!(await this.wait(6))) return;
+    if (!(await this.wait(1.5))) return;
     if (this.phase === 'run' && ctx.stealth.hasDampener) ctx.hud.hint('chase_burst');
   }
 
@@ -831,7 +853,7 @@ export default class TheChase extends BaseScene {
   }
 
   private peel(): void {
-    this.eaterTakes?.play('A_SoulEater_PeelOpen', 0.3, 0, true);
+    this.eaterTakes?.play('A_SoulEater_LiftPeel', 0.3, 0, true);
     this.peelT = 0;
   }
 
@@ -843,10 +865,20 @@ export default class TheChase extends BaseScene {
     for (let i = 0; i < WISP_MAX; i++) this.wispU[i] = -i / WISP_MAX;
   }
 
-  private sideShot(): void {
+  /** The hard cut to the two faces in profile: the hit, her scream, the jolt. */
+  private sideShot(ctx: GameContext): void {
     this.side = true;
     this.leahBody.visible = true;
-    this.leahTakes?.play('A_Leah_SoulPull', 0, 0.4);
+    this.leahTakes?.play('A_Leah_Lifted', 0, 0.4);
+    talk(this.leahBody, this.n.jawOpen);
+    // the loudest moment of the demo: round the gameplay ceiling like a sting (the grab's own sting
+    // is the jump; this is its end), under the output's safety clipper
+    // (a skip applies this emit under full black on its way to the end card: no hit, no scream then)
+    if (ctx.fade.level < 0.99) {
+      this.endHit = this.track(ctx.audio.play('sfx.2_7.hit', { scare: true, volume: this.n.hitVolume }), 0.05);
+      this.scream = this.track(ctx.audio.play('sfx.2_7.scream', { scare: true, volume: this.n.screamVolume }), 0.05);
+      this.joltT = 0;
+    }
     if (this.thread) this.thread.visible = true;
     // the rain thinned out of the picture (the pair, not the weather, is the shot)
     if (this.rain) this.rain.material.opacity = this.n.rainOpacity * this.n.sideRain;
@@ -871,6 +903,11 @@ export default class TheChase extends BaseScene {
     for (let i = 0; i < this.beds.length; i++) this.beds[i].h.setVolume(0, hush);
     this.hum?.setVolume(0, hush);
     this.drain?.setVolume(0, hush);
+    // her scream is cut dead with the picture (the sting path is no bus)
+    this.endHit?.stop(hush);
+    this.scream?.stop(hush);
+    this.joltT = -1;
+    ctx.renderer.setStatic('2_7:hit', 0);
     for (let i = 0; i < this.wisps.length; i++) this.wisps[i].visible = false;
     if (this.thread) this.thread.visible = false;
   }
@@ -1058,6 +1095,13 @@ export default class TheChase extends BaseScene {
         this.stoop.intensity = this.n.mawLight * k * flick;
       }
     }
+    // the cut's jolt on the picture: a tear of snow gone in half a second
+    if (this.joltT >= 0) {
+      this.joltT += dt;
+      const j = Math.max(0, 1 - this.joltT / 0.5);
+      ctx.renderer.setStatic('2_7:hit', this.n.hitJolt * j * j * (calm ? 1 / 3 : 1));
+      if (j <= 0) this.joltT = -1;
+    }
     // her mouth: in her eyes just under the lens; in the side shot her jaw
     if (this.side && this.leahJaw) {
       this.leahJaw.getWorldPosition(this.mouth);
@@ -1161,6 +1205,6 @@ const TUNING: [string, number][] = [
   ['windowSuitGain', 0.75], ['windowCull', 26], ['peakFrom', 30], ['peakHarlow', 0.45], ['floodIdle', 0.35], ['floodRise', 0.45],
   ['yankMin', 2.6], ['yankMax', 3.2], ['yankAt', 157.9], ['closeGap', 1.3], ['dropSeconds', 0.85], ['downHold', 0.15],
   ['humVolume', 0.55], ['mawLight', 3.4], ['mawReach', 4], ['teethSpin', 220], ['drainBeds', 0.25], ['drainFade', 3],
-  ['wispRise', 1.4], ['wispCount', 7], ['blackHush', 0.05], ['sideRain', 0.3], ['sideFill', 1.6], ['sideFillReach', 3], ['fogLiftNear', 14], ['fogLiftFar', 40], ['fogLift', 1.4],
+  ['wispRise', 1.4], ['wispCount', 7], ['blackHush', 0.05], ['hitVolume', 1], ['screamVolume', 1], ['hitJolt', 0.5], ['jawOpen', 1], ['sideRain', 0.3], ['sideFill', 2.2], ['sideFillReach', 3], ['fogLiftNear', 14], ['fogLiftFar', 40], ['fogLift', 1.4],
   ['shoutFov', 52], ['shoutFovRate', 2.5], ['shoutLook', 1.6], ['shoutLookRate', 3.5],
 ];

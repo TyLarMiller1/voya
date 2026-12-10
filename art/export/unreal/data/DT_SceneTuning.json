@@ -2795,9 +2795,9 @@
     "Name": "1_5__windowLeanFov",
     "Scene": "1_5",
     "Key": "windowLeanFov",
-    "Value": 32,
+    "Value": 54,
     "Unit": "deg",
-    "Note": "at the window looking down at the street she leans in: the view eases to this vertical FOV (65 her own), so the figure in the road reads (FEEL p4r3 #1: at 52 it was 2.5 px tall at 320x240)"
+    "Note": "at the window looking down at the street she leans in: the view eases to this vertical FOV (65 her own): a lean, not a zoom (the owner, Phase 8: 32 zoomed too much; it was set for the 320x240 picture, and at the display's resolution the figure in the road reads without it)"
   },
   {
     "Name": "1_5__windowLeanDolly",
@@ -2989,7 +2989,15 @@
     "Key": "figureFrameDeg",
     "Value": 17,
     "Unit": "deg",
-    "Note": "the framing eases her look only while her view is within this of street_look: about half the leaned-in view (windowLeanFov 32), so whenever the figure is in the picture"
+    "Note": "the framing eases her look only while her view is within this of street_look: about half the leaned-in view, so whenever the figure is in the picture"
+  },
+  {
+    "Name": "1_5__figureLingerHold",
+    "Scene": "1_5",
+    "Key": "figureLingerHold",
+    "Value": 2.2,
+    "Unit": "s",
+    "Note": "the call over before she looked out (the call no longer waits on the window: Phase 8): the figure stays in the road, the objective names the window, and once she has seen it (windowSeenHold) it is held this long before the lamp stutters and it is gone"
   },
   {
     "Name": "1_6__ringDelay",
@@ -3067,9 +3075,9 @@
     "Name": "1_6__windowLeanFov",
     "Scene": "1_6",
     "Key": "windowLeanFov",
-    "Value": 52,
+    "Value": 58,
     "Unit": "deg",
-    "Note": "at the window looking down at the street she leans in: the view eases to this vertical FOV (65 her own), so the pavement under the lamp reads"
+    "Note": "at the window looking down at the street she leans in: the view eases to this vertical FOV (65 her own), a lean, not a zoom (Phase 8: 52 before)"
   },
   {
     "Name": "1_6__windowLeanDolly",
@@ -5259,9 +5267,9 @@
     "Name": "2_6__phoneScale",
     "Scene": "2_6",
     "Key": "phoneScale",
-    "Value": 1.4,
+    "Value": 1.15,
     "Unit": "ratio",
-    "Note": "Peter's phone on the floor, scaled up from the apartment's so its body reads at 320x240 from where she stands (a 13 cm handset is a few pixels at 1.7 m)"
+    "Note": "Peter's phone on the floor (a 2017 smartphone, the same slab as Leah's), a little over life size so its lit screen reads from where she stands"
   },
   {
     "Name": "2_7__startDelay",
@@ -5461,13 +5469,13 @@
     "Key": "sideRain",
     "Value": 0.3,
     "Unit": "ratio",
-    "Note": "the side shot: the rain's opacity at this share of rainOpacity (the pair is the shot, not the weather)"
+    "Note": "the side close-up: the rain's opacity at this share of rainOpacity (the two faces are the shot, not the weather)"
   },
   {
     "Name": "2_7__sideFill",
     "Scene": "2_7",
     "Key": "sideFill",
-    "Value": 1.6,
+    "Value": 2.2,
     "Unit": "ratio",
     "Note": "the side shot's fill on her face: the beacon light's intensity once moved to mark ending_fill"
   },
@@ -5600,12 +5608,44 @@
     "Note": "the hard cut: every bus to silence this fast"
   },
   {
+    "Name": "2_7__hitVolume",
+    "Scene": "2_7",
+    "Key": "hitVolume",
+    "Value": 1,
+    "Unit": "ratio",
+    "Note": "sfx.2_7.hit on the cut to the side close-up (played round the gameplay ceiling, like a sting): with her scream the loudest moment of the demo"
+  },
+  {
+    "Name": "2_7__screamVolume",
+    "Scene": "2_7",
+    "Key": "screamVolume",
+    "Value": 1,
+    "Unit": "ratio",
+    "Note": "sfx.2_7.scream, her scream on that cut, cut dead by the black"
+  },
+  {
+    "Name": "2_7__hitJolt",
+    "Scene": "2_7",
+    "Key": "hitJolt",
+    "Value": 0.5,
+    "Unit": "ratio",
+    "Note": "the static jolt on the picture at the cut, gone in 0.5 s (a third with REDUCE FLASHING)"
+  },
+  {
+    "Name": "2_7__jawOpen",
+    "Scene": "2_7",
+    "Key": "jawOpen",
+    "Value": 1,
+    "Unit": "ratio",
+    "Note": "her jaw in the side close-up: wide open, screaming"
+  },
+  {
     "Name": "end__black",
     "Scene": "end",
     "Key": "black",
-    "Value": 1.15,
+    "Value": 0.6,
     "Unit": "s",
-    "Note": "black before the end screen (the spec's hard cut): after the hush, a full second of true silence (every bus and the reverb return at 0, no room tone)"
+    "Note": "black before the end screen (the hard cut): after the hush about half a second of true silence (every bus and the reverb return at 0), the breath between 2.7's scream and the drop"
   },
   {
     "Name": "end__hush",
@@ -5619,15 +5659,15 @@
     "Name": "end__musicVolume",
     "Scene": "end",
     "Key": "musicVolume",
-    "Value": 0.3,
+    "Value": 0.9,
     "Unit": "ratio",
-    "Note": "music.endRock on the music bus: 5 dB under the cutscene bed row it used to sit at, so it does not arrive 15 dB over the back step"
+    "Note": "music.end.metal on the music bus: the drop that hits with the end card after the black (Phase 8, the owner: a hardcore metal drop into the thanks); about S -18 LUFS at the output, under 2.7's hit and scream"
   },
   {
     "Name": "end__musicAttack",
     "Scene": "end",
     "Key": "musicAttack",
-    "Value": 0.12,
+    "Value": 0.005,
     "Unit": "s",
     "Note": "the end music's attack: it lands as a hit with the thanks line, not a swell"
   },

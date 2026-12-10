@@ -16,7 +16,7 @@ Mannequin's arms.
 - SK_LeahArms (adult, 1.688 m): her dark wool coat's sleeves (SK_Leah's coat: the same
   charcoal-brown wool, the worn cuff), an oatmeal jumper's ribbed cuff showing under it,
   bare hands (cold knuckles, short nails). Optional parts, hidden unless a take shows
-  them: `phone` + `phone_screen` (her candybar phone, held in the right hand to read a
+  them: `phone` + `phone_screen` (her 2017 smartphone, a slim glass slab, held in the right hand to read a
   text; the runtime lights the screen).
 - SK_LeahArms_Home (rig=home): the same arms, takes and phone at home in 1.5-1.8, in SK_LeahHome's
   oatmeal rib-knit jumper (no coat): a closer sleeve, the snug rib cuff at the wrist. A variant
@@ -453,10 +453,12 @@ def quad(b, pts, uv_rect, w, flip=False):
 
 # her phone in the right hand's rest frame (build_phone and the PhoneRead take share it): the case
 # sits across the palm on a diagonal, so the fingers (along d) wrap round its left edge and the thumb
-# lies across the keypad below the screen (ART r9 #1: thumb on the keys); nothing crosses the screen (ART r4 #5)
-PHONE_W, PHONE_L, PHONE_T = 0.050, 0.112, 0.018
-PHONE_AT = (0.060, 0.050, 0.0215)      # case centre from the wrist: along the phone's left, its up, out of the palm
-PHONE_SCREEN = (0.002, 0.029, 0.0165, 0.0145)   # screen centre (right, up) from the case centre, half width, half height
+# lies up its right edge, its tip at the glass's lower corner; nothing crosses the words (ART r4 #5).
+# Phase 8 (the owner's setting year: 2017 from 1.1 on): a smartphone, a slim slab of glass 70 x 146 x 8.5 mm,
+# its touchscreen nearly the whole face (62 x 126 mm), the same phone as SM_Apt_Phone (art/props/build_night_props.py)
+PHONE_W, PHONE_L, PHONE_T = 0.070, 0.146, 0.0085
+PHONE_AT = (0.046, 0.076, 0.017)       # case centre from the wrist: along the phone's left, its up, out of the palm
+PHONE_SCREEN = (0.0, 0.0, 0.031, 0.063)   # screen centre (right, up) from the case centre, half width, half height
 
 
 def phone_axes(d, hb):
@@ -467,13 +469,13 @@ def phone_axes(d, hb):
 
 
 def build_phone():
-    """Her phone, a worn candybar (the case and the screen's glass), held across the right palm (weights: hand_r).
+    """Her phone, a 2017 smartphone (the slab and the touchscreen's glass), held across the right palm (weights: hand_r).
 
     The case's long axis runs halfway between the fingers and the thumb side, so a hand with the
     fingers up-left holds it upright: the fingers hook its left edge, the thumb runs up its right
-    edge, the palm is behind it. The screen is big for the case (33 x 29 mm, a late-90s mono LCD),
-    so the runtime's message (okoyeShop's PhoneText, a CanvasTexture on `phone_screen`, whose quad
-    is mapped across the whole of R_PHONE_SCREEN) reads in the bench shot."""
+    edge, the palm is behind it. The touchscreen is nearly the whole face (62 x 126 mm); the
+    runtime draws its pages (src/scenes/shared/smartScreen.ts: a CanvasTexture on `phone_screen`,
+    whose quad is mapped across the whole of R_PHONE_SCREEN)."""
     J = joints(-1)
     d, ha, hb = J['d'], J['ha'], J['hb']
     W = J['W']
@@ -485,9 +487,9 @@ def build_phone():
     w = {'hand_r': 1.0}
     bp = ck.Builder()
     bp.box(c, (PHONE_W, PHONE_L, PHONE_T), w, R_PHONE, rot=R)
-    # the face plate: keypad below, the screen window above (a quad just proud of the case)
+    # the face: one sheet of black glass (a quad just proud of the case), the touchscreen in it
     f = c + out * (PHONE_T / 2 + 0.0002)
-    hx, hy = PHONE_W / 2 - 0.0015, PHONE_L / 2 - 0.004
+    hx, hy = PHONE_W / 2 - 0.0008, PHONE_L / 2 - 0.0008
     quad(bp, [f + right * -hx + up * -hy, f + right * hx + up * -hy, f + right * hx + up * hy, f + right * -hx + up * hy], R_PHONE_FACE, w)
     ob = bp.to_object('phone', sharp_angle=30)
     bs = ck.Builder()
@@ -752,26 +754,20 @@ def paint(path):
 
     paint_hands(P, skin)
     if SP.parts:
-        # the phone: a scuffed dark-grey plastic case; the face: a keypad under a small green LCD
-        P.fill(R_PHONE, '#2c2e30')
-        P.noise(R_PHONE, 4, 0.12)
-        P.speckle(R_PHONE, 0.2, 0.25)
-        P.fill(R_PHONE_FACE, '#3a3c3e')
-        reg = P.region(R_PHONE_FACE)
-        for row in range(4):
-            for col in range(3):
-                x0, y0 = 4 + col * 9, 4 + row * 7
-                reg[y0:y0 + 5, x0:x0 + 7] = pk.hexa('#6c6c66')
-                reg[y0 + 4:y0 + 5, x0:x0 + 7] *= 0.6
-        P.rect_set(R_PHONE_FACE, 3, 37, 29, 62, '#1a1c1a')    # the screen's bezel (round PHONE_SCREEN)
-        P.rect_set(R_PHONE_FACE, 12, 31, 20, 33, '#5a5a56')   # the d-pad
-        P.noise(R_PHONE_FACE, 3, 0.08)
-        P.fill(R_PHONE_SCREEN, '#a8b88a')                     # LCD, backlit by the runtime
+        # the phone (2017): a scuffed dark graphite shell; the face: black glass, the earpiece slit
+        P.fill(R_PHONE, '#26282b')
+        P.noise(R_PHONE, 3, 0.08)
+        P.speckle(R_PHONE, 0.12, 0.2)
+        P.fill(R_PHONE_FACE, '#0b0c0e')
+        P.rect_set(R_PHONE_FACE, 12, 61, 20, 62, '#2c2f33')   # the earpiece slit in the top bezel
+        P.noise(R_PHONE_FACE, 1, 0.04)
+        # the touchscreen as the rig ships it (a scene's own canvas replaces it): the lock screen's dark
+        # wallpaper, a pale bar for the time, a notification's plate
+        P.fill(R_PHONE_SCREEN, '#0f141c')
         reg = P.region(R_PHONE_SCREEN)
-        for y in range(4, 28, 5):
-            reg[y:y + 2, 3:29] *= 0.55                        # lines of text
-        reg[28:31, 2:12] *= 0.5                               # the envelope icon's row
-        P.noise(R_PHONE_SCREEN, 2, 0.05)
+        reg[20:24, 9:23] = pk.hexa('#c8ccd2')
+        reg[12:17, 3:29] = pk.hexa('#2b3340')
+        P.noise(R_PHONE_SCREEN, 1, 0.03)
     return P.save(path, f'T_{NAME}_D')
 
 
@@ -1057,11 +1053,11 @@ DOWN_L = DOWN.mirrored()
 # where PhoneRead holds the phone's screen centre (eye frame: x right, forward, up; metres)
 # FEEL p4r6 #2: lower and to her right of centre (it sat dead centre, a sixth of the frame), so
 # the room carries 1.7's calls and 1.8's shot and the phone reads as held, not presented
-PHONE_READ_AT = (0.030, 0.170, -0.036)
-# the fingers hook round the case's left edge, the thumb lies across the keypad (flex, opposition, tip)
-PHONE_CURL = (0.3, 0.42, 0.52, 0.62)
+PHONE_READ_AT = (0.060, 0.300, -0.085)   # Phase 8: the slab is bigger than the candybar was, held a forearm's length off
+# the fingers hook round the case's left edge, the thumb lies up its right edge (flex, opposition, tip)
+PHONE_CURL = (0.72, 0.8, 0.88, 0.96)   # Phase 8 (the owner: "the hand with the phone is wonky"): they lay fanned out flat behind it
 PHONE_THUMB = (0.85, 0.95, 0.7)
-PHONE_SPREAD = -0.35
+PHONE_SPREAD = -0.08
 
 
 def phone_hand(screen_at, tilt=0.0):
@@ -1145,7 +1141,8 @@ def adult_takes():
     # TouchFrame: two fingers find the frame's lower edge (straight ahead), lift and tilt it level,
     # linger on it, then the hand comes away slowly
     ff = (-0.1, 0.95, 0.25)
-    fn = (0.15, 0.3, -0.94)
+    # Phase 8 (the owner: "the hands are upside down"): the back of the hand out and up (it reached palm-up)
+    fn = (0.82, -0.2, 0.54)
     # ART r6 #3: the frame's lower edge pinched, the thumb in front on its face, the fingers
     # curled up behind it (it used to be two straight fingers spread: a two-prong fork)
     fpre = H((0.07, 0.25, -0.14), ff, fn, pole=(1, -0.3, -0.7), curl=(0.35, 0.45, 0.6, 0.75), thumb=(0.2, 0.6, 0.2), spread=0.1)
@@ -1176,10 +1173,12 @@ def adult_takes():
     # ART r9 #1: the hands hold the unit's lower flanks with the thumbs over the front bezel (they
     # were round the flanks behind it: from her eye the forearms ended in stumps at its edges)
     def suit_hand(sx):
-        return H(suit_grip(sx * 0.19, -0.10, 0.14), suit_dir((sx * -0.3, 0.2, -1)), suit_dir((sx * 1, -0.3, 0.3)), pole=(sx, -0.8, 0.1),
-                 curl=(0.6, 0.7, 0.8, 0.9), thumb=(1.0, 1.3, 0.5))
+        # Phase 8 (the owner: "the hands are upside down when you can see them"): the backs of the hands out
+        # and up, the palms in on the flanks (they came in under it palm-up, cupped)
+        return H(suit_grip(sx * 0.19, -0.06, 0.14), suit_dir((sx * -0.25, 0.1, -1)), suit_dir((sx * 0.8, 0.55, 0.25)), pole=(sx, -0.5, -0.6),
+                 curl=(0.6, 0.7, 0.8, 0.9), thumb=(0.7, 1.0, 0.45))
     g_r, g_l = suit_hand(1), suit_hand(-1)
-    open_r = H((0.25, 0.30, -0.06), (-0.1, 1, -0.15), (1, 0.05, 0.1), pole=(1, -0.6, -0.4), curl=(0.15, 0.2, 0.25, 0.3), thumb=(0.05, 0.4, 0.1))
+    open_r = H((0.25, 0.30, -0.06), (-0.1, 1, -0.15), (0.6, -0.3, 0.75), pole=(1, -0.6, -0.4), curl=(0.2, 0.25, 0.3, 0.35), thumb=(0.1, 0.35, 0.1))
     tk = Take('TakeSuit', 3.3, obj=[(0, s_grab), (0.78, s_grab), (1.05, s_lift), (1.55, s_draw), (1.85, s_look), (2.5, s_look2), (3.05, s_down), (3.3, s_down)],
         r=[(0.0, D), (0.5, open_r), (0.78, ('obj', g_r)), (2.95, ('obj', g_r)), (3.3, D)],
         l=[(0.0, DL), (0.55, open_r.mirrored()), (0.81, ('obj', g_l)), (2.95, ('obj', g_l)), (3.3, DL)],
@@ -1208,9 +1207,9 @@ def adult_takes():
     c_low = Frame((0, 0.24, -0.45), (0, -0.7, 0.7), (0, 0.7, 0.7))
     # the cracked unit's lower corners in each hand, the thumbs over its bezel (ART r9 #1: the hands
     # were under it, out of sight)
-    t_r = H((0.175, -0.02, 0.06), (-0.3, 0.2, -1), (1, -0.3, 0.3), pole=(1, -0.5, -0.6), curl=(0.75, 0.85, 0.95, 1.05), thumb=(1.0, 1.3, 0.5))
+    t_r = H((0.175, 0.0, 0.06), (-0.25, 0.1, -1), (0.8, 0.55, 0.25), pole=(1, -0.5, -0.6), curl=(0.7, 0.8, 0.9, 1.0), thumb=(0.7, 1.0, 0.45))
     t_l = t_r.mirrored()
-    open_t = H((0.19, 0.26, -0.22), (-0.15, 0.8, -0.55), (0.85, 0, 0.5), pole=(1, -0.3, -0.5), curl=(0.2, 0.25, 0.3, 0.35), thumb=(0.05, 0.4, 0.1))
+    open_t = H((0.19, 0.26, -0.22), (-0.15, 0.8, -0.55), (0.55, 0.35, 0.76), pole=(1, -0.3, -0.5), curl=(0.2, 0.25, 0.3, 0.35), thumb=(0.1, 0.35, 0.1))
     takes.append(Take('TakeScreen', 2.8, obj=[(0, c_grab), (0.72, c_grab), (1.05, c_lift), (1.45, c_look), (1.95, c_look), (2.45, c_low), (2.8, c_low)],
         r=[(0.0, D), (0.45, open_t), (0.72, ('obj', t_r)), (2.45, ('obj', t_r)), (2.8, D)],
         l=[(0.0, DL), (0.5, open_t.mirrored()), (0.74, ('obj', t_l)), (2.45, ('obj', t_l)), (2.8, DL)],

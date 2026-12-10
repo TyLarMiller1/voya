@@ -5,14 +5,14 @@ src/data/assets.json), the pieces the night routine moves:
     <blender python> art/props/build_night_props.py
 
 SM_Apt_Phone (model.apt.phone): Leah's phone lying face up on the coffee table, on speaker
-while Peter walks home. The same late-90s candybar she reads Peter's text on in 1.2 (the
-first-person rig's `phone`, art/build_fp_arms.py): a slate-blue moulded body 46 x 112 x 19 mm,
-rounded at the ends, a grey face plate with the earpiece slot, the maker's bar, the LCD's
-window, the two soft keys and the rocker, a 3 x 4 keypad of worn rubber keys (the 5's
-nub, the most-used keys polished pale), a stubby aerial at the top right, a scuffed back.
-Mesh names: `SM_Apt_Phone`, `emit_screen` (the LCD glass: a flat quad, UV 0..1 across it,
+while Peter walks home (and Peter's own, on the bay floor in 2.6). The same 2017 smartphone
+she reads Peter's text on in 1.2 (the first-person rig's `phone`, art/build_fp_arms.py; the
+owner's setting year: 2017 from 1.1 on): a slim slab 70 x 146 x 8.5 mm with rounded corners,
+a scuffed graphite shell, the face one sheet of black glass with the earpiece slit, the
+back's camera lens and flash and the loudspeaker's slots at the foot.
+Mesh names: `SM_Apt_Phone`, `emit_screen` (the touchscreen: a flat quad, UV 0..1 across it,
 at SCREEN; src/scenes/apartmentNight/tablePhone.ts draws the call on it: caller, timer,
-the backlight), `SOCKET_Speaker` (the loudspeaker's grille on the back, where the call is
+buttons), `SOCKET_Speaker` (the loudspeaker's slots at the foot, where the call is
 heard from), `UCX_SM_Apt_Phone_00`. Pivot at the base centre, the earpiece end toward +Y
 (its top), face up (+Z), metres.
 
@@ -45,11 +45,10 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 N = 128
 
 # --- the phone (metres; x across, +y its top, z up; pivot base centre)
-PW, PL, PH = 0.046, 0.112, 0.019
-END_R = 0.012                   # the rounded ends' radius (plan)
-FACE_Z = PH                     # the face plate's top
-SCREEN = (-0.0165, 0.0165, 0.006, 0.036)   # the LCD's window on the face (x0 x1 y0 y1)
-KEYS_Y0, KEYS_Y1 = -0.050, -0.012          # the keypad's rows (bottom, top)
+PW, PL, PH = 0.070, 0.146, 0.0085
+END_R = 0.009                   # the rounded corners' radius (plan)
+FACE_Z = PH                     # the glass face's top
+SCREEN = (-0.031, 0.031, -0.063, 0.063)    # the touchscreen on the face (x0 x1 y0 y1)
 
 # --- the mug (metres; x across, handle +x, z up; pivot base centre)
 MR, MH = 0.041, 0.095
@@ -58,10 +57,7 @@ TEA_Z = MH - 0.017
 # --- atlas (128 px, rows bottom-up)
 R_BODY = (0, 64, 64, 128)       # the moulded body round its sides and back
 R_FACE = (64, 64, 128, 128)     # the face plate, mapped flat over the face
-R_KEY = (0, 48, 16, 64)         # a rubber key's top
-R_KEY_WORN = (16, 48, 32, 64)   # a worn one (the most used)
-R_LCD = (32, 48, 48, 64)        # the LCD's dead glass (a scene draws on it)
-R_AERIAL = (48, 48, 64, 64)
+R_LCD = (32, 48, 48, 64)        # the touchscreen's dead glass (a scene draws on it)
 R_MUG = (64, 0, 128, 64)        # the mug's glaze round its side (u round, v up: the inside's tea line near the top)
 R_MUG_IN = (0, 0, 32, 32)       # inside the mug, its bottom
 R_TEA = (32, 0, 48, 16)         # the tea's surface (the runtime's material reads it as a tint)
@@ -95,57 +91,37 @@ def oriented(m, pts, r, uvs, outward):
 def paint(path):
     P = pk.Paint(N, seed=11)
     P.fill((0, 0, N, N), '#202022')
-    # the phone's body: slate-blue moulded plastic, a pebble grain, its edges worn pale and shiny
-    P.fill(R_BODY, '#3a4450')
-    P.mottle(R_BODY, 10, 0.06)
-    P.grain(R_BODY, 0.05)
+    # the phone's shell (2017): graphite, a fine grain, its edges worn pale; rows 0-6 wrap its thin sides
+    P.fill(R_BODY, '#2a2c30')
+    P.mottle(R_BODY, 10, 0.05)
+    P.grain(R_BODY, 0.04)
     B = P.reg(R_BODY)
-    B[:, 0:2] *= 1.3
-    B[:, 30:32] *= 1.25
-    B[:, 62:64] *= 1.3
-    for _ in range(40):  # scuffs from pockets and tables
-        x, y = int(P.rng.integers(0, 64)), int(P.rng.integers(0, 64))
+    B[0:1, :] *= 1.35
+    B[6:7, :] *= 1.3
+    for _ in range(30):  # scuffs from pockets and tables
+        x, y = int(P.rng.integers(0, 64)), int(P.rng.integers(8, 64))
         B[y:y + 1, x:x + int(P.rng.integers(1, 4))] *= P.rng.uniform(1.15, 1.5)
-    # the back's loudspeaker grille (a dot grid) and the battery cover's seam
-    for y in range(40, 52, 2):
-        for x in range(26, 38, 2):
-            B[y, x] *= 0.35
-    B[20:21, 6:58] *= 0.6
-    # the face plate: mid grey, the earpiece slot, the maker's bar, the soft keys and rocker
-    P.fill(R_FACE, '#5c6064')
-    P.mottle(R_FACE, 12, 0.05)
-    P.grain(R_FACE, 0.04)
+    # the back: the camera's lens in its ring and the flash beside it (top left), the maker's mark
+    yy, xx = np.mgrid[0:64, 0:64].astype(np.float32)
+    lens = np.hypot(xx - 12.5, (yy - 55.5) * (PL / PW))
+    B[lens < 5.2] = P.hex('#8a8e94')
+    B[lens < 4.2] = P.hex('#0c0d10')
+    B[lens < 1.4] = P.hex('#2c3a52')
+    B[54:57, 22:25] = P.hex('#d8d2b4')
+    B[30:33, 29:35] = P.hex('#4a4d52')
+    # the face: one sheet of black glass, the earpiece slit in the top bezel, a thumb's smears
+    P.fill(R_FACE, '#0a0b0d')
     F = P.reg(R_FACE)
 
     def fpx(x, y):
         return int(round((x + PW / 2) / PW * 63)), int(round((y + PL / 2) / PL * 63))
-    a, b = fpx(-0.008, 0.046)
-    c, d = fpx(0.008, 0.048)
-    F[b:d + 1, a:c] = P.hex('#141516')                     # earpiece slot
-    a, b = fpx(SCREEN[0] - 0.002, SCREEN[2] - 0.002)
-    c, d = fpx(SCREEN[1] + 0.002, SCREEN[3] + 0.002)
-    F[b:d, a:c] = P.hex('#1c1e1e')                         # the window's black surround
-    F[d:d + 1, a:c] *= 1.8                                 # its lip catching light
-    a, b = fpx(-0.006, 0.0395)
-    F[b:b + 1, a:a + 8] = P.hex('#a8aeb2')                 # the maker's bar
-    for x0 in (-0.015, 0.009):                             # soft keys
-        a, b = fpx(x0, -0.006)
-        F[b:b + 3, a:a + 5] = P.hex('#8e9498')
-    a, b = fpx(-0.005, -0.009)
-    F[b:b + 4, a:a + 7] = P.hex('#26282a')                 # the rocker's well
-    for _ in range(10):
-        P.stain(R_FACE, P.rng.uniform(0, 64), P.rng.uniform(0, 64), P.rng.uniform(2, 5), P.rng.uniform(1, 3), '#3a3c3e', k=0.25, rim=0.9)
-    # keys: pale grey rubber, a dark digit's dot; worn ones polished pale with the print gone
-    P.fill(R_KEY, '#9a9ea0')
-    P.reg(R_KEY)[6:10, 6:10] = P.hex('#2a2c2e')
-    P.reg(R_KEY)[0:2, :] *= 0.6
-    P.fill(R_KEY_WORN, '#c2c4c0')
-    P.reg(R_KEY_WORN)[7:9, 7:9] = P.hex('#7a7c7c')
-    P.reg(R_KEY_WORN)[0:2, :] *= 0.7
-    # the LCD's dead glass: dark olive (a scene draws the backlit picture)
-    P.fill(R_LCD, '#2e3426')
-    P.fill(R_AERIAL, '#2a2e34')
-    P.grain(R_AERIAL, 0.08)
+    a, b = fpx(-0.007, 0.068)
+    c, d = fpx(0.007, 0.069)
+    F[b:d + 1, a:c] = P.hex('#30343a')                     # earpiece slit
+    for _ in range(6):
+        P.stain(R_FACE, P.rng.uniform(8, 56), P.rng.uniform(8, 56), P.rng.uniform(3, 6), P.rng.uniform(2, 4), '#16181c', k=0.3, rim=0.9)
+    # the touchscreen's dead glass (a scene draws the lit picture)
+    P.fill(R_LCD, '#050607')
     # the mug: chipped white glaze, crazed, a tea line inside the rim, a chip with the brown clay showing
     P.fill(R_MUG, '#c4beae')
     P.mottle(R_MUG, 10, 0.05)
@@ -181,7 +157,7 @@ def paint(path):
 # ---------------------------------------------------------------------------
 
 def plan_outline(w, l, r, n_end=4):
-    """The phone's plan (x, y): a rectangle with its ends rounded, counter-clockwise from the bottom left."""
+    """The phone's plan (x, y): a rectangle with its corners rounded, counter-clockwise from the bottom left."""
     pts = []
     hw = w / 2
 
@@ -200,8 +176,8 @@ def phone(mat, coll):
     n = len(outline)
     # side walls (a slight taper toward the face), the back plate, the face plate
     z0, z1 = 0.0, FACE_Z
-    inset = 0.0012
-    lo = [Vector((x, y, z0 + 0.003)) for x, y in outline]
+    inset = 0.0006
+    lo = [Vector((x, y, z0 + 0.0015)) for x, y in outline]
     lo2 = [Vector((x * (1 - inset * 6), y * (1 - inset * 2.5), z0)) for x, y in outline]
     hi = [Vector((x * (1 - inset * 4), y * (1 - inset * 1.5), z1)) for x, y in outline]
     perim = [0.0]
@@ -212,31 +188,19 @@ def phone(mat, coll):
     for i in range(n):
         j = (i + 1) % n
         mid = (lo[i] + lo[j]) / 2
-        oriented(m, [lo[i], lo[j], hi[j], hi[i]], R_BODY, [(U[i], 0.35), (U[i + 1], 0.35), (U[i + 1], 1.0), (U[i], 1.0)], (mid.x, mid.y, 0))
-        oriented(m, [lo2[i], lo2[j], lo[j], lo[i]], R_BODY, [(U[i], 0.0), (U[i + 1], 0.0), (U[i + 1], 0.35), (U[i], 0.35)], (mid.x, mid.y, -0.5))
+        oriented(m, [lo[i], lo[j], hi[j], hi[i]], R_BODY, [(U[i], 0.03), (U[i + 1], 0.03), (U[i + 1], 0.1), (U[i], 0.1)], (mid.x, mid.y, 0))
+        oriented(m, [lo2[i], lo2[j], lo[j], lo[i]], R_BODY, [(U[i], 0.0), (U[i + 1], 0.0), (U[i + 1], 0.03), (U[i], 0.03)], (mid.x, mid.y, -0.5))
     oriented(m, lo2, R_BODY, [(0.5 + x / PW, 0.5 + y / PL) for x, y in outline], (0, 0, -1))
     oriented(m, hi, R_FACE, [(0.5 + p.x / PW, 0.5 + p.y / PL) for p in hi], (0, 0, 1))
-    # the keypad: 3 x 4 keys proud of the face, the most-used worn pale
-    worn = {(1, 1), (0, 3), (2, 3), (1, 0)}
-    kw, kh = 0.0105, 0.0068
-    for row in range(4):
-        for col in range(3):
-            x = (col - 1) * 0.0132
-            y = KEYS_Y1 - 0.0045 - row * 0.0098
-            m.box((x, y, FACE_Z + 0.0011), (kw, kh, 0.0022), R_KEY_WORN if (col, row) in worn else R_KEY, by_size=False, skip=('-z',))
-    # the rocker
-    m.box((0, -0.0075, FACE_Z + 0.0012), (0.012, 0.0055, 0.0024), R_KEY, by_size=False, skip=('-z',))
-    # the stubby aerial at the top right
-    m.cyl((PW / 2 - 0.009, PL / 2 - 0.004, PH * 0.45), (PW / 2 - 0.009, PL / 2 + 0.014, PH * 0.5), 0.0042, 6, R_AERIAL, r1=0.0034)
     ob = m.to_object('SM_Apt_Phone', mat, coll)
-    # the LCD glass, a hair over the face
+    # the touchscreen, a hair over the glass face
     g = pk.PMesh(atlas=N, density=900)
     x0, x1, y0, y1 = SCREEN
     zg = FACE_Z + 0.0003
     g.quad([Vector((x0, y0, zg)), Vector((x1, y0, zg)), Vector((x1, y1, zg)), Vector((x0, y1, zg))], R_LCD)
     glass = g.to_object('emit_screen', mat, coll)
     glass.parent = ob
-    socks = [socket('SOCKET_Speaker', (0.0, 0.016, 0.0), ob, coll)]
+    socks = [socket('SOCKET_Speaker', (0.0, -PL / 2 + 0.004, PH / 2), ob, coll)]
     cols = pk.ucx('SM_Apt_Phone', [((0, 0, PH / 2), (PW, PL, PH))], coll)
     return ob, [glass], cols, socks
 

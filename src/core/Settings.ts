@@ -41,6 +41,12 @@ export interface SettingsData {
   subtitleBackground: number;
   /** Fold the mix to mono (one ear, or one speaker). AudioSystem applies it (setMono). */
   monoAudio: boolean;
+  /**
+   * The objective line stays on screen, top-right, during play (default). Off: it shows a few
+   * seconds when it changes, then steps out. The Objective key (Tab) switches this. ObjectiveSystem
+   * and Hud apply it (setObjectivePinned); cutscenes and framed shots hide the line either way.
+   */
+  objectiveShown: boolean;
 }
 
 export type PadLayout = 'standard' | 'southpaw';
@@ -235,6 +241,7 @@ export const DEFAULT_SETTINGS: SettingsData = {
   padGlyphs: 'auto',
   subtitleBackground: 0.75,
   monoAudio: false,
+  objectiveShown: true,
 };
 
 export type NumSettingKey = { [K in keyof SettingsData]: SettingsData[K] extends number ? K : never }[keyof SettingsData];

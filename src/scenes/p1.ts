@@ -794,7 +794,12 @@ export default class P1Scene extends FlatScene {
     this.view.visible = false;
   }
 
-  /** One of the things: a soul eater, its chest screens dead glass, hidden. */
+  /**
+   * One of the things: a soul eater, hidden. Bare in 1999 (Phase 8, the owner: "the monster in p.1
+   * shouldn't have horns"): the model's chest unit, its straps and its screens (mesh `suit`,
+   * `screen_*`) are not worn here, so nothing boxy stands off its outline; the head's knot is gone
+   * at the source (art/build_soul_eater.py).
+   */
   private addEater(glass: THREE.Material, seed: number): { obj: THREE.Object3D; takes: Takes } {
     const gm = this.fatherGuard;
     const e = this.addCast('model.soul_eater', [gm.x, gm.y, gm.z], 180, null, undefined, seed);
@@ -804,7 +809,7 @@ export default class P1Scene extends FlatScene {
         m.frustumCulled = false;
         if (o.name === 'screen_front' || o.name === 'screen_back') m.material = glass;
       }
-      if (o.name === 'halo' || o.name === 'glint' || o.name === 'maw_glow') o.visible = false;
+      if (o.name === 'halo' || o.name === 'glint' || o.name === 'maw_glow' || o.name === 'suit' || o.name === 'screen_front' || o.name === 'screen_back') o.visible = false;
     });
     e.obj.visible = false;
     return e;

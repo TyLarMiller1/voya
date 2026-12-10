@@ -279,6 +279,7 @@ export class Game {
     applyVisual();
     // MONO AUDIO: setMono works before the AudioContext exists (it is created on the first unlock)
     ctx.audio.setMono(settings.get('monoAudio'));
+    hud.setObjectivePinned(settings.get('objectiveShown'));
     events.on('settings:changed', ({ key }) => {
       if (key === 'monoAudio') ctx.audio.setMono(settings.get('monoAudio'));
       if (key === 'ps1Strength' || key === 'brightness') applyVisual();
@@ -288,6 +289,8 @@ export class Game {
         applyVisual();
       }
       if (key === 'subtitleBackground') hud.applySubtitleBackground();
+      // OBJECTIVE ON SCREEN (also the Objective key): the line pinned top-right, or shown only when it changes
+      if (key === 'objectiveShown') hud.setObjectivePinned(settings.get('objectiveShown'));
       // SUBTITLES off takes every plate down now (DialogueSystem re-shows what still sounds when it comes back on)
       if (key === 'subtitles' && !settings.get('subtitles')) hud.clearSubtitles();
     });

@@ -3,7 +3,7 @@ import type { GameContext } from '../core/Game';
 import { NightApartmentScene } from './apartmentNight/NightApartment';
 import { SCARE_ASSETS } from '../scares/ScareSystem';
 import { bakeCharacterLight } from './shared/characterLight';
-import { figureArmed } from './apartmentNight/routine';
+import { figureArmed, type NightStep } from './apartmentNight/routine';
 
 /**
  * 1.5 "The Two A.M. Call": Leah's night routine while Peter walks home from his shift on
@@ -13,8 +13,9 @@ import { figureArmed } from './apartmentNight/routine';
  * The room, the routine and the call's plumbing are NightApartmentScene's
  * (src/scenes/apartmentNight/NightApartment.ts): the opening card and wide shot
  * (cutscenes.json `1_5_open`), the phone ringing on the coffee table, the call on speaker
- * (dialogue.json `1_5_call`: Peter's narration waits on the kettle, `1_5_kettle_on`, and on
- * the window, `1_5_window_seen`), the kettle, the locks, the tea, the window.
+ * (dialogue.json `1_5_call`: it runs on its own, line after line at a walking pace; no line waits
+ * on a chore or a key: the owner's Phase 8 note), the kettle, the locks, the tea, the window
+ * (hers to do while he talks, or not).
  *
  * This scene adds the figure (scenes.json 1_5 mark `figure`): a suited eater standing in the
  * middle of the empty road below her window, three floors down, on the street lamp's long
@@ -22,12 +23,13 @@ import { figureArmed } from './apartmentNight/routine';
  * thing in the street, its spill on the road at its feet: scenes.json glows `figure_spill`; the
  * lamp's throw reaches it: `lamp_pool`'s second quad), face up toward her window, too still.
  * Leaning in at the glass (windowLeanFov; the lean carries her eye to windowLeanGap short of the
- * pane from anywhere in the window box) it stands ~45 px tall at 320x240. The look counts once it
- * has been in view `windowSeenHold` s, and Peter's goodnight waits for that (120 s fallback), so
- * it is held, not glimpsed.
+ * pane from anywhere in the window box) it reads at a glance. The look counts once it
+ * has been in view `windowSeenHold` s. Peter's goodnight does not wait for it: if the call ends
+ * before she has looked, it stays out there, the objective names the window, and it goes
+ * `figureLingerHold` s after she has seen it (or she lies down never knowing).
  * Dread, not a jump scare: it is put there while the street is out of her view (once the
- * locks are done or the tea is poured, i.e. in the second half of the call, or as soon as the
- * window is the step named: routine.ts figureArmed), so she finds it when she goes to the window
+ * locks are done or the tea is poured, from his joke on (`1_5_050_peter`: the second half of the
+ * call), or as soon as the window is the step named: routine.ts figureArmed), so she finds it when she goes to the window
  * as she does every night. A player already at the glass when it is armed (window first, no chores:
  * FEEL p4r8 #1) sees it come in under the lamp: the scare library's flicker `1_5_lamp_arrive`
  * stutters the sodium lamp and in its first dark step (REDUCE FLASHING: its dimmest) the figure is
@@ -58,6 +60,7 @@ const LAMP_GLOWS = ['street_halo', 'street_wet'] as const;
 /** The street figure's screen tint (the same cold static as the city's figures). */
 const FIG_SCREEN_TINT = '#dce8ff';
 const _eye = new THREE.Vector3();
+const CALL_STEPS: readonly { line: string; step: NightStep }[] = [{ line: '1_5_030_peter', step: 'locks' }, { line: '1_5_070_peter', step: 'window' }];
 
 export default class TwoAmCall extends NightApartmentScene {
   readonly assets = [...NightApartmentScene.NIGHT_ASSETS, ...SCARE_ASSETS, 'model.figure'];
@@ -87,6 +90,11 @@ export default class TwoAmCall extends NightApartmentScene {
   /** After the call, the objective waits until the street has been held empty a beat (sleepObjectiveAfter). */
   private sleepReady = false;
   private sleepAfter = 3.5;
+  /** The call has reached its second half (his joke): the figure may be put out there whatever she has done. */
+  private callHalf = false;
+  /** The call ended before she looked out: it is still in the road, waiting to be seen. */
+  private lingering = false;
+  private lingerHold = 2.2;
 
   constructor(ctx: GameContext) {
     super('1_5', ctx);
@@ -103,19 +111,24 @@ export default class TwoAmCall extends NightApartmentScene {
     this.ft.frameRate = v('figureFrameRate', this.ft.frameRate);
     this.ft.frameDeg = v('figureFrameDeg', this.ft.frameDeg);
     this.sleepAfter = v('sleepObjectiveAfter', this.sleepAfter);
+    this.lingerHold = v('figureLingerHold', this.lingerHold);
   }
 
   /**
-   * The call holds before "You laughed" until the door is locked (1_5_070 waitFor, 40 s at most) and
-   * before "I'm at the door" until she has held the figure in view (dialogue.json
-   * 1_5_090 waitFor, 120 s at most): meanwhile his steps and his breath come up on the speaker
-   * (`lineStepsWaitVolume`), so the line stays alive and he is still out there walking.
+   * The call runs on its own (no line waits on a chore). In its two longer pauses, before "You
+   * laughed" and before "I'm at the door", his steps and his breath come up on the speaker
+   * (`lineStepsWaitVolume`), so the line stays alive and he is still out there walking. From his
+   * joke on the figure may be in the street (callHalf).
    */
   protected override onCallLine(_ctx: GameContext, id: string): void {
-    if (id === '1_5_080_leah' && !this.routine.windowSeen) this.lineWait(true);
-    // "You laughed" waits on the locks (dialogue.json 1_5_070 waitFor): his walk comes up meanwhile
-    else if (id === '1_5_060_leah' && this.routine.locks !== 0b111) this.lineWait(true);
+    if (id === '1_5_050_peter') this.callHalf = true;
+    if (id === '1_5_080_leah' || id === '1_5_060_leah') this.lineWait(true);
     else if (id === '1_5_070_peter' || id === '1_5_090_peter') this.lineWait(false);
+  }
+
+  /** The routine moves on with the talk: the locks from his joke's set-up, the window from "You laughed". */
+  protected override callSteps(): readonly { line: string; step: NightStep }[] {
+    return CALL_STEPS;
   }
 
   private lineWait(on: boolean): void {
@@ -170,6 +183,7 @@ export default class TwoAmCall extends NightApartmentScene {
 
   protected override enterNight(ctx: GameContext): void {
     this.shown = this.gone = false;
+    this.callHalf = this.lingering = false;
     this.waitingOnWindow = false;
     this.sleepReady = false;
     this.seenT = -1;
@@ -205,7 +219,12 @@ export default class TwoAmCall extends NightApartmentScene {
       this.lineWait(false);
       // the suit by the door answers it: its hiss a little higher, its screen a little brighter
       this.suitHiss?.setRate(this.ft.suitRate, 3);
-      void ctx;
+      // seen after the goodnight: held a moment, then the lamp stutters and it is gone
+      if (this.lingering) {
+        this.lingering = false;
+        this.sleepReady = false;
+        void this.leaveAfter(ctx);
+      }
     }
   }
 
@@ -216,6 +235,29 @@ export default class TwoAmCall extends NightApartmentScene {
       void this.sleepLater(ctx);
       return;
     }
+    // she has not looked out yet: it stays in the road and the objective names the window
+    // (objectiveOverride); the couch is hers too (she may lie down never knowing)
+    if (!this.routine.windowSeen) {
+      this.lingering = true;
+      this.sleepReady = true;
+      return;
+    }
+    this.leave(ctx);
+  }
+
+  /** Seen after the call: `figureLingerHold` s of it looking up at her, then it goes. */
+  private async leaveAfter(ctx: GameContext): Promise<void> {
+    if (!(await this.wait(this.lingerHold))) return;
+    this.leave(ctx);
+  }
+
+  /** After the call, still out there and not yet seen: the window is the one thing left before sleep. */
+  protected override objectiveOverride(): 'window' | null {
+    return this.lingering && !this.routine.windowSeen ? 'window' : null;
+  }
+
+  /** It goes: under the lamp's stutter if she is watching, simply gone if she is not; then sleep. */
+  private leave(ctx: GameContext): void {
     if (!this.streetInView()) {
       this.vanish(ctx);
       void this.sleepLater(ctx);
@@ -244,7 +286,7 @@ export default class TwoAmCall extends NightApartmentScene {
 
   /** While the street is held after the call, no objective (it would land on the lamp's stutter). */
   protected override refreshObjective(ctx: GameContext, quiet = false): void {
-    if (this.routine.callOver && !this.sleepReady) {
+    if (this.routine.callOver && (!this.sleepReady || (this.lingering && this.routine.windowSeen))) {
       if (ctx.objectives.current) ctx.objectives.clear();
       return;
     }
@@ -296,7 +338,7 @@ export default class TwoAmCall extends NightApartmentScene {
     const r = this.routine;
     // ---- put it there in the second half of the call or once the window is named: unseen, or
     // under the lamp's stutter if she is already looking out (FEEL p4r8 #1)
-    if (!this.shown && !this.arriving && !this.gone && figureArmed(r)) {
+    if (!this.shown && !this.arriving && !this.gone && (figureArmed(r) || (this.callHalf && !r.callOver))) {
       if (!this.streetInView()) this.place();
       else this.arrive(ctx);
     }

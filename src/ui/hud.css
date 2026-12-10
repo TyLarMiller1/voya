@@ -327,18 +327,24 @@ html:not(.pixel-font) #hud {
 }
 
 /* ---------------------------------------------------------------- objective */
-/* the objective line and, under it, a one-time hint (Hud.hint): one column, top-left */
+/*
+ * the objective line and, under it, a one-time hint (Hud.hint): one column, top-right (the owner's
+ * Phase 8 direction: it stays there through play), right-aligned to the title-safe edge. The
+ * cutscene skip hint shares the corner and never the moment (a cutscene hides this layer); a
+ * framed shot's docked prompt is top-left.
+ */
 #objective .ocol {
   position: absolute;
-  left: calc(var(--u) * 10);
+  right: calc(var(--u) * 10);
   top: calc(var(--u) * 10);
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
+  align-items: flex-end;
   gap: calc(var(--u) * 7);
 }
 #objective .o {
-  max-width: calc(var(--u) * 180);
+  max-width: calc(var(--u) * 150);
+  text-align: right;
   opacity: 0;
   /* stepped fade: low frame rate, not smooth */
   transition: opacity 1.2s steps(6);
@@ -353,7 +359,6 @@ html:not(.pixel-font) #hud {
 }
 #objective .o .ot {
   color: var(--bone);
-  padding-left: calc(var(--u) * 8);
 }
 #objective .o.show {
   opacity: 1;
@@ -372,7 +377,6 @@ html:not(.pixel-font) #hud {
   flex-direction: column;
   gap: calc(var(--u) * 4);
   /* on the prompt's plate: keys and words read over a light wall */
-  margin-left: calc(var(--u) * 6);
   padding: calc(var(--u) * 3) calc(var(--u) * 4) calc(var(--u) * 2) calc(var(--u) * 3);
   background: rgba(4, 4, 6, var(--hintbg));
   box-shadow: 0 0 0 calc(var(--u) * 1) rgba(0, 0, 0, 0.5);
@@ -1673,8 +1677,9 @@ html:not(.pixel-font) #hud {
 }
 
 /* -------------------------------------------------------------- debug overlay */
+/* top-left: the objective line holds the top-right corner through play */
 #hud #debug {
-  inset: calc(var(--u) * 4) calc(var(--u) * 4) auto auto;
+  inset: calc(var(--u) * 4) auto auto calc(var(--u) * 4);
   padding: calc(var(--u) * 2) calc(var(--u) * 3);
   background: rgba(0, 10, 4, 0.72);
   box-shadow: 0 0 0 calc(var(--u) * 1) rgba(110, 255, 140, 0.25);

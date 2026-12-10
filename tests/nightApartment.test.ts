@@ -70,13 +70,14 @@ describe('night routine (1.5 / 1.6)', () => {
     expect(nextStep(k, true)).toBe(null);
   });
 
-  it('the call never sits on a chore for long (dialogue.json timeouts, FEEL p4r7 #3)', () => {
-    const lines = [...(dialogue as unknown as DialogueData).sequences['1_5_call'].lines, ...(dialogue as unknown as DialogueData).sequences['1_6_call'].lines];
-    const locks = lines.filter((l) => /_locks_done$/.test(l.waitFor?.flag ?? ''));
-    expect(locks.length).toBe(2);
-    for (const l of locks) expect(l.waitFor!.timeout!).toBeLessThanOrEqual(20);
-    const win = lines.find((l) => l.waitFor?.flag === '1_5_window_seen');
-    expect(win!.waitFor!.timeout!).toBeLessThanOrEqual(90);
+  it('the calls run on their own: no line waits on a chore, and no pause between lines is over 6 s (the owner, Phase 8)', () => {
+    for (const id of ['1_5_call', '1_6_call']) {
+      const lines = (dialogue as unknown as DialogueData).sequences[id].lines;
+      for (const l of lines) {
+        expect(l.waitFor, l.id).toBeUndefined();
+        expect(l.delay ?? 0, l.id).toBeLessThanOrEqual(6);
+      }
+    }
   });
 
   it('drops the chores left undone once the call is over: 1.5 goes straight to sleep', () => {
@@ -224,16 +225,10 @@ describe('the call never waits long on a chore she is not doing (FEEL p4r9 #5)',
     }
   });
 
-  it('1.5/1.6: the tea and locks waits cap at choreIdleWait (8-10 s idle); 1.6 never waits long for the window', () => {
-    const S = (scenes as unknown as { scenes: Record<string, SceneDef> }).scenes;
+  it('1.6: "It\'s still there" comes on the call\'s own time (no wait on the window)', () => {
     const D = dialogue as unknown as DialogueData;
-    for (const id of ['1_5', '1_6']) {
-      const t = S[id].tuning as Record<string, { value: number }>;
-      expect(t.choreIdleWait.value).toBeGreaterThanOrEqual(8);
-      expect(t.choreIdleWait.value).toBeLessThanOrEqual(10);
-    }
-    const w = D.sequences['1_6_call'].lines.find((l) => l.id === '1_6_120_peter')!.waitFor!;
-    expect(w.flag).toBe('1_6_window_seen');
-    expect(w.timeout).toBeLessThanOrEqual(6);
+    const l = D.sequences['1_6_call'].lines.find((x) => x.id === '1_6_120_peter')!;
+    expect(l.waitFor).toBeUndefined();
+    expect(l.delay).toBeLessThanOrEqual(1.5);
   });
 });

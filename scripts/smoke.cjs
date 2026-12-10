@@ -2236,8 +2236,9 @@ async function noCompileInCutscenes(browser) {
   await frames(page, 30);
   report('1.7 peephole (the lens pass)', ok && knock && peepPrompt && eye, await result(), { knock, peepPrompt, eye });
 
-  // 2.7 ending: the shout, the yank and the drop, the whole cutscene (the loom, the peel, the drain,
-  // the side shot of her body hidden at load) up to the cut to black (before the end scene loads)
+  // 2.7 ending: the shout, the yank and the drop, the whole cutscene (the loom, the lift, the peel,
+  // the drain, the side close-up of her body hidden at load, its hit and scream) up to the cut to
+  // black (before the end scene loads)
   ok = await open('2_7');
   const chasing = ok && (await until(page, () => window.__game.chase.active, null, WAIT));
   if (chasing) await page.evaluate(() => { const g = window.__game; g.chase.stop(0); g.player.teleport([49.8, 0, -34.0], 0); g.chase.start(); });
@@ -2253,9 +2254,9 @@ async function noCompileInCutscenes(browser) {
     }
     await page.keyboard.up('KeyW');
     await page.keyboard.up('ShiftLeft');
-    reached = await until(page, () => { const g = window.__game; return g.scenes.current?.id === '2_7' && g.cutscenes.playing === '2_7_ending' && g.cutscenes.time > 12.6; }, null, WAIT * 2);
+    reached = await until(page, () => { const g = window.__game; return g.scenes.current?.id === '2_7' && g.cutscenes.playing === '2_7_ending' && g.cutscenes.time > 8.4; }, null, WAIT * 2);
   }
-  report('2.7 ending (the yank, the drop, the loom, the peel, the drain, the side shot)', ok && chasing && reached, await result(), { chasing, reached });
+  report('2.7 ending (the yank, the drop, the loom, the lift, the peel, the drain, the side close-up)', ok && chasing && reached, await result(), { chasing, reached });
   check('no console errors (no compile in cutscenes)', page.errors.length === 0, page.errors.join('\n'));
   await page.close();
 }
@@ -7528,7 +7529,7 @@ async function characterKits(browser) {
   await inPlay(page);
   const CAST = {
     'model.figure': { parts: ['screen_front', 'screen_back'], takes: ['A_SuitedFigure_Idle'] },
-    'model.leah': { parts: ['suit', 'screen_front', 'screen_back'], takes: ['A_Leah_Idle', 'A_Leah_SitStep', 'A_Leah_SoulPull'] },
+    'model.leah': { parts: ['suit', 'screen_front', 'screen_back'], takes: ['A_Leah_Idle', 'A_Leah_SitStep', 'A_Leah_SoulPull', 'A_Leah_Lifted'] },
     'model.leah.home': { parts: [], takes: ['A_LeahHome_Idle', 'A_LeahHome_HoldSelf', 'A_LeahHome_SitCouch'] },
     'model.peter': { parts: ['suit', 'badge', 'screen_front', 'screen_back'], takes: ['A_Peter_Idle', 'A_Peter_SitStep', 'A_Peter_Talk', 'A_Peter_Talk2'] },
     'model.dana': { parts: ['apron'], takes: ['A_Dana_Idle', 'A_Dana_Stir', 'A_Dana_Talk', 'A_Dana_StirTalk'] },
@@ -8290,7 +8291,7 @@ async function titleLoadAndHints(browser) {
     };
   });
   await shot(endPage, 'end-headline.png', { still: true });
-  check('the end screen plays its music (music.endRock); the logo is the biggest element (taller than 3 thanks lines, the thanks line no wider), "Thanks for playing the demo" on one line above it, under the OSD band; the tease small under the logo, title-safe', end && tease.thanksLines === 1 && tease.logoH >= tease.thanks * 3 && tease.thanksW <= tease.logoW && tease.tease <= tease.thanks && tease.teaseSafe && tease.thanksAboveLogo && tease.teaseUnderLogo && tease.inside && tease.clearOfOsd, JSON.stringify(tease));
+  check('the end screen plays its music (music.end.metal); the logo is the biggest element (taller than 3 thanks lines, the thanks line no wider), "Thanks for playing the demo" on one line above it, under the OSD band; the tease small under the logo, title-safe', end && tease.thanksLines === 1 && tease.logoH >= tease.thanks * 3 && tease.thanksW <= tease.logoW && tease.tease <= tease.thanks && tease.teaseSafe && tease.thanksAboveLogo && tease.teaseUnderLogo && tease.inside && tease.clearOfOsd, JSON.stringify(tease));
   await endPage.close();
 
   // 640x480: ambience captions legible; the tuning hint docks top-left (the objective line's corner, clear of the scope)
@@ -8603,8 +8604,8 @@ async function titleNoticeBenchAndEnd(browser) {
     return { black: tEnd !== null && t0 !== null ? +(tEnd - t0).toFixed(2) : null, blackMaxDb: +blackMax.toFixed(1), n, musicMaxDb: +mus.toFixed(1), vol: window.__game.data.scenes.scenes.end.tuning?.musicVolume?.value };
   });
   check(
-    'end: >= 1 s of black, silent at the output after the hush (RMS < -90 dBFS), then the music, lowered (volume <= 0.32, block RMS under -14 dBFS)',
-    end.black >= 1 && end.n > 3 && end.blackMaxDb < -90 && end.musicMaxDb > -60 && end.musicMaxDb < -14 && end.vol <= 0.32,
+    'end: a held breath of black (0.5-1.5 s), silent at the output after the hush (RMS < -90 dBFS), then the metal drop, loud (music.end.metal: block RMS -30..-6 dBFS, under the hit before it)',
+    end.black >= 0.5 && end.black <= 1.5 && end.n >= 2 && end.blackMaxDb < -90 && end.musicMaxDb > -30 && end.musicMaxDb < -6,
     JSON.stringify(end),
   );
   check('no console errors (ui r7, end)', ep.errors.length === 0, ep.errors.join('\n'));
@@ -10013,10 +10014,10 @@ async function nightLastCallFreezeAnywhere(browser) {
 }
 
 /**
- * 1.5 and 1.6, a player who does no chores (FEEL p4r9 #5): idle across the room, the call's waits on
- * the kettle and the locks let go after `choreIdleWait` s (counted from the line before), not the
- * lines' own 12-20 s timeouts, so the warm call has no 20 s holes; the chores are passed (never
- * named again).
+ * 1.5 and 1.6, a player who does no chores (FEEL p4r9 #5; Phase 8, the owner's playtest: "is the
+ * user supposed to hit e to move the conversation along?"): idle across the room, the call never
+ * waits on the kettle or the locks (no line carries a waitFor any more), so the warm call has no
+ * holes; the chores are passed (never named again).
  */
 async function nightIdleChoreWaits(browser) {
   const page = await newPage(browser, 'night-1-5-idle-chores');
@@ -10040,8 +10041,8 @@ async function nightIdleChoreWaits(browser) {
   const r = await page.evaluate(() => { const s = window.__game.scenes.current; return { ...window.__ic, released: s.choreReleases, idle: s.tune.choreIdleWait, obj: window.__game.objectives.current }; });
   const gapTea = r.start['1_5_030_peter'] - r.end['1_5_020_leah'];
   const gapLocks = r.start['1_5_070_peter'] - r.end['1_5_060_leah'];
-  check('1.5 idle, no chores: the call moves on after ~choreIdleWait s on the kettle and the locks (gaps <= 10 s, was 20-24 s); neither chore named again, the window is the objective (FEEL p4r9 #5)',
-    ok && reached && r.released >= 2 && gapTea <= 10 && gapLocks <= 10 && r.obj === '1_5_window' && r.objs.filter((o) => o === '1_5_tea').length <= 1 && !r.objs.slice(r.objs.indexOf('1_5_locks') + 1).includes('1_5_tea'),
+  check('1.5 idle, no chores: the call runs on its own past the kettle and the locks (gaps <= 6 s, no wait on a chore; was 20-24 s, then ~10); neither chore named again, the window is the objective (FEEL p4r9 #5)',
+    ok && reached && gapTea <= 6 && gapLocks <= 6 && r.obj === '1_5_window' && r.objs.filter((o) => o === '1_5_tea').length <= 1 && !r.objs.slice(r.objs.indexOf('1_5_locks') + 1).includes('1_5_tea'),
     JSON.stringify({ gapTea: +gapTea.toFixed(2), gapLocks: +gapLocks.toFixed(2), released: r.released, obj: r.obj, objs: r.objs }));
   check('no console errors (1.5 idle chores)', page.errors.length === 0, page.errors.join('\n'));
   await page.close();
@@ -10407,10 +10408,11 @@ async function nightSkippedChores(browser) {
     }
   });
   const windowObj = await until(page, () => window.__game.objectives.current === '1_5_window', null, WAIT);
-  // the call reaches its window wait ("I didn't." said, Peter's goodnight held)
-  const waits = await until(page, () => window.__k5.includes('1_5_080_leah') && window.__game.dialogue.currentLine === null && window.__game.scenes.current.waitingOn >= 0, null, WAIT * 3);
+  // the call reaches the window's line ("I didn't." said, Peter's goodnight follows on its own: the
+  // call no longer waits there)
+  const waits = await until(page, () => window.__k5.includes('1_5_080_leah') && window.__k5.includes('1_5_090_peter'), null, WAIT * 3);
   const atWindowWait = await page.evaluate(() => window.__game.objectives.current);
-  check('1.5 the kettle skipped: when the call moves on the objective is the locks, then (no tea to pour) the window, never the kettle while the call waits at the window', ok && tea && movedOn && afterKettle === '1_5_locks' && windowObj && waits && atWindowWait === '1_5_window', JSON.stringify({ afterKettle, windowObj, atWindowWait }));
+  check('1.5 the kettle skipped: when the call moves on the objective is the locks, then (no tea to pour) the window, never the kettle while the call is at the window', ok && tea && movedOn && afterKettle === '1_5_locks' && windowObj && waits && atWindowWait === '1_5_window', JSON.stringify({ afterKettle, windowObj, atWindowWait }));
   check('no console errors (1.5 the kettle skipped)', page.errors.length === 0, page.errors.join('\n'));
   await page.close();
 }
@@ -11991,7 +11993,7 @@ async function chaseBasics(browser) {
     await page.keyboard.up('KeyE');
   }
   const vaulted = vFocus && (await until(page, () => { const g = window.__game; return g.player.position.x > 49.9 && !g.chase.traversal.vaulting; }));
-  check('chase: Interact on the barrier (prompt "Vault") hops her over it', vFocus && vaulted, '');
+  check('chase: Interact on the barrier (its prompt) hops her over it', vFocus && vaulted, '');
 
   // 6. the squeeze: a sidestep with the camera rolled, a scrape on the wall, and through
   if (ok) {

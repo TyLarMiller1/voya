@@ -34,7 +34,7 @@ export type AudioSynthName =
   // depotFoley.ts (DEPOT_LEVELS: 2.6)
   | 'peterRing' | 'phoneShutter' | 'badgeBeep' | 'eaterUnfold'
   // chaseFoley.ts (CHASE_FOLEY_LEVELS: 2.7)
-  | 'yankHit' | 'wetTear' | 'riseWhine' | 'heartSlow' | 'eaterHum' | 'soulStatic'
+  | 'yankHit' | 'wetTear' | 'riseWhine' | 'heartSlow' | 'eaterHum' | 'soulStatic' | 'endHit' | 'leahScream' | 'metalDrop'
   // takingFoley.ts (TAKING_LEVELS: P.1's set piece)
   | 'motherScream' | 'fatherCry' | 'struggle' | 'nails' | 'dragBody' | 'doorSlam' | 'bodyFall' | 'hushBreath';
 /**

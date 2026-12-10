@@ -1097,7 +1097,7 @@
       "vary": { "rate": 0.05, "gain": 1.5 },
       "placeholder": { "kind": "synth", "synth": "photoTouch" }
     },
-    "model.apt.phone": { "type": "model", "src": "models/props/SM_Apt_Phone.glb", "placeholder": { "shape": "box", "size": [0.046, 0.019, 0.112], "color": "#2a2c2e" } },
+    "model.apt.phone": { "type": "model", "src": "models/props/SM_Apt_Phone.glb", "placeholder": { "shape": "box", "size": [0.07, 0.0085, 0.146], "color": "#16181a" } },
     "model.apt.tea_mug": { "type": "model", "src": "models/props/SM_Apt_TeaMug.glb", "placeholder": { "shape": "box", "size": [0.09, 0.095, 0.09], "color": "#8a8478" } },
     "sfx.apt.kettle.on": { "type": "audio", "src": null, "bus": "sfx", "vary": { "rate": 0.04, "gain": 1 }, "placeholder": { "kind": "synth", "synth": "switchClick" } },
     "sfx.apt.kettle.boil": { "type": "audio", "src": null, "bus": "sfx", "placeholder": { "kind": "synth", "synth": "kettleBoil" } },
@@ -1287,6 +1287,9 @@
     "sfx.2_7.whine": { "type": "audio", "bus": "sfx", "src": null, "placeholder": { "kind": "synth", "synth": "riseWhine"} },
     "sfx.2_7.heart": { "type": "audio", "bus": "sfx", "src": null, "placeholder": { "kind": "synth", "synth": "heartSlow"} },
     "sfx.2_7.hum": { "type": "audio", "bus": "sfx", "loop": true, "src": null, "placeholder": { "kind": "synth", "synth": "eaterHum"} },
-    "sfx.2_7.drain": { "type": "audio", "bus": "sfx", "loop": true, "src": null, "placeholder": { "kind": "synth", "synth": "soulStatic"} }
+    "sfx.2_7.drain": { "type": "audio", "bus": "sfx", "loop": true, "src": null, "placeholder": { "kind": "synth", "synth": "soulStatic"} },
+    "sfx.2_7.hit": { "type": "audio", "bus": "sfx", "src": null, "placeholder": { "kind": "synth", "synth": "endHit"} },
+    "sfx.2_7.scream": { "type": "audio", "bus": "sfx", "src": null, "placeholder": { "kind": "synth", "synth": "leahScream"} },
+    "music.end.metal": { "type": "audio", "bus": "music", "loop": true, "src": null, "placeholder": { "kind": "synth", "synth": "metalDrop"} }
   }
 }

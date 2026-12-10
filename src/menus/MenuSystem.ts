@@ -110,14 +110,15 @@ export interface EndOptions {
 
 /**
  * End screen steps (seconds from the card opening; the menus' clock, frame(): a hidden tab freezes it):
- * the headline "Thanks for playing the demo" lands on black with the end music's hit (the
- * music starts as the card opens, END_MUSIC.attack 0.12 s; the line cuts in over 0.2 s),
+ * the headline "Thanks for playing the demo" lands on black with the end music's drop (the
+ * music starts as the card opens, END_MUSIC.attack; the line cuts in over 0.2 s),
  * then the logo under it, then the tease line and the buttons, which only act from `armed`
  * on (a key still held from play, or one mashed through the black, never picks for the
- * player). Opacity transitions: REDUCE FLASHING keeps them. Timed to 2.7's shot list: the thanks
- * with the rock at 0:18, the logo at 0:22 (four seconds on), the buttons a beat after it.
+ * player). Opacity transitions: REDUCE FLASHING keeps them. Timed to the drop's bars (chaseFoley
+ * METAL_BPM 200: a bar is 1.2 s): the thanks on the downbeat, the logo two bars on, the buttons
+ * on the fourth bar's crash.
  */
-export const END_TIMING = { thanks: 0.06, logo: 4.0, buttons: 5.2, armed: 5.4 } as const;
+export const END_TIMING = { thanks: 0.03, logo: 2.4, buttons: 4.8, armed: 5.0 } as const;
 
 /** Seconds the title card's copy takes to step out once play has started (MenuSystem.hide), and the longest it may stay. */
 export const GHOST_OUT = 0.6;

@@ -1014,6 +1014,45 @@
     "Note": "the cold high-bay's pool by the locker room"
   },
   {
+    "Name": "2_6__office_door_pool__0",
+    "OwnerKind": "scene",
+    "Owner": "2_6",
+    "Id": "office_door_pool",
+    "Variant": "",
+    "Quad": 0,
+    "Color": "#ffb066",
+    "Opacity": 0.34,
+    "Falloff": "radial",
+    "Location": {
+      "X": 2145,
+      "Y": 2875,
+      "Z": 1.4
+    },
+    "SizeCm": {
+      "X": 340,
+      "Y": 320
+    },
+    "Normal": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Up": {
+      "X": 1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Brightness": 1,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0.3,
+    "Note": "the office door lamp on the concrete in front of it: the way to the manifests reads from across the hall"
+  },
+  {
     "Name": "2_6__bay_pool__0",
     "OwnerKind": "scene",
     "Owner": "2_6",
@@ -1059,7 +1098,7 @@
     "Id": "phone_glow",
     "Variant": "",
     "Quad": 0,
-    "Color": "#b4e08c",
+    "Color": "#cfe0ff",
     "Opacity": 0.4,
     "Falloff": "radial",
     "Location": {
@@ -5302,6 +5341,123 @@
     "AtlasCell": -1,
     "FogFloor": 0.5,
     "Note": "the shop's light in the open door, turned to the corner: the lit doorway Okoye stands in when he shouts"
+  },
+  {
+    "Name": "chase_route__gap_pool__night__0",
+    "OwnerKind": "set",
+    "Owner": "chase_route",
+    "Id": "gap_pool",
+    "Variant": "night",
+    "Quad": 0,
+    "Color": "#ffb060",
+    "Opacity": 0.5,
+    "Falloff": "radial",
+    "Location": {
+      "X": -2960,
+      "Y": 1230,
+      "Z": 16.4
+    },
+    "SizeCm": {
+      "X": 640,
+      "Y": 340
+    },
+    "Normal": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Up": {
+      "X": 1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Brightness": 1,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
+    "Note": "chase_gap_lamp's pool on the footway at the cut in the fence, through it onto the lot, and at the foot of the wall's notch: the way on is the lit way"
+  },
+  {
+    "Name": "chase_route__gap_pool__night__1",
+    "OwnerKind": "set",
+    "Owner": "chase_route",
+    "Id": "gap_pool",
+    "Variant": "night",
+    "Quad": 1,
+    "Color": "#ffb060",
+    "Opacity": 0.5,
+    "Falloff": "radial",
+    "Location": {
+      "X": -3300,
+      "Y": 1260,
+      "Z": 16.4
+    },
+    "SizeCm": {
+      "X": 500,
+      "Y": 420
+    },
+    "Normal": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Up": {
+      "X": 1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Brightness": 0.85,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
+    "Note": "chase_gap_lamp's pool on the footway at the cut in the fence, through it onto the lot, and at the foot of the wall's notch: the way on is the lit way"
+  },
+  {
+    "Name": "chase_route__gap_pool__night__2",
+    "OwnerKind": "set",
+    "Owner": "chase_route",
+    "Id": "gap_pool",
+    "Variant": "night",
+    "Quad": 2,
+    "Color": "#ffb060",
+    "Opacity": 0.5,
+    "Falloff": "radial",
+    "Location": {
+      "X": -3450,
+      "Y": 1540,
+      "Z": 16.5
+    },
+    "SizeCm": {
+      "X": 320,
+      "Y": 360
+    },
+    "Normal": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Up": {
+      "X": 1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Brightness": 0.6,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
+    "Note": "chase_gap_lamp's pool on the footway at the cut in the fence, through it onto the lot, and at the foot of the wall's notch: the way on is the lit way"
   },
   {
     "Name": "chase_route__cordon_beacon__night__0",

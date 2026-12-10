@@ -30,6 +30,7 @@ export const SETTING_ROWS: readonly SettingRow[] = [
   choice('crouchMode', SETTING_ENUMS.crouchMode),
   choice('cameraMotion', [0, 0.5, 1]),
   toggle('reduceFlashing'),
+  toggle('objectiveShown'),
   toggle('subtitles'),
   choice('subtitleSize', SETTING_ENUMS.subtitleSize),
   range('subtitleBackground'),

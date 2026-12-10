@@ -39,9 +39,10 @@ import { ChoreIdleClock, checkLock, locksDone, newRoutine, nextStep, NIGHT_LOCKS
  *    sounds, one round), the tea (`<id>_pour` on mark `apt_mug` once it has boiled: the
  *    pour, the tea's surface in the mug, its steam), the window (trigger box `<id>_window`
  *    in front of it and a look down at the street: the camera's forward within
- *    `windowDot` of the scene's `windowTarget()`; flag `<id>_window_seen`). The call waits
- *    on these flags (dialogue.json `waitFor`), so Peter's narration walks with her round the
- *    flat. The window's hint ("Look down at the street.", ui.json hints `night_window`)
+ *    `windowDot` of the scene's `windowTarget()`; flag `<id>_window_seen`). The call never
+ *    waits on these (Phase 8, the owner's playtest: no line of 1.5 / 1.6 carries a `waitFor`;
+ *    the chores are hers to do or leave while Peter talks, `callSteps()` names the step each
+ *    line moves the routine on to). The window's hint ("Look down at the street.", ui.json hints `night_window`)
  *    re-arms when she has had the window objective `windowHintAfter` s without looking. At the
  *    glass, looking down within `windowLeanDot` of it, she leans in: the view eases to
  *    `windowLeanFov` (player.fovTarget, `windowLeanRate`) and her eye over the radiator toward the
@@ -96,6 +97,7 @@ const _glass = new THREE.Box3();
 const GLASS_SLACK = 0.08;
 /** The window's hint waits while her look is already this far down (rad, about -20 deg). */
 const HINT_PITCH = -0.35;
+const NO_STEPS: readonly { line: string; step: NightStep }[] = [];
 
 /** A thumb turn tried: a twist that holds and springs back (a = seconds since the try); as 1.1. */
 function twist(a: number): number {
@@ -156,6 +158,8 @@ export abstract class NightApartmentScene extends BaseScene {
   private lookHeldT = 0;
   private lastStep: NightStep | null = null;
   /**
+   * (History: until Phase 8 the call waited on the chores; no line does now, see `callSteps()`.
+   * This path stays for a line that data gives a waitFor again.)
    * The call's lines that wait on a chore (waitFor `<id>_kettle_on` / `_locks_done` /
    * `_window_seen`, dialogue.json `<id>_call`), the line before each and the routine step it
    * names. While the call waits on one his walk comes up on the line (never dead air); when the
@@ -401,6 +405,7 @@ export abstract class NightApartmentScene extends BaseScene {
       // the subclass's beat first (1.6's hush takes the objective down before the routine moves on)
       this.onCallLine(ctx, id);
       this.choreLineWait(ctx, id);
+      this.callMovesOn(ctx, id);
     });
     this.enterNight(ctx);
   }
@@ -436,6 +441,28 @@ export abstract class NightApartmentScene extends BaseScene {
       }
     }
     if (moved && r.answered) this.refreshObjective(ctx);
+  }
+
+  /**
+   * The call runs on its own (Phase 8, the owner: "is the user supposed to hit e to move the
+   * conversation along?": no line of 1.5 / 1.6 waits on a chore any more, so the waiters above are
+   * empty unless data gives a line a waitFor again). The routine still moves on with the call: when
+   * a line of `callSteps()` starts, every chore before its step is passed, so the objective names
+   * what fits the moment (the kettle, then the locks, then the window) and never a chore the talk
+   * has left behind. The chores are hers to do or not.
+   */
+  private callMovesOn(ctx: GameContext, id: string): void {
+    const steps = this.callSteps();
+    for (let i = 0; i < steps.length; i++) {
+      if (steps[i].line !== id) continue;
+      passBefore(this.routine, steps[i].step);
+      if (this.routine.answered) this.refreshObjective(ctx);
+    }
+  }
+
+  /** The call's lines at which the routine moves on to a step (callMovesOn); the subclass's table. */
+  protected callSteps(): readonly { line: string; step: NightStep }[] {
+    return NO_STEPS;
   }
 
   /** The window's hint is not re-armed (1.6: once the call has broken and she freezes there is nothing to teach). */

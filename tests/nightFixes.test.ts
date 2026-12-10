@@ -170,12 +170,13 @@ describe('1.7: Jump 2 always comes', () => {
   });
 });
 
-describe('1.5 / 1.6: the kettle wait is short', () => {
-  it('Peter waits at most 12 s for the kettle', () => {
+describe('1.5 / 1.6: Peter does not wait for the kettle', () => {
+  it('his next line comes on its own, a few seconds on', () => {
     for (const id of ['1_5_030_peter', '1_6_030_peter']) {
       const seq = Object.values(D.sequences).find((q) => q.lines.some((l) => l.id === id))!;
       const line = seq.lines.find((l) => l.id === id)!;
-      expect(line.waitFor?.timeout).toBeLessThanOrEqual(12);
+      expect(line.waitFor).toBeUndefined();
+      expect(line.delay).toBeLessThanOrEqual(4);
     }
   });
 });

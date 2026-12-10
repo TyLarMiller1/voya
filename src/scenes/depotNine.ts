@@ -280,7 +280,7 @@ export default class DepotNine extends BaseScene {
         case 'exit':
           return exit;
         case 'lamp':
-          return p.name === 'hb_bay' ? dead : p.name === 'hb_lockers' ? cold : p.name === 'desk_lamp' || p.name === 'bay_light' ? warm : sodium;
+          return p.name === 'hb_bay' ? dead : p.name === 'hb_lockers' ? cold : p.name === 'desk_lamp' || p.name === 'bay_light' || p.name === 'office_light' ? warm : sodium;
         default:
           return undefined;
       }
@@ -944,5 +944,5 @@ const TUNING: [string, number][] = [
   ['officeDoorDeg', 92], ['officeDoorSeconds', 1.3], ['lockerDeg', 105], ['lockerSeconds', 0.8], ['noteHold', 5.0], ['noteAway', 2.5],
   ['photoRaise', 1.0], ['manifestRead', 3.4], ['photoLook', -38], ['photoLookRate', 3.0],
   ['ringAfter', 4.0], ['ringRestoreAfter', 2.5], ['ringCaptionEvery', 6.4], ['phoneNear', 5.0],
-  ['silenceBeat', 2.0], ['eaterFace', 2.05], ['endBlack', 1.5], ['torchOpacity', 0.07], ['phoneScale', 1.4],
+  ['silenceBeat', 2.0], ['eaterFace', 2.05], ['endBlack', 1.5], ['torchOpacity', 0.07], ['phoneScale', 1.15],
 ];

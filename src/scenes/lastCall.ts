@@ -9,6 +9,7 @@ import { SPEAKER_REF_DISTANCE, SPEAKER_ROLLOFF } from '../dialogue/DialogueSyste
 import * as THREE from 'three';
 
 const _ear = new THREE.Vector3();
+const CALL_STEPS: readonly { line: string; step: NightStep }[] = [{ line: '1_6_030_peter', step: 'locks' }];
 const _eye = new THREE.Vector3();
 
 /**
@@ -22,7 +23,7 @@ const _eye = new THREE.Vector3();
  * 1.5's shot under a different card ("Several nights later."). The call (dialogue.json
  * `1_6_call`, on speaker, `hangUp: false`), beat by beat (the line ids drive this scene,
  * onCallLine):
- *  - 010-030: the same narration (030 waits on the kettle, as 1.5's does).
+ *  - 010-030: the same narration (no line waits on a chore: the call runs on its own).
  *  - 040, "[Silence on the line ...]": his suit's static comes up on the line
  *    (`sfx.line.static` through the phone's loudspeaker, `lineStatic`), his footsteps a little
  *    louder in the quiet (`lineStepsSilence`), the room's beds start down (`bedsSilence`). The
@@ -168,6 +169,11 @@ export default class LastCall extends NightApartmentScene {
       return;
     }
     super.refreshObjective(ctx, quiet);
+  }
+
+  /** The routine moves on with the talk: the locks from his second line (the hush and "Hang on." take over after). */
+  protected override callSteps(): readonly { line: string; step: NightStep }[] {
+    return CALL_STEPS;
   }
 
   private playAtPhone(id: string, volume: number, loop = false): AudioHandle {

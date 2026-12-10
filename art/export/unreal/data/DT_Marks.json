@@ -2857,7 +2857,7 @@
       "Y": 0,
       "Z": 0
     },
-    "Note": "the suited figure in the middle of the empty road below her window, standing on the street lamp's long reflection in the wet asphalt (sets.json apartment glow street_wet), face up at her window (shown unseen in the call's second half, gone when it ends); a dark shape on the light with its chest screen the brightest cold thing in the street: leaning in at the glass (windowLeanFov 32, the lean to windowLeanGap short of the pane) it stands about 40 px tall at 320x240 (FEEL p4r3 #1: on the far pavement it was 2.5 px)"
+    "Note": "the suited figure in the middle of the empty road below her window, standing on the street lamp's long reflection in the wet asphalt (sets.json apartment glow street_wet), face up at her window (shown unseen in the call's second half, gone when it ends); a dark shape on the light with its chest screen the brightest cold thing in the street: leaning in at the glass (windowLeanFov, the lean to windowLeanGap short of the pane) it stands about 40 px tall at 320x240 (FEEL p4r3 #1: on the far pavement it was 2.5 px)"
   },
   {
     "Name": "1_6__leah_couch",
@@ -5171,7 +5171,7 @@
       "Y": 0,
       "Z": 0
     },
-    "Note": "Leah flat on her back at the catch (A_Leah_SoulPull: her hips on the mark, head away from the light), the side shot's body"
+    "Note": "Leah flat on her back at the catch, where the grab drops her (her feet for the fall; the first shot of 2_7_ending is from here); the side close-up's body is at ending_leah_lifted"
   },
   {
     "Name": "2_7__ending_eater",
@@ -5197,16 +5197,16 @@
       "Y": 0,
       "Z": 0
     },
-    "Note": "the eater straddling her, facing her head: its opened face right over hers (A_SoulEater_Loom, then PeelOpen)"
+    "Note": "the eater over her, facing her head (A_SoulEater_Loom); it stands and hauls her up off the road by the arms (A_SoulEater_Lift), then its face opens a foot from hers (A_SoulEater_LiftPeel)"
   },
   {
     "Name": "2_7__ending_fill",
     "Scene": "2_7",
     "Mark": "ending_fill",
     "Location": {
-      "X": 4150,
-      "Y": 4795,
-      "Z": 85
+      "X": 4192.2,
+      "Y": 4766.7,
+      "Z": 235.9
     },
     "Yaw": 180,
     "MeshYaw": 90,
@@ -5223,7 +5223,33 @@
       "Y": 0,
       "Z": 0
     },
-    "Note": "the side shot's fill (theChase.ts: the beacon light moved here on the cut, cold and steady, tuning sideFill / sideFillReach): low on the camera's side of her face, the maw's light over her the key"
+    "Note": "the side close-up's fill (theChase.ts: the beacon light moved here on the cut, cold and steady, tuning sideFill / sideFillReach): on the camera's side of the two faces, a little above them; the maw's light between them is the key"
+  },
+  {
+    "Name": "2_7__ending_leah_lifted",
+    "Scene": "2_7",
+    "Mark": "ending_leah_lifted",
+    "Location": {
+      "X": 4124.5,
+      "Y": 4717.7,
+      "Z": 49
+    },
+    "Yaw": -45.1348,
+    "MeshYaw": -135.1348,
+    "HasFace": true,
+    "FaceLocation": {
+      "X": 4166.9,
+      "Y": 4675.1,
+      "Z": 49
+    },
+    "Model": "model.leah",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": "Leah held off the ground at the end (A_Leah_Lifted: this is her root, 0.34 m up, 0.6 m in front of the eater at ending_eater, facing it): its hands on her upper arms (A_SoulEater_Lift / LiftPeel), her face a foot (0.3 m) from its opened one; cutscene 2_7_ending's lifted, stare and side cameras are set from it"
   },
   {
     "Name": "2_7__window_suit_her_w",

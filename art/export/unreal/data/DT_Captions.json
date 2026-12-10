@@ -1162,7 +1162,7 @@
   {
     "Name": "sfx.2_7.tear",
     "Text": "[Wet tearing]",
-    "Seconds": 3,
+    "Seconds": 2,
     "Priority": "threat",
     "OncePerScene": false,
     "CooldownSeconds": 0
@@ -1170,7 +1170,7 @@
   {
     "Name": "sfx.2_7.whine",
     "Text": "[A rising whine]",
-    "Seconds": 3.5,
+    "Seconds": 2,
     "Priority": "threat",
     "OncePerScene": false,
     "CooldownSeconds": 0
@@ -1178,7 +1178,7 @@
   {
     "Name": "sfx.2_7.heart",
     "Text": "[Heartbeat slowing]",
-    "Seconds": 4,
+    "Seconds": 1.5,
     "Priority": "info",
     "OncePerScene": false,
     "CooldownSeconds": 0
@@ -1197,6 +1197,22 @@
     "Seconds": 3,
     "Priority": "info",
     "OncePerScene": true,
+    "CooldownSeconds": 0
+  },
+  {
+    "Name": "sfx.2_7.hit",
+    "Text": "[A deafening crack]",
+    "Seconds": 1.2,
+    "Priority": "threat",
+    "OncePerScene": false,
+    "CooldownSeconds": 0
+  },
+  {
+    "Name": "sfx.2_7.scream",
+    "Text": "[Leah screams]",
+    "Seconds": 2.6,
+    "Priority": "threat",
+    "OncePerScene": false,
     "CooldownSeconds": 0
   }
 ]

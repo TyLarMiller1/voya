@@ -348,7 +348,7 @@ p2__closetOpenTime,p2,closetOpenTime,1.3,s,over this
 1_5__bedRoom,1_5,bedRoom,0.08,ratio,room air bed (linear)
 1_5__steamKettle,1_5,steamKettle,1,ratio,the kettle's steam at the boil
 1_5__steamMug,1_5,steamMug,0.45,ratio,the tea's steam
-1_5__windowLeanFov,1_5,windowLeanFov,32,deg,"at the window looking down at the street she leans in: the view eases to this vertical FOV (65 her own), so the figure in the road reads (FEEL p4r3 #1: at 52 it was 2.5 px tall at 320x240)"
+1_5__windowLeanFov,1_5,windowLeanFov,54,deg,"at the window looking down at the street she leans in: the view eases to this vertical FOV (65 her own): a lean, not a zoom (the owner, Phase 8: 32 zoomed too much; it was set for the 320x240 picture, and at the display's resolution the figure in the road reads without it)"
 1_5__windowLeanDolly,1_5,windowLeanDolly,30,cm,the least her eye goes over the radiator toward the glass as she leans (and a quarter of it down; player.leanTarget): right at the glass she still leans this much
 1_5__windowLeanReach,1_5,windowLeanReach,140,cm,"the most it goes: from the back of the window box her eye is carried to windowLeanGap short of the pane, so the road under the window clears the sill from anywhere the box admits her (FEEL p4r4 #1: from 1.3 m back the sill hid it and the look never counted)"
 1_5__windowLeanGap,1_5,windowLeanGap,30,cm,how far short of the pane's room face the lean stops her eye
@@ -372,7 +372,8 @@ p2__closetOpenTime,p2,closetOpenTime,1.3,s,over this
 1_5__fridgeStop,1_5,fridgeStop,2.2,s,after she sees it the fridge's compressor cuts out: the room goes quieter
 1_5__figureScreenGain,1_5,figureScreenGain,1.5,ratio,"the figure's chest and back static, its own bright copy: a lit box in the lamp's pool that reads from three floors up (FEEL p4r1 #2)"
 1_5__figureFrameRate,1_5,figureFrameRate,1.6,Hz,"leaning in on the figure, how fast her look eases to frame it (street_look) in the upper middle of the view (1/s of the remaining angle; never a lock)"
-1_5__figureFrameDeg,1_5,figureFrameDeg,17,deg,"the framing eases her look only while her view is within this of street_look: about half the leaned-in view (windowLeanFov 32), so whenever the figure is in the picture"
+1_5__figureFrameDeg,1_5,figureFrameDeg,17,deg,"the framing eases her look only while her view is within this of street_look: about half the leaned-in view, so whenever the figure is in the picture"
+1_5__figureLingerHold,1_5,figureLingerHold,2.2,s,"the call over before she looked out (the call no longer waits on the window: Phase 8): the figure stays in the road, the objective names the window, and once she has seen it (windowSeenHold) it is held this long before the lamp stutters and it is gone"
 1_6__ringDelay,1_6,ringDelay,2.2,s,"the opening's glide lands, then this long before the phone rings on the table"
 1_6__ringAgainAfter,1_6,ringAgainAfter,10,s,"his call left to ring out (dialogue.json ring.maxRings 4, FEEL p4r10 #9: it rang forever): the phone goes dark, Phone still calls him back, and he rings again this long after"
 1_6__windowDot,1_6,windowDot,0.965,ratio,the window counts when her view is within this dot of the street target (about 15 deg)
@@ -382,7 +383,7 @@ p2__closetOpenTime,p2,closetOpenTime,1.3,s,over this
 1_6__bedRoom,1_6,bedRoom,0.08,ratio,room air bed (linear)
 1_6__steamKettle,1_6,steamKettle,1,ratio,the kettle's steam at the boil
 1_6__steamMug,1_6,steamMug,0.45,ratio,the tea's steam
-1_6__windowLeanFov,1_6,windowLeanFov,52,deg,"at the window looking down at the street she leans in: the view eases to this vertical FOV (65 her own), so the pavement under the lamp reads"
+1_6__windowLeanFov,1_6,windowLeanFov,58,deg,"at the window looking down at the street she leans in: the view eases to this vertical FOV (65 her own), a lean, not a zoom (Phase 8: 52 before)"
 1_6__windowLeanDolly,1_6,windowLeanDolly,30,cm,as in 1.5: the least her eye goes over the radiator toward the glass while she leans (player.leanTarget)
 1_6__windowLeanReach,1_6,windowLeanReach,140,cm,"as in 1.5: the most it goes, carried to windowLeanGap short of the pane from the back of the window box"
 1_6__windowLeanGap,1_6,windowLeanGap,30,cm,how far short of the pane's room face the lean stops her eye
@@ -656,7 +657,7 @@ p2__closetOpenTime,p2,closetOpenTime,1.3,s,over this
 2_6__eaterFace,2_6,eaterFace,205,cm,the eater's face over its feet: her look rises to it
 2_6__endBlack,2_6,endBlack,1.5,s,the black after the eater before the next scene
 2_6__torchOpacity,2_6,torchOpacity,0.07,ratio,a guard's torch beam's opacity
-2_6__phoneScale,2_6,phoneScale,1.4,ratio,"Peter's phone on the floor, scaled up from the apartment's so its body reads at 320x240 from where she stands (a 13 cm handset is a few pixels at 1.7 m)"
+2_6__phoneScale,2_6,phoneScale,1.15,ratio,"Peter's phone on the floor (a 2017 smartphone, the same slab as Leah's), a little over life size so its lit screen reads from where she stands"
 2_7__startDelay,2_7,startDelay,0.5,s,the entry to the eater coming out of the dark behind her (the chase start)
 2_7__rainOpacity,2_7,rainOpacity,0.26,ratio,the rain's streaks: heavier than 1.3's drizzle
 2_7__rainVolume,2_7,rainVolume,0.2,ratio,the rain bed
@@ -681,8 +682,8 @@ p2__closetOpenTime,p2,closetOpenTime,1.3,s,over this
 2_7__shoutFovRate,2_7,shoutFovRate,2.5,Hz,"the push's ease (1/s, exponential)"
 2_7__shoutLook,2_7,shoutLook,1.6,s,"the shout turns her head: her look eased toward his door over this, in and out, never a lock (not when she is looking back at the eater)"
 2_7__shoutLookRate,2_7,shoutLookRate,3.5,Hz,how hard the look eases toward his door at the middle of shoutLook (1/s)
-2_7__sideRain,2_7,sideRain,0.3,ratio,"the side shot: the rain's opacity at this share of rainOpacity (the pair is the shot, not the weather)"
-2_7__sideFill,2_7,sideFill,1.6,ratio,the side shot's fill on her face: the beacon light's intensity once moved to mark ending_fill
+2_7__sideRain,2_7,sideRain,0.3,ratio,"the side close-up: the rain's opacity at this share of rainOpacity (the two faces are the shot, not the weather)"
+2_7__sideFill,2_7,sideFill,2.2,ratio,the side shot's fill on her face: the beacon light's intensity once moved to mark ending_fill
 2_7__sideFillReach,2_7,sideFillReach,300,cm,"its reach (her face and the eater's underside, not the street)"
 2_7__yankMin,2_7,yankMin,2.6,s,the shout to the earliest grab (she gets her steps toward the light)
 2_7__yankMax,2_7,yankMax,3.2,s,"the latest grab, wherever she is (0:03 on the shot list)"
@@ -699,8 +700,12 @@ p2__closetOpenTime,p2,closetOpenTime,1.3,s,over this
 2_7__wispRise,2_7,wispRise,1.4,s,one wisp from her mouth to its face
 2_7__wispCount,2_7,wispCount,7,count,wisps in the air at once
 2_7__blackHush,2_7,blackHush,0.05,s,the hard cut: every bus to silence this fast
-end__black,end,black,1.15,s,"black before the end screen (the spec's hard cut): after the hush, a full second of true silence (every bus and the reverb return at 0, no room tone)"
+2_7__hitVolume,2_7,hitVolume,1,ratio,"sfx.2_7.hit on the cut to the side close-up (played round the gameplay ceiling, like a sting): with her scream the loudest moment of the demo"
+2_7__screamVolume,2_7,screamVolume,1,ratio,"sfx.2_7.scream, her scream on that cut, cut dead by the black"
+2_7__hitJolt,2_7,hitJolt,0.5,ratio,"the static jolt on the picture at the cut, gone in 0.5 s (a third with REDUCE FLASHING)"
+2_7__jawOpen,2_7,jawOpen,1,ratio,"her jaw in the side close-up: wide open, screaming"
+end__black,end,black,0.6,s,"black before the end screen (the hard cut): after the hush about half a second of true silence (every bus and the reverb return at 0), the breath between 2.7's scream and the drop"
 end__hush,end,hush,0.12,s,"how fast the last scene's tails (reverb, breath, a ringing one-shot) are taken to silence as the black starts"
-end__musicVolume,end,musicVolume,0.3,ratio,"music.endRock on the music bus: 5 dB under the cutscene bed row it used to sit at, so it does not arrive 15 dB over the back step"
-end__musicAttack,end,musicAttack,0.12,s,"the end music's attack: it lands as a hit with the thanks line, not a swell"
+end__musicVolume,end,musicVolume,0.9,ratio,"music.end.metal on the music bus: the drop that hits with the end card after the black (Phase 8, the owner: a hardcore metal drop into the thanks); about S -18 LUFS at the output, under 2.7's hit and scream"
+end__musicAttack,end,musicAttack,0.005,s,"the end music's attack: it lands as a hit with the thanks line, not a swell"
 end__musicRelease,end,musicRelease,1.6,s,the end music fades over this as the player picks PLAY AGAIN or MAIN MENU

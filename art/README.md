@@ -235,7 +235,7 @@ a scene that wants live static applies the static material to it itself (P.1: `l
 `paint_housing`, `paint_webbing`, the Halcyon decals); `build_fp_arms.py`'s TakeSuit grips its
 chest unit at the centre the script prints (`HUNG_SUIT_CHEST` there: keep them in step).
 `props/build_night_props.py` (propkit, ~1 s) builds the pieces the 1.5-1.7 night routine moves, on one
-128 px atlas `T_AptNightProps_D` (AO in vertex colour): `SM_Apt_Phone`, Leah's candybar phone face up
+128 px atlas `T_AptNightProps_D` (AO in vertex colour): `SM_Apt_Phone`, Leah's smartphone (2017: a slim glass slab) face up
 on the coffee table (the same phone as the first-person rig's; `emit_screen` the LCD quad, UV 0..1,
 where `src/scenes/apartmentNight/tablePhone.ts` draws the call; `SOCKET_Speaker` the grille the
 speakerphone call is heard from: `dialogue.speakerSource`, an Audio Component there in Unreal) and

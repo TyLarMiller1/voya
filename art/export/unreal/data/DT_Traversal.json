@@ -39,16 +39,16 @@
     "Point": "lot_wall",
     "Kind": "vault",
     "Location": {
-      "X": -3450,
+      "X": -3350,
       "Y": 1660,
       "Z": 15
     },
     "Yaw": 90,
-    "WidthCm": 100,
+    "WidthCm": 300,
     "DepthCm": 30,
-    "HeightCm": 85,
+    "HeightCm": 120,
     "Interact": "2_7_vault",
-    "Note": "the lot's party wall knocked down to 0.85 m at the notch (SM_LotWall LOT_NOTCH): push on into it (a run, a walk, winded) or Interact"
+    "Note": "the lot's party wall (SM_LotWall: 1.0-1.2 m, knocked down to 0.85 m at the notch, z 34.5): she gets over it anywhere on the stretch facing the cut in the fence (z 32..35; Phase 8, the owner: the vault was hard to find when only the 1 m notch took her), pushing on into it (a run, a walk, winded) or Interact at the notch; south of z 35 the covered car is against its far side"
   },
   {
     "Name": "2_7__fence_torn",

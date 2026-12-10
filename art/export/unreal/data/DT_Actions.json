@@ -3894,6 +3894,28 @@
     "Auto": false
   },
   {
+    "Name": "2_7__2_7_gap__Actions__0",
+    "OwnerTable": "DT_Triggers",
+    "Owner": "2_7__2_7_gap",
+    "List": "Actions",
+    "Index": 0,
+    "Do": "emit",
+    "Id": "",
+    "Flag": "",
+    "ValueIsNumber": false,
+    "BoolValue": false,
+    "NumberValue": 0,
+    "Event": "2_7.gap",
+    "Sequence": "",
+    "Asset": "",
+    "Spawn": "",
+    "FadeOut": -1,
+    "FadeIn": -1,
+    "PayloadJson": "",
+    "On": false,
+    "Auto": false
+  },
+  {
     "Name": "test_call__OnAnswer__0",
     "OwnerTable": "DT_DialogueSequences",
     "Owner": "test_call",
