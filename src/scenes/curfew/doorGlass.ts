@@ -49,6 +49,10 @@ const _p = new THREE.Vector3();
 const _frustum = new THREE.Frustum();
 const _vp = new THREE.Matrix4();
 
+/** The mirror pass's target: a fixed size (a reflection in grimy wired glass needs no more), filtered. */
+export const MIRROR_W = 640;
+export const MIRROR_H = 480;
+
 export class DoorReflection {
   readonly target: THREE.WebGLRenderTarget;
   readonly camera = new THREE.PerspectiveCamera(65, 4 / 3, 0.05, REFLECT_FAR);
@@ -69,8 +73,8 @@ export class DoorReflection {
 
   constructor(width: number, height: number) {
     this.target = new THREE.WebGLRenderTarget(width, height, {
-      minFilter: THREE.NearestFilter,
-      magFilter: THREE.NearestFilter,
+      minFilter: THREE.LinearFilter,
+      magFilter: THREE.LinearFilter,
       depthBuffer: true,
       generateMipmaps: false,
       samples: 0,

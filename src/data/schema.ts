@@ -893,6 +893,11 @@ export interface LightDef {
   offset?: Vec3Tuple;
   flicker?: string;
   variant?: string;
+  /**
+   * The light casts real-time shadows (a shadow map: one pass for a spot or directional light, six
+   * for a point light). One or two per scene: its key light(s). Unreal: Cast Shadows (DT_Lights.CastShadows).
+   */
+  shadow?: boolean;
   note?: string;
 }
 

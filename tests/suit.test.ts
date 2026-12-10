@@ -6,7 +6,7 @@ import { FlickerClock, SUIT, SuitRandom, firstLightBoost, flickerShape, humThrea
 import { threatDb } from '../src/audio/threatCurve';
 import { checkData } from '../src/data/validate';
 import { readGameData, sceneModuleFiles } from '../vite.config';
-import { ps1Fragment } from '../src/rendering/postShader';
+import { postFragment } from '../src/rendering/postShader';
 
 /** Leah's suit overlay (src/suit): its pure rules. */
 describe('suit overlay logic', () => {
@@ -103,12 +103,15 @@ describe('suit data', () => {
     expect(text).toMatch(/"suit" needs "on"/);
   });
 
-  it('the overlay is drawn in the PS1 stage (dithered with the world), only when on', () => {
-    const src = ps1Fragment;
+  it('the overlay is drawn over the developed picture, under the grain, static and fade, only when on', () => {
+    const src = postFragment;
     expect(src).toMatch(/uniform float uSuit;/);
-    expect(src).toMatch(/if \(uSuit > 0\.0\) c = suitBand\(c, cell\);/);
-    // before the dither: the band is part of the 320x240 picture
-    expect(src.indexOf('suitBand(c, cell)')).toBeLessThan(src.lastIndexOf('dither'));
+    expect(src).toMatch(/if \(uSuit > 0\.0\) c0 = suitBand\(c0, suv \* SUIT_GRID\);/);
+    // part of the picture: before the film grain, the suit static, the vignette and the fade
+    const at = src.indexOf('c0 = suitBand(c0');
+    for (const later of ['float grain =', 'if (stc > 0.0)', 'uVignette * S', 'mix(c, uFadeColor, uFade)']) expect(at, later).toBeLessThan(src.indexOf(later));
+    // and in the probe picture too (the smoke's pixel checks read it there)
+    expect(src).toMatch(/if \(uSuit > 0\.0\) p = suitBand\(p, uv \* SUIT_GRID\);/);
   });
 });
 

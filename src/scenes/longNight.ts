@@ -312,7 +312,7 @@ export default class LongNight extends BaseScene {
 
     // the peephole's eye and lens
     const pm = this.mark('apt_peephole');
-    this.peep = new Peephole(this.scene, [pm.pos[0], pm.pos[1], pm.pos[2] + 0.1], ctx.renderer.target.texture.type);
+    this.peep = new Peephole(this.scene, [pm.pos[0], pm.pos[1], pm.pos[2] + 0.1], ctx.renderer.targetType);
 
     // what glows through the walls, and the suit's spill (scenes.json glows)
     const glows = this.def.glows ?? [];

@@ -148,29 +148,33 @@ Payloads (JSON): a `pos` 3-vector becomes `Location` and an `offset` 3-vector be
 | MenuSystem, Hud (`menus/`, `ui/`) | UMG; copy from `ui.json` (export it as a String Table) | Every card shares the grain and scanlines (render the UI before the post pass or add the grain in UMG). |
 | Settings | GameUserSettings subclass | Ranges/enums sanitised on load; `reduceFlashing` honoured by anything that flickers. |
 
-## PS1 look
+## The look (Phase 8: late-PS2 / early-PS3)
 
-- **Render target:** render the scene at 320x240 (a Scene Capture to a 320x240 render target,
-  or *r.ScreenPercentage* with a fixed 320x240 output) and upscale with nearest filtering. No TAA/FXAA
-  (*r.AntiAliasingMethod 0*), no bloom, no motion blur, no lens effects, no Lumen GI on dynamic lights
-  (Gouraud vertex lighting is the look: lights on the PS1 materials use per-vertex shading, see below).
-- **Vertex snap material function** (`MF_PS1VertexSnap`, World Position Offset, from
-  `rendering/ps1Material.ts`): transform to clip space, `ndc = round(ndc * SnapRes) / SnapRes` with
-  `SnapRes = (160, 120)` (whole 320x240 pixels), scaled by `Jitter` (0..1, the PS1 strength setting),
-  back to world; offset = snapped - original.
-- **Affine texture warp:** pass `UV * w` and `w` through custom UVs/vertex interpolators and divide per
-  pixel, blended toward perspective-correct with `k = w ^ (Affine * 0.8)` (pure affine at 1).
-- **Per-vertex lighting:** compute the few point/spot lights in the vertex shader (Custom node or
-  vertex interpolator; the demo uses three's falloff with decay 1.6 and a hard `distance` cutoff), or
-  bake to vertex colour for static props. Nearest texture filtering, no mips, 64-256 px textures.
-- **Post-process material** (`PP_PS1`, from `rendering/postShader.ts`), two stages in one material or two:
-  1. *PS1 GPU:* gamma/brightness, split-tone grade (shadow tint linear (0.006, 0.028, 0.068), `Grade`), `Desaturate`,
-     Bayer 4x4 ordered dither into 15-bit colour (5 bits per channel).
-  2. *VHS + CRT:* tape wobble, line jitter, head-switching noise in the bottom rows, a tracking band
-     that is an occasional event (19 s slots, one band in a slot at odds 0.5 and never two slots
-     running: about one every 75 s, 2.5-5 s long, eased in and out; `TapeDamage` raises the odds and
-     forces it on; REDUCE FLASHING halves it), horizontal `ChromaBleed`, chroma noise, luma grain at 24 Hz, `Scanlines`,
-     `Vignette`, then the suit `Static` (analogue snow, tearing, sync roll) and the fade.
+The 320x240 PS1 stage is gone (owner's direction, Phase 8): no low-resolution target, no vertex
+snap, no affine warp, no 15-bit dither. What follows replaces `MF_PS1VertexSnap` and `PP_PS1`.
+
+- **Resolution:** the display's (the web build: CSS pixels x min(devicePixelRatio, 1.5) x a dynamic
+  render scale 0.5..1, MSAA x4, filtered up). In Unreal: native resolution with dynamic resolution or
+  TSR at a fixed screen percentage; MSAA or TAA either is fine. Still no bloom, no motion blur, no
+  lens effects.
+- **Materials** (`rendering/ps1Material.ts`, `createPS1Material`: the name stays, the patch changed):
+  per-pixel Lambert, textures filtered (trilinear, mips, anisotropy 8) with a faint per-texel detail
+  grain up close (`DETAIL_AMOUNT`), linear distance fog. Three terms of light: the scene's real
+  lights x `DIRECT_GAIN` 1.5; the baked fill (vertex colours from `DT_BakeEmitters`) x `BAKE_GAIN`
+  0.6; and a sky lift, a hemisphere fill from the scene's ambient colour (`setSkyLift`: sky
+  `LIFT_SKY`, ground `LIFT_GROUND`, never under `LIFT_FLOOR`), which is what keeps every scene
+  readable. In Unreal: default lit materials, a Sky Light at the scene's ambient colour for the lift,
+  the bake as vertex colour or lightmaps.
+- **Shadows:** a light row with `DT_Lights.CastShadows` casts (one or two key lights a scene, PCF
+  soft; 1024 px for a spot or the sun, 512 px cube faces for a point light; a dark light draws no
+  map). Every solid lit mesh casts and receives; glass, glows, screens, emissive fittings and `UCX_`
+  hulls do not cast (`lighting.ts prepareShadows`). In Unreal: Cast Shadows on those lights only.
+- **Post-process material** (from `rendering/postShader.ts`, one pass): exposure (`EXPOSURE` 1.7) ->
+  ACES filmic tone mapping -> display gamma -> brightness, split-tone grade (shadow tint linear
+  (0.006, 0.028, 0.068), `Grade`), `Desaturate`, the suit band, tape damage (wobble, line jitter,
+  head switching, the tracking band: only with `TapeDamage`, nothing at rest), `ChromaBleed` (rest
+  0.12), film grain at 24 Hz (`GRAIN` 0.03, display pixels), the suit `Static`, `Scanlines` (rest 0),
+  `Vignette` (rest 0.55), the fade to tape black.
   Scalar parameters with the same names as cutscenes.json `post` params (`desaturate staticAmount
   tapeDamage grade vignette chromaBleed scanlines`) so Sequencer drives them directly; `Static` is a
   sum of owners (each figure adds its share by distance).
@@ -439,7 +443,9 @@ Marks, paths and beats are per scene in scenes.json:
 
 The demo's lights are physical in three.js (r187): a white Lambert surface facing a point or spot
 light at d metres gets illuminance E = I * d^-decay lux and shows luminance E / pi cd/m2, drawn
-1:1 (no exposure, no tone mapping; PS1 strength and the brightness setting at their defaults).
+1:1 before the Phase 8 look (which adds `DIRECT_GAIN` 1.5 on the lights, exposure 1.7 and ACES in the
+post pass: `IntensityUE` is still the pre-gain value, so match the final picture by eye with the
+post-process exposure, not by scaling the rows).
 UE5's point and spot lights fall off with the inverse square, windowed by Attenuation Radius with
 the same (1 - (d/r)^4)^2 window as three's `distance`, so one candela value matches the demo
 exactly at one distance d_ref (`lightIntensityUE` in tools/export-unreal/convert.mjs):

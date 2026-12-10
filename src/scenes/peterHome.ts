@@ -608,6 +608,9 @@ export default class PeterHome extends BaseScene {
     this.lampDef = defs?.find((d) => d.id === 'lamp') ?? null;
     const made = this.addLights(defs);
     for (const k of ['window', 'table', 'kitchen', 'lamp'] as const) this.lights[k] = (made.get(k) as THREE.PointLight) ?? this.addPointLight([0, 2, 0], '#000000', 0, 1);
+    // the evening's key is the table's shade: the window's daylight casts only by day (2.1); one
+    // point light's six faces are this scene's whole shadow budget
+    this.lights.window.castShadow = false;
   }
 
   /** Steam off the stew pot: a few dithered glow cards rising and thinning out. */

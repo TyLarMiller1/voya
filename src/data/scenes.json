@@ -36,7 +36,7 @@
       },
       "reverb": "room",
       "lights": [
-        {"id": "bulb", "type": "spot", "color": "#ffa04a", "intensity": 55, "pos": [0.3, 2.4, -0.45], "range": 5, "target": [0.3, 0, -0.45], "angle": 56.14986392, "penumbra": 0.55, "flicker": "bulb", "note": "the bare bulb under its tin shade: a short cone, an island of light; swings with its pendant (the scene moves it), browns out"},
+        {"id": "bulb", "type": "spot", "shadow": true, "color": "#ffa04a", "intensity": 55, "pos": [0.3, 2.4, -0.45], "range": 5, "target": [0.3, 0, -0.45], "angle": 56.14986392, "penumbra": 0.55, "flicker": "bulb", "note": "the bare bulb under its tin shade: a short cone, an island of light; swings with its pendant (the scene moves it), browns out"},
         {"id": "window", "type": "point", "color": "#5c93a6", "intensity": 28, "pos": [-3.8, 2.1, 3.3], "range": 7, "flicker": "street", "note": "cold street light through the barred window, pooling round it"},
         {"id": "tube", "type": "point", "color": "#bfe3d2", "intensity": 9, "pos": [0, 2.3, -7.5], "range": 8.5, "flicker": "tube", "note": "the dying fluorescent batten in the corridor, a little in front of the figure"},
         {"id": "red", "type": "point", "color": "#ff2a1a", "intensity": 4, "pos": [0, 2.1, -17.82], "range": 2.3, "flicker": "pulse", "note": "the red emergency bulkhead over the boarded door: a short reach, a red pool"}
@@ -577,7 +577,7 @@
         "scream": { "sound": "sfx.p1.scream", "pos": [-0.8, 1.5, -0.2], "volume": 3.9, "refDistance": 6, "note": "through the wall (occluded p1 SCREAM_OCCLUSION 0.45): M -8.6 LUFS, ~4 LU over the dialogue, peak -2.2 dBFS" }
       },
       "lights": [
-        {"id": "table", "type": "point", "color": "#ff9a4c", "intensity": 1.4, "pos": [-1.72, 1.08, 0.38], "range": 2.5, "flicker": "candle", "note": "the dinner table's two candles: a second, smaller pool (the dark between it and the barricade's)"},
+        {"id": "table", "type": "point", "shadow": true, "color": "#ff9a4c", "intensity": 1.4, "pos": [-1.72, 1.08, 0.38], "range": 2.5, "flicker": "candle", "note": "the dinner table's two candles: a second, smaller pool (the dark between it and the barricade's)"},
         {"id": "crt", "type": "point", "color": "#a4c6e4", "intensity": 1.2, "pos": [-2.3, 0.74, 1.6], "range": 3.0, "flicker": "tv", "note": "the living room's CRT on the west wall"},
         {"id": "aux", "type": "point", "color": "#ff9a4c", "intensity": 1.7, "pos": [-0.08, 0.62, 0.6], "range": 2.4, "flicker": "beats", "note": "moves with the beats: the opening's key, the barricade candle on the coffee table (warm, low, under the mother's face and in front of the father), then the dresser candle on the walk, then his chest set's cold light at the hold"},
         {"id": "tv", "type": "point", "color": "#a8c8e4", "intensity": 0.55, "pos": [-0.03, 0.09, 0.11], "range": 3.0, "flicker": "tv", "note": "the battery set's glow, in the set's own frame (it rides on the set: on the table, in Leah's hands, in her view)"}
@@ -947,7 +947,7 @@
       ],
       "lights": [
         {"id": "closet_window", "type": "point", "color": "#c0c8cc", "intensity": 1.9, "pos": [-1.35, 1.55, -6.6], "range": 5.5, "note": "dawn through the bedroom window (west): keys the closet doorway"},
-        {"id": "living_window", "type": "spot", "color": "#9fb0c4", "intensity": 7.5, "pos": [0.55, 2.3, 2.85], "target": [-0.02, 0, 0.55], "angle": 26, "penumbra": 0.55, "decay": 1.2, "range": 5.5, "note": "a shaft of cold dawn from the south-east window, down on the two dead sets on the boards (ART r6 #5); the room round it stays dead and warm-dark"},
+        {"id": "living_window", "type": "spot", "shadow": true, "color": "#9fb0c4", "intensity": 7.5, "pos": [0.55, 2.3, 2.85], "target": [-0.02, 0, 0.55], "angle": 26, "penumbra": 0.55, "decay": 1.2, "range": 5.5, "note": "a shaft of cold dawn from the south-east window, down on the two dead sets on the boards (ART r6 #5); the room round it stays dead and warm-dark"},
         {"id": "hall_door", "type": "point", "color": "#b8c0c6", "intensity": 1.3, "pos": [-0.95, 1.5, -2.25], "range": 3.2, "note": "the parents' window through their open door: a grey pool in the hall"},
         {"id": "tv", "type": "point", "color": "#a8c8e4", "intensity": 0.75, "pos": [0, 0, 0], "socket": "model.prop.portable_tv:Light", "range": 2.6, "flicker": "tv", "note": "the set in young Leah's arms: at its Light socket (the faces' key from below)"}
       ],
@@ -1243,7 +1243,7 @@
       },
       "lights": [
         {"id": "sky", "type": "hemisphere", "color": "#aab3b6", "intensity": 1.25, "ground": "#56504a", "note": "flat grey overcast"},
-        {"id": "sun", "type": "directional", "color": "#c8cdcc", "intensity": 0.7, "pos": [-12, 30, 14], "target": [0, 0, -20], "note": "the sun behind the overcast: barely a direction"},
+        {"id": "sun", "type": "directional", "shadow": true, "color": "#c8cdcc", "intensity": 0.7, "pos": [-12, 30, 14], "target": [0, 0, -20], "note": "the sun behind the overcast: barely a direction"},
         {"id": "sign", "type": "point", "color": "#ffb06a", "intensity": 2.2, "pos": [31, 3.295, -52.9], "socket": "okoye_repair:Sign", "offset": [0, -0.5, 1.1], "range": 7, "note": "Okoye's lightbox spilling on the footway"},
         {"id": "window", "type": "point", "color": "#ffb872", "intensity": 1.6, "pos": [30.6, 1.35, -53.25], "range": 4.2, "note": "the shop's lamps through the window and the door: warm on the step, the footway and anyone who stands at the glass"}
       ],
@@ -1652,7 +1652,7 @@
         "door": { "sound": "sfx.shop.door", "pos": [1.85, 1.0, 3.5], "refDistance": 2, "note": "the shop door closing behind her as she comes in (OKOYE_MIX.door)" }
       },
       "lights": [
-        {"id": "window", "type": "spot", "color": "#c4ccd0", "intensity": 44, "pos": [-0.9, 2.6, 4.9], "range": 13, "target": [-0.6, 0.7, -2.2], "angle": 44.69070802, "penumbra": 0.85, "flicker": "dusk", "note": "the daylight: a wide spot outside the glass aimed into the shop (to 13 at dusk, warming)"},
+        {"id": "window", "type": "spot", "shadow": true, "color": "#c4ccd0", "intensity": 44, "pos": [-0.9, 2.6, 4.9], "range": 13, "target": [-0.6, 0.7, -2.2], "angle": 44.69070802, "penumbra": 0.85, "flicker": "dusk", "note": "the daylight: a wide spot outside the glass aimed into the shop (to 13 at dusk, warming)"},
         {"id": "batten", "type": "point", "color": "#d8e0d0", "intensity": 5, "pos": [-1.0, 2.55, 0.15], "range": 6.5, "flicker": "dusk", "note": "the shop's fluorescent batten (x1.5 at dusk)"},
         {"id": "lamp", "type": "point", "color": "#ffb468", "intensity": 1.8, "pos": [-2.06844, 1.3, -2.65016], "socket": "bench_lamp:Light", "range": 2.2, "flicker": "bench", "note": "the bench lamp's warm pool on the bench"},
         {"id": "street_lamp", "type": "point", "color": "#ff9a40", "intensity": 30, "pos": [-8, 6.6, 12.3], "range": 11, "flicker": "dusk", "note": "the lamp across the road whose pool the figure stands in at dusk: off by day, comes on as dusk falls (this is its lit power)"}
@@ -1853,6 +1853,7 @@
         {
           "id": "sign",
           "type": "point",
+          "shadow": true,
           "color": "#ffb06a",
           "intensity": 2.0,
           "pos": [
@@ -1886,6 +1887,7 @@
         {
           "id": "stoop",
           "type": "point",
+          "shadow": true,
           "color": "#ffb66a",
           "intensity": 2.2,
           "pos": [
@@ -5218,6 +5220,7 @@
         {
           "id": "sun",
           "type": "directional",
+          "shadow": true,
           "color": "#c8cdcc",
           "intensity": 0.65,
           "pos": [
@@ -5600,6 +5603,7 @@
         {
           "id": "window",
           "type": "spot",
+          "shadow": true,
           "color": "#5a6ca8",
           "intensity": 6,
           "pos": [
@@ -6548,6 +6552,7 @@
         {
           "id": "window",
           "type": "spot",
+          "shadow": true,
           "color": "#c4ccd0",
           "intensity": 44,
           "pos": [
@@ -6848,6 +6853,7 @@
         {
           "id": "bay_lamp",
           "type": "spot",
+          "shadow": true,
           "color": "#ffb066",
           "intensity": 9,
           "pos": [
@@ -6868,6 +6874,7 @@
         {
           "id": "desk_lamp",
           "type": "point",
+          "shadow": true,
           "color": "#ffc078",
           "intensity": 1.1,
           "pos": [
@@ -8662,7 +8669,7 @@
         {"id": "sky", "type": "hemisphere", "color": "#34465c", "intensity": 0.36, "ground": "#120f0c", "note": "the old night over the streets, after the curfew: cold, low, wet"},
         {"id": "flood", "type": "point", "color": "#ffd9a0", "intensity": 3.2, "pos": [31.0, 4.1, -51.2], "range": 24, "note": "Okoye's two floodlights over his open door (sets.json chase_route chase_flood_*): dimmed at the corner, blazing on the shout (theChase.ts floodIdle / floodBlaze)"},
         {"id": "beacon", "type": "point", "color": "#5a7cff", "intensity": 1.6, "pos": [19.0, 1.5, 24.5], "range": 8, "note": "the police cordon's beacons across Cutler: a slow blue pulse on the wet road (beaconRate; steady under REDUCE FLASHING)"},
-        {"id": "stoop", "type": "point", "color": "#ffb66a", "intensity": 2.2, "pos": [5.9, 3.85, 0.0], "range": 6.0, "note": "the bulb over her building's door where the run starts; at the ending the same light is the pale static deep in the eater's opened head (theChase.ts moves it to the maw: mawLight)"}
+        {"id": "stoop", "type": "point", "shadow": true, "color": "#ffb66a", "intensity": 2.2, "pos": [5.9, 3.85, 0.0], "range": 6.0, "note": "the bulb over her building's door where the run starts; at the ending the same light is the pale static deep in the eater's opened head (theChase.ts moves it to the maw: mawLight)"}
       ],
       "sounds": {
         "siren_west": {"sound": "sfx.siren.distant", "pos": [-60.0, 8.0, 10.0], "volume": 0.26, "refDistance": 30, "loop": true, "note": "a curfew siren far off west, behind her street"},
@@ -8784,7 +8791,7 @@
       "lights": [
         {"id": "sky", "type": "hemisphere", "color": "#6a7c8c", "intensity": 0.7, "ground": "#241f1c", "note": "dawn: a cold blue-grey sky"},
         {"id": "sign", "type": "point", "color": "#ffb06a", "intensity": 3.4, "pos": [31, 3.295, -52.9], "socket": "okoye_repair:Sign", "offset": [0, -0.6, 1.4], "range": 7.5, "flicker": "dip", "note": "Okoye's lightbox over the figure (dips now and then): the warm pool it stands in"},
-        {"id": "lamp", "type": "point", "color": "#ffa24a", "intensity": 5.5, "pos": [27.6, 7.0, -48.95], "socket": "lamp_title:Light", "offset": [0, -0.4, 0], "range": 12, "note": "the street lamp behind the figure: its sodium pool on the road, a rim on the figure's shoulder"}
+        {"id": "lamp", "type": "point", "shadow": true, "color": "#ffa24a", "intensity": 5.5, "pos": [27.6, 7.0, -48.95], "socket": "lamp_title:Light", "offset": [0, -0.4, 0], "range": 12, "note": "the street lamp behind the figure: its sodium pool on the road, a rim on the figure's shoulder"}
       ],
       "glows": [
         {"id": "sign_pool", "color": "#ffb468", "opacity": 0.5, "falloff": "radial", "quads": [{"size": [4.6, 3.2], "pos": [31.9, 0.16, -51.1], "rx": -90}], "note": "the lightbox's warm pool on the wet footway, the figure in it"},

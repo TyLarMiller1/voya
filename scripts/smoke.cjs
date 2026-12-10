@@ -248,9 +248,24 @@ async function testRoomAutostart(browser) {
   await page.waitForFunction(() => window.__game?.scenes.current?.id === 'test_room' && window.__game.state === 'playing', null, { timeout: WAIT });
   await frames(page, 10);
 
-  const info = await page.evaluate(() => ({ problems: window.__game.validate(), size: window.__game.renderer.internalSize }));
+  const info = await page.evaluate(() => {
+    const r = window.__game.renderer;
+    const c = r.webgl.domElement;
+    return {
+      problems: window.__game.validate(), size: { ...r.internalSize }, target: [r.target.width, r.target.height], buffer: [c.width, c.height], view: { ...r.viewRect },
+      scale: r.renderScale, software: r.software, dpr: window.devicePixelRatio, filter: r.target.texture.magFilter === 1006, probe: [r.probeTarget.width, r.probeTarget.height],
+      shadows: r.webgl.shadowMap.enabled, shadowLights: r.shadowInfo.lights,
+    };
+  });
   check('data validates (no errors in /src/data)', info.problems.length === 0, info.problems.join('\n'));
-  check('internal resolution is 320x240', info.size.w === 320 && info.size.h === 240, `${info.size.w}x${info.size.h}`);
+  // Phase 8: the picture is drawn at the display's resolution (the canvas's pixels x the render scale; a
+  // software rasteriser, as here, is pinned to SOFTWARE_ROWS rows), never the old 320x240 target
+  const wantH = Math.round(info.buffer[1] * info.scale);
+  check('the scene is drawn at the display\'s resolution x the render scale (4:3, filtered up; a software rasteriser pinned to 240 rows; the 320x240 probe is apart)',
+    info.buffer[0] === Math.round(info.view.w * (info.software ? Math.min(1, 480 / info.view.h) : Math.min(Math.max(info.dpr, 1), 1.5))) && info.size.h === wantH && info.target[1] === wantH && Math.abs(info.size.w / info.size.h - 4 / 3) < 0.01 &&
+      (info.software ? info.size.h === 240 : info.size.h > 240) && info.scale > 0 && info.scale <= 1 && info.filter && info.probe[0] === 320 && info.probe[1] === 240,
+    JSON.stringify(info));
+  check('real-time shadows are on and the test room\'s bulb casts one', info.shadows && info.shadowLights >= 1, JSON.stringify(info));
 
   await shot(page, 'test-room.png');
   await look(page, 0, 0, -6.8, 0, 0);
@@ -515,7 +530,7 @@ async function menusAndSubtitles(browser) {
   const rows = await page.evaluate(() => [...document.querySelectorAll('#menu .opts button')].map((b) => b.innerText.replace(/\s+/g, ' ').trim()));
   check(
     'pause menu opens the settings list (mouse and pad sensitivity, invert Y, pad layout, run, crouch, camera motion, reduce flashing, subtitles, size, PS1, brightness, volume, controls)',
-    ['MOUSE SENSITIVITY', 'PAD SENSITIVITY', 'MOUSE INVERT Y', 'PAD INVERT Y', 'PAD LAYOUT', 'RUN', 'CROUCH', 'CAMERA MOTION', 'REDUCE FLASHING', 'SUBTITLES', 'SUBTITLE SIZE', 'PS1 EFFECT', 'BRIGHTNESS', 'MASTER VOLUME', 'EFFECTS', 'CONTROLS'].every((l) =>
+    ['MOUSE SENSITIVITY', 'PAD SENSITIVITY', 'MOUSE INVERT Y', 'PAD INVERT Y', 'PAD LAYOUT', 'RUN', 'CROUCH', 'CAMERA MOTION', 'REDUCE FLASHING', 'SUBTITLES', 'SUBTITLE SIZE', 'FILM EFFECT', 'BRIGHTNESS', 'MASTER VOLUME', 'EFFECTS', 'CONTROLS'].every((l) =>
       rows.some((r) => r.startsWith(l)),
     ),
     rows.join(' | '),
@@ -1011,7 +1026,7 @@ async function contextLoss(browser) {
   const lit = await page.evaluate(() => {
     const r = window.__game.renderer;
     const d = new Uint8Array(320 * 240 * 4);
-    r.webgl.readRenderTargetPixels(r.ps1Target, 0, 0, 320, 240, d);
+    r.webgl.readRenderTargetPixels(r.probe(), 0, 0, 320, 240, d);
     let sum = 0;
     for (let i = 0; i < d.length; i += 4) sum += d[i] + d[i + 1] + d[i + 2];
     return sum / (320 * 240 * 3);
@@ -3972,7 +3987,7 @@ async function stayBrightMarksAndDaylight(browser) {
     await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
     const R = g.renderer;
     const buf = new Uint8Array(320 * 240 * 4);
-    R.webgl.readRenderTargetPixels(R.ps1Target, 0, 0, 320, 240, buf);
+    R.webgl.readRenderTargetPixels(R.probe(), 0, 0, 320, 240, buf);
     let r = 0, gr = 0, b = 0, dark = 0;
     const n = 320 * 240;
     for (let i = 0; i < n; i++) {
@@ -4126,7 +4141,7 @@ async function apartmentDoorSeams(browser) {
         g.player.yaw = Math.atan2(-(1.65 - x), -(2.4 - z)) + dy;
         g.player.pitch = Math.atan2(1.1 - c.position.y, Math.hypot(1.65 - x, 2.4 - z));
         await new Promise((r) => { let k = 0; const f = () => (++k >= 5 ? r() : requestAnimationFrame(f)); requestAnimationFrame(f); });
-        g.renderer.webgl.readRenderTargetPixels(g.renderer.ps1Target, 0, 0, 320, 240, buf);
+        g.renderer.webgl.readRenderTargetPixels(g.renderer.probe(), 0, 0, 320, 240, buf);
         let m = 0;
         for (let i = 0; i < buf.length; i += 4) if (buf[i + 1] < 12 && buf[i] > 30 && buf[i + 2] > 30) m++;
         views.push(m);
@@ -4826,7 +4841,7 @@ async function prologueCrackAndSkip(browser) {
     await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
     const R = g.renderer;
     const buf = new Uint8Array(320 * 240 * 4);
-    R.webgl.readRenderTargetPixels(R.ps1Target, 0, 0, 320, 240, buf);
+    R.webgl.readRenderTargetPixels(R.probe(), 0, 0, 320, 240, buf);
     // per column: the mean luma of the middle rows (y 60..180)
     const col = [];
     for (let x = 0; x < 320; x++) {
@@ -5224,7 +5239,7 @@ async function prologueCrackFraming(browser) {
     await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
     const R = g.renderer;
     const buf = new Uint8Array(320 * 240 * 4);
-    R.webgl.readRenderTargetPixels(R.ps1Target, 0, 0, 320, 240, buf);
+    R.webgl.readRenderTargetPixels(R.probe(), 0, 0, 320, 240, buf);
     const col = [];
     for (let x = 0; x < 320; x++) {
       let sum = 0;
@@ -5340,7 +5355,7 @@ async function closetRailVisible(browser) {
     await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
     const R = g.renderer;
     const buf = new Uint8Array(320 * 240 * 4);
-    R.webgl.readRenderTargetPixels(R.ps1Target, 0, 0, 320, 240, buf);
+    R.webgl.readRenderTargetPixels(R.probe(), 0, 0, 320, 240, buf);
     // rows 100..140 (the eye line, GL rows bottom-up) across the middle, columns 110..210
     let sum = 0, n = 0, sq = 0;
     for (let y = 100; y < 140; y++) for (let x = 110; x < 210; x++) {
@@ -5471,7 +5486,7 @@ async function prologueCandleCarryAndInserts(browser) {
     await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
     const R = g.renderer;
     const buf = new Uint8Array(320 * 240 * 4);
-    R.webgl.readRenderTargetPixels(R.ps1Target, 0, 0, 320, 240, buf);
+    R.webgl.readRenderTargetPixels(R.probe(), 0, 0, 320, 240, buf);
     const luma = (x0, y0, x1, y1) => {
       let sum = 0, n = 0;
       for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { const i = (y * 320 + x) * 4; sum += 0.299 * buf[i] + 0.587 * buf[i + 1] + 0.114 * buf[i + 2]; n++; }
@@ -6291,10 +6306,11 @@ async function browserBasics(browser) {
     ? await page.evaluate(() => {
         const g = window.__game;
         const gl = g.renderer.webgl.getContext();
-        return { problems: g.validate().length, size: g.renderer.internalSize, webgl2: typeof WebGL2RenderingContext !== 'undefined' && gl instanceof WebGL2RenderingContext, ua: navigator.userAgent };
+        return { problems: g.validate().length, size: g.renderer.internalSize, buffer: [g.renderer.webgl.domElement.width, g.renderer.webgl.domElement.height], scale: g.renderer.renderScale, webgl2: typeof WebGL2RenderingContext !== 'undefined' && gl instanceof WebGL2RenderingContext, ua: navigator.userAgent };
       })
     : { boot: await page.evaluate(() => document.getElementById('boot')?.innerText ?? '') };
-  check(`[${tag}] boots into the test room: WebGL up, data valid, 320x240 target`, booted && info.problems === 0 && info.size.w === 320 && info.size.h === 240, JSON.stringify(info));
+  check(`[${tag}] boots into the test room: WebGL up, data valid, the scene target at the display's resolution x the render scale (4:3, at least the old 240 rows)`,
+    booted && info.problems === 0 && info.size.h >= 240 && info.size.h === Math.round(info.buffer[1] * info.scale) && Math.abs(info.size.w / info.size.h - 4 / 3) < 0.01, JSON.stringify(info));
   if (booted) {
     const z0 = await page.evaluate(() => window.__game.player.position.z);
     await walkUntil(page, 'KeyW', 0.4);
@@ -6769,7 +6785,7 @@ async function stayBrightSourceLighting(browser) {
     return page.evaluate(() => {
       const R = window.__game.renderer;
       const buf = new Uint8Array(320 * 240 * 4);
-      R.webgl.readRenderTargetPixels(R.ps1Target, 0, 0, 320, 240, buf);
+      R.webgl.readRenderTargetPixels(R.probe(), 0, 0, 320, 240, buf);
       let r = 0, b = 0;
       for (let i = 0; i < buf.length; i += 4) { r += buf[i]; b += buf[i + 2]; }
       return +(r / Math.max(1, b)).toFixed(2);
@@ -6857,7 +6873,7 @@ async function walkToWorkStillFigure(browser) {
   const front = await page.evaluate(() => {
     const g = window.__game, R = g.renderer, cam = g.activeCamera;
     const buf = new Uint8Array(320 * 240 * 4);
-    R.webgl.readRenderTargetPixels(R.ps1Target, 0, 0, 320, 240, buf);
+    R.webgl.readRenderTargetPixels(R.probe(), 0, 0, 320, 240, buf);
     const at = (x, y, z) => {
       const v = new cam.position.constructor(x, y, z).project(cam);
       const px = Math.round((v.x * 0.5 + 0.5) * 319), py = Math.round((v.y * 0.5 + 0.5) * 239);
@@ -6904,7 +6920,7 @@ async function stayBrightWindowAndLeave(browser) {
     leaks.push(await page.evaluate(() => {
       const R = window.__game.renderer;
       const buf = new Uint8Array(320 * 240 * 4);
-      R.webgl.readRenderTargetPixels(R.ps1Target, 0, 0, 320, 240, buf);
+      R.webgl.readRenderTargetPixels(R.probe(), 0, 0, 320, 240, buf);
       let n = 0;
       for (let i = 0; i < buf.length; i += 4) if (buf[i] > 225 && buf[i + 1] > 225 && buf[i + 2] > 225) n++;
       return n;
@@ -7064,7 +7080,7 @@ async function cityWindows(browser) {
         const R = g.renderer;
         const buf = new Uint8Array(320 * 240 * 4);
         // the 15-bit pass (RGBA8; the scene target itself is half float): magenta stays magenta
-        R.webgl.readRenderTargetPixels(R.ps1Target, 0, 0, 320, 240, buf);
+        R.webgl.readRenderTargetPixels(R.probe(), 0, 0, 320, 240, buf);
         let m = 0;
         for (let i = 0; i < buf.length; i += 4) if (buf[i] > 180 && buf[i + 1] < 80 && buf[i + 2] > 180) m++;
         return m;
@@ -9206,7 +9222,10 @@ async function walkToWorkSpawnAndHopscotch(browser) {
  * the PS1 patch (CLAUDE.md: materials only via createPS1Material / convertObjectToPS1 / clonePS1).
  * three's Material.clone() drops onBeforeCompile and customProgramCacheKey, so a plain clone
  * renders as stock Lambert: testRoom.ts's pendant shade did (ENG r10 #3). A material counts as
- * PS1 when its program cache key is the patch's ('ps1-gouraud').
+ * patched when its program cache key is the patch's ('dl-lit', ps1Material PS1_PROGRAM_KEY). Phase 8: the patch
+ * no longer snaps vertices or warps textures; the same walk checks that no patched program still does, that
+ * world textures are filtered (no nearest-magnified map on a lit surface but a screen's own canvas) and that
+ * every mesh receives shadows.
  */
 async function ps1Materials(browser) {
   const page = await newPage(browser, 'ps1-materials');
@@ -9217,6 +9236,7 @@ async function ps1Materials(browser) {
     return ['test_room', ...g.data.scenes.order.filter((id) => id !== 'end' && g.scenes.has(id))];
   });
   const bad = {};
+  const look = {};
   for (const id of ids) {
     if (id !== 'test_room') {
       await page.evaluate((id) => window.__game.scenes.goTo(id, {}), id);
@@ -9234,14 +9254,34 @@ async function ps1Materials(browser) {
             // a utility pass that draws no colour (the scare library's stencil mask / depth reset) is not a surface
             if (m.colorWrite === false) continue;
             const key = typeof m.customProgramCacheKey === 'function' ? m.customProgramCacheKey() : '';
-            if (key !== 'ps1-gouraud') out.add(`${m.type}:${o.name || o.parent?.name || '?'}`);
+            if (key !== 'dl-lit') out.add(`${m.type}:${o.name || o.parent?.name || '?'}`);
           }
         });
-      return [...out];
+      // the compiled programs: none snaps a vertex or warps a texture any more
+      let snapped = 0;
+      for (const p of g.renderer.webgl.info.programs ?? []) {
+        const gl = g.renderer.webgl.getContext();
+        const vs = p.vertexShader && gl.getShaderSource(p.vertexShader);
+        if (vs && /uSnapRes|uJitter|uAffine/.test(vs)) snapped++;
+      }
+      // lit world surfaces: receive shadows; an image texture on one is filtered (mipmapped, not nearest)
+      let noReceive = 0, nearest = 0, casters = 0;
+      g.scenes.current.scene.traverse((o) => {
+        if (!o.isMesh || !o.material) return;
+        if (!o.receiveShadow) noReceive++;
+        if (o.castShadow) casters++;
+        for (const m of Array.isArray(o.material) ? o.material : [o.material]) {
+          const t = m.map;
+          if (t && t.image && !t.isCanvasTexture && !t.isDataTexture && !t.isRenderTargetTexture && (t.userData.sharedUri || /\.png|\.jpg/.test(t.image.src || '')) && t.magFilter !== 1006) nearest++;
+        }
+      });
+      return { bad: [...out], snapped, noReceive, nearest, casters };
     });
-    if (found.length) bad[id] = found;
+    if (found.bad.length) bad[id] = found.bad;
+    if (found.snapped || found.noReceive || found.nearest || !found.casters) look[id] = { snapped: found.snapped, noReceive: found.noReceive, nearest: found.nearest, casters: found.casters };
   }
-  check(`every material in ${ids.length} scenes carries the PS1 patch (no stock clone)`, Object.keys(bad).length === 0, JSON.stringify(bad));
+  check(`every material in ${ids.length} scenes carries the material patch (no stock clone)`, Object.keys(bad).length === 0, JSON.stringify(bad));
+  check(`in ${ids.length} scenes no program snaps vertices or warps textures, every mesh receives shadows, something casts, file textures are filtered`, Object.keys(look).length === 0, JSON.stringify(look));
   check('no console errors (PS1 materials)', page.errors.length === 0, page.errors.join('\n'));
   await page.close();
 }
@@ -9254,6 +9294,10 @@ async function ps1Materials(browser) {
  */
 const DRAWN_TRIS_MAX = 50000;
 const GRAPH_TRIS_MAX = 100000;
+// Phase 8: the casting lights' shadow passes are counted apart (renderer.shadowInfo; core/Debug.ts BUDGET_SHADOW_*)
+const SHADOW_TRIS_MAX = 130000;
+const SHADOW_CALLS_MAX = 200;
+const SHADOW_LIGHTS_MAX = 2;
 async function sceneTriangleBudget(browser) {
   const page = await newPage(browser, 'triangle-budget');
   await page.goto(`${BASE}?debug=1&autostart=1`);
@@ -9280,6 +9324,7 @@ async function sceneTriangleBudget(browser) {
     });
     let drawn = 0;
     let calls = 0;
+    let shTris = 0, shCalls = 0, shLights = 0;
     for (let yi = 0; yi < 8; yi++) {
       for (const pitch of [0, -0.35]) {
         await page.evaluate(([yaw, pitch]) => {
@@ -9288,13 +9333,19 @@ async function sceneTriangleBudget(browser) {
           p.pitch = pitch;
         }, [(yi * Math.PI) / 4, pitch]);
         await frames(page, 2);
-        const i = await page.evaluate(() => ({ tris: window.__game.renderer.sceneInfo?.triangles ?? window.__game.renderer.info.triangles, calls: window.__game.renderer.info.drawCalls }));
+        const i = await page.evaluate(() => { const r = window.__game.renderer; return { tris: r.info.triangles, calls: r.info.drawCalls, sh: { ...r.shadowInfo } }; });
         drawn = Math.max(drawn, i.tris);
         calls = Math.max(calls, i.calls);
+        shTris = Math.max(shTris, i.sh.triangles);
+        shCalls = Math.max(shCalls, i.sh.drawCalls);
+        shLights = Math.max(shLights, i.sh.lights);
       }
     }
-    rows[id] = { graph, drawn, calls };
+    const casting = await page.evaluate(() => { let n = 0; window.__game.scenes.current.scene.traverse((o) => { if (o.isLight && o.castShadow) n++; }); return n; });
+    rows[id] = { graph, drawn, calls, shTris, shCalls, shLights: Math.max(shLights, casting) };
   }
+  const shOver = Object.entries(rows).filter(([, r]) => r.shTris >= SHADOW_TRIS_MAX || r.shCalls >= SHADOW_CALLS_MAX || r.shLights > SHADOW_LIGHTS_MAX);
+  check(`shadow budget: every scene's casting lights (at most ${SHADOW_LIGHTS_MAX}) draw < ${SHADOW_TRIS_MAX / 1000}k triangles and < ${SHADOW_CALLS_MAX} calls into their maps from its spawn`, shOver.length === 0, JSON.stringify(shOver));
   const over = Object.entries(rows).filter(([, r]) => r.drawn >= DRAWN_TRIS_MAX || r.graph >= GRAPH_TRIS_MAX || r.calls >= 150);
   check(`triangle budget: every scene draws < ${DRAWN_TRIS_MAX / 1000}k triangles and < 150 calls from its spawn, its graph < ${GRAPH_TRIS_MAX / 1000}k`, over.length === 0, JSON.stringify(rows));
   check('no console errors (triangle budget)', page.errors.length === 0, page.errors.join('\n'));
@@ -10138,7 +10189,7 @@ async function curfewBarrierLit(browser) {
     await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
     const R = g.renderer, cam = g.activeCamera;
     const buf = new Uint8Array(320 * 240 * 4);
-    R.webgl.readRenderTargetPixels(R.ps1Target, 0, 0, 320, 240, buf);
+    R.webgl.readRenderTargetPixels(R.probe(), 0, 0, 320, 240, buf);
     const V = cam.position.constructor;
     let sum = 0, n = 0;
     for (const z of [-49.6, -47.75, -45.9, -44.2]) {
@@ -12760,7 +12811,7 @@ const RENAMED_CHECKS = {
           await firefox.launch({ firefoxUserPrefs: { 'webgl.force-enabled': true, 'media.autoplay.default': 0 } })
         : await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
     const ONLY = process.env.SMOKE_ONLY ? process.env.SMOKE_ONLY.split(',').map((s) => s.trim()) : null;
-    const CHECKS = { browserBasics, allocationRate, testRoomViewGated, robustness, staleSaveAndFrameStats, saves, titleLoadAndHints, assetReleaseAndPadPrompt, chunkFailureAndSharedTextures, cityWindows, characterKits, characterSuitScreens, characterLightAndBreath, characterSmoothFaces, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, peterHomeStaging, peterHomeGreetings, peterHomeExchangeAndDoors, peterHomeTuningAndBackStepKey, peterHomeHallAndOpening, peterHomeBackStep, peterHomeGoals, setLayouts, setDressing, foleyPlaceholders, prologueP1, prologueP2, prologueFixes, prologueClosetToP2, walkToWork, walkToWorkFixes, walkToWorkEdges, walkToWorkSignLineAndWalkers, stayBrightWindowAndLeave, stayBrightSourceLighting, stayBrightTvAndLockRecheck, walkToWorkStillFigure, walkToWorkLookedAtLines, okoyeShop, okoyeBench, stayBright, stayBrightScare, cutscene, sceneFeelBroadcastAndDusk, fpArms, sceneDataStaging, prologueCrackAndSkip, prologueOpeningRoom, titleKeyArt, quitToTitle, quitConfirm, okoyeShopDusk, menuBackdropAndPlayTime, firstPersonHeldProps, prologueCandleCarryAndInserts, menuClockAndPauseObjective, heldPropsWarm, noCompileInCutscenes, nextScenePrefetch, stayBrightMarksAndDaylight, walkToWorkStoop, titleNoticeBenchAndEnd, prologueOpeningFraming, prologueCrackFraming, prologueOpeningGaze, pillarboxSurround, okoyeFaceKey, castFaceShading, apartmentDoorSeams, stayBrightObjectiveAfterBroadcast, streetCaptionsPaced, streetThreatCaptionsDrop, captionsClearOnSceneChange, validatorDebugOnly, closetRailVisible, controlsHintTiming, openingExamines, firstPersonHands, faceExpressions, peterHomeCountByHeading, peterHomeRound2AndCarry, peterHomeStarStickerAndCloth, peterHomeBackStepFaceFill, spawnLookAround, stayBrightNoPromptBeforeControl, interactFocusHysteresis, walkToWorkEnterShotClean, apartmentDressingForm, padGlyphFamilies, hudPlates, okoyeBurstFramed, promptClearAndHintAgain, ps1Materials, sceneTriangleBudget, benchRoute, cutsceneSkipHintAfterBlack, prologueHeldSetAndSilence, prologueDawnRise, stayBrightStareAndOneRecheck, walkToWorkSpawnAndHopscotch, longNight, morningAfter, nightTwoAmCall, nightLastCall, suitOverlay, scareLibrary, curfewWalk, nightCheckpointRestores, curfewDoorMirror, curfewDoorFromSteps, longNightRedialReachesKnock, curfewRouteWalk, phonePanelStates, walkableFloodFill, curfewCallNeverLost, longNightSlamAlways, nightDreadBeats, curfewHarlowLookBack, longNightDeadLine, curfewCallPaths, nightSkippedChores, longNightKnockAndGlass, curfewStoopRingsSettle, nightWindowFirstFigure, nightLastCallFreezeAnywhere, nightIdleChoreWaits, nightWindowFigureFramed, longNightSuitHookClear, longNightSlamFraming, curfewBarrierLit, nightPacing, theVisitChoices, fakeCallChoices, petersRoute, theRecording, theLure, stealthBasics, chaseBasics, depotNine, theChase };
+    const CHECKS = { testRoomAutostart, browserBasics, allocationRate, testRoomViewGated, robustness, staleSaveAndFrameStats, saves, titleLoadAndHints, assetReleaseAndPadPrompt, chunkFailureAndSharedTextures, cityWindows, characterKits, characterSuitScreens, characterLightAndBreath, characterSmoothFaces, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, peterHomeStaging, peterHomeGreetings, peterHomeExchangeAndDoors, peterHomeTuningAndBackStepKey, peterHomeHallAndOpening, peterHomeBackStep, peterHomeGoals, setLayouts, setDressing, foleyPlaceholders, prologueP1, prologueP2, prologueFixes, prologueClosetToP2, walkToWork, walkToWorkFixes, walkToWorkEdges, walkToWorkSignLineAndWalkers, stayBrightWindowAndLeave, stayBrightSourceLighting, stayBrightTvAndLockRecheck, walkToWorkStillFigure, walkToWorkLookedAtLines, okoyeShop, okoyeBench, stayBright, stayBrightScare, cutscene, sceneFeelBroadcastAndDusk, fpArms, sceneDataStaging, prologueCrackAndSkip, prologueOpeningRoom, titleKeyArt, quitToTitle, quitConfirm, okoyeShopDusk, menuBackdropAndPlayTime, firstPersonHeldProps, prologueCandleCarryAndInserts, menuClockAndPauseObjective, heldPropsWarm, noCompileInCutscenes, nextScenePrefetch, stayBrightMarksAndDaylight, walkToWorkStoop, titleNoticeBenchAndEnd, prologueOpeningFraming, prologueCrackFraming, prologueOpeningGaze, pillarboxSurround, okoyeFaceKey, castFaceShading, apartmentDoorSeams, stayBrightObjectiveAfterBroadcast, streetCaptionsPaced, streetThreatCaptionsDrop, captionsClearOnSceneChange, validatorDebugOnly, closetRailVisible, controlsHintTiming, openingExamines, firstPersonHands, faceExpressions, peterHomeCountByHeading, peterHomeRound2AndCarry, peterHomeStarStickerAndCloth, peterHomeBackStepFaceFill, spawnLookAround, stayBrightNoPromptBeforeControl, interactFocusHysteresis, walkToWorkEnterShotClean, apartmentDressingForm, padGlyphFamilies, hudPlates, okoyeBurstFramed, promptClearAndHintAgain, ps1Materials, sceneTriangleBudget, benchRoute, cutsceneSkipHintAfterBlack, prologueHeldSetAndSilence, prologueDawnRise, stayBrightStareAndOneRecheck, walkToWorkSpawnAndHopscotch, longNight, morningAfter, nightTwoAmCall, nightLastCall, suitOverlay, scareLibrary, curfewWalk, nightCheckpointRestores, curfewDoorMirror, curfewDoorFromSteps, longNightRedialReachesKnock, curfewRouteWalk, phonePanelStates, walkableFloodFill, curfewCallNeverLost, longNightSlamAlways, nightDreadBeats, curfewHarlowLookBack, longNightDeadLine, curfewCallPaths, nightSkippedChores, longNightKnockAndGlass, curfewStoopRingsSettle, nightWindowFirstFigure, nightLastCallFreezeAnywhere, nightIdleChoreWaits, nightWindowFigureFramed, longNightSuitHookClear, longNightSlamFraming, curfewBarrierLit, nightPacing, theVisitChoices, fakeCallChoices, petersRoute, theRecording, theLure, stealthBasics, chaseBasics, depotNine, theChase };
     try {
       if (ONLY) {
         for (const name of ONLY) {

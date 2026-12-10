@@ -1,50 +1,97 @@
 import * as THREE from 'three';
 
 /**
- * PS1 look on Three's own Lambert material (lights, fog, skinning for free):
- *  - vertex snapping to the 320x240 pixel grid (polygon jitter): the PS1 GTE had no
- *    sub-pixel precision, so every vertex lands on a whole screen pixel
- *  - affine (screen-linear) texture mapping, blended toward perspective-correct by
- *    raising the interpolation weight to a power: uAffine * uAffineMax = 1 is pure PS1
- *    affine, lower values keep the swim on big polygons without the nausea
- *  - per-vertex (Gouraud) lighting, as the PS1 GTE did it and as three's Lambert did
- *    before r151: irradiance from every light is computed at the vertices and interpolated,
- *    so a lamp over a tessellated floor gives faceted, blotchy triangular pools instead of
- *    a smooth per-pixel falloff. Front and back irradiance for double-sided materials.
- *    Emissive, vertex colours, maps, alphaTest and fog stay on Three's own chunks.
+ * The game's one lit material, on Three's own Lambert (lights, shadows, fog, skinning for free).
+ * Phase 8 (the owner's direction: late-PS2 / early-PS3) took the PS1 distortions out: no vertex
+ * snapping, no affine texture warp, no per-vertex (Gouraud) light. What the patch adds now:
+ *  - per-pixel Lambert light with shadow maps is Three's own (nothing replaced);
+ *  - sky lift (`ps1Uniforms.uLiftSky / uLiftGround`): a hemisphere of fill light every lit
+ *    surface gets, set per scene from its environment (BaseScene / SceneManager through
+ *    `setSkyLift`). It is what makes a scene readable in its shadows without a light of its own
+ *    (so the per-scene light count, and every scene that animates its ambient, is untouched);
+ *  - prelit vertex light (`baked`, the `ps1Baked` attribute): fake pools, bounce and spill baked
+ *    per vertex by placeProp, added as indirect light under the real lights;
+ *  - alpha-tested cut-outs (chain-link, netting): a mipmapped coverage test that neither
+ *    sparkles far away nor turns to blocks up close (FRAG_MAP).
+ * The names keep their `PS1` prefix (createPS1Material is the one way to make a material; smoke
+ * `ps1Materials` walks every scene graph for one made any other way).
  * Patched through onBeforeCompile. `three` is pinned to an exact version because
  * this depends on shader chunk names; patch() throws in DEV if a target moves.
  */
 
 export const ps1Uniforms = {
-  /** Half the snap grid in NDC units: (160, 120) = whole pixels at 320x240. Renderer sets it. */
-  uSnapRes: { value: new THREE.Vector2(160, 120) },
-  /** 0..1, driven by the PS1 strength setting. */
-  uJitter: { value: 1 },
-  /** 0..1, driven by the PS1 strength setting. */
-  uAffine: { value: 1 },
-  /** How affine full strength is (1 = pure PS1). BaseScene's ~1.5 m cells look right at ~0.8. */
-  uAffineMax: { value: 0.8 },
+  /** Sky lift: the fill light a surface facing up gets (linear RGB, a fraction of its albedo). */
+  uLiftSky: { value: new THREE.Color(0, 0, 0) },
+  /** Sky lift on a surface facing down (the ground's bounce). */
+  uLiftGround: { value: new THREE.Color(0, 0, 0) },
+  /** Gain on the prelit vertex light, every material at once (BAKE_GAIN at rest). */
+  uBakeAll: { value: 1 },
+  /** Gain on the real lights' direct light, every material at once (DIRECT_GAIN at rest). */
+  uDirectGain: { value: 1 },
 };
 
-export function setPS1Strength(s: number): void {
-  ps1Uniforms.uJitter.value = s;
-  ps1Uniforms.uAffine.value = s;
+/**
+ * The balance between real and fake light (Phase 8). The PS1 look drew most of a lamp's pool with
+ * baked vertex light and additive decals, because per-vertex light on coarse floors was blotchy;
+ * neither can be shadowed. Now the real lights are per pixel and cast shadows, so they carry the
+ * pools (DIRECT_GAIN on every real light's direct term, whatever intensity a scene animates) and
+ * the baked fill steps back to what it is good at: bounce and spill where no real light reaches
+ * (BAKE_GAIN on every prelit vertex; lighting.ts POOL_GAIN on the floor decals).
+ */
+export const BAKE_GAIN = 0.6;
+export const DIRECT_GAIN = 1.5;
+ps1Uniforms.uBakeAll.value = BAKE_GAIN;
+ps1Uniforms.uDirectGain.value = DIRECT_GAIN;
+
+/**
+ * The sky lift from a scene's ambient colour and intensity (scenes.json `environment.ambient`):
+ * every lit surface gets `LIFT_SKY` x the ambient from above and `LIFT_GROUND` x from below, plus a
+ * cold neutral floor (`LIFT_FLOOR` from above, `LIFT_FLOOR_GROUND` of it from below) that is whole
+ * in a dark scene and shrinks to `LIFT_FLOOR_DAY` of itself as the ambient reaches `LIFT_DAY_LUMA`:
+ * the darkest night interior still shows its walls and ceiling (gloomy, never pitch black), a grey
+ * day is not washed out. Pure but for the shared uniforms; allocation-free. `null` clears it
+ * (a scene without an environment).
+ */
+export const LIFT_SKY = 0.9;
+export const LIFT_GROUND = 0.35;
+export const LIFT_FLOOR = 0.13;
+export const LIFT_FLOOR_GROUND = 0.45;
+export const LIFT_FLOOR_DAY = 0.3;
+export const LIFT_DAY_LUMA = 0.12;
+const _lift = new THREE.Color();
+export function setSkyLift(ambient: { color: THREE.ColorRepresentation; intensity: number } | null): void {
+  const sky = ps1Uniforms.uLiftSky.value;
+  const ground = ps1Uniforms.uLiftGround.value;
+  if (!ambient) {
+    sky.setRGB(0, 0, 0);
+    ground.setRGB(0, 0, 0);
+    return;
+  }
+  _lift.set(ambient.color);
+  const k = ambient.intensity;
+  const luma = (0.2126 * _lift.r + 0.7152 * _lift.g + 0.0722 * _lift.b) * k;
+  const f = LIFT_FLOOR * Math.max(LIFT_FLOOR_DAY, 1 - luma / LIFT_DAY_LUMA);
+  const g = f * LIFT_FLOOR_GROUND;
+  sky.setRGB(_lift.r * k * LIFT_SKY + f * 0.87, _lift.g * k * LIFT_SKY + f, _lift.b * k * LIFT_SKY + f * 1.2);
+  ground.setRGB(_lift.r * k * LIFT_GROUND + g * 0.95, _lift.g * k * LIFT_GROUND + g, _lift.b * k * LIFT_GROUND + g * 1.08);
 }
 
 /**
  * Every shader chunk include patchPS1 replaces, per stage and per material kind. A CI
- * test can assert that THREE.ShaderLib still contains each one (three is pinned, but a
- * bump must fail loudly in tests, not only in DEV). `gouraud` targets apply to
+ * test asserts that THREE.ShaderLib still contains each one (three is pinned, but a
+ * bump must fail loudly in tests, not only in DEV). `litFragment` targets apply to
  * MeshLambertMaterial only (ShaderLib.lambert); the rest to every patched material.
  */
 export const PS1_PATCH_TARGETS = {
   vertex: ['#include <common>', '#include <project_vertex>'],
   fragment: ['#include <common>', '#include <map_fragment>'],
-  gouraudFragment: ['#include <lights_fragment_begin>', '#include <lights_fragment_maps>', '#include <lights_fragment_end>'],
+  litFragment: ['#include <lights_fragment_end>'],
   /** Patched by createGlowMaterial / createStaticMaterial (placeholderModels) on top. */
   emissive: ['#include <emissivemap_fragment>'],
 } as const;
+
+/** The program cache key of every patched material (smoke `ps1Materials` reads it). */
+export const PS1_PROGRAM_KEY = 'dl-lit';
 
 function replaceOnce(src: string, target: string, replacement: string): string {
   if (!src.includes(target)) {
@@ -57,228 +104,112 @@ function replaceOnce(src: string, target: string, replacement: string): string {
 }
 
 const VERT_PARS = /* glsl */ `
-uniform vec2 uSnapRes;
-uniform float uJitter;
-uniform float uAffine;
-uniform float uAffineMax;
-#ifdef USE_MAP
-varying vec3 vPs1Uv;
-#endif
 #ifdef PS1_BAKED
 attribute vec3 ps1Baked;
 varying vec3 vPs1Baked;
 #endif
 `;
 
-const VERT_LIGHT_PARS = /* glsl */ `
-varying vec3 vPs1LightFront;
-#ifdef DOUBLE_SIDED
-varying vec3 vPs1LightBack;
-#endif
-#include <lights_pars_begin>
-`;
-
-/**
- * Gouraud irradiance (Three's light uniforms, falloff and units; the fragment multiplies
- * by BRDF_Lambert exactly as the per-pixel path would). Runs after project_vertex, where
- * mvPosition and transformedNormal (skinned, morphed, FLIP_SIDED-aware) are in view space.
- */
-const VERT_LIGHT = /* glsl */ `
-{
-  vec3 ps1N = normalize( transformedNormal );
-  vec3 ps1P = mvPosition.xyz;
-  vec3 ps1Front = getAmbientLightIrradiance( ambientLightColor );
-  #ifdef DOUBLE_SIDED
-  vec3 ps1Back = ps1Front;
-  #endif
-  #if defined( USE_LIGHT_PROBES )
-  ps1Front += getLightProbeIrradiance( lightProbe, ps1N );
-  #ifdef DOUBLE_SIDED
-  ps1Back += getLightProbeIrradiance( lightProbe, - ps1N );
-  #endif
-  #endif
-  IncidentLight ps1L;
-  float ps1Dot;
-  #if NUM_POINT_LIGHTS > 0
-  #pragma unroll_loop_start
-  for ( int i = 0; i < NUM_POINT_LIGHTS; i ++ ) {
-    getPointLightInfo( pointLights[ i ], ps1P, ps1L );
-    ps1Dot = dot( ps1N, ps1L.direction );
-    ps1Front += saturate( ps1Dot ) * ps1L.color;
-    #ifdef DOUBLE_SIDED
-    ps1Back += saturate( - ps1Dot ) * ps1L.color;
-    #endif
-  }
-  #pragma unroll_loop_end
-  #endif
-  #if NUM_SPOT_LIGHTS > 0
-  #pragma unroll_loop_start
-  for ( int i = 0; i < NUM_SPOT_LIGHTS; i ++ ) {
-    getSpotLightInfo( spotLights[ i ], ps1P, ps1L );
-    ps1Dot = dot( ps1N, ps1L.direction );
-    ps1Front += saturate( ps1Dot ) * ps1L.color;
-    #ifdef DOUBLE_SIDED
-    ps1Back += saturate( - ps1Dot ) * ps1L.color;
-    #endif
-  }
-  #pragma unroll_loop_end
-  #endif
-  #if NUM_SUN_LIGHTS > 0
-  #pragma unroll_loop_start
-  for ( int i = 0; i < NUM_SUN_LIGHTS; i ++ ) {
-    getSunLightInfo( sunLights[ i ], ps1L );
-    ps1Dot = dot( ps1N, ps1L.direction );
-    ps1Front += saturate( ps1Dot ) * ps1L.color;
-    #ifdef DOUBLE_SIDED
-    ps1Back += saturate( - ps1Dot ) * ps1L.color;
-    #endif
-  }
-  #pragma unroll_loop_end
-  #endif
-  #if NUM_DIR_LIGHTS > 0
-  #pragma unroll_loop_start
-  for ( int i = 0; i < NUM_DIR_LIGHTS; i ++ ) {
-    getDirectionalLightInfo( directionalLights[ i ], ps1L );
-    ps1Dot = dot( ps1N, ps1L.direction );
-    ps1Front += saturate( ps1Dot ) * ps1L.color;
-    #ifdef DOUBLE_SIDED
-    ps1Back += saturate( - ps1Dot ) * ps1L.color;
-    #endif
-  }
-  #pragma unroll_loop_end
-  #endif
-  #if NUM_HEMI_LIGHTS > 0
-  #pragma unroll_loop_start
-  for ( int i = 0; i < NUM_HEMI_LIGHTS; i ++ ) {
-    ps1Front += getHemisphereLightIrradiance( hemisphereLights[ i ], ps1N );
-    #ifdef DOUBLE_SIDED
-    ps1Back += getHemisphereLightIrradiance( hemisphereLights[ i ], - ps1N );
-    #endif
-  }
-  #pragma unroll_loop_end
-  #endif
-  vPs1LightFront = ps1Front;
-  #ifdef DOUBLE_SIDED
-  vPs1LightBack = ps1Back;
-  #endif
-}
-`;
-
-const VERT_SNAP = /* glsl */ `
+const VERT_MAIN = /* glsl */ `
 #include <project_vertex>
-#ifndef PS1_NO_SNAP
-{
-  vec4 ps1Pos = gl_Position;
-  if (ps1Pos.w > 0.05) {
-    ps1Pos.xy /= ps1Pos.w;
-    ps1Pos.xy = floor(ps1Pos.xy * uSnapRes + 0.5) / uSnapRes;
-    ps1Pos.xy *= ps1Pos.w;
-    gl_Position = mix(gl_Position, ps1Pos, uJitter);
-  }
-}
-#endif
-#ifdef USE_MAP
-{
-  // Interpolating (uv * k, k) and dividing per fragment gives weights k / w.
-  // k = w -> affine (PS1); k = 1 -> perspective-correct; k = w^a in between.
-  float ps1W = gl_Position.w;
-  float ps1K = ps1W * pow(max(abs(ps1W), 1e-4), uAffine * uAffineMax - 1.0);
-  vPs1Uv = vec3(vMapUv * ps1K, ps1K);
-}
-#endif
 #ifdef PS1_BAKED
 vPs1Baked = ps1Baked;
 #endif
 `;
 
 const FRAG_PARS = /* glsl */ `
-#ifdef USE_MAP
-varying vec3 vPs1Uv;
+#ifdef PS1_BAKED
+varying vec3 vPs1Baked;
+uniform float uPs1BakeGain;
+uniform float uBakeAll;
 #endif
+uniform vec3 uLiftSky;
+uniform vec3 uLiftGround;
+uniform float uDirectGain;
+float ps1Hash(vec2 p) {
+  vec3 p3 = fract(vec3(mod(p, 1024.0).xyx) * 0.1031);
+  p3 += dot(p3, p3.yzx + 33.33);
+  return fract((p3.x + p3.y) * p3.z);
+}
 `;
 
 /**
- * Metres from the eye inside which an alpha-tested cut-out's edge is cut from its alpha filtered
- * between texels (FRAG_MAP's near path) instead of the nearest texel's. Under her standing eye
- * height, so a puddle or the chalk at her feet keeps its painted stipple edge.
+ * Detail grain: the world's textures are small (64-256 px), and magnified through a bilinear
+ * filter they go soft. Where a texel is magnified, a fine value noise fixed to the surface
+ * (DETAIL_PER_TEXEL cells to a source texel, so it follows each texture's own density, and a
+ * character's skin as it moves) modulates the albedo by +-DETAIL_AMOUNT / 2: plaster, cloth and
+ * concrete keep a tooth up close instead of a smear, as a detail map did on that era's hardware.
+ * It fades out as its cells near a pixel (no shimmer at a distance, nothing at all far away).
+ * Unreal: a detail-texture node in the master material (world-aligned noise x albedo, faded by depth).
  */
-export const CUT_NEAR = 1.2;
-/** The near path's cut on the filtered alpha (under 0.5: a 1-texel diagonal wire stays one line, not beads). */
+export const DETAIL_PER_TEXEL = 3;
+export const DETAIL_AMOUNT = 0.2;
+
+/** The cut on a magnified cut-out's filtered alpha (under 0.5: a 1-texel diagonal wire stays one line, not beads). */
 export const CUT_NEAR_EDGE = 0.47;
 
 /**
- * Alpha-tested surfaces (chain-link, netting, puddles, chalk: USE_ALPHATEST):
- *  - far: their texture has nearest-filtered mipmaps (preparePS1CutoutTexture), so a mesh finer
- *    than a pixel averages to its coverage (a 1-texel wire on 8-texel diamonds: ~0.23), cut by a
- *    4x4 ordered dither in game pixels instead of one threshold: a stable screen-door grey, never
- *    the moire and crawling sparkle of nearest-sampled wire (or the vanishing a plain alpha test of
- *    a mip does). The same Bayer matrix as the post pass's dither, so the two read as one grain.
- *    Up close the texture's alpha is exactly 0 or 1, so a cut-out's shape is the texture's.
- *  - near (within CUT_NEAR m of the eye, a texel two game pixels or more): the cut is made on the
- *    alpha filtered between the four nearest texels at CUT_NEAR_EDGE (FEEL p4r6 #1: walked up to,
- *    a fence's wire magnified into a full-screen checkerboard of texel blocks). A wire stays a
- *    line about a texel thick, its diagonal run smooth at the picture's own 320x240 grain, so the
- *    mesh at arm's length reads as wire with the street behind it; the colour stays nearest.
- * Unreal: M_CityCutout's opacity mask (mipmapped alpha against a 4x4 Bayer on screen position,
- * not DitherTemporalAA: no temporal jitter in this look; bilinear alpha inside CUT_NEAR).
+ * Alpha-tested surfaces (chain-link, netting, puddles, chalk: USE_ALPHATEST). Their texture is
+ * mipmapped and filtered (preparePS1CutoutTexture), so a mesh finer than a pixel averages to its
+ * coverage (a 1-texel wire on 8-texel diamonds: ~0.23):
+ *  - magnified (a texel a pixel or more): cut on the filtered alpha at CUT_NEAR_EDGE, sharpened
+ *    by the alpha's own screen-space slope, so a wire is a clean line about a texel thick at any
+ *    resolution (with MSAA's alpha-to-coverage off: the edge is one pixel wide);
+ *  - minified: the coverage is cut against a fine noise in display pixels: a stable even
+ *    stipple, never the moire and crawling sparkle of point-sampled wire, never the vanishing
+ *    a plain alpha test of a mip does.
+ * Unreal: M_CityCutout's opacity mask (mipmapped alpha, DitherTemporalAA off).
  */
 const FRAG_MAP = /* glsl */ `
 #ifdef USE_MAP
-  vec2 ps1Uv = vPs1Uv.xy / vPs1Uv.z;
-  vec4 ps1Tex = texture2D(map, ps1Uv);
+  vec4 ps1Tex = texture2D(map, vMapUv);
   #ifdef USE_ALPHATEST
   {
     vec2 ps1Ts = vec2(textureSize(map, 0));
-    vec2 ps1Fw = fwidth(ps1Uv * ps1Ts);
-    float ps1Depth = 1.0 / max(gl_FragCoord.w, 1e-4);
-    if (ps1Depth < ${CUT_NEAR.toFixed(3)} && max(ps1Fw.x, ps1Fw.y) < 0.5) {
-      // near and magnified: the alpha between the four nearest texels (level 0), cut at the edge
-      vec2 ps1T = ps1Uv * ps1Ts - 0.5;
-      vec2 ps1F = fract(ps1T);
-      vec2 ps1C = (floor(ps1T) + 0.5) / ps1Ts;
-      vec2 ps1D = 1.0 / ps1Ts;
-      float ps1A = mix(mix(textureLod(map, ps1C, 0.0).a, textureLod(map, ps1C + vec2(ps1D.x, 0.0), 0.0).a, ps1F.x),
-                       mix(textureLod(map, ps1C + vec2(0.0, ps1D.y), 0.0).a, textureLod(map, ps1C + ps1D, 0.0).a, ps1F.x), ps1F.y);
-      ps1Tex.a = ps1A > ${CUT_NEAR_EDGE.toFixed(3)} ? 1.0 : 0.0;
+    vec2 ps1Fw = fwidth(vMapUv * ps1Ts);
+    if (max(ps1Fw.x, ps1Fw.y) < 1.0) {
+      ps1Tex.a = ps1Tex.a > ${CUT_NEAR_EDGE.toFixed(3)} ? 1.0 : 0.0;
     } else {
-      // 4x4 Bayer (0..15) from the 2x2 one: M4 = 4 * M2(low bits) + M2(high bits), M2(x, y) = 2 * (x ^ y) + y
-      vec2 ps1P = mod(floor(gl_FragCoord.xy), 4.0);
-      vec2 ps1Lo = mod(ps1P, 2.0);
-      vec2 ps1Hi = floor(ps1P * 0.5);
-      float ps1B = 4.0 * (2.0 * abs(ps1Lo.x - ps1Lo.y) + ps1Lo.y) + 2.0 * abs(ps1Hi.x - ps1Hi.y) + ps1Hi.y;
-      ps1Tex.a = ps1Tex.a > (ps1B + 0.5) / 16.0 ? 1.0 : 0.0;
+      // interleaved gradient noise (Jimenez): a fine, even stipple in display pixels with no visible
+      // matrix, so coverage reads as a tone, not a pattern
+      float ps1B = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
+      ps1Tex.a = ps1Tex.a > 0.04 + 0.92 * ps1B ? 1.0 : 0.0;
     }
   }
   #endif
   diffuseColor *= ps1Tex;
+  {
+    vec2 ps1Dp = vMapUv * vec2(textureSize(map, 0)) * ${DETAIL_PER_TEXEL.toFixed(1)};
+    vec2 ps1Dw = fwidth(ps1Dp);
+    float ps1Da = clamp(1.0 - max(ps1Dw.x, ps1Dw.y) * 0.8, 0.0, 1.0);
+    if (ps1Da > 0.0) {
+      vec2 ps1Di = floor(ps1Dp);
+      vec2 ps1Df = fract(ps1Dp);
+      ps1Df = ps1Df * ps1Df * (3.0 - 2.0 * ps1Df);
+      float ps1Dn = mix(mix(ps1Hash(ps1Di), ps1Hash(ps1Di + vec2(1.0, 0.0)), ps1Df.x),
+                        mix(ps1Hash(ps1Di + vec2(0.0, 1.0)), ps1Hash(ps1Di + vec2(1.0, 1.0)), ps1Df.x), ps1Df.y);
+      diffuseColor.rgb *= 1.0 + (ps1Dn - 0.5) * ${DETAIL_AMOUNT.toFixed(2)} * ps1Da;
+    }
+  }
 #endif
 `;
 
-const FRAG_LIGHT_PARS = /* glsl */ `
-#ifdef PS1_BAKED
-varying vec3 vPs1Baked;
-uniform float uPs1BakeGain;
-#endif
-varying vec3 vPs1LightFront;
-#ifdef DOUBLE_SIDED
-varying vec3 vPs1LightBack;
-#endif
-`;
-
-/** Replaces Three's per-pixel light loops: interpolated vertex irradiance, Lambert BRDF. */
+/**
+ * After Three's own per-pixel lights and shadows: the sky lift (a hemisphere of fill by the
+ * surface's facing, world up) and the prelit vertex light, both as indirect diffuse.
+ */
 const FRAG_LIGHT = /* glsl */ `
 {
-  #ifdef DOUBLE_SIDED
-  vec3 ps1Irr = gl_FrontFacing ? vPs1LightFront : vPs1LightBack;
-  #else
-  vec3 ps1Irr = vPs1LightFront;
-  #endif
-  reflectedLight.directDiffuse += ps1Irr * BRDF_Lambert( material.diffuseColor );
+  reflectedLight.directDiffuse *= uDirectGain;
+  // world-space up component of the view-space normal (viewMatrix's second column is world +Y in view space)
+  float ps1Up = dot( normal, vec3( viewMatrix[0][1], viewMatrix[1][1], viewMatrix[2][1] ) );
+  reflectedLight.indirectDiffuse += mix( uLiftGround, uLiftSky, ps1Up * 0.5 + 0.5 ) * material.diffuseColor;
   #ifdef PS1_BAKED
-  // prelit vertex light (PS1 games baked their fake lights the same way): outgoing = albedo x baked
-  reflectedLight.indirectDiffuse += vPs1Baked * uPs1BakeGain * material.diffuseColor;
+  // prelit vertex light: outgoing = albedo x baked
+  reflectedLight.indirectDiffuse += vPs1Baked * ( uPs1BakeGain * uBakeAll ) * material.diffuseColor;
   #endif
 }
+#include <lights_fragment_end>
 `;
 
 const PATCHED = new WeakSet<THREE.Material>();
@@ -287,25 +218,18 @@ export function patchPS1<T extends THREE.Material>(m: T): T {
   if (PATCHED.has(m)) return m;
   PATCHED.add(m);
   m.onBeforeCompile = (shader) => {
-    shader.uniforms.uSnapRes = ps1Uniforms.uSnapRes;
-    shader.uniforms.uJitter = ps1Uniforms.uJitter;
-    shader.uniforms.uAffine = ps1Uniforms.uAffine;
-    shader.uniforms.uAffineMax = ps1Uniforms.uAffineMax;
+    shader.uniforms.uLiftSky = ps1Uniforms.uLiftSky;
+    shader.uniforms.uLiftGround = ps1Uniforms.uLiftGround;
+    shader.uniforms.uBakeAll = ps1Uniforms.uBakeAll;
+    shader.uniforms.uDirectGain = ps1Uniforms.uDirectGain;
     shader.uniforms.uPs1BakeGain = (m.userData.ps1BakeGain as { value: number } | undefined) ?? { value: 1 };
     shader.vertexShader = replaceOnce(shader.vertexShader, '#include <common>', '#include <common>\n' + VERT_PARS);
-    const gouraud = m.type === 'MeshLambertMaterial';
-    shader.vertexShader = replaceOnce(shader.vertexShader, '#include <project_vertex>', VERT_SNAP + (gouraud ? VERT_LIGHT : ''));
-    if (gouraud) shader.vertexShader = replaceOnce(shader.vertexShader, '#include <common>', '#include <common>\n' + VERT_LIGHT_PARS);
-    shader.fragmentShader = replaceOnce(shader.fragmentShader, '#include <common>', '#include <common>\n' + FRAG_PARS + (gouraud ? FRAG_LIGHT_PARS : ''));
+    shader.vertexShader = replaceOnce(shader.vertexShader, '#include <project_vertex>', VERT_MAIN);
+    shader.fragmentShader = replaceOnce(shader.fragmentShader, '#include <common>', '#include <common>\n' + FRAG_PARS);
     shader.fragmentShader = replaceOnce(shader.fragmentShader, '#include <map_fragment>', FRAG_MAP);
-    if (gouraud) {
-      // lights_lambert_fragment (which fills `material`) stays; the per-pixel loops go.
-      shader.fragmentShader = replaceOnce(shader.fragmentShader, '#include <lights_fragment_begin>', FRAG_LIGHT);
-      shader.fragmentShader = replaceOnce(shader.fragmentShader, '#include <lights_fragment_maps>', '');
-      shader.fragmentShader = replaceOnce(shader.fragmentShader, '#include <lights_fragment_end>', '');
-    }
+    if (m.type === 'MeshLambertMaterial') shader.fragmentShader = replaceOnce(shader.fragmentShader, '#include <lights_fragment_end>', FRAG_LIGHT);
   };
-  m.customProgramCacheKey = () => 'ps1-gouraud';
+  m.customProgramCacheKey = () => PS1_PROGRAM_KEY;
   return m;
 }
 
@@ -317,8 +241,7 @@ export function isPS1Material(m: THREE.Material): boolean {
 /**
  * The only way to copy a PS1 material. three's `Material.clone()` copies neither
  * `onBeforeCompile` nor `customProgramCacheKey` nor `defines`, so a plain clone renders as
- * stock Lambert (no vertex snap, no affine warp, per-pixel light) and loses PS1_NO_SNAP /
- * PS1_BAKED. This clones, puts the defines back, keeps the prelit gain shared with the
+ * stock Lambert (no sky lift, no prelit light, a plain alpha test) and loses PS1_BAKED. This clones, puts the defines back, keeps the prelit gain shared with the
  * source (a { value } that flickers both, as createPS1Material's `bakeGain` is meant to)
  * and patches the copy. A material that was not PS1 to begin with is patched too: the
  * copy is always a PS1 material (tests/ps1patch.test.ts; smoke `ps1Materials` walks every
@@ -349,12 +272,7 @@ export interface PS1MaterialOptions {
    */
   baked?: boolean;
   bakeGain?: { value: number };
-  /**
-   * Skip the vertex snap (affine mapping and Gouraud light stay). Only for thin emissive
-   * light sources (a fluorescent diffuser, a bulb's glass, a lamp lens): a part one or two
-   * pixels wide that snaps folds into a kinked sliver, and a light source is the one thing
-   * the eye locks onto. Everything lit stays snapped.
-   */
+  /** Kept for callers from the PS1 look (thin emissive parts skipped the vertex snap): nothing snaps now, it does nothing. */
   noSnap?: boolean;
 }
 
@@ -370,7 +288,6 @@ export function createPS1Material(o: PS1MaterialOptions = {}): THREE.MeshLambert
     side: o.side ?? THREE.FrontSide,
     alphaTest: o.alphaTest ?? 0,
   });
-  if (o.noSnap) m.defines = { ...(m.defines ?? {}), PS1_NO_SNAP: '' };
   if (o.baked) {
     m.defines = { ...(m.defines ?? {}), PS1_BAKED: '' };
     m.userData.ps1BakeGain = o.bakeGain ?? { value: 1 };
@@ -378,28 +295,36 @@ export function createPS1Material(o: PS1MaterialOptions = {}): THREE.MeshLambert
   return patchPS1(m);
 }
 
+/** Anisotropic filtering on world textures (clamped by three to what the GPU offers): floors and long walls stay crisp at grazing angles. */
+export const TEXTURE_ANISOTROPY = 8;
+
+/**
+ * A world texture's sampler: bilinear with trilinear mipmaps and anisotropy (the small hand-made
+ * textures are soft up close, as on a PS2; the detail layer in the material gives them grain),
+ * repeating, sRGB.
+ */
 export function preparePS1Texture(t: THREE.Texture): THREE.Texture {
-  t.magFilter = THREE.NearestFilter;
-  t.minFilter = THREE.NearestFilter;
-  t.generateMipmaps = false;
+  t.magFilter = THREE.LinearFilter;
+  t.minFilter = THREE.LinearMipmapLinearFilter;
+  t.generateMipmaps = true;
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
   t.colorSpace = THREE.SRGBColorSpace;
-  t.anisotropy = 1;
+  t.anisotropy = TEXTURE_ANISOTROPY;
   t.needsUpdate = true;
   return t;
 }
 
 /**
- * A cut-out's texture (an alpha-tested material's map: the city kit's chain-link atlas): still
- * nearest-filtered within a level, but with mipmaps, so FRAG_MAP's dithered cut sees a fine mesh's
- * coverage at a distance instead of whichever texel a pixel's centre lands on. Once per texture
- * (a shared GLB atlas is re-uploaded once).
+ * A cut-out's texture (an alpha-tested material's map: the city kit's chain-link atlas): filtered
+ * and mipmapped like every world texture (FRAG_MAP's cut sees a fine mesh's coverage at a distance).
+ * Once per texture (a shared GLB atlas is re-uploaded once).
  */
 export function preparePS1CutoutTexture(t: THREE.Texture): void {
   if (t.userData.ps1Cutout) return;
   t.userData.ps1Cutout = true;
   t.generateMipmaps = true;
-  t.minFilter = THREE.NearestMipmapNearestFilter;
+  t.magFilter = THREE.LinearFilter;
+  t.minFilter = THREE.LinearMipmapLinearFilter;
   t.needsUpdate = true;
 }
 
@@ -428,6 +353,5 @@ export function convertObjectToPS1(root: THREE.Object3D): void {
       return m;
     };
     mesh.material = Array.isArray(mesh.material) ? mesh.material.map(convert) : convert(mesh.material);
-    mesh.castShadow = mesh.receiveShadow = false;
   });
 }

@@ -191,8 +191,8 @@ export function glowTexture(): THREE.DataTexture {
         d[i + 3] = 255;
       }
     glowTex = new THREE.DataTexture(d, N, N, THREE.RGBAFormat);
-    glowTex.magFilter = THREE.NearestFilter;
-    glowTex.minFilter = THREE.NearestFilter;
+    glowTex.magFilter = THREE.LinearFilter;
+    glowTex.minFilter = THREE.LinearFilter;
     glowTex.generateMipmaps = false;
     glowTex.userData.global = true; // shared by every glow: AssetManager.release never disposes it
     glowTex.needsUpdate = true;
@@ -220,10 +220,6 @@ const GLOW_FOG = /* glsl */ `
 #endif
 `;
 
-/**
- * Same 4x4 Bayer matrix as the post pass (postShader bayer4), on gl_FragCoord: the scene
- * renders at 320x240, so the decal's dither lands exactly on the PS1 pixel grid.
- */
 const GLOW_FRAG = /* glsl */ `
 #if defined(USE_EMISSIVEMAP) && PS1_GLOW == 5
 {
@@ -286,22 +282,8 @@ const GLOW_FRAG = /* glsl */ `
   float gr = clamp(length(gc) / 0.8, 0.0, 1.0);
   gf = (1.0 - gr) * (1.0 - gr) * (0.35 + 0.65 * exp(-7.0 * gr * gr));
   #endif
-  vec2 gp = mod(floor(gl_FragCoord.xy), 4.0);
-  float a = mod(gp.x, 2.0), b = mod(gp.y, 2.0);
-  float c = floor(gp.x * 0.5), d = floor(gp.y * 0.5);
-  float m = 4.0 * (2.0 * a * (1.0 - b) + 3.0 * (1.0 - a) * b + a * b) + (2.0 * c * (1.0 - d) + 3.0 * (1.0 - c) * d + c * d);
-  #if PS1_GLOW >= 3
-  // halos quantise in a perceptual (square-root) space, sixteen levels: in linear light
-  // a halo's first step over black is the brightest jump the eye sees (it drew a hard
-  // stair-stepped ring); here the outermost level is ~2 % of a 1/8 step and the rim
-  // dissolves into scattered dark-orange pixels
-  float gs = floor(sqrt(gf) * 16.0 + (m + 0.5) / 16.0) / 16.0;
-  gf = gs * gs;
-  #else
-  // eight levels, ordered-dithered between them: no contour rings, no airbrush; the
-  // last step thins out to scattered pixels, so a pool's edge is dither, never a line
-  gf = floor(gf * 8.0 + (m + 0.5) / 16.0) / 8.0;
-  #endif
+  // a smooth falloff (the PS1 look quantised it to 8 / 16 levels through an ordered dither; the
+  // sharp picture shows it as it is: the film grain in the post pass keeps its gradient from banding)
   totalEmissiveRadiance *= gf;
   #ifdef USE_COLOR
   // per-quad brightness for merged decals (vertex colours): one draw call, many levels
@@ -314,8 +296,7 @@ const GLOW_FRAG = /* glsl */ `
 /**
  * Additive, unlit light spill (a halo around a screen, a pool on the floor): a smooth
  * falloff (radial pool, flat sliver, streak, round `halo` or `capsule` of `aspect` = h / w
- * for a strip light, `panel`: a screen's soft oblong through a wall) quantised to eight levels (halos: sixteen, perceptual) with the
- * post pass's 4x4 Bayer dither between them, tinted by `color`. If `flicker`, its
+ * for a strip light, `panel`: a screen's soft oblong through a wall), smooth, tinted by `color`. If `flicker`, its
  * opacity follows the shared static so it crawls in time with the screens.
  */
 export function createGlowMaterial(

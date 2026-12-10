@@ -39,6 +39,7 @@
       "Z": 0
     },
     "Flicker": "bulb",
+    "CastShadows": true,
     "Note": "the bare bulb under its tin shade: a short cone, an island of light; swings with its pendant (the scene moves it), browns out"
   },
   {
@@ -81,6 +82,7 @@
       "Z": 0
     },
     "Flicker": "street",
+    "CastShadows": false,
     "Note": "cold street light through the barred window, pooling round it"
   },
   {
@@ -123,6 +125,7 @@
       "Z": 0
     },
     "Flicker": "tube",
+    "CastShadows": false,
     "Note": "the dying fluorescent batten in the corridor, a little in front of the figure"
   },
   {
@@ -165,6 +168,7 @@
       "Z": 0
     },
     "Flicker": "pulse",
+    "CastShadows": false,
     "Note": "the red emergency bulkhead over the boarded door: a short reach, a red pool"
   },
   {
@@ -207,6 +211,7 @@
       "Z": 0
     },
     "Flicker": "candle",
+    "CastShadows": true,
     "Note": "the dinner table's two candles: a second, smaller pool (the dark between it and the barricade's)"
   },
   {
@@ -249,6 +254,7 @@
       "Z": 0
     },
     "Flicker": "tv",
+    "CastShadows": false,
     "Note": "the living room's CRT on the west wall"
   },
   {
@@ -291,6 +297,7 @@
       "Z": 0
     },
     "Flicker": "beats",
+    "CastShadows": false,
     "Note": "moves with the beats: the opening's key, the barricade candle on the coffee table (warm, low, under the mother's face and in front of the father), then the dresser candle on the walk, then his chest set's cold light at the hold"
   },
   {
@@ -333,6 +340,7 @@
       "Z": 0
     },
     "Flicker": "tv",
+    "CastShadows": false,
     "Note": "the battery set's glow, in the set's own frame (it rides on the set: on the table, in Leah's hands, in her view)"
   },
   {
@@ -375,6 +383,7 @@
       "Z": 0
     },
     "Flicker": "",
+    "CastShadows": false,
     "Note": "dawn through the bedroom window (west): keys the closet doorway"
   },
   {
@@ -417,6 +426,7 @@
       "Z": 0
     },
     "Flicker": "",
+    "CastShadows": true,
     "Note": "a shaft of cold dawn from the south-east window, down on the two dead sets on the boards (ART r6 #5); the room round it stays dead and warm-dark"
   },
   {
@@ -459,6 +469,7 @@
       "Z": 0
     },
     "Flicker": "",
+    "CastShadows": false,
     "Note": "the parents' window through their open door: a grey pool in the hall"
   },
   {
@@ -501,6 +512,7 @@
       "Z": 0
     },
     "Flicker": "tv",
+    "CastShadows": false,
     "Note": "the set in young Leah's arms: at its Light socket (the faces' key from below)"
   },
   {
@@ -543,6 +555,7 @@
       "Z": 0
     },
     "Flicker": "",
+    "CastShadows": false,
     "Note": "flat grey overcast"
   },
   {
@@ -585,6 +598,7 @@
       "Z": 0
     },
     "Flicker": "",
+    "CastShadows": true,
     "Note": "the sun behind the overcast: barely a direction"
   },
   {
@@ -627,6 +641,7 @@
       "Z": -50
     },
     "Flicker": "",
+    "CastShadows": false,
     "Note": "Okoye's lightbox spilling on the footway"
   },
   {
@@ -669,6 +684,7 @@
       "Z": 0
     },
     "Flicker": "",
+    "CastShadows": false,
     "Note": "the shop's lamps through the window and the door: warm on the step, the footway and anyone who stands at the glass"
   },
   {
@@ -711,6 +727,7 @@
       "Z": 0
     },
     "Flicker": "dusk",
+    "CastShadows": true,
     "Note": "the daylight: a wide spot outside the glass aimed into the shop (to 13 at dusk, warming)"
   },
   {
@@ -753,6 +770,7 @@
       "Z": 0
     },
     "Flicker": "dusk",
+    "CastShadows": false,
     "Note": "the shop's fluorescent batten (x1.5 at dusk)"
   },
   {
@@ -795,6 +813,7 @@
       "Z": 0
     },
     "Flicker": "bench",
+    "CastShadows": false,
     "Note": "the bench lamp's warm pool on the bench"
   },
   {
@@ -837,6 +856,7 @@
       "Z": 0
     },
     "Flicker": "dusk",
+    "CastShadows": false,
     "Note": "the lamp across the road whose pool the figure stands in at dusk: off by day, comes on as dusk falls (this is its lit power)"
   },
   {
@@ -879,6 +899,7 @@
       "Z": 0
     },
     "Flicker": "nightfall",
+    "CastShadows": false,
     "Note": "the blue hour going to night over the walk (the scene eases it down with her progress along the route)"
   },
   {
@@ -921,6 +942,7 @@
       "Z": -50
     },
     "Flicker": "",
+    "CastShadows": true,
     "Note": "Okoye's lightbox, still on: the warm pool she steps out into"
   },
   {
@@ -963,6 +985,7 @@
       "Z": 0
     },
     "Flicker": "alleyBulb",
+    "CastShadows": false,
     "Note": "the caged bulb over a side door at the end of the alley on Harlow: a cold pool on the wall the figure faces, a rim on its shoulders"
   },
   {
@@ -1005,6 +1028,7 @@
       "Z": 0
     },
     "Flicker": "",
+    "CastShadows": true,
     "Note": "the bulb over her building's door: the stoop, the door, Leah's reflection and whatever stands behind her"
   },
   {
@@ -1047,6 +1071,7 @@
       "Z": 0
     },
     "Flicker": "",
+    "CastShadows": false,
     "Note": "the back step ('Later.'): the set's window light moved up over the yards, an overcast sky"
   },
   {
@@ -1089,6 +1114,7 @@
       "Z": 0
     },
     "Flicker": "",
+    "CastShadows": false,
     "Note": "the back step: the kitchen light moved under the back door's head, just inside: the house's warm spill out through the doorway onto their backs and the step (inside the wall line, so the brick faces away from it and the open leaf takes it raking, not full on: no blown slab)"
   },
   {
@@ -1131,6 +1157,7 @@
       "Z": 0
     },
     "Flicker": "",
+    "CastShadows": false,
     "Note": "the back step: the table shade stays lit inside, a little down: the lit dining room and the kitchen read as the warm house through the doorway behind them"
   },
   {
@@ -1173,6 +1200,7 @@
       "Z": 20
     },
     "Flicker": "",
+    "CastShadows": false,
     "Note": "the back step: the standard lamp as the faces' fill, riding with the cutscene camera (offset: camera right, up, forward); off outside its shots"
   },
   {
@@ -1215,6 +1243,7 @@
       "Z": 0
     },
     "Flicker": "",
+    "CastShadows": false,
     "Note": "the back step: Leah's close-up key (ART r6 #1): the standard lamp stops riding the camera and stands at her right, up, in line with the doorway behind her: the doorway's warm spill at three-quarters, the yard's cool fill on the far cheek (cutscene event 1_4.key)"
   },
   {
@@ -1257,6 +1286,7 @@
       "Z": 0
     },
     "Flicker": "",
+    "CastShadows": false,
     "Note": "the back step: Peter's single (his shadow-side cheek and jaw went dark): the standard lamp stops riding the camera and stands between the lens and his yard-side cheek, a little above: a warm face fill (the doorway's spill bounced off the open leaf), so the far side of his face models instead of falling to black (cutscene event 1_4.key)"
   },
   {
@@ -1299,6 +1329,7 @@
       "Z": 0
     },
     "Flicker": "",
+    "CastShadows": false,
     "Note": "the badge insert (ART r7 #3): the standard lamp stands in for the kitchen shade's warm spill over Leah's shoulder onto the fridge door, raking from above left so the laminate and the magnets model (cutscene event 1_4.insert_key)"
   },
   {
@@ -1341,6 +1372,7 @@
       "Z": 0
     },
     "Flicker": "",
+    "CastShadows": false,
     "Note": "flat grey overcast (1.1b's day)"
   },
   {
@@ -1383,6 +1415,7 @@
       "Z": 0
     },
     "Flicker": "",
+    "CastShadows": true,
     "Note": "the sun behind the overcast: barely a direction"
   },
   {
@@ -1425,6 +1458,7 @@
       "Z": 0
     },
     "Flicker": "",
+    "CastShadows": false,
     "Note": "the underpass's one live fitting (SM_Underpass SOCKET_Tube), cold over the flood"
   },
   {
@@ -1467,6 +1501,7 @@
       "Z": 0
     },
     "Flicker": "",
+    "CastShadows": false,
     "Note": "Peter's screen, face-up in the water, still playing static: its light on the water and the walls (the scene breathes it with the static)"
   },
   {
@@ -1509,6 +1544,7 @@
       "Z": 0
     },
     "Flicker": "",
+    "CastShadows": true,
     "Note": "the blue hour through the window: the last of the daylight, cold, low (the evening after the underpass)"
   },
   {
@@ -1551,6 +1587,7 @@
       "Z": 0
     },
     "Flicker": "",
+    "CastShadows": false,
     "Note": "the shop's batten, warm against the blue outside"
   },
   {
@@ -1593,6 +1630,7 @@
       "Z": 0
     },
     "Flicker": "",
+    "CastShadows": false,
     "Note": "the bench lamp's warm pool on the bench: the key of the evening"
   },
   {
@@ -1635,6 +1673,7 @@
       "Z": 0
     },
     "Flicker": "",
+    "CastShadows": false,
     "Note": "the sodium lamp across the road, lit for the evening (its pool on the far footway)"
   },
   {
@@ -1677,6 +1716,7 @@
       "Z": 0
     },
     "Flicker": "",
+    "CastShadows": true,
     "Note": "the daylight: a wide spot outside the glass aimed into the shop (to 13 at dusk, warming)"
   },
   {
@@ -1719,6 +1759,7 @@
       "Z": 0
     },
     "Flicker": "",
+    "CastShadows": false,
     "Note": "the shop's fluorescent batten (x1.5 at dusk)"
   },
   {
@@ -1761,6 +1802,7 @@
       "Z": 0
     },
     "Flicker": "",
+    "CastShadows": false,
     "Note": "the bench lamp's warm pool on the bench"
   },
   {
@@ -1803,6 +1845,7 @@
       "Z": 0
     },
     "Flicker": "",
+    "CastShadows": false,
     "Note": "the lamp across the road whose pool the figure stands in at dusk: off by day, comes on as dusk falls (this is its lit power)"
   },
   {
@@ -1845,6 +1888,7 @@
       "Z": 0
     },
     "Flicker": "",
+    "CastShadows": false,
     "Note": "the west high-bay (sets.json depot_nine hb_west, its lamp 1.6 m under the roof): the guards and her hands in its pool"
   },
   {
@@ -1887,6 +1931,7 @@
       "Z": 0
     },
     "Flicker": "",
+    "CastShadows": false,
     "Note": "the north high-bay (hb_north) over the north walkway"
   },
   {
@@ -1929,6 +1974,7 @@
       "Z": 0
     },
     "Flicker": "",
+    "CastShadows": true,
     "Note": "the loading bay's wall lamp (bay_light) down onto Peter's phone: what lights the eater behind her"
   },
   {
@@ -1971,6 +2017,7 @@
       "Z": 0
     },
     "Flicker": "",
+    "CastShadows": true,
     "Note": "the shipping office's desk lamp on the manifests"
   },
   {
@@ -2013,6 +2060,7 @@
       "Z": 0
     },
     "Flicker": "",
+    "CastShadows": false,
     "Note": "the old night over the streets, after the curfew: cold, low, wet"
   },
   {
@@ -2055,6 +2103,7 @@
       "Z": 0
     },
     "Flicker": "",
+    "CastShadows": false,
     "Note": "Okoye's two floodlights over his open door (sets.json chase_route chase_flood_*): dimmed at the corner, blazing on the shout (theChase.ts floodIdle / floodBlaze)"
   },
   {
@@ -2097,6 +2146,7 @@
       "Z": 0
     },
     "Flicker": "",
+    "CastShadows": false,
     "Note": "the police cordon's beacons across Cutler: a slow blue pulse on the wet road (beaconRate; steady under REDUCE FLASHING)"
   },
   {
@@ -2139,6 +2189,7 @@
       "Z": 0
     },
     "Flicker": "",
+    "CastShadows": true,
     "Note": "the bulb over her building's door where the run starts; at the ending the same light is the pale static deep in the eater's opened head (theChase.ts moves it to the maw: mawLight)"
   },
   {
@@ -2181,6 +2232,7 @@
       "Z": 0
     },
     "Flicker": "",
+    "CastShadows": false,
     "Note": "dawn: a cold blue-grey sky"
   },
   {
@@ -2223,6 +2275,7 @@
       "Z": -60
     },
     "Flicker": "dip",
+    "CastShadows": false,
     "Note": "Okoye's lightbox over the figure (dips now and then): the warm pool it stands in"
   },
   {
@@ -2265,6 +2318,7 @@
       "Z": -40
     },
     "Flicker": "",
+    "CastShadows": true,
     "Note": "the street lamp behind the figure: its sodium pool on the road, a rim on the figure's shoulder"
   },
   {
@@ -2307,6 +2361,7 @@
       "Z": 0
     },
     "Flicker": "",
+    "CastShadows": true,
     "Note": "the low winter sun through the window (38 deg up, the blinds' glows draw its bars): a cone from outside onto the boards, the couch's end and its seat; it stands behind the window wall, so the wall's own faces never catch it (ART r5 #2: a far point light lit every wall evenly)"
   },
   {
@@ -2349,6 +2404,7 @@
       "Z": 0
     },
     "Flicker": "tv",
+    "CastShadows": false,
     "Note": "the TV: cold, flickering with the picture; by day an accent under the window's grey"
   },
   {
@@ -2391,6 +2447,7 @@
       "Z": 0
     },
     "Flicker": "",
+    "CastShadows": true,
     "Note": "the desk lamp left on all night: a warm cone onto the bench"
   },
   {
@@ -2433,6 +2490,7 @@
       "Z": -5
     },
     "Flicker": "",
+    "CastShadows": false,
     "Note": "the hood light over the hob, left on: the kitchen end's warm pool against the cold room"
   },
   {
@@ -2475,6 +2533,7 @@
       "Z": 0
     },
     "Flicker": "",
+    "CastShadows": false,
     "Note": "the window by night: the street's cold glow (far out, like the morning's, so the reveals only catch a graze)"
   },
   {
@@ -2517,6 +2576,7 @@
       "Z": 0
     },
     "Flicker": "tv",
+    "CastShadows": false,
     "Note": "the TV by night"
   },
   {
@@ -2559,6 +2619,7 @@
       "Z": 0
     },
     "Flicker": "",
+    "CastShadows": true,
     "Note": "the desk lamp by night"
   },
   {
@@ -2601,6 +2662,7 @@
       "Z": -5
     },
     "Flicker": "",
+    "CastShadows": false,
     "Note": "the hood light by night"
   },
   {
@@ -2643,6 +2705,7 @@
       "Z": 0
     },
     "Flicker": "",
+    "CastShadows": true,
     "Note": "dawn (1.7's last minutes, 1.8): no sun yet, the sky's flat cold grey through the blinds (about #7a8088 at the glass), soft-edged; the key of the room now (ART p4r1 #3: the dawn read as the night)"
   },
   {
@@ -2685,6 +2748,7 @@
       "Z": 0
     },
     "Flicker": "tv",
+    "CastShadows": false,
     "Note": "the set that will not turn off, still on at dawn: a cold accent under the grey"
   },
   {
@@ -2727,6 +2791,7 @@
       "Z": 0
     },
     "Flicker": "",
+    "CastShadows": true,
     "Note": "the desk lamp left on all night, sallow against the dawn: a fifth of its night (ART p4r1 #3)"
   },
   {
@@ -2769,6 +2834,7 @@
       "Z": -5
     },
     "Flicker": "",
+    "CastShadows": false,
     "Note": "the hood light, still on: a weak yellow smear on the hob under the grey"
   },
   {
@@ -2811,6 +2877,7 @@
       "Z": 0
     },
     "Flicker": "",
+    "CastShadows": true,
     "Note": "daylight through the living-room window (west)"
   },
   {
@@ -2853,6 +2920,7 @@
       "Z": 0
     },
     "Flicker": "",
+    "CastShadows": true,
     "Note": "the drum shade over the table"
   },
   {
@@ -2895,6 +2963,7 @@
       "Z": 0
     },
     "Flicker": "",
+    "CastShadows": false,
     "Note": "the kitchen shade"
   },
   {
@@ -2937,6 +3006,7 @@
       "Z": 0
     },
     "Flicker": "",
+    "CastShadows": false,
     "Note": "the standard lamp by the sofa"
   }
 ]

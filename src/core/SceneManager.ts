@@ -454,6 +454,8 @@ export class SceneManager {
       // the old scene's file assets go, unless this scene or the title backdrop lists them or
       // anything in this scene still uses them (the cache grew with the demo)
       this.releaseAssets(scene);
+      // the scene's sky lift (its environment's ambient) and who casts / receives shadows, before the warm-up
+      ctx.renderer?.enterScene?.(scene.scene, scene.def?.environment ?? null);
       // warm the GPU while the screen is still black: programs, textures, buffers (Renderer.warm)
       this.warm(scene);
       // Fade in only if nobody took the fade over on entry (a scene that starts black, or fades in its own way).
