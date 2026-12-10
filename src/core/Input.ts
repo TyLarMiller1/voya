@@ -232,7 +232,7 @@ export class Input {
   private wheel = 0;
   /** Right trigger minus left trigger (pad buttons 7 and 6, analog 0..1), this poll. */
   private padTrig = 0;
-  private readonly dialOut = { mouse: 0, wheel: 0, keys: 0, stick: 0, triggers: 0 };
+  private readonly dialOut = { mouse: 0, wheel: 0, keys: 0, stick: 0, triggers: 0, mouseY: 0, keysY: 0, stickY: 0 };
   private padMove = { x: 0, y: 0 };
   private padLook = { x: 0, y: 0 };
   private padMoveMag = 0;
@@ -568,15 +568,21 @@ export class Input {
    * (the minigame locks move and look, then turns its knob with them): mouse x
    * (pixels this frame, pointer locked), wheel notches this frame, keys (right - left
    * held: D / A or their rebinds, -1..1), the right stick's x (-1..1, its look curve)
-   * and the triggers (right - left, -1..1). Reused object: read, don't keep.
+   * and the triggers (right - left, -1..1). The second knob (GAIN): `mouseY` (pixels up this
+   * frame), `keysY` (forward - back held: W / S or their rebinds), `stickY` (the right stick's y,
+   * up = +1). Reused object: read, don't keep.
    */
-  dialInput(): { readonly mouse: number; readonly wheel: number; readonly keys: number; readonly stick: number; readonly triggers: number } {
+  dialInput(): { readonly mouse: number; readonly wheel: number; readonly keys: number; readonly stick: number; readonly triggers: number; readonly mouseY: number; readonly keysY: number; readonly stickY: number } {
     const o = this.dialOut;
     o.mouse = this.mouseDX;
     o.wheel = this.wheel;
     o.keys = (this.kbDown.has('right') ? 1 : 0) - (this.kbDown.has('left') ? 1 : 0);
     o.stick = this.padLook.x;
     o.triggers = this.padTrig;
+    // the second knob (the minigame's GAIN): up = more. Mouse px up, forward / back held, the stick's y
+    o.mouseY = -this.mouseDY;
+    o.keysY = (this.kbDown.has('forward') ? 1 : 0) - (this.kbDown.has('back') ? 1 : 0);
+    o.stickY = -this.padLook.y;
     return o;
   }
 

@@ -1728,12 +1728,20 @@
     "Note": "on Harlow before Cutler (trigger 1_3_far_door), this long, then the far door slams (sounds far_door)"
   },
   {
-    "Name": "1_3__alleyGoneNear",
+    "Name": "1_3__nextGoneFar",
     "Scene": "1_3",
-    "Key": "alleyGoneNear",
-    "Value": 650,
+    "Key": "nextGoneFar",
+    "Value": 1600,
     "Unit": "cm",
-    "Note": "the alley figure: once she has come this close (up to the site fence across the alley, sets.json alley_fence_*, ~4.9 m from it at the nearest) it is gone the next time it is out of her view: it is waiting on the next street"
+    "Note": "the next street's figure (in the lot behind the fence) goes only once she is in her own street, this far from it and with the corner between them: never while she is on Cutler (Phase 8)"
+  },
+  {
+    "Name": "1_3__harlowShiftSeconds",
+    "Scene": "1_3",
+    "Key": "harlowShiftSeconds",
+    "Value": 2.5,
+    "Unit": "s",
+    "Note": "the look-back: when the figure comes to the alley's mouth further than its static carries (8 m), her suit shifts this long (SuitOverlay.forceShift): the cue to look back"
   },
   {
     "Name": "1_3__figurePitch",
@@ -1827,9 +1835,25 @@
     "Name": "1_3__glassHold",
     "Scene": "1_3",
     "Key": "glassHold",
-    "Value": 0.75,
+    "Value": 0.95,
     "Unit": "s",
-    "Note": "how long the figure is in the glass before she whips round"
+    "Note": "how long the figure is in the glass, after the reveal's flinch, before she whips round (Phase 8, owner: 'the jump scare didn't really land': 0.75 s from the play was gone before it registered)"
+  },
+  {
+    "Name": "1_3__glassJolt",
+    "Scene": "1_3",
+    "Key": "glassJolt",
+    "Value": 0.4,
+    "Unit": "ratio",
+    "Note": "Jump 1's reveal: a jolt of static on the whole picture at this level as the figure shows, falling off over ~0.55 s (REDUCE FLASHING: a third)"
+  },
+  {
+    "Name": "1_3__glassPunchFov",
+    "Scene": "1_3",
+    "Key": "glassPunchFov",
+    "Value": 9,
+    "Unit": "deg",
+    "Note": "Jump 1's reveal: her eyes lock on it: the view snaps in by this much (with her gasp), let go as she whips round"
   },
   {
     "Name": "1_3__turnSeconds",
@@ -1885,7 +1909,7 @@
     "Key": "harlowSeenHold",
     "Value": 0.5,
     "Unit": "s",
-    "Note": "the look-back figure held in view this long counts as seen ('[Static, back up the street. Off-key]'); the next time she looks away it is gone"
+    "Note": "the look-back figure held in view this long counts as seen ('[Static, back up the street. Off-key]'); it stays at the alley's mouth, turned to her, until she has left Harlow (Phase 8: it never vanishes on a look away)"
   },
   {
     "Name": "1_3__alleyPassedFallback",
@@ -5019,9 +5043,9 @@
     "Name": "2_7__chaseStamina",
     "Scene": "2_7",
     "Key": "chaseStamina",
-    "Value": 0.55,
+    "Value": 0.7,
     "Unit": "ratio",
-    "Note": "her stamina drains at this share of its rate while it runs (~10 s of a full run, ~33 m)"
+    "Note": "her stamina drains at this share of its rate while it runs (~10 s of a full sprint, ~45 m)"
   },
   {
     "Name": "2_7__chaseRegen",

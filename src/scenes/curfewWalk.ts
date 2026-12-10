@@ -77,20 +77,25 @@ import { SUIT_ASSETS } from '../suit/SuitOverlay';
  *      reached her alley line (curfew/callResume.ts: no reply without its question).
  *  - The quiet on Cutler: once, `cutlerShiftAfter` s in, her suit shifts for no reason
  *    (updateCutlerShift).
- *  - The alley figure (mark figure_alley; one model, `figure`, moved to mark figure_next later): at the end of the alley off Harlow, under a caged bulb,
- *    facing the wall; appears (once `1_3.figure_arm`) only while she is not looking. It never
- *    moves, never turns, whatever she does. Its static is the eaters' (ThreatPresence: curve,
- *    occlusion, step dip, snow, its own glow) but slightly off-key (figurePitch), and feeds the
- *    suit (`setThreat`). Seen = on screen (NDC within SEEN_FRAME), nothing solid between, within
- *    seenRange m, held seenHold s: then flag `1_3_saw_figure` (the call goes on) and "[Static
- *    down the alley, a little off-key]". Walking past without looking: `1_3.alley_passed` sets
- *    the flag anyway (the checkpoint's record), but not her line's gate: that waits until she
- *    sees a figure (the next street's counts) or the fallback.
+ *  - The alley figure (mark figure_alley; one model, `figure`, moved to mark figure_next later): a
+ *    few metres into the alley off Harlow, in the pool of its caged bulb, facing the back wall;
+ *    appears (once `1_3.figure_arm`) only while she is not looking. It never walks, and it never
+ *    goes while she is on Harlow (Phase 8, owner: "the man in the alley is standing on the street
+ *    and disappears when you walk by him": the old close-range vanish is gone). Its static is the
+ *    eaters' (ThreatPresence: curve, occlusion, step dip, snow, its own glow) but slightly
+ *    off-key (figurePitch), and feeds the suit (`setThreat`). Seen = on screen (NDC within
+ *    SEEN_FRAME), nothing solid between, within seenRange m, held seenHold s: then flag
+ *    `1_3_saw_figure` (the call goes on) and "[Static down the alley, a little off-key]".
+ *    Walking past without looking: `1_3.alley_passed` sets the flag anyway (the checkpoint's
+ *    record), but not her line's gate: that waits until she sees a figure or the fallback.
+ *  - The look-back (mark figure_harlow, the alley's mouth): once the call is over and she is
+ *    past, unseen, the same man has come to the mouth of his alley (never out into the road) and
+ *    faces her; he stays there, turned to her whenever she is not looking, until Cutler.
  *  - The next street (`1_3.cutler`, a checkpoint save): the alley figure is gone when she is not
- *    looking; the figure is closer on the next street (mark figure_next: Cutler's north footway,
- *    an arm's length off her lane, facing a blank side wall). She walks past it. "She doesn't
- *    look back. The player can": once she is past it (`1_3.next_passed`), whenever she is not
- *    looking it has turned to face her. In her street (`1_3.her_street`) it is gone, unseen.
+ *    looking; the figure stands in the vacant lot off Cutler (mark figure_next: behind the
+ *    chain-link, off the street, facing away). She walks past it. "She doesn't look back. The
+ *    player can": once she is past it (`1_3.next_passed`), whenever she is not looking it has
+ *    turned to face her. It goes only unseen, once she is in her street and `nextGoneFar` away.
  *  - The door (interactable `1_3_door` on mark door_glass: the arms' turn-key take, her keys):
  *    Jump 1, the reflection. The glass in her door (SM_DoorGlass_Street) reflects the street
  *    behind her (curfew/doorGlass.ts: a planar reflection, her own dark shape in it). The suit's
@@ -180,13 +185,19 @@ const HOME_FLAG = '1_3_call_home';
 const DOOR_CALLBACK_HINT = 'door_callback';
 /** The hint at her door while Peter is still talking (ui.json hints.door_call): the key waits for the call. */
 const DOOR_CALL_HINT = 'door_call';
+/** The look-back's figure further than this (m) when it steps out: its static does not carry, her suit shifts instead. */
+const HARLOW_SHIFT_BEYOND = 8;
 /** Seen: the figure's chest within this much of the view's centre (NDC). */
 const SEEN_FRAME = 0.8;
 /** The alley figure's screens: colder and brighter than any citizen's (as 1.1b's figure). */
 const FIG_SCREEN_GAIN = 1.45;
 const FIG_SCREEN_TINT = '#dce8ff';
 /** The figure's baked screen glow (setFigureGlow) while it stands in her door's glass: its chest screen lights it cold. */
-const FIG_GLASS_GLOW = 0.6;
+const FIG_GLASS_GLOW = 1;
+/** ... and its screens flare to this on the reveal (FIG_SCREEN_GAIN on the street). */
+const FIG_GLASS_GAIN = 2.4;
+/** The reveal's static jolt on the picture falls off over this long (s); REDUCE FLASHING: a third of it. */
+const JOLT_SECONDS = 0.55;
 /** Leah's own screens in the glass (her suit: dim until it switches on). */
 const LEAH_SCREEN_OFF = 0.1;
 const LEAH_SCREEN_ON = 0.9;
@@ -201,9 +212,10 @@ const LEAH_REFLECT_TINT = new THREE.Color(0.48, 0.53, 0.64);
 /**
  * Her stand-in drawn in front of the glass's figure (Jump 1, ReflectionOccluder) is lit from the
  * glass's far side there (the stoop lamp on her face): dimmed by this it matches her reflection a
- * frame before (FEEL p4r10 #3).
+ * frame before (FEEL p4r10 #3). Phase 8: darker still, a silhouette: the lit thing in the glass is
+ * the one behind her, not her own face.
  */
-const LEAH_OCCLUDER_DIM = 0.32;
+const LEAH_OCCLUDER_DIM = 0.13;
 /**
  * The door glass's level with her gaze: looking down at the lock the pane is a dark smear at the
  * top of the view (the reflection there was her, stretched up the glass), coming up to full as her
@@ -213,9 +225,9 @@ const GLASS_GAZE_LOW = -0.34;
 const GLASS_GAZE_FULL = -0.2;
 const GLASS_GAZE_MIN = 0.2;
 /** The rim on the figure in the glass (posed mirrored, behind the pane): where the light sits from its feet (m: along the glass normal, negative = further in behind it; up; across) and its ease (1/s). */
-const RIM_OUT = 0.25;
-const RIM_UP = 2.35;
-const RIM_SIDE = 0.8;
+const RIM_OUT = 0.55;
+const RIM_UP = 1.95;
+const RIM_SIDE = 0.3;
 const RIM_RATE = 9;
 /** Once the door beat's turn has landed, the look keeps on the glass at this rate (1/s) while her eye settles on the landing. */
 const GLASS_AIM_RATE = 10;
@@ -300,6 +312,10 @@ export default class CurfewWalk extends BaseScene {
   private glassRim: THREE.PointLight | null = null;
   private rimLevel = 0;
   private rimOn = false;
+  /** The reveal's static jolt: seconds since it hit, -1 = none; its peak (scenes.json glassJolt). */
+  private joltT = -1;
+  private joltPeak = 0;
+  private figScreens: THREE.MeshLambertMaterial[] = [];
   private rimPeak = 0;
   private rimReach = 0;
   /** The borrowed light's own place, strength, reach and colour (given back after the beat). */
@@ -347,6 +363,8 @@ export default class CurfewWalk extends BaseScene {
   private harlowMin = 6;
   private harlowMax = 24;
   private harlowHold = 0.5;
+  /** The next street's figure goes only once she is this far up her own street from it (m), unseen. */
+  private nextGoneFar = 16;
   private alleyArmed = false;
   private alleyGone = false;
   private nextArmed = false;
@@ -428,10 +446,6 @@ export default class CurfewWalk extends BaseScene {
   private skyNight = 0.45;
   private seenRange = 26;
   private seenHold = 0.45;
-  /** Within this of the alley figure (the fence keeps her ~4.9 m off), it is gone the next time it is out of her view. */
-  private alleyGoneNear = 6.5;
-  /** She has come that close (this visit). */
-  private alleyClose = false;
   /** Seconds the call has waited at her alley line with its gate shut (-1: not waiting). */
   private alleyLineWait = -1;
   private alleyLineFallback = 30;
@@ -489,10 +503,10 @@ export default class CurfewWalk extends BaseScene {
     this.skyNight = this.tv('skyNight', 0.45);
     this.seenRange = this.tv('seenRange', 26);
     this.seenHold = this.tv('seenHold', 0.45);
-    this.alleyGoneNear = this.tv('alleyGoneNear', 6.5);
     this.harlowMin = this.tv('harlowBehindMin', 6);
     this.harlowMax = this.tv('harlowBehindMax', 24);
     this.harlowHold = this.tv('harlowSeenHold', 0.5);
+    this.nextGoneFar = this.tv('nextGoneFar', 16);
     this.glassLeanM = this.tv('glassLean', 0.55);
     this.alleyLineFallback = this.tv('alleyLineFallback', 30);
     this.alleyPassedFallback = this.tv('alleyPassedFallback', 9);
@@ -652,7 +666,7 @@ export default class CurfewWalk extends BaseScene {
     this.figure.visible = false;
     this.figure.traverse((o) => {
       const m = o as THREE.Mesh;
-      if (m.isMesh && (m.name === 'screen_front' || m.name === 'screen_back')) this.liveScreen(m, undefined, FIG_SCREEN_GAIN, FIG_SCREEN_TINT);
+      if (m.isMesh && (m.name === 'screen_front' || m.name === 'screen_back')) this.figScreens.push(this.liveScreen(m, undefined, FIG_SCREEN_GAIN, FIG_SCREEN_TINT));
     });
     this.figure.traverse((o) => {
       if ((o as THREE.Mesh).isMesh) this.figMeshes.push(o as THREE.Mesh);
@@ -736,7 +750,6 @@ export default class CurfewWalk extends BaseScene {
     this.exitRequested = null;
     this.figAt = 0;
     this.alleyArmed = this.alleyGone = this.nextArmed = this.nextPassed = this.nextGone = this.sawFigure = false;
-    this.alleyClose = false;
     this.seenT = 0;
     this.harlowStage = 0;
     this.harlowSeenT = 0;
@@ -1097,7 +1110,19 @@ export default class CurfewWalk extends BaseScene {
     setFigureGlow(this.figure, FIG_GLASS_GLOW);
     this.rimOn = true;
     this.glassShown = this.figure.visible || this.glassShown;
-    if (!(await this.wait(this.tv('glassHold', 0.75)))) return;
+    // the reveal (the scare's own `delay` after the play): its screens flare, the picture jolts
+    // with static, her breath catches and her eyes lock on it (a snap push of the view): the hit
+    // is in her body, not only in the sting
+    if (!(await this.wait(0.14))) return;
+    if (this.figure.visible) {
+      for (const m of this.figScreens) this.screenGain(m, FIG_GLASS_GAIN);
+      ctx.audio.bodyFoley('gasp');
+      this.joltT = 0;
+      this.joltPeak = this.tv('glassJolt', 0.4) * (ctx.settings.get('reduceFlashing') ? 1 / 3 : 1);
+      ctx.player.fovRate = 22;
+      ctx.player.fovTarget = ctx.player.camera.fov - this.tv('glassPunchFov', 9);
+    }
+    if (!(await this.wait(this.tv('glassHold', 0.95)))) return;
     this.glassShown ||= ctx.scares.played(DOOR_SCARE);
 
     // she whips round: nothing. The glass is empty from this frame on (the scare ends with the
@@ -1107,6 +1132,9 @@ export default class CurfewWalk extends BaseScene {
     this.figure.visible = false;
     setFigureGlow(this.figure, 0);
     this.rimOn = false;
+    for (const m of this.figScreens) this.screenGain(m, FIG_SCREEN_GAIN);
+    ctx.player.fovRate = 7;
+    ctx.player.fovTarget = null;
     this.turn(ctx, ctx.player.yaw + Math.PI, this.tv('turnSeconds', 0.34));
     for (const s of this.sirens) s.h?.setVolume(s.vol, 1.2);
     ctx.audio.setBedCut(1, 1.2);
@@ -1201,6 +1229,7 @@ export default class CurfewWalk extends BaseScene {
   }
 
   update(dt: number, ctx: GameContext): void {
+    this.teachRun(ctx, dt);
     this.t += dt;
     this.stoopAssist(dt, ctx);
     const cam = ctx.activeCamera;
@@ -1254,6 +1283,12 @@ export default class CurfewWalk extends BaseScene {
     this.alleyLineGate(dt, ctx, playing);
     this.updateNight(dt, ctx);
     this.updateRim(dt);
+    if (this.joltT >= 0) {
+      this.joltT += dt;
+      const k = Math.max(0, 1 - this.joltT / JOLT_SECONDS);
+      ctx.renderer.setStatic('1_3:jolt', this.joltPeak * k * k);
+      if (k <= 0) this.joltT = -1;
+    }
     this.rain.update(dt, _eye.x, _eye.y, _eye.z);
   }
 
@@ -1444,7 +1479,7 @@ export default class CurfewWalk extends BaseScene {
   private updateFigure(dt: number, ctx: GameContext, playing: boolean): void {
     const far = this.culler.far;
     // the alley: there once armed and she is not looking; gone (unseen) once she is on Cutler, or
-    // once she has come up to the fence (alleyGoneNear) and looked away
+    // (Phase 8: never while she is on Harlow)
     if (this.figAt === 0 && this.alleyArmed && !this.alleyGone && !this.nextArmed) {
       _v.set(this.figMarks[0], this.figMarks[1] + 1.15, this.figMarks[2]);
       if (!this.seen(ctx, _v, 1.3, far)) this.showFigure(ctx, 1);
@@ -1453,10 +1488,10 @@ export default class CurfewWalk extends BaseScene {
       const inView = playing && this.seen(ctx, this.figPos, SEEN_FRAME, this.seenRange);
       this.seenT = inView ? this.seenT + dt : Math.max(0, this.seenT - dt * 0.5);
       if (this.seenT >= this.seenHold) this.markSeen(ctx, true);
-      // up to the fence across the alley: the next time she looks away it is not there any more
-      // (it is waiting on the next street); and once she is on Cutler, gone either way
-      if (playing && this.threat.distance <= this.alleyGoneNear) this.alleyClose = true;
-      if ((this.nextArmed || (this.alleyClose && !inView)) && !this.seen(ctx, this.figPos, 1.3, far)) {
+      // Phase 8 (the owner's playtest: "disappears when you walk by him"): it never goes while she
+      // is on Harlow, however close she came or wherever she looks ("If the player stops to look, it
+      // doesn't move"). Only once she is on Cutler, the alley a street behind her and out of sight.
+      if (this.nextArmed && !this.seen(ctx, this.figPos, 1.3, far)) {
         this.alleyGone = true;
         this.hideFigure(ctx);
       }
@@ -1471,8 +1506,9 @@ export default class CurfewWalk extends BaseScene {
     if (this.figAt === 2 && this.nextPassed) {
       const unseen = !this.seen(ctx, this.figPos, 1.3, far);
       const p = ctx.player.position;
-      // in her street (trigger 1_3_her_street), unseen: gone
-      if (unseen && this.inHerStreet) {
+      // in her street (trigger 1_3_her_street), the corner between them and well up it: gone. Never
+      // while she is on Cutler (Phase 8: it stood on her lane and was gone when she had walked by)
+      if (unseen && this.inHerStreet && this.threat.distance > this.nextGoneFar) {
         this.nextGone = true;
         this.hideFigure(ctx);
       } else if (unseen) {
@@ -1525,7 +1561,7 @@ export default class CurfewWalk extends BaseScene {
     if (this.harlowStage === 0) {
       if (!playing || this.nextArmed || this.phase !== 'walk') return;
       const callOver = ctx.flags.get(CALL_DONE_FLAG) === true || (this.callMissed > 0 && ctx.dialogue.currentOn('phone') !== CALL_ID);
-      if (!callOver || ahead < this.harlowMin || d > this.harlowMax || p.x < fx - 12) return;
+      if (!callOver || ahead < this.harlowMin || d > this.harlowMax || p.x < fx - 15) return;
       if (this.figAt === 2) return;
       // unseen at both places: the alley's figure is out of her sight and so is the road behind
       _v.set(fx, this.figMarks[9] + 1.15, fz);
@@ -1539,6 +1575,8 @@ export default class CurfewWalk extends BaseScene {
       this.showFigure(ctx, 3);
       this.harlowStage = 1;
       this.harlowSeenT = 0;
+      // it is across the road in the alley's mouth, past where its static carries: her suit says so
+      if (this.suitOn && d > HARLOW_SHIFT_BEYOND) ctx.suit.forceShift(this.tv('harlowShiftSeconds', 2.5));
       return;
     }
     if (this.figAt !== 3) {
@@ -1557,8 +1595,13 @@ export default class CurfewWalk extends BaseScene {
         ctx.audio.caption(HARLOW_CAPTION);
       }
     }
-    const gone = this.nextArmed || d > this.harlowMax + 4 || (this.harlowStage === 2 && !inView);
-    if (gone && !this.seen(ctx, this.figPos, 1.3, far)) {
+    // it has turned to watch her go: whenever she is not looking, it faces her
+    const unseen = !this.seen(ctx, this.figPos, 1.3, far);
+    if (unseen) this.figure.rotation.y = Math.atan2(p.x - this.figure.position.x, p.z - this.figure.position.z);
+    // Phase 8: it stays in the alley's mouth however she looks at it or away; gone only once she
+    // has left Harlow (on Cutler) or walked it out of the fog, and never in her sight
+    const gone = this.nextArmed || d > this.harlowMax + 4;
+    if (gone && unseen) {
       this.harlowStage = 3;
       this.hideFigure(ctx);
     }
@@ -1676,7 +1719,7 @@ const TUNING: [string, number][] = [
   ['sirenRise', 5], ['suitAfterSirens', 2.8], ['callAfterSuit', 4.5], ['callResumeAfter', 2.5],
   ['windowsOutFrom', 2], ['windowsOutTo', 26], ['nightDim', 0.5], ['skyNight', 0.45], ['seenRange', 26], ['seenHold', 0.45],
   ['figurePitch', 0.93], ['figureGain', 1.15], ['rainOpacity', 0.2], ['rainVolume', 0.15], ['windVolume', 0.08],
-  ['trafficVolume', 0.07], ['glassBeat', 1.4], ['glassHush', 1.5], ['glassHold', 0.75], ['turnSeconds', 0.34], ['emptyHold', 2.4], ['blackHold', 1.8], ['glassLean', 0.55], ['doorHushDb', -11], ['glassLevel', 0.8], ['glassRim', 24], ['glassRimReach', 2.2],
+  ['trafficVolume', 0.07], ['glassBeat', 1.4], ['glassHush', 1.5], ['glassHold', 0.95], ['glassJolt', 0.4], ['glassPunchFov', 9], ['turnSeconds', 0.34], ['emptyHold', 2.4], ['blackHold', 1.8], ['glassLean', 0.55], ['doorHushDb', -11], ['glassLevel', 0.8], ['glassRim', 24], ['glassRimReach', 2.2],
   ['callRingAgain', 15], ['callRingsMax', 2], ['callStoopAfter', 1.2], ['callStoopRingAgain', 5], ['callStoopRings', 3], ['callStoopSilence', 22], ['callDoneWithin', 2],
   ['cutlerShiftAfter', 9], ['cutlerShiftSeconds', 3.5], ['doorHintNear', 2.2], ['doorHintAway', 3.5], ['bedDuckDb', -9], ['bedDuckFrom', 8], ['bedDuckTo', 2],
 ];

@@ -79,7 +79,7 @@ describe('PlayerController: collision', () => {
 });
 
 describe('PlayerController: stamina', () => {
-  it('running drains it to empty in ~6 s, leaving her winded; she slows and cannot run', () => {
+  it('running drains it to empty in ~8 s, leaving her winded; she slows and cannot run', () => {
     const { p, input, run } = rig();
     input.move = { x: 0, y: 1 };
     input.held.add('run');
@@ -89,8 +89,8 @@ describe('PlayerController: stamina', () => {
       t += 1 / 60;
     }
     expect(p.state.winded).toBe(true);
-    expect(t).toBeGreaterThan(4.5);
-    expect(t).toBeLessThan(8.5);
+    expect(t).toBeGreaterThan(6.5);
+    expect(t).toBeLessThan(9.5);
     input.held.add('run');
     run(0.5);
     expect(p.state.running).toBe(false);
@@ -168,12 +168,13 @@ describe('PlayerController: stamina', () => {
     expect(sec + t.staminaEmptyDelay).toBeLessThan(10.5);
   });
 
-  it('any run over 4 s leaves a 6-8 s breath tail, however deep it went; the release follows the effort depth (P2 round 2 FEEL 8)', () => {
+  it('any run over 5 s leaves a 6-8 s breath tail, however deep it went; the release follows the effort depth (P2 round 2 FEEL 8)', () => {
     expect(breathRelease(1)).toBe(BREATH_RELEASE);
     expect(breathRelease(0.2)).toBe(BREATH_RELEASE_SHALLOW);
     for (let d = 0; d < 1; d += 0.05) expect(breathRelease(d + 0.05)).toBeGreaterThanOrEqual(breathRelease(d));
     const tails: number[] = [];
-    for (const runFor of [4, 4.5, 5, 6, Infinity]) {
+    // Phase 8: the sprint lasts ~8 s (staminaDrain 0.19 -> 0.15), so the same depths are 5..7.6 s runs
+    for (const runFor of [5, 5.7, 6.3, 7.6, Infinity]) {
       const { p, input, run } = rig();
       input.move = { x: 0, y: 1 };
       input.held.add('run');
@@ -194,7 +195,7 @@ describe('PlayerController: stamina', () => {
       expect(tail).toBeGreaterThan(6);
       expect(tail).toBeLessThan(8.5);
     }
-    // a 6 s run all but empties her: the slow second stage starts to show; emptied, longer still
+    // a 7.6 s run all but empties her: the slow second stage starts to show; emptied, longer still
     for (const tail of tails.slice(-2)) expect(tail).toBeGreaterThan(6);
     expect(tails[tails.length - 1]).toBeGreaterThan(8);
     // the drain and the attack are untouched: rested and quiet again, the next bout starts fresh

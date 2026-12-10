@@ -20,7 +20,7 @@ const CONE_HYSTERESIS = 8;
 
 /**
  * reflection: a figure appears in a registered pane of glass, standing `behind` m behind Leah,
- * facing her back, but only in the glass. Its head lands where `aim` puts it in the glass as she
+ * facing the glass as she does (its screen square-on in the pane), but only in the glass. Its head lands where `aim` puts it in the glass as she
  * sees it (default over her right shoulder, upper half: never hidden behind her own reflection).
  * It shows once she has looked at the glass (within `cone` degrees, `range` m, from its front)
  * for `delay` s; it follows her as a reflection would while she keeps looking; the moment she turns away (past the cone) it is gone and the scare is
@@ -117,14 +117,13 @@ export function reflection(env: ScareEnv<ReflectionScare>, slot: ReflectionSlot)
           over = true;
           return true;
         }
-        // where it stands: its place behind her (fixed when it appeared), turned to her
+        // where it stands: its place behind her (fixed when it appeared)
         frame();
         const p = ctx.player.position;
         _feet.set(p.x - _face.x * back + _right.x * side, p.y + rise, p.z - _face.z * back + _right.z * side);
-        _d.set(p.x - _feet.x, 0, p.z - _feet.z);
-        if (_d.lengthSq() < 1e-6) _d.copy(_face);
-        _d.normalize();
-        slot.pose(_feet, _d);
+        // it faces the way she does, into the glass: its chest screen and its head read square-on in
+        // the pane over her shoulder (turned to her back it showed edge-on, a dim slab beside her)
+        slot.pose(_feet, _face);
         ctx.suit.setThreat(owner, Math.hypot(back, side));
       }
       return false;

@@ -898,6 +898,7 @@ export default class TheChase extends BaseScene {
   }
 
   update(dt: number, ctx: GameContext): void {
+    this.teachRun(ctx, dt, 1);
     this.t += dt;
     this.phaseT += dt;
     const calm = !!ctx.settings.get('reduceFlashing');

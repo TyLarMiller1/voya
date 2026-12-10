@@ -103,13 +103,14 @@ export const KNOWN_KEYS = {
   dialogue: ['version', 'speakers', 'sequences', 'texts'],
   textMessage: ['scene', 'from', 'text'],
   tuning: ['version', 'puzzles'],
-  tuningPuzzle: ['scene', 'layers', 'tolerance', 'window', 'hold', 'decay', 'dial', 'drift', 'bench'],
+  tuningPuzzle: ['scene', 'layers', 'tolerance', 'window', 'hold', 'decay', 'dial', 'gain', 'drift', 'bench'],
   tuningDrift: ['amount', 'period'],
   tuningBench: ['shots', 'cues'],
   tuningShot: ['pos', 'lookAt', 'fov', 'light'],
   tuningShotLight: ['pos', 'color', 'intensity', 'distance'],
   tuningCue: ['on', 'line', 'delay', 'shot', 'move', 'ease', 'dial', 'emit'],
-  tuningLayer: ['frequency', 'phase', 'amplitude', 'noise', 'start'],
+  tuningLayer: ['frequency', 'phase', 'amplitude', 'noise', 'start', 'gainStart'],
+  tuningGain: ['min', 'max', 'tolerance', 'window', 'mouse', 'keys', 'stick', 'detent', 'tap', 'keysFine', 'keysRamp', 'catch'],
   tuningDial: ['min', 'max', 'mouse', 'wheel', 'keys', 'stick', 'triggers', 'detent', 'tap', 'keysFine', 'keysRamp', 'catch'],
   speaker: ['name'],
   sequence: ['scene', 'phoneCall', 'lockInput', 'progression', 'onEnd', 'lines'],
@@ -256,7 +257,7 @@ const UI_STRINGS: Record<string, Record<string, string[]>> = {
     padStick: ['action'],
     padNote: PAD_FILL,
   },
-  hud: { objective: [], lockHint: [], noSignalOsd: [], noSignal: [], noSignalBody: [], noSignalHint: [], faultOsd: [], fault: [], faultBody: [], faultHint: [], loadFailOsd: [], loadFail: [], loadFailBody: [], loadFailReload: [], phoneIncoming: [], phoneDialing: [], phoneConnected: [], phoneMissed: [], phoneNoAnswer: [], phoneEnded: [], phoneNoSignal: [], phoneMessage: [], phoneLower: [], tuneHint: [], tuneKeys: ['left', 'right'], tunePad: ['stick', 'lt', 'rt'], skipHold: ['key'], phoneAnswer: [], phoneCallBack: [], choicePick: [], endThanks: [], dampener: [], dampenerFlat: [] },
+  hud: { objective: [], lockHint: [], noSignalOsd: [], noSignal: [], noSignalBody: [], noSignalHint: [], faultOsd: [], fault: [], faultBody: [], faultHint: [], loadFailOsd: [], loadFail: [], loadFailBody: [], loadFailReload: [], phoneIncoming: [], phoneDialing: [], phoneConnected: [], phoneMissed: [], phoneNoAnswer: [], phoneEnded: [], phoneNoSignal: [], phoneMessage: [], phoneLower: [], tuneHint: [], tuneKeys: ['left', 'right'], tunePad: ['stick', 'lt', 'rt'], tuneKeys2: ['left', 'right', 'up', 'down'], tunePad2: ['stick', 'lt', 'rt'], skipHold: ['key'], phoneAnswer: [], phoneCallBack: [], choicePick: [], endThanks: [], dampener: [], dampenerFlat: [] },
   end: { osd: [], tease: [], playAgain: [], mainMenu: [] },
   boot: { loading: [], brand: [], webglOsd: [], webglTitle: [], webglBody: [], webglHint: [], startOsd: [], startTitle: [], startBody: [], startHint: [] },
 };
@@ -349,6 +350,27 @@ export function checkTuning(t: TuningData, sceneIds: ReadonlySet<string>, err: (
         const startF = d.min + l.start * (d.max - d.min);
         if (Math.abs(startF - l.frequency) <= p.tolerance) err(`${w}: "start" is already within tolerance of the target (nothing to tune)`);
       }
+    });
+    if (p.gain !== undefined) {
+      const g = p.gain;
+      const w = `${where} gain`;
+      unknownKeys(g, KNOWN_KEYS.tuningGain, w, err);
+      if (!g || !num(g.min) || !num(g.max) || !(g.max > g.min) || g.min < 0 || g.max > 1) err(`${w}: "min" and "max" must be amplitudes 0..1 with max > min`);
+      for (const k of ['mouse', 'keys', 'stick', 'detent'] as const) if (!g || !num(g[k]) || g[k] < 0) err(`${w}: "${k}" must be a number >= 0`);
+      for (const k of ['tap', 'keysFine', 'keysRamp'] as const) if (g && g[k] !== undefined && (!num(g[k]) || g[k]! < 0)) err(`${w}: "${k}" must be a number >= 0`);
+      if (g && g.keysFine !== undefined && num(g.keysFine) && num(g.keys) && g.keysFine > g.keys) err(`${w}: "keysFine" must not exceed "keys"`);
+      if (g && g.catch !== undefined && !(num(g.catch) && g.catch > 0 && g.catch <= 1)) err(`${w}: "catch" must be in (0, 1]`);
+      if (!(g && num(g.tolerance) && g.tolerance > 0)) err(`${w}: "tolerance" must be positive`);
+      if (!(g && num(g.window) && num(g.tolerance) && g.window > g.tolerance)) err(`${w}: "window" must be larger than "tolerance"`);
+      p.layers.forEach((l, i) => {
+        const lw = `${where} layer ${i}`;
+        if (!g || !num(g.min) || !num(g.max) || !num(l.amplitude)) return;
+        if (l.amplitude < g.min || l.amplitude > g.max) err(`${lw}: "amplitude" must lie within the gain's min..max`);
+        if (!num(l.gainStart) || l.gainStart < 0 || l.gainStart > 1) err(`${lw}: "gainStart" must be 0..1 (the puzzle has a gain knob)`);
+        else if (num(g.tolerance) && Math.abs(g.min + l.gainStart * (g.max - g.min) - l.amplitude) <= g.tolerance) err(`${lw}: "gainStart" is already within the gain's tolerance (nothing to set)`);
+      });
+    } else p.layers.forEach((l, i) => {
+      if (l.gainStart !== undefined) err(`${where} layer ${i}: "gainStart" without a "gain" knob on the puzzle`);
     });
     if (p.drift !== undefined) {
       unknownKeys(p.drift, KNOWN_KEYS.tuningDrift, `${where} drift`, err);

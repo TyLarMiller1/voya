@@ -365,14 +365,14 @@
     "Id": "alley_bulb",
     "Sound": "sfx.buzz.tube",
     "Location": {
-      "X": 1430,
-      "Y": 6610,
-      "Z": 310
+      "X": 1350,
+      "Y": 6340,
+      "Z": 300
     },
     "Volume": 0.02,
     "RefDistanceCm": 150,
     "Loop": true,
-    "Note": "the alley's caged bulb: a thinner buzz at the end of the alley"
+    "Note": "the alley's caged bulb: a thinner buzz over the figure"
   },
   {
     "Name": "1_3__gutter_lamp",

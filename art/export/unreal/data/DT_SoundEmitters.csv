@@ -23,7 +23,7 @@ p2__birds,p2,birds,amb.p2.birds,"(X=610,Y=-260,Z=200)",0.022,300,True,"the morni
 1_3__okoye_door,1_3,okoye_door,sfx.shop.door,"(X=5370,Y=3285,Z=140)",0.7,200,False,Okoye's door shutting behind her as the walk opens
 1_3__door_open,1_3,door_open,sfx.1_3.door_open,"(X=0,Y=685,Z=200)",0.8,200,False,"Jump 1's end: her street door opening as she comes round to it (its latch side, the stoop)"
 1_3__okoye_tube,1_3,okoye_tube,sfx.buzz.tube,"(X=5320,Y=3100,Z=330)",0.03,200,True,the lightbox's tube buzzing over the step
-1_3__alley_bulb,1_3,alley_bulb,sfx.buzz.tube,"(X=1430,Y=6610,Z=310)",0.02,150,True,the alley's caged bulb: a thinner buzz at the end of the alley
+1_3__alley_bulb,1_3,alley_bulb,sfx.buzz.tube,"(X=1350,Y=6340,Z=300)",0.02,150,True,the alley's caged bulb: a thinner buzz over the figure
 1_3__gutter_lamp,1_3,gutter_lamp,sfx.buzz.tube,"(X=-2635,Y=2600,Z=690)",0.03,300,True,"the guttering lamp's head on Cutler (sets.json curfew_route lamp_cutler_26s): its choke buzzing, dropping out with the light and catching again (curfewWalk.ts updateGutter)"
 1_3__checkpoint_works,1_3,checkpoint_works,sfx.buzz.tube,"(X=4700,Y=1600,Z=240)",0.018,200,True,the checkpoint's work lamp on the road-works trailer
 1_3__far_door,1_3,far_door,sfx.1_3.far_door,"(X=-1200,Y=7800,Z=400)",1.4,1000,False,"the long quiet after Peter's call, on Harlow before Cutler: a street door slams somewhere behind the east blocks, far off, once (trigger 1_3_far_door, then farDoorDelay s): someone else still out after curfew (FEEL p4r3 #9)"

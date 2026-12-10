@@ -1720,15 +1720,15 @@
     "Scene": "1_3",
     "Mark": "figure_alley",
     "Location": {
-      "X": 1535,
-      "Y": 6555,
+      "X": 1520,
+      "Y": 6300,
       "Z": 15
     },
     "Yaw": 90,
     "MeshYaw": 0,
     "HasFace": true,
     "FaceLocation": {
-      "X": 1535,
+      "X": 1520,
       "Y": 6700,
       "Z": 15
     },
@@ -1739,24 +1739,24 @@
       "Y": 0,
       "Z": 0
     },
-    "Note": "the still figure at the end of the alley on Harlow, facing the wall, under the caged bulb"
+    "Note": "the still figure in the alley on Harlow, two metres behind the site fence (5.5 m in from the mouth, 17 m from her lane on the west footway), facing the wall at its end, right under the caged bulb: its back screen to the street (Phase 8: it stood 8 m in at the dark end and was missed; it never leaves while she is on Harlow)"
   },
   {
     "Name": "1_3__figure_harlow",
     "Scene": "1_3",
     "Mark": "figure_harlow",
     "Location": {
-      "X": 1940,
-      "Y": 4940,
-      "Z": 0
+      "X": 1500,
+      "Y": 5820,
+      "Z": 15
     },
-    "Yaw": 180,
-    "MeshYaw": 90,
+    "Yaw": -134.4838,
+    "MeshYaw": 135.5162,
     "HasFace": true,
     "FaceLocation": {
-      "X": 0,
-      "Y": 4940,
-      "Z": 0
+      "X": 400,
+      "Y": 4700,
+      "Z": 15
     },
     "Model": "model.figure",
     "HasGaze": false,
@@ -1765,23 +1765,23 @@
       "Y": 0,
       "Z": 0
     },
-    "Note": "the look-back after Peter's call: the same figure, out of the alley now, standing in the middle of Harlow in the lamp pool she has just walked through, facing her way (appears unseen once she is tuning harlowBehindMin m past it; gone the next time she looks away after seeing it)"
+    "Note": "the look-back after Peter's call: the same figure, come forward to the alley's mouth (between the building corners, on the alley's slab, never in the road), turned to face the way she went (appears unseen once she is tuning harlowBehindMin m on past the alley; it keeps facing her whenever she is not looking and stays there until she has left Harlow: Phase 8, it stood in the middle of the road and was gone when she looked away)"
   },
   {
     "Name": "1_3__figure_next",
     "Scene": "1_3",
     "Mark": "figure_next",
     "Location": {
-      "X": -1842,
-      "Y": 1340,
+      "X": -3200,
+      "Y": 1400,
       "Z": 15
     },
     "Yaw": 0,
     "MeshYaw": -90,
     "HasFace": true,
     "FaceLocation": {
-      "X": -1600,
-      "Y": 1340,
+      "X": -2000,
+      "Y": 1400,
       "Z": 15
     },
     "Model": "model.figure",
@@ -1791,7 +1791,7 @@
       "Y": 0,
       "Z": 0
     },
-    "Note": "the next street: closer, on Cutler's north footway facing the blank side wall of her street's corner block, an arm's length off her lane"
+    "Note": "the next street: in the vacant lot on Cutler's south side, a metre behind the chain-link fence, under the billboard's cold light, facing the street through the wire (Phase 8: it stood on the north footway an arm's length off her lane, read as a man in the street, and was gone once she had walked by; now it is off the street, never reached, and stays while she is on Cutler)"
   },
   {
     "Name": "1_3__figure_reflection",

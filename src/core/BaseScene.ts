@@ -228,6 +228,31 @@ export abstract class BaseScene implements GameScene {
     return this.ctx.fade.hold(seconds).then((ok) => ok && this.alive);
   }
 
+  /** Seconds she has walked (not run) in this scene, for teachRun. */
+  private runHintWalked = 0;
+
+  /**
+   * The one-time sprint hint (ui.json hints.run: the bound Run key / pad button): call every frame
+   * from a street scene's update(). Shown once per save after she has walked `after` seconds here
+   * without running (a player who already sprints is never told). Cheap: no allocation.
+   * Unreal: the same DT_Hints row, asked for by the level's blueprint.
+   */
+  protected teachRun(ctx: GameContext, dt: number, after = 3): void {
+    if (this.runHintWalked < 0) return;
+    const st = ctx.player.state;
+    if (st.running) {
+      this.runHintWalked = -1;
+      ctx.flags.set('hint_run', true);
+      return;
+    }
+    if (!st.moving || st.crouched || ctx.state !== 'playing' || ctx.hud.hintShown) return;
+    this.runHintWalked += dt;
+    if (this.runHintWalked >= after) {
+      ctx.hud.hint('run');
+      this.runHintWalked = -1;
+    }
+  }
+
   /**
    * Leave for the next scene of the demo: the next one in scenes.json "order" that has a
    * file (ctx.scenes.nextInOrder), else 'end'. Autosaves on arrival (the spec's save at the

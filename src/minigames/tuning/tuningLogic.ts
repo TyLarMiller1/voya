@@ -1,4 +1,4 @@
-import type { TuningPuzzleDef } from '../../data/schema';
+import type { TuningDialDef, TuningGainDef, TuningPuzzleDef } from '../../data/schema';
 
 /**
  * The tuning minigame's rules, pure (no three.js, no audio, no DOM): tested in
@@ -29,6 +29,17 @@ import type { TuningPuzzleDef } from '../../data/schema';
  *    (peak about `amount` frequency units, main period `period` s), eased in and out over
  *    DRIFT_EASE s, so a matched trace slides out of tolerance every few seconds and the
  *    player keeps correcting instead of waiting on a frozen bar. Game time only.
+ *  - the second control (Phase 8; the puzzle's optional `gain`): a GAIN knob, a value 0..1 that
+ *    sets the live wave's amplitude, `gain.min + gainValue * (gain.max - gain.min)`, against the
+ *    layer's `amplitude`; it starts at the layer's `gainStart`. `gainMatch` is 1 within
+ *    `gain.tolerance`, falling to 0 at `gain.window`. The layer is matched (`inTolerance`, the hold
+ *    grows) only while BOTH the frequency and the gain are within their tolerances, and `match`
+ *    is the lesser of the two; `freqMatch` alone clears the trace's noise and settles its phase,
+ *    so the picture shows which knob is still off: a clean wave too small or too tall = gain, a
+ *    crawling noisy one = frequency. Input: mouse y x `gain.mouse` (up = more) + the forward /
+ *    back keys (gainKeyDelta, the dial's tap and ramp rules on `gain`'s numbers) + right stick y
+ *    x `gain.stick` x dt, scaled by `gainTurnScale` (`gain.catch` within its tolerance). A puzzle
+ *    without `gain` is the one-knob game: `gainMatch` 1, the live amplitude the layer's.
  * Game time only: update(dt) is called by the scene while playing.
  */
 export class TuningState {
@@ -36,6 +47,10 @@ export class TuningState {
   layer = 0;
   /** Dial value 0..1 of the current layer. */
   value = 0;
+  /** The GAIN knob's value 0..1 of the current layer (0.5 and unused when the puzzle has no `gain`). */
+  gainValue = 0.5;
+  /** Detent ticks the last turnGain() crossed (for the click sound). */
+  gainTicks = 0;
   /** Seconds held within tolerance on the current layer. */
   held = 0;
   /** True once every layer has locked. */
@@ -61,6 +76,55 @@ export class TuningState {
 
   constructor(readonly def: TuningPuzzleDef) {
     this.value = def.layers[0]?.start ?? 0.5;
+    this.gainValue = def.layers[0]?.gainStart ?? 0.5;
+  }
+
+  /** The puzzle has a second control (the GAIN knob). */
+  get hasGain(): boolean {
+    return this.def.gain !== undefined;
+  }
+
+  /** The current layer (the last once done). */
+  private get cur(): TuningPuzzleDef['layers'][number] {
+    return this.def.layers[Math.min(this.layer, this.def.layers.length - 1)];
+  }
+
+  /** The live wave's amplitude (0..1 of the screen's half height): the GAIN knob's, or the layer's own without one. */
+  get amplitude(): number {
+    const g = this.def.gain;
+    return g ? g.min + this.gainValue * (g.max - g.min) : this.cur.amplitude;
+  }
+
+  /** The amplitude to match (the current layer's). */
+  get gainTarget(): number {
+    return this.cur.amplitude;
+  }
+
+  /** |live - target| amplitude (0 without a gain knob). */
+  get gainError(): number {
+    return this.def.gain ? Math.abs(this.amplitude - this.gainTarget) : 0;
+  }
+
+  /** 0..1: 1 within `gain.tolerance`, 0 at `gain.window` (1 without a gain knob, or once done). */
+  get gainMatch(): number {
+    const g = this.def.gain;
+    if (!g || this.done) return 1;
+    return tuningMatch(this.gainError, g.tolerance, g.window);
+  }
+
+  get gainInTolerance(): boolean {
+    const g = this.def.gain;
+    return !g || this.gainError <= g.tolerance;
+  }
+
+  /** 0..1 of the frequency alone (what clears the trace's noise). */
+  get freqMatch(): number {
+    if (this.done) return 1;
+    return tuningMatch(this.error, this.def.tolerance, this.def.window);
+  }
+
+  get freqInTolerance(): boolean {
+    return this.error <= this.def.tolerance;
   }
 
   get layerCount(): number {
@@ -97,14 +161,15 @@ export class TuningState {
     return Math.abs(this.frequency - this.target);
   }
 
-  /** 0..1: 1 within tolerance, 0 at `window` and beyond (1 once done). */
+  /** 0..1: 1 with both controls within tolerance, the lesser of the two matches otherwise (1 once done). */
   get match(): number {
     if (this.done) return 1;
-    return tuningMatch(this.error, this.def.tolerance, this.def.window);
+    return Math.min(this.freqMatch, this.gainMatch);
   }
 
+  /** Matched: the frequency AND the gain within their tolerances (the hold grows). */
   get inTolerance(): boolean {
-    return !this.done && this.error <= this.def.tolerance;
+    return !this.done && this.freqInTolerance && this.gainInTolerance;
   }
 
   /** 0..1 of the hold needed to lock the current layer. */
@@ -120,6 +185,33 @@ export class TuningState {
     this.value = Math.min(1, Math.max(0, this.value + dv));
     const det = this.def.dial.detent;
     if (det > 0) this.ticks = Math.abs(Math.floor(this.value / det) - Math.floor(before / det));
+  }
+
+  /** Turn the GAIN knob by `dv` (its units, 0..1 of its travel); counts the detents crossed. No-op without `gain`. */
+  turnGain(dv: number): void {
+    this.gainTicks = 0;
+    const g = this.def.gain;
+    if (!g || this.done || this.frozen || dv === 0) return;
+    const before = this.gainValue;
+    this.gainValue = Math.min(1, Math.max(0, this.gainValue + dv));
+    if (g.detent > 0) this.gainTicks = Math.abs(Math.floor(this.gainValue / g.detent) - Math.floor(before / g.detent));
+  }
+
+  /** GAIN knob units for one frame of raw input: mouse px up, the stick's y (up = more). 0 without `gain`. */
+  static gainDelta(def: TuningPuzzleDef, mousePxUp: number, stickUp: number, dt: number): number {
+    const g = def.gain;
+    return g ? mousePxUp * g.mouse + stickUp * g.stick * dt : 0;
+  }
+
+  /** The GAIN knob's keys (forward / back), by the dial's tap-and-ramp rule on `gain`'s numbers. */
+  static gainKeyDelta(def: TuningPuzzleDef, keys: number, heldFor: number, pressed: boolean, dt: number): number {
+    return def.gain ? keyTurn(def.gain, keys, heldFor, pressed, dt) : 0;
+  }
+
+  /** The GAIN knob's catch: `gain.catch` while the amplitude is within its tolerance. */
+  get gainTurnScale(): number {
+    const g = this.def.gain;
+    return g && !this.done && this.gainInTolerance ? Math.min(1, Math.max(0, g.catch ?? 1)) : 1;
   }
 
   /** Dial units for one frame of raw input (see the class comment). */
@@ -138,13 +230,7 @@ export class TuningState {
    * optional keys it is the plain `keys x dial.keys x dt`.
    */
   static keyDelta(def: TuningPuzzleDef, keys: number, heldFor: number, pressed: boolean, dt: number): number {
-    if (!keys) return 0;
-    const d = def.dial;
-    const fine = Math.min(d.keys, d.keysFine ?? d.keys);
-    const ramp = d.keysRamp ?? 0;
-    const x = ramp > 0 ? Math.min(1, Math.max(0, heldFor / ramp)) : 1;
-    const rate = fine + (d.keys - fine) * x * x * (3 - 2 * x);
-    return keys * (rate * dt + (pressed ? (d.tap ?? 0) : 0));
+    return keyTurn(def.dial, keys, heldFor, pressed, dt);
   }
 
   /**
@@ -154,7 +240,7 @@ export class TuningState {
    * nudge. Outside tolerance the dial turns at its full rate.
    */
   get turnScale(): number {
-    return this.inTolerance ? Math.min(1, Math.max(0, this.def.dial.catch ?? 1)) : 1;
+    return !this.done && this.freqInTolerance ? Math.min(1, Math.max(0, this.def.dial.catch ?? 1)) : 1;
   }
 
   /** Advance the hold; locks the layer (justLocked) when it has been held long enough. */
@@ -169,7 +255,10 @@ export class TuningState {
       this.held = 0;
       this.layer++;
       if (this.layer >= this.def.layers.length) this.done = true;
-      else this.value = this.def.layers[this.layer].start;
+      else {
+        this.value = this.def.layers[this.layer].start;
+        this.gainValue = this.def.layers[this.layer].gainStart ?? 0.5;
+      }
     }
   }
 
@@ -203,7 +292,21 @@ export class TuningState {
     let v = this.value + dir * Math.abs(dv);
     if (v > 1 || v < 0) v = this.value - dir * Math.abs(dv);
     this.value = Math.min(1, Math.max(0, v));
+    // the surge throws the gain too (KNOCK_GAIN of the dial's push, away from its match)
+    if (this.def.gain) {
+      const gt = this.gainSolution();
+      const gd = this.gainValue >= gt ? 1 : -1;
+      let gv = this.gainValue + gd * Math.abs(dv) * KNOCK_GAIN;
+      if (gv > 1 || gv < 0) gv = this.gainValue - gd * Math.abs(dv) * KNOCK_GAIN;
+      this.gainValue = Math.min(1, Math.max(0, gv));
+    }
     this.held = 0;
+  }
+
+  /** The GAIN knob value that puts the live amplitude exactly on the layer's (tests, debug; 0.5 without `gain`). */
+  gainSolution(): number {
+    const g = this.def.gain;
+    return g ? (this.gainTarget - g.min) / (g.max - g.min) : 0.5;
   }
 
   /** The dial value that puts the live wave exactly on the current target (tests, debug). */
@@ -211,6 +314,22 @@ export class TuningState {
     const d = this.def.dial;
     return (this.target - d.min) / (d.max - d.min);
   }
+}
+
+/** A knock pushes the GAIN knob this share of the dial's push. */
+export const KNOCK_GAIN = 0.8;
+
+/**
+ * Units a knob's keys turn this frame (the dial's and the gain's): a press turns one click
+ * (`tap`), a hold eases from `keysFine` a second up to `keys` a second over `keysRamp` s.
+ */
+function keyTurn(d: Pick<TuningDialDef, 'keys' | 'tap' | 'keysFine' | 'keysRamp'> | TuningGainDef, keys: number, heldFor: number, pressed: boolean, dt: number): number {
+  if (!keys) return 0;
+  const fine = Math.min(d.keys, d.keysFine ?? d.keys);
+  const ramp = d.keysRamp ?? 0;
+  const x = ramp > 0 ? Math.min(1, Math.max(0, heldFor / ramp)) : 1;
+  const rate = fine + (d.keys - fine) * x * x * (3 - 2 * x);
+  return keys * (rate * dt + (pressed ? (d.tap ?? 0) : 0));
 }
 
 /** Seconds for the wander to ease in when `drifting` goes on (and out when it goes off). */

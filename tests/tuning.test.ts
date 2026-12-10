@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { DRIFT_EASE, TuningState, driftWave, tuningMatch, waveAt } from '../src/minigames/tuning/tuningLogic';
+import { DRIFT_EASE, KNOCK_GAIN, TuningState, driftWave, tuningMatch, waveAt } from '../src/minigames/tuning/tuningLogic';
 import { checkData, checkScript, checkTuning, type GameData } from '../src/data/validate';
 import { readGameData, sceneModuleFiles } from '../vite.config';
 import { makePlaceholderBuffer } from '../src/audio/placeholderAudio';
@@ -327,24 +327,192 @@ describe('tuning: hold and lock timing', () => {
     expect(s.value).toBeCloseTo(0.79, 9);
   });
 
-  it('1.2 (Mrs. Adeyemi): one layer, generous, solvable with the keys in a few seconds', () => {
+  it('1.2 (Mrs. Adeyemi): one layer, two knobs, generous, solvable with the keys in a few seconds', () => {
     const def = readGameData().tuning!.puzzles['1_2_adeyemi'];
     expect(def.scene).toBe('1_2');
     expect(def.layers).toHaveLength(1);
-    // tolerance at least 6 % of the dial's range: easy
+    expect(def.gain).toBeTruthy();
+    // tolerance at least 6 % of the dial's range: easy; the gain's at least 6 % of its travel
     expect(def.tolerance / (def.dial.max - def.dial.min)).toBeGreaterThanOrEqual(0.035);
+    expect(def.gain!.tolerance / (def.gain!.max - def.gain!.min)).toBeGreaterThanOrEqual(0.06);
     const s = new TuningState(def);
     let t = 0;
     const dt = 1 / 60;
+    // the frequency alone never locks it: the gain starts well off
+    s.value = s.solution();
+    for (let i = 0; i < 300; i++) s.update(dt);
+    expect(s.done).toBe(false);
+    expect(s.held).toBe(0);
+    s.value = def.layers[0].start;
     while (!s.done && t < 20) {
       const d = s.solution() - s.value;
       const keys = Math.abs(d) < 0.01 ? 0 : Math.sign(d);
       s.turn(TuningState.dialDelta(def, 0, 0, keys, 0, 0, dt));
+      const gd = s.gainSolution() - s.gainValue;
+      const gk = Math.abs(gd) < 0.01 ? 0 : Math.sign(gd);
+      s.turnGain(gk * def.gain!.keys * dt);
       s.update(dt);
       t += dt;
     }
     expect(s.done).toBe(true);
-    expect(t).toBeLessThan(5);
+    expect(t).toBeLessThan(6);
+  });
+});
+
+describe('tuning: the second control (the GAIN knob, Phase 8)', () => {
+  const gain = { min: 0.2, max: 1, tolerance: 0.05, window: 0.4, mouse: 0.001, keys: 0.3, stick: 0.25, detent: 0.05 };
+  const two = (o: Partial<TuningPuzzleDef> = {}) => puzzle({ gain, layers: [{ frequency: 3, phase: 0, amplitude: 0.6, noise: 0.5, start: 0.9, gainStart: 0.1 }], ...o });
+
+  it('a one-knob puzzle is untouched: no gain, the live amplitude is the layer\'s, gainMatch 1', () => {
+    const s = new TuningState(puzzle());
+    expect(s.hasGain).toBe(false);
+    expect(s.amplitude).toBe(0.6);
+    expect(s.gainMatch).toBe(1);
+    expect(s.gainInTolerance).toBe(true);
+    s.turnGain(0.3);
+    expect(s.gainValue).toBe(0.5);
+    expect(TuningState.gainDelta(s.def, 100, 1, 1)).toBe(0);
+    s.value = s.solution();
+    expect(s.inTolerance).toBe(true);
+    expect(s.match).toBe(1);
+  });
+
+  it('the knob maps 0..1 onto gain.min..max; the layer starts at its gainStart; gainSolution puts it on the layer\'s amplitude', () => {
+    const s = new TuningState(two());
+    expect(s.hasGain).toBe(true);
+    expect(s.gainValue).toBe(0.1);
+    expect(s.amplitude).toBeCloseTo(0.2 + 0.1 * 0.8, 9);
+    expect(s.gainTarget).toBe(0.6);
+    s.gainValue = s.gainSolution();
+    expect(s.amplitude).toBeCloseTo(0.6, 9);
+    expect(s.gainError).toBeCloseTo(0, 9);
+    s.gainValue = s.gainSolution() + 0.049 / 0.8;
+    expect(s.gainInTolerance).toBe(true);
+    s.gainValue = s.gainSolution() + 0.051 / 0.8;
+    expect(s.gainInTolerance).toBe(false);
+  });
+
+  it('matched only with BOTH knobs on: match is the lesser, freqMatch alone clears the trace, the hold grows only then', () => {
+    const s = new TuningState(two());
+    s.value = s.solution();
+    expect(s.freqInTolerance).toBe(true);
+    expect(s.freqMatch).toBe(1);
+    expect(s.inTolerance).toBe(false);
+    expect(s.match).toBeLessThan(1);
+    expect(s.match).toBeCloseTo(s.gainMatch, 9);
+    s.update(0.5);
+    expect(s.held).toBe(0);
+    s.gainValue = s.gainSolution();
+    s.value = 0.9;
+    expect(s.gainInTolerance).toBe(true);
+    expect(s.inTolerance).toBe(false);
+    expect(s.match).toBeCloseTo(s.freqMatch, 9);
+    s.value = s.solution();
+    expect(s.inTolerance).toBe(true);
+    expect(s.match).toBe(1);
+    s.update(0.5);
+    expect(s.held).toBeCloseTo(0.5, 9);
+    // the gain slipping off drains it
+    s.gainValue = 0.1;
+    s.update(0.1);
+    expect(s.held).toBeCloseTo(0.3, 9);
+  });
+
+  it('turnGain clamps and counts detents; frozen holds it; gainDelta and gainKeyDelta scale the devices', () => {
+    const s = new TuningState(two());
+    s.turnGain(0.11);
+    expect(s.gainValue).toBeCloseTo(0.21, 9);
+    expect(s.gainTicks).toBe(2); // 0.1 -> 0.21 crosses 0.15 and 0.2
+    s.turnGain(5);
+    expect(s.gainValue).toBe(1);
+    s.frozen = true;
+    s.turnGain(-0.5);
+    expect(s.gainValue).toBe(1);
+    expect(s.gainTicks).toBe(0);
+    expect(TuningState.gainDelta(s.def, 100, 0, 1 / 60)).toBeCloseTo(0.1, 9);
+    expect(TuningState.gainDelta(s.def, 0, 1, 0.5)).toBeCloseTo(0.125, 9);
+    expect(TuningState.gainKeyDelta(s.def, 1, 2, false, 0.5)).toBeCloseTo(0.15, 9);
+    expect(TuningState.gainKeyDelta(s.def, -1, 0, true, 0)).toBe(-0); // no tap in this def
+    const tap = two({ gain: { ...gain, tap: 0.02, keysFine: 0.05, keysRamp: 1, catch: 0.5 } });
+    expect(TuningState.gainKeyDelta(tap, 1, 0, true, 0)).toBeCloseTo(0.02, 9);
+    expect(TuningState.gainKeyDelta(tap, 1, 0, false, 1)).toBeCloseTo(0.05, 9);
+    const t = new TuningState(tap);
+    expect(t.gainTurnScale).toBe(1);
+    t.gainValue = t.gainSolution();
+    expect(t.gainTurnScale).toBe(0.5);
+  });
+
+  it('the catch of each knob is its own: the dial drags over its match whatever the gain does', () => {
+    const s = new TuningState(two({ dial: { ...puzzle().dial, catch: 0.5 } }));
+    expect(s.turnScale).toBe(1);
+    s.value = s.solution();
+    expect(s.inTolerance).toBe(false);
+    expect(s.turnScale).toBe(0.5);
+  });
+
+  it('a lock moves both knobs to the next layer\'s starts; knock() throws both off and drops the hold', () => {
+    const s = new TuningState(two({ layers: [{ frequency: 3, phase: 0, amplitude: 0.6, noise: 0.5, start: 0.9, gainStart: 0.1 }, { frequency: 5, phase: 0, amplitude: 0.4, noise: 0.5, start: 0.1, gainStart: 0.95 }] }));
+    s.value = s.solution();
+    s.gainValue = s.gainSolution();
+    s.update(0.6);
+    s.knock(0.2);
+    expect(s.held).toBe(0);
+    expect(s.inTolerance).toBe(false);
+    expect(Math.abs(s.gainValue - s.gainSolution())).toBeCloseTo(0.2 * KNOCK_GAIN, 9);
+    s.value = s.solution();
+    s.gainValue = s.gainSolution();
+    s.update(0.5);
+    s.update(0.6);
+    expect(s.layer).toBe(1);
+    expect(s.value).toBe(0.1);
+    expect(s.gainValue).toBe(0.95);
+    expect(s.gainTarget).toBe(0.4);
+  });
+
+  it('validation: gain needs a range holding every amplitude, rates, a window past its tolerance, a gainStart off the match per layer', () => {
+    const ids = new Set(['test_room']);
+    const run = (def: TuningPuzzleDef) => {
+      const errs: string[] = [];
+      checkTuning({ version: 1, puzzles: { p: def } }, ids, (m) => errs.push(m));
+      return errs.join('\n');
+    };
+    expect(run(two())).toBe('');
+    expect(run(two({ gain: { ...gain, max: 0.5 } }))).toMatch(/"amplitude" must lie within the gain's min\.\.max/);
+    expect(run(two({ gain: { ...gain, window: 0.05 } }))).toMatch(/gain: "window" must be larger than "tolerance"/);
+    expect(run(two({ gain: { ...gain, keys: -1 } }))).toMatch(/gain: "keys" must be a number >= 0/);
+    expect(run(two({ gain: { ...gain, speed: 1 } as never }))).toMatch(/gain: unknown key "speed"/);
+    expect(run(two({ layers: [{ frequency: 3, phase: 0, amplitude: 0.6, noise: 0.5, start: 0.9 }] }))).toMatch(/"gainStart" must be 0\.\.1/);
+    expect(run(two({ layers: [{ frequency: 3, phase: 0, amplitude: 0.6, noise: 0.5, start: 0.9, gainStart: 0.5 }] }))).toMatch(/"gainStart" is already within the gain's tolerance/);
+    expect(run(puzzle({ layers: [{ frequency: 3, phase: 0, amplitude: 0.6, noise: 0.5, start: 0.9, gainStart: 0.2 }] }))).toMatch(/"gainStart" without a "gain" knob/);
+  });
+
+  it('2.3 keeps its three layers, each with both knobs to set; DT_Tuning carries the gain', () => {
+    const def = readGameData().tuning!.puzzles['2_3_recording'];
+    expect(def.layers).toHaveLength(3);
+    expect(def.gain).toBeTruthy();
+    const s = new TuningState(def);
+    const dt = 1 / 60;
+    let t = 0;
+    while (!s.done && t < 60) {
+      const d = s.solution() - s.value;
+      s.turn(TuningState.dialDelta(def, 0, 0, Math.abs(d) < 0.005 ? 0 : Math.sign(d), 0, 0, dt));
+      const gd = s.gainSolution() - s.gainValue;
+      s.turnGain((Math.abs(gd) < 0.01 ? 0 : Math.sign(gd)) * def.gain!.keys * dt);
+      s.update(dt);
+      t += dt;
+    }
+    expect(s.done).toBe(true);
+    const { DT_Tuning } = tuningTables(readGameData().tuning);
+    const row = DT_Tuning.find((r) => r.Name === '2_3_recording') as unknown as { HasGain: boolean; GainMin: number; GainMax: number; GainTolerance: number; Layers: { GainStart: number }[] };
+    expect(row.HasGain).toBe(true);
+    expect(row.GainMin).toBe(def.gain!.min);
+    expect(row.GainMax).toBe(def.gain!.max);
+    expect(row.GainTolerance).toBe(def.gain!.tolerance);
+    expect(row.Layers.map((l) => l.GainStart)).toEqual(def.layers.map((l) => l.gainStart));
+    const one = tuningTables({ version: 1, puzzles: { p: puzzle() } }).DT_Tuning[0] as unknown as { HasGain: boolean; GainCatch: number; Layers: { GainStart: number }[] };
+    expect(one.HasGain).toBe(false);
+    expect(one.GainCatch).toBe(1);
+    expect(one.Layers[0].GainStart).toBe(0.5);
   });
 });
 

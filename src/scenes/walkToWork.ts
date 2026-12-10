@@ -821,6 +821,7 @@ export default class WalkToWork extends BaseScene {
   }
 
   update(dt: number, ctx: GameContext): void {
+    this.teachRun(ctx, dt);
     this.t += dt;
     const cam = ctx.activeCamera;
     cam.getWorldPosition(_eye);

@@ -76,6 +76,8 @@ struct DISTORTEDLIGHTDATA_API FDLTuningLayersItem
 	float Noise = 0.f;
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "DistortedLight")
 	float Start = 0.f;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "DistortedLight")
+	float GainStart = 0.f;
 };
 
 /** DT_Actions: see docs/UNREAL_HANDOFF.md ("Content data -> DataTables"). */
@@ -1474,6 +1476,32 @@ struct DISTORTEDLIGHTDATA_API FDLTuningRow : public FTableRowBase
 	float DialKeysRamp = 0.f;
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "DistortedLight")
 	float DialCatch = 0.f;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "DistortedLight")
+	bool HasGain = false;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "DistortedLight")
+	float GainMin = 0.f;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "DistortedLight")
+	float GainMax = 0.f;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "DistortedLight")
+	float GainTolerance = 0.f;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "DistortedLight")
+	float GainWindow = 0.f;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "DistortedLight")
+	float GainMouse = 0.f;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "DistortedLight")
+	float GainKeys = 0.f;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "DistortedLight")
+	float GainStick = 0.f;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "DistortedLight")
+	float GainDetent = 0.f;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "DistortedLight")
+	float GainTap = 0.f;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "DistortedLight")
+	float GainKeysFine = 0.f;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "DistortedLight")
+	float GainKeysRamp = 0.f;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "DistortedLight")
+	float GainCatch = 0.f;
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "DistortedLight")
 	float DriftAmount = 0.f;
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "DistortedLight")

@@ -41,6 +41,10 @@ const LAMP_HALF = '#d89838';
  *    listening. The wander's motion shows as interference snow
  *    (`interference(k)`, the minigame feeds it the drift's speed), so a target
  *    sliding off reads as the radio, not as the dial slipping;
+ *  - two knobs (Phase 8, a puzzle with `gain`): the trace's noise, crawl and snow follow the
+ *    frequency alone and its height the GAIN knob, against the ghost's; amber brackets on the
+ *    right edge mark the height to reach with a green tick riding the live one (drawGain), two
+ *    pilots by the hold bar light for FREQ and GAIN, and the trace burns white with both on;
  *  - `disturb(k)`: a burst of snow (an interruption: a surge through the set).
  * Game time only (update(dt)), redrawn at SCOPE_HZ; no allocations per frame
  * (constant fill styles, fillRect per column). Unreal: a canvas render target
@@ -172,7 +176,11 @@ export class TuningScope {
     g.drawImage(this.grid, 0, 0);
 
     const L = st.def.layers[Math.min(st.layer, st.def.layers.length - 1)];
-    const m = st.match;
+    // the frequency alone clears the trace (noise, crawl, snow); the gain shows as its height
+    // against the ghost's, so the picture says which knob is still off (a one-knob puzzle: m = match)
+    const m = st.freqMatch;
+    const two = st.hasGain;
+    const liveAmp = st.amplitude;
     // the target: an amber ghost (it wanders while the puzzle drifts: st.target carries the offset)
     const tf = st.target;
     g.fillStyle = GHOST;
@@ -188,10 +196,11 @@ export class TuningScope {
     const snowK = this.snow + (listening ? 0 : this.noise * 0.35);
     const noise = L.noise * (1 - m) * amp + snowK * amp * 0.6;
     const ph = L.phase + (1 - m) * this.phase * 2.2;
-    g.fillStyle = this.flash > 0.5 ? TRACE_HOT : TRACE;
-    prev = mid - waveAt(0, st.frequency, ph, L.amplitude) * amp;
+    // both knobs on: the trace burns brighter (the lock's flash brighter still)
+    g.fillStyle = this.flash > 0.5 || (two && st.inTolerance) ? TRACE_HOT : TRACE;
+    prev = mid - waveAt(0, st.frequency, ph, liveAmp) * amp;
     for (let x = 1; x < W; x++) {
-      const y = mid - waveAt(x / (W - 1), st.frequency, ph, L.amplitude) * amp + (this.rand() * 2 - 1) * noise;
+      const y = mid - waveAt(x / (W - 1), st.frequency, ph, liveAmp) * amp + (this.rand() * 2 - 1) * noise;
       this.vline(x, prev, y);
       prev = y;
     }
@@ -202,8 +211,11 @@ export class TuningScope {
     // hold bar (progress to lock) and one pip per layer; under a cap the bar has a notch at the cap
     // and the listen lamp sits left of it (lit while matched at the cap: st.listening)
     const capped = st.capped;
+    if (two) this.drawGain(st, mid, amp);
     const bx = capped ? 12 : 4;
-    const bw = W - 4 - bx - st.layerCount * 6;
+    // two pilots right of the bar on a two-knob puzzle: FREQ (left) and GAIN, lit while each is on
+    const pilots = two ? 13 : 0;
+    const bw = W - 4 - bx - st.layerCount * 6 - pilots;
     g.fillStyle = GRID_MID;
     g.fillRect(bx, H - 6, bw, 2);
     g.fillStyle = LOCK;
@@ -224,12 +236,42 @@ export class TuningScope {
         g.fillRect(bx, H - 6, Math.round(bw * st.progress), 2);
       }
     }
+    if (two) {
+      const px = bx + bw + 3;
+      g.fillStyle = st.done || st.freqInTolerance ? LAMP_ON : LAMP_DIM;
+      g.fillRect(px, H - 8, 4, 6);
+      g.fillStyle = st.done || st.gainInTolerance ? LAMP_ON : LAMP_DIM;
+      g.fillRect(px + 6, H - 8, 4, 6);
+    }
     for (let i = 0; i < st.layerCount; i++) {
       g.fillStyle = i < st.layer || st.done ? LOCK : GRID_MID;
       g.fillRect(W - 4 - (st.layerCount - i) * 6 + 2, H - 7, 4, 4);
     }
     g.globalAlpha = 1;
     this.texture.needsUpdate = true;
+  }
+
+  /**
+   * The gain's read-out (a two-knob puzzle): on the tube's right edge a pair of amber brackets
+   * at the target's peaks (where the wave's crests must reach) and a green tick riding the live
+   * amplitude between them, top and bottom; the tick sits in the bracket when the gain is on.
+   */
+  private drawGain(st: TuningState, mid: number, amp: number): void {
+    const g = this.g;
+    const W = SCOPE_W;
+    const ty = Math.round(st.gainTarget * amp);
+    const ly = Math.round(st.amplitude * amp);
+    const tol = Math.max(1, Math.round((st.def.gain?.tolerance ?? 0) * amp));
+    g.fillStyle = GHOST;
+    for (let s = -1; s <= 1; s += 2) {
+      const y = Math.round(mid + s * ty);
+      g.fillRect(W - 8, y - tol, 6, 1);
+      g.fillRect(W - 8, y + tol, 6, 1);
+      g.fillRect(W - 3, y - tol, 1, tol * 2 + 1);
+    }
+    g.fillStyle = st.gainInTolerance ? TRACE_HOT : TRACE;
+    g.fillRect(W - 9, Math.round(mid - ly), 5, 1);
+    g.fillRect(W - 9, Math.round(mid + ly), 5, 1);
   }
 
   /** A 1 px wide vertical run from y0 to y1 (a continuous trace without paths). */

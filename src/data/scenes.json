@@ -433,14 +433,14 @@
       },
       "chase": {
         "path": "test_chase",
-        "speed": { "base": 2.6, "max": 4.2, "min": 1.6 },
+        "speed": { "base": 3.6, "max": 5.8, "min": 2.1 },
         "catchDistance": 1.0,
         "startGap": 5,
         "losBuy": 2.5,
         "burst": { "seconds": 4, "cost": 0.35 },
         "restart": "chase",
         "model": "model.soul_eater",
-        "note": "the chase demo: the loop 40 m east, through the boarded door at the corridor's end; past test_chase_go the eater comes through the door behind her. base between her walk (1.25) and her run (3.4); min over her walk, so walking is caught"
+        "note": "the chase demo: the loop 40 m east, through the boarded door at the corridor's end; past test_chase_go the eater comes through the door behind her. base between her walk (1.7) and her sprint (4.7); min over her walk, so walking is caught"
       },
       "traversal": {
         "test_vault": { "kind": "vault", "pos": [49.5, 0, 0], "yaw": 90, "width": 2, "depth": 0.4, "height": 0.75, "interact": "test_chase_vault", "note": "a jersey barrier across leg A: run into it or Interact to vault" },
@@ -1875,13 +1875,13 @@
           "color": "#c4e2c8",
           "intensity": 2.6,
           "pos": [
-            66.1,
-            3.1,
-            -14.3
+            63.4,
+            3.0,
+            -13.5
           ],
           "range": 6.5,
           "flicker": "alleyBulb",
-          "note": "the caged bulb over a side door at the end of the alley on Harlow: a cold pool on the wall the figure faces, a rim on its shoulders"
+          "note": "the caged bulb on the alley's north wall over the figure (Phase 8: moved forward with it from the alley's end): a cold pool on the slabs round it, its head and shoulders lit from above"
         },
         {
           "id": "stoop",
@@ -1935,14 +1935,14 @@
         "alley_bulb": {
           "sound": "sfx.buzz.tube",
           "pos": [
-            66.1,
-            3.1,
-            -14.3
+            63.4,
+            3.0,
+            -13.5
           ],
           "volume": 0.02,
           "refDistance": 1.5,
           "loop": true,
-          "note": "the alley's caged bulb: a thinner buzz at the end of the alley"
+          "note": "the alley's caged bulb: a thinner buzz over the figure"
         },
         "gutter_lamp": {
           "sound": "sfx.buzz.tube",
@@ -2113,42 +2113,42 @@
         },
         "figure_alley": {
           "pos": [
-            65.55,
+            63.0,
             0.15,
-            -15.35
+            -15.2
           ],
           "face": [
             67.0,
-            -15.35
+            -15.2
           ],
           "model": "model.figure",
-          "note": "the still figure at the end of the alley on Harlow, facing the wall, under the caged bulb"
+          "note": "the still figure in the alley on Harlow, two metres behind the site fence (5.5 m in from the mouth, 17 m from her lane on the west footway), facing the wall at its end, right under the caged bulb: its back screen to the street (Phase 8: it stood 8 m in at the dark end and was missed; it never leaves while she is on Harlow)"
         },
         "figure_harlow": {
           "pos": [
-            49.4,
-            0.0,
-            -19.4
+            58.2,
+            0.15,
+            -15.0
           ],
           "face": [
-            49.4,
-            0.0
+            47.0,
+            -4.0
           ],
           "model": "model.figure",
-          "note": "the look-back after Peter's call: the same figure, out of the alley now, standing in the middle of Harlow in the lamp pool she has just walked through, facing her way (appears unseen once she is tuning harlowBehindMin m past it; gone the next time she looks away after seeing it)"
+          "note": "the look-back after Peter's call: the same figure, come forward to the alley's mouth (between the building corners, on the alley's slab, never in the road), turned to face the way she went (appears unseen once she is tuning harlowBehindMin m on past the alley; it keeps facing her whenever she is not looking and stays there until she has left Harlow: Phase 8, it stood in the middle of the road and was gone when she looked away)"
         },
         "figure_next": {
           "pos": [
-            13.4,
+            14.0,
             0.15,
-            18.42
+            32.0
           ],
           "face": [
-            13.4,
-            16.0
+            14.0,
+            20.0
           ],
           "model": "model.figure",
-          "note": "the next street: closer, on Cutler's north footway facing the blank side wall of her street's corner block, an arm's length off her lane"
+          "note": "the next street: in the vacant lot on Cutler's south side, a metre behind the chain-link fence, under the billboard's cold light, facing the street through the wire (Phase 8: it stood on the north footway an arm's length off her lane, read as a man in the street, and was gone once she had walked by; now it is off the street, never reached, and stays while she is on Cutler)"
         },
         "figure_reflection": {
           "pos": [
@@ -2506,10 +2506,15 @@
           "unit": "s",
           "note": "on Harlow before Cutler (trigger 1_3_far_door), this long, then the far door slams (sounds far_door)"
         },
-        "alleyGoneNear": {
-          "value": 6.5,
+        "nextGoneFar": {
+          "value": 16,
           "unit": "m",
-          "note": "the alley figure: once she has come this close (up to the site fence across the alley, sets.json alley_fence_*, ~4.9 m from it at the nearest) it is gone the next time it is out of her view: it is waiting on the next street"
+          "note": "the next street's figure (in the lot behind the fence) goes only once she is in her own street, this far from it and with the corner between them: never while she is on Cutler (Phase 8)"
+        },
+        "harlowShiftSeconds": {
+          "value": 2.5,
+          "unit": "s",
+          "note": "the look-back: when the figure comes to the alley's mouth further than its static carries (8 m), her suit shifts this long (SuitOverlay.forceShift): the cue to look back"
         },
         "figurePitch": {
           "value": 0.93,
@@ -2555,9 +2560,19 @@
           "note": "then the silence before the figure (her suit dead, the street down doorHushDb, the room still faintly there): long enough to notice the hum has gone and look at the glass (FEEL p4r4 #7: 0.77 s read as a blink)"
         },
         "glassHold": {
-          "value": 0.75,
+          "value": 0.95,
           "unit": "s",
-          "note": "how long the figure is in the glass before she whips round"
+          "note": "how long the figure is in the glass, after the reveal's flinch, before she whips round (Phase 8, owner: 'the jump scare didn't really land': 0.75 s from the play was gone before it registered)"
+        },
+        "glassJolt": {
+          "value": 0.4,
+          "unit": "ratio",
+          "note": "Jump 1's reveal: a jolt of static on the whole picture at this level as the figure shows, falling off over ~0.55 s (REDUCE FLASHING: a third)"
+        },
+        "glassPunchFov": {
+          "value": 9,
+          "unit": "deg",
+          "note": "Jump 1's reveal: her eyes lock on it: the view snaps in by this much (with her gasp), let go as she whips round"
         },
         "turnSeconds": {
           "value": 0.34,
@@ -2592,7 +2607,7 @@
         "harlowSeenHold": {
           "value": 0.5,
           "unit": "s",
-          "note": "the look-back figure held in view this long counts as seen ('[Static, back up the street. Off-key]'); the next time she looks away it is gone"
+          "note": "the look-back figure held in view this long counts as seen ('[Static, back up the street. Off-key]'); it stays at the alley's mouth, turned to her, until she has left Harlow (Phase 8: it never vanishes on a look away)"
         },
         "alleyPassedFallback": {
           "value": 9,
@@ -8713,7 +8728,7 @@
         {"id": "2_7_vault", "pos": [16.6, 1.0, 34.5], "height": 0.75, "radius": 0.5, "prompt": "Vault", "actions": []}
       ],
       "stealth": {"note": "no watchers: only Okoye's dampener, burned against the eater (chase burst)", "watchers": {}, "dampener": {"flag": "2_5_has_dampener", "charge": 25, "recharge": 0.15, "low": 0.25, "minOn": 0.15, "note": "Okoye's dampener, what 2.6 left of it: Q burns a burst against the eater"}},
-      "chase": {"path": "chase", "speed": {"base": 2.75, "max": 4.0, "min": 1.45}, "catchDistance": 1.0, "startGap": 9, "losBuy": 2.5, "burst": {"seconds": 4, "cost": 0.35}, "scriptedAt": 153.5, "restart": "default", "model": "model.soul_eater", "note": "2.7: the eater from the depot's streets behind her, down her street, Cutler (the cordon at the bus), the torn lot fence, the lot wall, Cutler east, Harlow, the collapsed scaffold, round the corner onto Main; past chase_okoye_seen (scriptedAt) the catch is the scene's. base between her walk (1.25) and her run (3.4); min over her walk (and her winded walk, 0.98: a winded spell always loses ground), so a walk or a stop is caught; with the chase's stamina (tuning chaseStamina, chaseRegen) a run on the line with short hesitations at the fence, the wall and the scaffold gets through (tests/chaseScene.test.ts)"},
+      "chase": {"path": "chase", "speed": {"base": 3.7, "max": 5.4, "min": 1.95}, "catchDistance": 1.0, "startGap": 11, "losBuy": 2.5, "burst": {"seconds": 4, "cost": 0.35}, "scriptedAt": 153.5, "restart": "default", "model": "model.soul_eater", "note": "2.7: the eater from the depot's streets behind her, down her street, Cutler (the cordon at the bus), the torn lot fence, the lot wall, Cutler east, Harlow, the collapsed scaffold, round the corner onto Main; past chase_okoye_seen (scriptedAt) the catch is the scene's. base between her walk (1.7) and her sprint (4.7); min over her walk (and her winded walk, 1.33: a winded spell always loses ground), so a walk or a stop is caught; with the chase's stamina (tuning chaseStamina, chaseRegen) a run on the line with short hesitations at the fence, the wall and the scaffold gets through (tests/chaseScene.test.ts)"},
       "traversal": {
         "lot_wall": {"kind": "vault", "pos": [16.6, 0.15, 34.5], "yaw": 90, "width": 1.0, "depth": 0.3, "height": 0.85, "interact": "2_7_vault", "note": "the lot's party wall knocked down to 0.85 m at the notch (SM_LotWall LOT_NOTCH): push on into it (a run, a walk, winded) or Interact"},
         "fence_torn": {"kind": "squeeze", "pos": [12.05, 0.15, 31.0], "yaw": 0, "width": 0.75, "depth": 1.0, "note": "the cut in the lot fence (SM_Fence_Torn: 0.75 m wide, 1.9 m high), the flap peeled back on the lot side"}
@@ -8728,7 +8743,7 @@
         "windowCull": {"value": 26.0, "unit": "m", "note": "window suits further than this from her eye are not drawn"},
         "chaseBreathFar": {"value": 20.0, "unit": "m", "note": "a window suit answers the eater from this far (its chest to the window)"},
         "chaseBreathNear": {"value": 6.0, "unit": "m", "note": "and is all the way up from this near (the windows are a floor up)"},
-        "chaseStamina": {"value": 0.55, "unit": "ratio", "note": "her stamina drains at this share of its rate while it runs (~10 s of a full run, ~33 m)"},
+        "chaseStamina": {"value": 0.7, "unit": "ratio", "note": "her stamina drains at this share of its rate while it runs (~10 s of a full sprint, ~45 m)"},
         "chaseRegen": {"value": 2.0, "unit": "ratio", "note": "and comes back this many times faster (fear): a winded spell lasts ~5 s and still loses her ground to it"},
         "chaseMusicVolume": {"value": 0.5, "unit": "ratio", "note": "the chase bed"},
         "chasePeakVolume": {"value": 0.6, "unit": "ratio", "note": "its peak layer, raised on the final stretch (Okoye's shout)"},

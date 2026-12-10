@@ -13856,12 +13856,12 @@
     "Falloff": "radial",
     "Location": {
       "X": 1500,
-      "Y": 6520,
+      "Y": 6310,
       "Z": 16.3
     },
     "SizeCm": {
-      "X": 340,
-      "Y": 300
+      "X": 360,
+      "Y": 320
     },
     "Normal": {
       "X": 0,
@@ -14557,13 +14557,13 @@
     "Opacity": 0.5,
     "Falloff": "radial",
     "Location": {
-      "X": 1535,
+      "X": 1520,
       "Y": 6643,
       "Z": 130
     },
     "SizeCm": {
-      "X": 190,
-      "Y": 230
+      "X": 260,
+      "Y": 260
     },
     "Normal": {
       "X": 0,
@@ -14575,7 +14575,7 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 1,
+    "Brightness": 0.45,
     "Atlas": "",
     "AtlasGrid": {
       "X": 0,
@@ -14583,7 +14583,7 @@
     },
     "AtlasCell": -1,
     "FogFloor": 0,
-    "Note": "the alley figure's chest screen on the back wall it faces and on the slabs at its feet: its silhouette against cold light from the alley mouth (shown while it stands there)"
+    "Note": "the alley figure's chest screen on the slabs in front of it and on the back wall it faces: its silhouette against cold light from the street (shown while it stands there)"
   },
   {
     "Name": "curfew_route__alley_wash__night__1",
@@ -14596,13 +14596,13 @@
     "Opacity": 0.5,
     "Falloff": "radial",
     "Location": {
-      "X": 1535,
-      "Y": 6600,
+      "X": 1520,
+      "Y": 6400,
       "Z": 16.3
     },
     "SizeCm": {
-      "X": 120,
-      "Y": 90
+      "X": 170,
+      "Y": 130
     },
     "Normal": {
       "X": 0,
@@ -14614,7 +14614,7 @@
       "Y": 0,
       "Z": 0
     },
-    "Brightness": 0.6,
+    "Brightness": 0.7,
     "Atlas": "",
     "AtlasGrid": {
       "X": 0,
@@ -14622,7 +14622,7 @@
     },
     "AtlasCell": -1,
     "FogFloor": 0,
-    "Note": "the alley figure's chest screen on the back wall it faces and on the slabs at its feet: its silhouette against cold light from the alley mouth (shown while it stands there)"
+    "Note": "the alley figure's chest screen on the slabs in front of it and on the back wall it faces: its silhouette against cold light from the street (shown while it stands there)"
   },
   {
     "Name": "curfew_route__billboard_wash__night__0",

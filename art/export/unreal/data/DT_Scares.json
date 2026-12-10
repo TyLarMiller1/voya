@@ -321,7 +321,7 @@
     "EndOff": false,
     "Hold": 3,
     "ShudderCm": 0,
-    "BehindCm": 55,
+    "BehindCm": 50,
     "Delay": 0.1,
     "ConeDeg": 30,
     "RangeCm": 300,
@@ -332,14 +332,14 @@
     "MaxSeconds": 0,
     "LeanCm": 0,
     "Aim": {
-      "X": 0.32,
-      "Y": 0.3
+      "X": 0.36,
+      "Y": 0.52
     },
     "CalmHold": 0,
     "CalmLevel": 0,
     "Turn": 0,
     "Jolt": 0,
-    "Note": "Jump 1: at her street door, the key in the lock, the figure is in the glass right behind her, its head over her right shoulder in the upper half of the pane; she turns and the street is empty (curfewWalk.ts doorBeat turns her after its glassHold and ends the scare there)"
+    "Note": "Jump 1: at her street door, the key in the lock, the figure is in the glass right behind her, its head high over her right shoulder near the top of the pane (taller than her, its chest screen square-on at her head's height); she flinches (curfewWalk.ts glassPunchFov, glassJolt, her gasp), turns and the street is empty (curfewWalk.ts doorBeat turns her after its glassHold and ends the scare there)"
   },
   {
     "Name": "1_5_lamp",

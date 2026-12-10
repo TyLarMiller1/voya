@@ -249,6 +249,35 @@ export interface TuningLayerDef {
   noise: number;
   /** Dial value 0..1 when the layer starts. */
   start: number;
+  /** The GAIN knob's value 0..1 when the layer starts (required when the puzzle has `gain`; off its match). */
+  gainStart?: number;
+}
+
+/**
+ * The second control (Phase 8): a GAIN knob that sets the live wave's amplitude against the
+ * layer's `amplitude` (tuningLogic.ts). Units: amplitude, 0..1 of the screen's half height;
+ * rates in knob units (0..1 of its travel).
+ */
+export interface TuningGainDef {
+  /** Amplitude at knob 0 and at knob 1 (every layer's `amplitude` must lie inside). */
+  min: number;
+  max: number;
+  /** |live - target| amplitude within which the gain counts as matched, and where its match reaches 0 (> tolerance). */
+  tolerance: number;
+  window: number;
+  /** Per pixel of mouse movement (vertical, up = more). */
+  mouse: number;
+  /** Per second with a key held (W / S, or the bound forward / back). */
+  keys: number;
+  /** Per second at full right-stick deflection (vertical). */
+  stick: number;
+  /** Travel between two clicks of the knob. */
+  detent: number;
+  /** As the dial's: one click per press, the slow start of a hold and its ramp, the drag within tolerance. */
+  tap?: number;
+  keysFine?: number;
+  keysRamp?: number;
+  catch?: number;
 }
 
 /** How the dial maps to frequency and how each device turns it (dial units: 0..1 of its travel). */
@@ -290,6 +319,8 @@ export interface TuningPuzzleDef {
   /** How fast the hold drains outside tolerance (x real time). */
   decay: number;
   dial: TuningDialDef;
+  /** The second control, optional: a GAIN knob (amplitude). With it a layer locks only with both knobs matched. */
+  gain?: TuningGainDef;
   /**
    * The signal wanders while a scene sets TuningState.drifting (1.2: while Okoye talks and the
    * lock is held back): the target moves by up to about `amount` frequency units, main period
@@ -1594,6 +1625,9 @@ export interface UiText {
     tuneKeys: string;
     /** On a pad: {stick} the look stick (by layout), {lt} {rt} the triggers. */
     tunePad: string;
+    /** The two-knob hint (a puzzle with `gain`): keyboard and mouse ({left} {right} FREQ, {up} {down} GAIN), and the pad ({stick}, {lt} {rt}). */
+    tuneKeys2: string;
+    tunePad2: string;
     /** Cutscene skip hint; {key} is the Interact key or pad button, drawn in a key box. */
     skipHold: string;
     /** Beside the key box under a ringing phone (the Phone key / pad button). */

@@ -3675,11 +3675,11 @@
     "Index": 25,
     "Id": "alley_bulb",
     "Location": {
-      "X": 1430,
-      "Y": 6600,
-      "Z": 310
+      "X": 1360,
+      "Y": 6340,
+      "Z": 300
     },
-    "RadiusCm": 500,
+    "RadiusCm": 550,
     "Color": {
       "R": 0.55,
       "G": 0.62,
@@ -3693,7 +3693,7 @@
       "Z": 0
     },
     "Falloff": 1.5,
-    "Note": "a caged bulb over a side door at the alley's end: a cold green-white pool on the wall the figure faces"
+    "Note": "a caged bulb on the alley's north wall over the figure: a cold green-white pool on the walls and slabs round it"
   },
   {
     "Name": "curfew_route__night__checkpoint",

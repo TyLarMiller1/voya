@@ -936,9 +936,9 @@
     "IntensityUnits": "Candelas",
     "CalibrationDistanceCm": 325,
     "Location": {
-      "X": 1430,
-      "Y": 6610,
-      "Z": 310
+      "X": 1350,
+      "Y": 6340,
+      "Z": 300
     },
     "AttenuationRadiusCm": 650,
     "Decay": 1.6,
@@ -963,7 +963,7 @@
       "Z": 0
     },
     "Flicker": "alleyBulb",
-    "Note": "the caged bulb over a side door at the end of the alley on Harlow: a cold pool on the wall the figure faces, a rim on its shoulders"
+    "Note": "the caged bulb on the alley's north wall over the figure (Phase 8: moved forward with it from the alley's end): a cold pool on the slabs round it, its head and shoulders lit from above"
   },
   {
     "Name": "1_3__stoop",

@@ -287,7 +287,7 @@ function smooth(t: number): number {
 
 export default class OkoyeShop extends BaseScene {
   readonly assets = [
-    ...this.setAssets(SET, 'main_street'), 'model.prop.scope_knob', 'model.prop.suit_unit',
+    ...this.setAssets(SET, 'main_street'), 'model.prop.scope_knob', 'model.prop.scope_gain_knob', 'model.prop.suit_unit',
     'model.okoye', 'model.figure',
     'amb.shop.hum', 'amb.shop.street', 'amb.shop.radio', 'amb.shop.radio_hiss', 'sfx.shop.clock', 'sfx.shop.clock.tock', 'sfx.shop.bell',
     'sfx.shop.counter_bell', 'sfx.shop.door', 'sfx.shop.slide', 'sfx.shop.set_down', 'sfx.shop.radio_off',
@@ -349,6 +349,8 @@ export default class OkoyeShop extends BaseScene {
   private suitStaticMat!: THREE.MeshLambertMaterial;
   private figure!: THREE.Object3D;
   private knob: THREE.Object3D | null = null;
+  /** The scope's GAIN knob (the minigame's second control), at the scope's SOCKET_Gain. */
+  private gainKnob: THREE.Object3D | null = null;
   /** The shop bell on its spring over the street door (scenes.json 1_2 mark `shop_bell`: SM_ShopFrontDoor's SOCKET_Bell in the room). */
   private readonly bellPos = new THREE.Vector3(...this.mark('shop_bell').pos);
   /** The named rows of the set the scene drives (sets.json okoye_shop) and the marks (scenes.json 1_2). */
@@ -448,6 +450,7 @@ export default class OkoyeShop extends BaseScene {
     this.buildSuit();
     this.buildPhoneWarm();
     this.tuning!.knob = this.knob;
+    this.tuning!.gainKnob = this.gainKnob;
     this.flushProps();
   }
 
@@ -496,6 +499,8 @@ export default class OkoyeShop extends BaseScene {
     if (dial) {
       this.knob = this.addModel('model.prop.scope_knob', [dial.x, dial.y, dial.z], 0);
     }
+    const gain = placed.get('scope')?.sockets.get('Gain');
+    if (gain) this.gainKnob = this.addModel('model.prop.scope_gain_knob', [gain.x, gain.y, gain.z], 0);
   }
 
   /** Mrs. Adeyemi's suit: one object, on the counter, in Leah's hands (hidden), then on the bench. */

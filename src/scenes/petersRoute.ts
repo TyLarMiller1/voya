@@ -352,6 +352,7 @@ export default class PetersRoute extends BaseScene {
   }
 
   update(dt: number, ctx: GameContext): void {
+    this.teachRun(ctx, dt);
     this.t += dt;
     // a clue's push eases back
     if (this.clueUntil >= 0 && this.t >= this.clueUntil) {

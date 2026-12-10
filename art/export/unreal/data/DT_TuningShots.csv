@@ -1,7 +1,7 @@
 Name,Puzzle,Shot,Camera,LightLocation,LightColor,LightIntensity,LightRadius
 1_2_adeyemi_bench,1_2_adeyemi,bench,"(Location=(X=178,Y=-150,Z=152),Rotation=(Pitch=-23.8724,Yaw=-0.9392,Roll=0),LookAt=(X=300,Y=-152,Z=98),FovH=59.0168,FovV=46)","(X=0,Y=0,Z=0)",,0,0
-1_2_adeyemi_tune,1_2_adeyemi,tune,"(Location=(X=230,Y=-181,Z=126),Rotation=(Pitch=-23.8778,Yaw=-1.6366,Roll=0),LookAt=(X=300,Y=-183,Z=95),FovH=51.774,FovV=40)","(X=0,Y=0,Z=0)",,0,0
-1_2_adeyemi_tunePush,1_2_adeyemi,tunePush,"(Location=(X=244,Y=-184.2,Z=121),Rotation=(Pitch=-24.0539,Yaw=-1.023,Roll=0),LookAt=(X=300,Y=-185.2,Z=96),FovH=46.8471,FovV=36)","(X=0,Y=0,Z=0)",,0,0
+1_2_adeyemi_tune,1_2_adeyemi,tune,"(Location=(X=185,Y=-155,Z=146),Rotation=(Pitch=-22.1384,Yaw=-5.4638,Roll=0),LookAt=(X=300,Y=-166,Z=99),FovH=56.6228,FovV=44)","(X=0,Y=0,Z=0)",,0,0
+1_2_adeyemi_tunePush,1_2_adeyemi,tunePush,"(Location=(X=200,Y=-162,Z=140),Rotation=(Pitch=-22.2445,Yaw=-4.0042,Roll=0),LookAt=(X=300,Y=-169,Z=99),FovH=54.2084,FovV=42)","(X=0,Y=0,Z=0)",,0,0
 1_2_adeyemi_okoyeWindow,1_2_adeyemi,okoyeWindow,"(Location=(X=20,Y=-200,Z=150),Rotation=(Pitch=-2.8709,Yaw=82.0731,Roll=0),LookAt=(X=42,Y=-42,Z=142),FovH=39.3201,FovV=30)","(X=102,Y=38,Z=195)",#ffb070,3,240
 1_2_adeyemi_okoyeWindowPush,1_2_adeyemi,okoyeWindowPush,"(Location=(X=23,Y=-176,Z=150),Rotation=(Pitch=-2.9608,Yaw=81.9298,Roll=0),LookAt=(X=42,Y=-42,Z=143),FovH=36.7775,FovV=28)","(X=102,Y=38,Z=195)",#ffb070,3,240
 1_2_adeyemi_okoye,1_2_adeyemi,okoye,"(Location=(X=142,Y=-203,Z=142),Rotation=(Pitch=-1.8132,Yaw=121.8452,Roll=0),LookAt=(X=42,Y=-42,Z=136),FovH=44.3556,FovV=34)","(X=145,Y=-147,Z=122)",#ffc28a,4,320
@@ -10,5 +10,5 @@ Name,Puzzle,Shot,Camera,LightLocation,LightColor,LightIntensity,LightRadius
 1_2_adeyemi_suit,1_2_adeyemi,suit,"(Location=(X=224,Y=-160,Z=122),Rotation=(Pitch=-14.3633,Yaw=13.3245,Roll=0),LookAt=(X=300,Y=-142,Z=102),FovH=56.6228,FovV=44)","(X=0,Y=0,Z=0)",,0,0
 1_2_adeyemi_text,1_2_adeyemi,text,"(Location=(X=168,Y=-148,Z=149),Rotation=(Pitch=-17.2532,Yaw=-0.8681,Roll=0),LookAt=(X=300,Y=-150,Z=108),FovH=57.8224,FovV=45)","(X=0,Y=0,Z=0)",,0,0
 2_3_recording_bench,2_3_recording,bench,"(Location=(X=178,Y=-150,Z=152),Rotation=(Pitch=-23.8724,Yaw=-0.9392,Roll=0),LookAt=(X=300,Y=-152,Z=98),FovH=59.0168,FovV=46)","(X=0,Y=0,Z=0)",,0,0
-2_3_recording_tune,2_3_recording,tune,"(Location=(X=230,Y=-181,Z=126),Rotation=(Pitch=-23.8778,Yaw=-1.6366,Roll=0),LookAt=(X=300,Y=-183,Z=95),FovH=51.774,FovV=40)","(X=0,Y=0,Z=0)",,0,0
-2_3_recording_listen,2_3_recording,listen,"(Location=(X=244,Y=-184.2,Z=121),Rotation=(Pitch=-24.0539,Yaw=-1.023,Roll=0),LookAt=(X=300,Y=-185.2,Z=96),FovH=43.1032,FovV=33)","(X=0,Y=0,Z=0)",,0,0
+2_3_recording_tune,2_3_recording,tune,"(Location=(X=185,Y=-155,Z=146),Rotation=(Pitch=-22.1384,Yaw=-5.4638,Roll=0),LookAt=(X=300,Y=-166,Z=99),FovH=56.6228,FovV=44)","(X=0,Y=0,Z=0)",,0,0
+2_3_recording_listen,2_3_recording,listen,"(Location=(X=212,Y=-166,Z=136),Rotation=(Pitch=-23.3341,Yaw=-2.6026,Roll=0),LookAt=(X=300,Y=-170,Z=98),FovH=51.774,FovV=40)","(X=0,Y=0,Z=0)",,0,0

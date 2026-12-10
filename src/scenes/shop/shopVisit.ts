@@ -39,7 +39,7 @@ const OKOYE_SCREEN = { gain: 0.65, tint: '#b4b8b4' };
 
 /** The assets every shop visit needs (the scene adds its own). */
 export function shopVisitAssets(scene: { setAssetsOf(...ids: string[]): string[] }): string[] {
-  return [...scene.setAssetsOf(SHOP_SET, 'main_street'), 'model.prop.scope_knob', 'model.okoye', 'amb.shop.hum', 'amb.shop.street', 'sfx.shop.set_down', ...faceAssetIds('okoye')];
+  return [...scene.setAssetsOf(SHOP_SET, 'main_street'), 'model.prop.scope_knob', 'model.prop.scope_gain_knob', 'model.okoye', 'amb.shop.hum', 'amb.shop.street', 'sfx.shop.set_down', ...faceAssetIds('okoye')];
 }
 
 export abstract class ShopVisit extends BaseScene {
@@ -52,6 +52,8 @@ export abstract class ShopVisit extends BaseScene {
   protected okoyeFace: FaceExpressions | null = null;
   protected readonly okoyeKey = { value: 1 };
   protected knob: THREE.Object3D | null = null;
+  /** The scope's GAIN knob (SOCKET_Gain): the tuning minigame's second control. */
+  protected gainKnob: THREE.Object3D | null = null;
   protected glassMat!: THREE.MeshLambertMaterial;
   protected lampMat!: THREE.MeshLambertMaterial;
   protected placed = new Map<string, PropParts>();
@@ -130,6 +132,8 @@ export abstract class ShopVisit extends BaseScene {
     if (lamp && lp) lamp.position.copy(lp);
     const dial = this.placed.get('scope')?.sockets.get('Dial');
     if (dial) this.knob = this.addModel('model.prop.scope_knob', [dial.x, dial.y, dial.z], 0);
+    const gainAt = this.placed.get('scope')?.sockets.get('Gain');
+    if (gainAt) this.gainKnob = this.addModel('model.prop.scope_gain_knob', [gainAt.x, gainAt.y, gainAt.z], 0);
 
     // Okoye
     const mark = this.mark(this.okoyeCast.mark ?? 'okoye');

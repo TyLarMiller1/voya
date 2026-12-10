@@ -7,7 +7,7 @@ Okoye's bench oscilloscope and its tuning knob (scene 1.2's minigame, framed clo
 The close-up holds the scope's face for most of the minigame, so it carries more texels
 than the shop's 256 px kit could spare it (ART r6 #10): the whole front panel is one
 128 x 96 region painted like a 70s bench scope's silkscreen (KESTREL D43; INTEN, FOCUS,
-VOLTS, TIME legends with their tick arcs, the FREQ dial's numbers 1-7 on the knob's
+GAIN, TIME legends with their tick arcs, the FREQ dial's numbers 1-7 on the knob's
 288 degree travel, AC/DC/GND, INPUT, PWR), worn where fingers go. The knobs are knurled
 (alternating ridges in the silhouette and in the texture), on silver skirts, with white
 pointer lines. The graticule is drawn on the tube by TuningScope (the live canvas).
@@ -15,7 +15,10 @@ pointer lines. The graticule is drawn on the tube by TuningScope (the live canva
   SM_Oscilloscope   pivot at the base centre, front +Z (three.js) / -Y (Blender).
                     `emit_screen`: the tube's glass, UVs 0..1 (v = 0 at the top in glTF) for
                     the live canvas; SOCKET_Light in front of the tube; SOCKET_Dial at the
-                    FREQ knob's axis on the panel (SM_ScopeKnob goes there); one UCX box.
+                    FREQ knob's axis on the panel (SM_ScopeKnob goes there), SOCKET_Gain at the
+                    GAIN knob's (SM_ScopeGainKnob); one UCX box.
+  SM_ScopeGainKnob  the GAIN knob (Phase 8, the minigame's second control): pivot on its axis at
+                    the panel (SOCKET_Gain on the scope), turned about its local Z like the FREQ knob.
   SM_ScopeKnob      the FREQ knob: pivot on its axis at the panel, faces +Z (three.js); the
                     game turns it about its local Z (TuningMinigame KNOB_TRAVEL, 288 deg:
                     the pointer runs from the dial's 1 at 234 deg to its 7 at -54 deg).
@@ -47,7 +50,8 @@ FZ = D / 2                                    # the front panel
 SCREEN = (-0.165, -0.015, 0.045, 0.215)       # x0, x1, y0, y1 on the face (y from the body's bottom)
 DIAL = (0.1, 0.07)                            # the FREQ knob (SOCKET_Dial)
 SMALL = {'INTEN': (0.04, 0.205), 'FOCUS': (0.14, 0.205)}
-MID = {'VOLTS': (0.04, 0.142), 'TIME': (0.14, 0.142)}
+MID = {'GAIN': (0.04, 0.142), 'TIME': (0.14, 0.142)}
+GAIN = MID['GAIN']                            # the GAIN knob (SOCKET_Gain; SM_ScopeGainKnob turns there)
 BNC = (0.03, 0.03)
 LAMP = (0.158, 0.026)
 SWITCH = (-0.09, 0.022)                       # the AC/DC/GND slide under the tube
@@ -294,8 +298,10 @@ def oscilloscope(mat):
     # the knobs (the FREQ knob is SM_ScopeKnob, at SOCKET_Dial)
     for (x, y) in SMALL.values():
         knob(m, x, YB + y, FZ, 0.0085, 8)
-    for (x, y) in MID.values():
-        knob(m, x, YB + y, FZ, 0.012, 10)
+    # (the GAIN knob is SM_ScopeGainKnob, at SOCKET_Gain: the minigame's second control)
+    for name, (x, y) in MID.items():
+        if name != 'GAIN':
+            knob(m, x, YB + y, FZ, 0.012, 10)
     # the AC/DC/GND slide's thumb, the INPUT BNC, the power lamp
     shop.box3(m, (SWITCH[0] - 0.014, YB + SWITCH[1], FZ + 0.003), (0.014, 0.008, 0.006), R_SKIRT, by_size=False)
     shop.cyl3(m, (BNC[0], YB + BNC[1], FZ), (BNC[0], YB + BNC[1], FZ + 0.012), 0.0075, 8, R_BNC, cap_r=R_BNC)
@@ -323,7 +329,8 @@ def oscilloscope(mat):
         for p in me.polygons:
             p.flip()
     socks = [shop.socket('SOCKET_Light', TR((sx0 + sx1) / 2, YB + (sy0 + sy1) / 2, FZ + 0.08), ob),
-             shop.socket('SOCKET_Dial', TR(DIAL[0], YB + DIAL[1], FZ), ob)]
+             shop.socket('SOCKET_Dial', TR(DIAL[0], YB + DIAL[1], FZ), ob),
+             shop.socket('SOCKET_Gain', TR(GAIN[0], YB + GAIN[1], FZ), ob)]
     cols = shop.ucx_game('SM_Oscilloscope', [((0, (HH + YB) / 2, 0), (W, HH + YB, D))])
     return ob, cols, [scr], socks
 
@@ -337,16 +344,25 @@ def scope_knob(mat):
     return ob, cols, [], []
 
 
+def scope_gain_knob(mat):
+    """The GAIN knob (the minigame's second control): the mid knob's size, a little proud, its pointer at the top (value 0.5)."""
+    m = mesh()
+    knob(m, 0, 0, 0, 0.0135, 12, skirt=1.35, length=0.017)
+    ob = m.to_object('SM_ScopeGainKnob', mat)
+    cols = shop.ucx_game('SM_ScopeGainKnob', [((0, 0, 0.011), (0.038, 0.038, 0.022))])
+    return ob, cols, [], []
+
+
 def main():
     bpy.ops.wm.read_factory_settings(use_empty=True)
     img = paint(os.path.join(ROOT, 'art/textures/T_Oscilloscope_D.png'))
     mat = pk.make_material('M_Oscilloscope', img)
-    built = [oscilloscope(mat), scope_knob(mat)]
+    built = [oscilloscope(mat), scope_knob(mat), scope_gain_knob(mat)]
     for ob, cols, emits, socks in built:
         for c in cols:
             c.hide_render = True
     for ob, cols, emits, socks in built:
-        pk.bake_ao(ob, occluders=tuple(emits), planes=((0.0, 1),), samples=24, distance=0.05 if ob.name == 'SM_ScopeKnob' else 0.2, strength=0.75, lift=0.3)
+        pk.bake_ao(ob, occluders=tuple(emits), planes=((0.0, 1),), samples=24, distance=0.05 if ob.name in ('SM_ScopeKnob', 'SM_ScopeGainKnob') else 0.2, strength=0.75, lift=0.3)
         for e in emits:
             pk.white_col(e)
     for ob, cols, emits, socks in built:

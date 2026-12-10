@@ -105,6 +105,7 @@ export default class TheRecording extends ShopVisit {
     const sc = this.setPos('okoye_shop', 'scope');
     this.scopePos.set(sc[0] - 0.09, sc[1] + 0.14, sc[2] + 0.2);
     this.tuning.knob = this.knob;
+    this.tuning.gainKnob = this.gainKnob;
     this.bench = ctx.data.tuning?.puzzles[PUZZLE]?.bench ?? null;
     for (const [name, s] of Object.entries(this.bench?.shots ?? {})) {
       this.shots.set(name, { pos: new THREE.Vector3(...s.pos), look: new THREE.Vector3(...s.lookAt), fov: s.fov, light: null });

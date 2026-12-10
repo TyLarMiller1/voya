@@ -1269,7 +1269,7 @@ async function sceneFlow(browser) {
   const z1 = await page.evaluate(() => window.__game.player.position.z);
   check(
     'scene change resets engine state: player camera, camera control, tuning, input enabled, move/look scale 1 (and W walks)',
-    reset.fresh && reset.cam && reset.controls && reset.walk === 1.25 && reset.eye === 1.6 && reset.move === 1 && reset.look === 1 && !reset.locked && z1 < z0 - 0.1,
+    reset.fresh && reset.cam && reset.controls && reset.walk === 1.7 && reset.eye === 1.6 && reset.move === 1 && reset.look === 1 && !reset.locked && z1 < z0 - 0.1,
     JSON.stringify({ ...reset, z0, z1 }),
   );
 
@@ -2160,6 +2160,7 @@ async function noCompileInCutscenes(browser) {
   for (;;) {
     const st = await page.evaluate(() => { const t = window.__game.scenes.current?.tuning; return t ? { v: t.state.value, s: t.state.solution(), done: t.state.done, frozen: t.state.frozen } : null; });
     if (!st || st.done || Date.now() - t0 > WAIT * 2) break;
+    if (await tuneGain(page)) continue;
     const d = st.s - st.v;
     if (st.frozen || Math.abs(d) < 0.012) { await frames(page, 3); continue; }
     const key = d > 0 ? 'KeyD' : 'KeyA';
@@ -4437,6 +4438,21 @@ async function walkToWorkLookedAtLines(browser) {
 /** ?testsave: the test room saves, so autosave -> checkpoint -> QUIT TO TITLE -> CONTINUE can be tried. */
 // ---------------------------------------------------------------- part 9: scenes
 /** Point the eye at a world point from feet position `p` (no wall-clock waits: the pose is drawn after a few frames). */
+/**
+ * The tuning minigame's second knob (GAIN, Phase 8): hold W / S toward its match for a few frames
+ * (a no-op on a one-knob puzzle, while the dial is frozen, or once it is well inside its
+ * tolerance). Returns true when it turned, so a solving loop reads the state again.
+ */
+async function tuneGain(page) {
+  const g = await page.evaluate(() => { const t = window.__game.scenes.current?.tuning?.state; return t && t.hasGain && !t.done && !t.frozen && window.__game.state === 'playing' ? { d: t.gainSolution() - t.gainValue } : null; });
+  if (!g || Math.abs(g.d) < 0.03) return false;
+  const key = g.d > 0 ? 'KeyW' : 'KeyS';
+  await page.keyboard.down(key);
+  await frames(page, Math.max(1, Math.min(8, Math.round((Math.abs(g.d) / 0.22) * 40))));
+  await page.keyboard.up(key);
+  return true;
+}
+
 async function aim(page, p, target) {
   await page.evaluate(([p, t]) => {
     const g = window.__game;
@@ -4509,8 +4525,10 @@ async function okoyeBench(browser) {
   check('1.2 bench: the dial goes live after line 1_2_050_leah has ended', endsAtLive.includes('1_2_050_leah') && endsAtLive.includes('1_2_040_leah'), JSON.stringify(endsAtLive));
   const during = await page.evaluate(() => ({ seq: window.__game.dialogue.currentOn('main'), hint: window.__game.hud.prompt }));
   // tune onto the target with the mouse during the talk: the hold stops at its cap
+  await page.evaluate(() => { const t = window.__game.scenes.current.tuning.state; t.gainValue = t.gainSolution(); });
   for (let i = 0; i < 400; i++) {
     const s = await page.evaluate(() => { const t = window.__game.scenes.current.tuning.state; return { d: t.solution() - t.value, frozen: t.frozen }; });
+    // the GAIN knob is set at once here (the talk is short: W/S are driven in the play-through, okoyeShop): this check is about the cap
     if (Math.abs(s.d) < 0.006) break;
     if (!s.frozen) await page.evaluate((dx) => { window.__game.input.mouseDX += dx; }, Math.sign(s.d) * Math.min(30, (Math.abs(s.d) / 0.0011) * 0.5));
     await frames(page, 2);
@@ -5695,6 +5713,7 @@ async function okoyeShop(browser) {
     const st = await page.evaluate(() => { const t = window.__game.scenes.current?.tuning; return t ? { v: t.state.value, s: t.state.solution(), done: t.state.done, frozen: t.state.frozen, burst: !!window.__game.scenes.current.suitStatic?.visible } : null; });
     if (!st || st.done || Date.now() - t0 > WAIT * 2) break;
     sawBurst = sawBurst || st.burst;
+    if (await tuneGain(page)) continue;
     const d = st.s - st.v;
     if (st.frozen || Math.abs(d) < 0.012) {
       await frames(page, 3);
@@ -8472,8 +8491,8 @@ async function titleNoticeBenchAndEnd(browser) {
   const tune = await hud();
   const tuneHint = await page.evaluate(() => window.__game.data.ui.hud.tuneHint);
   check(
-    '1.2 bench framed: no objective line, the tuning hint (MATCH THE TRACE) docked top-left on its plate, inside the left 35 % (clear of the scope)',
-    tune.framed && !tune.objectiveVisible && tune.prompt === tuneHint && !!tune.corner && tune.corner.top < 0.12 && tune.corner.left < 0.1 && tune.corner.right < 0.35,
+    '1.2 bench framed: no objective line, the tuning hint (MATCH THE TRACE) docked top-left on its plate, inside the left 38 % (above the scope; two knobs since Phase 8)',
+    tune.framed && !tune.objectiveVisible && tune.prompt === tuneHint && !!tune.corner && tune.corner.top < 0.12 && tune.corner.left < 0.1 && tune.corner.right < 0.38,
     JSON.stringify(tune),
   );
   await shot(page, 'ui-r7-bench-tune.png');
@@ -8487,6 +8506,7 @@ async function titleNoticeBenchAndEnd(browser) {
       return t ? { d: t.state.solution() - t.state.value, done: t.state.done, frozen: t.state.frozen, inTol: t.state.inTolerance, playing: window.__game.state === 'playing' } : null;
     });
     if (!st || st.done || Date.now() - wall > WAIT * 4) break;
+    if (await tuneGain(page)) continue;
     if (st.frozen || st.inTol || !st.playing) {
       await frames(page, 4);
       continue;
@@ -9501,10 +9521,11 @@ async function curfewWalk(browser) {
   // Cutler: the alley figure is gone; the figure is on the next street, closer
   await aim(page, [46.5, 0.15, 23], [30, 1.6, 23]);
   const next = await until(page, () => window.__game.scenes.current.figAt === 2, null, WAIT);
-  await aim(page, [20, 0.15, 19.6], [13.4, 1.3, 18.4]);
+  const nextAt = await page.evaluate(() => window.__game.scenes.current.mark('figure_next').pos);
+  await aim(page, [20, 0.15, 19.6], [nextAt[0], nextAt[1] + 1.2, nextAt[2]]);
   await frames(page, 6);
   await shot(page, 'curfew-next.png');
-  check('1.3: on Cutler the figure stands on the next street, nearer her lane', next);
+  check('1.3: on Cutler the figure stands off the next street, in the vacant lot behind its fence', next && nextAt[2] > 22);
 
   // the door: the key, the glass, the figure in it (a jump), the empty street, then 1.4
   await aim(page, [6.05, 1.05, 0], [6.83, 2.05, 0]);
@@ -9645,13 +9666,13 @@ async function nightDreadBeats(browser) {
   await page.keyboard.up('KeyW');
   const at = await page.evaluate(() => { const s = window.__game.scenes.current; return { x: +window.__game.player.position.x.toFixed(2), d: +s.threat.distance.toFixed(2), figAt: s.figAt }; });
   await shot(page, 'night-1_3-alley-fence.png');
-  check('1.3: the site fence across the alley stops her >= 4.5 m from the figure\'s back; it is still there while she looks (FEEL p4r3 #2)', ok && up && at.d >= 4.5 && at.x < 61 && at.figAt === 1, JSON.stringify(at));
+  check('1.3: the site fence across the alley stops her >= 2 m from the figure\'s back (he stands under the bulb just past it); it is still there while she looks (FEEL p4r3 #2)', ok && up && at.d >= 2 && at.x < 61 && at.figAt === 1, JSON.stringify(at));
   await page.evaluate(() => { window.__game.player.yaw += Math.PI; });
   await frames(page, 20);
   await page.evaluate(() => { window.__game.player.yaw -= Math.PI; });
   await frames(page, 10);
-  const gone = await page.evaluate(() => { const s = window.__game.scenes.current; return { figAt: s.figAt, gone: s.alleyGone }; });
-  check('1.3: up at the fence, she looks away and back: the alley figure is gone', gone.figAt === 0 && gone.gone, JSON.stringify(gone));
+  const gone = await page.evaluate(() => { const s = window.__game.scenes.current; return { figAt: s.figAt, gone: s.alleyGone, visible: s.figure.visible }; });
+  check('1.3: up at the fence, she looks away and back: the alley figure is still there (owner, Phase 8: he never disappears as she walks by)', gone.figAt === 1 && !gone.gone && gone.visible, JSON.stringify(gone));
   check('no console errors (1.3 alley fence)', page.errors.length === 0, page.errors.join('\n'));
   await page.close();
 
@@ -10518,7 +10539,8 @@ async function curfewHarlowLookBack(browser) {
   const up = await until(page, () => window.__game.scenes.current.figAt === 3, null, WAIT);
   await frames(page, 10);
   const behind = await page.evaluate(() => { const s = window.__game.scenes.current; return { figAt: s.figAt, stage: s.harlowStage, d: +s.threat.distance.toFixed(2) }; });
-  check('1.3: after the call, a few metres on down Harlow the figure stands in the road behind her, close enough for its static (FEEL p4r6 #5)', ok && up && behind.figAt === 3 && behind.d < 8.5, JSON.stringify(behind));
+  const inMouth = await page.evaluate(() => { const s = window.__game.scenes.current; return s.figure.position.x > 57.5; });
+  check('1.3: after the call, a few metres on down Harlow the figure has come to the mouth of its alley behind her (off the road, Phase 8), within the lamp-lit stretch (FEEL p4r6 #5)', ok && up && behind.figAt === 3 && behind.d < 16 && inMouth, JSON.stringify({ ...behind, inMouth }));
   await aim(page, [46.6, 0.15, mark[2] + 7.2], [mark[0], 1.2, mark[2]]);
   const seen = await until(page, () => window.__game.scenes.current.harlowStage === 2, null, WAIT);
   await frames(page, 5);
@@ -10531,7 +10553,7 @@ async function curfewHarlowLookBack(browser) {
   await aim(page, [46.6, 0.15, mark[2] + 7.2], [mark[0], 1.2, mark[2]]);
   await frames(page, 6);
   const gone = await page.evaluate(() => { const s = window.__game.scenes.current; return { figAt: s.figAt, stage: s.harlowStage, visible: s.figure.visible }; });
-  check('1.3: looked away and back, the road is empty', gone.figAt === 0 && gone.stage === 3 && !gone.visible, JSON.stringify(gone));
+  check('1.3: looked away and back, it is still at the alley\'s mouth (it never vanishes on a look away, Phase 8)', gone.figAt === 3 && gone.stage === 2 && gone.visible, JSON.stringify(gone));
   check('no console errors (1.3 look-back)', page.errors.length === 0, page.errors.join('\n'));
   await page.close();
 }
@@ -10856,6 +10878,7 @@ async function theRecording(browser) {
     const st = await page.evaluate(() => { const sc = window.__game.scenes.current; const t = sc?.tuning; return t ? { v: t.state.value, s: t.state.solution(), done: t.state.done, frozen: t.state.frozen, layer: t.state.layer, drifting: t.state.drifting, playing: sc.layers.length } : null; });
     if (!st || st.done || Date.now() - t0 > WAIT * 3) break;
     if (!layers.length || layers[layers.length - 1].layer !== st.layer) layers.push({ layer: st.layer, drifting: st.drifting, playing: st.playing });
+    if (await tuneGain(page)) continue;
     const d = st.s - st.v;
     if (st.frozen || Math.abs(d) < 0.006) { await frames(page, 2); continue; }
     const key = d > 0 ? 'KeyD' : 'KeyA';

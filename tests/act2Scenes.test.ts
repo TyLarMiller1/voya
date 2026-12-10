@@ -63,7 +63,7 @@ describe('2.3 the recording: the puzzle', () => {
     expect(RECORDING_LAYERS).toHaveLength(def.layers.length);
   });
 
-  it('solvable with the keys alone, the signal wandering from the second layer, in under 40 s', () => {
+  it('solvable with the keys alone (both knobs), the signal wandering from the second layer, in under 40 s', () => {
     const s = new TuningState(def);
     const driftFrom = (scenes['2_3'].tuning?.driftFrom as { value: number } | number | undefined) ?? 1;
     const from = typeof driftFrom === 'number' ? driftFrom : driftFrom.value;
@@ -71,6 +71,8 @@ describe('2.3 the recording: the puzzle', () => {
     let t = 0;
     let prev = 0;
     let held = 0;
+    let gPrev = 0;
+    let gHeld = 0;
     while (!s.done && t < 60) {
       s.drifting = s.layer >= from;
       const d = s.solution() - s.value;
@@ -79,6 +81,13 @@ describe('2.3 the recording: the puzzle', () => {
       held = pressed || keys === 0 ? 0 : held + dt;
       prev = keys;
       s.turn(TuningState.keyDelta(def, keys, held, pressed, dt) * s.turnScale);
+      // the second knob (Phase 8): W/S on the GAIN until the trace's height fits
+      const gd = s.gainSolution() - s.gainValue;
+      const gKeys = !s.hasGain || Math.abs(gd) < 0.02 ? 0 : Math.sign(gd);
+      const gPressed = gKeys !== 0 && gKeys !== gPrev;
+      gHeld = gPressed || gKeys === 0 ? 0 : gHeld + dt;
+      gPrev = gKeys;
+      s.turnGain(TuningState.gainKeyDelta(def, gKeys, gHeld, gPressed, dt) * s.gainTurnScale);
       s.update(dt);
       t += dt;
     }

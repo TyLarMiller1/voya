@@ -212,6 +212,8 @@
     "tuneHint": "MATCH THE TRACE",
     "tuneKeys": "MOUSE / {left} {right}",
     "tunePad": "{stick} / {lt} {rt}",
+    "tuneKeys2": "MOUSE / FREQ {left} {right} GAIN {up} {down}",
+    "tunePad2": "{stick} / FREQ L R GAIN UP DN",
     "skipHold": "HOLD {key} TO SKIP",
     "phoneAnswer": "ANSWER",
     "phoneCallBack": "REDIAL",
@@ -324,6 +326,13 @@
         { "actions": ["crouch"], "label": "CROUCH", "pad": "{button}" }
       ],
       "text": "Get down. Crawl in.",
+      "seconds": 7
+    },
+    "run": {
+      "keys": [
+        { "actions": ["run"], "label": "SPRINT", "pad": "{button}" }
+      ],
+      "text": "Hold while moving. She tires.",
       "seconds": 7
     },
     "june_count": { "text": "Turn your back on June and count.", "seconds": 7 },

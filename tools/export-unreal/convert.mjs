@@ -299,7 +299,11 @@ export function dialogueTables(dialogue) {
  * DT_Tuning: one row per tuning puzzle (src/data/tuning.json; the rules are in
  * src/minigames/tuning/tuningLogic.ts). Frequencies are cycles across the screen,
  * dial rates are dial units (0..1 of the knob's travel) per pixel / notch / second.
- * Layers: an array of { Frequency, Phase (radians), Amplitude, Noise, Start }.
+ * Layers: an array of { Frequency, Phase (radians), Amplitude, Noise, Start, GainStart }.
+ * The second control (tuning.json `gain`, the GAIN knob: amplitude, 0..1 of the screen's half
+ * height): HasGain, GainMin / GainMax, GainTolerance / GainWindow, GainMouse (per pixel up),
+ * GainKeys / GainStick (per second), GainDetent, GainTap / GainKeysFine / GainKeysRamp / GainCatch
+ * (as the dial's); all 0 (GainCatch 1) and HasGain false on a one-knob puzzle, a layer's GainStart 0.5.
  * DriftAmount / DriftPeriod: the target's wander while a scene holds the lock back
  * (frequency units, seconds; 0 = none).
  */
@@ -323,9 +327,22 @@ export function tuningTables(tuning) {
     DialKeysFine: p.dial.keysFine ?? p.dial.keys,
     DialKeysRamp: p.dial.keysRamp ?? 0,
     DialCatch: p.dial.catch ?? 1,
+    HasGain: !!p.gain,
+    GainMin: p.gain?.min ?? 0,
+    GainMax: p.gain?.max ?? 0,
+    GainTolerance: p.gain?.tolerance ?? 0,
+    GainWindow: p.gain?.window ?? 0,
+    GainMouse: p.gain?.mouse ?? 0,
+    GainKeys: p.gain?.keys ?? 0,
+    GainStick: p.gain?.stick ?? 0,
+    GainDetent: p.gain?.detent ?? 0,
+    GainTap: p.gain?.tap ?? 0,
+    GainKeysFine: p.gain?.keysFine ?? p.gain?.keys ?? 0,
+    GainKeysRamp: p.gain?.keysRamp ?? 0,
+    GainCatch: p.gain?.catch ?? 1,
     DriftAmount: p.drift?.amount ?? 0,
     DriftPeriod: p.drift?.period ?? 0,
-    Layers: p.layers.map((l) => ({ Frequency: l.frequency, Phase: l.phase, Amplitude: l.amplitude, Noise: l.noise, Start: l.start })),
+    Layers: p.layers.map((l) => ({ Frequency: l.frequency, Phase: l.phase, Amplitude: l.amplitude, Noise: l.noise, Start: l.start, GainStart: l.gainStart ?? 0.5 })),
   }));
   // the bench direction (tuning.json `bench`): named camera keys, and the cues that cut / ease
   // between them on the dialogue's line events (a Sequencer of camera cuts in Unreal)

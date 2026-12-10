@@ -14,11 +14,13 @@ import { FallNet, FALL_NET_FADE_IN, FALL_NET_FADE_OUT } from './fallNet';
 let fallWarned = false;
 
 export const DEFAULT_TUNING = {
-  // ---- speeds, m/s. A real adult walk is ~1.4; Leah is tired and wary. ----
-  walk: 1.25,
-  /** A short, laboured run, not a sprint. */
-  run: 3.4,
-  crouch: 0.85,
+  // ---- speeds, m/s. Phase 8 (the owner's playtest: "the walking could be faster, perhaps a sprint"):
+  // a purposeful adult walk (was 1.25, a wary trudge) and a real sprint on Run (was 3.4, a laboured jog).
+  // Everything that races her is scaled with them: the chase rows (scenes.json `chase.speed`, min above this walk).
+  walk: 1.7,
+  /** A sprint: Shift / left stick click. ~8 s from fresh (staminaDrain), ~35 m. */
+  run: 4.7,
+  crouch: 1.05,
   /** Multipliers for walking backwards / sideways: bodies are built to go forward. */
   backpedal: 0.68,
   strafe: 0.82,
@@ -46,9 +48,10 @@ export const DEFAULT_TUNING = {
   standUpTime: 0.38,
 
   // ---- gait: one footstep per stride length; bob is locked to the same phase ----
-  strideWalk: 0.66,
-  strideRun: 1.25,
-  strideCrouch: 0.5,
+  /** Phase 8: lengthened with the speeds so the cadence stays human (walk ~2.1 steps/s, sprint ~3.0, crouch ~1.9). */
+  strideWalk: 0.8,
+  strideRun: 1.55,
+  strideCrouch: 0.56,
   /** Vertical bob at walking speed, m (scaled up when running, down when crouched). */
   bobAmount: 0.034,
   /** Side-to-side weight shift, m. */
@@ -66,12 +69,12 @@ export const DEFAULT_TUNING = {
   bobSettleTime: 0.15,
   /** A step up/down taller than this is heard (an edge 'land' footstep). */
   edgeStepSound: 0.1,
-  /** FOV widening at full run, degrees. Kept tiny: a feeling, not an effect. */
-  runFovKick: 2,
+  /** FOV widening at full run, degrees. Small: the sprint is felt in the frame's edges, never a warp (Phase 8: 2 -> 4). */
+  runFovKick: 4,
 
   // ---- stamina (no bar: her breathing tells you) ----
-  /** Per second at full run: ~6 s from fresh to empty (the stagger taper stretches 1/drain a little). */
-  staminaDrain: 0.19,
+  /** Per second at full run: ~8 s from fresh to empty, ~35 m (the stagger taper stretches 1/drain a little; Phase 8: was 0.19, ~6 s). */
+  staminaDrain: 0.15,
   /** Seconds after running before recovery starts. */
   staminaDelay: 0.8,
   /** Extra pause when fully emptied: she has to catch her breath. */
