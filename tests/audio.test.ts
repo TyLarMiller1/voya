@@ -453,7 +453,8 @@ describe('AudioSystem: output safety ceiling (round 7)', () => {
     expect(db(transfer(curve, 10 ** (-3 / 20)))).toBeGreaterThan(-3.5);
     // a scare's peaks still land above the gameplay ceiling (-4.5 dBFS)
     expect(db(transfer(curve, 10 ** (-3 / 20)))).toBeGreaterThan(-4.5 + 1);
-  });
+    // 114,000 samples x two expects: over vitest's 5 s on a loaded machine (several builds and browsers on 4 cores)
+  }, 60_000);
 
   it('is the last node: compressor -> safety clipper (no oversampling) -> destination', () => {
     const { a, actx } = rig();

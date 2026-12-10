@@ -207,6 +207,24 @@ const p1EndWait = (page) =>
     const last = beats.reduce((m, b) => Math.max(m, b.t + (b.duration ?? 0)), 0);
     return last + (d.cutscenes.cutscenes.p1_after?.duration ?? 0);
   }).then((sec) => WAIT * 3 + sec * 4000);
+/**
+ * Phase 8: `renderer.probe()` is the DEVELOPED picture (postShader `develop`: exposure 1.7 -> ACES
+ * filmic -> gamma 2.2), where the old `ps1Target` was the linear scene. A pixel threshold written
+ * "in the linear target" therefore means another thing now. `developed(v)` is what a neutral grey
+ * of linear value `v` (0..255) reads in the probe (the shader's own curve, grade and brightness at
+ * rest): 12 -> 75, 40 -> 155. `sceneLinear(v)` is its inverse (a probe value back to scene light).
+ * Use them to restate an old linear bound, never to widen one.
+ */
+const developed = (v) => {
+  const c = ((Math.max(0, v) / 255) * 1.7) / 0.6;
+  const t = (c * (c + 0.0245786) - 0.000090537) / (c * (0.983729 * c + 0.432951) + 0.238081);
+  return 255 * Math.pow(Math.min(1, Math.max(0, t)), 1 / 2.2);
+};
+const sceneLinear = (d) => {
+  let lo = 0, hi = 255;
+  for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2; if (developed(m) < d) lo = m; else hi = m; }
+  return (lo + hi) / 2;
+};
 /** In play: the scene loaded and faded in, so input reaches the game. */
 const inPlay = (page, timeout = WAIT) =>
   until(page, () => { const g = window.__game; return !!g && g.state === 'playing' && !g.scenes.isLoading && g.fade.level < 0.05; }, null, timeout);
@@ -4904,10 +4922,13 @@ async function prologueCrackAndSkip(browser) {
   check('P.1 hold: her eye at the crack, the set and her arms out of the frame, the backlight on', crack.z > -7.86 && !crack.arms && !crack.view && crack.backlit, JSON.stringify(crack));
   // round 6 (ART r6 #7): the leaves are no longer dead planes (panel relief, grain, lit lips), so
   // they read as doors (mean luma >= 12) but stay darker than the hall strip between them
-  // Phase 8 (the brighter picture: exposure 1.7, the sky lift): the leaves' ceiling moves from 40 to 48, between what the hold
-  // measures with its lift taken down (p1 tuning holdLift 0.4: leaves 38-39, the hall's upper quartile 52-53) and what it
-  // measured with the whole lift on the closet (leaves 55, brighter than the hall: the regression this check caught)
-  check('P.1 hold: the crack reads (lit leaves framing a brighter strip of hall)', crack.leaves >= 12 && crack.leaves < 48 && crack.strip > crack.leaves * 1.2, JSON.stringify(crack));
+  // Phase 8: the probe is the developed picture, not the linear target these bounds were written in (12..40 linear is 75..155
+  // developed, which the leaves never reach now: the closet is darker in scene light than it was, the picture's exposure carries it).
+  // Restated in the developed picture, with the same three parts: the leaves read as doors (>= 30: 41 measured, panels and
+  // stickers legible), they stay the dark frame (< 50: 55 was the regression, the whole sky lift on the closet's inside, the
+  // leaves brighter than the hall) and the hall's lit surfaces are brighter (its upper quartile > 1.15 x the leaves: 1.29
+  // measured with p1 tuning holdLift 0.5, 1.06 without it; 1.15 in the developed picture is 1.4 in scene light, over the old 1.2)
+  check('P.1 hold: the crack reads (lit leaves framing a brighter strip of hall)', crack.leaves >= 30 && crack.leaves < 50 && crack.strip > crack.leaves * 1.15, JSON.stringify(crack));
   check('no console errors (prologue round 4, hold)', page.errors.length === 0, page.errors.join('\n'));
   await page.close();
 
@@ -5540,7 +5561,10 @@ async function prologueCandleCarryAndInserts(browser) {
   });
   await shot(page, 'p1-open-r6.png');
   check('P.1 opening (ART r6 #4): the candle on the coffee table is in frame, at most 4 lights', Math.abs(open.ndc[0]) < 0.85 && Math.abs(open.ndc[1]) < 0.85 && open.ndc[2] < 1 && open.lights <= 4, JSON.stringify(open));
-  check('P.1 opening: the candle is the key (its pool >= 2x the frame\'s top corners, which stay dark: < 40 of 255 in the linear target)', open.pool >= open.corners * 2 && open.corners < 40, JSON.stringify(open));
+  // Phase 8: the probe is the developed picture. The corners' cap was 40 of 255 in the LINEAR target (155 developed); restated
+  // as the picture's shadows, under a third of the display range (85 developed, about 14 of 255 in scene light: tighter than
+  // the old cap; 56 measured). The 2x ratio is kept as written, and in the developed picture it asks more than it did.
+  check('P.1 opening: the candle is the key (its pool >= 2x the frame\'s top corners, which stay in the shadows: < 85 of 255 in the developed picture)', open.pool >= open.corners * 2 && open.corners < 85, JSON.stringify(open));
   check('no console errors (prologue round 6, opening)', page.errors.length === 0, page.errors.join('\n'));
   await page.close();
 

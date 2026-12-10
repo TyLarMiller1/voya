@@ -686,7 +686,7 @@
         "holdTvLightZ": { "value": -7.72, "unit": "m", "note": "the hold: that light's z (world: 12 cm inside the leaves' hinge line, z -7.6)" },
         "holdTvRange": { "value": 1.2, "unit": "m", "note": "the hold: that light's reach" },
         "holdAmbient": { "value": 0.25, "unit": "ratio", "note": "the hold: the room's ambient x this (the closet near black, the hall keeps its baked light)" },
-        "holdLift": { "value": 0.4, "unit": "ratio", "note": "the hold: the renderer's sky lift x this, with the ambient (Phase 8: at its whole strength the fill lit the leaves' inner faces brighter than the strip of hall between them)" },
+        "holdLift": { "value": 0.5, "unit": "ratio", "note": "the hold: the renderer's sky lift x this, with the ambient (Phase 8: at its whole strength the fill lit the leaves' inner faces brighter than the strip of hall between them)" },
         "rimWarm": { "value": 0.26, "unit": "ratio", "note": "the hold: the warm rim of hall candlelight on each crack lip (opacity; 18 % of it once her parents' door has slammed on the candle)" },
         "lickCold": { "value": 0.12, "unit": "ratio", "note": "the hold: her set's static licking up each leaf's inner edge (opacity, x the set's flicker)" },
         "backlightPower": { "value": 2.8, "unit": "ratio", "note": "the hold: the candle in her parents' room, the light the thing is seen against (the table light moved to mark hold_backlight)" },

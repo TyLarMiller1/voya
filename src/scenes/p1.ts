@@ -347,7 +347,7 @@ export default class P1Scene extends FlatScene {
     holdTvLightZ: this.tuningValue('holdTvLightZ', -7.72),
     holdTvRange: this.tuningValue('holdTvRange', 1.2),
     holdAmbient: this.tuningValue('holdAmbient', 0.25),
-    holdLift: this.tuningValue('holdLift', 0.4),
+    holdLift: this.tuningValue('holdLift', 0.5),
     rimWarm: this.tuningValue('rimWarm', 0.26),
     lickCold: this.tuningValue('lickCold', 0.12),
     backlightPower: this.tuningValue('backlightPower', 2.1),

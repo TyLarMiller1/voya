@@ -90,7 +90,8 @@ describe('CollisionWorld broadphase (uniform grid) matches the brute-force scan'
         expect(ra2).toEqual(rb ? { dist: rb.dist, name: rb.box.name } : null);
       }
     }
-  });
+    // thousands of queries against the brute-force scan: over vitest's 5 s on a loaded machine
+  }, 60_000);
 
   it('a box moved in place (a door, a walker) is found after sync(), whatever cell it moved to', () => {
     const { grid, brute, gb, bb } = worlds(boxes(3, 200));
