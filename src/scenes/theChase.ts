@@ -396,8 +396,8 @@ export default class TheChase extends BaseScene {
   }
 
   /**
-   * The two streets the checkpoints close (her street south of its jersey line, Main west of
-   * Okoye's beyond its line), as ground boxes read from the lines' named rows: in 2.7 they are
+   * The streets closed in 2.7 (her street south of its jersey line, Main west of Okoye's beyond
+   * its line, Cutler west behind its hoarding), as ground boxes read from the lines' named rows: in 2.7 they are
    * cleared of their street clutter (clutterIn), dark and empty beyond the concrete.
    */
   private closedStreets(): { minX: number; maxX: number; minZ: number; maxZ: number }[] {
@@ -406,9 +406,14 @@ export default class TheChase extends BaseScene {
     const so = this.setPos(s, 'checkpoint_south');
     const w = this.setPos(s, 'checkpoint_street_west');
     const e = this.setPos(s, 'checkpoint_street_east');
+    // Cutler west of her street, behind the site hoarding (chase_route `chase_cutler_shut_*`): nobody
+    // sees the ground beyond its 2.4 m boards
+    const h0 = this.setPos('chase_route', 'chase_cutler_shut_0');
+    const h5 = this.setPos('chase_route', 'chase_cutler_shut_5');
     return [
       { minX: -Infinity, maxX: so[0] - CLOSED_MARGIN, minZ: n[2] - CLOSED_SIDE, maxZ: so[2] + CLOSED_SIDE },
       { minX: w[0] - CLOSED_SIDE, maxX: e[0] + CLOSED_SIDE, minZ: -Infinity, maxZ: e[2] - CLOSED_MARGIN },
+      { minX: -Infinity, maxX: Math.min(h0[0], h5[0]) - CLOSED_MARGIN, minZ: h0[2] - CLOSED_SIDE, maxZ: h5[2] + CLOSED_SIDE },
     ];
   }
 
