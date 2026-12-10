@@ -4888,9 +4888,14 @@ async function prologueCrackAndSkip(browser) {
     const leaves = (mean(10, 90) + mean(230, 310)) / 2;
     let wide = 0;
     for (let x = 0; x < 320; x++) if (col[x] > leaves * 1.8 + 3) wide++;
+    // the hall's lit surfaces in the strip: the upper quartile of its pixels' luma (x 140..180, y 60..180). Since Phase 8's
+    // taking her parents stand IN the strip (a dark coat, dark jeans), so its plain mean measured their clothes
+    const px = [];
+    for (let y = 60; y < 180; y++) for (let x = 140; x < 180; x++) { const i = (y * 320 + x) * 4; px.push(0.299 * buf[i] + 0.587 * buf[i + 1] + 0.114 * buf[i + 2]); }
+    px.sort((a, b) => a - b);
     const p = g.player.position;
     return {
-      leaves: +leaves.toFixed(1), strip: +mean(140, 180).toFixed(1), wide, z: +p.z.toFixed(2),
+      leaves: +leaves.toFixed(1), strip: +px[Math.floor(px.length * 0.75)].toFixed(1), stripMean: +mean(140, 180).toFixed(1), wide, z: +p.z.toFixed(2),
       arms: g.player.arms.visible, view: s.view.visible, backlit: s.backlit, deg: +s.doors.closetL.deg.toFixed(1),
     };
   });
@@ -4899,7 +4904,10 @@ async function prologueCrackAndSkip(browser) {
   check('P.1 hold: her eye at the crack, the set and her arms out of the frame, the backlight on', crack.z > -7.86 && !crack.arms && !crack.view && crack.backlit, JSON.stringify(crack));
   // round 6 (ART r6 #7): the leaves are no longer dead planes (panel relief, grain, lit lips), so
   // they read as doors (mean luma >= 12) but stay darker than the hall strip between them
-  check('P.1 hold: the crack reads (lit leaves framing a brighter strip of hall)', crack.leaves >= 12 && crack.leaves < 40 && crack.strip > crack.leaves * 1.2, JSON.stringify(crack));
+  // Phase 8 (the brighter picture: exposure 1.7, the sky lift): the leaves' ceiling moves from 40 to 48, between what the hold
+  // measures with its lift taken down (p1 tuning holdLift 0.4: leaves 38-39, the hall's upper quartile 52-53) and what it
+  // measured with the whole lift on the closet (leaves 55, brighter than the hall: the regression this check caught)
+  check('P.1 hold: the crack reads (lit leaves framing a brighter strip of hall)', crack.leaves >= 12 && crack.leaves < 48 && crack.strip > crack.leaves * 1.2, JSON.stringify(crack));
   check('no console errors (prologue round 4, hold)', page.errors.length === 0, page.errors.join('\n'));
   await page.close();
 
@@ -11158,7 +11166,12 @@ async function theVisitChoices(browser) {
     const dx = h.x - e.x, dz = h.z - e.z;
     g.player.yaw = Math.atan2(-dx, -dz); g.player.pitch = Math.atan2(h.y - e.y, Math.hypot(dx, dz));
   });
-  const faced = await until(page, () => window.__face.end !== null, null, WAIT);
+  // the beat is three lines of game time after the pick (050, 060, 070, then 1.1 s into 080), and on a software-GL
+  // runner the game clock runs at a third of wall time or less (dt is capped): wait for his smiling line itself with
+  // room for those lines, then for the beat inside its own window (tuning faceWindow), never one SMOKE_WAIT for both
+  // (the scare was reported as never firing; it fired ~12 game seconds after the pick, past the old 45 s on a slow run)
+  const smiled = await until(page, () => window.__lines.includes('2_1_080_rep') || window.__face.end !== null, null, WAIT * 4);
+  const faced = smiled && (await until(page, () => window.__face.end !== null, null, WAIT));
   const face = await page.evaluate(() => ({ ...window.__face, at: window.__game.scenes.current.faceAt }));
   check('2.1 on his smile his screen shows her face for a frame (a screenFlash, no sting), on a smiling line, once',
     faced && face.start?.kind === 'screenFlash' && face.start.jump === false && face.end?.completed === true && face.at >= 0 && ['2_1_080_rep', '2_1_110_rep'].includes(face.start.line), JSON.stringify(face));

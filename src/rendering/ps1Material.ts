@@ -50,7 +50,9 @@ ps1Uniforms.uDirectGain.value = DIRECT_GAIN;
  * in a dark scene and shrinks to `LIFT_FLOOR_DAY` of itself as the ambient reaches `LIFT_DAY_LUMA`:
  * the darkest night interior still shows its walls and ceiling (gloomy, never pitch black), a grey
  * day is not washed out. Pure but for the shared uniforms; allocation-free. `null` clears it
- * (a scene without an environment).
+ * (a scene without an environment). `scale` (0..1, default 1) takes the whole lift down, floor
+ * included: a scene that shuts the eye in the dark (P.1's closet) keeps only that share of it,
+ * so what it looks out at stays the brightest thing in the frame.
  */
 export const LIFT_SKY = 0.9;
 export const LIFT_GROUND = 0.35;
@@ -59,7 +61,7 @@ export const LIFT_FLOOR_GROUND = 0.45;
 export const LIFT_FLOOR_DAY = 0.3;
 export const LIFT_DAY_LUMA = 0.12;
 const _lift = new THREE.Color();
-export function setSkyLift(ambient: { color: THREE.ColorRepresentation; intensity: number } | null): void {
+export function setSkyLift(ambient: { color: THREE.ColorRepresentation; intensity: number } | null, scale = 1): void {
   const sky = ps1Uniforms.uLiftSky.value;
   const ground = ps1Uniforms.uLiftGround.value;
   if (!ambient) {
@@ -72,8 +74,8 @@ export function setSkyLift(ambient: { color: THREE.ColorRepresentation; intensit
   const luma = (0.2126 * _lift.r + 0.7152 * _lift.g + 0.0722 * _lift.b) * k;
   const f = LIFT_FLOOR * Math.max(LIFT_FLOOR_DAY, 1 - luma / LIFT_DAY_LUMA);
   const g = f * LIFT_FLOOR_GROUND;
-  sky.setRGB(_lift.r * k * LIFT_SKY + f * 0.87, _lift.g * k * LIFT_SKY + f, _lift.b * k * LIFT_SKY + f * 1.2);
-  ground.setRGB(_lift.r * k * LIFT_GROUND + g * 0.95, _lift.g * k * LIFT_GROUND + g, _lift.b * k * LIFT_GROUND + g * 1.08);
+  sky.setRGB(_lift.r * k * LIFT_SKY + f * 0.87, _lift.g * k * LIFT_SKY + f, _lift.b * k * LIFT_SKY + f * 1.2).multiplyScalar(scale);
+  ground.setRGB(_lift.r * k * LIFT_GROUND + g * 0.95, _lift.g * k * LIFT_GROUND + g, _lift.b * k * LIFT_GROUND + g * 1.08).multiplyScalar(scale);
 }
 
 /**

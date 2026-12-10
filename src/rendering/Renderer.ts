@@ -412,8 +412,19 @@ export class PS1Renderer {
    * shadow flags of everything in its graph (lighting.ts prepareShadows).
    */
   enterScene(root: THREE.Object3D, env: { ambient: { color: string; intensity: number } } | null): void {
-    setSkyLift(env ? env.ambient : null);
+    this.liftAmbient = env ? env.ambient : null;
+    setSkyLift(this.liftAmbient);
     prepareShadows(root);
+  }
+
+  /**
+   * Keep only `k` (0..1) of the scene's sky lift, its floor included (ps1Material setSkyLift): a
+   * scene that shuts the eye in the dark calls it as the dark begins (P.1's hold in the closet,
+   * with its ambient). A scene's own state: the next scene's enterScene starts from the whole
+   * lift again. Not per frame.
+   */
+  setLiftScale(k: number): void {
+    setSkyLift(this.liftAmbient, Math.min(1, Math.max(0, k)));
   }
 
   /**
@@ -724,6 +735,9 @@ export class PS1Renderer {
    * from `info`: the view's budget is what the eye's passes draw, the shadow budget what the lights'
    * do (BUDGET_SHADOW_CALLS / BUDGET_SHADOW_TRIS, core/Debug.ts).
    */
+  /** The ambient the current scene's sky lift was made from (enterScene), for setLiftScale. */
+  private liftAmbient: { color: string; intensity: number } | null = null;
+
   get shadowInfo(): { readonly drawCalls: number; readonly triangles: number; readonly lights: number } {
     return this.shadowStats;
   }

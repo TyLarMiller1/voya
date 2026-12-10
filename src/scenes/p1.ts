@@ -347,6 +347,7 @@ export default class P1Scene extends FlatScene {
     holdTvLightZ: this.tuningValue('holdTvLightZ', -7.72),
     holdTvRange: this.tuningValue('holdTvRange', 1.2),
     holdAmbient: this.tuningValue('holdAmbient', 0.25),
+    holdLift: this.tuningValue('holdLift', 0.4),
     rimWarm: this.tuningValue('rimWarm', 0.26),
     lickCold: this.tuningValue('lickCold', 0.12),
     backlightPower: this.tuningValue('backlightPower', 2.1),
@@ -1423,6 +1424,9 @@ export default class P1Scene extends FlatScene {
       const a = this.scene.children[i] as THREE.AmbientLight;
       if (a.isAmbientLight) a.intensity *= this.tune.holdAmbient;
     }
+    // and the renderer's sky lift with it (Phase 8: the fill every surface gets): at its whole
+    // strength it lit the leaves' inner faces brighter than the hall between them
+    this.ctx.renderer.setLiftScale(this.tune.holdLift);
     this.hallLights();
     this.stageTaking();
     this.skipper.start();
