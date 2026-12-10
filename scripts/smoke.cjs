@@ -11039,6 +11039,10 @@ async function theRecording(browser) {
     const st = await page.evaluate(() => { const sc = window.__game.scenes.current; const t = sc?.tuning; return t ? { v: t.state.value, s: t.state.solution(), done: t.state.done, frozen: t.state.frozen, layer: t.state.layer, drifting: t.state.drifting, playing: sc.layers.length } : null; });
     if (!st || st.done || Date.now() - t0 > WAIT * 3) break;
     if (!layers.length || layers[layers.length - 1].layer !== st.layer) layers.push({ layer: st.layer, drifting: st.drifting, playing: st.playing });
+    // a layer wanders if any read of it found it wandering: the scene sets `drifting` from the
+    // layer before the frame's tuning update, so the very frame a lock moves the layer on still
+    // reads the old layer's value (the first read of layer 1 could land on that frame)
+    else if (st.drifting) layers[layers.length - 1].drifting = true;
     if (await tuneGain(page)) continue;
     const d = st.s - st.v;
     if (st.frozen || Math.abs(d) < 0.006) { await frames(page, 2); continue; }
