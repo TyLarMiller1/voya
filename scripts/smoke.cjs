@@ -8761,7 +8761,12 @@ async function titleNoticeBenchAndEnd(browser) {
       }
     let mus = -Infinity;
     for (let i = 0; i < lv.length; i++) if (tEnd !== null && lv[i][0] > tEnd + 0.5) mus = Math.max(mus, lv[i][1]);
-    return { black: tEnd !== null && t0 !== null ? +(tEnd - t0).toFixed(2) : null, blackMaxDb: +blackMax.toFixed(1), n, musicMaxDb: +mus.toFixed(1), vol: window.__game.data.scenes.scenes.end.tuning?.musicVolume?.value };
+    // the black's length on the game's clock: each frame steps at most 1/20 s (a slow runner draws
+    // the same 0.6 s of game time over several wall seconds)
+    let gameBlack = 0;
+    for (let i = 1; i < lv.length; i++)
+      if (t0 !== null && tEnd !== null && lv[i][0] > t0 && lv[i][0] <= tEnd) gameBlack += Math.min(lv[i][0] - lv[i - 1][0], 0.05);
+    return { black: tEnd !== null && t0 !== null ? +gameBlack.toFixed(2) : null, wallBlack: tEnd !== null && t0 !== null ? +(tEnd - t0).toFixed(2) : null, blackMaxDb: +blackMax.toFixed(1), n, musicMaxDb: +mus.toFixed(1), vol: window.__game.data.scenes.scenes.end.tuning?.musicVolume?.value };
   });
   check(
     'end: a held breath of black (0.5-1.5 s), silent at the output after the hush (RMS < -90 dBFS), then the metal drop, loud (music.end.metal: block RMS -30..-6 dBFS, under the hit before it)',
