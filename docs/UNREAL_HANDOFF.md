@@ -169,7 +169,10 @@ snap, no affine warp, no 15-bit dither. What follows replaces `MF_PS1VertexSnap`
   soft; 1024 px for a spot or the sun, 512 px cube faces for a point light; a dark light draws no
   map). Every solid lit mesh casts and receives; glass, glows, screens, emissive fittings and `UCX_`
   hulls do not cast (`lighting.ts prepareShadows`). In Unreal: Cast Shadows on those lights only.
-- **Post-process material** (from `rendering/postShader.ts`, one pass): exposure (`EXPOSURE` 1.7) ->
+- **Post-process material** (from `rendering/postShader.ts`; the web build runs it as two passes: a
+  develop pass at the scene's internal resolution, then a display pass that only reads the
+  developed picture, so the tone mapping's cost follows the render scale; one material in Unreal):
+  exposure (`EXPOSURE` 1.7) ->
   ACES filmic tone mapping -> display gamma -> brightness, split-tone grade (shadow tint linear
   (0.006, 0.028, 0.068), `Grade`), `Desaturate`, the suit band, tape damage (wobble, line jitter,
   head switching, the tracking band: only with `TapeDamage`, nothing at rest), `ChromaBleed` (rest
@@ -180,6 +183,47 @@ snap, no affine warp, no 15-bit dither. What follows replaces `MF_PS1VertexSnap`
   sum of owners (each figure adds its share by distance).
 - **Distance fog:** Exponential Height Fog off; use linear fog in the material (scene fog colour and
   near/far from `DT_Scenes` FogStartCm/FogEndCm) so the far end of a corridor is a void.
+
+### Graphics tiers (SETTINGS > GRAPHICS: AUTO / LOW / MEDIUM / HIGH)
+
+One table, `TIERS` in `src/rendering/quality.ts`, says what each tier spends per pixel. HIGH is the
+look described above; LOW is for Intel HD / UHD class integrated graphics, where the first real
+bench (docs/perf-log.md) showed the frame bound by per-pixel cost, not by triangles or draw calls.
+A tier never changes materials, the light set, what casts, the grade, the fog, the audio or the HUD.
+
+| Setting (`TierSettings`) | LOW | MEDIUM | HIGH | Unreal scalability |
+| --- | --- | --- | --- | --- |
+| `msaa`: samples of the HDR scene target | 0 | 2 | 4 | `sg.AntiAliasingQuality` (0 = FXAA, 2-3 = TAA / MSAA) |
+| `fxaa`: edge filter in the display pass (on the developed luma) | yes | no | no | `r.AntiAliasingMethod 1` (FXAA) on Low |
+| `pixelRatio`: most of the display's pixel ratio used | 1.0 | 1.25 | 1.5 | `sg.ResolutionQuality` (the upper bound) |
+| `scaleMin` / `scaleStart`: dynamic render scale floor / start | 0.4 / 0.71 | 0.5 / 1 | 0.5 / 1 | `r.DynamicRes.MinScreenPercentage` 40 / 50 / 50, `r.ScreenPercentage` 71 / 100 / 100 |
+| `shadowSize`: a spot or sun map's side (px) | 512 | 768 | 1024 | `sg.ShadowQuality` (`r.Shadow.MaxResolution`) |
+| `shadowPointSize`: a point light's cube face (px) | 256 | 384 | 512 | `sg.ShadowQuality` (`r.Shadow.MaxResolution` for point lights) |
+| `shadowTaps`: hardware-PCF taps per shadowed light | 1 | 3 | 5 | `sg.ShadowQuality` (`r.ShadowQuality` 1 / 3 / 5: the filter's sample count) |
+| `shadowEvery`: shadow maps redrawn every n frames | 2 | 1 | 1 | Low: cache shadows (`r.Shadow.CacheWholeSceneShadows`, movable lights set to update on a timer) |
+| `chroma`: the three extra taps of the composite-video colour softness | no | yes | yes | `sg.PostProcessQuality` (a static switch in the post material) |
+| `detail`: the lit material's detail grain on magnified textures | no | yes | yes | `r.MaterialQualityLevel` (Low drops the detail node) |
+| `anisotropy`: world textures | 2 | 4 | 8 | `sg.TextureQuality` (`r.MaxAnisotropy`) |
+| `particles`: share of rain streaks and dust motes drawn | 0.6 | 1 | 1 | `sg.EffectsQuality` (Niagara spawn-rate scale) |
+| `mirror`: scale of a scene's extra-pass target (1.3's door mirror 640x480, 1.7's peephole 384 px) | 0.5 | 0.75 | 1 | `sg.ReflectionQuality` (planar reflection / scene capture screen percentage) |
+| `mirrorEvery`: the door mirror redrawn every n frames | 2 | 1 | 1 | scene capture `Capture Every Frame` off, captured on a 30 Hz timer |
+
+- **AUTO** (`pickTier`, from the WebGL renderer string; Unreal: the hardware benchmark behind
+  `UGameUserSettings::RunHardwareBenchmark` / `ApplyHardwareBenchmarkResults`): Intel HD / UHD and
+  pre-Xe Iris, old AMD integrated parts (Vega 3, R2-R7, HD) and phone GPUs start on LOW; Iris Xe,
+  integrated Arc, Radeon integrated graphics (Vega 6-11, 660M-890M), GeForce MX / GT and unknown
+  GPUs on MEDIUM; discrete NVIDIA / AMD RX / Arc A- and B-series and Apple silicon on HIGH. While
+  playing, AUTO steps one tier down when `GOVERNOR_WINDOWS` (3) one-second windows in a row are
+  slow (mean frame over 20 ms) with the render scale already at its floor (`TierGovernor`); the
+  step is remembered for that GPU until the player picks AUTO again. It never steps up by itself.
+  The step's shader changes (shadow taps) wait for the next scene load; nothing compiles in play.
+- `?gfx=low|medium|high` pins a tier for one page load (`?bench&gfx=low`); the debug overlay and
+  `?bench` show the tier (`*` / `(auto)` when AUTO chose it).
+- **Point-light shadows** (`rendering/shadowFaces.ts`): a static prop batch's triangles are sorted
+  once, on scene entry, by the cube face they fall in around the scene's casting point light, and
+  each of the six cube passes draws only its face's range plus the triangles that straddle faces.
+  P.1's shadow pass went from 94.8k to 50.4k triangles, 1.4's from 108.7k to 56.3k, 2.1's from
+  93.9k to 30.1k, with the same casters. Nothing to port: Unreal culls per cube face itself.
 
 ## Audio
 

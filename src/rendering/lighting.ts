@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type { BakeEmitterDef, GlowDef, LightDef } from '../data/schema';
 import { createGlowMaterial } from '../assets/placeholderModels';
+import { sortShadowFaces } from './shadowFaces';
 
 /**
  * Scene lighting from data: the real lights (scenes.json / sets.json `lights`) and the baked
@@ -169,11 +170,14 @@ export function followSunShadows(scene: THREE.Object3D, eye: THREE.Camera): void
  * mesh receives; a mesh casts unless it is light itself or not solid: an emissive part (a bulb, a
  * screen, a glow decal), anything transparent, additive or not depth-written, an unlit or
  * fog-less backdrop, a collision hull, or one marked `userData.noShadow`. Hidden meshes are
- * flagged too (three skips them while hidden), so a prop shown later casts at once.
+ * flagged too (three skips them while hidden), so a prop shown later casts at once. Then the
+ * static prop batches are sorted by cube face for the scene's casting point light (shadowFaces.ts).
  * Unreal: the per-component Cast Shadow flag.
  */
 export function prepareShadows(root: THREE.Object3D): void {
   root.traverse(flagShadow);
+  // a casting point light's six cube passes draw each static batch's triangles only where they fall (shadowFaces.ts)
+  sortShadowFaces(root);
 }
 
 function solid(m: THREE.Material): boolean {

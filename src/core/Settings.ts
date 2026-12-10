@@ -1,4 +1,5 @@
 import type { EventBus } from './EventBus';
+import type { GraphicsSetting } from '../rendering/quality';
 import type { GameEvents } from './events';
 import type { BindableActionId } from '../data/schema';
 
@@ -47,6 +48,11 @@ export interface SettingsData {
    * and Hud apply it (setObjectivePinned); cutscenes and framed shots hide the line either way.
    */
   objectiveShown: boolean;
+  /**
+   * Graphics quality (src/rendering/quality.ts): 'auto' picks a tier from the GPU and steps down
+   * if frames stay slow; 'low' / 'medium' / 'high' pin one. Game hands it to the renderer.
+   */
+  graphics: GraphicsSetting;
 }
 
 export type PadLayout = 'standard' | 'southpaw';
@@ -242,6 +248,7 @@ export const DEFAULT_SETTINGS: SettingsData = {
   subtitleBackground: 0.75,
   monoAudio: false,
   objectiveShown: true,
+  graphics: 'auto',
 };
 
 export type NumSettingKey = { [K in keyof SettingsData]: SettingsData[K] extends number ? K : never }[keyof SettingsData];
@@ -262,12 +269,13 @@ export const SETTING_RANGES: Readonly<Record<NumSettingKey, { min: number; max: 
 };
 
 /** Allowed values of every string setting. */
-export const SETTING_ENUMS: { readonly [K in 'subtitleSize' | 'runMode' | 'crouchMode' | 'padLayout' | 'padGlyphs']: readonly SettingsData[K][] } = {
+export const SETTING_ENUMS: { readonly [K in 'subtitleSize' | 'runMode' | 'crouchMode' | 'padLayout' | 'padGlyphs' | 'graphics']: readonly SettingsData[K][] } = {
   subtitleSize: ['s', 'm', 'l'],
   runMode: ['hold', 'toggle'],
   crouchMode: ['toggle', 'hold'],
   padLayout: ['standard', 'southpaw'],
   padGlyphs: ['auto', 'xbox', 'playstation', 'nintendo'],
+  graphics: ['auto', 'low', 'medium', 'high'],
 };
 
 const KEY = 'distortedLight.settings.v1';

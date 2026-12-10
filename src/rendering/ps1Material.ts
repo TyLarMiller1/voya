@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { QUALITY } from './quality';
 
 /**
  * The game's one lit material, on Three's own Lambert (lights, shadows, fog, skinning for free).
@@ -28,6 +29,8 @@ export const ps1Uniforms = {
   uBakeAll: { value: 1 },
   /** Gain on the real lights' direct light, every material at once (DIRECT_GAIN at rest). */
   uDirectGain: { value: 1 },
+  /** 1: the detail grain on magnified textures (FRAG_MAP); 0 on the low graphics tier (quality.ts `detail`). */
+  uDetail: { value: 1 },
 };
 
 /**
@@ -87,7 +90,7 @@ export function setSkyLift(ambient: { color: THREE.ColorRepresentation; intensit
 export const PS1_PATCH_TARGETS = {
   vertex: ['#include <common>', '#include <project_vertex>'],
   fragment: ['#include <common>', '#include <map_fragment>'],
-  litFragment: ['#include <lights_fragment_end>'],
+  litFragment: ['#include <lights_fragment_end>', '#include <shadowmap_pars_fragment>'],
   /** Patched by createGlowMaterial / createStaticMaterial (placeholderModels) on top. */
   emissive: ['#include <emissivemap_fragment>'],
 } as const;
@@ -128,6 +131,7 @@ uniform float uBakeAll;
 uniform vec3 uLiftSky;
 uniform vec3 uLiftGround;
 uniform float uDirectGain;
+uniform float uDetail;
 float ps1Hash(vec2 p) {
   vec3 p3 = fract(vec3(mod(p, 1024.0).xyx) * 0.1031);
   p3 += dot(p3, p3.yzx + 33.33);
@@ -183,7 +187,7 @@ const FRAG_MAP = /* glsl */ `
   {
     vec2 ps1Dp = vMapUv * vec2(textureSize(map, 0)) * ${DETAIL_PER_TEXEL.toFixed(1)};
     vec2 ps1Dw = fwidth(ps1Dp);
-    float ps1Da = clamp(1.0 - max(ps1Dw.x, ps1Dw.y) * 0.8, 0.0, 1.0);
+    float ps1Da = clamp(1.0 - max(ps1Dw.x, ps1Dw.y) * 0.8, 0.0, 1.0) * uDetail;
     if (ps1Da > 0.0) {
       vec2 ps1Di = floor(ps1Dp);
       vec2 ps1Df = fract(ps1Dp);
@@ -214,6 +218,79 @@ const FRAG_LIGHT = /* glsl */ `
 #include <lights_fragment_end>
 `;
 
+/**
+ * Shadow filter taps by graphics tier (quality.ts `shadowTaps`). Three's PCF takes five
+ * hardware-filtered taps on a rotated Vogel disk per shadowed light (each a 2x2 bilinear compare);
+ * this is its own `shadowmap_pars_fragment` with the tap count behind the material define
+ * `DL_SHADOW_TAPS` (set by `setShadowTaps`; absent = 5, three's own code untouched): 3 taps of the
+ * same disk, or 1 tap straight down the light's ray (the hardware's bilinear compare alone: an
+ * edge a texel soft, no noise). A define, not a uniform: the taps are texture reads with
+ * comparison samplers, which a fill-bound integrated GPU pays for whether a branch skips them
+ * or not. Built once; throws in DEV if three's chunk moved (tests/ps1patch.test.ts).
+ * Unreal: sg.ShadowQuality (the filter's sample count).
+ */
+export const SHADOW_TAPS_DEFINE = 'DL_SHADOW_TAPS';
+let shadowChunk: string | null = null;
+export function shadowParsChunk(src: string = THREE.ShaderChunk.shadowmap_pars_fragment): string {
+  if (shadowChunk !== null && src === THREE.ShaderChunk.shadowmap_pars_fragment) return shadowChunk;
+  const fail = (what: string): string => {
+    const msg = `[ps1Material] shadowmap_pars_fragment: ${what} not found; Three.js changed?`;
+    if (import.meta.env.DEV) throw new Error(msg);
+    console.warn(msg);
+    return src;
+  };
+  // the 2D maps (spot, directional): five taps summed x 0.2
+  const flat = /shadow = \(\s*texture\( shadowMap, vec3\( shadowCoord\.xy \+ vogelDiskSample\( 0, 5, phi \)[\s\S]*?\) \* 0\.2;/.exec(src);
+  if (!flat) return fail('the 2D PCF taps');
+  const tap = (i: number, n: number): string => `texture( shadowMap, vec3( shadowCoord.xy + vogelDiskSample( ${i}, ${n}, phi ) * radius, shadowCoord.z ) )`;
+  let out = src.replace(
+    flat[0],
+    `#if ${SHADOW_TAPS_DEFINE} == 1
+				shadow = texture( shadowMap, vec3( shadowCoord.xy, shadowCoord.z ) );
+				#elif ${SHADOW_TAPS_DEFINE} == 3
+				shadow = ( ${tap(0, 3)} + ${tap(1, 3)} + ${tap(2, 3)} ) * 0.3333333;
+				#else
+				${flat[0]}
+				#endif`,
+  );
+  // the cube maps (point lights): a five-tap loop x 0.2
+  const cube = /shadow = 0\.0;\s*for \( int i = 0; i < 5; i \+\+ \) \{[\s\S]*?\}\s*shadow \*= 0\.2;/.exec(out);
+  if (!cube) return fail('the cube PCF loop');
+  const three3 = cube[0].replace('i < 5', 'i < 3').replace('vogelDiskSample( i, 5, phi )', 'vogelDiskSample( i, 3, phi )').replace('shadow *= 0.2;', 'shadow *= 0.3333333;');
+  if (three3 === cube[0] || !three3.includes('i < 3') || !three3.includes('( i, 3, phi )') || !three3.includes('0.3333333')) return fail('the cube PCF loop\'s tap count');
+  out = out.replace(
+    cube[0],
+    `#if ${SHADOW_TAPS_DEFINE} == 1
+			shadow = texture( shadowMap, vec4( bd3D, depthA + depthB / max( max( absDir.x, absDir.y ), absDir.z ) ) );
+			#elif ${SHADOW_TAPS_DEFINE} == 3
+			${three3}
+			#else
+			${cube[0]}
+			#endif`,
+  );
+  out = `#ifndef ${SHADOW_TAPS_DEFINE}\n#define ${SHADOW_TAPS_DEFINE} 5\n#endif\n` + out;
+  if (src === THREE.ShaderChunk.shadowmap_pars_fragment) shadowChunk = out;
+  return out;
+}
+
+/**
+ * Give a lit material the tier's shadow tap count (its define; 5 = none: three's own five taps).
+ * Returns true when it changed (the material is flagged to recompile: do it under a load's black
+ * or a menu, never in play). The renderer calls it for every material of an entered scene.
+ */
+export function setShadowTaps(m: THREE.Material, taps: number): boolean {
+  if (m.type !== 'MeshLambertMaterial' || !PATCHED.has(m)) return false;
+  const defs = (m as unknown as { defines?: Record<string, unknown> }).defines;
+  const now = defs && defs[SHADOW_TAPS_DEFINE] !== undefined ? Number(defs[SHADOW_TAPS_DEFINE]) : 5;
+  if (now === taps) return false;
+  const next: Record<string, unknown> = { ...(defs ?? {}) };
+  if (taps === 5) delete next[SHADOW_TAPS_DEFINE];
+  else next[SHADOW_TAPS_DEFINE] = taps;
+  (m as unknown as { defines?: Record<string, unknown> }).defines = next;
+  m.needsUpdate = true;
+  return true;
+}
+
 const PATCHED = new WeakSet<THREE.Material>();
 
 export function patchPS1<T extends THREE.Material>(m: T): T {
@@ -224,12 +301,16 @@ export function patchPS1<T extends THREE.Material>(m: T): T {
     shader.uniforms.uLiftGround = ps1Uniforms.uLiftGround;
     shader.uniforms.uBakeAll = ps1Uniforms.uBakeAll;
     shader.uniforms.uDirectGain = ps1Uniforms.uDirectGain;
+    shader.uniforms.uDetail = ps1Uniforms.uDetail;
     shader.uniforms.uPs1BakeGain = (m.userData.ps1BakeGain as { value: number } | undefined) ?? { value: 1 };
     shader.vertexShader = replaceOnce(shader.vertexShader, '#include <common>', '#include <common>\n' + VERT_PARS);
     shader.vertexShader = replaceOnce(shader.vertexShader, '#include <project_vertex>', VERT_MAIN);
     shader.fragmentShader = replaceOnce(shader.fragmentShader, '#include <common>', '#include <common>\n' + FRAG_PARS);
     shader.fragmentShader = replaceOnce(shader.fragmentShader, '#include <map_fragment>', FRAG_MAP);
-    if (m.type === 'MeshLambertMaterial') shader.fragmentShader = replaceOnce(shader.fragmentShader, '#include <lights_fragment_end>', FRAG_LIGHT);
+    if (m.type === 'MeshLambertMaterial') {
+      shader.fragmentShader = replaceOnce(shader.fragmentShader, '#include <lights_fragment_end>', FRAG_LIGHT);
+      shader.fragmentShader = replaceOnce(shader.fragmentShader, '#include <shadowmap_pars_fragment>', shadowParsChunk());
+    }
   };
   m.customProgramCacheKey = () => PS1_PROGRAM_KEY;
   return m;
@@ -297,7 +378,11 @@ export function createPS1Material(o: PS1MaterialOptions = {}): THREE.MeshLambert
   return patchPS1(m);
 }
 
-/** Anisotropic filtering on world textures (clamped by three to what the GPU offers): floors and long walls stay crisp at grazing angles. */
+/**
+ * Anisotropic filtering on world textures (clamped by three to what the GPU offers): floors and
+ * long walls stay crisp at grazing angles. The high tier's value; `QUALITY.anisotropy` is the
+ * tier's (the renderer re-sets every texture of an entered scene to it).
+ */
 export const TEXTURE_ANISOTROPY = 8;
 
 /**
@@ -311,7 +396,7 @@ export function preparePS1Texture(t: THREE.Texture): THREE.Texture {
   t.generateMipmaps = true;
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
   t.colorSpace = THREE.SRGBColorSpace;
-  t.anisotropy = TEXTURE_ANISOTROPY;
+  t.anisotropy = QUALITY.anisotropy;
   t.needsUpdate = true;
   return t;
 }

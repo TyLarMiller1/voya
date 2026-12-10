@@ -11495,6 +11495,137 @@ async function cellDrawAndLod(browser) {
 }
 
 /**
+ * Graphics tiers (src/rendering/quality.ts; SETTINGS > GRAPHICS): `?gfx=low|medium` pins a tier for
+ * the page (the test room draws a lit picture with the tier's post material, shadow taps and no
+ * errors); the setting changes the tier under a menu and is stored; on LOW 1.3's door mirror is a
+ * quarter of the pixels and redrawn every other frame; a scene's point-light shadow draws each
+ * prop batch once around the cube, not six times (P.1 and 1.4 under 70k shadow triangles).
+ */
+async function graphicsTiers(browser) {
+  const read = () => {
+    const g = window.__game;
+    const r = g.renderer;
+    const gl = r.webgl;
+    const buf = new Uint8Array(320 * 240 * 4);
+    gl.readRenderTargetPixels(r.probe(), 0, 0, 320, 240, buf);
+    let sum = 0, lit = 0;
+    for (let i = 0; i < buf.length; i += 4) {
+      const l = buf[i] + buf[i + 1] + buf[i + 2];
+      sum += l;
+      if (l > 60) lit++;
+    }
+    const taps = new Set();
+    let lambert = 0;
+    g.scenes.current.scene.traverse((o) => {
+      const ms = o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : [];
+      for (const m of ms) if (m.type === 'MeshLambertMaterial') { lambert++; taps.add(m.defines?.DL_SHADOW_TAPS ?? 5); }
+    });
+    return { tier: r.tier, auto: r.tierAuto, mean: +(sum / (320 * 240 * 3)).toFixed(1), lit: +(lit / (320 * 240)).toFixed(3), taps: [...taps], lambert, fxaa: 'DL_FXAA' in r.postQuad.material.defines, chroma: 'DL_CHROMA' in r.postQuad.material.defines, shadowSize: r.shadowMapSize, pointSize: r.shadowMapSizePoint };
+  };
+  const rows = {};
+  for (const q of ['', '&gfx=medium', '&gfx=low']) {
+    const page = await newPage(browser, `gfx${q.replace(/\W/g, '-')}`);
+    await page.goto(`${BASE}?debug=1&autostart=1&scene=test_room${q}`);
+    const ok = await inPlay(page);
+    await frames(page, 10);
+    rows[q || 'auto'] = ok ? await page.evaluate(read) : null;
+    if (q === '&gfx=low') await shot(page, 'graphics-low.png');
+    if (q === '') {
+      // SETTINGS > GRAPHICS: the tier follows the setting at once, the scene's materials with it, and it is stored
+      const set = await page.evaluate(async (readSrc) => {
+        const g = window.__game;
+        const fr = (n) => new Promise((r) => { let k = 0; const f = () => (++k >= n ? r() : requestAnimationFrame(f)); requestAnimationFrame(f); });
+        const readNow = new Function(`return (${readSrc})()`);
+        const out = {};
+        for (const v of ['low', 'medium', 'high', 'auto']) {
+          g.settings.set('graphics', v);
+          await fr(6);
+          out[v] = { ...readNow(), stored: JSON.parse(localStorage.getItem('distortedLight.settings.v1') || '{}').graphics };
+        }
+        return out;
+      }, read.toString());
+      rows.set = set;
+      const good = (r, tier, auto, taps, fxaa) => !!r && r.tier === tier && r.auto === auto && r.taps.length === 1 && r.taps[0] === taps && r.fxaa === fxaa && r.chroma === !fxaa && r.mean > 6 && r.lit > 0.05;
+      check(
+        'GRAPHICS setting: LOW / MEDIUM / HIGH / AUTO change the tier under the menu (post material, shadow taps on every lit material), the picture stays lit, the choice is stored',
+        good(set.low, 'low', false, 1, true) && good(set.medium, 'medium', false, 3, false) && good(set.high, 'high', false, 5, false) && good(set.auto, 'high', true, 5, false) && ['low', 'medium', 'high', 'auto'].every((v) => set[v].stored === v),
+        JSON.stringify(set),
+      );
+      // every tier draws the same scene: the developed picture's mean level within a few percent of HIGH's
+      const lv = ['low', 'medium', 'high'].map((v) => set[v].mean);
+      check('GRAPHICS tiers keep the look: the test room\'s mean level on LOW and MEDIUM is within 12 % of HIGH\'s', Math.abs(lv[0] - lv[2]) < lv[2] * 0.12 && Math.abs(lv[1] - lv[2]) < lv[2] * 0.12, JSON.stringify(lv));
+    }
+    check(`no console errors (graphics tier${q || ' auto'})`, page.errors.length === 0, page.errors.join('\n'));
+    await page.close();
+  }
+  console.log(`        graphics tiers: ${JSON.stringify({ auto: rows.auto, medium: rows['&gfx=medium'], low: rows['&gfx=low'] })}`);
+  const a = rows.auto, m = rows['&gfx=medium'], l = rows['&gfx=low'];
+  check('graphics: with no pin a software rasteriser runs AUTO on the full shader set (high, five shadow taps, chroma taps)', !!a && a.tier === 'high' && a.auto && a.taps[0] === 5 && a.chroma && !a.fxaa, JSON.stringify(a));
+  check('graphics: ?gfx=medium pins MEDIUM (three shadow taps, chroma taps, no edge filter)', !!m && m.tier === 'medium' && !m.auto && m.taps.length === 1 && m.taps[0] === 3 && m.chroma && !m.fxaa && m.mean > 6, JSON.stringify(m));
+  check('graphics: ?gfx=low pins LOW (one shadow tap, the edge filter instead of MSAA, no chroma taps) and the picture is lit', !!l && l.tier === 'low' && !l.auto && l.taps.length === 1 && l.taps[0] === 1 && l.fxaa && !l.chroma && l.mean > 6 && l.lit > 0.05, JSON.stringify(l));
+
+  // LOW's door mirror (1.3 from the stoop: the UHD 620's worst row): a quarter of the pixels, redrawn every other frame
+  {
+    const page = await newPage(browser, 'gfx-mirror');
+    await page.goto(`${BASE}?debug=1&autostart=1&scene=1_3&gfx=low`);
+    const ok = await inPlay(page, WAIT * 2);
+    const g0 = ok ? await page.evaluate(() => window.__game.scenes.current.mark('door_glass').pos) : [0, 0, 0];
+    if (ok) await aim(page, [g0[0] - 1.2, 1.05, g0[2]], g0);
+    await frames(page, 6);
+    const mir = ok
+      ? await page.evaluate(async () => {
+          const g = window.__game;
+          const s = g.scenes.current;
+          const fr = (n) => new Promise((r) => { let k = 0; const f = () => (++k >= n ? r() : requestAnimationFrame(f)); requestAnimationFrame(f); });
+          const passes = [];
+          let shown = 0;
+          for (let i = 0; i < 12; i++) {
+            await fr(1);
+            passes.push(g.renderer.info.passes);
+            if (s.mirror.drawn) shown++;
+          }
+          return { w: s.mirror.target.width, h: s.mirror.target.height, passes, shown, calls: g.renderer.info.drawCalls, tris: g.renderer.info.triangles };
+        })
+      : null;
+    const two = mir ? mir.passes.filter((p) => p === 2).length : 0;
+    check(
+      '1.3 door mirror on LOW: a 320x240 target, shown every frame but redrawn about every other one (the frame is one pass in between)',
+      !!mir && mir.w === 320 && mir.h === 240 && mir.shown === 12 && two >= 4 && two <= 8 && mir.passes.every((p) => p === 1 || p === 2) && mir.calls < 150 && mir.tris < 50000,
+      JSON.stringify(mir),
+    );
+    await shot(page, 'graphics-low-mirror.png');
+    check('no console errors (door mirror on LOW)', page.errors.length === 0, page.errors.join('\n'));
+    await page.close();
+  }
+
+  // point-light shadows: a prop batch is drawn once around the cube (its triangles sorted by face), not six times
+  for (const id of ['p1', '1_4']) {
+    const page = await newPage(browser, `gfx-shadow-${id}`);
+    await page.goto(`${BASE}?debug=1&autostart=1&scene=${id}`);
+    await until(page, (sid) => { const g = window.__game; return !!g && g.scenes.current?.id === sid && !g.scenes.isLoading && g.fade.level < 0.5; }, id, WAIT * 2);
+    await frames(page, 12);
+    const sh = await page.evaluate(() => {
+      const g = window.__game;
+      let sorted = 0, casters = 0;
+      g.scenes.current.scene.traverse((o) => {
+        if (!o.isMesh || !o.castShadow) return;
+        let vis = true;
+        for (let p = o; p; p = p.parent) if (!p.visible) vis = false;
+        if (!vis) return;
+        const geo = o.geometry;
+        casters += (geo.index ? geo.index.count : geo.attributes.position.count) / 3;
+        if (o.userData.shadowFaces) sorted++;
+      });
+      return { ...g.renderer.shadowInfo, sorted, casters: Math.round(casters) };
+    });
+    console.log(`        ${id} shadows: ${JSON.stringify(sh)}`);
+    check(`${id}: the point light's cube shadow draws under 70k triangles and 200 calls (prop batches sorted by cube face: was 95-109k)`, sh.sorted >= 3 && sh.triangles > 1000 && sh.triangles < 70000 && sh.triangles < sh.casters * 3 && sh.drawCalls < 200, JSON.stringify(sh));
+    check(`no console errors (${id} shadows)`, page.errors.length === 0, page.errors.join('\n'));
+    await page.close();
+  }
+}
+
+/**
  * `?bench` (src/core/Bench.ts; docs/perf-log.md): the performance pass starts on its own, turns a
  * full circle in each built scene and ends with a row per scene (fps, 1 % low, worst frame,
  * hitches, calls, triangles) on screen and in window.__bench. No title card, no errors.
@@ -11509,6 +11640,7 @@ async function benchRoute(browser) {
   }));
   const ok = res.rows.length >= 2 && res.rows[0].scene === 'test_room' && res.rows.every((r) => r.frames > 20 && r.avgFps > 0 && r.tris > 0 && r.calls > 0);
   check('?bench measures every built scene (frames, fps, 1% low, calls, tris) and prints its table', done && ok && /bench: done/.test(res.panel) && /\| scene \| frames \|/.test(res.panel), JSON.stringify(res.rows));
+  check('?bench names the graphics tier in its header and in every row', /graphics (low|medium|high)/.test(res.panel) && /\| gfx \|/.test(res.panel) && res.rows.every((r) => /^(low|medium|high)( \(auto\))?$/.test(r.gfx)), res.panel.slice(0, 400));
   await shot(page, 'bench.png');
   check('no console errors (?bench)', page.errors.length === 0, page.errors.join('\n'));
   await page.close();
@@ -13121,7 +13253,7 @@ const RENAMED_CHECKS = {
       for (const page of [...openPages]) await page.close().catch(() => {});
     };
     const ONLY = process.env.SMOKE_ONLY ? process.env.SMOKE_ONLY.split(',').map((s) => s.trim()) : null;
-    const CHECKS = { testRoomAutostart, browserBasics, menusAndSubtitles, gamepadMenus, contextLoss, sceneFlow, allocationRate, testRoomViewGated, robustness, staleSaveAndFrameStats, saves, titleLoadAndHints, assetReleaseAndPadPrompt, chunkFailureAndSharedTextures, cityWindows, characterKits, characterSuitScreens, characterLightAndBreath, characterSmoothFaces, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, peterHomeStaging, peterHomeGreetings, peterHomeExchangeAndDoors, peterHomeTuningAndBackStepKey, peterHomeHallAndOpening, peterHomeBackStep, peterHomeGoals, setLayouts, setDressing, foleyPlaceholders, prologueP1, prologueP2, prologueFixes, prologueClosetToP2, walkToWork, walkToWorkFixes, walkToWorkEdges, walkToWorkSignLineAndWalkers, stayBrightWindowAndLeave, stayBrightSourceLighting, stayBrightTvAndLockRecheck, walkToWorkStillFigure, walkToWorkLookedAtLines, okoyeShop, okoyeBench, stayBright, stayBrightScare, cutscene, sceneFeelBroadcastAndDusk, fpArms, sceneDataStaging, prologueCrackAndSkip, prologueOpeningRoom, titleKeyArt, quitToTitle, quitConfirm, okoyeShopDusk, menuBackdropAndPlayTime, firstPersonHeldProps, prologueCandleCarryAndInserts, menuClockAndPauseObjective, heldPropsWarm, noCompileInCutscenes, nextScenePrefetch, stayBrightMarksAndDaylight, walkToWorkStoop, titleNoticeBenchAndEnd, prologueOpeningFraming, prologueCrackFraming, prologueOpeningGaze, pillarboxSurround, okoyeFaceKey, castFaceShading, apartmentDoorSeams, stayBrightObjectiveAfterBroadcast, streetCaptionsPaced, streetThreatCaptionsDrop, captionsClearOnSceneChange, validatorDebugOnly, closetRailVisible, controlsHintTiming, openingExamines, firstPersonHands, faceExpressions, peterHomeCountByHeading, peterHomeRound2AndCarry, peterHomeStarStickerAndCloth, peterHomeBackStepFaceFill, spawnLookAround, stayBrightNoPromptBeforeControl, interactFocusHysteresis, walkToWorkEnterShotClean, apartmentDressingForm, padGlyphFamilies, hudPlates, okoyeBurstFramed, promptClearAndHintAgain, ps1Materials, sceneTriangleBudget, benchRoute, cutsceneSkipHintAfterBlack, prologueHeldSetAndSilence, prologueDawnRise, stayBrightStareAndOneRecheck, walkToWorkSpawnAndHopscotch, longNight, morningAfter, nightTwoAmCall, nightLastCall, suitOverlay, scareLibrary, curfewWalk, nightCheckpointRestores, curfewDoorMirror, curfewDoorFromSteps, longNightRedialReachesKnock, curfewRouteWalk, phonePanelStates, walkableFloodFill, curfewCallNeverLost, longNightSlamAlways, nightDreadBeats, curfewHarlowLookBack, longNightDeadLine, curfewCallPaths, nightSkippedChores, longNightKnockAndGlass, curfewStoopRingsSettle, nightWindowFirstFigure, nightLastCallFreezeAnywhere, nightIdleChoreWaits, nightWindowFigureFramed, longNightSuitHookClear, longNightSlamFraming, curfewBarrierLit, nightPacing, theVisitChoices, fakeCallChoices, petersRoute, theRecording, theLure, stealthBasics, chaseBasics, depotNine, theChase, cellDrawAndLod };
+    const CHECKS = { testRoomAutostart, browserBasics, menusAndSubtitles, gamepadMenus, contextLoss, sceneFlow, allocationRate, testRoomViewGated, robustness, staleSaveAndFrameStats, saves, titleLoadAndHints, assetReleaseAndPadPrompt, chunkFailureAndSharedTextures, cityWindows, characterKits, characterSuitScreens, characterLightAndBreath, characterSmoothFaces, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, peterHomeStaging, peterHomeGreetings, peterHomeExchangeAndDoors, peterHomeTuningAndBackStepKey, peterHomeHallAndOpening, peterHomeBackStep, peterHomeGoals, setLayouts, setDressing, foleyPlaceholders, prologueP1, prologueP2, prologueFixes, prologueClosetToP2, walkToWork, walkToWorkFixes, walkToWorkEdges, walkToWorkSignLineAndWalkers, stayBrightWindowAndLeave, stayBrightSourceLighting, stayBrightTvAndLockRecheck, walkToWorkStillFigure, walkToWorkLookedAtLines, okoyeShop, okoyeBench, stayBright, stayBrightScare, cutscene, sceneFeelBroadcastAndDusk, fpArms, sceneDataStaging, prologueCrackAndSkip, prologueOpeningRoom, titleKeyArt, quitToTitle, quitConfirm, okoyeShopDusk, menuBackdropAndPlayTime, firstPersonHeldProps, prologueCandleCarryAndInserts, menuClockAndPauseObjective, heldPropsWarm, noCompileInCutscenes, nextScenePrefetch, stayBrightMarksAndDaylight, walkToWorkStoop, titleNoticeBenchAndEnd, prologueOpeningFraming, prologueCrackFraming, prologueOpeningGaze, pillarboxSurround, okoyeFaceKey, castFaceShading, apartmentDoorSeams, stayBrightObjectiveAfterBroadcast, streetCaptionsPaced, streetThreatCaptionsDrop, captionsClearOnSceneChange, validatorDebugOnly, closetRailVisible, controlsHintTiming, openingExamines, firstPersonHands, faceExpressions, peterHomeCountByHeading, peterHomeRound2AndCarry, peterHomeStarStickerAndCloth, peterHomeBackStepFaceFill, spawnLookAround, stayBrightNoPromptBeforeControl, interactFocusHysteresis, walkToWorkEnterShotClean, apartmentDressingForm, padGlyphFamilies, hudPlates, okoyeBurstFramed, promptClearAndHintAgain, ps1Materials, sceneTriangleBudget, benchRoute, cutsceneSkipHintAfterBlack, prologueHeldSetAndSilence, prologueDawnRise, stayBrightStareAndOneRecheck, walkToWorkSpawnAndHopscotch, longNight, morningAfter, nightTwoAmCall, nightLastCall, suitOverlay, scareLibrary, curfewWalk, nightCheckpointRestores, curfewDoorMirror, curfewDoorFromSteps, longNightRedialReachesKnock, curfewRouteWalk, phonePanelStates, walkableFloodFill, curfewCallNeverLost, longNightSlamAlways, nightDreadBeats, curfewHarlowLookBack, longNightDeadLine, curfewCallPaths, nightSkippedChores, longNightKnockAndGlass, curfewStoopRingsSettle, nightWindowFirstFigure, nightLastCallFreezeAnywhere, nightIdleChoreWaits, nightWindowFigureFramed, longNightSuitHookClear, longNightSlamFraming, curfewBarrierLit, nightPacing, theVisitChoices, fakeCallChoices, petersRoute, theRecording, theLure, stealthBasics, chaseBasics, depotNine, theChase, cellDrawAndLod, graphicsTiers };
     try {
       if (ONLY) {
         for (const name of ONLY) {
@@ -13301,6 +13433,7 @@ const RENAMED_CHECKS = {
         () => uiShots(browser, 1280, 960, ''),
         () => uiShots(browser, 1920, 1080, '-1080p'),
         () => cellDrawAndLod(browser),
+        () => graphicsTiers(browser),
       ];
       const shard = /^(\d+)\/(\d+)$/.exec(process.env.SMOKE_SHARD || '');
       const [si, sn] = shard ? [Number(shard[1]), Number(shard[2])] : [0, 1];

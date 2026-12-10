@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { QUALITY } from '../../rendering/quality';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { createPS1Material } from '../../rendering/ps1Material';
 import { glowMaterialFor, glowQuadGeometry, glowQuads } from '../../rendering/lighting';
@@ -159,6 +160,8 @@ export class Rain {
     mat.depthWrite = false;
     this.mesh = new THREE.Mesh(this.geo, mat);
     this.mesh.name = 'rain';
+    // the graphics tier's share of the streaks (quality.ts `particles`: 0.6 on low), fixed for the scene's life
+    this.geo.setDrawRange(0, Math.max(1, Math.round(RAIN_N * QUALITY.particles)) * 6);
     this.mesh.frustumCulled = false;
     this.mesh.renderOrder = 2;
   }

@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { QUALITY } from '../../rendering/quality';
 import type { GameContext } from '../../core/Game';
 import { createPS1Material } from '../../rendering/ps1Material';
 
@@ -92,7 +93,9 @@ export class Peephole {
 
   /** `type`: the main frame's target type (half float where the GPU renders to it, else bytes). */
   constructor(scene: THREE.Scene, at: readonly [number, number, number], type: THREE.TextureDataType = THREE.UnsignedByteType) {
-    this.target = new THREE.WebGLRenderTarget(RT_SIZE, RT_SIZE, {
+    // the graphics tier's extra-pass scale (quality.ts `mirror`: 192 on low, 288 on medium), fixed for the scene's life
+    const side = Math.max(64, Math.round(RT_SIZE * QUALITY.mirror));
+    this.target = new THREE.WebGLRenderTarget(side, side, {
       minFilter: THREE.LinearFilter,
       magFilter: THREE.LinearFilter,
       depthBuffer: true,

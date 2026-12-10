@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { createPS1Material } from '../../rendering/ps1Material';
+import { QUALITY } from '../../rendering/quality';
 
 /**
  * The glass in Leah's street door (SM_DoorGlass_Street's emit_glass, sets.json curfew_route row
@@ -18,7 +19,12 @@ import { createPS1Material } from '../../rendering/ps1Material';
  * src/scares/reflectionSlot.ts) masks it onto this same glass with the stencil, over this
  * picture, at the mirror image of where it stands behind her.
  *
- * Cost: one extra scene pass, only while the glass is within REFLECT_NEAR m, in front of the eye
+ * Cost (the owner's UHD 620 bench: the stoop ran at half the street's frame rate, the mirror's
+ * 640x480 lit pass being nearly twice the pixels of the main view at the render scale's floor):
+ * the target is MIRROR_W x MIRROR_H x the graphics tier's `mirror` scale (quality.ts: 320x240 on
+ * low, 480x360 on medium), and on the low tier it is redrawn every second frame (`mirrorEvery`:
+ * the glass holds the last picture and its projection for the frame between; small, dark, wired
+ * glass does not show it). One extra scene pass, only while the glass is within REFLECT_NEAR m, in front of the eye
  * and inside the eye's view frustum (her stoop, facing the door), with the scene's culler run from
  * the virtual eye out to REFLECT_CULL m (what the small dark glass can show; past it the fog has
  * most of it) and a REFLECT_FAR far plane. Counted in the frame's budget (Renderer.countPass: the
@@ -49,7 +55,7 @@ const _p = new THREE.Vector3();
 const _frustum = new THREE.Frustum();
 const _vp = new THREE.Matrix4();
 
-/** The mirror pass's target: a fixed size (a reflection in grimy wired glass needs no more), filtered. */
+/** The mirror pass's target at the high tier (a reflection in grimy wired glass needs no more), filtered; x `QUALITY.mirror` below it. */
 export const MIRROR_W = 640;
 export const MIRROR_H = 480;
 
@@ -61,8 +67,12 @@ export class DoorReflection {
   readonly extras: THREE.Object3D[] = [];
   /** Draw calls of the last mirror pass (debug, smoke). */
   drawCalls = 0;
-  /** Was the reflection drawn this frame. */
+  /** Is the reflection showing this frame (redrawn, or held from the frame before). */
   drawn = false;
+  /** Was the mirror pass drawn this frame (false on a held frame: nothing to count). */
+  redrew = false;
+  /** Frames the glass has been in view in a row (the low tier redraws on every `mirrorEvery`-th). */
+  private run = 0;
   private glass: THREE.Mesh | null = null;
   /** The glass's world vertices (read once), and its uv buffer written per frame. */
   private verts = new Float32Array(0);
@@ -72,7 +82,8 @@ export class DoorReflection {
   private readonly bounds = new THREE.Box3();
 
   constructor(width: number, height: number) {
-    this.target = new THREE.WebGLRenderTarget(width, height, {
+    const k = QUALITY.mirror;
+    this.target = new THREE.WebGLRenderTarget(Math.max(16, Math.round(width * k)), Math.max(12, Math.round(height * k)), {
       minFilter: THREE.LinearFilter,
       magFilter: THREE.LinearFilter,
       depthBuffer: true,
@@ -117,16 +128,22 @@ export class DoorReflection {
    */
   render(webgl: THREE.WebGLRenderer, scene: THREE.Scene, eyeCam: THREE.Camera, cull: (cam: THREE.Camera) => void): boolean {
     this.drawn = false;
+    this.redrew = false;
     const glass = this.glass;
     if (!glass) return false;
     eyeCam.getWorldPosition(_eye);
     _view.subVectors(this.centre, _eye);
     // behind the glass, or too far for it to read
-    if (_view.dot(this.normal) > 0 || _view.length() > REFLECT_NEAR) return false;
+    if (_view.dot(this.normal) > 0 || _view.length() > REFLECT_NEAR) return this.out();
     // not in the eye's view (she faces away): nothing to draw
     _vp.copy(eyeCam.matrixWorld).invert().premultiply(eyeCam.projectionMatrix);
     _frustum.setFromProjectionMatrix(_vp);
-    if (!_frustum.intersectsBox(this.bounds)) return false;
+    if (!_frustum.intersectsBox(this.bounds)) return this.out();
+    // the low tier: every second frame in view the glass keeps the picture (and the UVs) it has
+    if (this.run++ % QUALITY.mirrorEvery !== 0) {
+      this.drawn = true;
+      return true;
+    }
 
     // the virtual camera: the eye reflected in the glass's plane (three's Reflector)
     _view.reflect(this.normal).negate().add(this.centre);
@@ -183,7 +200,14 @@ export class DoorReflection {
     for (let i = 0; i < this.extras.length; i++) this.extras[i].visible = false;
     glass.visible = true;
     this.drawn = true;
+    this.redrew = true;
     return true;
+  }
+
+  /** The glass is out of view: the next frame it shows is drawn afresh. */
+  private out(): boolean {
+    this.run = 0;
+    return false;
   }
 
   dispose(): void {

@@ -58,6 +58,7 @@
       "subtitleBackground": "SUBTITLE BACKING",
       "ps1Strength": "FILM EFFECT",
       "brightness": "BRIGHTNESS",
+      "graphics": "GRAPHICS",
       "master": "MASTER VOLUME",
       "music": "MUSIC",
       "voice": "VOICE",
@@ -92,6 +93,12 @@
         "s": "SMALL",
         "m": "MEDIUM",
         "l": "LARGE"
+      },
+      "graphics": {
+        "auto": "AUTO",
+        "low": "LOW",
+        "medium": "MEDIUM",
+        "high": "HIGH"
       }
     }
   },

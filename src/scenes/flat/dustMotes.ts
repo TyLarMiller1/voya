@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { QUALITY } from '../../rendering/quality';
 import { createGlowMaterial } from '../../assets/placeholderModels';
 
 /**
@@ -77,6 +78,8 @@ export class DustMotes {
     geo.setAttribute('position', this.pos);
     geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
     geo.setIndex(index);
+    // the graphics tier's share of the motes (quality.ts `particles`: 0.6 on low), fixed for the scene's life
+    geo.setDrawRange(0, Math.max(1, Math.round(n * QUALITY.particles)) * 12);
     geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e4);
     const mat = own(createGlowMaterial(color, opacity, false, 'radial'));
     mat.side = THREE.DoubleSide;

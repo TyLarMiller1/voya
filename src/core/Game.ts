@@ -172,11 +172,13 @@ export class Game {
       scares: scaresJson,
     } as unknown as GameContext['data'];
 
-    const renderer = new PS1Renderer(canvas);
+    const renderer = new PS1Renderer(canvas, settings.get('graphics'));
     const hud = new Hud(hudRoot, settings);
     hud.setSubtitleConfig(data.subtitles);
     hud.setText(data.ui.hud);
     renderer.onResize = (r) => hud.fit(r);
+    // AUTO stepped a tier down (frames stayed slow at the render scale's floor): say so once, for a bug report
+    renderer.onTierStep = (tier) => console.info(`[graphics] AUTO stepped down to ${tier}`);
     hud.fit(renderer.viewRect);
 
     const ctx = {
@@ -283,6 +285,8 @@ export class Game {
     events.on('settings:changed', ({ key }) => {
       if (key === 'monoAudio') ctx.audio.setMono(settings.get('monoAudio'));
       if (key === 'ps1Strength' || key === 'brightness') applyVisual();
+      // GRAPHICS: the tier at once, the scene on screen re-synced under the menu (a recompile there, never in play)
+      if (key === 'graphics') renderer.setGraphics(settings.get('graphics'), ctx.scenes.current?.scene ?? null, true);
       if (key === 'subtitleSize') hud.applySubtitleSize();
       if (key === 'reduceFlashing') {
         hud.applyAccessibility();

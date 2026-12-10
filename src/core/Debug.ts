@@ -92,7 +92,7 @@ export class Debug {
       `${k('fps')}   ${flag(-fps, -55, -30, String(fps))}  ${k('worst')} ${(this.worstDt * 1000).toFixed(1)}ms\n` +
       `${k('vis')}   ${flag(fs.worstMs, 33.4, HITCH_MS, `${fs.worstMs.toFixed(1)}ms`)} @${fs.worstAt.toFixed(1)}s  ${k('hitch')} ${flag(fs.hitches, 1, 3, String(fs.hitches))}\n` +
       `${k('calls')} ${flag(this.calls, BUDGET_CALLS, BUDGET_CALLS * 2, String(this.calls))}  ${k('tris')} ${flag(this.tris, BUDGET_TRIS, BUDGET_TRIS * 2, this.tris >= 1000 ? (this.tris / 1000).toFixed(1) + 'k' : String(this.tris))}\n` +
-      `${k('shdw')}  ${flag(sh.drawCalls, BUDGET_SHADOW_CALLS, BUDGET_SHADOW_CALLS * 2, String(sh.drawCalls))}  ${k('tris')} ${flag(sh.triangles, BUDGET_SHADOW_TRIS, BUDGET_SHADOW_TRIS * 2, (sh.triangles / 1000).toFixed(1) + 'k')}  ${k('res')} ${size.w}x${size.h}\n` +
+      `${k('shdw')}  ${flag(sh.drawCalls, BUDGET_SHADOW_CALLS, BUDGET_SHADOW_CALLS * 2, String(sh.drawCalls))}  ${k('tris')} ${flag(sh.triangles, BUDGET_SHADOW_TRIS, BUDGET_SHADOW_TRIS * 2, (sh.triangles / 1000).toFixed(1) + 'k')}  ${k('res')} ${size.w}x${size.h}  ${k('gfx')} ${ctx.renderer.tier}${ctx.renderer.tierAuto ? '*' : ''}\n` +
       `${k('scene')} ${ctx.scenes.current?.id ?? '-'}  ${k('state')} ${ctx.state}\n` +
       `${k('pos')}   ${p.x.toFixed(1)} ${p.y.toFixed(2)} ${p.z.toFixed(1)}  ${k('hdg')} ${yaw.toFixed(0)}°\n` +
       `${k('floor')} ${body ? st.surface : '-'}${moves ? '  ' + moves : ''}\n` +

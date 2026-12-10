@@ -1,18 +1,25 @@
 import * as THREE from 'three';
 
 /**
- * One fullscreen pass at the display's resolution develops the frame (Phase 8: the late-PS2 /
- * early-PS3 look; the 320x240 "VRAM" stage, the 15-bit colour and the ordered dither are gone):
+ * Two fullscreen passes develop the frame (Phase 8: the late-PS2 / early-PS3 look; the 320x240
+ * "VRAM" stage, the 15-bit colour and the ordered dither are gone):
  *
- *  1. develop   (per tap) exposure, ACES filmic tone mapping of the linear HDR scene, sRGB,
- *               the player's brightness, the split-tone grade (cold shadows), desaturate.
+ *  1. develop   (`developFragment`, its own pass at the scene target's size, so its cost follows
+ *               the render scale) exposure, ACES filmic tone mapping of the linear HDR scene,
+ *               sRGB, the player's brightness, the split-tone grade (cold shadows), desaturate,
+ *               into an RGBA8 picture (a half-LSB dither against banding; luma in alpha for the
+ *               edge filter). Until the owner's UHD 620 bench this ran per tap in the display
+ *               pass, four times a display pixel: the largest single cost of the frame on an
+ *               integrated GPU, and one the render scale could not lower.
+ *     The rest is `postFragment`, at the display's resolution, reading the developed picture:
+ *  1b. edge filter (`DL_FXAA`, the low tier, which has no MSAA): FXAA on the developed luma.
  *  2. suit      Leah's own suit screen (SuitOverlay, `uSuit*`): the top edge of the 2017 flat
  *               panel strapped to her chest, at the bottom of her view (suitBand), laid out on a
  *               320x240 design grid whatever the display's size. Off (uSuit 0): one branch.
  *  3. tape      only when a scene asks (uTapeDamage, a damage beat): wobble, per-line jitter,
  *               head-switching rows, a tracking band, dropouts. At rest the picture is still.
- *               A touch of horizontal chroma softness (uChromaBleed, composite video) and a
- *               light film grain that crawls at 24 Hz and breaks up banding in dark fog.
+ *               A touch of horizontal chroma softness (uChromaBleed, composite video; three
+ *               taps more, `DL_CHROMA`: not on the low tier) and a light film grain that crawls at 24 Hz and breaks up banding in dark fog.
  *  4. static    suit static (uStatic: analogue snow with tearing and a sync roll), scanlines
  *               (uScanlines, 0 at rest: a scene's CRT beat), a faint vignette, exertion
  *               darkening, the fade and the tape-black floor under it.
@@ -22,7 +29,7 @@ import * as THREE from 'three';
  * Everything except brightness, desaturate, static and fade scales with uStrength (the
  * player's FILM EFFECT setting): 0 = a clean picture, 1 = full effect.
  *
- * uProbe 1 draws stages 1-2 only (no grain, tape, static, vignette or fade): the renderer's
+ * uProbe 1 draws stages 1-2 only (no edge filter, grain, tape, static, vignette or fade): the renderer's
  * 320x240 RGBA8 probe of the developed picture (PS1Renderer.probeTarget: warm-up sync, tests).
  *
  * Unreal: the post-process material (tone mapper = ACES there already; the grade, the suit
@@ -49,8 +56,12 @@ export const TAPE_BLACK = 0.037;
 
 export function createPostUniforms() {
   return {
-    /** Linear HDR scene at the internal resolution (the display's, times the render scale). */
+    /** Linear HDR scene at the internal resolution (the display's, times the render scale): the develop pass's input. */
     tScene: { value: null as THREE.Texture | null },
+    /** The developed picture (display colour, luma in alpha) at the internal resolution: the display pass's input. */
+    tDev: { value: null as THREE.Texture | null },
+    /** One texel of the developed picture (1 / its size): the edge filter's step. */
+    uDevTexel: { value: new THREE.Vector2(1 / 640, 1 / 480) },
     /** The virtual grid the analogue effects are laid out on (tape rows, snow, scanlines). */
     uRes: { value: new THREE.Vector2(VIRTUAL_W, VIRTUAL_H) },
     /** Exposure ahead of the tone mapper (EXPOSURE; the renderer's `exposure`). */
@@ -108,20 +119,69 @@ void main() {
 }
 `;
 
-export const postFragment = /* glsl */ `
+/**
+ * Stage 1, its own pass at the scene target's size: the linear HDR scene to display colour.
+ * Alpha carries the developed luma (the edge filter reads it). A half-LSB dither keeps the
+ * RGBA8 picture from banding in dark fog; the display pass's grain crawls over it.
+ */
+export const developFragment = /* glsl */ `
 precision highp float;
 uniform sampler2D tScene;
-uniform vec2 uRes;
-uniform float uTime;
-uniform float uStrength;
 uniform float uBrightness;
 uniform float uExposure;
-uniform float uGrainPx;
-uniform float uProbe;
-uniform float uExertion;
 uniform float uDesaturate;
 uniform vec3 uShadowTint;
 uniform float uGrade;
+varying vec2 vUv;
+
+const vec3 LUMA = vec3(0.299, 0.587, 0.114);
+
+float dhash(vec2 p) {
+  vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+  p3 += dot(p3, p3.yzx + 33.33);
+  return fract((p3.x + p3.y) * p3.z);
+}
+
+// ACES filmic (Stephen Hill's fit of the RRT + ODT, as three.js's ACESFilmicToneMapping, with its
+// 1 / 0.6 pre-scale): highlights roll off instead of clipping, saturated lights go pale as they blow.
+vec3 aces(vec3 c) {
+  const mat3 IN = mat3(0.59719, 0.07600, 0.02840, 0.35458, 0.90834, 0.13383, 0.04823, 0.01566, 0.83777);
+  const mat3 OUT = mat3(1.60475, -0.10208, -0.00327, -0.53108, 1.10813, -0.07276, -0.07367, -0.00605, 1.07602);
+  c = IN * (c / 0.6);
+  vec3 a = c * (c + 0.0245786) - 0.000090537;
+  vec3 b = c * (0.983729 * c + 0.4329510) + 0.238081;
+  return clamp(OUT * (a / b), 0.0, 1.0);
+}
+
+// Stage 1: the linear HDR scene to display colour.
+vec3 develop(vec3 hdr) {
+  vec3 c = aces(max(hdr, 0.0) * uExposure);
+  c = pow(c, vec3(1.0 / 2.2));                     // linear -> display
+  c = pow(c, vec3(1.0 / uBrightness));
+  // grade: cold shadows under warm light, mids a little drained
+  float l = dot(c, LUMA);
+  c = mix(c, vec3(l), 0.1 * uGrade);
+  c += uShadowTint * uGrade * (1.0 - smoothstep(0.0, 0.3, l)) * smoothstep(0.0, 0.03, l);
+  return mix(c, vec3(dot(c, LUMA)), uDesaturate);
+}
+
+void main() {
+  vec3 c = develop(texture2D(tScene, vUv).rgb);
+  float d = (dhash(gl_FragCoord.xy) - 0.5) / 255.0;
+  gl_FragColor = vec4(clamp(c + d, 0.0, 1.0), dot(c, LUMA));
+}
+`;
+
+export const postFragment = /* glsl */ `
+precision highp float;
+uniform sampler2D tDev;
+uniform vec2 uDevTexel;
+uniform vec2 uRes;
+uniform float uTime;
+uniform float uStrength;
+uniform float uGrainPx;
+uniform float uProbe;
+uniform float uExertion;
 uniform float uStatic;
 uniform float uFade;
 uniform vec3 uFadeColor;
@@ -240,28 +300,34 @@ vec3 suitBand(vec3 c, vec2 cell) {
   return glass + snow * vig + vec3(0.20, 0.24, 0.29) * back * uSuitLevel + vec3(sheen);
 }
 
-// ACES filmic (Stephen Hill's fit of the RRT + ODT, as three.js's ACESFilmicToneMapping, with its
-// 1 / 0.6 pre-scale): highlights roll off instead of clipping, saturated lights go pale as they blow.
-vec3 aces(vec3 c) {
-  const mat3 IN = mat3(0.59719, 0.07600, 0.02840, 0.35458, 0.90834, 0.13383, 0.04823, 0.01566, 0.83777);
-  const mat3 OUT = mat3(1.60475, -0.10208, -0.00327, -0.53108, 1.10813, -0.07276, -0.07367, -0.00605, 1.07602);
-  c = IN * (c / 0.6);
-  vec3 a = c * (c + 0.0245786) - 0.000090537;
-  vec3 b = c * (0.983729 * c + 0.4329510) + 0.238081;
-  return clamp(OUT * (a / b), 0.0, 1.0);
+// The developed picture (stage 1's pass). Explicit lod: taps inside branches need no derivatives.
+vec3 dev(vec2 uv) {
+  return textureLod(tDev, uv, 0.0).rgb;
 }
 
-// Stage 1: the linear HDR scene to display colour.
-vec3 develop(vec3 hdr) {
-  vec3 c = aces(max(hdr, 0.0) * uExposure);
-  c = pow(c, vec3(1.0 / 2.2));                     // linear -> display
-  c = pow(c, vec3(1.0 / uBrightness));
-  // grade: cold shadows under warm light, mids a little drained
-  float l = dot(c, LUMA);
-  c = mix(c, vec3(l), 0.1 * uGrade);
-  c += uShadowTint * uGrade * (1.0 - smoothstep(0.0, 0.3, l)) * smoothstep(0.0, 0.03, l);
-  return mix(c, vec3(dot(c, LUMA)), uDesaturate);
+#ifdef DL_FXAA
+// FXAA (Lottes' console variant) on the developed luma in alpha: the low tier's edge filter, in
+// place of MSAA. Four luma taps on a flat pixel; four colour taps more along an edge.
+vec3 devAA(vec2 uv) {
+  vec4 m = textureLod(tDev, uv, 0.0);
+  float lNW = textureLod(tDev, uv + vec2(-1.0, -1.0) * uDevTexel, 0.0).a;
+  float lNE = textureLod(tDev, uv + vec2(1.0, -1.0) * uDevTexel, 0.0).a;
+  float lSW = textureLod(tDev, uv + vec2(-1.0, 1.0) * uDevTexel, 0.0).a;
+  float lSE = textureLod(tDev, uv + vec2(1.0, 1.0) * uDevTexel, 0.0).a;
+  float lMin = min(m.a, min(min(lNW, lNE), min(lSW, lSE)));
+  float lMax = max(m.a, max(max(lNW, lNE), max(lSW, lSE)));
+  if (lMax - lMin < max(0.03, lMax * 0.125)) return m.rgb;
+  vec2 dir = vec2(-((lNW + lNE) - (lSW + lSE)), (lNW + lSW) - (lNE + lSE));
+  float reduce = max((lNW + lNE + lSW + lSE) * 0.03125, 0.0078125);
+  dir = clamp(dir / (min(abs(dir.x), abs(dir.y)) + reduce), vec2(-8.0), vec2(8.0)) * uDevTexel;
+  vec3 a = 0.5 * (textureLod(tDev, uv + dir * (1.0 / 3.0 - 0.5), 0.0).rgb + textureLod(tDev, uv + dir * (2.0 / 3.0 - 0.5), 0.0).rgb);
+  vec3 b = a * 0.5 + 0.25 * (textureLod(tDev, uv - dir * 0.5, 0.0).rgb + textureLod(tDev, uv + dir * 0.5, 0.0).rgb);
+  float lB = dot(b, LUMA);
+  return (lB < lMin || lB > lMax) ? a : b;
 }
+#else
+#define devAA dev
+#endif
 
 vec3 rgb2yiq(vec3 c) {
   return vec3(dot(c, LUMA), dot(c, vec3(0.596, -0.274, -0.322)), dot(c, vec3(0.211, -0.523, 0.312)));
@@ -273,7 +339,7 @@ vec3 yiq2rgb(vec3 c) {
 void main() {
   vec2 uv = vUv;
   if (uProbe > 0.5) {
-    vec3 p = develop(texture2D(tScene, uv).rgb);
+    vec3 p = dev(uv);
     if (uSuit > 0.0) p = suitBand(p, uv * SUIT_GRID);
     gl_FragColor = vec4(clamp(p, 0.0, 1.0), 1.0);
     return;
@@ -320,15 +386,16 @@ void main() {
   vec2 vpx = vec2(1.0 / uRes.x, 0.0);
 
   // luma from the pixel itself; chroma from a short trail to the left (bleeds rightwards)
-  vec3 c0 = develop(texture2D(tScene, suv).rgb);
+  vec3 c0 = devAA(suv);
   if (uSuit > 0.0) c0 = suitBand(c0, suv * SUIT_GRID);
   vec3 y0 = rgb2yiq(c0);
   vec3 yiq = y0;
+#ifdef DL_CHROMA
   float bleed = uChromaBleed * S;
   if (bleed > 0.001) {
-    vec3 c1 = develop(texture2D(tScene, suv - vpx * (1.0 + bleed)).rgb);
-    vec3 c2 = develop(texture2D(tScene, suv - vpx * (2.0 + 2.0 * bleed)).rgb);
-    vec3 c3 = develop(texture2D(tScene, suv + vpx).rgb);
+    vec3 c1 = dev(suv - vpx * (1.0 + bleed));
+    vec3 c2 = dev(suv - vpx * (2.0 + 2.0 * bleed));
+    vec3 c3 = dev(suv + vpx);
     vec3 chroma = rgb2yiq(c0 * 0.3 + c1 * 0.3 + c2 * 0.25 + c3 * 0.15);
     yiq.yz = mix(y0.yz, chroma.yz, min(bleed, 1.0));
     // a worn tape's colour: weaker, blotchy along the line (grows with the bleed and the band)
@@ -336,6 +403,7 @@ void main() {
     vec2 cn = vec2(hash(vec2(floor(suv.x * uRes.x * 0.0625) + tf, row)), hash(vec2(floor(suv.x * uRes.x * 0.0625) - tf, row + 91.0))) - 0.5;
     yiq.yz += cn * 0.01 * S * (max(bleed - ${CHROMA_REST.toFixed(3)}, 0.0) + band) * (0.3 + smoothstep(0.0, 0.3, y0.x));
   }
+#endif
 
   // film grain: fine, at the display's own pixels, crawling at 24 Hz; lighter in the blacks.
   // It also dithers the 8-bit output, so fog and dark gradients never band.

@@ -1726,7 +1726,7 @@ export default class CurfewWalk extends BaseScene {
       body.updateMatrixWorld(true);
       // the mirror's pass counts in the frame's budget (Renderer sums every pass)
       if (this.mirror.render(ctx.renderer.webgl, this.scene, cam, this.cullFor)) {
-        ctx.renderer.countPass();
+        if (this.mirror.redrew) ctx.renderer.countPass();
         // Jump 1: the figure in the glass stands behind her own reflection, never over it (FEEL
         // p4r10 #3: drawn over her, her reflection left the pane and the figure read as someone in
         // the lobby). Her stand-in is drawn again at its mirror image behind the glass, dimmed,

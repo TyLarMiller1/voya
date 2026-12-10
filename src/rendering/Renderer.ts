@@ -1,8 +1,9 @@
 import * as THREE from 'three';
-import { createPostUniforms, postFragment, postVertex, TAPE_BLACK } from './postShader';
+import { createPostUniforms, developFragment, postFragment, postVertex, TAPE_BLACK } from './postShader';
 import { DynamicResolution } from './dynamicResolution';
 import { SHADOW_QUALITY, followSunShadows, gateShadowCasters, prepareShadows } from './lighting';
-import { ps1Uniforms, setSkyLift } from './ps1Material';
+import { ps1Uniforms, setShadowTaps, setSkyLift } from './ps1Material';
+import { QUALITY, TierGovernor, loadLearnedTier, parseTierParam, resolveTier, saveLearnedTier, setQuality, tierBelow, type GraphicsSetting, type GraphicsTier } from './quality';
 
 export { TAPE_BLACK };
 
@@ -23,16 +24,25 @@ export const SHADOW_MAP_POINT = 512;
 export const SHADOW_MAP_SOFTWARE = 256;
 
 /**
- * Render pipeline (Phase 8: late-PS2 / early-PS3; the 320x240 PS1 stages are gone), two passes:
+ * Render pipeline (Phase 8: late-PS2 / early-PS3; the 320x240 PS1 stages are gone), three passes:
  *   scene -> linear HDR target at the display's resolution (the canvas's CSS size x
- *            min(devicePixelRatio, MAX_PIXEL_RATIO) x the dynamic render scale; half float and
- *            4x MSAA where available), real-time shadows from the scene's key lights
- *   -> post pass (ACES tone mapping, sRGB, grade, suit band, light grain, static, fade) -> canvas.
+ *            min(devicePixelRatio, MAX_PIXEL_RATIO, the tier's) x the dynamic render scale; half
+ *            float, MSAA by tier), real-time shadows from the scene's key lights
+ *   -> develop pass at that same size (ACES tone mapping, sRGB, brightness, grade) -> RGBA8
+ *   -> display pass (edge filter on the low tier, suit band, light grain, static, fade) -> canvas.
  * The canvas is letterboxed to 4:3 and the HUD is sized to the same rect.
  *
  * Dynamic resolution (dynamicResolution.ts): the render scale steps down when frames run slow
  * and back up when they hold 60; `?res=<0.25..1>` pins it (screenshots, profiling). A software
  * rasteriser is pinned to SOFTWARE_ROWS rows with no MSAA.
+ *
+ * Graphics tiers (quality.ts): `setGraphics(setting)` (SETTINGS > GRAPHICS; `?gfx=` pins one)
+ * applies a tier's row. Live at once: MSAA, the display pass's variant (both compiled at boot),
+ * the pixel ratio, the render scale's floor, how often shadow maps are redrawn, the detail grain.
+ * Applied to a scene's graph by `syncGraph` (enterScene, under a load's black; at once when the
+ * player changes the setting in a menu): shadow tap count (a recompile), shadow map sizes,
+ * texture anisotropy. On AUTO the governor steps a tier down when frames stay slow at the render
+ * scale's floor, and remembers it for this GPU.
  *
  * Shadows: lights with `castShadow` (lighting.ts: a light def's `shadow`) are drawn into their
  * maps once a frame, in render(), before the main pass (a scene's extra passes reuse them);
@@ -64,11 +74,27 @@ export class PS1Renderer {
   /** The scene target's type (half float where the GPU renders to it, else bytes): a scene's own HDR pass matches it. */
   readonly targetType: THREE.TextureDataType;
   /** Side of a spot / directional shadow map and of a point light's cube face on this machine. */
-  readonly shadowMapSize: number;
-  readonly shadowMapSizePoint: number;
+  shadowMapSize = SHADOW_MAP;
+  shadowMapSizePoint = SHADOW_MAP_POINT;
   /** The lit material's shared uniforms (sky lift, direct / baked gains): for the debug console and probes. */
   readonly materialUniforms = ps1Uniforms;
   private readonly dynRes: DynamicResolution;
+  /** The GPU's name (WEBGL_debug_renderer_info; '' when hidden). */
+  readonly gpu: string;
+  /** The developed picture (RGBA8, the scene target's size): the display pass's input. */
+  private readonly devTarget: THREE.WebGLRenderTarget;
+  private readonly devScene = new THREE.Scene();
+  private postQuad!: THREE.Mesh;
+  /** The display pass's two variants: [0] chroma taps (medium, high), [1] edge filter (low). */
+  private readonly postMaterials: THREE.ShaderMaterial[] = [];
+  /** SETTINGS > GRAPHICS as last given (setGraphics). */
+  private graphics: GraphicsSetting = 'auto';
+  /** `?gfx=`: the tier is pinned for this page load. */
+  private readonly pinnedTier: GraphicsTier | null;
+  private readonly governor = new TierGovernor();
+  private governorWindows = 0;
+  /** Called when AUTO steps a tier down while playing (Game logs it; `?bench` shows the tier per row). */
+  onTierStep: ((tier: GraphicsTier) => void) | null = null;
   /** `?res=`: the render scale is pinned (no dynamic steps). */
   private readonly pinnedScale: number | null;
   private lastFrameAt = 0;
@@ -90,7 +116,7 @@ export class PS1Renderer {
   /** What this frame's passes spent on shadow maps (taken out of `info`). */
   private frameShadow = { drawCalls: 0, triangles: 0 };
   private shadowFrame = 0;
-  private readonly shadowEvery: number;
+  private shadowEvery = 1;
   /** Extra scene passes counted since beginFrame. */
   private framePasses = 0;
   /** warm()'s one-pixel read-back (a GPU sync point). */
@@ -102,7 +128,7 @@ export class PS1Renderer {
    */
   overlay: { scene: THREE.Scene; camera: THREE.Camera } | null = null;
 
-  constructor(private canvas: HTMLCanvasElement) {
+  constructor(private canvas: HTMLCanvasElement, graphics: GraphicsSetting = 'auto') {
     this.webgl = new THREE.WebGLRenderer({
       canvas,
       antialias: false,
@@ -145,16 +171,17 @@ export class PS1Renderer {
       this.webgl.capabilities.isWebGL2 && !!(gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float'));
     const dbg = gl.getExtension('WEBGL_debug_renderer_info');
     const gpuName = String((dbg && gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL)) || gl.getParameter(gl.RENDERER) || '');
+    this.gpu = gpuName;
     this.software = isSoftwareRenderer(gpuName);
     this.multiDraw = this.webgl.capabilities.isWebGL2 && this.webgl.extensions.has('WEBGL_multi_draw');
     this.targetType = halfFloatOK ? THREE.HalfFloatType : THREE.UnsignedByteType;
-    this.shadowEvery = this.software ? SOFTWARE_SHADOW_EVERY : 1;
-    this.shadowMapSize = this.software ? SHADOW_MAP_SOFTWARE : SHADOW_MAP;
-    this.shadowMapSizePoint = this.software ? SHADOW_MAP_SOFTWARE : SHADOW_MAP_POINT;
-    SHADOW_QUALITY.size = this.shadowMapSize;
-    SHADOW_QUALITY.pointSize = this.shadowMapSizePoint;
-    this.pinnedScale = parsePinnedScale(typeof location !== 'undefined' ? location.search : '');
+    const search = typeof location !== 'undefined' ? location.search : '';
+    this.pinnedScale = parsePinnedScale(search);
+    this.pinnedTier = parseTierParam(search);
+    this.graphics = graphics;
     this.dynRes = new DynamicResolution();
+    // the tier's row before anything is sized from it (applyTier below does the rest once the targets exist)
+    setQuality(this.tierFor(graphics));
 
     this.target = new THREE.WebGLRenderTarget(this.internalSize.w, this.internalSize.h, {
       minFilter: THREE.LinearFilter,
@@ -163,10 +190,19 @@ export class PS1Renderer {
       // the scare library's reflections mask a figure to a pane of glass with the stencil (src/scares/reflectionSlot.ts)
       stencilBuffer: true,
       generateMipmaps: false,
-      samples: this.software ? 0 : 4,
+      samples: this.software ? 0 : QUALITY.msaa,
       type: this.targetType,
     });
     this.uniforms.tScene.value = this.target.texture;
+    this.devTarget = new THREE.WebGLRenderTarget(this.internalSize.w, this.internalSize.h, {
+      minFilter: THREE.LinearFilter,
+      magFilter: THREE.LinearFilter,
+      depthBuffer: false,
+      generateMipmaps: false,
+      samples: 0,
+      type: THREE.UnsignedByteType,
+    });
+    this.uniforms.tDev.value = this.devTarget.texture;
 
     this.probeTarget = new THREE.WebGLRenderTarget(PROBE_W, PROBE_H, {
       minFilter: THREE.NearestFilter,
@@ -180,19 +216,30 @@ export class PS1Renderer {
     const tri = new THREE.BufferGeometry();
     tri.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3));
     tri.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 2, 0, 0, 2], 2));
-    const pass = (fragmentShader: string, scene: THREE.Scene): void => {
-      const mat = new THREE.ShaderMaterial({
+    const pass = (fragmentShader: string, defines: Record<string, string>): THREE.ShaderMaterial =>
+      new THREE.ShaderMaterial({
         uniforms: this.uniforms,
+        defines,
         vertexShader: postVertex,
         fragmentShader,
         depthTest: false,
         depthWrite: false,
       });
-      const quad = new THREE.Mesh(tri, mat);
-      quad.frustumCulled = false;
-      scene.add(quad);
+    const quad = (mat: THREE.Material, scene: THREE.Scene): THREE.Mesh => {
+      const q = new THREE.Mesh(tri, mat);
+      q.frustumCulled = false;
+      scene.add(q);
+      return q;
     };
-    pass(postFragment, this.postScene);
+    quad(pass(developFragment, {}), this.devScene);
+    this.postMaterials.push(pass(postFragment, { DL_CHROMA: '' }), pass(postFragment, { DL_FXAA: '' }));
+    this.postQuad = quad(this.postMaterials[0], this.postScene);
+    // every post program linked now, under LOADING: a tier change in play swaps the display pass with no compile
+    this.webgl.compile(this.devScene, this.postCamera);
+    for (let i = this.postMaterials.length - 1; i >= 0; i--) {
+      this.postQuad.material = this.postMaterials[i];
+      this.webgl.compile(this.postScene, this.postCamera);
+    }
 
     canvas.addEventListener('webglcontextlost', (e) => {
       e.preventDefault(); // lets the browser restore the context
@@ -211,7 +258,108 @@ export class PS1Renderer {
     this.postDefaults = this.capturePost();
 
     window.addEventListener('resize', () => this.resize());
+    this.applyTier(QUALITY.tier, true);
+  }
+
+  // ----- graphics tier (quality.ts) -----
+  /** The tier in effect. */
+  get tier(): GraphicsTier { return QUALITY.tier; }
+  /** True when the tier is AUTO's to change (the setting is AUTO and nothing pins it). */
+  get tierAuto(): boolean { return this.graphics === 'auto' && this.pinnedTier === null; }
+
+  private tierFor(setting: GraphicsSetting): GraphicsTier {
+    // a software rasteriser has its own pins (rows, no MSAA, small shadow maps): AUTO keeps the full shader features there
+    if (this.software && setting === 'auto' && this.pinnedTier === null) return 'high';
+    return resolveTier(setting, this.gpu, setting === 'auto' ? loadLearnedTier(this.gpu) : null, this.pinnedTier);
+  }
+
+  /**
+   * SETTINGS > GRAPHICS changed (or the game starts): apply the tier it means. `auto` chosen by
+   * the player (`chosen`) forgets what AUTO learned on this GPU (a fresh guess). `root` (the scene
+   * on screen, a menu over it) is synced at once; without it the next enterScene does it.
+   */
+  setGraphics(setting: GraphicsSetting, root?: THREE.Object3D | null, chosen = false): void {
+    if (chosen && setting === 'auto') saveLearnedTier(this.gpu, null);
+    this.graphics = setting;
+    this.governor.reset();
+    this.applyTier(this.tierFor(setting), false);
+    if (root) {
+      this.syncGraph(root);
+      if (this.overlay) this.syncGraph(this.overlay.scene);
+    }
+  }
+
+  private applyTier(tier: GraphicsTier, first: boolean): void {
+    const changed = QUALITY.tier !== tier;
+    setQuality(tier);
+    const samples = this.software ? 0 : QUALITY.msaa;
+    if (this.target.samples !== samples) {
+      this.target.samples = samples;
+      this.target.dispose(); // three allocates it again, with the new sample count, on its next use
+    }
+    this.postQuad.material = this.postMaterials[QUALITY.fxaa ? 1 : 0];
+    this.shadowEvery = this.software ? SOFTWARE_SHADOW_EVERY : QUALITY.shadowEvery;
+    this.shadowMapSize = this.software ? SHADOW_MAP_SOFTWARE : QUALITY.shadowSize;
+    this.shadowMapSizePoint = this.software ? SHADOW_MAP_SOFTWARE : QUALITY.shadowPointSize;
+    SHADOW_QUALITY.size = this.shadowMapSize;
+    SHADOW_QUALITY.pointSize = this.shadowMapSizePoint;
+    ps1Uniforms.uDetail.value = QUALITY.detail ? 1 : 0;
+    if (first || changed) this.dynRes.configure(QUALITY.scaleMin, QUALITY.scaleStart);
+    this.governorWindows = this.dynRes.windows;
     this.resize();
+  }
+
+  /**
+   * The tier's shader-level state on a scene graph: every lit material's shadow tap count (a
+   * recompile when it changes), every world texture's anisotropy, every casting light's map size.
+   * Under a load's black (enterScene) or a menu, never in play. Cheap when nothing changed.
+   */
+  syncGraph(root: THREE.Object3D): void {
+    const taps = QUALITY.shadowTaps;
+    const aniso = QUALITY.anisotropy;
+    const size = this.shadowMapSize;
+    const point = this.shadowMapSizePoint;
+    const mat = (m: THREE.Material): void => {
+      setShadowTaps(m, taps);
+      const map = (m as THREE.MeshLambertMaterial).map;
+      if (map && map.anisotropy > 1 && map.anisotropy !== aniso) {
+        map.anisotropy = aniso;
+        map.needsUpdate = true;
+      }
+    };
+    root.traverse((o) => {
+      const m = (o as THREE.Mesh).material as THREE.Material | THREE.Material[] | undefined;
+      if (m) {
+        if (Array.isArray(m)) for (let i = 0; i < m.length; i++) mat(m[i]);
+        else mat(m);
+      }
+      const l = o as THREE.PointLight;
+      if (l.isLight && l.castShadow && l.shadow) {
+        const want = l.isPointLight ? point : size;
+        if (l.shadow.mapSize.x !== want) {
+          l.shadow.mapSize.set(want, want);
+          const map = l.shadow.map;
+          if (map) {
+            map.depthTexture?.dispose();
+            map.dispose();
+            l.shadow.map = null;
+          }
+          l.shadow.needsUpdate = true;
+        }
+      }
+    });
+  }
+
+  /** AUTO's governor, once per dynamic-resolution window: a tier down when frames stay slow at the scale's floor. */
+  private govern(): void {
+    if (this.dynRes.windows === this.governorWindows) return;
+    this.governorWindows = this.dynRes.windows;
+    if (!this.tierAuto || !this.governor.window(this.dynRes.lastSlow, this.dynRes.atFloor)) return;
+    const next = tierBelow(QUALITY.tier);
+    if (!next) return;
+    saveLearnedTier(this.gpu, next);
+    this.applyTier(next, false);
+    this.onTierStep?.(next);
   }
 
   // ----- post parameters (later phases animate these) -----
@@ -382,7 +530,7 @@ export class PS1Renderer {
     const x = Math.floor((ww - w) / 2);
     const y = Math.floor((wh - h) / 2);
     Object.assign(this.viewRect, { x, y, w, h });
-    this.pixelRatio = Math.min(Math.max(window.devicePixelRatio || 1, 1), MAX_PIXEL_RATIO);
+    this.pixelRatio = Math.min(Math.max(window.devicePixelRatio || 1, 1), MAX_PIXEL_RATIO, QUALITY.pixelRatio);
     // a software rasteriser pays for every pixel of the post pass too: a small drawing buffer, scaled up by the page
     if (this.software && this.pinnedScale === null) this.pixelRatio = Math.min(this.pixelRatio, SOFTWARE_BUFFER_ROWS / Math.max(1, h));
     const bw = Math.max(1, Math.round(w * this.pixelRatio));
@@ -411,6 +559,8 @@ export class PS1Renderer {
     this.internalSize.w = tw;
     this.internalSize.h = th;
     this.target.setSize(tw, th);
+    this.devTarget.setSize(tw, th);
+    this.uniforms.uDevTexel.value.set(1 / tw, 1 / th);
   }
 
   /**
@@ -421,6 +571,8 @@ export class PS1Renderer {
   enterScene(root: THREE.Object3D, env: { ambient: { color: string; intensity: number } } | null): void {
     this.liftAmbient = env ? env.ambient : null;
     setSkyLift(this.liftAmbient);
+    this.syncGraph(root);
+    if (this.overlay) this.syncGraph(this.overlay.scene);
     prepareShadows(root);
   }
 
@@ -456,7 +608,10 @@ export class PS1Renderer {
     this.uniforms.uTime.value = timeSec;
     // dynamic resolution: the real time between drawn frames (a pinned or software scale never steps)
     const now = performance.now();
-    if (this.lastFrameAt > 0 && this.pinnedScale === null && !this.software && this.dynRes.frame(now - this.lastFrameAt)) this.sizeTarget();
+    if (this.lastFrameAt > 0 && this.pinnedScale === null && !this.software) {
+      if (this.dynRes.frame(now - this.lastFrameAt)) this.sizeTarget();
+      this.govern();
+    }
     this.lastFrameAt = now;
     const info = this.webgl.info;
     this.webgl.setRenderTarget(this.target);
@@ -483,8 +638,15 @@ export class PS1Renderer {
     this.sceneInfo.drawCalls = info.render.calls - this.frameShadow.drawCalls;
     this.sceneInfo.triangles = info.render.triangles - this.frameShadow.triangles;
     this.sceneInfo.passes = 1 + this.framePasses;
+    this.develop();
     this.webgl.setRenderTarget(null);
     this.webgl.render(this.postScene, this.postCamera);
+  }
+
+  /** The develop pass: the HDR scene target to the RGBA8 developed picture, at the same size. */
+  private develop(): void {
+    this.webgl.setRenderTarget(this.devTarget);
+    this.webgl.render(this.devScene, this.postCamera);
   }
 
   /**
@@ -497,6 +659,8 @@ export class PS1Renderer {
     if (this.contextLost) return this.probeTarget;
     const gl = this.webgl;
     const was = gl.getRenderTarget();
+    // the scene target may be newer than the developed picture (warm() draws into it, then probes)
+    this.develop();
     this.uniforms.uProbe.value = 1;
     gl.setRenderTarget(this.probeTarget);
     gl.render(this.postScene, this.postCamera);
@@ -621,6 +785,7 @@ export class PS1Renderer {
     const textures = new Set<THREE.Texture>();
     into.fog = fog;
     for (let i = 0; i < models.length; i++) {
+      this.syncGraph(models[i]);
       into.add(models[i]);
       models[i].traverse((o) => {
         o.frustumCulled = false;

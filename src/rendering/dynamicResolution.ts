@@ -56,6 +56,9 @@ export class DynamicResolution {
   private calmNeed: number;
   /** True for the windows right after a step up: a slow one means the step failed. */
   private probing = false;
+  /** Windows judged so far, and whether the last one was slow (the graphics tier's governor reads them: quality.ts TierGovernor). */
+  windows = 0;
+  lastSlow = false;
 
   constructor(opts: Partial<DynResOptions> = {}, start?: number) {
     this.opts = { ...DYN_RES_DEFAULTS, ...opts };
@@ -78,6 +81,8 @@ export class DynamicResolution {
     const mean = this.sum / this.count;
     this.sum = 0;
     this.count = 0;
+    this.windows++;
+    this.lastSlow = mean > o.slowMs;
     if (mean > o.slowMs) {
       this.calmRun = 0;
       this.slowRun++;
@@ -101,6 +106,30 @@ export class DynamicResolution {
       }
     } else this.calmRun = 0;
     return false;
+  }
+
+  /** True when the scale has no further down to go. */
+  get atFloor(): boolean {
+    return this.scale <= this.opts.min + 1e-6;
+  }
+
+  /**
+   * A new floor and a new starting scale (a graphics tier change): the counts start over. Returns
+   * true when `scale` changed.
+   */
+  configure(min: number, start: number): boolean {
+    const o = this.opts;
+    o.min = Math.min(min, o.max);
+    this.sum = 0;
+    this.count = 0;
+    this.slowRun = 0;
+    this.calmRun = 0;
+    this.probing = false;
+    this.calmNeed = o.calmWindows;
+    const s = clamp(start, o.min, o.max);
+    if (s === this.scale) return false;
+    this.scale = s;
+    return true;
   }
 
   private set(v: number): boolean {

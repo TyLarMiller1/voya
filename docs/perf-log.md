@@ -63,3 +63,61 @@ three tables here.
 | 2_7 | 216 | 14.9 | 19.2 | 6575.5 | 4 | 41 | 21.9k | 49 | 59.2k | 479x359 |
 
 Reading: 15-43 fps against the 60 fps bar, with only 16-51 calls and 15-34k triangles drawn, at the lowest render scale: fill-rate / per-pixel cost bound (MSAA x4 on a half-float target, per-pixel lighting, shadow filtering, the post pass). Triangle and draw-call budgets are not the limit on this GPU and are not raised. Outliers: 1.3 at the stoop (door mirror pass, 83 hitches), 2.7's 6.6 s frame, P.1's and the test room's ~0.5 s frames.
+
+## Phase 8, the per-pixel pass (graphics tiers; software proxy, awaiting the owner's re-bench)
+
+No GPU in the build container: the figures below are SwiftShader frame times (ms, mean over a
+steady view; 960x720 window), a proxy for *relative* per-pixel cost only. SwiftShader has no MSAA,
+redraws shadow maps every 8 frames and pays the same for a texture read as for arithmetic, so the
+tiers' MSAA, pixel-ratio and shadow-refresh savings do not show in it at all.
+
+**Where the frame went (the build the UHD 620 ran, 2d72a89), a cumulative ladder:**
+
+| view | base | - chroma taps | - film effects | - shadows | - lights |
+| --- | --- | --- | --- | --- | --- |
+| test_room, software default (320x240 internal, 640x480 buffer) | 50.0 | 30.1 | 33.8 | 29.7 | 26.3 |
+| 1_4, software default | 62.5 | 43.1 | 41.3 | 30.2 | 30.5 |
+| 1_1b, software default | 53.5 | 39.1 | 42.5 | 41.1 | 31.0 |
+| test_room `?res=1` (960x720 internal) | 141.1 | 109.0 | 112.7 | 99.2 | 83.5 |
+| test_room `?res=0.5` (480x360 internal, 960x720 buffer: the laptop's operating point) | 92.9 | 56.2 | 54.5 | 50.3 | 45.1 |
+| test_room `?res=0.25` | 71.0 | 39.6 | 38.8 | 38.9 | 37.7 |
+
+Reading: the post pass developed the picture (exposure, ACES, two `pow`s, grade) once per tap, four
+taps per *display* pixel (the chroma softness), whatever the render scale: about 40 % of the frame
+at the laptop's operating point, and the one cost the dynamic render scale could not lower (from
+`?res=1` to `?res=0.25` the frame only halved). Shadows are ~10 % (more with a point light: 1.4),
+the lights ~15 %; game code and three.js are ~1.5 ms.
+
+**After (this pass):** the develop step is its own pass at the internal resolution (once per scene
+pixel, into RGBA8); the display pass only reads it.
+
+| view | before | after (high) | medium | low |
+| --- | --- | --- | --- | --- |
+| test_room, software default | 50.0 | 40.3 | 37.9 | 34.0 |
+| test_room `?res=0.5` | 92.9 | 59.9 | 57.1 | 60.5 |
+| test_room `?res=0.25` | 71.0 | 45.5 | - | 47.3 |
+| test_room `?res=1` | 141.1 | 139.0 | - | - |
+| 1_4, software default | 62.5 | 42.5 | - | 36.4 |
+
+(LOW's FXAA costs SwiftShader about what the chroma taps it replaces do; on a GPU it replaces MSAA
+x4 on a half-float target, which SwiftShader never ran.)
+
+**Outliers of the UHD 620 table:**
+
+- 1.3 (stoop), 15.5 fps / 83 hitches: the door mirror drew the street a second time into 640x480
+  every frame. On LOW it is 320x240 and redrawn every other frame (MEDIUM 480x360); smoke
+  `graphicsTiers`.
+- 2.7, the 6575 ms frame: not a compile. `?bench` leaves Leah standing, the chase starts, the eater
+  catches her and the scene restores its checkpoint mid-sweep (reproduced in software: reloads at
+  8.8 / 19 / 30 s, no new program or texture after the fade-in). The bench now leaves frames out
+  while its scene is away or reloading, and prints when the worst frame fell and what changed
+  during it (`worst at`: `p` programs, `t` textures, `r` render scale, `g` graphics tier).
+- P.1 and the test room, one ~0.5 s frame each: not reproducible in software (no program, texture
+  or geometry appears after the fade-in in either; no frame over 150 ms in 20 s). The `worst at`
+  column is there to name it on the next run.
+- Shadow triangles: P.1 94.8k -> 50.4k, 1.4 108.7k -> 56.3k, 2.1 93.9k -> 30.1k (prop batches
+  sorted by cube face, `rendering/shadowFaces.ts`; same casters, same budget).
+
+**Owner, to re-bench on the same laptop (UHD 620, Chrome):** `?bench` (AUTO: the header should say
+`graphics low (auto)`) and `?bench&gfx=low`; for comparison `?bench&gfx=high` is the old look on
+the new pipeline. Paste the tables here, with the `worst at` and `res` columns.

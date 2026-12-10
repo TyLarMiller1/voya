@@ -15,7 +15,13 @@ import type { System } from './types';
  * where a scene draws an extra pass: 1.3's stoop, in front of the door glass's mirror).
  * Per scene: average fps, the 1 % low (fps at the 99th-percentile frame time), the worst frame,
  * frames over HITCH_MS, and the most draw calls / triangles of a frame (every scene pass of the
- * frame summed: Renderer.info). The table shows
+ * frame summed: Renderer.info), the graphics tier (quality.ts; `(auto)` when AUTO chose it: it may
+ * step down during the run) and, for the worst frame, when in the sweep it fell and what the
+ * renderer did in it (`worst at`: seconds, then `p` a shader program linked, `t` a texture
+ * uploaded, `r` the render scale stepped, `g` the tier stepped; none: nothing the renderer can
+ * see, e.g. the browser, a GC pause or the game's own code). A frame during which the scene
+ * reloads (2.7: left alone, the eater catches her and the checkpoint restores) is a load, not a
+ * frame: it is left out, with the fade around it. The table shows
  * in a panel on screen and in the console as markdown rows ready for docs/perf-log.md, with the
  * GPU's name (WEBGL_debug_renderer_info) and the browser; `window.__bench` holds the rows.
  * Allocation-free per frame (a preallocated sample buffer; the rows are built once per scene).
@@ -42,6 +48,10 @@ export interface BenchRow {
   shadowTris: number;
   /** The scene target's size when the sweep ended (the dynamic resolution may have stepped). */
   res: string;
+  /** The graphics tier when the sweep ended (`low (auto)` when AUTO chose it). */
+  gfx: string;
+  /** The worst frame: seconds into the sweep, and what the renderer did in it (see the module comment). */
+  worstAt: string;
 }
 
 /** Frame statistics over `n` intervals (ms) in `buf` (sorted in place). Pure: tested in tests/bench.test.ts. */
@@ -74,6 +84,17 @@ export class Bench implements System {
   private tris = 0;
   private shCalls = 0;
   private shTris = 0;
+  /** The worst frame so far in this sweep: its length (ms), when (s) and what happened in it. */
+  private worst = 0;
+  private worstAt = 0;
+  private worstWhy = '';
+  /** The renderer's state at the frame before (what changed since is this frame's doing). */
+  private programs = 0;
+  private textures = 0;
+  private resW = 0;
+  private tier = '';
+  /** True while the scene is away (a reload mid-sweep): the next frame's interval is not counted. */
+  private away = false;
   private readonly buf = new Float32Array(MAX_SAMPLES);
   private readonly panel: HTMLPreElement;
 
@@ -93,9 +114,18 @@ export class Bench implements System {
   }
 
   private show(status: string): void {
-    const head = '| scene | frames | avg fps | 1% low | worst ms | hitches | calls | tris | shadow calls | shadow tris | res |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |';
-    const body = this.rows.map((r) => `| ${r.scene} | ${r.frames} | ${r.avgFps} | ${r.lowFps} | ${r.worstMs} | ${r.hitches} | ${r.calls} | ${(r.tris / 1000).toFixed(1)}k | ${r.shadowCalls} | ${(r.shadowTris / 1000).toFixed(1)}k | ${r.res} |`).join('\n');
-    this.panel.textContent = `${status}\n${gpuName(this.ctx)} · ${navigator.userAgent}\n${head}${body ? '\n' + body : ''}`;
+    const head = '| scene | frames | avg fps | 1% low | worst ms | worst at | hitches | calls | tris | shadow calls | shadow tris | res | gfx |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |';
+    const body = this.rows.map((r) => `| ${r.scene} | ${r.frames} | ${r.avgFps} | ${r.lowFps} | ${r.worstMs} | ${r.worstAt} | ${r.hitches} | ${r.calls} | ${(r.tris / 1000).toFixed(1)}k | ${r.shadowCalls} | ${(r.shadowTris / 1000).toFixed(1)}k | ${r.res} | ${r.gfx} |`).join('\n');
+    this.panel.textContent = `${status}\n${gpuName(this.ctx)} · graphics ${tierName(this.ctx)} · ${navigator.userAgent}\n${head}${body ? '\n' + body : ''}`;
+  }
+
+  /** Remember the renderer's state at the end of this frame (the next frame's changes are its own). */
+  private snapshot(): void {
+    const r = this.ctx.renderer;
+    this.programs = r.webgl.info.programs?.length ?? 0;
+    this.textures = r.webgl.info.memory.textures;
+    this.resW = r.internalSize.w;
+    this.tier = r.tier;
   }
 
   update(dt: number): void {
@@ -136,6 +166,11 @@ export class Bench implements System {
         this.tris = 0;
         this.shCalls = 0;
         this.shTris = 0;
+        this.worst = 0;
+        this.worstAt = 0;
+        this.worstWhy = '';
+        this.away = false;
+        this.snapshot();
         this.last = performance.now();
         this.show(`bench: measuring ${this.target}`);
       }
@@ -143,8 +178,30 @@ export class Bench implements System {
     }
     // sweep: one full turn, every frame's real interval
     const now = performance.now();
-    if (this.n < MAX_SAMPLES) this.buf[this.n++] = now - this.last;
+    const cur = ctx.scenes.current?.id;
+    if (!here && (cur === undefined || cur === this.target || ctx.scenes.isLoading)) {
+      // the scene went away and came back (a restore reloads it): a load and its fades, not frames
+      this.away = true;
+      this.last = now;
+      this.snapshot();
+      return;
+    }
+    if (this.away) {
+      this.away = false;
+      this.last = now;
+      this.snapshot();
+      return;
+    }
+    const ms = now - this.last;
+    if (this.n < MAX_SAMPLES) this.buf[this.n++] = ms;
     this.last = now;
+    if (ms > this.worst) {
+      this.worst = ms;
+      this.worstAt = this.t;
+      const gl = ctx.renderer.webgl.info;
+      this.worstWhy = `${(gl.programs?.length ?? 0) > this.programs ? 'p' : ''}${gl.memory.textures > this.textures ? 't' : ''}${ctx.renderer.internalSize.w !== this.resW ? 'r' : ''}${ctx.renderer.tier !== this.tier ? 'g' : ''}`;
+    }
+    this.snapshot();
     const info = ctx.renderer.info;
     if (info.drawCalls > this.calls) this.calls = info.drawCalls;
     if (info.triangles > this.tris) this.tris = info.triangles;
@@ -157,10 +214,15 @@ export class Bench implements System {
     // the scene's own story may move on (an opening that ends in a scene change): keep what was measured
     if (this.t >= BENCH_SWEEP || ctx.scenes.current?.id !== this.target) {
       const s = benchStats(this.buf, this.n);
-      this.rows.push({ scene: `${this.target ?? '?'}${this.spawn ? ` (${this.spawn})` : ''}`, frames: this.n, ...s, calls: this.calls, tris: this.tris, shadowCalls: this.shCalls, shadowTris: this.shTris, res: `${ctx.renderer.internalSize.w}x${ctx.renderer.internalSize.h}` });
+      this.rows.push({ scene: `${this.target ?? '?'}${this.spawn ? ` (${this.spawn})` : ''}`, frames: this.n, ...s, calls: this.calls, tris: this.tris, shadowCalls: this.shCalls, shadowTris: this.shTris, res: `${ctx.renderer.internalSize.w}x${ctx.renderer.internalSize.h}`, gfx: tierName(ctx), worstAt: `${this.worstAt.toFixed(1)}s${this.worstWhy ? ' ' + this.worstWhy : ''}` });
       this.phase = 'load';
     }
   }
+}
+
+/** The graphics tier in effect, `(auto)` when AUTO chose it. */
+function tierName(ctx: GameContext): string {
+  return `${ctx.renderer.tier}${ctx.renderer.tierAuto ? ' (auto)' : ''}`;
 }
 
 function gpuName(ctx: GameContext): string {

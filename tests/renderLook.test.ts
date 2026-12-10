@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import * as THREE from 'three';
 import { DYN_RES_DEFAULTS, DynamicResolution } from '../src/rendering/dynamicResolution';
-import { CHROMA_REST, EXPOSURE, GRAIN, VIGNETTE_REST, createPostUniforms, postFragment } from '../src/rendering/postShader';
+import { CHROMA_REST, EXPOSURE, GRAIN, VIGNETTE_REST, createPostUniforms, developFragment, postFragment } from '../src/rendering/postShader';
 import { MAX_PIXEL_RATIO, PROBE_H, PROBE_W, SOFTWARE_ROWS, isSoftwareRenderer, parsePinnedScale } from '../src/rendering/Renderer';
 import { SHADOW_NEAR, createLight, followSunShadows, gateShadowCasters, prepareShadows } from '../src/rendering/lighting';
 import { createPS1Material } from '../src/rendering/ps1Material';
@@ -16,18 +16,36 @@ import type { LightDef } from '../src/data/schema';
  */
 describe('post pass: a sharp developed picture, no PS1 stage', () => {
   it('has no low-resolution stage, no 15-bit quantise and no ordered dither', () => {
-    expect(postFragment).not.toMatch(/bayer|31\.0|tPS1|ps1Pixel/);
-    // the scene is sampled at its own uv (filtered), never snapped to a cell grid
-    expect(postFragment).toMatch(/develop\(texture2D\(tScene, suv\)\.rgb\)/);
+    expect(postFragment + developFragment).not.toMatch(/bayer|31\.0|tPS1|ps1Pixel/);
+    // the scene is developed at its own uv, and the developed picture sampled at its own uv
+    // (filtered), never snapped to a cell grid
+    expect(developFragment).toMatch(/develop\(texture2D\(tScene, vUv\)\.rgb\)/);
+    expect(postFragment).toMatch(/vec3 c0 = devAA\(suv\);/);
     expect(postFragment).not.toMatch(/floor\(vUv \* uRes\)/);
     expect(createPostUniforms()).not.toHaveProperty('tPS1');
   });
 
   it('tone-maps (ACES) with an exposure lift, then encodes for the display', () => {
-    expect(postFragment).toMatch(/vec3 c = aces\(max\(hdr, 0\.0\) \* uExposure\);/);
-    expect(postFragment.indexOf('aces(max(hdr')).toBeLessThan(postFragment.indexOf('pow(c, vec3(1.0 / 2.2))'));
+    expect(developFragment).toMatch(/vec3 c = aces\(max\(hdr, 0\.0\) \* uExposure\);/);
+    expect(developFragment.indexOf('aces(max(hdr')).toBeLessThan(developFragment.indexOf('pow(c, vec3(1.0 / 2.2))'));
     expect(EXPOSURE).toBeGreaterThan(1);
     expect(createPostUniforms().uExposure.value).toBe(EXPOSURE);
+  });
+
+  it('develops once a scene pixel, in a pass of its own: the display pass never tone-maps (the UHD 620 bench)', () => {
+    // the display pass reads the developed picture only: its cost per display pixel is taps and
+    // the cheap effects, and the tone mapping's cost follows the render scale
+    expect(postFragment).not.toMatch(/aces\(|tScene|uExposure/);
+    expect(postFragment).toMatch(/uniform sampler2D tDev;/);
+    expect(developFragment.match(/develop\(/g)!.length).toBe(2); // its definition and one call
+    // luma in alpha for the edge filter; a dither against banding in the 8-bit picture
+    expect(developFragment).toMatch(/gl_FragColor = vec4\(.*dot\(.*LUMA\)\)/);
+    // the chroma taps and the edge filter are compile-time choices of the tier
+    expect(postFragment).toMatch(/#ifdef DL_CHROMA/);
+    expect(postFragment).toMatch(/#ifdef DL_FXAA/);
+    const u = createPostUniforms();
+    expect(u).toHaveProperty('tDev');
+    expect(u).toHaveProperty('uDevTexel');
   });
 
   it('at rest: no scanlines, a faint vignette, a trace of chroma softness, a light grain', () => {
@@ -52,7 +70,7 @@ describe('post pass: a sharp developed picture, no PS1 stage', () => {
 
   it('the scene-driven effects are all still there: static, desaturate, grade, fade, exertion, tape black', () => {
     for (const u of ['uStatic', 'uDesaturate', 'uGrade', 'uShadowTint', 'uFade', 'uFadeColor', 'uExertion', 'uTapeDamage', 'uChromaBleed', 'uScanlines', 'uVignette', 'uCalm', 'uBrightness', 'uStrength'])
-      expect(postFragment, u).toContain(`uniform ${u === 'uShadowTint' || u === 'uFadeColor' ? 'vec3' : 'float'} ${u};`);
+      expect(postFragment + developFragment, u).toContain(`uniform ${u === 'uShadowTint' || u === 'uFadeColor' ? 'vec3' : 'float'} ${u};`);
     // exertion and the fade come last, after the vignette; the probe skips them
     expect(postFragment.indexOf('uExertion * mix')).toBeGreaterThan(postFragment.indexOf('uVignette * S'));
     expect(postFragment.indexOf('mix(c, uFadeColor, uFade)')).toBeGreaterThan(postFragment.indexOf('uExertion * mix'));
