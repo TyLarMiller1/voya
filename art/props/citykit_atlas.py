@@ -1151,7 +1151,8 @@ def paint_signs(path):
     poster(p, G_P_UNITY, '#2c3a4c', [], '#d8c890', sun=(24, 22, 4, '#d8c890', 0.7), fade=0.05)
     p.sign_text(G_P_UNITY, (48 - p.sign_width('UNITY')) // 2, 3, 'UNITY', '#e0d098')
     p.sign_text(G_P_UNITY, (48 - p.sign_width('NIGHT')) // 2, 11, 'NIGHT', '#e0d098')
-    p.sign_text(G_P_UNITY, (48 - p.sign_width('30', 2)) // 2, 30, '30', '#c8ccd0', sx=2, sy=2)
+    p.sign_text(G_P_UNITY, (48 - p.sign_width('30', 2)) // 2, 29, '30', '#c8ccd0', sx=2, sy=2)
+    p.sign_text(G_P_UNITY, (48 - p.sign_width('2017', bold=False)) // 2, 41, '2017', '#a8acb0', bold=False)   # Phase 8: the year, on a prop
     poster(p, G_P_CURFEW, '#9c968a', [], '#1e1e1e', fade=0.12, tear=7)
     p.sign_text(G_P_CURFEW, (48 - p.sign_width('CURFEW')) // 2, 3, 'CURFEW', '#6a1e1a')
     p.sign_text(G_P_CURFEW, (48 - p.sign_width('DUSK')) // 2, 14, 'DUSK', '#1e1e1e', sy=2)

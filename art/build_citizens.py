@@ -424,13 +424,16 @@ def build(b, C):
     if V.get('guard'):
         guard_kit(b, C, front)
     spots = pk.housing_sticker_spots(C.S, front, back)
-    pk.sticker(b, *spots['f_tl'], 0.040, 'halcyon', 0)
+    # 2017: the maker's wordmark is moulded on each panel's chin (peoplekit.paint_panel); the
+    # roundel and the depot's inspection label are stickers on the chin's ends
+    cs = pk.chin_size(C.S)
+    pk.sticker(b, *spots['chin_l'], cs, 'halcyon', 0)
     if not V.get('worn'):
-        pk.sticker(b, *spots['top'], 0.036, 'label', 90)
-    pk.sticker(b, *spots['b_tl'], 0.036, 'halcyon', 0)
+        pk.sticker(b, *spots['b_chin_r'], cs * C.S['hb'] / C.S['hf'], 'label', 0)
     if V.get('tape'):
         # grey tape over a cracked corner of the chest unit, two strips crossed
-        c, n = spots['f_br']
+        c, n = spots['chin_r']
+        c = c + Vector((0.012, 0, 0.012))
         for rot in (35, -40):
             R = Matrix.Rotation(math.radians(rot), 3, Vector(n))
             b.box(c + Vector(n) * 0.002, tuple(R @ Vector((0.075, 0.001, 0.022))), {'spine_03': 1.0}, pk.sub(pk.R_METAL, 0.3, 0, 1, 1),

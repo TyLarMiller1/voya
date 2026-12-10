@@ -221,6 +221,7 @@ def build_body(b):
 # --- the suit: housings, webbing, cinch strap, the kids' photo under the strap ---
 ZC_F, F0_F, WF, HF, DF = 1.315, 0.116, 0.38, 0.29, 0.19
 ZC_B, F0_B, WB, HB, DB = 1.345, 0.104, 0.33, 0.25, 0.165
+DF, DB = pk.crt_depth(WF, DF), pk.crt_depth(WB, DB)  # Phase 8 (2017): Halcyon flat panels, their built depth
 
 
 def build_suit(b):
@@ -239,12 +240,13 @@ def build_suit(b):
     # two-shot); it lies on the jacket's shoulder slope, its inner edge clear of the collar by ~2 cm
     path = [(0.112, -(F0_F + 0.045), top_f + 0.004), (0.116, -0.118, top_f + 0.018), (0.124, -0.090, 1.487), (0.133, -0.050, 1.511),
             (0.138, 0.000, 1.521), (0.135, 0.050, 1.511), (0.126, 0.090, 1.492), (0.117, 0.112, top_b + 0.012), (0.113, F0_B + 0.04, top_b + 0.004)]
+    path = pk.fit_strap(path, front, back)  # onto the 2017 panels (Phase 8)
     nrm = pk.strap_normals(path, (0, 0, 1.38))
     b.ribbon(path, nrm, 0.042, 0.007, strap_w, R_STRAP)
     # the slide buckle, flat on the strap and barely wider than it (a tall box on the shoulder's
     # turn caught the light as a white chip at 320 px)
     pk.buckle(b, path[1], path[2], (Vector(nrm[1]) + Vector(nrm[2])), (0.046, 0.026, 0.005), strap_w)
-    side = [(0.188, -(F0_F + 0.05), 1.205), (0.198, -0.090, 1.192), (0.188, -0.040, 1.185)]
+    side = pk.fit_strap([(0.188, -(F0_F + 0.05), 1.205), (0.198, -0.090, 1.192), (0.188, -0.040, 1.185)], front, back)
     b.ribbon(side, [(1, -0.3, 0.1), (1, -0.5, 0.05), (1, -0.4, 0.0)], 0.03, 0.006, sw, R_STRAP)
     b.mirror_from(*m0)
     # cinch strap round the jacket under the chest box, buckled on his right
@@ -282,7 +284,7 @@ def build_badge(b):
     clip = Vector((0.095, -(front + 0.006), top_f - 0.012))
     for sx in (1, -1):
         path = [(0.0, 0.080, 1.548), (0.055 * sx, 0.066, 1.548), (0.090 * sx, 0.010, 1.540), (0.088 * sx, -0.060, 1.515),
-                (0.072 * sx, -0.100, top_f + 0.022), (0.070 * sx + (0.095 - 0.070 * sx) * 0.4, -(F0_F + 0.07), top_f + 0.006),
+                (0.072 * sx, -0.100, top_f + 0.022), (0.070 * sx + (0.095 - 0.070 * sx) * 0.4, -(F0_F + DF * 0.5), top_f + 0.006),
                 (0.070 * sx + (0.095 - 0.070 * sx) * 0.8, -(front - 0.004), top_f + 0.005), tuple(clip + Vector((0, 0, 0.014)))]
         nrm = [(0, 1, 0.6), (0.6 * sx, 0.6, 1), (1 * sx, 0, 0.6), (0.6 * sx, -0.6, 0.8), (0.2 * sx, -0.3, 1), (0, 0, 1), (0, -0.2, 1), (0, -1, 0)]
         b.ribbon(path, nrm, 0.014, 0.0025, lw, R_LANYARD)

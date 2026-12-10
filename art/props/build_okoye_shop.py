@@ -428,6 +428,7 @@ def paint(path):
     rect(P, 34, 50, 62, 62, '#5a7484')
     rect(P, 34, 50, 62, 54, '#3a5a46')
     text(P, 38, 48, 'NOV', '#7a2a1e')
+    text(P, 46, 61, '2017', '#e4e0d0')   # Phase 8: the year, on a prop (never in dialogue)
     for i in range(7):
         for j in range(5):
             dx, dy = 34 + i * 4, 34 + j * 3

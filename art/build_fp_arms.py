@@ -1084,9 +1084,9 @@ def phone_hand(screen_at, tilt=0.0):
 # SM_Apt_HungSuit (art/props/build_hung_suit.py: keep in step), in its hook's frame (x its side, y up,
 # z its front): the chest unit's centre, its turn on the hook (degrees about the vertical), and
 # the hook seen from the chest unit's centre
-HUNG_SUIT_CHEST_FRAME = (0.0, -0.40, 0.1675)
+HUNG_SUIT_CHEST_FRAME = (0.0, -0.40, 0.026)   # Phase 8: the 2017 flat panel (f0 0.012 + half its 28 mm slab)
 HUNG_SUIT_TURN = -5.0
-HUNG_SUIT_HOOK = (0.0, 0.40, -0.1675)
+HUNG_SUIT_HOOK = (0.0, 0.40, -0.026)
 
 
 def _suit_turn(v):
@@ -1175,7 +1175,7 @@ def adult_takes():
     def suit_hand(sx):
         # Phase 8 (the owner: "the hands are upside down when you can see them"): the backs of the hands out
         # and up, the palms in on the flanks (they came in under it palm-up, cupped)
-        return H(suit_grip(sx * 0.19, -0.06, 0.14), suit_dir((sx * -0.25, 0.1, -1)), suit_dir((sx * 0.8, 0.55, 0.25)), pole=(sx, -0.5, -0.6),
+        return H(suit_grip(sx * 0.19, -0.06, 0.075), suit_dir((sx * -0.25, 0.1, -1)), suit_dir((sx * 0.8, 0.55, 0.25)), pole=(sx, -0.5, -0.6),
                  curl=(0.6, 0.7, 0.8, 0.9), thumb=(0.7, 1.0, 0.45))
     g_r, g_l = suit_hand(1), suit_hand(-1)
     open_r = H((0.25, 0.30, -0.06), (-0.1, 1, -0.15), (0.6, -0.3, 0.75), pole=(1, -0.6, -0.4), curl=(0.2, 0.25, 0.3, 0.35), thumb=(0.1, 0.35, 0.1))

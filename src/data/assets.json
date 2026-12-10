@@ -958,7 +958,7 @@
     },
     "model.apt.rug": { "type": "model", "src": "models/props/SM_Apt_Rug.glb", "placeholder": { "shape": "box", "size": [2, 0.01, 1.4], "color": "#6a6458" } },
     "model.apt.tv_cabinet": { "type": "model", "src": "models/props/SM_Apt_TVCabinet.glb", "placeholder": { "shape": "box", "size": [1.1, 0.5, 0.42], "color": "#6a6458" } },
-    "model.apt.crt": { "type": "model", "src": "models/props/SM_Apt_CRT.glb", "placeholder": { "shape": "box", "size": [0.6, 0.48, 0.5], "color": "#2c2c2a" } },
+    "model.apt.tv": { "type": "model", "src": "models/props/SM_Apt_TV.glb", "placeholder": { "shape": "box", "size": [0.64, 0.4, 0.2], "color": "#2c2c2a" } },
     "model.apt.workbench": { "type": "model", "src": "models/props/SM_Apt_Workbench.glb", "placeholder": { "shape": "box", "size": [1.4, 0.76, 0.6], "color": "#6a6458" } },
     "model.apt.desk_lamp": { "type": "model", "src": "models/props/SM_Apt_DeskLamp.glb", "placeholder": { "shape": "box", "size": [0.4, 0.45, 0.16], "color": "#6a6458" } },
     "model.apt.stool": { "type": "model", "src": "models/props/SM_Apt_Stool.glb", "placeholder": { "shape": "box", "size": [0.36, 0.64, 0.36], "color": "#6a6458" } },

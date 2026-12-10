@@ -30,22 +30,26 @@ export const SUIT_ASSETS: readonly string[] = [SUIT_AUDIO.hum, SUIT_AUDIO.on, SU
 const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
 
 /**
- * SuitOverlay (`ctx.suit`): Leah's own distortion suit, the boxy screen of static strapped to
- * her chest. When it is on she sees the top of it at the bottom of her view and hears its hum.
+ * SuitOverlay (`ctx.suit`): Leah's own distortion suit, the screen of static strapped to her
+ * chest: since Phase 8 (the demo from 1.1 on is 2017) a Halcyon flat panel, as every citizen's
+ * (art/lib/peoplekit.py SUIT_ERA). When it is on she sees the top of it at the bottom of her
+ * view and hears its hum.
  *
- * Picture (postShader suitBand, drawn into the 320x240 picture before the 15-bit dither, so
- * the tape and the tube treat it like everything else she sees): a dark plastic box whose top
- * edge bows with the glass, a 15 Hz static picture with a rolling sync bar and a sheen on the
- * curved glass, its cold light spilling up onto the bottom of the world. Looking down raises it
- * into view, looking up drops it out. It is only drawn through her own eyes: a cutscene's
- * camera or a framed shot (any `ctx.activeCamera` other than the player's) slides it away.
+ * Picture (postShader suitBand, laid out on the 320x240 design grid and drawn in the one post
+ * pass, so the film grain treats it like everything else she sees): the thin edge of the panel
+ * (a straight-edged slab with tight corners: the satin top of its casing, a hairline gloss
+ * bezel), flat glass with a 15 Hz static picture, a rolling sync bar and one straight glare
+ * line (no tube curvature), its cold light spilling up onto the bottom of the world. Looking
+ * down raises it into view, looking up drops it out. It is only drawn through her own eyes: a
+ * cutscene's camera or a framed shot (any `ctx.activeCamera` other than the player's) slides it
+ * away.
  *
  * Sound: `sfx.suit.hum` (a cheap screen's 60 Hz buzz, mostly low so an eater's static climbs out
  * over it; dry: no room send), its level the scene's strength (SUIT.humVolume at 1), its pitch
  * and level rising with the nearest eater.
  *
  * API:
- *  - `switchOn({ auto, instant })` / `switchOff()` / `isOn`: power (the tube opens from a line; `auto`:
+ *  - `switchOn({ auto, instant })` / `switchOff()` / `isOn`: power (the backlight comes up behind the picture; `auto`:
  *    it switched itself on, two false starts first; `sfx.suit.on` / `sfx.suit.off`, captioned;
  *    `instant`: already on, for a restore: full power, silent, uncaptioned). After a real switch-on
  *    the picture's "first light": up at SUIT.firstLightLevel (or the strength, if higher) and eased

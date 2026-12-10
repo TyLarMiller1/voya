@@ -6,8 +6,8 @@ import * as THREE from 'three';
  *
  *  1. develop   (per tap) exposure, ACES filmic tone mapping of the linear HDR scene, sRGB,
  *               the player's brightness, the split-tone grade (cold shadows), desaturate.
- *  2. suit      Leah's own suit screen (SuitOverlay, `uSuit*`): the top edge of the boxy CRT
- *               strapped to her chest, at the bottom of her view (suitBand), laid out on a
+ *  2. suit      Leah's own suit screen (SuitOverlay, `uSuit*`): the top edge of the 2017 flat
+ *               panel strapped to her chest, at the bottom of her view (suitBand), laid out on a
  *               320x240 design grid whatever the display's size. Off (uSuit 0): one branch.
  *  3. tape      only when a scene asks (uTapeDamage, a damage beat): wobble, per-line jitter,
  *               head-switching rows, a tracking band, dropouts. At rest the picture is still.
@@ -158,32 +158,34 @@ float shash(vec2 p) {
   return fract((p3.x + p3.y) * p3.z);
 }
 
-// Leah's suit screen: the top of the boxy CRT strapped to her chest, at the bottom of her
-// view. In design pixels (cell: x 0..320, y 0 = bottom, continuous: its edges are sharp at the
-// display's resolution; its static is cells of the grid). Its casing is a dark plastic box
-// whose top edge bows a little (the glass's curvature, seen from just above) with rounded
-// corners; inside a 3-4 px bezel the glass shows 15 Hz static in chunky cells, a dark sync
-// bar rolling up it, a faint sheen across the curved glass; it spills a cold flicker of light
-// up onto the bottom of the world. Looking down raises it into view and widens it (closer to
-// the eye); looking up drops it out. An eater near (uSuitThreat) rolls it faster, tears its
-// lines and lets static creep up the edges of her view. Display-referred colour (stage 1).
+// Leah's suit screen (Phase 8, the 2017 Halcyon panel): the top of the slim flat panel strapped
+// to her chest, at the bottom of her view. In design pixels (cell: x 0..320, y 0 = bottom,
+// continuous: its edges are sharp at the display's resolution; its static is cells of the
+// grid). A straight-edged slab with tight corners: the satin top edge of its casing (a couple
+// of pixels: the panel is thin), a hairline gloss bezel, then flat glass showing 15 Hz static in
+// chunky cells, a dark sync bar rolling up it and a straight glare line across it (no tube
+// curvature: evenly lit corner to corner); it spills a cold flicker of light up onto the
+// bottom of the world. Looking down raises it into view and widens it (closer to the eye);
+// looking up drops it out. An eater near (uSuitThreat) rolls it faster, tears its lines and
+// lets static creep up the edges of her view. Power: the backlight comes up behind the
+// picture (no tube opening from a line). Display-referred colour (stage 1).
 vec3 suitBand(vec3 c, vec2 cell) {
   float H = SUIT_GRID.y;
   float u = cell.x / SUIT_GRID.x * 2.0 - 1.0;
   float look = clamp(uSuitLook, -1.0, 1.0);
   float down = max(look, 0.0);
-  float hw = 0.80 + 0.17 * down;                       // half-width of the box, in u
+  float hw = 0.80 + 0.17 * down;                       // half-width of the panel, in u
   float au = abs(u);
-  float slip = uSuitFlick * (shash(vec2(floor(uSuitTime * 30.0), 5.0)) - 0.3) * 3.0;   // vertical hold slip
-  // at level pitch the glass shows ~20 px under the bezel: enough for the sync bar and the sheen to read
+  float slip = uSuitFlick * (shash(vec2(floor(uSuitTime * 30.0), 5.0)) - 0.3) * 3.0;   // the picture jumps a line or two
+  // at level pitch the glass shows ~20 px under the bezel: enough for the sync bar and the glare to read
   float top0 = (H * (0.094 + 0.24 * down - 0.12 * max(-look, 0.0)) + slip) * uSuit;
-  float rc = 0.14;                                     // corner radius, in u
+  float rc = 0.035;                                    // corner radius, in u: a machined corner
   float k = max(0.0, (au - (hw - rc)) / rc);
-  float drop = H * 0.05 * (1.0 - sqrt(max(0.0, 1.0 - k * k)));
-  float top = top0 + H * 0.012 * (1.0 - (u / hw) * (u / hw)) - drop;
+  float drop = H * 0.014 * (1.0 - sqrt(max(0.0, 1.0 - k * k)));
+  float top = top0 - drop;                             // a straight top edge: flat glass
   float inBox = step(au, hw) * step(cell.y, top);
   float lev = uSuitLevel * uSuitPower;
-  // light from the glass up onto the world just above the box (cold, flickering with the static)
+  // light from the glass up onto the world just above the panel (cold, flickering with the static)
   // the spill breathes with the 15 Hz picture; REDUCE FLASHING (uCalm) keeps it nearly steady
   float spillN = mix(0.75 + 0.5 * shash(vec2(floor(uSuitTime * 15.0), 3.0)), 1.0, 0.75 * uCalm);
   float above = max(cell.y - top, 0.0);
@@ -197,14 +199,21 @@ vec3 suitBand(vec3 c, vec2 cell) {
     c = mix(c, vec3(en * en) * vec3(0.85, 0.9, 0.95), edge * th * 0.45 * (1.0 - inBox) * lev);
   }
   if (inBox < 0.5) return c;
-  // the casing: dark scuffed plastic; its rim catches a little light; lit from the glass inside
-  float bz = 3.5 + 1.5 * down;                         // bezel thickness, px
+  // the casing: the slab's top edge (satin plastic, seen from just above: thicker as she looks
+  // down on it), then a hairline of gloss-black bezel; both lit a little by the glass
+  float edgeTop = 2.2 + 1.6 * down;                    // the slab's top face, px
+  float bz = edgeTop + 1.4 + 0.5 * down;               // ... plus the bezel
   float bzu = bz * 2.0 / SUIT_GRID.x;
-  float edgeDist = min(top - cell.y, (hw - au) * SUIT_GRID.x * 0.5);
-  vec3 casing = vec3(0.052, 0.050, 0.047) * (0.85 + 0.3 * shash(floor(cell)));
-  casing += vec3(0.10, 0.10, 0.09) * step(edgeDist, 1.0);          // the rim
-  casing += vec3(0.30, 0.36, 0.42) * lev * 0.12 * smoothstep(bz, 1.0, edgeDist) * spillN;
-  if (edgeDist < bz) return casing;
+  float dTop = top - cell.y;
+  float dSide = (hw - au) * SUIT_GRID.x * 0.5;
+  float edgeDist = min(dTop, dSide + edgeTop);         // the side bezels are the hairline only
+  if (edgeDist < bz) {
+    vec3 casing = vec3(0.085, 0.086, 0.088) * (0.92 + 0.16 * shash(floor(cell * vec2(0.25, 1.0))));   // satin, brushed along its length
+    casing += vec3(0.11, 0.115, 0.12) * step(dTop, 0.9);                    // the back edge catches the light
+    if (edgeDist >= edgeTop) casing = vec3(0.016, 0.017, 0.019) + vec3(0.05, 0.055, 0.06) * step(edgeDist, edgeTop + 0.6);   // gloss bezel, its lip
+    casing += vec3(0.30, 0.36, 0.42) * lev * 0.10 * smoothstep(0.0, bz, edgeDist) * spillN;
+    return casing;
+  }
   // the glass: glass-local y 0 at the frame bottom .. 1 at the bezel
   float gy = clamp(cell.y / max(top - bz, 1.0), 0.0, 1.0);
   float gx = u / max(hw - bzu, 0.05);
@@ -220,16 +229,15 @@ vec3 suitBand(vec3 c, vec2 cell) {
   float roll = fract(cell.y / 38.0 - uSuitTime * (0.45 + 1.6 * uSuitThreat));
   v *= 1.0 - 0.6 * smoothstep(0.16, 0.0, abs(roll - 0.5));
   v *= 0.9 + 0.1 * sin(cell.y * 0.21 + uSuitTime * 2.3);
-  // power: the picture opens from a bright line across the middle of the glass
-  float half_ = abs(gy - 0.55);
-  float open = smoothstep(uSuitPower * 0.6 + 0.01, uSuitPower * 0.6 - 0.02, half_);
-  float line = (1.0 - uSuitPower) * smoothstep(0.035, 0.0, abs(half_ - uSuitPower * 0.6)) * step(0.02, uSuitPower);
-  // curved glass: darker toward its edges; a faint sheen across it
-  float vig = 1.0 - 0.45 * pow(abs(gx), 4.0) - 0.25 * (1.0 - gy) * (1.0 - gy);
-  float sheen = smoothstep(0.07, 0.0, abs(gx * 0.35 + gy * 0.9 - 0.62)) * 0.06;
-  vec3 glass = vec3(0.022, 0.026, 0.03);
+  // power: the backlight comes up behind the picture (a grey bloom first, the picture after it)
+  float open = smoothstep(0.25, 0.9, uSuitPower);
+  float back = smoothstep(0.02, 0.5, uSuitPower) * (1.0 - 0.75 * open);
+  // flat glass: even to its corners (a trace of backlight fall-off), one straight glare line
+  float vig = 1.0 - 0.10 * pow(abs(gx), 6.0) - 0.08 * (1.0 - gy);
+  float sheen = smoothstep(0.012, 0.0, abs(gx * 0.5 + gy * 0.22 - 0.31)) * 0.05;
+  vec3 glass = vec3(0.012, 0.014, 0.017);
   vec3 snow = vec3(v) * vec3(0.86, 0.93, 1.0) * 0.94 * uSuitLevel * (1.0 + 0.9 * uSuitFlick) * open;
-  return glass + snow * vig + vec3(0.6, 0.7, 0.8) * line * uSuitLevel + vec3(sheen);
+  return glass + snow * vig + vec3(0.20, 0.24, 0.29) * back * uSuitLevel + vec3(sheen);
 }
 
 // ACES filmic (Stephen Hill's fit of the RRT + ODT, as three.js's ACESFilmicToneMapping, with its

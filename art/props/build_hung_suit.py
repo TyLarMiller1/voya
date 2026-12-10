@@ -52,8 +52,12 @@ ROOT = os.path.dirname(os.path.dirname(HERE))
 W = {'root': 1.0}   # the builder's skin weight (a static mesh: dropped before export)
 
 # the units (her suit: art/build_leah.py SUIT, slightly larger housings on the hook read the same)
-CHEST = dict(w=0.33, h=0.245, depth=0.165, zc=-0.40, f0=0.085, tilt=-4.0, turn=-5.0)
-BACK = dict(w=0.29, h=0.215, depth=0.145, zc=-0.395, f0=-0.062, tilt=-3.0)
+# Phase 8 (2017): the units are Halcyon flat panels (peoplekit.SUIT_ERA), hung back to back under
+# the hook, 24 mm apart: the chest panel to the room, the back panel to the wall
+CHEST = dict(w=0.33, h=0.245, depth=0.165, zc=-0.40, f0=0.012, tilt=-4.0, turn=-5.0)
+BACK = dict(w=0.29, h=0.215, depth=0.145, zc=-0.395, f0=0.012, tilt=-3.0)
+CHEST['depth'] = pe.crt_depth(CHEST['w'], CHEST['depth'])
+BACK['depth'] = pe.crt_depth(BACK['w'], BACK['depth'])
 # the chest unit's centre (mid-depth) and its screen plane from the pivot (Blender: -Y out)
 CHEST_C = (0.0, -(CHEST['f0'] + CHEST['depth'] / 2), CHEST['zc'])
 CHEST_FRONT = -(CHEST['f0'] + CHEST['depth'])
@@ -72,20 +76,16 @@ def build(b):
     m0 = b.mark()
     front = pe.suit_crt(b, 1, CHEST['w'], CHEST['h'], CHEST['depth'], CHEST['zc'], CHEST['f0'], weights=W, bone='root',
                         knob=True, switch=True, tilt=CHEST['tilt'])
-    # the maker's roundel on the bezel's top-left corner, the inspection label on the flank
-    bez = (CHEST['w'] - CHEST['w'] * pe.GLASS[0]) / 4
-    pe.sticker(b, front.front + front.a * -(CHEST['w'] / 2 - bez * 1.7) + front.up * (CHEST['h'] / 2 - bez * 1.7), front.d, 0.036, 'halcyon', 8, w=W)
-    fl = front.front - front.d * (CHEST['depth'] * 0.22) + front.a * (CHEST['w'] / 2 + 0.0004) - front.up * 0.03
-    pe.sticker(b, fl, front.a, 0.034, 'label', 90, w=W)
-    # three vent slots on the other flank
-    for k in range(3):
-        c = front.front - front.d * (CHEST['depth'] * 0.3) - front.a * (CHEST['w'] / 2 + 0.001) + front.up * (-0.03 + k * 0.026)
-        b.box(c, (0.003, 0.07, 0.01), W, pe.sub(pe.R_METAL, 0.0, 0.0, 0.25, 1.0), rot=Matrix((front.a, -front.d, front.up)).transposed())
+    # the maker's roundel and the inspection label on the chin's ends (the wordmark is moulded between them)
+    cs = pe.chin_size(dict(hf=CHEST['h']))
+    cz = -(CHEST['h'] / 2) + cs / 2 + 0.003
+    pe.sticker(b, front.front + front.a * -(CHEST['w'] * 0.40) + front.up * cz, front.d, cs, 'halcyon', 8, w=W)
+    pe.sticker(b, front.front + front.a * (CHEST['w'] * 0.40) + front.up * cz, front.d, cs, 'label', 0, w=W)
     turned(b, m0, CHEST_C, CHEST['turn'])
     back = pe.suit_crt(b, -1, BACK['w'], BACK['h'], BACK['depth'], BACK['zc'], BACK['f0'], weights=W, bone='root', knob=False,
                        tilt=BACK['tilt'])
     # the back unit's glass (to the wall, dead): a dark pane in its bezel, part of the mesh
-    gc = back.front - back.d * (0.010 * back.scale)
+    gc = back.front + back.up * back.glass_up - back.d * (0.003 * back.scale)
     gw, gh = back.glass_w / 2, back.glass_h / 2
     ids = [b.vert(gc + back.a * x + back.up * y, W) for x, y in ((-gw, -gh), (gw, -gh), (gw, gh), (-gw, gh))]
     uvs = [b.uv(pe.R_CAP, u, v) for u, v in ((0, 0), (1, 0), (1, 1), (0, 1))]
@@ -97,7 +97,7 @@ def build(b):
     top_f = CHEST['zc'] + CHEST['h'] / 2
     top_b = BACK['zc'] + BACK['h'] / 2
     yf = -(CHEST['f0'] + CHEST['depth'] * 0.45)   # over the chest unit's middle
-    yb = -(BACK['f0']) + BACK['depth'] * 0.45     # over the back unit's middle
+    yb = BACK['f0'] + BACK['depth'] * 0.45        # over the back unit's middle
     # --- the carry loop: from the chest unit's top, up over the hook, down to the back unit's
     loop = [(0.0, yf, top_f - 0.004), (0.0, yf * 0.55, top_f + 0.11), (0.0, -0.022, -0.035), (0.0, -0.008, 0.004),
             (0.0, 0.008, 0.004), (0.0, 0.022, -0.035), (0.0, yb * 0.55, top_b + 0.11), (0.0, yb, top_b - 0.004)]

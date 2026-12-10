@@ -406,7 +406,9 @@ def paint_props(path):
     R = p.reg(P_CALENDAR)
     R[17:31, 2:30] = p.hex('#4a6a8a')
     R[17:22, 2:30] = p.hex('#6a7a5a')
-    R[19:29, 15:17] = p.hex('#c8c0b0')
+    R[19:29, 24:26] = p.hex('#c8c0b0')
+    for i, ch in enumerate('1999'):   # Phase 8: the prologue's year, on a prop (never in dialogue)
+        glyph(R, ch, 3 + i * 4, 3, p.hex('#e8e4d4'))
     for gy in range(5):
         for gx in range(7):
             x, y = 2 + gx * 4, 2 + gy * 3
@@ -528,6 +530,7 @@ F3 = {
     'L': ['100', '100', '100', '100', '111'], 'E': ['111', '100', '110', '100', '111'], 'A': ['010', '101', '111', '101', '101'],
     'H': ['101', '101', '111', '101', '101'], '5': ['111', '100', '110', '001', '110'], '6': ['011', '100', '111', '101', '111'],
     '7': ['111', '001', '010', '010', '010'], '8': ['111', '101', '111', '101', '111'], '9': ['111', '101', '111', '001', '110'],
+    '1': ['010', '110', '010', '010', '111'],
 }
 
 
@@ -1196,7 +1199,10 @@ def fridge(mat, coll):
 
 def calendar(mat, coll):
     m = pk.PMesh(atlas=N, density=400)
-    m.box((0, 0, 0.0), (0.3, 0.006, 0.42), P_CALENDAR, by_size=False)
+    m.box((0, 0, 0.0), (0.3, 0.006, 0.42), P_CALENDAR, by_size=False, skip=('-y',))
+    # the printed face, upright (a box face runs the atlas along its longer edge: the photo and
+    # the year stood on their side)
+    m.quad([Vector((-0.15, -0.003, -0.21)), Vector((0.15, -0.003, -0.21)), Vector((0.15, -0.003, 0.21)), Vector((-0.15, -0.003, 0.21))], P_CALENDAR)
     m.box((0, -0.005, 0.22), (0.006, 0.006, 0.01), P_METAL)
     ob = m.to_object('SM_Flat_Calendar', mat, coll)
     cols = pk.ucx('SM_Flat_Calendar', [((0, 0, 0.0), (0.3, 0.01, 0.42))], coll)

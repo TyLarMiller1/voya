@@ -256,7 +256,7 @@
         {"asset": "model.apt.coffee_table", "pos": [-2, 0, -0.1], "rotY": 90},
         {"asset": "model.apt.table_clutter", "pos": [-2, 0.42, -0.1], "rotY": 90, "collide": false},
         {"asset": "model.apt.tv_cabinet", "pos": [-2.79, 0, -0.1], "rotY": 90},
-        {"asset": "model.apt.crt", "pos": [-2.76, 0.5, -0.1], "rotY": 90, "emit": "tv"},
+        {"asset": "model.apt.tv", "pos": [-2.76, 0.5, -0.1], "rotY": 90, "emit": "tv"},
         {"asset": "model.apt.bookshelf", "pos": [-2.85, 0, 1.4], "rotY": 90},
         {"asset": "model.apt.workbench", "pos": [-2.25, 0, -2.1]},
         {"asset": "model.apt.desk_lamp", "pos": [-2.8, 0.76, -2.2], "collide": false, "emit": "bulb"},
