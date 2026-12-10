@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 import { BaseScene, cellOf } from '../core/BaseScene';
-import { MAIN_STREET_PORTALS, MAIN_STREET_ZONES, PY, placeMainStreet } from './blocks/mainStreet';
+import { MAIN_STREET_PORTALS, MAIN_STREET_STAND, MAIN_STREET_ZONES, PY, placeMainStreet } from './blocks/mainStreet';
+import { CityLife } from './blocks/cityLife';
+import { stripBeyond, stripUnseen } from './blocks/stripHidden';
 import { CB_MAXX, CB_MAXY, CB_MAXZ, CB_MINX, CB_MINY, CB_MINZ, CULL_STRIDE, ViewCuller, personRecord } from './blocks/viewCull';
 import { ThreatPresence } from './shared/ThreatPresence';
 import { sideStepOffset } from './blocks/walkerStep';
@@ -482,7 +484,7 @@ const L_HER = 0, L_BX = 1, L_BZ = 2, L_NX = 3, L_NZ = 4, L_TX = 5, L_TZ = 6, L_X
 
 export default class WalkToWork extends BaseScene {
   readonly assets = [
-    ...this.setAssets('main_street'),
+    ...this.setAssets('main_street', 'main_street_life'),
     'model.figure', 'model.leah', ...this.citizenModels(),
     'amb.street.wind', 'amb.street.wires', 'amb.street.traffic', 'amb.street.pa', 'sfx.bird.chirp', 'sfx.door.shut', 'sfx.shop.latch', 'sfx.cine.tone',
     'sfx.static.citizen', 'sfx.static.suit', 'sfx.footstep.concrete', 'sfx.footstep.water', 'sfx.voice.murmur',
@@ -496,6 +498,8 @@ export default class WalkToWork extends BaseScene {
   /** Triangles dropped by stripHidden at load (debug). */
   stripped = 0;
   private culler!: ViewCuller;
+  /** The lived-in layer's moving parts (the ROOMS sign, steam, the watchers at the windows). */
+  private life!: CityLife;
   private t = 0;
   /** Solid boxes a walker keeps clear of (not walkable, not puddles), found once after load. */
   private solids: BoxCollider[] = [];
@@ -602,13 +606,6 @@ export default class WalkToWork extends BaseScene {
         this.batches.push(b);
       }
     }
-    // the cull records (ViewCuller CB_* slots): one Float64Array for every batch, tested per frame
-    this.batchRec = new Float64Array(this.batches.length * CULL_STRIDE);
-    for (let i = 0; i < this.batches.length; i++) {
-      const b = this.batches[i];
-      this.culler.writeRecord(this.batchRec, i * CULL_STRIDE, b, b.minY, b.maxY);
-    }
-
     // faces nobody can see (party walls, backs and sides pressed into a neighbour's mass)
     // are dropped from the batches: about a fifth of the block's triangles
     const volumes = this.collision.boxes.filter((b) => b.max.y - b.min.y > 8 && (b.max.x - b.min.x) * (b.max.z - b.min.z) > 20);
@@ -620,6 +617,61 @@ export default class WalkToWork extends BaseScene {
         b.mesh.geometry = geo;
       }
       this.stripped += before - geo.getAttribute('position').count / 3;
+    }
+    // then the faces turned away from everywhere the eye can be (stripUnseen: the cull zones'
+    // stand rects from a crouch to over her head; the storefront cutscene's cameras are inside them) and
+    // what lies wholly past the fog from all of it (stripBeyond): the room the lived-in layer needs
+    const eyes: number[] = [];
+    for (const r of MAIN_STREET_STAND) for (const x of [r.minX, r.maxX]) for (const zz of [r.minZ, r.maxZ]) for (const y of [EYE_LOW, EYE_HIGH]) eyes.push(x, y, zz);
+    const within = (x: number, z: number) => zoneDistance(x, z) <= fogFar;
+    for (const b of this.batches) {
+      const before = b.mesh.geometry.getAttribute('position').count / 3;
+      let geo = b.mesh.geometry;
+      if (!b.mesh.name.endsWith(':cut')) geo = stripUnseen(geo, eyes);
+      const near = stripBeyond(geo, within);
+      if (near !== geo && geo !== b.mesh.geometry) geo.dispose();
+      geo = near;
+      if (geo !== b.mesh.geometry) {
+        b.mesh.geometry.dispose();
+        b.mesh.geometry = geo;
+      }
+      this.stripped += before - geo.getAttribute('position').count / 3;
+    }
+
+    // the lived-in layer (sets.json main_street_life, blocks/cityLife.ts): boards, washing, cables,
+    // posters, litter, the shops' displays, the people at the windows; one group a street (her
+    // street, Main): the whole layer is ~3.5k triangles, and a batch per cell cost ~30 draw calls a view
+    this.life = new CityLife({ night: false, own: (m) => this.own(m) });
+    const lifeSet = ctx.data.sets?.sets.main_street_life;
+    const lifeRows = this.setPlacements('main_street_life');
+    const onMain = (p: { pos: number[] }) => p.pos[2] < MAIN_STREET_STAND[0].minZ;
+    const groups = [new Set<number>(), new Set<number>()];
+    for (let i = 0; i < lifeRows.length; i++) groups[onMain(lifeRows[i]) ? 0 : 1].add(i);
+    for (const list of groups) {
+      this.placeSet('main_street_life', { filter: (_p, i) => list.has(i), emit: this.life.emit, each: this.life.take });
+      for (const mesh of this.flushProps()) {
+        // the cards (posters, litter, runs: the alpha-tested batch) throw no shadow: one shadow draw less a cell
+        if (mesh.name.endsWith(':cut')) mesh.castShadow = false;
+        else {
+          const seen = stripUnseen(mesh.geometry, eyes);
+          if (seen !== mesh.geometry) {
+            mesh.geometry.dispose();
+            mesh.geometry = seen;
+          }
+        }
+        mesh.geometry.computeBoundingBox();
+        _box.copy(mesh.geometry.boundingBox!);
+        const b: Batch = { mesh, minX: _box.min.x, maxX: _box.max.x, minZ: _box.min.z, maxZ: _box.max.z, minY: _box.min.y, maxY: _box.max.y, home: 0 };
+        b.home = this.culler.homeMask(b);
+        this.batches.push(b);
+      }
+    }
+    this.life.finish(this.scene, lifeSet?.glows ?? [], (m, geo) => this.ownGeometry(m, geo), (id) => ctx.assets.getTexture(id));
+    // the cull records (ViewCuller CB_* slots): one Float64Array for every batch, tested per frame
+    this.batchRec = new Float64Array(this.batches.length * CULL_STRIDE);
+    for (let i = 0; i < this.batches.length; i++) {
+      const b = this.batches[i];
+      this.culler.writeRecord(this.batchRec, i * CULL_STRIDE, b, b.minY, b.maxY);
     }
 
     // (puddles are water underfoot: each puddle row's `water` put a film-thin collider exactly under it)
@@ -653,12 +705,18 @@ export default class WalkToWork extends BaseScene {
 
     // citizens
     for (const c of this.citizens()) this.walkers.push(this.makeWalker(c));
+    const standTake = new Map<string, string>();
+    for (const id of this.castIds()) {
+      const c = this.castMember(id);
+      if (c?.mark && c.takes?.idle) standTake.set(c.mark, c.takes.idle);
+    }
     for (const name of this.standerMarks()) {
       const st = this.mark(name);
       const sp = st.pos;
       const obj = this.addModel(st.def?.model ?? 'model.citizen.b', sp, st.yaw, { name });
-      // each at its own point in the breath, never two in step
-      this.playIdle(obj, undefined, 1.3 + 0.83 * this.standers.length);
+      // each at its own point in the breath, never two in step; what they do there is their cast
+      // row's `idle` take (scenes.json 1_1b cast: waiting in the bus queue, sat on its bench)
+      this.playIdle(obj, standTake.get(name), 1.3 + 0.83 * this.standers.length);
       this.standers.push({ obj, pos: new THREE.Vector3(sp[0], sp[1] + 0.95, sp[2]), sound: null });
       this.solids.push(this.collision.addBox({ min: new THREE.Vector3(sp[0] - 0.3, sp[1], sp[2] - 0.3), max: new THREE.Vector3(sp[0] + 0.3, sp[1] + 1.85, sp[2] + 0.3), soft: true, name }));
     }
@@ -832,6 +890,7 @@ export default class WalkToWork extends BaseScene {
     this.updateFigure(ctx, playing);
     this.updateWalkers(dt, ctx);
     this.updateAmbience(ctx);
+    this.life.update(dt, !!ctx.settings.get('reduceFlashing'));
   }
 
   /** Cull on the pose this frame draws (after the player and any cutscene camera moved). */
@@ -1443,6 +1502,22 @@ function circleHits(b: BoxCollider, x: number, z: number, r: number): boolean {
 const HIDDEN_PROBE = 0.1;
 /** Faces this close inside a building box's side are its facade's recesses (sash windows 0.14 m, shop glass and doorways behind pilasters up to ~1.2 m): never stripped (m). */
 const RECESS_KEEP = 1.5;
+/** The eye's height range for stripUnseen (m, world): a crouch to over a standing head on the footway. */
+const EYE_LOW = 0.5;
+const EYE_HIGH = 3.0;
+
+/** How far (x, z) is from the nearest stand rect (0 inside one): everywhere the eye can be. */
+function zoneDistance(x: number, z: number): number {
+  let best = Infinity;
+  for (let k = 0; k < MAIN_STREET_STAND.length; k++) {
+    const r = MAIN_STREET_STAND[k];
+    const dx = Math.max(r.minX - x, 0, x - r.maxX);
+    const dz = Math.max(r.minZ - z, 0, z - r.maxZ);
+    best = Math.min(best, Math.hypot(dx, dz));
+  }
+  return best;
+}
+
 function stripHidden(geo: THREE.BufferGeometry, volumes: BoxCollider[]): THREE.BufferGeometry {
   if (geo.index) return geo;
   const pos = geo.getAttribute('position');

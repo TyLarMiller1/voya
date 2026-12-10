@@ -1,4 +1,7 @@
 Name,Scene,Character,Model,Mark,Light,Takes,Flag,BodyHalfWidthCm,BodyHeightCm,HeadHeightCm,Turn,Seed,Traits,HasScreen,ScreenGain,ScreenTint,Note
+1_1b__bus_f,1_1b,bus_f,model.citizen.f,citizen_bus,,"(""idle=A_Citizen_Wait"")",,0,0,0,1,0,(),False,1,#ffffff,"the one at the bus stop: waits, looks down the road for it"
+1_1b__queue_d,1_1b,queue_d,model.citizen.d,citizen_queue,,"(""idle=A_Citizen_Wait"")",,0,0,0,1,0,(),False,1,#ffffff,behind her in the queue
+1_1b__bench_e,1_1b,bench_e,model.citizen.e,citizen_bench,,"(""idle=A_Citizen_SitStep"")",,0,0,0,1,0,(),False,1,#ffffff,on the bench
 1_2__okoye,1_2,okoye,model.okoye,okoye,okoye,(),,0,0,0,1,0,(),False,1,#ffffff,"behind his counter (mark okoye); his screens on, turned well down"
 1_4__june,1_4,june,model.june,june,june,"(""base=A_June_Idle"",""talk=A_June_Talk"",""talk2=A_June_Talk2"")",1_4_june_hi,17,108,92,1,0,(),False,1,#ffffff,"Peter's daughter, on the rug: plays hide-and-seek (peterHome/hideAndSeek.ts)"
 1_4__milo,1_4,milo,model.milo,milo,milo,"(""base=A_Milo_Idle"",""talk=A_Milo_Talk"",""talk2=A_Milo_Talk2"")",1_4_milo_hi,19,128,112,1,1.7,"(""gaze"")",False,1,#ffffff,"Peter's son, half-turned from the TV (watches his mark's gaze point)"
@@ -8,6 +11,12 @@ Name,Scene,Character,Model,Mark,Light,Takes,Flag,BodyHalfWidthCm,BodyHeightCm,He
 1_6__leah,1_6,leah,model.leah.home,leah_couch,leah_lamp,"(""open=A_LeahHome_SitCouch"")",,0,0,0,1,0,(),False,1,#ffffff,"several nights later: on the edge of the couch by the lamp, elbows on her knees, the mug on the table empty (the opening's first shot)"
 2_1__dana,2_1,dana,model.dana,dana_couch,dana_window,"(""base=A_Dana_SitCouch"")",,0,0,152,1,3.1,(),False,1,#ffffff,"Dana on the couch, apron off (2.1: script.md 'Dana on the couch')"
 2_1__rep,2_1,rep,model.halcyon_rep,rep_seat,rep_window,"(""base=A_HalcyonRep_SitStep"")",,0,0,166,1,5.3,(),True,0.6,#dfe6e4,"the Halcyon Rep (SK_HalcyonRep, art/build_citizens.py variant rep): spotless grey suit, his screen a soft, even white (no static)"
+2_2__citizen_wait_a,2_2,citizen_wait_a,model.citizen.a,citizen_wait_a,,"(""idle=A_Citizen_Wait"")",,0,0,0,1,0,(),False,1,#ffffff,
+2_2__citizen_wait_b,2_2,citizen_wait_b,model.citizen.b,citizen_wait_b,,"(""idle=A_Citizen_Wait"")",,0,0,0,1,0,(),False,1,#ffffff,
+2_2__citizen_still_c,2_2,citizen_still_c,model.citizen.c,citizen_still_c,,"(""idle=A_Citizen_Idle"")",,0,0,0,1,0,(),False,1,#ffffff,
+2_2__citizen_wait_f,2_2,citizen_wait_f,model.citizen.f,citizen_wait_f,,"(""idle=A_Citizen_Wait"")",,0,0,0,1,0,(),False,1,#ffffff,
+2_2__citizen_still_d,2_2,citizen_still_d,model.citizen.d,citizen_still_d,,"(""idle=A_Citizen_Idle"")",,0,0,0,1,0,(),False,1,#ffffff,
+2_2__citizen_still_e,2_2,citizen_still_e,model.citizen.e,citizen_still_e,,"(""idle=A_Citizen_Idle"")",,0,0,0,1,0,(),False,1,#ffffff,
 2_3__okoye,2_3,okoye,model.okoye,okoye_bench,okoye_bench,(),,0,0,0,1,0,(),False,1,#ffffff,"at her shoulder by the bench, the module in front of them; his screens on, turned well down"
 2_4__leah,2_4,leah,model.leah.home,,leah_lamp,"(""open=A_LeahHome_HoldSelf"")",,0,0,0,1,0,(),False,1,#ffffff,"Leah at home, two weeks on: the opening's body where she stands (the spawn), arms folded across her middle"
 2_5b__okoye,2_5b,okoye,model.okoye,okoye,okoye,(),,0,0,0,1,0,(),False,1,#ffffff,"behind his counter, the morning after the call"

@@ -9,7 +9,8 @@ import type { ViewPortal, ViewZone } from './blocks/viewCull';
 import { buildingVolumes, stripHidden, stripUnseen } from './blocks/stripHidden';
 import { staticBreath } from './apartmentNight/screenBleed';
 import { SUIT_ASSETS } from '../suit/SuitOverlay';
-import { routeKeep, suitPose, type SuitPose } from './route/petersRouteLogic';
+import { lifeKeep, routeKeep, suitPose, type SuitPose } from './route/petersRouteLogic';
+import { CityLife, lifeCells } from './blocks/cityLife';
 
 /**
  * 2.2 Peter's Route (script.md 2.2). Day, flat grey tension: Leah walks the way home Peter
@@ -88,7 +89,8 @@ const DARK_GLASS = '#14181a';
 
 export default class PetersRoute extends BaseScene {
   readonly assets = [
-    ...this.setAssets('curfew_route', 'peter_route'),
+    ...this.setAssets('curfew_route', 'peter_route', 'curfew_life'),
+    'model.citizen.a', 'model.citizen.b', 'model.citizen.c', 'model.citizen.d', 'model.citizen.e', 'model.citizen.f',
     'model.prop.peter_suit_flooded', 'model.prop.memory_module', 'model.arms.leah',
     'amb.street.wind', 'amb.street.wires', 'amb.street.traffic', 'sfx.2_2.suit.static', 'sfx.drip', 'sfx.buzz.tube',
     'sfx.2_2.slosh', 'sfx.2_2.module', 'sfx.cine.tone', 'sfx.footstep.water', 'sfx.voice.murmur',
@@ -97,6 +99,11 @@ export default class PetersRoute extends BaseScene {
   ];
 
   private batches: Batch[] = [];
+  /** The lived-in layer's moving parts (steam, the watchers at the windows; the sign is dead by day). */
+  private life!: CityLife;
+  /** The street's people (scenes.json 2_2 cast on their marks): drawn inside the fog only. */
+  private people: THREE.Object3D[] = [];
+  private peopleFar = 40;
   private batchRec = new Float64Array(0);
   private culler!: ViewCuller;
   /** Triangles dropped by stripHidden / stripUnseen at load (debug, smoke). */
@@ -202,6 +209,28 @@ export default class PetersRoute extends BaseScene {
         b.mesh.geometry = geo;
       }
       this.stripped += before - geo.getAttribute('position').count / 3;
+    }
+    // the lived-in layer (sets.json curfew_life, blocks/cityLife.ts) on the fronts this scene lays
+    this.life = new CityLife({ night: false, own: (m) => this.own(m) });
+    const lifeSet = ctx.data.sets?.sets.curfew_life;
+    for (const list of lifeCells(this.setPlacements('curfew_life'), lifeSet?.cullCell ?? 12, lifeKeep)) {
+      this.placeSet('curfew_life', { filter: (_p, i) => list.has(i), emit: this.life.emit, each: this.life.take });
+      for (const mesh of this.flushProps()) {
+        if (mesh.name.endsWith(':cut')) mesh.castShadow = false;   // the cards throw no shadow
+        this.batch(mesh);
+      }
+    }
+    this.life.finish(this.scene, lifeSet?.glows ?? [], (m, geo) => this.ownGeometry(m, geo), (id) => ctx.assets.getTexture(id));
+    // the street's people: each on its mark in its cast row's take (a queue's wait, a stare), solid but soft
+    this.peopleFar = fogFar - 2.5;
+    for (const id of this.castIds()) {
+      const c = this.castMember(id);
+      if (!c?.mark) continue;
+      const mk = this.mark(c.mark);
+      const obj = this.addModel(c.model, mk.pos, mk.yaw, { name: id });
+      this.playIdle(obj, c.takes?.idle || undefined, 1.1 + 0.87 * this.people.length);
+      this.people.push(obj);
+      this.collision.addBox({ min: new THREE.Vector3(mk.pos[0] - 0.3, mk.pos[1], mk.pos[2] - 0.3), max: new THREE.Vector3(mk.pos[0] + 0.3, mk.pos[1] + 1.85, mk.pos[2] + 0.3), soft: true, name: id });
     }
     // the underpass on its own batches, out of the daylight
     this.placeSet('peter_route', { filter: (p) => p.tag === 'underpass', emit });
@@ -354,6 +383,7 @@ export default class PetersRoute extends BaseScene {
   update(dt: number, ctx: GameContext): void {
     this.teachRun(ctx, dt);
     this.t += dt;
+    this.life.update(dt, !!ctx.settings.get('reduceFlashing'));
     // a clue's push eases back
     if (this.clueUntil >= 0 && this.t >= this.clueUntil) {
       this.clueUntil = -1;
@@ -429,6 +459,10 @@ export default class PetersRoute extends BaseScene {
     c.setEyeFrom(_eye, _fwd);
     const br = this.batchRec;
     for (let i = 0; i < this.batches.length; i++) this.batches[i].mesh.visible = c.boxVisible(br, i * CULL_STRIDE);
+    for (let i = 0; i < this.people.length; i++) {
+      const o = this.people[i];
+      o.visible = Math.hypot(o.position.x - _eye.x, o.position.z - _eye.z) < this.peopleFar;
+    }
   }
 
   exit(ctx: GameContext): void {

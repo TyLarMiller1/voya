@@ -57,6 +57,22 @@ J = dict(
     ball=(0.098, -0.088, 0.022), toe=(0.10, -0.148, 0.022),
 )
 A_POSE = 30.0
+# Phase 8 (late-PS2 look, rendered sharp): the lead cast keeps its authored hands, feet and limbs (no
+# decimation to the old 3,000 budget) and ships its atlas at the painted 512 px
+CAST_BUDGET = 4600
+SHIP = 512
+
+
+def ship_faces(paths):
+    """The expression atlases at the neutral atlas's 512 px: save_expressions ships 256; its 512 source (hires/) goes out instead."""
+    import shutil
+    for dst in paths:
+        base = os.path.basename(dst)
+        src = os.path.join(pk.ROOT, 'art/textures/hires', base)
+        shutil.copyfile(src, os.path.join(pk.ROOT, 'art/textures', base))
+        shutil.copyfile(src, dst)
+    return paths
+
 SKIN = '#6e4e3c'
 
 
@@ -326,8 +342,8 @@ def paint(path):
     pk.paint_strands(Q, R_HAIR_LOCK, '#2a2220', period=7)
     pk.paint_ears_lids(Q, ear='#5a3c2e', lid='#5a3e30', lash='#140e0c')
     Q.posterize(64)
-    img = Q.save(path, f'T_{NAME}_D')
-    pk.save_expressions(Q, NAME, path)   # T_<Name>_{Sad,Smile,Fear}_D (faceExpressions.ts)
+    img = Q.save(path, f'T_{NAME}_D', ship=SHIP)
+    ship_faces(pk.save_expressions(Q, NAME, path))   # T_<Name>_{Sad,Smile,Fear}_D (faceExpressions.ts)
     return img
 
 
@@ -356,7 +372,7 @@ def main():
     meshes = [(body, ck.make_material(f'M_{NAME}', img)), (apron, ck.make_material(f'M_{NAME}_Apron', img))]
     pose = pk.idle(10.0, A_POSE, arm_in=2.5, breath=5.0, sway=0.6, head_bow=1.5, nod=0.8, neck=3.5, head_turn=1.0, elbow=7.0,
                    clav_drop=3.0, blinks=(1.2, 4.4, 8.1), lid_open=HEAD.lid_open, pelvis_shift=0.012)
-    ao, _, actions = pk.finish(NAME, 'SK_Dana.glb', meshes, HEAD, J, A_POSE, pose, 10.0, height=1.65,
+    ao, _, actions = pk.finish(NAME, 'SK_Dana.glb', meshes, HEAD, J, A_POSE, pose, 10.0, height=1.65, budget=CAST_BUDGET,
                                takes=[lambda a: at.stir(a, NAME, a_pose=A_POSE, arm_in=2.5),        # the acting takes
                                       lambda a: at.gesture(a, NAME, pose, seconds=2.6, side='l', size=0.8),
                                       # 1.4: she talks without leaving the pan: the free left hand over the stir (one loop, 4 s)

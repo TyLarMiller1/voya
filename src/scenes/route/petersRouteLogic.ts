@@ -19,6 +19,18 @@ export const UNDERPASS_X = 60;
 /** How high the hands lift the suit at the top of the turn (m). */
 export const SUIT_LIFT = 0.05;
 
+/**
+ * How far north of `ROUTE_MIN_Z` a `curfew_life` row must be to be laid in 2.2 (m): a dressing row
+ * hangs off a facade up to half its width (4 m) from the facade's pivot, so anything nearer the
+ * line may belong to a front that routeKeep left out.
+ */
+export const LIFE_MARGIN = 4;
+
+/** Which curfew_life rows (the lived-in layer over curfew_route) 2.2 lays: those whose front is certainly there. */
+export function lifeKeep(p: SetPlacement): boolean {
+  return p.pos[2] >= ROUTE_MIN_Z + LIFE_MARGIN;
+}
+
 export function routeKeep(p: SetPlacement): boolean {
   if (p.pos[2] < ROUTE_MIN_Z) return false;
   if (p.tag === 'cutler_far' && p.pos[0] > UNDERPASS_X) return false;

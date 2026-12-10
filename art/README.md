@@ -249,6 +249,17 @@ V (`sleeve_v`). Each arms model stays under 1,800 triangles (adult and home 1,74
 
 ### Citizens (`SK_Citizen_A/B/C`)
 
+Phase 8 additions: `SK_Citizen_D/E/F` (`model.citizen.d/.e/.f`: an old woman in a long grey coat,
+a gaunt man in a belted tan mac, a stocky one in an oxblood jacket and cap) are the middle-distance
+crowd at `CROWD_BUDGET` 1,990 triangles (a deeper decimation ladder than the cast's, set in the
+script, `CROWD_LADDER`); every citizen A-F also has `A_Citizen_Wait` (12 s: stood in a queue, a
+long look down the road) and `A_Citizen_SitStep` (sat on a bench, forearms on the thighs); a scene
+names the take in a `cast` row's `takes.idle` (1.1b's bus queue, 2.2's Cutler Street). The
+citizens, the Rep, the guard, Leah, Peter, Dana and Okoye ship their atlases at the painted 512 px
+(`ship=512`; the expression atlases too, `ship_faces`); Peter and Dana, seen close indoors, are not
+decimated to 3,000 any more (`CAST_BUDGET` 4,600: 3,738 and 3,590 triangles). Leah and Okoye stay
+at the kit's 2,990 because they stand in street scenes whose graphs are at the 100k cap.
+
 The crowd: three suited strangers from one script, `build_citizens.py` (variants in
 `VARIANTS`), all sharing one skeleton and one set of takes named `A_Citizen_*` so a scene
 can play any take on any of them:
@@ -466,6 +477,36 @@ npm run export:unreal
 
 `tests/curfewRoute.test.ts` runs it on a scratch copy of sets.json and fails when the output and the
 committed set differ. 2.7's chase reuses the set, marks (`route_*`) and path (`route`) as they are.
+
+#### The lived-in layer (Phase 8: `SM_Life_*`, sets `main_street_life` / `curfew_life`)
+
+`props/build_city_life.py` (propkit, ~6 s) builds thirty small pieces (`model.life.*`,
+`public/assets/models/city/SM_Life_*.glb`, FBX twins in `export/unreal/props/city/`) on two 512 px
+atlases it paints itself, `T_CityLife_D` (opaque: bag piles, relief crates, a mattress, a dumped
+set, AC units, dishes, pigeons, meter cupboards, awnings, plywood, the ROOMS blade sign) and
+`T_CityLifeCut_D` (alpha-tested cards: posters over posters, the shops' window displays, rust and
+damp runs, litter, handbills, wet newspaper, oil, weeds, washing, bunting, steam grates). Wall
+pieces pivot on the wall plane (front -Y), ground pieces at their base centre; `SM_Life_CableSpan`
+and `SM_Life_Bunting` span a 13 m street along -Y; `SM_Life_SteamGrate` carries `SOCKET_Steam`;
+`SM_Life_BladeSign` has two emit parts, `emit_steady` (R, O, M) and `emit_flicker` (the two
+letters that stutter). `ui/build_window_watchers.py` paints `T_WindowWatchers_D` (256 px, 4 x 2
+cells: people stood at their windows with their suits on, lit rooms).
+
+`sets/city_life.py` (plain Python, no Blender) writes the two sets from the base sets' facade rows:
+each facade's dressing comes from a random stream seeded by its asset and position, so a building
+both sets share wears the same boards and posters in every scene; nothing solid goes within 1 m of
+a walked line (every path, mark, spawn and trigger of 1_1b, 1_3, 2_2, 2_7). Run it after
+`curfew_route.py` or after moving a path or mark in those scenes:
+
+```
+<blender python> art/props/build_city_life.py
+<blender python> art/ui/build_window_watchers.py
+python3 art/sets/city_life.py
+npm run export:unreal
+```
+
+`tests/cityLife.test.ts` reruns it on a scratch copy and fails on any difference. The runtime side
+is `src/scenes/blocks/cityLife.ts` (the sign's stutter, the steam, the watchers' screens).
 
 `sets/depot_nine.py` (plain Python, no Blender) writes 2.6's Halcyon Depot 9 into sets.json set
 `depot_nine` (just before `curfew_route`, which stays the file's last set) from the depot kit
