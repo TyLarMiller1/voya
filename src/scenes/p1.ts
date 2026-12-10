@@ -411,6 +411,12 @@ export default class P1Scene extends FlatScene {
     breathLook: this.tuningValue('breathLook', 0.55),
     afterTvKey: this.tuningValue('afterTvKey', 0.75),
     afterSpill: this.tuningValue('afterSpill', 0.3),
+    eaterScale: this.tuningValue('eaterScale', 1.18),
+    rimLight: this.tuningValue('rimLight', 0.55),
+    rimRange: this.tuningValue('rimRange', 1.8),
+    seizeFov: this.tuningValue('seizeFov', 0.9),
+    recoilOver: this.tuningValue('recoilOver', 0.9),
+    slipperRim: this.tuningValue('slipperRim', 0.5),
     holdLeahOpen: this.tuningValue('holdLeahOpen', 106),
     lookPitch: this.tuningValue('lookPitch', 6),
   };
@@ -514,6 +520,18 @@ export default class P1Scene extends FlatScene {
   /** Leah's set's light out through the crack (the crt light once her mother's set is dead): now, and what it eases to. */
   private spill = 0;
   private spillTo = 0;
+  /** The things' own pale light (the aux light once her father's set is dead): now, and what it eases to. */
+  private rim = 0;
+  private rimTo = 0;
+  /** Whether the pale light rides on the thing that takes her father (else it stays where it was put). */
+  private rimOnEater = false;
+  /** Her mother's recoil from the seizing (s into it, -1 idle), from and to (x, z), and the way she turns (rad; NaN: left alone). */
+  private recoilT = -1;
+  private recoilFromX = 0;
+  private recoilFromZ = 0;
+  private recoilToX = 0;
+  private recoilToZ = 0;
+  private motherYawTo = NaN;
   /** The roots hauled along scenes.json p1 paths. */
   private readonly fatherPath = new RootPath();
   private readonly motherPath = new RootPath();
@@ -1337,6 +1355,12 @@ export default class P1Scene extends FlatScene {
       this.huddle.obj.rotation.set(0, 0, 0);
       this.huddle.takes.play('A_LeahYoung_Hush', 0);
       this.spillTo = this.tune.afterSpill;
+      // a little cold light along the slipper's edge, from the crack's side (the aux light, free)
+      this.auxLight.color.set('#a8c8e4');
+      this.auxLight.distance = 1.4;
+      this.auxLight.position.set(this.slipper.position.x - 0.3, 0.22, this.slipper.position.z - 0.45);
+      this.rimOnEater = false;
+      this.rim = this.rimTo = this.tune.slipperRim;
     } else if (name === 'p1.after_face') {
       // the crack from outside: her set's light on her face behind it
       this.tvKey = this.tune.afterTvKey;
@@ -1648,8 +1672,17 @@ export default class P1Scene extends FlatScene {
         break;
       case 'eater_rises':
         // something tall unfolds behind him, against the candlelight; its hum under the silence
+        // (taller than a man: its head and shoulders stand over his against the doorway)
+        this.eaterA.obj.scale.setScalar(this.tune.eaterScale);
         this.riseBehind(this.eaterA, this.father.obj, this.tune.seizeGap);
         this.humOn(this.eaterAChest, dur, this.tune.eaterHum);
+        // its own pale light comes up with it (the aux light, free since his set died): cold on its
+        // face and long arms and on the back of his head, against the warm doorway behind them
+        this.auxLight.color.set('#bcd4e6');
+        this.auxLight.distance = this.tune.rimRange;
+        this.rim = 0;
+        this.rimTo = this.tune.rimLight;
+        this.rimOnEater = true;
         this.pull(dur);
         break;
       case 'seize':
@@ -1665,6 +1698,27 @@ export default class P1Scene extends FlatScene {
         this.breath = this.loop('sfx.p1.breath', { volume: 0, noCaption: true });
         this.breath.setVolume(this.tune.breath, 1.2);
         this.pull(dur);
+        {
+          // her mother turns to him and backs away toward the closet's side (mark mother_recoil):
+          // out of the middle of the crack, so the two of them are seen whole past her shoulder
+          const m = this.mother.obj;
+          const to = this.mark('mother_recoil').pos;
+          this.mother.takes.play('A_Mother_HoldTV', 0.4);
+          this.recoilT = 0;
+          this.recoilFromX = m.position.x;
+          this.recoilFromZ = m.position.z;
+          this.recoilToX = to[0];
+          this.recoilToZ = to[2];
+          this.motherYawTo = 0;
+          // Leah's eye goes to his hand on her door's frame, a little closer
+          const p = ctx.player;
+          p.fovTarget = p.camera.fov * this.tune.seizeFov;
+          p.fovRate = this.tune.lookRate;
+          const dx = this.fatherGrip.x - p.position.x;
+          const dz = this.fatherGrip.z - p.position.z;
+          this.pullToYaw = Math.atan2(-dx, -dz);
+          this.pullToPitch = Math.atan2(1.2 - p.camera.position.y, Math.hypot(dx, dz));
+        }
         break;
       case 'mother_screams':
         this.motherCry = dur;
@@ -1678,6 +1732,8 @@ export default class P1Scene extends FlatScene {
       case 'father_dragged': {
         // snatched back and dragged up the hall, kicking, into her parents' room
         this.father.takes.play('A_Father_Seized', 0.3);
+        // its light sinks as it hauls him off (the hall's walls close in on it)
+        this.rimTo = this.tune.rimLight * 0.15;
         const path = this.def.paths?.father_dragged;
         if (path) this.fatherPath.start(this.father.obj, path.points, path.speed, this.tune.dragAccel);
         this.dragOnBoards(this.father.obj, this.soundAt('drag').volume ?? 1);
@@ -1696,6 +1752,10 @@ export default class P1Scene extends FlatScene {
         this.father.obj.visible = false;
         this.eaterA.obj.visible = false;
         this.holdA = false;
+        this.rim = this.rimTo = 0;
+        this.rimOnEater = false;
+        ctx.player.fovTarget = null;
+        this.pull(2);
         this.swingDoor(this.doors.parents, 0, dur);
         this.playSound('slam');
         this.dragSfx?.stop(0.05);
@@ -1715,6 +1775,13 @@ export default class P1Scene extends FlatScene {
       case 'quiet':
         this.muffled?.stop(0.5);
         this.muffled = null;
+        // alone in the doorway, she turns back to the closet, to Leah, a step out into the room again
+        this.motherYawTo = Math.PI;
+        this.recoilT = 0;
+        this.recoilFromX = this.mother.obj.position.x;
+        this.recoilFromZ = this.mother.obj.position.z;
+        this.recoilToX = this.motherWatch.x;
+        this.recoilToZ = this.motherWatch.z;
         break;
       case 'eater_returns':
         // a second one unfolds in her doorway, behind her mother
@@ -1730,6 +1797,8 @@ export default class P1Scene extends FlatScene {
         const m = this.mother.obj;
         this.mother.takes.play('A_Mother_Taken', 0.12, 0, true);
         this.takenT = 0;
+        this.motherYawTo = NaN;
+        this.recoilT = -1;
         this.takenYaw = m.rotation.y;
         this.setHeld = false;
         this.setDrop.start(this.motherSet, this.setRestAt, Math.PI / 2, THREE.MathUtils.degToRad(this.setRest.yaw), 0, this.tune.setDrop);
@@ -1847,6 +1916,18 @@ export default class P1Scene extends FlatScene {
       if (!this.candleKicked && this.father.obj.position.z > this.tune.kickAtZ) this.kickCandle();
     }
     if (this.motherPath.running) this.motherPath.update(dt);
+    // her recoil from the seizing, and the way she turns
+    if (this.recoilT >= 0) {
+      this.recoilT += dt;
+      const u = Math.min(1, this.recoilT / this.tune.recoilOver);
+      const e = u * u * (3 - 2 * u);
+      this.mother.obj.position.x = this.recoilFromX + (this.recoilToX - this.recoilFromX) * e;
+      this.mother.obj.position.z = this.recoilFromZ + (this.recoilToZ - this.recoilFromZ) * e;
+      if (u >= 1) this.recoilT = -1;
+    }
+    if (this.motherYawTo === this.motherYawTo) {
+      this.mother.obj.rotation.y = lerpYaw(this.mother.obj.rotation.y, this.motherYawTo, 1 - Math.exp(-4 * dt));
+    }
     // her fall: she turns to the closet (mark fall_aim) as she tears round, and the thing's hand closes on her ankle
     if (this.takenT >= 0) {
       this.takenT += dt;
@@ -1880,7 +1961,17 @@ export default class P1Scene extends FlatScene {
       this.crtLight.intensity = this.spill * setK;
     }
     // her father's chest set lights the hall round him until it dies
-    this.auxLight.intensity = this.fatherDead ? 0 : this.tune.guardLight * fk * (this.warpK > 0 ? 0.62 + 0.38 * Math.sin(t * 2.3) : 1);
+    if (!this.fatherDead) this.auxLight.intensity = this.tune.guardLight * fk * (this.warpK > 0 ? 0.62 + 0.38 * Math.sin(t * 2.3) : 1);
+    else {
+      // then it is the things' own pale light (steady: nothing here flickers), riding at the first one's face
+      this.rim += (this.rimTo - this.rim) * (1 - Math.exp(-2.2 * dt));
+      this.auxLight.intensity = this.rim;
+      if (this.rimOnEater && this.eaterAChest) {
+        const y = this.eaterA.obj.rotation.y;
+        this.eaterAChest.getWorldPosition(_v);
+        this.auxLight.position.set(_v.x + Math.sin(y) * 0.3, _v.y + 0.22, _v.z + Math.cos(y) * 0.3);
+      }
+    }
     // their mouths
     this.motherCry = Math.max(0, this.motherCry - dt);
     this.fatherCry = Math.max(0, this.fatherCry - dt);
