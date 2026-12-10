@@ -446,7 +446,7 @@ export abstract class FlatScene extends BaseScene {
         if (s.id !== lineId) continue;
         const line = this.findLine(lineId);
         if (!line) continue;
-        s.flap.start(line.text, DialogueSystem.durationFor(line), s.seed);
+        s.flap.start(line.text, DialogueSystem.spokenSeconds(line, this.ctx.assets), s.seed);
         s.t = 0;
       }
     });

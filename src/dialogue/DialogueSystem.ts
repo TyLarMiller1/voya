@@ -325,8 +325,12 @@ const VOICE_TAIL = 0.25;
  *              on the voice bus, through the phone filter for delivery "phone"
  *              (or phone: true, or a phoneCall sequence); delivery "broadcast"
  *              through a TV set's speaker at `broadcastSource`, under the
- *              anchor, without the speech duck (BROADCAST_VOLUME)
- *   duration   voice length + a short tail, else line.duration, else a word-count formula
+ *              anchor, without the speech duck (BROADCAST_VOLUME). The files are
+ *              generated speech until the lines are recorded (tools/voices:
+ *              generate.py, the cast in voices.json; -15 LUFS in the file = the
+ *              anchor at the output); a scene's are decoded in prepareScene and
+ *              the last scene's let go
+ *   duration  voice length + a short tail, else line.duration, else a word-count formula
  *
  * Single lines: playLine(lineId, { channel }) plays ONE line of any sequence
  * by its id (a cutscene timeline's "line" event), on the same channels and
@@ -527,6 +531,16 @@ export class DialogueSystem implements System {
     if (line.duration) return line.duration;
     const words = line.text.split(/\s+/).filter(Boolean).length;
     return Math.max(1.5, words * 0.35 + 0.6);
+  }
+
+  /**
+   * How long a line is spoken for: its voice file's length when one is loaded (the generated or
+   * recorded voice sets the line's time), else the reading time. What a jaw or a glance follows.
+   */
+  static spokenSeconds(line: DialogueLine, assets: { has(id: string): boolean; isPlaceholder(id: string): boolean; getAudio(id: string): { duration: number } | null }): number {
+    const id = DialogueSystem.voiceId(line);
+    const buf = assets.has(id) && !assets.isPlaceholder(id) ? assets.getAudio(id) : null;
+    return buf && buf.duration > 0 ? buf.duration : DialogueSystem.durationFor(line);
   }
 
   /** Asset id for a line's voice: explicit `voice`, else the line-id convention. */
@@ -1034,6 +1048,43 @@ export class DialogueSystem implements System {
         step = 0;
       }
     }
+  }
+
+  /** The voice ids of every line of the sequences of scene `id` (a voice with no file is not in the manifest: skipped). */
+  private sceneVoices(id: string): string[] {
+    const out: string[] = [];
+    const seqs = this.ctx.data.dialogue.sequences;
+    for (const key in seqs) {
+      const seq = seqs[key];
+      if (seq.scene !== id) continue;
+      for (let i = 0; i < seq.lines.length; i++) {
+        const v = DialogueSystem.voiceId(seq.lines[i]);
+        if (this.ctx.assets.has(v)) out.push(v);
+      }
+    }
+    return out;
+  }
+
+  /**
+   * A scene's voices are decoded under its load's black (SceneManager preloads these with the
+   * scene's own assets), so no line ever waits on a fetch. A line of another scene played here
+   * (playLine) still loads on demand in start().
+   */
+  sceneAssets(id: string): string[] {
+    return this.sceneVoices(id);
+  }
+
+  /**
+   * The voices of the scenes left behind are let go: AssetManager keeps audio buffers
+   * otherwise, and every line of the demo decoded is ~80 MB.
+   */
+  prepareScene(scene: { id: string }): void {
+    const assets = this.ctx.assets;
+    if (typeof assets.dropAudio !== 'function') return;
+    const keep = new Set(this.sceneVoices(scene.id));
+    const drop: string[] = [];
+    for (const id of assets.audioIds()) if (id.startsWith('voice.') && !keep.has(id)) drop.push(id);
+    for (let i = 0; i < drop.length; i++) assets.dropAudio(drop[i]);
   }
 
   onSceneExit(): void {

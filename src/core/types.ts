@@ -14,6 +14,11 @@ export interface System {
    * whatever enter() then sets (a checkpoint restore switching the suit on, a scare target) wins.
    * SceneManager calls it after enterSceneAudio, before scene.enter.
    */
+  /**
+   * Asset ids this system needs loaded with scene `id` (SceneManager preloads them with the
+   * scene's own `assets`, under the load's black): DialogueSystem's voice lines.
+   */
+  sceneAssets?(id: string, ctx: GameContext): string[];
   prepareScene?(scene: GameScene, ctx: GameContext): void;
   /** After the scene's enter(): only work that must follow it (it may overwrite what enter() set). */
   onSceneEnter?(scene: GameScene, ctx: GameContext): void;
