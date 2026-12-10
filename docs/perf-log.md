@@ -33,3 +33,33 @@ CPU side (round 10 review, CDP profiler, 180 walking frames): game code plus thr
 **Real GPU**: not measured yet (no GPU in the build container). Owner: run `?bench` on a
 mid-range laptop (Intel Iris Xe / AMD Radeon 680M class) in Chrome, Firefox and Edge and add the
 three tables here.
+
+## Phase 8, after the optimization pass (owner's laptop, first real GPU)
+
+**Real GPU**: Intel UHD Graphics 620 (ANGLE, Direct3D11), Windows 10, Chrome 158, live site at 252e618. The render scale sat at its floor (479x359) in every scene: the GPU, not the CPU or the triangle count, is the limit.
+
+| scene | frames | avg fps | 1% low | worst ms | hitches | calls | tris | shadow calls | shadow tris | res |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| test_room | 296 | 33.7 | 8.1 | 481.7 | 9 | 47 | 24.3k | 18 | 20.0k | 479x359 |
+| p1 | 335 | 39 | 20.4 | 620.8 | 3 | 28 | 21.0k | 46 | 94.8k | 479x359 |
+| p2 | 341 | 42.2 | 16 | 124.4 | 4 | 29 | 22.0k | 10 | 11.4k | 479x359 |
+| 1_1 | 315 | 39.3 | 30.1 | 86.6 | 2 | 22 | 15.7k | 15 | 25.0k | 479x359 |
+| 1_1b | 332 | 41.4 | 26 | 56.8 | 1 | 24 | 33.6k | 9 | 39.7k | 479x359 |
+| 1_2 | 318 | 39.6 | 22.9 | 58.4 | 2 | 25 | 27.0k | 12 | 26.8k | 479x359 |
+| 1_3 | 269 | 33.6 | 21.1 | 57.8 | 2 | 31 | 18.2k | 33 | 38.8k | 479x359 |
+| 1_3 (stoop) | 201 | 15.5 | 2.9 | 431.3 | 83 | 49 | 29.8k | 27 | 47.2k | 479x359 |
+| 1_4 | 295 | 36.7 | 18.3 | 67.8 | 3 | 33 | 33.4k | 47 | 108.7k | 479x359 |
+| 1_5 | 329 | 40 | 15 | 195.3 | 4 | 28 | 16.4k | 10 | 15.7k | 479x359 |
+| 1_6 | 340 | 42.4 | 35.1 | 59.6 | 1 | 28 | 16.4k | 10 | 15.7k | 479x359 |
+| 1_7 | 329 | 41 | 22.1 | 63.1 | 3 | 24 | 16.5k | 8 | 13.1k | 479x359 |
+| 1_8 | 231 | 28.7 | 19.2 | 77.8 | 3 | 17 | 15.3k | 21 | 29.1k | 479x359 |
+| 2_1 | 286 | 35.5 | 25.6 | 71.7 | 1 | 16 | 23.6k | 38 | 93.9k | 479x359 |
+| 2_2 | 345 | 43 | 24.8 | 57.7 | 1 | 28 | 21.3k | 9 | 33.0k | 479x359 |
+| 2_3 | 294 | 36.5 | 20.4 | 69.3 | 2 | 20 | 26.2k | 12 | 26.7k | 479x359 |
+| 2_4 | 276 | 33.8 | 16.5 | 104.2 | 11 | 26 | 16.1k | 9 | 15.5k | 479x359 |
+| 2_5 | 238 | 29.6 | 18.8 | 85.1 | 3 | 25 | 18.6k | 8 | 13.1k | 479x359 |
+| 2_5b | 277 | 34.5 | 21.4 | 72 | 1 | 23 | 27.0k | 13 | 27.0k | 479x359 |
+| 2_6 | 207 | 25.6 | 17.8 | 90.7 | 9 | 51 | 31.7k | 21 | 15.8k | 479x359 |
+| 2_7 | 216 | 14.9 | 19.2 | 6575.5 | 4 | 41 | 21.9k | 49 | 59.2k | 479x359 |
+
+Reading: 15-43 fps against the 60 fps bar, with only 16-51 calls and 15-34k triangles drawn, at the lowest render scale: fill-rate / per-pixel cost bound (MSAA x4 on a half-float target, per-pixel lighting, shadow filtering, the post pass). Triangle and draw-call budgets are not the limit on this GPU and are not raised. Outliers: 1.3 at the stoop (door mirror pass, 83 hitches), 2.7's 6.6 s frame, P.1's and the test room's ~0.5 s frames.
