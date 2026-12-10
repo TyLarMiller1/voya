@@ -57,6 +57,7 @@ W = {'root': 1.0}   # the builder's skin weight (a static mesh: dropped before e
 
 # his chest unit (art/build_peter.py's housing, the hung suit's proportions), built upright
 CHEST = dict(w=0.33, h=0.245, depth=0.165, zc=0.0, f0=0.0, tilt=0.0)
+CHEST['depth'] = pe.crt_depth(CHEST['w'], CHEST['depth'])  # Phase 8 (2017): a Halcyon flat panel
 # lying: the unit's screen (-Y upright) turned to +Z; its back plate then lies at z = -BACK_Z
 TO_LYING = Matrix.Rotation(math.radians(-90), 3, 'X')
 # the module bay on the back plate (upright frame: x across, z up the unit, +y out of the back)
@@ -74,10 +75,10 @@ def build_unit(b):
     """The chest unit, upright (screen -Y), plus the module bay on its back."""
     front = pe.suit_crt(b, 1, CHEST['w'], CHEST['h'], CHEST['depth'], CHEST['zc'], CHEST['f0'], weights=W, bone='root',
                         knob=True, switch=True, tilt=CHEST['tilt'])
-    bez = (CHEST['w'] - CHEST['w'] * pe.GLASS[0]) / 4
-    pe.sticker(b, front.front + front.a * -(CHEST['w'] / 2 - bez * 1.7) + front.up * (CHEST['h'] / 2 - bez * 1.7), front.d, 0.036, 'halcyon', 8, w=W)
-    fl = front.front - front.d * (CHEST['depth'] * 0.22) + front.a * (CHEST['w'] / 2 + 0.0004) - front.up * 0.03
-    pe.sticker(b, fl, front.a, 0.034, 'label', 90, w=W)
+    cs = pe.chin_size(dict(hf=CHEST['h']))
+    cz = -(CHEST['h'] / 2) + cs / 2 + 0.003
+    pe.sticker(b, front.front + front.a * -(CHEST['w'] * 0.40) + front.up * cz, front.d, cs, 'halcyon', 8, w=W)
+    pe.sticker(b, front.front + front.a * (CHEST['w'] * 0.40) + front.up * cz, front.d, cs, 'label', 0, w=W)
     # the back plate: the narrow end of the tube is at the origin (f0 0); the bay sits proud of it
     metal = pe.sub(pe.R_METAL, 0.0, 0.0, 0.25, 1.0)
     dark = pe.sub(pe.R_CAP, 0.1, 0.1, 0.9, 0.9)

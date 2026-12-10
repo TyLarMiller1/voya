@@ -339,20 +339,21 @@ UNITS = {}
 def crt(b, sign, scale, zc, f0):
     """
     A Halcyon unit on the chest (sign 1, facing -Y) or the back (sign -1, facing +Y): the
-    people kit's suit_crt (the same housing every citizen wears) at `scale`, its back
-    plate f0 from the body's axis, the knob and the power switch on the bezel's bottom
-    rail. Returns the bezel's front distance from the axis.
+    people kit's suit_crt (the same unit every citizen wears: since Phase 8 the 2017 flat
+    panel, peoplekit.SUIT_ERA) at `scale`, its back plate f0 from the body's axis. Returns
+    the bezel's front distance from the axis.
     """
     unit = pk.suit_crt(b, sign, 0.40 * scale, 0.31 * scale, 0.141 * scale, zc, f0, uv=R_HOUSING, uv_back=(128, 128, 160, 152),
                        switch=True, knob_uv=(200, 72, 208, 80))
     UNITS['front' if sign > 0 else 'back'] = unit
-    return f0 + 0.141 * scale
+    return f0 + unit.depth
 
 
 def build_rig(b):
     zc_f, zc_b = 1.355, 1.372
     front = crt(b, 1, 1.0, zc_f, 0.092)
     back = crt(b, -1, 0.86, zc_b, 0.098)
+    fit = lambda pts: pk.fit_strap(pts, UNITS['front'], UNITS['back'])  # onto the slim panels
     sw = lambda p: {'spine_03': 1.0}
 
     def strap_w(p):
@@ -364,6 +365,7 @@ def build_rig(b):
     # shoulder strap (left; mirrored): from the top of the chest box, over the shoulder,
     # down to the top of the back box
     path = [(0.112, -0.170, 1.500), (0.115, -0.112, 1.534), (0.118, -0.062, 1.572), (0.120, -0.005, 1.592), (0.120, 0.055, 1.583), (0.118, 0.103, 1.548), (0.114, 0.128, 1.505), (0.112, 0.140, 1.488)]
+    path = fit(path)
     nrm = [(Vector(p) - Vector((0, 0, 1.40))).normalized() for p in path]
     b.ribbon(path, nrm, 0.042, 0.007, strap_w, R_STRAP)
     # a slide buckle on the front run
@@ -374,7 +376,7 @@ def build_rig(b):
     R = Matrix((sdv, t, n)).transposed()
     b.box((p0 + p1) / 2 + n * 0.008, (0.054, 0.034, 0.008), strap_w, R_METAL, rot=R)
     # side strap: from the box's flank back to the cinch strap
-    side = [(0.196, -0.170, 1.300), (0.180, -0.110, 1.262), (0.160, -0.060, 1.232)]
+    side = fit([(0.196, -0.170, 1.300), (0.180, -0.110, 1.262), (0.160, -0.060, 1.232)])
     snrm = [(1, -0.3, 0.2), (1, -0.5, 0.1), (1, -0.4, 0.0)]
     b.ribbon(side, snrm, 0.03, 0.006, sw, R_STRAP)
     b.mirror_from(*m0)
@@ -394,6 +396,7 @@ def build_rig(b):
     b.box((-0.183, -0.040, 1.085), (0.048, 0.085, 0.120), hip, R_BATTERY, rot=Matrix.Rotation(math.radians(-14), 3, 'Z'))
     b.box((-0.170, -0.040, 1.155), (0.020, 0.030, 0.030), hip, R_METAL)
     lead = [(-0.188, -0.060, 1.146), (-0.196, -0.090, 1.170), (-0.190, -0.130, 1.188), (-0.160, -0.170, 1.205), (-0.130, -0.185, 1.215)]
+    lead = fit(lead)
     lnrm = [(-1, -0.4, 0)] * len(lead)
     b.ribbon(lead, lnrm, 0.009, 0.008, lambda p: {'spine_01': 0.5, 'spine_02': 0.3, 'spine_03': 0.2}, (200, 64, 204, 72))
     return front, back, zc_f, zc_b
@@ -529,54 +532,13 @@ def paint(path, name='T_SuitedFigure_D', seam=False):
     P.blob(R_SHOE, 16, 26, 6, 3, 1.5)
     P.fill(R_CAP, '#0c0c0d')
 
-    # housing: nicotine-beige plastic, grimed; vents on the flanks; the bezel lighter,
-    # a dead label and a dull red power lamp
-    P.fill(R_HOUSING, '#5a5244')
-    P.noise(R_HOUSING, 12, 0.07)
-    P.noise(R_HOUSING, 4, 0.04)
-    P.speckle(R_HOUSING, 0.12, 0.25)
+    # housing (Phase 8, 2017): the Halcyon panel's satin graphite plastic, worn: the wordmark
+    # on the chin with a dull red power lamp (this one's has never been green), fingerprints
+    pk.paint_panel(P, R_HOUSING, '#3c3a36', bezel=1.18, grime=0.9, led='#7a1a12')
     hreg = P.region(R_HOUSING)
     HH, HW = hreg.shape[:2]
-    def hv(v):
-        return int(v * HH)
-    # back end: dark, greasy where it rides the coat
-    for y in range(hv(0.0), hv(0.28)):
-        P.hline(R_HOUSING, y, 0.55 + 0.3 * (y / hv(0.28)))
-    # flank vents: the 8-point ring runs bottom, right side, top, left side;
-    # columns u in [0.25, 0.375] and [0.75, 0.875] are the flanks
-    for u0 in (0.25, 0.75):
-        x0 = int(u0 * HW) + 3
-        for k in range(5):
-            y = hv(0.32) + k * 6
-            P.rect_mul(R_HOUSING, x0, y, x0 + 10, y + 2, 0.35)
-    # flanks and underside in shade: the plastic is moulded darker at the sides and the
-    # grime collects there, so from the side the box reads as a deep object with a
-    # lit top and a dark flank, not a pale cardboard slab
-    for u0 in (0.25, 0.75):
-        P.rect_mul(R_HOUSING, int(u0 * HW), hv(0.28), int((u0 + 0.125) * HW), hv(0.65), 0.66)
-    P.rect_mul(R_HOUSING, 0, hv(0.28), int(0.125 * HW), hv(0.65), 0.58)
-    for u0 in (0.125, 0.375, 0.625, 0.875):  # chamfers between: half way
-        P.rect_mul(R_HOUSING, int(u0 * HW), hv(0.28), int((u0 + 0.125) * HW), hv(0.65), 0.85)
-    # top face: dust settled, lighter; drips of grime down the front
-    P.rect_mul(R_HOUSING, int(0.5 * HW), hv(0.28), int(0.625 * HW), hv(0.6), 1.18)
-    # bezel ring (v 0.65..0.86): a lighter plastic with a moulded edge
-    P.rect_mul(R_HOUSING, 0, hv(0.65), HW, hv(0.86), 1.22)
-    P.hline(R_HOUSING, hv(0.65), 1.3, 2)
-    P.hline(R_HOUSING, hv(0.85), 0.6, 2)
-    # bottom rail of the bezel (u 0..0.125 of the ring = bottom edge): a label and a lamp
-    lx0 = int(0.02 * HW)
-    P.rect_set(R_HOUSING, lx0, hv(0.70), lx0 + 10, hv(0.74), '#2a2620')
-    P.rect_set(R_HOUSING, lx0 + 2, hv(0.715), lx0 + 8, hv(0.725), '#8a8070')
-    P.rect_set(R_HOUSING, int(0.1 * HW), hv(0.72), int(0.1 * HW) + 2, hv(0.72) + 2, '#7a1a12')
-    # recess wall: black
-    P.rect_mul(R_HOUSING, 0, hv(0.86), HW, HH, 0.25)
-    # grime: fingerprints, a dark smear, chipped corners
-    for _ in range(30):
-        P.blob(R_HOUSING, P.rng.integers(0, HW), P.rng.integers(hv(0.3), hv(0.86)), P.rng.uniform(1, 3), P.rng.uniform(1, 3), P.rng.uniform(0.6, 0.9))
     for x in range(0, HW, 16):
-        P.drip(R_HOUSING, x + int(P.rng.integers(0, 8)), hv(0.62), int(P.rng.integers(4, 14)), 0.7)
-    for u in (0.125, 0.375, 0.625, 0.875):  # chamfer edges worn pale
-        P.vline(R_HOUSING, int(u * HW), 1.15, 1, hv(0.28), hv(0.65))
+        P.drip(R_HOUSING, x + int(P.rng.integers(0, 8)), int(0.62 * HH), int(P.rng.integers(4, 14)), 0.8)
     # back plate (cap)
     P.rect_mul(R_HOUSING, 0, 0, 32, 24, 0.6)
 

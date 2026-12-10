@@ -20,7 +20,7 @@ import { bakeEmitters, glowMaterialFor, glowQuadGeometry, glowQuads } from '../r
  * of the time of day (`ApartmentLight`, ApartmentSet.prelight); the pieces a scene moves
  * are separate models: the front door (opens), its two thumb turns and the chain (the
  * lock check), the photo (straightened on the way out), the suit on its hook (taken),
- * the two blankets (the wake-up), the CRT's picture (broadcast cards, OSD, ticker). The moving
+ * the two blankets (the wake-up), the flat TV's picture (broadcast cards, OSD, ticker). The moving
  * pieces carry the same baked light, baked at rest (ApartmentSet.bakeMoving): the door and
  * its locks by the landing's light under it and the daylight thrown across the room, the
  * suit by its own standby glow and the charger's LED; no fifth real light.
@@ -215,7 +215,7 @@ export function printLight(bake: AptBake, x: number, y: number, z: number, nx: n
   return out.set(out.x * 1.2 + 0.1 * k, out.y * 1.2 + 0.09 * k, out.z * 1.2 + 0.07 * k);
 }
 
-/** The CRT's picture: broadcast cards (T_HalcyonBroadcast_D), 128 x 96 px each. */
+/** The TV's picture: broadcast cards (T_HalcyonBroadcast_D), 128 x 96 px each. */
 export const TV_CARDS = { ident: [0, 0], count: [128, 0], unity: [0, 96], anchor: [128, 96] } as const;
 export type TvCard = keyof typeof TV_CARDS;
 
@@ -247,7 +247,7 @@ export class ApartmentSet {
   suit!: THREE.Object3D;
   blanketLegs!: THREE.Object3D;
   blanketRumpled!: THREE.Object3D;
-  /** The CRT's screen (emissive, its map's offset picks the card). */
+  /** The TV's screen (emissive, its map's offset picks the card). */
   tvMat!: THREE.MeshLambertMaterial;
   tvTex!: THREE.Texture;
   /** OSD quads over the screen: MUTE and POWER LOCKED (additive). */
@@ -308,7 +308,7 @@ export class ApartmentSet {
   static readonly ASSETS = [
     'model.apt.floor', 'model.apt.walls', 'model.apt.ceiling', 'model.apt.hallway', 'model.apt.facade', 'model.apt.street',
     'model.apt.couch', 'model.apt.blanket_legs', 'model.apt.blanket_rumpled', 'model.apt.coffee_table', 'model.apt.table_clutter',
-    'model.apt.rug', 'model.apt.tv_cabinet', 'model.apt.crt', 'model.apt.workbench', 'model.apt.desk_lamp', 'model.apt.stool',
+    'model.apt.rug', 'model.apt.tv_cabinet', 'model.apt.tv', 'model.apt.workbench', 'model.apt.desk_lamp', 'model.apt.stool',
     'model.apt.kitchenette', 'model.apt.fridge', 'model.apt.window', 'model.apt.radiator', 'model.apt.front_door',
     'model.apt.lock_thumb', 'model.apt.door_chain', 'model.apt.door_frame', 'model.apt.bathroom_door', 'model.apt.suit_hook',
     'model.apt.hung_suit', 'model.apt.photo', 'model.apt.console_table', 'model.apt.mail_pile', 'model.apt.bookshelf',
@@ -338,7 +338,7 @@ export class ApartmentSet {
     // (doors, the hook, the mail). The scene's materials go to the rows' emit slots.
     const lampMat = this.mat(createPS1Material({ color: '#000000', emissive: day ? '#4a4038' : '#ffb460' }));
     this.streetLampMat = lampMat as THREE.MeshLambertMaterial;
-    // the CRT's screen: the broadcast atlas, its own copy of the texture (the card is its offset)
+    // the TV's screen: the broadcast atlas, its own copy of the texture (the card is its offset)
     this.tvTex = this.ctx.assets.getTexture('tex.tv.halcyon').clone();
     this.tvTex.flipY = false;
     this.tvTex.needsUpdate = true;
@@ -448,7 +448,7 @@ export class ApartmentSet {
   }
 
   /**
-   * POWER LOCKED / MUTE and the crawl, laid on the CRT's glass (facing +X). The two OSD boxes
+   * POWER LOCKED / MUTE and the crawl, laid on the TV's glass (facing +X). The two OSD boxes
    * are bands across the picture's whole width (0.4 x 0.15 m of a 0.42 x 0.315 screen, atlas
    * 128 x 48 each, 17-20 px type) drawn opaque over the card (the old additive
    * 8 px strips were a 2-3 pixel smear at 320 x 240 from where she presses the button; now a
@@ -645,7 +645,7 @@ export class ApartmentSet {
     (this.dust.geometry.getAttribute('position') as THREE.BufferAttribute).needsUpdate = true;
   }
 
-  /** Show a broadcast card on the CRT. */
+  /** Show a broadcast card on the TV. */
   setCard(card: TvCard): void {
     const [x, y] = TV_CARDS[card];
     this.tvTex.offset.set(x / 256, y / 256);

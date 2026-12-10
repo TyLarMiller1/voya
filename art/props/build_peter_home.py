@@ -2042,31 +2042,43 @@ def tv_cabinet(mat, emat, coll):
     gbox(m, (0, h / 2, 0), (w, h, d), A_WOOD)
     gbox(m, (-0.25, h / 2, d / 2 + 0.005), (0.46, h - 0.08, 0.01), A_CABINET, skip=('-z',))
     gbox(m, (0.25, h / 2, d / 2 + 0.005), (0.46, h - 0.08, 0.01), A_CABINET, skip=('-z',))
-    # the TV: a 22-inch set in a wood-effect cabinet, the screen on the left of its face
-    tw, td, th = 0.62, 0.46, 0.48
+    # Phase 8 (2017): the family's flat-screen on its stand at the cabinet's front edge (it was a
+    # 22-inch tube set in a wood-effect cabinet). The picture (emit_screen) keeps the tube's rect
+    # and plane, pillarboxed in the 16:9 glass, so the scene's light and programme are unchanged.
     ty = h
-    gbox(m, (0, ty + th / 2, -0.02), (tw, th, td), A_TVCASE)
-    gbox(m, (0, ty + th / 2, -0.02 + td / 2 + 0.003), (tw - 0.01, th - 0.01, 0.006), A_TVFACE, skip=('-z',))
-    # a set-top aerial, a doily, a framed photo and a china dog on top of the set
-    gbox(m, (0, ty + th + 0.005, -0.02), (0.36, 0.01, 0.26), A_NET)
-    m.cyl(TR(0.1, ty + th, -0.05), TR(0.25, ty + th + 0.42, -0.12), 0.004, 4, A_CHROME)
-    m.cyl(TR(0.1, ty + th, -0.05), TR(-0.12, ty + th + 0.44, -0.1), 0.004, 4, A_CHROME)
-    gbox(m, (-0.2, ty + th + 0.08, 0.0), (0.1, 0.14, 0.02), A_GLOSS, rot_y=10)
-    gbox(m, (0.2, ty + th + 0.06, 0.05), (0.06, 0.11, 0.1), A_ENAMEL)
-    # video tapes on the shelf below
+    sw, sh = 0.4, 0.31
+    cx = -0.07
+    zc = -0.02 + 0.46 / 2 + 0.0125          # the picture's plane (the old tube's glass)
+    gw, gh = 0.56, sh                        # the 16:9 glass (the picture fills its height)
+    bz, T = 0.014, 0.038
+    pw, ph = gw + 2 * bz, gh + 2 * bz + 0.012
+    pc = ty + 0.07 + sh / 2                  # the picture's centre height
+    gbox(m, (cx, pc - 0.006, zc - 0.001 - T / 2), (pw, ph, T), A_DARK, skip=('+z',))
+    # the glass either side of the picture, in the picture's own plane (the slab's front face is cut:
+    # nothing lies behind the picture to shimmer through it)
+    bar = (gw - sw) / 2
+    for sgn in (-1, 1):
+        gbox(m, (cx + sgn * (sw / 2 + bar / 2), pc, zc - 0.001), (bar, gh, 0.002), A_DARK, skip=('-z',))
+    gbox(m, (cx, pc - 0.03, zc - T - 0.018), (pw * 0.6, ph * 0.55, 0.036), A_DARK, skip=('+z',))
+    for (dx, dy, w_, h_) in ((0, gh / 2 + bz / 2, pw, bz), (0, -gh / 2 - (bz + 0.012) / 2, pw, bz + 0.012), (-gw / 2 - bz / 2, 0, bz, gh), (gw / 2 + bz / 2, 0, bz, gh)):
+        gbox(m, (cx + dx, pc + dy, zc + 0.003), (w_, h_, 0.008), A_GLOSS, skip=('-z',))
+    gbox(m, (cx, ty + 0.045, zc - T - 0.012), (0.09, 0.09, 0.024), A_DARK)
+    gbox(m, (cx, ty + 0.006, zc - 0.09), (0.34, 0.012, 0.2), A_DARK, skip=('-y',))
+    # the doily, the framed photo and the china dog keep their place on the cabinet's top, beside the set
+    gbox(m, (0.37, ty + 0.005, -0.04), (0.2, 0.01, 0.24), A_NET)
+    gbox(m, (0.36, ty + 0.08, -0.08), (0.1, 0.14, 0.02), A_GLOSS, rot_y=-14)
+    gbox(m, (0.4, ty + 0.06, 0.06), (0.06, 0.11, 0.1), A_ENAMEL)
+    # video tapes on the shelf below (nobody has thrown them out)
     for k in range(4):
         gbox(m, (0.12 + k * 0.03, 0.15, 0.08), (0.025, 0.19, 0.11), A_DARK, seed=k)
     ob = m.to_object('SM_PH_TVCabinet', mat, coll)
-    # the screen (emissive): domed a touch, a 4 x 3 grid
+    # the screen (emissive): flat, one cell
     e = pk.PMesh(density=200)
-    sw, sh = 0.4, 0.31
-    cx = -0.07
-    zc = -0.02 + td / 2 + 0.0125
-    e.grid(lambda u, v: TR(cx - sw / 2 + sw * u, ty + 0.07 + sh * v, zc + 0.012 * (1 - (2 * u - 1) ** 2) * (1 - (2 * v - 1) ** 2)), 4, 3, A_TVSCREEN)
+    e.grid(lambda u, v: TR(cx - sw / 2 + sw * u, ty + 0.07 + sh * v, zc), 1, 1, A_TVSCREEN)
     es = e.to_object('emit_screen', emat, coll)
     es.parent = ob
     socket('SOCKET_Light', TR(cx, ty + 0.07 + sh / 2, zc + 0.15), ob, coll)
-    cols = pk.ucx('SM_PH_TVCabinet', [gucx((0, h / 2, 0), (w, h, d)), gucx((0, ty + th / 2, -0.02), (tw, th, td))])
+    cols = pk.ucx('SM_PH_TVCabinet', [gucx((0, h / 2, 0), (w, h, d)), gucx((cx, ty + (pc + ph / 2 - ty) / 2, zc - 0.08), (pw, pc + ph / 2 - ty, 0.2))])
     return ob, [es], cols
 
 

@@ -2500,8 +2500,8 @@
     "Set": "apartment",
     "SetFrame": "Leah's apartment (1.1, 1.5-1.8, 2.4/2.5), room space: x -3..3, z -2.5..2.5, floor y 0, the window wall north (-Z), the street 8 m below. Morning and night share every row (only the light differs).",
     "Index": 24,
-    "Asset": "model.apt.crt",
-    "Mesh": "SM_Apt_CRT",
+    "Asset": "model.apt.tv",
+    "Mesh": "SM_Apt_TV",
     "Location": {
       "X": 10,
       "Y": -276,

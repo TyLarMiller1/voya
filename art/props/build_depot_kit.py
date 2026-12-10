@@ -748,7 +748,8 @@ def paint_props(path):
     p.fill(P_PAPER, '#d8d4c4')
     p.rect(P_PAPER, 0, 27, 32, 32, '#2f5a64')
     p.text(P_PAPER, 1, 0, 'BRIGHT', '#e8e4d4')
-    for y in range(4, 26, 3):
+    p.text(P_PAPER, 2, 6, '2017', '#2a2a28')   # Phase 8: the sheet's date (the year on a prop, never in dialogue)
+    for y in range(4, 20, 3):
         n = 6 + int(p.rng.random() * 20)
         p.rect(P_PAPER, 2, y, 2 + n, y + 1, '#4a4a48')
         p.rect(P_PAPER, 26, y, 30, y + 1, '#4a4a48')
@@ -1271,13 +1272,14 @@ def hang_suit(m, e, x, seed, kid=False, tilt=0.0):
         cuff = P(sd * (sw + 0.035 + sway * 0.3), -0.03 + sway, -0.78 - 0.04 * hsh(seed, 6 + sd))
         m.cyl(sh, cuff, 0.05 * s, 3, sub(cloth, 0.0, 0.3, 1.0, 0.9), caps=False, r1=0.042 * s, phase=math.pi / 4)
     # the units: the chest unit on the front (glass -Y), the back unit behind (glass +Y)
-    for sign, (w, h, dpt, zc, f0) in ((1, (0.34, 0.26, 0.15, -0.36, 0.075)), (-1, (0.30, 0.23, 0.13, -0.33, 0.07))):
+    # (Phase 8, 2017: Halcyon flat panels, a slim slab with a chin under the glass; they were tube units)
+    for sign, (w, h, dpt, zc, f0) in ((1, (0.34, 0.26, 0.03, -0.36, 0.075)), (-1, (0.30, 0.23, 0.027, -0.33, 0.07))):
         if kid and sign < 0 and hsh(seed, 9) < 0.3:
             continue
         c = P(0, -sign * (f0 + dpt / 2), zc)
         m.box(c, (w * s, dpt * s, h * s), house, rot=R, skip=('+y',) if sign > 0 else ('-y', '-z'), seed=seed * 3 + sign)
-        gw, gh = w * 0.84 * s / 2, h * 0.79 * s / 2
-        fc = c + R @ Vector((0, -sign * (dpt * s / 2 + 0.004), 0))
+        gw, gh = w * 0.93 * s / 2, h * 0.835 * s / 2
+        fc = c + R @ Vector((0, -sign * (dpt * s / 2 + 0.003), h * 0.036 * s))
         Ua, Uu = R @ Vector((1, 0, 0)), R @ Vector((0, 0, 1))
         n = R @ Vector((0, -sign, 0))
         e.use(PROP)

@@ -1128,9 +1128,11 @@ class BodySpec:
         rows.append(((wz + self.chest[0]) / 2, (self.waist[1] + self.chest[1]) / 2, (self.waist[2] + self.chest[2]) / 2 + self.belly * 0.6, (self.waist[3] + self.chest[3]) / 2, 2.2))
         rows.append((self.chest[0], self.chest[1], self.chest[2] + self.belly * 0.15, self.chest[3], 2.2))
         rows.append((sz - 0.048, sw * 1.0, self.chest[2] * 0.97, self.chest[3] * 1.02, 2.1))
-        rows.append((sz - 0.014, sw * 0.95, self.chest[2] * 0.93, self.chest[3] * 0.98, 2.0))
-        rows.append((sz + 0.014, sw * 0.82, self.chest[2] * 0.82, self.chest[3] * 0.88, 1.9))
-        rows.append((sz + 0.034, sw * 0.60, self.chest[2] * 0.66, self.chest[3] * 0.70, 1.9))
+        # Phase 8 (less boxy, the owner's playtest): the shoulder line carried out square to the
+        # deltoid before it turns up into the trapezius (it sloped off from the chest like a bottle)
+        rows.append((sz - 0.014, sw * 0.985, self.chest[2] * 0.94, self.chest[3] * 0.99, 2.1))
+        rows.append((sz + 0.012, sw * 0.89, self.chest[2] * 0.84, self.chest[3] * 0.90, 2.0))
+        rows.append((sz + 0.032, sw * 0.63, self.chest[2] * 0.68, self.chest[3] * 0.73, 1.9))
         rows.append((sz + 0.050, self.neck_r * 1.12, self.neck_r * 1.05, self.neck_r * 1.12, 2.0))
         rows += list(extra_rows)
         rows.sort(key=lambda r: r[0])
@@ -1174,11 +1176,13 @@ def body_arm(b, B, J=None, uv=R_SLEEVE, cuff=0.006, puff=1.0):
     sz = B.shoulder_z
     pts = [
         (Vector((B.sw * 0.78, 0.0, sz - 0.015)), B.arm_r * 0.9, {'clavicle_l': 0.5, 'upperarm_l': 0.5}),
-        (Vector((sj.x + 0.002, -0.002, sz - 0.030)), B.arm_r * 1.2 * puff, {'upperarm_l': 0.85, 'clavicle_l': 0.15}),
-        (sj.lerp(el, 0.3) + Vector((0.006, 0, 0)), B.arm_r * 1.15 * puff, {'upperarm_l': 1.0}),
-        (sj.lerp(el, 0.72) + Vector((0.004, 0, 0)), B.arm_r * 1.05, {'upperarm_l': 1.0}),
-        (el, B.arm_r * 1.0, {'upperarm_l': 0.5, 'lowerarm_l': 0.5}),
-        (el.lerp(wr, 0.45), B.fore_r * 1.05, {'lowerarm_l': 1.0}),
+        # Phase 8 (less boxy): a deltoid over the joint, the upper arm tapering to the elbow, the
+        # forearm's belly under it, then the wrist (the sleeve was one even tube)
+        (Vector((sj.x + 0.003, -0.002, sz - 0.030)), B.arm_r * 1.27 * puff, {'upperarm_l': 0.85, 'clavicle_l': 0.15}),
+        (sj.lerp(el, 0.3) + Vector((0.006, 0, 0)), B.arm_r * 1.14 * puff, {'upperarm_l': 1.0}),
+        (sj.lerp(el, 0.72) + Vector((0.004, 0, 0)), B.arm_r * 1.0, {'upperarm_l': 1.0}),
+        (el, B.arm_r * 0.95, {'upperarm_l': 0.5, 'lowerarm_l': 0.5}),
+        (el.lerp(wr, 0.38), B.fore_r * 1.11, {'lowerarm_l': 1.0}),
         (wr + Vector((0, 0, 0.008)), B.fore_r * 1.0 + cuff, {'lowerarm_l': 0.8, 'hand_l': 0.2}),
         (wr + Vector((0, 0, 0.016)), B.wrist_r, {'lowerarm_l': 0.8, 'hand_l': 0.2}),
     ]
@@ -1257,9 +1261,48 @@ GLASS = (0.8375, 0.79)  # the glass's share of the unit's width and height
 CRT_DEPTH = 0.5
 
 
-def crt_depth(w, depth):
-    """The depth a suit unit `w` wide is built at: `depth`, or CRT_DEPTH x w if that is deeper."""
+# Phase 8, the setting year: the prologue is 1999 (jury-rigged tube sets: crt()), everything
+# from 1.1 on is 2017, where a Halcyon suit unit is a manufactured flat panel: a slim slab
+# (PANEL_DEPTH x its width deep, at least PANEL_MIN), a thin bezel with a chin under the glass
+# (the maker's mark and the power LED on it), a moulded back, a power button on the flank and
+# two strap lugs on the top edge. suit_crt / suit / suit_spec / crt_depth take `era` (default
+# SUIT_ERA); era 1999 still builds the Halcyon tube unit (CITIZEN_CRT).
+SUIT_ERA = 2017
+PANEL_DEPTH = 0.085
+PANEL_MIN = 0.026
+PANEL_GLASS = (0.93, 0.835)   # the glass's share of the panel's width and height
+PANEL_GLASS_UP = 0.036        # the glass sits this share of the height above centre: the chin
+PANEL_V = [0.0, 0.28, 0.65, 0.86, 0.95]  # ring v's on paint_housing's bands (back, flank, bezel, recess)
+# u round a panel's 8-point ring (bottom, chamfer, right, chamfer, top, chamfer, left, chamfer):
+# the bottom edge takes half the atlas region's width, so the chin can carry the wordmark
+PANEL_U = [0.0, 0.5, 0.515, 0.635, 0.65, 0.85, 0.865, 0.985, 1.0]
+
+
+def flat_era(era=None):
+    return (era or SUIT_ERA) >= 2017
+
+
+def crt_depth(w, depth, era=None):
+    """The depth a suit unit `w` wide is built at: a 2017 panel's slab (PANEL_DEPTH x w), or the tube's `depth` (CRT_DEPTH x w if that is deeper)."""
+    if flat_era(era):
+        return max(PANEL_MIN, PANEL_DEPTH * w)
     return max(depth, CRT_DEPTH * w)
+
+
+def glass_share(era=None):
+    """(w, h) share of a unit's face its glass takes: PANEL_GLASS for a 2017 panel, GLASS for a tube."""
+    return PANEL_GLASS if flat_era(era) else GLASS
+
+
+def fit_strap(path, front=None, back=None):
+    """
+    A hand-laid strap path (points (x, y, z), front unit at -Y) pulled in onto slim panels:
+    no point further out than the middle of the front unit's slab (or the back unit's), so a
+    path drawn for a deep tube housing does not bridge the air in front of a 2017 panel.
+    """
+    lo = (front.front - front.d * (front.depth * 0.5)).y if front is not None else -1e9
+    hi = (back.front - back.d * (back.depth * 0.5)).y if back is not None else 1e9
+    return [(p[0], min(max(p[1], lo), hi), p[2]) for p in path]
 
 
 class CRT:
@@ -1268,6 +1311,9 @@ class CRT:
     def __init__(self, front, d, a, up, glass_w, glass_h, scale=1.0):
         self.front, self.d, self.a, self.up = Vector(front), Vector(d), Vector(a), Vector(up)
         self.glass_w, self.glass_h, self.scale = glass_w, glass_h, scale
+        self.flat = False        # a 2017 flat panel (suit_screen: flat glass, a shallow recess)
+        self.glass_up = 0.0      # the glass centre's offset along `up` from `front` (a panel's chin)
+        self.depth = 0.0
 
 
 def tv_frame(zc, y_back, tilt_deg=0.0, x0=0.0):
@@ -1303,15 +1349,18 @@ def crt(b, origin, d, a, up, spec, w, uv_side, uv_back, glass=None):
 
 
 def suit_crt(b, sign, w, h, depth, zc, f0, uv=R_HOUSING, uv_back=None, bone='spine_03', knob=True, switch=False, xc=0.0, tilt=0.0,
-             weights=None, knob_uv=None):
+             weights=None, knob_uv=None, era=None, lugs=True):
     """
-    A Halcyon suit unit (CITIZEN_CRT) on the chest (sign 1, facing -Y) or the back (sign -1):
-    w x h at the bezel, `depth` deep, its back plate f0 from the body's axis, tilted `tilt`
-    degrees (top out). A control knob (and the eater's power switch) on the bezel's bottom
-    rail. Returns the CRT (its `front` is the bezel's front plane; `suit_screen` puts the
-    glass in it).
+    A Halcyon suit unit on the chest (sign 1, facing -Y) or the back (sign -1): w x h at the
+    bezel, its back plate f0 from the body's axis, tilted `tilt` degrees (top out). Era 2017
+    (the default, SUIT_ERA): a slim flat panel (crt_depth: `depth` is ignored), a thin bezel
+    with a chin, a power button on its flank (`knob`) and two strap lugs on its top edge
+    (`lugs`). Era 1999: the tube unit (CITIZEN_CRT) `depth` deep with a control knob (and
+    the eater's power `switch`) on the bezel's bottom rail. Returns the CRT (its `front` is
+    the bezel's front plane; `suit_screen` puts the glass in it).
     """
-    depth = crt_depth(w, depth)
+    flat = flat_era(era)
+    depth = crt_depth(w, depth, era)
     R = Matrix.Rotation(math.radians(tilt * sign), 3, 'X')
     d = R @ Vector((0, -sign, 0))
     up = R @ UP
@@ -1319,18 +1368,40 @@ def suit_crt(b, sign, w, h, depth, zc, f0, uv=R_HOUSING, uv_back=None, bone='spi
     wt = weights or {bone: 1.0}
     s = w / 0.40
     origin = Vector((xc, 0, zc)) + Vector((0, -sign, 0)) * f0
-    spec = [(df * depth, w * fw, h * fh, c * w, 0.0, v) for (df, fw, fh, c), v in zip(CITIZEN_CRT, CITIZEN_CRT_V)]
-    unit = crt(b, origin, d, a, up, spec, wt, uv, uv_back or sub(uv, 0.0, 0.0, 0.25, 0.2), glass=(w * GLASS[0], h * GLASS[1]))
+    back_uv = uv_back or sub(uv, 0.0, 0.0, 0.25, 0.2)
+    k_uv = knob_uv or ((200, 72, 208, 80) if uv == R_HOUSING else R_METAL)
+    rot = Matrix((a, -d, up)).transposed()
     front = origin + d * depth  # the bezel's front plane (the glass sits a little behind it)
+    if flat:
+        gw, gh = w * PANEL_GLASS[0], h * PANEL_GLASS[1]
+        gup = h * PANEL_GLASS_UP
+        c = 0.030 * w
+        rows = [  # distance along d, width, height, chamfer, offset along up
+            (0.0, w * 0.84, h * 0.80, c * 1.6, 0.0),
+            (depth * 0.50, w, h, c, 0.0),
+            (depth, w, h, c, 0.0),
+            (depth, gw, gh, c * 0.35, gup),
+            (depth - 0.004 * s, gw, gh, c * 0.35, gup),
+        ]
+        rings = [Ring(origin + d * df + up * du, rect(ww, hh, cc), wt, a, up) for df, ww, hh, cc, du in rows]
+        b.loft(rings, uv, cap_start=True, smooth=False, v_list=PANEL_V, u_list=PANEL_U, cap_rect=back_uv)
+        unit = CRT(front, d, a, up, gw, gh)
+        unit.flat, unit.glass_up = True, gup
+        if knob:  # the power button, on the wearer's left flank near the bottom
+            b.box(front - d * (depth * 0.5) + a * (w / 2 + 0.002) - up * (0.30 * h), (0.006, depth * 0.42, 0.034 * s), wt, k_uv, rot=rot)
+        if lugs:  # where the harness clips on: two moulded lugs on the top edge
+            for sx in (-1, 1):
+                b.box(front - d * (depth * 0.5) + a * (sx * 0.27 * w) + up * (h / 2 + 0.005), (0.058 * s, depth * 0.72, 0.012), wt, k_uv, rot=rot)
+    else:
+        spec = [(df * depth, w * fw, h * fh, c * w, 0.0, v) for (df, fw, fh, c), v in zip(CITIZEN_CRT, CITIZEN_CRT_V)]
+        unit = crt(b, origin, d, a, up, spec, wt, uv, back_uv, glass=(w * GLASS[0], h * GLASS[1]))
+        if knob:
+            b.box(front + d * 0.007 + a * (0.135 * s) - up * (0.44 * h), (0.026 * s, 0.014, 0.022 * s), wt, k_uv, rot=rot)
+        if switch:
+            b.box(front + d * 0.004 - a * (0.1 * s) - up * (0.44 * h), (0.04 * s, 0.008, 0.012 * s), wt, k_uv, rot=rot)
     unit.front = front
     unit.scale = s
-    rot = Matrix((a, -d, up)).transposed()
-    if knob:
-        b.box(front + d * 0.007 + a * (0.135 * s) - up * (0.44 * h), (0.026 * s, 0.014, 0.022 * s), wt,
-              knob_uv or ((200, 72, 208, 80) if uv == R_HOUSING else R_METAL), rot=rot)
-    if switch:
-        b.box(front + d * 0.004 - a * (0.1 * s) - up * (0.44 * h), (0.04 * s, 0.008, 0.012 * s), wt,
-              knob_uv or ((200, 72, 208, 80) if uv == R_HOUSING else R_METAL), rot=rot)
+    unit.depth = depth
     return unit
 
 
@@ -1371,8 +1442,14 @@ def screen_mesh(name, centre, d, a, up, W, H, bulge, bone='spine_03', nx=4, ny=3
 
 
 def suit_screen(name, unit, inset=0.010, bulge=0.008, bone='spine_03', nx=4, ny=3, gain=None):
-    """The glass of a suit unit: in its bezel, `inset` (x the unit's scale) behind the front plane, domed `bulge`."""
+    """
+    The glass of a suit unit: in its bezel, `inset` (x the unit's scale) behind the front plane, domed `bulge`.
+    A 2017 panel's glass (unit.flat) is flat, one quad, 3 mm behind the bezel, over the chin.
+    """
     s = unit.scale
+    if unit.flat:
+        return screen_mesh(name, unit.front + unit.up * unit.glass_up - unit.d * (0.003 * s), unit.d, unit.a, unit.up,
+                           unit.glass_w, unit.glass_h, 0.0, bone=bone, nx=1, ny=1, gain=gain)
     return screen_mesh(name, unit.front - unit.d * (inset * s), unit.d, unit.a, unit.up, unit.glass_w, unit.glass_h, bulge * s,
                        bone=bone, nx=nx, ny=ny, gain=gain)
 
@@ -1412,14 +1489,20 @@ def suit(b, S):
     path, optional), `cinch` (z0, z1, rx, rf, rb) a strap round the torso; knob, tilt;
     atlas overrides for a character whose layout differs: uv_housing, uv_housing_back,
     uv_strap, uv_metal, knob_uv. Body-material parts; returns the two CRTs (suit_screen() makes the glass). S['df'] /
-    S['db'] are raised to the built depth (crt_depth), so stickers placed from S sit on it.
+    S['db'] are set to the built depth (crt_depth), so stickers placed from S sit on it;
+    S['era'] (default SUIT_ERA: 2017 flat panels) picks the unit; the strap path is pulled in
+    onto the units (fit_strap); S['lugs'] adds the panels' strap lugs (off by default: the
+    strap's own end sits on the top edge, and the triangles go to the hands).
     """
-    S['df'], S['db'] = crt_depth(S['wf'], S['df']), crt_depth(S['wb'], S['db'])
+    era = S.get('era')
+    S['df'], S['db'] = crt_depth(S['wf'], S['df'], era), crt_depth(S['wb'], S['db'], era)
     uv_h, uv_hb = S.get('uv_housing', R_HOUSING), S.get('uv_housing_back')
     uv_s, uv_m = S.get('uv_strap', R_STRAP), S.get('uv_metal', R_METAL)
     front = suit_crt(b, 1, S['wf'], S['hf'], S['df'], S['zc_f'], S['f0_f'], uv=uv_h, uv_back=uv_hb, knob=S.get('knob', True),
-                     tilt=S.get('tilt', 0.0), knob_uv=S.get('knob_uv'))
-    back = suit_crt(b, -1, S['wb'], S['hb'], S['db'], S['zc_b'], S['f0_b'], uv=uv_h, uv_back=uv_hb, knob=False)
+                     tilt=S.get('tilt', 0.0), knob_uv=S.get('knob_uv'), era=era, lugs=S.get('lugs', False))
+    back = suit_crt(b, -1, S['wb'], S['hb'], S['db'], S['zc_b'], S['f0_b'], uv=uv_h, uv_back=uv_hb, knob=False, knob_uv=S.get('knob_uv'), era=era,
+                    lugs=S.get('lugs', False))
+    S['strap'] = fit_strap(S['strap'], front, back)
     hi = S['strap'][3][2] - 0.04
 
     def strap_w(p):
@@ -1457,7 +1540,7 @@ def torso_surface_y(rows, x, z, side=1):
 
 
 def suit_spec(B, front=(0.36, 0.27, 0.125), back=(0.32, 0.24, 0.105), zc_f=None, zc_b=None, gap=0.012, strap_x=0.62, strap_w=0.042,
-              cinch=True, tilt=4.0, knob=True, rows=None):
+              cinch=True, tilt=4.0, knob=True, rows=None, era=None):
     """
     The Halcyon suit sized to a BodySpec body (its garment's ring table `rows`, default
     B.torso_rows()): the chest unit front (w, h, depth) centred zc_f (default: its top 12 mm over the
@@ -1465,8 +1548,8 @@ def suit_spec(B, front=(0.36, 0.27, 0.125), back=(0.32, 0.24, 0.105), zc_f=None,
     shoulder's half-width, a cinch strap under the chest unit. Returns the dict suit() takes.
     """
     rows = rows or B.torso_rows()
-    front = (front[0], front[1], crt_depth(front[0], front[2]))
-    back = (back[0], back[1], crt_depth(back[0], back[2]))
+    front = (front[0], front[1], crt_depth(front[0], front[2], era))
+    back = (back[0], back[1], crt_depth(back[0], back[2], era))
     zf = zc_f if zc_f is not None else B.shoulder_z + 0.012 - front[1] / 2
     zb = zc_b if zc_b is not None else B.shoulder_z + 0.022 - back[1] / 2
     sz = B.shoulder_z
@@ -1486,6 +1569,8 @@ def suit_spec(B, front=(0.36, 0.27, 0.125), back=(0.32, 0.24, 0.105), zc_f=None,
     pts.append((x, f0_b + back[2] * 0.2, top_b + 0.004))
     S = dict(zc_f=zf, f0_f=f0_f, wf=front[0], hf=front[1], df=front[2], zc_b=zb, f0_b=f0_b, wb=back[0], hb=back[1], db=back[2],
              strap=pts, strap_w=strap_w, knob=knob, tilt=tilt)
+    if era is not None:
+        S['era'] = era
     if cinch:
         z0 = zf - front[1] / 2 - 0.045
         zs = [r[0] for r in rows]
@@ -1494,13 +1579,45 @@ def suit_spec(B, front=(0.36, 0.27, 0.125), back=(0.32, 0.24, 0.105), zc_f=None,
     return S
 
 
+def chin_size(S):
+    """The widest sticker a 2017 panel's chin takes (metres): the chin's height less a margin."""
+    return S['hf'] * (0.5 - PANEL_GLASS[1] / 2 - PANEL_GLASS_UP) - 0.004
+
+
 def housing_sticker_spots(S, front, back):
-    """Places a sticker can sit on the suit: (centre, normal) by name (front/back: the CRTs, or their bezel distances)."""
+    """
+    Places a sticker can sit on the suit: (centre, normal) by name (front/back: the CRTs, or
+    their bezel distances). On a 2017 panel the bezel is too thin for a sticker: the corner,
+    flank and top spots are on the glass's corners and edges (the kids' stickers go over the
+    picture), `chin`, `chin_l`, `chin_r`, `b_chin_r` on the chin (at most `chin_size(S)` across).
+    """
+    flat = flat_era(S.get('era'))
     front = front.front.y * -1 if isinstance(front, CRT) else front
     back = back.front.y if isinstance(back, CRT) else back
     zf, wf, hf = S['zc_f'], S['wf'], S['hf']
     zb, wb, hb = S['zc_b'], S['wb'], S['hb']
     bez = (wf - wf * 0.8375) / 4
+    if flat:
+        ch = chin_size(S) / 2 + 0.003
+        chb = ch * hb / hf
+        gz0 = zf + hf * (PANEL_GLASS_UP - PANEL_GLASS[1] / 2)   # the chest glass's bottom edge
+        gb0 = zb + hb * (PANEL_GLASS_UP - PANEL_GLASS[1] / 2)
+        xi, xb = wf / 2 - bez * 2.0, wb / 2 - bez * 2.0
+        return {
+            'f_tl': (Vector((xi, -front, zf + hf / 2 - bez * 2.0)), (0, -1, 0)),
+            'f_tr': (Vector((-xi, -front, zf + hf / 2 - bez * 2.0)), (0, -1, 0)),
+            'f_bl': (Vector((xi, -front, gz0 + bez * 1.6)), (0, -1, 0)),
+            'f_br': (Vector((-xi, -front, gz0 + bez * 1.6)), (0, -1, 0)),
+            'flank_l': (Vector((xi + bez * 0.4, -front, zf + 0.004)), (0, -1, 0)),
+            'flank_r': (Vector((-(xi + bez * 0.4), -front, zf + 0.012)), (0, -1, 0)),
+            'top': (Vector((0.01, back, zb + hb / 2 - bez * 2.2)), (0, 1, 0)),
+            'b_tl': (Vector((-xb, back, zb + hb / 2 - bez * 2.0)), (0, 1, 0)),
+            'b_br': (Vector((xb, back, gb0 + bez * 1.6)), (0, 1, 0)),
+            'chin': (Vector((0.0, -front, zf - hf / 2 + ch)), (0, -1, 0)),
+            'chin_l': (Vector((wf * 0.40, -front, zf - hf / 2 + ch)), (0, -1, 0)),
+            'chin_r': (Vector((-wf * 0.40, -front, zf - hf / 2 + ch)), (0, -1, 0)),
+            'b_chin_r': (Vector((wb * 0.40, back, zb - hb / 2 + chb)), (0, 1, 0)),
+        }
     return {
         'f_tl': (Vector((wf / 2 - bez * 1.6, -front, zf + hf / 2 - bez * 1.6)), (0, -1, 0)),
         'f_tr': (Vector((-(wf / 2 - bez * 1.6), -front, zf + hf / 2 - bez * 1.6)), (0, -1, 0)),
@@ -2312,9 +2429,62 @@ def paste_sticker(Q, kind, u, v, px, rot=0):
                 hr[Y_, X_] = c
 
 
-def paint_housing(Q, base, bezel=1.22, grime=0.35, label=True, r=R_HOUSING, scale=2):
-    """A suit unit's housing region (CITIZEN_CRT_V bands): moulded plastic, darker flanks, a lighter bezel, the recess black."""
+def paint_panel(P, r, base, bezel=1.25, grime=0.3, mark=True, led='#7fd8c8', ink=None):
+    """
+    A 2017 Halcyon panel's housing into region r of Painter P (any size; PANEL_V bands up
+    the region, PANEL_U round it): satin moulded plastic, the back's slope in shade, a
+    parting line and a charge port on the flank, the bezel a shade lighter with a catch-light
+    on its outer edge and a dark lip at the glass; on the chin (the bottom edge: the first
+    half of the region) the HALCYON wordmark and the power LED.
+    """
+    P.fill(r, base)
+    reg = P.region(r)
+    HH, HW = reg.shape[:2]
+    P.noise(r, max(3, HW // 9), 0.05)
+    P.noise(r, max(2, HW // 32), 0.03)
+    P.speckle(r, 0.05, 0.12)
+    hv = lambda v: int(round(v * HH))  # noqa: E731
+    y1, y2, y3 = hv(0.28), hv(0.65), hv(0.86)
+    for y in range(0, y1):
+        reg[y] *= 0.5 + 0.3 * (y / max(1, y1))
+    reg[y1:y2] *= 0.8
+    ym = (y1 + y2) // 2
+    reg[ym:ym + 1] *= 0.6                                   # the mould's parting line
+    px = int(0.12 * HW)
+    reg[y1 + 1:max(y1 + 2, ym - 1), px:px + max(2, HW // 16)] *= 0.35   # the charge port, under the chin
+    reg[y2:y3] *= bezel
+    reg[y2:y2 + max(1, HH // 28)] *= 1.3                    # catch-light on the outer edge
+    reg[y3 - max(1, HH // 28):y3] *= 0.5                    # the lip at the glass
+    reg[y3:] *= 0.2
+    if mark:
+        band = y3 - y2
+        ky = max(1, band // 9)                              # the 3x5 font's rows, stretched to the chin's texel aspect
+        col = hexa(ink) if ink else np.clip(hexa(base) * 2.4 + 0.12, 0, 0.75)
+        text = 'HALCYON'
+        x0 = int(0.25 * HW) - (len(text) * 4 - 1) // 2
+        yb = y2 + (band - 5 * ky) // 2
+        for i, ch in enumerate(text):
+            g = FONT3x5.get(ch, FONT3x5[' '])
+            for rr, line in enumerate(g):
+                for q, bit in enumerate(line):
+                    if bit == '1':
+                        yy = yb + (4 - rr) * ky
+                        reg[yy:yy + ky, x0 + 4 * i + q] = col
+        lx = int(0.455 * HW)
+        reg[yb + ky:yb + 3 * ky, lx:lx + max(1, HW // 64)] = hexa(led)
+    for _ in range(int(24 * grime)):
+        P.blob(r, P.rng.integers(0, HW), P.rng.integers(y1, y3), P.rng.uniform(1, 3) * HW / 128, P.rng.uniform(1, 3) * HW / 128, P.rng.uniform(0.72, 0.92))
+
+
+def paint_housing(Q, base, bezel=1.22, grime=0.35, label=True, r=R_HOUSING, scale=2, era=None):
+    """
+    A suit unit's housing region: a 2017 panel (paint_panel; `label`: the wordmark on its
+    chin), or, era 1999, the tube unit (CITIZEN_CRT_V bands): moulded plastic, darker flanks,
+    a lighter bezel, the recess black.
+    """
     r2 = tuple(scale * v for v in r)
+    if flat_era(era):
+        return paint_panel(Q, r2, base, bezel=min(bezel, 1.2), grime=grime * 0.7, mark=label)
     Q.fill(r2, base)
     Q.noise(r2, 14, 0.06)
     Q.noise(r2, 4, 0.04)

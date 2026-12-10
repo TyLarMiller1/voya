@@ -22,7 +22,7 @@ One kit on two atlases, all built from code (propkit), each piece an Unreal stat
     SM_Apt_Couch, SM_Apt_Blanket_Legs (her legs under the throw, boots on the arm: the
     wake-up), SM_Apt_Blanket_Rumpled, SM_Apt_CoffeeTable, SM_Apt_TableClutter (takeaway,
     two mugs, sleeping pills, the remote, unopened mail), SM_Apt_Rug, SM_Apt_TVCabinet,
-    SM_Apt_CRT (emit_screen: the broadcast, SOCKET_Light), SM_Apt_Workbench (pegboard,
+    SM_Apt_TV (the 2017 flat panel; emit_screen: the broadcast, SOCKET_Light), SM_Apt_Workbench (pegboard,
     a gutted radio, the iron), SM_Apt_DeskLamp (left on all night: emit_bulb, SOCKET_Light),
     SM_Apt_Stool, SM_Apt_Kitchenette (sink, hob, cabinets, the hood light: emit_light,
     SOCKET_Light; the second mug upside down on the rack), SM_Apt_Fridge (a child's
@@ -118,6 +118,7 @@ P_COUCH = (0, 192, 64, 256)
 P_THROW = (64, 192, 128, 256)
 P_WOOD = (128, 192, 192, 256)
 P_CRT = (192, 192, 256, 256)
+P_CRT_PLAIN = (200, 214, 248, 244)  # its plain charcoal middle (the 2017 flat TV's bezel)
 P_LAMINATE = (0, 160, 64, 192)
 P_CREAM = (64, 160, 128, 192)
 P_ENAMEL = (128, 160, 192, 192)
@@ -852,6 +853,14 @@ def paint_props(path):
                 Ca[y + 1, x:x + 3] = p.hex('#2a2a2a')
     Ca[2:7, 21:28] = p.hex('#c83a2a')
     Ca[3:6, 22:27] = p.hex('#c8c2b0')
+    # the year in the header band (Phase 8: the demo from 1.1 on is 2017; dates live on props, never in dialogue)
+    digits = {'2': ['110', '001', '010', '100', '111'], '0': ['111', '101', '101', '101', '111'],
+              '1': ['010', '110', '010', '010', '111'], '7': ['111', '001', '010', '010', '010']}
+    for i, ch in enumerate('2017'):
+        for r_, row in enumerate(digits[ch]):
+            for c_, bit in enumerate(row):
+                if bit == '1':
+                    Ca[30 - r_, 9 + i * 4 + c_] = p.hex('#eef0ea')
     # books and VHS spines; a dead plant; a towel; her sweater knit; brass; tapes
     Bk = p.reg(P_BOOKS)
     for x in range(0, 64, 3):
@@ -1847,65 +1856,61 @@ def tv_cabinet(mat):
     return ob, cols
 
 
-SCREEN = (0.42, 0.315)  # the CRT's picture (4:3), centre at CRT_SCREEN_Z
+SCREEN = (0.42, 0.315)  # the TV's picture (the broadcaster's 4:3 card), centre at CRT_SCREEN_Z
 CRT_SCREEN_Z = 0.27
+TV_GLASS = (0.60, 0.3375)  # the flat panel's 16:9 glass: the 4:3 picture sits pillarboxed in it
 
 
-def crt(mat, bmat, coll):
+def flat_tv(mat, bmat, coll):
+    """
+    Phase 8 (the demo from 1.1 on is 2017): her television is a cheap flat panel on its stand at
+    the cabinet's front edge (it was a tube set). The picture (`emit_screen`, the broadcast
+    card) keeps the tube's rect and plane (SCREEN at CRT_SCREEN_Z, y -0.2225), so the scene's
+    OSD quads, mark `apt_tv_screen` and cards are unchanged: Halcyon still broadcasts in 4:3 and
+    the set shows it pillarboxed between two black bars of its 16:9 glass. Pivot on the
+    cabinet's top, front -Y.
+    """
     m = pk.PMesh(density=200)
-    W, D, Ht = 0.6, 0.5, 0.48
-    f = -D / 2
-    # front bezel: a frame round the screen recess, a control strip below
     sx, sy = SCREEN
-    zc = CRT_SCREEN_Z
-    bez = 0.035
-    m.box((0, f + 0.02, Ht / 2), (W, 0.04, Ht), {'-y': P_DARK, '+y': P_DARK, '+z': P_CRT, '-z': P_DARK, '+x': P_CRT, '-x': P_CRT}, skip=('-y',))
-    # front face as four pieces round the hole
-    x0, x1 = -sx / 2 - bez, sx / 2 + bez
-    z0, z1 = zc - sy / 2 - bez, zc + sy / 2 + bez
-    for (a, b, c, d) in ((-W / 2, W / 2, 0, z0), (-W / 2, W / 2, z1, Ht), (-W / 2, x0, z0, z1), (x1, W / 2, z0, z1)):
-        m.quad([Vector((a, f, c)), Vector((b, f, c)), Vector((b, f, d)), Vector((a, f, d))], P_CRT, [((a + W / 2) / W, c / Ht), ((b + W / 2) / W, c / Ht), ((b + W / 2) / W, d / Ht), ((a + W / 2) / W, d / Ht)])
-    # the recess: a bevel from the bezel hole in to the glass
-    rx, rz = sx / 2 + 0.004, sy / 2 + 0.004
-    inner = [Vector((-rx, f + 0.03, zc - rz)), Vector((rx, f + 0.03, zc - rz)), Vector((rx, f + 0.03, zc + rz)), Vector((-rx, f + 0.03, zc + rz))]
-    outer = [Vector((x0, f, z0)), Vector((x1, f, z0)), Vector((x1, f, z1)), Vector((x0, f, z1))]
-    for i in range(4):
-        m.quad([outer[i], outer[(i + 1) % 4], inner[(i + 1) % 4], inner[i]], P_DARK)
-    # the tube's back: a tapered box
-    bk = D / 2
-    c = [Vector(p) for p in ((-W / 2, f + 0.04, 0), (W / 2, f + 0.04, 0), (W / 2, f + 0.04, Ht), (-W / 2, f + 0.04, Ht),
-                             (-0.17, bk, 0.06), (0.17, bk, 0.06), (0.17, bk, Ht - 0.1), (-0.17, bk, Ht - 0.1))]
-    m.quad([c[5], c[4], c[7], c[6]], P_CRT)
-    m.quad([c[1], c[5], c[6], c[2]], P_CRT)
-    m.quad([c[4], c[0], c[3], c[7]], P_CRT)
-    m.quad([c[3], c[2], c[6], c[7]], P_CRT)
-    m.quad([c[4], c[5], c[1], c[0]], P_DARK)
-    # knobs, the power button (taped over), feet, an aerial loop on top
-    for x in (0.2, 0.25):
-        m.cyl((x, f, 0.04), (x, f - 0.015, 0.04), 0.012, 6, P_METAL)
-    m.box((-0.22, f - 0.004, 0.035), (0.03, 0.008, 0.02), P_DARK, by_size=False)
-    m.box((-0.22, f - 0.009, 0.035), (0.045, 0.002, 0.03), (96, 136, 112, 140), by_size=False)  # the tape over the power
-    for x in (-0.24, 0.24):
-        m.box((x, 0, -0.0), (0.06, 0.3, 0.012), P_DARK, by_size=False)
-    for i in range(6):
-        a0, a1 = math.pi * i / 6, math.pi * (i + 1) / 6
-        m.cyl((math.cos(a0) * 0.1, 0.05, Ht + math.sin(a0) * 0.12), (math.cos(a1) * 0.1, 0.05, Ht + math.sin(a1) * 0.12), 0.004, 4, P_METAL, caps=False)
-    for i in range(len(m.v)):
-        m.v[i].z += 0.012  # on its feet
-    ob = m.to_object('SM_Apt_CRT', mat, coll)
-    # the glass: 6 x 4 cells (a hero surface: affine swim tamed), bulging a little
+    gw, gh = TV_GLASS
+    zc = CRT_SCREEN_Z + 0.012
+    yf = -0.2215                       # the glass plane (the picture lies 1 mm proud of it)
+    T = 0.038                          # the slab
+    bz = 0.014
+    W, Hp = gw + 2 * bz, gh + 2 * bz + 0.012   # a chin under the glass
+    cz = zc - 0.006
+    # the slab: its front face is the dark glass (the pillar bars), the back a moulded shell
+    m.box((0, yf + T / 2, cz), (W, T, Hp), P_DARK, by_size=False, skip=('-y',))
+    # the glass round the picture, in the picture's own plane (the slab's front face is cut, so
+    # nothing lies a millimetre behind the picture to shimmer through it)
+    bar, lip = (gw - sx) / 2, (gh - sy) / 2
+    for sgn in (-1, 1):
+        m.box((sgn * (sx / 2 + bar / 2), yf, zc), (bar, 0.002, gh), P_DARK, by_size=False, skip=('+y',))
+        m.box((0, yf, zc + sgn * (sy / 2 + lip / 2)), (sx, 0.002, lip), P_DARK, by_size=False, skip=('+y',))
+    m.box((0, yf + T + 0.018, cz - 0.02), (W * 0.6, 0.036, Hp * 0.55), P_DARK, by_size=False, skip=('-y',))   # the electronics hump
+    # the bezel: four thin rails proud of the glass, the chin the widest (a standby pip on it)
+    z0, z1 = zc - gh / 2, zc + gh / 2
+    for (cx, czz, w, h) in ((0, z1 + bz / 2, W, bz), (0, z0 - (bz + 0.012) / 2, W, bz + 0.012), (-gw / 2 - bz / 2, zc, bz, gh), (gw / 2 + bz / 2, zc, bz, gh)):
+        m.box((cx, yf - 0.004, czz), (w, 0.008, h), P_CRT_PLAIN, by_size=False, skip=('+y',))
+    m.box((gw / 2 - 0.03, yf - 0.0085, z0 - (bz + 0.012) / 2), (0.008, 0.001, 0.004), P_LEDR, by_size=False, skip=('+y',))
+    # the stand: a neck and a flat foot on the cabinet's top
+    m.box((0, yf + T + 0.012, 0.012 + 0.055), (0.09, 0.024, 0.11), P_DARK, by_size=False)
+    m.box((0, yf + 0.085, 0.012 + 0.006), (0.36, 0.2, 0.012), P_DARK, by_size=False, skip=('-z',))
+    # its lead, down the back of the cabinet
+    m.tube([Vector((0.1, yf + T + 0.03, cz - 0.08)), Vector((0.14, yf + T + 0.09, 0.06)), Vector((0.16, 0.2, 0.03)), Vector((0.17, 0.215, -0.2))], 0.005, 4, P_CABLE, caps=False)
+    ob = m.to_object('SM_Apt_TV', mat, coll)
+    # the picture: flat, one cell (no tube bulge)
     g = pk.PMesh(atlas=256, density=200)
 
     def fn(u, v):
-        bul = 0.012 * (1 - (2 * u - 1) ** 2) * (1 - (2 * v - 1) ** 2)
-        return Vector((-sx / 2 + sx * u, f + 0.03 - 0.002 - bul, 0.012 + zc - sy / 2 + sy * v))
+        return Vector((-sx / 2 + sx * u, yf - 0.001, zc - sy / 2 + sy * v))
     # card 0 of T_HalcyonBroadcast_D: pixels (0, 160)-(128, 256) bottom-up
-    g.grid(fn, 6, 4, (0, 160, 128, 256))
+    g.grid(fn, 1, 1, (0, 160, 128, 256))
     em = g.to_object('emit_screen', bmat, coll)
     em.parent = ob
     face_dir(em, 1, -1)
-    socks = [socket('SOCKET_Light', (0, f - 0.25, 0.012 + zc), ob, coll)]
-    cols = pk.ucx('SM_Apt_CRT', [((0, 0, 0.012 + Ht / 2), (W, D, Ht))], coll)
+    socks = [socket('SOCKET_Light', (0, -0.5, zc), ob, coll)]
+    cols = pk.ucx('SM_Apt_TV', [((0, yf + 0.06, 0.012 + (cz + Hp / 2 - 0.012) / 2), (W, 0.14, cz + Hp / 2 - 0.012))], coll)
     return ob, [em], cols, socks
 
 
@@ -2528,7 +2533,10 @@ def ceiling_light(mat):
 
 def calendar(mat):
     m = pk.PMesh(density=200)
-    m.box((0, -0.002, 0), (0.28, 0.004, 0.36), P_CALENDAR, by_size=False)
+    m.box((0, -0.002, 0), (0.28, 0.004, 0.36), P_CALENDAR, by_size=False, skip=('-y',))
+    # the printed face, upright (a box face runs the atlas along its longer edge: the header band
+    # and the year stood on their side)
+    m.quad([Vector((-0.14, -0.004, -0.18)), Vector((0.14, -0.004, -0.18)), Vector((0.14, -0.004, 0.18)), Vector((-0.14, -0.004, 0.18))], P_CALENDAR)
     m.cyl((0, 0.0, 0.2), (0, -0.01, 0.2), 0.003, 4, P_METAL)
     ob = m.to_object('SM_Apt_Calendar', mat)
     return ob, []
@@ -2597,7 +2605,7 @@ def main():
     add(table_clutter(pmat), 'flat')
     add(rug(pmat), 'flat')
     add(tv_cabinet(pmat))
-    add(crt(pmat, bmat, coll))
+    add(flat_tv(pmat, bmat, coll))
     add(workbench(pmat))
     add(desk_lamp(pmat, emat, coll))
     add(stool(pmat))

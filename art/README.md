@@ -99,18 +99,22 @@ Every person but the suited figure and Leah is built on **one kit, `lib/peopleki
   `body_torso`, `body_arm`, `body_hand` (split thumb), `body_leg`, `body_shoe`,
   `collar_band`; the older free-form builders (`torso`, `panel`, `arm`, `forearm`, `leg`,
   `hand`, `boot`) for the family's tailored clothes.
-- **One suit and screen builder:** `suit_crt` builds every CRT housing (bezel, glass
-  recess, knob, switch, tilt; returns a `CRT` with `.front`, `.d`, `.a`, `.up`,
+- **One suit and screen builder:** `suit_crt` builds every suit unit (bezel, glass
+  recess, tilt; returns a `CRT` with `.front`, `.d`, `.a`, `.up`,
   `.glass_w/h`), `suit(b, S)` the citizens' suit (front and back units, webbing,
   buckles, cinch; `suit_spec(B, ...)` sizes `S` to a body), `crt` a homemade rig's set,
   `suit_screen(name, unit, gain=)` / `screen_mesh` the glass (a 4x3 grid, a white `Col`
   layer, `screenGain` extra), `sticker` the decals. Mesh names are fixed for the game:
   `screen_front`, `screen_back`, `suit`, `badge`, `apron`; bones Mannequin plus `jaw`,
   `eyelid_upper_l/r` and the expression bones `brow_l/r`, `lip_corner_l/r`.
-  A suit unit is a tube TV, never a board: `suit_crt` builds it at least `CRT_DEPTH`
-  (0.5) x its width deep (`crt_depth(w, d)`; a 0.36 m chest unit is 0.18 m deep), the
-  tube's bell tapering back to the body, vent slots on the flanks; the straps leave from
-  the housing's back half (no strap bridging the air), over the shoulders with their
+  Two eras (`SUIT_ERA` 2017, `suit_crt(..., era=)`, `suit_spec(..., era=)`): the 2017
+  Halcyon unit is a manufactured flat panel, `PANEL_DEPTH` (0.085) x its width deep
+  (`crt_depth(w, d, era)`; a 0.36 m chest unit is ~3 cm), a thin bezel with a chin that
+  carries the HALCYON wordmark and a standby LED (`paint_panel`), a power button on the
+  flank, strap lugs, one flat quad of glass (`suit_screen`); `fit_strap` keeps a strap
+  path on the slim slab. Era 1999 is the jury-rigged tube set (`CRT_DEPTH` 0.5 x its
+  width, the bell tapering back, vents, knob and switch): the prologue's rigs
+  (`crt`, the parents, young Okoye). The straps go over the shoulders with their
   buckles, and the cinch round the ribs. `suit(b, S)` takes atlas overrides
   (`uv_housing`, `uv_housing_back`, `uv_strap`, `uv_metal`, `knob_uv`) for a character
   whose atlas differs (Okoye).
@@ -349,9 +353,9 @@ street) and `textures/T_ApartmentProps_D.png` (everything in the room): the room
 walls with the window and two door openings, ceiling, the landing behind the front door), the
 street three storeys down and the tenement opposite (`SM_Apt_Street`, `SM_Apt_FacadeBlock`,
 `SM_StreetLamp`), the furniture and the storytelling dressing (couch and the two blanket states,
-coffee-table clutter, CRT, workbench and desk lamp, kitchenette, fridge, window with blinds, front
+coffee-table clutter, the flat TV (`SM_Apt_TV`), workbench and desk lamp, kitchenette, fridge, window with blinds, front
 door with deadbolt, lock and chain track, its thumb turns and chain as separate pieces, the suit on
-its charging hook, her parents' photo, unopened mail). The CRT's glass maps card 0 of
+its charging hook, her parents' photo, unopened mail). The TV's glass maps card 0 of
 `textures/T_HalcyonBroadcast_D.png` (`ui/build_halcyon_broadcast.py`, numpy + Pillow: the Halcyon
 broadcast's four cards, the set's MUTE / POWER LOCKED OSD and the ticker crawl). The room frame
 (x east, -z north, metres) and every mesh's pivot are in the script's docstring; the placements are
