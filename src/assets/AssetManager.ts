@@ -285,6 +285,20 @@ export class AssetManager {
     return this.audio.get(id) ?? null;
   }
 
+  /**
+   * Forget a decoded audio buffer (a playing source keeps its own reference and plays on); the
+   * next load() decodes it again from the HTTP cache. Only DialogueSystem uses it, for the voice
+   * lines of scenes left behind: the demo's speech decoded is ~80 MB, a scene's a few.
+   */
+  dropAudio(id: string): void {
+    if (!this.inflight.has(id)) this.audio.delete(id);
+  }
+
+  /** Ids of the decoded audio buffers held now. */
+  audioIds(): IterableIterator<string> {
+    return this.audio.keys();
+  }
+
   getImage(id: string): string {
     return this.images.get(id) ?? makePlaceholderImage(id);
   }

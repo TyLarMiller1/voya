@@ -423,6 +423,11 @@ export class SceneManager {
       scene = new mod.default(ctx);
       this.declared.set(id, scene.assets ?? []);
       if (scene.assets?.length) await ctx.assets.preload([...scene.assets]);
+      // what the systems need decoded before the scene's first frame (DialogueSystem: its voice lines)
+      for (const s of ctx.systems) {
+        const extra = s.sceneAssets?.(id, ctx);
+        if (extra?.length) await ctx.assets.preload(extra).catch((e) => console.warn(`[scenes] ${id}: a system's assets failed to load:`, e));
+      }
       await scene.load(ctx);
       if (gen !== this.cancelGen) {
         // cancelled while loading: never entered, never saved

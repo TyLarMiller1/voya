@@ -1,0 +1,48 @@
+{
+  "note": "The cast of the generated voices (tools/voices/generate.py). speaker -> voice: a Kokoro voice id; speed (1 = the voice's own pace); pitch in semitones (the take is resampled, so the formants move with it: a smaller or larger body, e.g. a child); gainDb on top of the level target. styles apply when a line's `direction` in dialogue.json matches `match` (a regular expression, first match wins); lines.<line id> overrides one line. Edit, then run the generator: only the lines whose settings or words changed are made again.",
+  "model": {
+    "name": "Kokoro-82M",
+    "repo": "hexgrad/Kokoro-82M",
+    "revision": "f3ff3571791e39611d31c381e3a41a3af07b4987",
+    "licence": "Apache-2.0 (model weights and voices; https://huggingface.co/hexgrad/Kokoro-82M). Generated audio may be used and shipped in a commercial game."
+  },
+  "level": {
+    "lufs": -15.0,
+    "ceilingDb": -3.0,
+    "note": "File level, integrated (BS.1770), under a look-ahead peak limiter at ceilingDb. The voice bus and the master at their defaults (1 x 0.8 = -1.9 dB) put it at the dialogue anchor, -17 LUFS at the output (DIALOGUE_ANCHOR_LUFS). A line said quietly keeps its dialogue.json `volume`; the file itself is at the anchor."
+  },
+  "fit": {
+    "tail": 0.25,
+    "over": 1.1,
+    "maxSpeedUp": 1.2,
+    "note": "A line with an authored `duration` in dialogue.json is spoken faster (by at most maxSpeedUp) when its take plus the engine's tail (VOICE_TAIL) would run more than `over` x that time."
+  },
+  "pronounce": {
+    "Leah": { "a": "lˈiə", "b": "lˈiːə" },
+    "Peta": { "a": "pˈitə", "b": "pˈiːtə" },
+    "Adeyemi's": { "a": "ˌɑdAjˈɛmiz", "b": "ˌadAjˈɛmiz" },
+    "Okoye": { "a": "OkˈYjA", "b": "QkˈYjA" }
+  },
+  "speakers": {
+    "leah":      { "voice": "af_heart", "speed": 0.95, "pitch": 0, "note": "Leah, 27: warm, tired, dry. The lead." },
+    "youngleah": { "voice": "af_heart", "speed": 0.98, "pitch": 4, "note": "Leah at 9: her adult voice a major third up (a smaller body), so it reads as the same person." },
+    "peter":     { "voice": "am_puck", "speed": 1.02, "pitch": 0, "note": "Peter (Peta): light, quick, the joker; a young father." },
+    "peta":      { "voice": "am_puck", "speed": 0.93, "pitch": -0.5, "note": "The eater using Peter's voice (2.4, 2.5): the same voice a shade lower and too even." },
+    "okoye":     { "voice": "bm_george", "speed": 0.9, "pitch": -1.5, "note": "Mr. Okoye: old, low, unhurried." },
+    "father":    { "voice": "am_fenrir", "speed": 0.97, "pitch": 0, "note": "Leah's father (P.1): steady for her sake." },
+    "mother":    { "voice": "af_bella", "speed": 0.98, "pitch": 0, "note": "Leah's mother (P.1): warm, frightened under it." },
+    "dana":      { "voice": "af_sarah", "speed": 1.0, "pitch": 0, "note": "Dana, Peter's wife: practical, sharp." },
+    "milo":      { "voice": "am_puck", "speed": 1.05, "pitch": 5, "note": "Milo, Peter's son: a boy's voice out of his father's." },
+    "june":      { "voice": "af_sky", "speed": 0.95, "pitch": 4.5, "note": "June, the little one: small and matter-of-fact." },
+    "halcyon":   { "voice": "bf_emma", "speed": 0.94, "pitch": 0, "note": "VOICE OF HALCYON (broadcast): calm, corporate, pleasant." },
+    "rep":       { "voice": "am_michael", "speed": 0.93, "pitch": -0.5, "note": "The Halcyon Rep (2.1): smooth, patient, never raised." }
+  },
+  "styles": {
+    "whisper": { "match": "whisper", "blend": "af_nicole", "blendShare": 0.6, "speedScale": 0.92, "gainDb": -3, "note": "Whispered lines: most of the take from Kokoro's whispering voice (af_nicole) mixed into the speaker's own, slower, 3 dB under the anchor." },
+    "quiet":   { "match": "quiet|to herself|beat|long pause", "speedScale": 0.95, "note": "Said low or after a held beat: a little slower. Its level is the line's `volume` in dialogue.json." }
+  },
+  "lines": {
+    "2_7_010_leah": { "speedScale": 1.12, "note": "breathless, running" },
+    "2_7_020_okoye": { "speedScale": 1.1, "gainDb": 2, "note": "shouting from his doorway" }
+  }
+}

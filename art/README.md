@@ -590,6 +590,36 @@ is committed). They are stand-ins for Unreal (`SW_<asset id>`) and a reference f
 sound designer: a real recording replaces one by setting the asset's `src`, levelled to
 the same LUFS (see the loudness table in CLAUDE.md, Audio).
 
+## Voices (generated)
+
+Every spoken line of `src/data/dialogue.json` is voiced by an open-source text-to-speech model
+run offline: Kokoro-82M (Apache-2.0; the audio may ship in the game). They stand in for the
+recorded performances, replacing the placeholder murmur. The cast is data:
+`tools/voices/voices.json` (speaker -> voice id, speed, pitch in semitones; `styles` matched on a
+line's `direction`, e.g. whispers; `lines` for one line; `pronounce` for names; the level target).
+
+```
+python3.12 -m venv .venv-voices && .venv-voices/bin/pip install -r tools/voices/requirements.txt
+.venv-voices/bin/python tools/voices/generate.py            # every missing or stale line
+.venv-voices/bin/python tools/voices/generate.py --list     # the plan: line, voice, settings, words
+.venv-voices/bin/python tools/voices/generate.py --check    # exit 1 on a missing or stale line
+.venv-voices/bin/python tools/voices/generate.py --speaker okoye --force
+```
+
+It needs `ffmpeg` on the PATH and, the first time, the model's weights (~330 MB) from
+huggingface.co at the revision pinned in voices.json (or `--model-dir` with `config.json`,
+`kokoro-v1_0.pth` and `voices/*.pt` already on disk). Per line it writes
+`public/assets/audio/voice/<line id>.ogg` (mono Vorbis, ~50 kbps; the build picks it up by
+name), `art/audio/voice/<line id>.wav` (48 kHz 16-bit mono, the Unreal source: `SW_<line id>`,
+planned by `tools/unreal-import/dl_plan.py` when present) and a row in
+`art/audio/voice/list.json` (voice, settings, length, LUFS, peak, a hash of the words).
+`tests/voiceFiles.test.ts` fails when a spoken line has no file, a file has no line, or a line's
+words changed since its file was made. The WAVs (~34 MB) are gitignored, like the placeholder
+WAVs: the Ogg files and list.json are committed, and a run of the generator makes any missing
+WAV again. Files are levelled to -15 LUFS integrated under a -3 dBFS look-ahead limiter: the dialogue anchor
+(-17 LUFS) at the output through the default voice bus and master. A line said quietly keeps its
+`volume` in dialogue.json. A recorded line replaces a generated one by taking its file names.
+
 ## Web build
 
 `assets.json` lists the GLB as `src` and keeps the `placeholder`, so a missing file still

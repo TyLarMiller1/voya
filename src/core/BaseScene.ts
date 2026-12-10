@@ -380,10 +380,7 @@ export abstract class BaseScene implements GameScene {
     for (const r of this.voiceRigs) {
       if (r.speaker !== who) continue;
       // a real recording sets the line's time; else the reading time DialogueSystem uses
-      const voiceId = DialogueSystem.voiceId(line);
-      const assets = this.ctx.assets;
-      const buf = assets.has(voiceId) && !assets.isPlaceholder(voiceId) ? assets.getAudio(voiceId) : null;
-      r.flap.start(line.text, buf ? buf.duration : DialogueSystem.durationFor(line), r.seed);
+      r.flap.start(line.text, DialogueSystem.spokenSeconds(line, this.ctx.assets), r.seed);
       r.t = 0;
       r.line = id;
     }
