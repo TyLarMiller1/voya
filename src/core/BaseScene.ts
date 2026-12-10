@@ -493,6 +493,8 @@ export abstract class BaseScene implements GameScene {
     this.scene.traverse((o) => {
       const m = o as THREE.Mesh;
       if (m.isMesh && !m.userData.shared) m.geometry.dispose();
+      // a batched mesh (blocks/cellDraw.ts) owns data textures too
+      if ((o as THREE.BatchedMesh).isBatchedMesh) (o as THREE.BatchedMesh).dispose();
       // a material made for this one model (setFigureGlow's own copies): never the cache's
       if (m.isMesh && !Array.isArray(m.material) && m.material.userData.instanceMaterial) m.material.dispose();
       // idempotent: several SkinnedMeshes of one clone may share a skeleton

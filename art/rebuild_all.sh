@@ -8,6 +8,8 @@
 #
 # The bpy module: `pip install bpy==5.3.0 numpy zstandard` on Python 3.13 (the version the
 # committed exports were made with). `blender -b -P <script> -- <args>` works the same per script.
+# Node too: every export's last step packs the GLB (art/lib/glbkit.py -> tools/glb-pack/pack.mjs,
+# meshopt compression with the pinned encoder), so run `npm ci` first.
 # The .blend files under art/source are rewritten too; Blender's save is not byte-stable, so the
 # check ignores them (restore them with `git checkout -- art/source` if nothing changed).
 set -euo pipefail
@@ -21,6 +23,7 @@ run() {
 run art/build_suited_figure.py -- no-previews
 run art/build_soul_eater.py -- no-previews
 run art/build_leah.py -- no-previews
+run art/build_leah_home.py -- no-previews
 run art/build_peter.py -- no-previews
 run art/build_dana.py -- no-previews
 run art/build_milo.py -- no-previews

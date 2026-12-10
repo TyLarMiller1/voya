@@ -1388,7 +1388,13 @@ def render_previews(ao, actions, takes, out_dir, sockets=()):
         if not os.path.isfile(src):
             continue
         before = set(bpy.data.objects)
-        bpy.ops.import_scene.gltf(filepath=src)
+        try:
+            # the web GLBs are meshopt-packed (art/lib/glbkit.py pack): Blender's importer reads
+            # them, the bpy module from PyPI has no meshopt library and cannot
+            bpy.ops.import_scene.gltf(filepath=src)
+        except RuntimeError as e:
+            print(f'[fp_arms] preview without {os.path.basename(src)}: {str(e).strip().splitlines()[-1]}')
+            continue
         new = [o for o in bpy.data.objects if o not in before]
         for o in new:
             if o.parent is None:

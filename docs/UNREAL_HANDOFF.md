@@ -303,6 +303,13 @@ import them into separate folders, or rename one at the source.
   (`tests/glbAssets.test.ts`) fails on an embedded image, a missing file, a name that is not
   `T_<Name>_D.png`, a shipped PNG that differs from its source or one no GLB references;
   `python3 art/lib/glbkit.py public/assets/models` fixes a GLB written without it.
+- **Web-only packing (nothing to rebuild in Unreal):** the GLBs are meshopt-compressed by
+  `tools/glb-pack/pack.mjs` at the end of `finish_glb` (20.2 MB -> 9.9 MB); the FBX files carry the
+  full, uncompressed data. Skinned GLBs also hold a half-density index buffer the web build draws
+  past ~15 m (`src/assets/modelLod.ts`, `LOD_FAR` / `LOD_NEAR`): in Unreal use the engine's own
+  skeletal LOD generation on `SK_*` instead. The web build draws a route scene's per-cell prop
+  batches through one `BatchedMesh` per material (`src/scenes/blocks/cellDraw.ts`); in Unreal the
+  placed static meshes are instanced or merged by the engine (HISM / Nanite), so nothing carries over.
 - **Names:** exported node and mesh names are plain: never a Blender name-collision suffix
   (`SOCKET_Hinge.001`), which Unreal would import as a socket a Blueprint looking up `Hinge` never
   finds. `propkit.plain_names` gives every exported prop its plain names (the flat's four doors are

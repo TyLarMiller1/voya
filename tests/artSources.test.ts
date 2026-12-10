@@ -47,7 +47,7 @@ describe('model exports match their Blender sources (art/export/sources.json)', 
   it('reads Python imports the way sourcestamp.py does', () => {
     const src = ['import math', 'import bpy  # noqa: E402', 'import numpy as np', 'from charkit import Ring, prof', 'import a, b as c', '    import glbkit', 'from io_scene_fbx import parse_fbx', '"""from the door head up"""', 'x = 1  # import nothing'].join('\n');
     expect(importedModules(src)).toEqual(['math', 'bpy', 'numpy', 'charkit', 'a', 'b', 'glbkit', 'io_scene_fbx']);
-    expect(depsOf(join(ROOT, 'art/build_leah.py'))).toEqual(['art/build_leah.py', 'art/lib/actingtakes.py', 'art/lib/charkit.py', 'art/lib/glbkit.py', 'art/lib/peoplekit.py']);
+    expect(depsOf(join(ROOT, 'art/build_leah.py'))).toEqual(['art/build_leah.py', 'art/lib/actingtakes.py', 'art/lib/charkit.py', 'art/lib/glbkit.py', 'art/lib/peoplekit.py', 'tools/glb-pack/pack.mjs']);
     expect(depsOf(join(ROOT, 'art/props/build_city_kit.py'))).toContain('art/props/citykit_atlas.py');
   });
 

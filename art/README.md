@@ -43,6 +43,15 @@ script (`npm run art:sources` lists what to re-run). `art/rebuild_all.sh` rebuil
 workflow does. A run that fails does not stamp. `node tools/art-sources/index.mjs --stamp <script>`
 restamps by hand: only right after re-running that script in a Blender that did not record.
 
+**Web GLBs are packed.** `finish_glb` ends by running `node tools/glb-pack/pack.mjs` on the GLB
+(so an export needs Node and `npm ci`: the pinned `meshoptimizer` encoder): geometry and animation
+go into `EXT_meshopt_compression` buffers (positions, indices, colours, joints, the baked light and
+every `UCX_` hull bit-exact; normals, UVs, weights and keyframes quantised inside `MAX_ERROR`), and
+a skinned mesh gets a second, half-density index buffer over the same vertices
+(`primitive.extras.lod1`, drawn past ~15 m by `src/assets/modelLod.ts`). The packer is
+deterministic and its hash is one of every export's sources. The FBX twins are never packed.
+`node tools/glb-pack/pack.mjs --stat <folder>` prints sizes; a packed file is left alone.
+
 Blender 4.2+ (built with 5.3; the `bpy` Python module or `blender --background`):
 
 ```

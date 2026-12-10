@@ -14,7 +14,8 @@ are recorded in the committed manifest `art/export/sources.json`, one line per o
 
 `deps` is the build script plus every local Python module it imports, transitively (any
 `import x` / `from x import` whose x.py sits in the script's folder, art/lib or art/props;
-stdlib, bpy and numpy are not files there). Hashes are sha256, first 16 hex digits; text
+stdlib, bpy and numpy are not files there), plus the tools a kit runs on its output
+(EXTRA_DEPS: glbkit's GLB packer, tools/glb-pack/pack.mjs). Hashes are sha256, first 16 hex digits; text
 sources are hashed with CRLF folded to LF so a Windows checkout reads the same.
 
 tests/artSources.test.ts (and `npm run art:sources`, tools/art-sources) recompute it without
@@ -47,6 +48,9 @@ FOLDER_MAP = [('props/city/', 'city/')]  # FBX folder -> GLB folder (tests/fbxEx
 IMPORT = re.compile(r'^\s*(?:from\s+([A-Za-z_][\w.]*)\s+import\b|import\s+([A-Za-z_][\w.,\s]*?)\s*(?:#.*)?$)', re.M)
 
 NOT_DEPS = {'art/lib/sourcestamp.py'}
+# a tool a kit runs on its output is a source too: glbkit.finish_glb packs every GLB with
+# tools/glb-pack/pack.mjs (meshopt compression; the encoder's version is pinned in that file)
+EXTRA_DEPS = {'art/lib/glbkit.py': ['tools/glb-pack/pack.mjs']}
 
 _START = time.time()
 _PENDING = []
@@ -100,7 +104,11 @@ def deps_of(script):
                     todo.append(f)
                     break
     # the stamping tool itself shapes no output: editing it must not mark every model stale
-    return sorted(rel(p) for p in seen if rel(p) not in NOT_DEPS)
+    out = {rel(p) for p in seen if rel(p) not in NOT_DEPS}
+    for kit, tools in EXTRA_DEPS.items():
+        if kit in out:
+            out.update(tools)
+    return sorted(out)
 
 
 def fbx_twin(glb):

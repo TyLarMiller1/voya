@@ -31,6 +31,9 @@ vi.mock('three/examples/jsm/loaders/GLTFLoader.js', () => ({
       this.plugins.push(p);
       return this;
     }
+    setMeshoptDecoder() {
+      return this;
+    }
     loadAsync(url: string) {
       return gltfLoad(url, this);
     }

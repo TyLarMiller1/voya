@@ -4,6 +4,7 @@ import { MAIN_STREET_PORTALS, MAIN_STREET_STAND, MAIN_STREET_ZONES, PY, placeMai
 import { CityLife } from './blocks/cityLife';
 import { stripBeyond, stripUnseen } from './blocks/stripHidden';
 import { CB_MAXX, CB_MAXY, CB_MAXZ, CB_MINX, CB_MINY, CB_MINZ, CULL_STRIDE, ViewCuller, personRecord } from './blocks/viewCull';
+import { CellDraw } from './blocks/cellDraw';
 import { ThreatPresence } from './shared/ThreatPresence';
 import { sideStepOffset } from './blocks/walkerStep';
 import { Takes } from './flat/cast';
@@ -493,6 +494,8 @@ export default class WalkToWork extends BaseScene {
   private batches: Batch[] = [];
   /** The batches' cull records (ViewCuller CB_* slots, CULL_STRIDE apart, in batch order). */
   private batchRec = new Float64Array(0);
+  /** One multi-draw call per material for the cells (blocks/cellDraw.ts); `batches[i].mesh.visible` is passed on by `cells.sync()`. */
+  private cells: CellDraw | null = null;
   /** The people's cull records: the walkers in order, then the bus-stop citizen, then the figure. */
   private peopleRec = new Float64Array(0);
   /** Triangles dropped by stripHidden at load (debug). */
@@ -673,6 +676,8 @@ export default class WalkToWork extends BaseScene {
       const b = this.batches[i];
       this.culler.writeRecord(this.batchRec, i * CULL_STRIDE, b, b.minY, b.maxY);
     }
+    // the cells that share a material are drawn with one multi-draw call (the picture is the same)
+    this.cells = new CellDraw(this.scene, this.batches.map((b) => b.mesh), ctx.renderer.multiDraw);
 
     // (puddles are water underfoot: each puddle row's `water` put a film-thin collider exactly under it)
 
@@ -920,6 +925,7 @@ export default class WalkToWork extends BaseScene {
     c.setEyeFrom(_eye, _fwd);
     const br = this.batchRec;
     for (let i = 0; i < this.batches.length; i++) this.batches[i].mesh.visible = c.boxVisible(br, i * CULL_STRIDE);
+    this.cells?.sync();
     // people a little nearer (their records' far: PEOPLE_FOG_MARGIN): there a figure is ~93 % fog colour
     const pr = this.peopleRec;
     const n = this.walkers.length;

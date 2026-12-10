@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { readdirSync } from 'node:fs';
-import { glbTriangles, type Tri } from './glbTris';
+import { glbReady, glbTriangles, type Tri } from './glbTris';
 import { coplanarPairs, visibleCoplanarPairs, type Unseen } from './coplanar';
 
 /**
@@ -14,6 +14,8 @@ import { coplanarPairs, visibleCoplanarPairs, type Unseen } from './coplanar';
  * 8 cm^2 is about a 3 cm square: at 1.5 m that is 3-4 pixels of a 320x240 frame; the pieces
  * under it (a shoe's sole on a slat, a pen on a pad) cannot show a shimmer.
  */
+
+await glbReady();
 
 const DIR = `${__dirname}/../public/assets/models/props/`;
 const GAP = 0.005;

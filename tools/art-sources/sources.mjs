@@ -20,6 +20,8 @@ const LIB_DIRS = [join(ROOT, 'art', 'lib'), join(ROOT, 'art', 'props')];
 const GLB_DIR = join(ROOT, 'public', 'assets', 'models');
 const FBX_DIR = join(ROOT, 'art', 'export', 'unreal');
 const NOT_DEPS = new Set(['art/lib/sourcestamp.py']);
+// sourcestamp.EXTRA_DEPS: the tools a kit runs on its output (glbkit packs every GLB)
+const EXTRA_DEPS = { 'art/lib/glbkit.py': ['tools/glb-pack/pack.mjs'] };
 const FOLDER_MAP = [['props/city/', 'city/']];
 // the same pattern as sourcestamp.IMPORT (Python's re.M)
 const IMPORT = /^[ \t]*(?:from[ \t]+([A-Za-z_][\w.]*)[ \t]+import\b|import[ \t]+([A-Za-z_][\w.,\t ]*?)[ \t]*(?:#.*)?$)/gm;
@@ -70,7 +72,9 @@ export function depsOf(script) {
     }
   }
   // the stamping tool itself shapes no output (sourcestamp.NOT_DEPS)
-  return [...seen].map(rel).filter((f) => !NOT_DEPS.has(f)).sort();
+  const out = new Set([...seen].map(rel).filter((f) => !NOT_DEPS.has(f)));
+  for (const [kit, tools] of Object.entries(EXTRA_DEPS)) if (out.has(kit)) for (const t of tools) out.add(t);
+  return [...out].sort();
 }
 
 function walk(dir, ext, out = []) {

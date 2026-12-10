@@ -10,6 +10,7 @@ import { clonePS1, createPS1Material } from '../rendering/ps1Material';
 import { setFigureGlow } from '../assets/placeholderModels';
 import { bakeEmitters } from '../rendering/lighting';
 import { CULL_STRIDE, ViewCuller, personRecord } from './blocks/viewCull';
+import { CellDraw } from './blocks/cellDraw';
 import type { ViewPortal, ViewZone } from './blocks/viewCull';
 import { buildingVolumes, stripBeyond, stripHidden, stripUnseen } from './blocks/stripHidden';
 import { CityLife, lifeCells } from './blocks/cityLife';
@@ -326,6 +327,8 @@ export default class CurfewWalk extends BaseScene {
   /** The lived-in layer's moving parts (the ROOMS sign, steam, the watchers at the windows). */
   private life!: CityLife;
   private batchRec = new Float64Array(0);
+  /** One multi-draw call per material for the cells (blocks/cellDraw.ts); `batches[i].mesh.visible` is passed on by `cells.sync()`. */
+  private cells: CellDraw | null = null;
   private peopleRec = new Float64Array(0);
   private culler!: ViewCuller;
   /** Triangles dropped by stripHidden at load (debug, smoke). */
@@ -685,6 +688,8 @@ export default class CurfewWalk extends BaseScene {
       const b = this.batches[i];
       this.culler.writeRecord(this.batchRec, i * CULL_STRIDE, b, b.minY, b.maxY);
     }
+    // the cells that share a material are drawn with one multi-draw call (the picture is the same)
+    this.cells = new CellDraw(this.scene, this.batches.map((b) => b.mesh), ctx.renderer.multiDraw);
 
     // the lamp lenses: one mesh (25 lamps, one draw call)
     if (lenses.length) {
@@ -1764,6 +1769,7 @@ export default class CurfewWalk extends BaseScene {
       const o = i * CULL_STRIDE;
       this.batches[i].mesh.visible = c.boxVisible(br, o) && c.depthAt(br, o) <= maxDepth;
     }
+    this.cells?.sync();
     if (!this.glassMode) this.figure.visible = this.figAt !== 0 && c.pointVisible(this.peopleRec, (this.figAt - 1) * CULL_STRIDE);
   }
 

@@ -5,6 +5,7 @@ import type { AudioHandle } from '../audio/AudioSystem';
 import type { CullZoneDef, SetPlacement } from '../data/schema';
 import { createPS1Material } from '../rendering/ps1Material';
 import { CULL_STRIDE, ViewCuller } from './blocks/viewCull';
+import { CellDraw } from './blocks/cellDraw';
 import type { ViewPortal, ViewZone } from './blocks/viewCull';
 import { buildingVolumes, stripHidden, stripUnseen } from './blocks/stripHidden';
 import { staticBreath } from './apartmentNight/screenBleed';
@@ -105,6 +106,8 @@ export default class PetersRoute extends BaseScene {
   private people: THREE.Object3D[] = [];
   private peopleFar = 40;
   private batchRec = new Float64Array(0);
+  /** One multi-draw call per material for the cells (blocks/cellDraw.ts); `batches[i].mesh.visible` is passed on by `cells.sync()`. */
+  private cells: CellDraw | null = null;
   private culler!: ViewCuller;
   /** Triangles dropped by stripHidden / stripUnseen at load (debug, smoke). */
   stripped = 0;
@@ -244,6 +247,8 @@ export default class PetersRoute extends BaseScene {
       const b = this.batches[i];
       this.culler.writeRecord(this.batchRec, i * CULL_STRIDE, b, b.minY, b.maxY);
     }
+    // the cells that share a material are drawn with one multi-draw call (the picture is the same)
+    this.cells = new CellDraw(this.scene, this.batches.map((b) => b.mesh), ctx.renderer.multiDraw);
 
     // Peter's suit in the water: its mark's frame, a pivot at its middle (the flip), the model
     const mk = this.mark('peter_suit');
@@ -459,6 +464,7 @@ export default class PetersRoute extends BaseScene {
     c.setEyeFrom(_eye, _fwd);
     const br = this.batchRec;
     for (let i = 0; i < this.batches.length; i++) this.batches[i].mesh.visible = c.boxVisible(br, i * CULL_STRIDE);
+    this.cells?.sync();
     for (let i = 0; i < this.people.length; i++) {
       const o = this.people[i];
       o.visible = Math.hypot(o.position.x - _eye.x, o.position.z - _eye.z) < this.peopleFar;

@@ -1,5 +1,5 @@
 """
-glbkit: post-export work on a written .glb, pure Python (no Blender needed).
+glbkit: post-export work on a written .glb, pure Python plus one Node tool (no Blender needed).
 
 Every exporter (charkit.export_glb for characters, each prop/set script's export_glb
 through propkit.finish_glb) calls `finish_glb(path)` right after Blender writes the file:
@@ -19,6 +19,11 @@ through propkit.finish_glb) calls `finish_glb(path)` right after Blender writes 
     (tests/artSources.test.ts fails when a source changes without a re-export).
   - assert_plain_names: no node or mesh name ends in a Blender name-collision suffix
     (`.001`); the web code and Unreal look sockets and emit parts up by their plain names.
+  - pack: the geometry and animation buffers are meshopt-compressed in place by
+    tools/glb-pack/pack.mjs (Node; EXT_meshopt_compression, about half the file). The JSON
+    stays readable here (read_glb); the binary chunk of a packed GLB is the compressed stream,
+    so anything that needs vertex data reads it through tools/glb-pack (openGlb), not from
+    `binary`. Collision hulls (`UCX_`) are stored losslessly and keep Blender's min/max.
 
 Idempotent: a GLB whose images already have a uri is left as it is.
 Command line (after a rebuild that skipped it, or over the whole tree):
@@ -172,10 +177,38 @@ def assert_plain_names(path):
         raise RuntimeError(f'[glbkit] {os.path.basename(path)}: Blender name-collision suffixes {bad} (export under plain names: propkit.plain_names)')
 
 
+PACKER = os.path.join(ROOT, 'tools', 'glb-pack', 'pack.mjs')
+
+
+def pack(path):
+    """
+    Meshopt-compress the GLB in place (tools/glb-pack/pack.mjs, EXT_meshopt_compression): the
+    web build's delivery format, about half the bytes; AssetManager decodes it with the decoder
+    three ships. Deterministic (a pinned WASM encoder), verified against that decoder as it
+    packs, and a packed file is left as it is. Needs `node` and the repository's node_modules
+    (`npm ci`); the FBX twin is never packed.
+    """
+    import subprocess
+
+    node = os.environ.get('NODE', 'node')
+    try:
+        r = subprocess.run([node, PACKER, os.path.abspath(path)], cwd=ROOT, capture_output=True, text=True)
+    except FileNotFoundError:
+        raise RuntimeError('[glbkit] `node` was not found: the GLB packer (tools/glb-pack) needs Node and `npm ci` (set NODE=<path to node> if it is not on PATH)')
+    if r.returncode != 0:
+        raise RuntimeError(f'[glbkit] {os.path.basename(path)}: glb-pack failed: {(r.stderr or r.stdout).strip()}')
+
+
+def is_packed(path):
+    doc, _ = read_glb(path)
+    return 'EXT_meshopt_compression' in doc.get('extensionsUsed', [])
+
+
 def finish_glb(path):
-    """The exporters' last step: shared external textures, the name check, then the source stamp."""
+    """The exporters' last step: shared external textures, the name check, the meshopt pack, then the source stamp."""
     externalize_textures(path)
     assert_plain_names(path)
+    pack(path)
     # at exit the build script's hash (and its kits') goes into art/export/sources.json with
     # the GLB's, its FBX twin's and its textures' (sourcestamp.py; tests/artSources.test.ts)
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))

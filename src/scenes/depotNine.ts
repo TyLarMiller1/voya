@@ -9,6 +9,7 @@ import { createPS1Material } from '../rendering/ps1Material';
 import { bakeEmitters } from '../rendering/lighting';
 import { setFigureGlow } from '../assets/placeholderModels';
 import { CULL_STRIDE, ViewCuller } from './blocks/viewCull';
+import { CellDraw } from './blocks/cellDraw';
 import type { ViewPortal, ViewZone } from './blocks/viewCull';
 import { buildingVolumes, stripHidden, stripUnseen } from './blocks/stripHidden';
 import { buildGlowMeshes, type GlowMesh } from './curfew/nightDressing';
@@ -168,6 +169,8 @@ export default class DepotNine extends BaseScene {
 
   private batches: Batch[] = [];
   private batchRec = new Float64Array(0);
+  /** One multi-draw call per material for the cells (blocks/cellDraw.ts); `batches[i].mesh.visible` is passed on by `cells.sync()`. */
+  private cells: CellDraw | null = null;
   private culler!: ViewCuller;
   /** Triangles dropped by stripHidden / stripUnseen at load (debug, smoke). */
   stripped = 0;
@@ -338,6 +341,8 @@ export default class DepotNine extends BaseScene {
       const b = this.batches[i];
       this.culler.writeRecord(this.batchRec, i * CULL_STRIDE, b, b.minY, b.maxY);
     }
+    // the cells that share a material are drawn with one multi-draw call (the picture is the same)
+    this.cells = new CellDraw(this.scene, this.batches.map((b) => b.mesh), ctx.renderer.multiDraw);
 
     // the rows' screens: one mesh, every glass the whole static (in sync)
     if (screenGeos.length) {
@@ -911,6 +916,7 @@ export default class DepotNine extends BaseScene {
     c.setEyeFrom(_eye, _fwd);
     const br = this.batchRec;
     for (let i = 0; i < this.batches.length; i++) this.batches[i].mesh.visible = c.boxVisible(br, i * CULL_STRIDE);
+    this.cells?.sync();
     // the guards past the fog are not drawn
     const far2 = c.far * c.far;
     for (const [, g] of this.guards) {

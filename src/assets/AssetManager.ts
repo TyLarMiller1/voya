@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js';
+import { attachLod, lodTwin, registerLod } from './modelLod';
 import type { GLTFLoaderPlugin } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import type { AssetEntry, AssetManifest } from '../data/schema';
 import { makePlaceholderImage, makePlaceholderTexture } from '../rendering/proceduralTextures';
@@ -149,12 +150,17 @@ export class AssetManager {
   private async loadModel(id: string, e: Extract<AssetEntry, { type: 'model' }>): Promise<THREE.Object3D> {
     if (e.src) {
       try {
-        const { GLTFLoader } = await import('three/examples/jsm/loaders/GLTFLoader.js');
+        // the GLBs are meshopt-compressed (tools/glb-pack, EXT_meshopt_compression): the decoder
+        // three ships (a small WASM module in the GLTFLoader chunk) decodes each bufferView on
+        // this thread as the file arrives: the largest GLB decodes in about a millisecond
+        const [{ GLTFLoader }, { MeshoptDecoder }] = await Promise.all([import('three/examples/jsm/loaders/GLTFLoader.js'), import('three/examples/jsm/libs/meshopt_decoder.module.js')]);
         const loader = new GLTFLoader();
+        loader.setMeshoptDecoder(MeshoptDecoder);
         // GLTFLoader resolves a failed image to null itself; its plugin type just does not say so
         loader.register((parser) => new SharedTextures(parser as unknown as GLTFParserLike, this.sharedTexture) as unknown as GLTFLoaderPlugin);
         const gltf = await loader.loadAsync(this.url(e.src));
         const root = gltf.scene;
+        await registerModelLods(root, gltf.parser);
         if (e.scale) root.scale.setScalar(e.scale);
         convertObjectToPS1(root);
         prepareLoadedModel(root);
@@ -407,7 +413,13 @@ function collectResources(root: THREE.Object3D | null): Resources {
   };
   root.traverse((o) => {
     const mesh = o as THREE.Mesh;
-    if (mesh.geometry) r.geometries.add(mesh.geometry);
+    if (mesh.geometry) {
+      r.geometries.add(mesh.geometry);
+      // a character's coarse twin (modelLod.ts) lives and dies with its full geometry: a clone
+      // drawing either keeps the model, and a release frees both
+      const twin = lodTwin(mesh.geometry);
+      if (twin) r.geometries.add(twin);
+    }
     const skinned = o as THREE.SkinnedMesh;
     if (skinned.isSkinnedMesh && skinned.skeleton) r.skeletons.add(skinned.skeleton);
     const mats = mesh.material ? (Array.isArray(mesh.material) ? mesh.material : [mesh.material]) : [];
@@ -430,6 +442,29 @@ function intersects<T>(a: Set<T>, b: Set<T>): boolean {
 function intersectsOwned(a: Set<THREE.Texture>, b: Set<THREE.Texture>): boolean {
   for (const x of a) if (!x.userData.sharedUri && b.has(x)) return true;
   return false;
+}
+
+/**
+ * The coarse index buffers a packed character GLB carries (a primitive's `extras.lod1`, an
+ * accessor index: tools/glb-pack) become each geometry's coarse twin (modelLod.ts). A file
+ * without them, or an accessor that does not load, leaves the model as it is.
+ */
+async function registerModelLods(root: THREE.Object3D, parser: { getDependency(type: string, index: number): Promise<unknown> } | undefined): Promise<void> {
+  if (!parser) return;
+  const todo: THREE.BufferGeometry[] = [];
+  root.traverse((o) => {
+    const g = (o as THREE.Mesh).geometry as THREE.BufferGeometry | undefined;
+    if (g && typeof g.userData?.lod1 === 'number' && !todo.includes(g)) todo.push(g);
+  });
+  for (const g of todo) {
+    try {
+      const index = (await parser.getDependency('accessor', g.userData.lod1 as number)) as THREE.BufferAttribute | null;
+      if (index && (index as THREE.BufferAttribute).isBufferAttribute) registerLod(g, index);
+    } catch {
+      // no coarse mesh: the full one is drawn at every distance
+    }
+    delete g.userData.lod1;
+  }
 }
 
 /** The slice of GLTFLoader's parser SharedTextures uses. */
@@ -490,5 +525,7 @@ function cloneModel(m: THREE.Object3D): THREE.Object3D {
   if (anims !== undefined) c.userData.animations = anims;
   // geometry is shared with the cached original: scenes must not dispose it
   c.traverse((o) => (o.userData.shared = true));
+  // a character's meshes swap to their coarse index buffer past LOD_FAR (modelLod.ts)
+  attachLod(c);
   return c;
 }

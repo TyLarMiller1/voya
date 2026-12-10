@@ -11417,6 +11417,84 @@ async function fakeCallChoices(browser) {
 }
 
 /**
+ * The headroom pass (Phase 8): what it changed is really in play.
+ *  - packed models: the GLBs are meshopt-compressed (tools/glb-pack); a real character loads
+ *    with its parts, takes and a coarse twin for the distance LOD (src/assets/modelLod.ts);
+ *  - LOD: the test room's figure, stood 30 m down the camera's axis, is drawn with about half its
+ *    triangles from the next frame, and with all of them again at 5 m;
+ *  - cells: 2.6's per-cell prop batches are drawn by a few batched meshes (blocks/cellDraw.ts),
+ *    its records still carry the culler's `visible`, and the spawn's sweep stays under 100 draw
+ *    calls (140 before the batches).
+ */
+async function cellDrawAndLod(browser) {
+  const page = await newPage(browser, 'cell-draw-lod');
+  await page.goto(`${BASE}?debug=1&autostart=1`);
+  await inPlay(page);
+  const lod = await page.evaluate(async () => {
+    const g = window.__game;
+    const s = g.scenes.current;
+    const fr = (n) => new Promise((r) => { let k = 0; const f = () => (++k >= n ? r() : requestAnimationFrame(f)); requestAnimationFrame(f); });
+    // the corridor's suited figure: the skinned model standing at the scene's figure position
+    let fig = null;
+    s.scene.traverse((o) => {
+      if (fig || !o.isSkinnedMesh) return;
+      let r = o;
+      while (r.parent && r.parent !== s.scene) r = r.parent;
+      if (Math.abs(r.position.x - s.figurePos.x) < 0.2 && Math.abs(r.position.z - s.figurePos.z) < 0.2) fig = r;
+    });
+    if (!fig) return null;
+    const tris = () => { let n = 0; fig.traverse((o) => { if (o.isMesh && o.geometry.index) n += o.geometry.index.count / 3; }); return n; };
+    const keep = { pos: fig.position.clone(), vis: fig.visible, culled: [] };
+    fig.traverse((o) => { if (o.isMesh) { keep.culled.push([o, o.frustumCulled]); o.frustumCulled = false; } });
+    const cam = g.activeCamera;
+    const eye = cam.getWorldPosition(fig.position.clone());
+    const dir = cam.getWorldDirection(fig.position.clone());
+    const put = async (d) => { fig.visible = true; fig.position.set(eye.x + dir.x * d, fig.position.y, eye.z + dir.z * d); fig.updateMatrixWorld(true); await fr(4); return tris(); };
+    const near0 = await put(5);
+    const far = await put(30);
+    const mid = await put(14);
+    const near = await put(5);
+    fig.position.copy(keep.pos); fig.visible = keep.vis;
+    for (const [o, c] of keep.culled) o.frustumCulled = c;
+    fig.updateMatrixWorld(true);
+    await fr(2);
+    return { near0, far, mid, near };
+  });
+  check(
+    'LOD: the figure draws about half its triangles past 15 m (from the next frame), keeps them between 13 and 15 m, and all of them again up close',
+    !!lod && lod.near0 > 2500 && lod.far < lod.near0 * 0.7 && lod.far > lod.near0 * 0.3 && lod.mid === lod.far && lod.near === lod.near0,
+    JSON.stringify(lod),
+  );
+  await page.evaluate(() => window.__game.scenes.goTo('2_6', {}));
+  await until(page, () => { const g = window.__game; return g.scenes.current?.id === '2_6' && !g.scenes.isLoading && g.fade.level < 0.5; }, null, WAIT * 2);
+  await frames(page, 6);
+  const cells = await page.evaluate(async () => {
+    const g = window.__game;
+    const s = g.scenes.current;
+    const fr = (n) => new Promise((r) => { let k = 0; const f = () => (++k >= n ? r() : requestAnimationFrame(f)); requestAnimationFrame(f); });
+    let batched = 0, loose = 0;
+    s.scene.traverse((o) => { if (o.isBatchedMesh) batched++; else if (o.isMesh && o.name.startsWith('batch:')) loose++; });
+    let calls = 0, tris = 0;
+    for (let yi = 0; yi < 8; yi++) {
+      g.player.yaw = (yi * Math.PI) / 4;
+      g.player.pitch = 0;
+      await fr(2);
+      calls = Math.max(calls, g.renderer.info.drawCalls);
+      tris = Math.max(tris, g.renderer.info.triangles);
+    }
+    const shown = s.batches.filter((b) => b.mesh.visible).length;
+    return { multiDraw: !!g.renderer.multiDraw, batched, loose, records: s.batches.length, moved: s.cells?.count ?? 0, shown, calls, tris };
+  });
+  check(
+    '2.6: the per-cell prop batches are drawn by a few batched meshes (one multi-draw call a material), the culler still shows and hides their records, and a sweep of the spawn stays under 100 draw calls',
+    cells.multiDraw && cells.batched >= 2 && cells.batched <= 8 && cells.moved > 40 && cells.moved + cells.loose === cells.records && cells.shown > 0 && cells.shown < cells.records && cells.calls < 100 && cells.tris > 5000,
+    JSON.stringify(cells),
+  );
+  check('no console errors (cells and LOD)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+}
+
+/**
  * `?bench` (src/core/Bench.ts; docs/perf-log.md): the performance pass starts on its own, turns a
  * full circle in each built scene and ends with a row per scene (fps, 1 % low, worst frame,
  * hitches, calls, triangles) on screen and in window.__bench. No title card, no errors.
@@ -13043,7 +13121,7 @@ const RENAMED_CHECKS = {
       for (const page of [...openPages]) await page.close().catch(() => {});
     };
     const ONLY = process.env.SMOKE_ONLY ? process.env.SMOKE_ONLY.split(',').map((s) => s.trim()) : null;
-    const CHECKS = { testRoomAutostart, browserBasics, menusAndSubtitles, gamepadMenus, contextLoss, sceneFlow, allocationRate, testRoomViewGated, robustness, staleSaveAndFrameStats, saves, titleLoadAndHints, assetReleaseAndPadPrompt, chunkFailureAndSharedTextures, cityWindows, characterKits, characterSuitScreens, characterLightAndBreath, characterSmoothFaces, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, peterHomeStaging, peterHomeGreetings, peterHomeExchangeAndDoors, peterHomeTuningAndBackStepKey, peterHomeHallAndOpening, peterHomeBackStep, peterHomeGoals, setLayouts, setDressing, foleyPlaceholders, prologueP1, prologueP2, prologueFixes, prologueClosetToP2, walkToWork, walkToWorkFixes, walkToWorkEdges, walkToWorkSignLineAndWalkers, stayBrightWindowAndLeave, stayBrightSourceLighting, stayBrightTvAndLockRecheck, walkToWorkStillFigure, walkToWorkLookedAtLines, okoyeShop, okoyeBench, stayBright, stayBrightScare, cutscene, sceneFeelBroadcastAndDusk, fpArms, sceneDataStaging, prologueCrackAndSkip, prologueOpeningRoom, titleKeyArt, quitToTitle, quitConfirm, okoyeShopDusk, menuBackdropAndPlayTime, firstPersonHeldProps, prologueCandleCarryAndInserts, menuClockAndPauseObjective, heldPropsWarm, noCompileInCutscenes, nextScenePrefetch, stayBrightMarksAndDaylight, walkToWorkStoop, titleNoticeBenchAndEnd, prologueOpeningFraming, prologueCrackFraming, prologueOpeningGaze, pillarboxSurround, okoyeFaceKey, castFaceShading, apartmentDoorSeams, stayBrightObjectiveAfterBroadcast, streetCaptionsPaced, streetThreatCaptionsDrop, captionsClearOnSceneChange, validatorDebugOnly, closetRailVisible, controlsHintTiming, openingExamines, firstPersonHands, faceExpressions, peterHomeCountByHeading, peterHomeRound2AndCarry, peterHomeStarStickerAndCloth, peterHomeBackStepFaceFill, spawnLookAround, stayBrightNoPromptBeforeControl, interactFocusHysteresis, walkToWorkEnterShotClean, apartmentDressingForm, padGlyphFamilies, hudPlates, okoyeBurstFramed, promptClearAndHintAgain, ps1Materials, sceneTriangleBudget, benchRoute, cutsceneSkipHintAfterBlack, prologueHeldSetAndSilence, prologueDawnRise, stayBrightStareAndOneRecheck, walkToWorkSpawnAndHopscotch, longNight, morningAfter, nightTwoAmCall, nightLastCall, suitOverlay, scareLibrary, curfewWalk, nightCheckpointRestores, curfewDoorMirror, curfewDoorFromSteps, longNightRedialReachesKnock, curfewRouteWalk, phonePanelStates, walkableFloodFill, curfewCallNeverLost, longNightSlamAlways, nightDreadBeats, curfewHarlowLookBack, longNightDeadLine, curfewCallPaths, nightSkippedChores, longNightKnockAndGlass, curfewStoopRingsSettle, nightWindowFirstFigure, nightLastCallFreezeAnywhere, nightIdleChoreWaits, nightWindowFigureFramed, longNightSuitHookClear, longNightSlamFraming, curfewBarrierLit, nightPacing, theVisitChoices, fakeCallChoices, petersRoute, theRecording, theLure, stealthBasics, chaseBasics, depotNine, theChase };
+    const CHECKS = { testRoomAutostart, browserBasics, menusAndSubtitles, gamepadMenus, contextLoss, sceneFlow, allocationRate, testRoomViewGated, robustness, staleSaveAndFrameStats, saves, titleLoadAndHints, assetReleaseAndPadPrompt, chunkFailureAndSharedTextures, cityWindows, characterKits, characterSuitScreens, characterLightAndBreath, characterSmoothFaces, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, peterHomeStaging, peterHomeGreetings, peterHomeExchangeAndDoors, peterHomeTuningAndBackStepKey, peterHomeHallAndOpening, peterHomeBackStep, peterHomeGoals, setLayouts, setDressing, foleyPlaceholders, prologueP1, prologueP2, prologueFixes, prologueClosetToP2, walkToWork, walkToWorkFixes, walkToWorkEdges, walkToWorkSignLineAndWalkers, stayBrightWindowAndLeave, stayBrightSourceLighting, stayBrightTvAndLockRecheck, walkToWorkStillFigure, walkToWorkLookedAtLines, okoyeShop, okoyeBench, stayBright, stayBrightScare, cutscene, sceneFeelBroadcastAndDusk, fpArms, sceneDataStaging, prologueCrackAndSkip, prologueOpeningRoom, titleKeyArt, quitToTitle, quitConfirm, okoyeShopDusk, menuBackdropAndPlayTime, firstPersonHeldProps, prologueCandleCarryAndInserts, menuClockAndPauseObjective, heldPropsWarm, noCompileInCutscenes, nextScenePrefetch, stayBrightMarksAndDaylight, walkToWorkStoop, titleNoticeBenchAndEnd, prologueOpeningFraming, prologueCrackFraming, prologueOpeningGaze, pillarboxSurround, okoyeFaceKey, castFaceShading, apartmentDoorSeams, stayBrightObjectiveAfterBroadcast, streetCaptionsPaced, streetThreatCaptionsDrop, captionsClearOnSceneChange, validatorDebugOnly, closetRailVisible, controlsHintTiming, openingExamines, firstPersonHands, faceExpressions, peterHomeCountByHeading, peterHomeRound2AndCarry, peterHomeStarStickerAndCloth, peterHomeBackStepFaceFill, spawnLookAround, stayBrightNoPromptBeforeControl, interactFocusHysteresis, walkToWorkEnterShotClean, apartmentDressingForm, padGlyphFamilies, hudPlates, okoyeBurstFramed, promptClearAndHintAgain, ps1Materials, sceneTriangleBudget, benchRoute, cutsceneSkipHintAfterBlack, prologueHeldSetAndSilence, prologueDawnRise, stayBrightStareAndOneRecheck, walkToWorkSpawnAndHopscotch, longNight, morningAfter, nightTwoAmCall, nightLastCall, suitOverlay, scareLibrary, curfewWalk, nightCheckpointRestores, curfewDoorMirror, curfewDoorFromSteps, longNightRedialReachesKnock, curfewRouteWalk, phonePanelStates, walkableFloodFill, curfewCallNeverLost, longNightSlamAlways, nightDreadBeats, curfewHarlowLookBack, longNightDeadLine, curfewCallPaths, nightSkippedChores, longNightKnockAndGlass, curfewStoopRingsSettle, nightWindowFirstFigure, nightLastCallFreezeAnywhere, nightIdleChoreWaits, nightWindowFigureFramed, longNightSuitHookClear, longNightSlamFraming, curfewBarrierLit, nightPacing, theVisitChoices, fakeCallChoices, petersRoute, theRecording, theLure, stealthBasics, chaseBasics, depotNine, theChase, cellDrawAndLod };
     try {
       if (ONLY) {
         for (const name of ONLY) {
@@ -13222,6 +13300,7 @@ const RENAMED_CHECKS = {
         () => benchRoute(browser),
         () => uiShots(browser, 1280, 960, ''),
         () => uiShots(browser, 1920, 1080, '-1080p'),
+        () => cellDrawAndLod(browser),
       ];
       const shard = /^(\d+)\/(\d+)$/.exec(process.env.SMOKE_SHARD || '');
       const [si, sn] = shard ? [Number(shard[1]), Number(shard[2])] : [0, 1];

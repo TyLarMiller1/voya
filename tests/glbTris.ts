@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { openGlb, ready } from '../tools/glb-pack/pack.mjs';
 
 /**
  * A small GLB reader for tests: every triangle of every drawn mesh in the file's frame (the
@@ -51,29 +52,13 @@ function trs(n: Node): M4 {
   ];
 }
 
+/** The decoder behind the packed GLBs is a WASM module: `await glbReady()` once before glbTriangles. */
+export const glbReady = ready;
+
 export function glbTriangles(path: string): Tri[] {
-  const b = readFileSync(path);
-  const jlen = b.readUInt32LE(12);
-  const j = JSON.parse(b.subarray(20, 20 + jlen).toString('utf8')) as Json;
-  const binStart = 20 + jlen + 8;
-  const read = (acc: number): number[] => {
-    const a = j.accessors[acc];
-    const v = j.bufferViews[a.bufferView];
-    const comps = a.type === 'VEC3' ? 3 : a.type === 'VEC2' ? 2 : a.type === 'VEC4' ? 4 : 1;
-    const size = a.componentType === 5126 || a.componentType === 5125 ? 4 : a.componentType === 5123 ? 2 : 1;
-    const stride = v.byteStride ?? comps * size;
-    const base = binStart + (v.byteOffset ?? 0) + (a.byteOffset ?? 0);
-    const out: number[] = [];
-    for (let i = 0; i < a.count; i++) {
-      for (let c = 0; c < comps; c++) {
-        const o = base + i * stride + c * size;
-        out.push(
-          a.componentType === 5126 ? b.readFloatLE(o) : a.componentType === 5125 ? b.readUInt32LE(o) : a.componentType === 5123 ? b.readUInt16LE(o) : b.readUInt8(o),
-        );
-      }
-    }
-    return out;
-  };
+  // the web GLBs are meshopt-compressed (tools/glb-pack): openGlb decodes an accessor's view
+  const { doc, read } = openGlb(readFileSync(path));
+  const j = doc as unknown as Json;
   const tris: Tri[] = [];
   const visit = (ni: number, parent: M4): void => {
     const n = j.nodes[ni];

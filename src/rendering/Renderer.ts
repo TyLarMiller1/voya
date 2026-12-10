@@ -55,6 +55,12 @@ export class PS1Renderer {
   readonly probeTarget: THREE.WebGLRenderTarget;
   /** True on a software rasteriser (no GPU): fixed low resolution, no MSAA, small shadow maps. */
   readonly software: boolean;
+  /**
+   * True when the browser has WEBGL_multi_draw (Chrome, Edge, Firefox, Safari 15+): many ranges
+   * of one buffer in a single draw call. A scene laid in cells batches them with it
+   * (src/scenes/blocks/cellDraw.ts); without it the cells stay plain meshes.
+   */
+  readonly multiDraw: boolean;
   /** The scene target's type (half float where the GPU renders to it, else bytes): a scene's own HDR pass matches it. */
   readonly targetType: THREE.TextureDataType;
   /** Side of a spot / directional shadow map and of a point light's cube face on this machine. */
@@ -140,6 +146,7 @@ export class PS1Renderer {
     const dbg = gl.getExtension('WEBGL_debug_renderer_info');
     const gpuName = String((dbg && gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL)) || gl.getParameter(gl.RENDERER) || '');
     this.software = isSoftwareRenderer(gpuName);
+    this.multiDraw = this.webgl.capabilities.isWebGL2 && this.webgl.extensions.has('WEBGL_multi_draw');
     this.targetType = halfFloatOK ? THREE.HalfFloatType : THREE.UnsignedByteType;
     this.shadowEvery = this.software ? SOFTWARE_SHADOW_EVERY : 1;
     this.shadowMapSize = this.software ? SHADOW_MAP_SOFTWARE : SHADOW_MAP;
