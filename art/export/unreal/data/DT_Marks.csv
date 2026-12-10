@@ -20,6 +20,7 @@ p1__door_closet_r,p1,door_closet_r,"(X=760,Y=32,Z=0)",0,-90,False,"(X=0,Y=0,Z=0)
 p1__barricade_chair,p1,barricade_chair,"(X=-202,Y=88,Z=155)",-96,174,False,"(X=0,Y=0,Z=0)",model.prop.chair,False,"(X=0,Y=0,Z=0)",
 p1__father_grip,p1,father_grip,"(X=420,Y=-16,Z=0)",0,-90,False,"(X=0,Y=0,Z=0)",model.father,False,"(X=0,Y=0,Z=0)",
 p1__mother_watch,p1,mother_watch,"(X=500,Y=22,Z=0)",0,-90,False,"(X=0,Y=0,Z=0)",model.mother,False,"(X=0,Y=0,Z=0)",
+p1__mother_recoil,p1,mother_recoil,"(X=535,Y=30,Z=0)",180,90,False,"(X=0,Y=0,Z=0)",model.mother,False,"(X=0,Y=0,Z=0)",
 p1__fall_aim,p1,fall_aim,"(X=780,Y=-13,Z=0)",180,90,False,"(X=0,Y=0,Z=0)",,False,"(X=0,Y=0,Z=0)",
 p1__set_rest,p1,set_rest,"(X=546,Y=-30,Z=9)",30,-60,False,"(X=0,Y=0,Z=0)",model.prop.portable_tv,False,"(X=0,Y=0,Z=0)",
 p1__crack_spill,p1,crack_spill,"(X=720,Y=0,Z=50)",180,90,False,"(X=0,Y=0,Z=0)",,False,"(X=0,Y=0,Z=0)",

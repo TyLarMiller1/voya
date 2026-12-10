@@ -128,6 +128,12 @@ p1__breath,p1,breath,0.3,ratio,"Leah's breath behind her fingers (sfx.p1.breath,
 p1__breathLook,p1,breathLook,0.55,ratio,and through the last look and after
 p1__afterTvKey,p1,afterTvKey,0.75,ratio,cutscene p1_after's last shot: her set's light on her face behind the crack (x its power)
 p1__afterSpill,p1,afterSpill,0.3,ratio,cutscene p1_after: the spill through the crack seen from outside the closet (lower: the leaves' faces are close to it)
+p1__eaterScale,p1,eaterScale,1.18,ratio,the thing that takes her father stands this much taller than its model (over a man's head against the doorway)
+p1__rimLight,p1,rimLight,0.55,ratio,the things' own pale light at the first one's face (the aux light once her father's set is dead): its power
+p1__rimRange,p1,rimRange,180,cm,...and its reach
+p1__seizeFov,p1,seizeFov,0.9,ratio,"the seizing: Leah's field of view x this, eased toward his hand on the frame"
+p1__recoilOver,p1,recoilOver,0.9,s,her mother backs away to mark mother_recoil over this long
+p1__slipperRim,p1,slipperRim,0.5,ratio,cutscene p1_after: a little cold light along the slipper's edge (the aux light)
 p2__hiss,p2,hiss,0.03,ratio,"her set's hiss, carried over from P.1 (volume)"
 p2__okoyeKey,p2,okoyeKey,2.2,ratio,on Okoye's singles her set is his key from below: its light x this
 p2__lookUpFade,p2,lookUpFade,1.2,s,young Leah lifts her head to him (crossfade)

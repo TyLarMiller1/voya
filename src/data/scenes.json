@@ -757,7 +757,13 @@
         "breath": { "value": 0.3, "unit": "ratio", "note": "Leah's breath behind her fingers (sfx.p1.breath, 2D) from the seizing on" },
         "breathLook": { "value": 0.55, "unit": "ratio", "note": "and through the last look and after" },
         "afterTvKey": { "value": 0.75, "unit": "ratio", "note": "cutscene p1_after's last shot: her set's light on her face behind the crack (x its power)" },
-        "afterSpill": { "value": 0.3, "unit": "ratio", "note": "cutscene p1_after: the spill through the crack seen from outside the closet (lower: the leaves' faces are close to it)" }
+        "afterSpill": { "value": 0.3, "unit": "ratio", "note": "cutscene p1_after: the spill through the crack seen from outside the closet (lower: the leaves' faces are close to it)" },
+        "eaterScale": { "value": 1.18, "unit": "ratio", "note": "the thing that takes her father stands this much taller than its model (over a man's head against the doorway)" },
+        "rimLight": { "value": 0.55, "unit": "ratio", "note": "the things' own pale light at the first one's face (the aux light once her father's set is dead): its power" },
+        "rimRange": { "value": 1.8, "unit": "m", "note": "...and its reach" },
+        "seizeFov": { "value": 0.9, "unit": "ratio", "note": "the seizing: Leah's field of view x this, eased toward his hand on the frame" },
+        "recoilOver": { "value": 0.9, "unit": "s", "note": "her mother backs away to mark mother_recoil over this long" },
+        "slipperRim": { "value": 0.5, "unit": "ratio", "note": "cutscene p1_after: a little cold light along the slipper's edge (the aux light)" }
       },
       "triggers": [
         {
@@ -818,6 +824,7 @@
         "barricade_chair": { "pos": [0.88, 1.55, 2.02], "yaw": -84, "model": "model.prop.chair" },
         "father_grip": { "pos": [-0.16, 0, -4.2], "yaw": 180, "model": "model.father" },
         "mother_watch": { "pos": [0.22, 0, -5.0], "yaw": 180, "model": "model.mother" },
+        "mother_recoil": { "pos": [0.3, 0, -5.35], "model": "model.mother" },
         "fall_aim": { "pos": [-0.13, 0, -7.8] },
         "set_rest": { "pos": [-0.3, 0.09, -5.46], "yaw": 150, "model": "model.prop.portable_tv" },
         "crack_spill": { "pos": [0, 0.5, -7.2] }
