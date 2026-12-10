@@ -23,6 +23,14 @@ sfx.p1.flicker,[Every TV stutters at once],2.5,threat,False,0
 sfx.p1.silence,[His static cuts out. Silence.],3.5,threat,False,0
 sfx.p1.warp,"[The static bends, low and wrong]",3,threat,True,0
 sfx.p1.creak,[The floor creaks],2,threat,True,0
+sfx.p1.mother.scream,[Her mother screams],2.5,threat,False,0
+sfx.p1.father.cry,[Her father cries out. It is cut off.],2.5,threat,False,0
+sfx.p1.struggle,[A struggle in the hall],3,threat,False,0
+sfx.p1.nails,[Fingernails drag down the door frame],2,threat,False,0
+sfx.p1.drag,[Something is dragged away over the boards],3,threat,False,0
+sfx.p1.slam,[A door slams],2,threat,False,0
+sfx.p1.fall,[She falls],2,threat,False,0
+sfx.p1.breath,[Leah breathes through her fingers],3,info,True,0
 sfx.p1.crt_knob,[She turns the set up. The static swells.],2.5,info,False,0
 sfx.p1.barricade,[The barricade creaks. It holds.],2.5,info,False,0
 sfx.p2.steps,[Slow footsteps],2.5,info,True,0

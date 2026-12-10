@@ -120,6 +120,76 @@
     "StartCm": 0
   },
   {
+    "Name": "p1__father_dragged",
+    "Scene": "p1",
+    "Path": "father_dragged",
+    "Model": "model.father",
+    "Points": [
+      {
+        "X": 420,
+        "Y": -16,
+        "Z": 0
+      },
+      {
+        "X": 386,
+        "Y": -16,
+        "Z": 0
+      },
+      {
+        "X": 300,
+        "Y": -12,
+        "Z": 0
+      },
+      {
+        "X": 250,
+        "Y": -30,
+        "Z": 0
+      },
+      {
+        "X": 225,
+        "Y": -95,
+        "Z": 0
+      },
+      {
+        "X": 220,
+        "Y": -170,
+        "Z": 0
+      }
+    ],
+    "SpeedCms": 120,
+    "StartCm": 0
+  },
+  {
+    "Name": "p1__mother_dragged",
+    "Scene": "p1",
+    "Path": "mother_dragged",
+    "Model": "model.mother",
+    "Points": [
+      {
+        "X": 500,
+        "Y": 12,
+        "Z": 0
+      },
+      {
+        "X": 430,
+        "Y": 4,
+        "Z": 0
+      },
+      {
+        "X": 300,
+        "Y": 0,
+        "Z": 0
+      },
+      {
+        "X": 130,
+        "Y": 0,
+        "Z": 0
+      }
+    ],
+    "SpeedCms": 150,
+    "StartCm": 0
+  },
+  {
     "Name": "1_1b__citizen_a",
     "Scene": "1_1b",
     "Path": "citizen_a",

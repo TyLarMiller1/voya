@@ -125,14 +125,209 @@
     "Id": "scream",
     "Sound": "sfx.p1.scream",
     "Location": {
-      "X": 20,
-      "Y": -80,
-      "Z": 150
+      "X": 450,
+      "Y": 0,
+      "Z": 40
     },
-    "Volume": 3.9,
+    "Volume": 2.4,
     "RefDistanceCm": 600,
     "Loop": false,
-    "Note": "through the wall (occluded p1 SCREAM_OCCLUSION 0.45): M -8.6 LUFS, ~4 LU over the dialogue, peak -2.2 dBFS"
+    "Note": "beat scream: her mother screams her name as she is dragged out (moved to her head; tuning screamOcclusion): the loudest thing in the scene, never a sting"
+  },
+  {
+    "Name": "p1__set_hiss",
+    "Scene": "p1",
+    "Id": "set_hiss",
+    "Sound": "sfx.p1.tv",
+    "Location": {
+      "X": 520,
+      "Y": 12,
+      "Z": 100
+    },
+    "Volume": 0.03,
+    "RefDistanceCm": 100,
+    "Loop": true,
+    "Note": "the hold: the set in her mother's arms"
+  },
+  {
+    "Name": "p1__crt_dies",
+    "Scene": "p1",
+    "Id": "crt_dies",
+    "Sound": "sfx.p1.tv.dead",
+    "Location": {
+      "X": -160,
+      "Y": -250,
+      "Z": 75
+    },
+    "Volume": 1.2,
+    "RefDistanceCm": 400,
+    "Loop": false,
+    "Note": "beat crt_dies: the living room's set, out of sight up the hall"
+  },
+  {
+    "Name": "p1__set_dies",
+    "Scene": "p1",
+    "Id": "set_dies",
+    "Sound": "sfx.p1.tv.dead",
+    "Location": {
+      "X": 520,
+      "Y": 12,
+      "Z": 100
+    },
+    "Volume": 0.8,
+    "RefDistanceCm": 200,
+    "Loop": false,
+    "Note": "beat set_dies: her mother's set"
+  },
+  {
+    "Name": "p1__father_dies",
+    "Scene": "p1",
+    "Id": "father_dies",
+    "Sound": "sfx.p1.tv.dead",
+    "Location": {
+      "X": 435,
+      "Y": -30,
+      "Z": 130
+    },
+    "Volume": 0.9,
+    "RefDistanceCm": 250,
+    "Loop": false,
+    "Note": "beat silence: her father's chest set"
+  },
+  {
+    "Name": "p1__eater_hum",
+    "Scene": "p1",
+    "Id": "eater_hum",
+    "Sound": "sfx.p1.eater",
+    "Location": {
+      "X": 380,
+      "Y": -30,
+      "Z": 140
+    },
+    "Volume": 0.5,
+    "RefDistanceCm": 250,
+    "Loop": true,
+    "Note": "the thing's own low hum (moved with it; faded in as it rises)"
+  },
+  {
+    "Name": "p1__father_cry",
+    "Scene": "p1",
+    "Id": "father_cry",
+    "Sound": "sfx.p1.father.cry",
+    "Location": {
+      "X": 430,
+      "Y": -20,
+      "Z": 150
+    },
+    "Volume": 1.6,
+    "RefDistanceCm": 400,
+    "Loop": false,
+    "Note": "beat seize (and father_cries, lower and slower, as he is dragged)"
+  },
+  {
+    "Name": "p1__struggle",
+    "Scene": "p1",
+    "Id": "struggle",
+    "Sound": "sfx.p1.struggle",
+    "Location": {
+      "X": 420,
+      "Y": -20,
+      "Z": 60
+    },
+    "Volume": 1.3,
+    "RefDistanceCm": 300,
+    "Loop": false,
+    "Note": "beat seize: his heels on the boards, the wall"
+  },
+  {
+    "Name": "p1__mother_scream",
+    "Scene": "p1",
+    "Id": "mother_scream",
+    "Sound": "sfx.p1.mother.scream",
+    "Location": {
+      "X": 500,
+      "Y": 12,
+      "Z": 150
+    },
+    "Volume": 1.5,
+    "RefDistanceCm": 400,
+    "Loop": false,
+    "Note": "beat mother_screams: wordless, about 3 LU under the scream of her name"
+  },
+  {
+    "Name": "p1__nails",
+    "Scene": "p1",
+    "Id": "nails",
+    "Sound": "sfx.p1.nails",
+    "Location": {
+      "X": 457,
+      "Y": -40,
+      "Z": 120
+    },
+    "Volume": 1.6,
+    "RefDistanceCm": 250,
+    "Loop": false,
+    "Note": "beat grip_slips: his fingers dragged off Leah's door frame (again, lower, at her hands on the boards: mother_dragged)"
+  },
+  {
+    "Name": "p1__drag",
+    "Scene": "p1",
+    "Id": "drag",
+    "Sound": "sfx.p1.drag",
+    "Location": {
+      "X": 380,
+      "Y": -15,
+      "Z": 20
+    },
+    "Volume": 1.2,
+    "RefDistanceCm": 300,
+    "Loop": true,
+    "Note": "a body hauled over the boards (moved with it: father_dragged, mother_dragged)"
+  },
+  {
+    "Name": "p1__slam",
+    "Scene": "p1",
+    "Id": "slam",
+    "Sound": "sfx.p1.slam",
+    "Location": {
+      "X": 225,
+      "Y": -50,
+      "Z": 100
+    },
+    "Volume": 1.8,
+    "RefDistanceCm": 500,
+    "Loop": false,
+    "Note": "beat slam: her parents' door"
+  },
+  {
+    "Name": "p1__behind_door",
+    "Scene": "p1",
+    "Id": "behind_door",
+    "Sound": "sfx.p1.struggle",
+    "Location": {
+      "X": 220,
+      "Y": -120,
+      "Z": 60
+    },
+    "Volume": 0.9,
+    "RefDistanceCm": 300,
+    "Loop": false,
+    "Note": "beat slam: the struggle going on behind the shut door (fully occluded), stopped at beat quiet"
+  },
+  {
+    "Name": "p1__fall",
+    "Scene": "p1",
+    "Id": "fall",
+    "Sound": "sfx.p1.fall",
+    "Location": {
+      "X": 580,
+      "Y": 10,
+      "Z": 20
+    },
+    "Volume": 1.5,
+    "RefDistanceCm": 300,
+    "Loop": false,
+    "Note": "beat taken: the dead set dropped, then her mother full length on the boards (played tuning fallSoundAt s in)"
   },
   {
     "Name": "p2__tap",

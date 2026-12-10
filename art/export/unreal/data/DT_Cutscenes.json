@@ -19,6 +19,15 @@
     ]
   },
   {
+    "Name": "p1_after",
+    "Duration": 12,
+    "LockInput": true,
+    "Skippable": true,
+    "Actors": [
+      "leah"
+    ]
+  },
+  {
     "Name": "p2_morning",
     "Duration": 34,
     "LockInput": true,

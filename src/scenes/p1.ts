@@ -4,7 +4,7 @@ import type { AudioHandle } from '../audio/AudioSystem';
 import { createPS1Material } from '../rendering/ps1Material';
 import { createLight } from '../rendering/lighting';
 import { FlatScene, type ArchBlanket } from './flat/FlatScene';
-import { Takes, findMesh } from './flat/cast';
+import { Takes, findMesh, findNode } from './flat/cast';
 import { TvBattery } from './flat/tvBattery';
 import { BatteryLamp } from './flat/batteryLamp';
 import { CrackLight } from './flat/crackLight';
@@ -12,6 +12,10 @@ import { handOver } from './flat/bridge';
 import { HoldToSkip } from './flat/holdSkip';
 import { hasSeen, markSeen } from './flat/seen';
 import { Glance } from './flat/glance';
+import { ScreenDeath } from './flat/screenDeath';
+import { RootPath, Tumble, holdOn, lerpYaw, yawTo } from './flat/taking';
+import { talk } from '../assets/modelAnimation';
+import { SKIP_FADE_OUT } from '../cutscenes/CutsceneSystem';
 import type { BeatDef } from '../data/schema';
 import type { Action } from '../core/Input';
 import type { BoxCollider } from '../core/Collision';
@@ -88,25 +92,54 @@ import type { ArmsCarry } from '../player/ViewArms';
  *     it follows the closing leaf down (tvKeyShut). On that line her mouth barely moves and
  *     trembles (MOUTH_*, over BaseScene's lip flap). With the door shut she gets up and goes, a
  *     shadow past the crack (tuning motherLeave*). Hand-over: objective p1_still, emit p1.hold_still.
- *  5. Hold still (scenes.json p1 beats.hold_still): the move locked (`p1:closet`), the look limited to the
- *     crack (PlayerController.lookLimit: she can look away, at the closet wall or her TV). The
- *     emit puts her body on the closet seat facing the crack (yaw pi, pitch 0) before the
- *     cutscene's "first" glide begins, so the glide lands on the composed crack view whatever
- *     the eyes held before. While the figure crosses, a look left alone is drawn
- *     back to the crack (updateCrackPull, tuning crackPull*; ends at the player's first look).
- *     Down the hall her father stands guard over the hall candle; a floorboard; his screen
- *     bends; something tall crosses the living room behind him; he turns to it. The scare
- *     (dread, no sting): every TV in the flat flickers at once, then everything cuts to
- *     silence, every screen black, her own set too for a breath; when it comes back his static
- *     has stopped and he is gone, the hall candle with him. One low floorboard in the silence.
- *     The mother screams "Leah!" once, off screen. Then nothing: only Leah's TV hisses in her
- *     arms. The view holds on the crack, a hard cut to black, and the hiss goes on over the
- *     black into P.2 (played with `persist` and handed over: flat/bridge.ts).
- *     Mix: the scream is the loudest thing in the scene, a few dB over the dialogue, never a
- *     sting (through the wall: occluded, scenes.json p1 sounds.scream; the measured mix at tuning screamOcclusion).
+ *  5. Hold still: the taking (scenes.json p1 beats.hold_still; the scene's set piece). The move
+ *     locked (`p1:closet`), the look limited to the crack (PlayerController.lookLimit: she can
+ *     look away, at the closet wall or her TV). The emit puts her body on the closet seat facing
+ *     the crack (yaw pi, pitch 0) before the cutscene's "first" glide begins, so the glide lands
+ *     on the composed crack view whatever the eyes held before. It is played through her eyes;
+ *     only the ending is a cutscene (p1_after). HOLD TO SKIP is offered throughout (flat/holdSkip.ts).
+ *     Blocking: her father on guard in the hall outside her door (mark father_guard), his chest
+ *     set toward her; her mother in Leah's room between the door and the closet (mark
+ *     mother_watch), facing the closet, the flat's other small set in her arms. Behind them the
+ *     candle in her parents' room is the light they are seen against (mark hold_backlight).
+ *     a) The screens die one after the other, each collapsing to a line, a dot, black
+ *        (flat/screenDeath.ts): the living room's set out of sight (sound only), then the set in
+ *        her mother's arms (it bends first; its light leaves her face; she twists round to her
+ *        husband, A_Mother_LookBack), then his chest set (it bends, every TV left flickers at
+ *        once, it dies) and with it everything cuts to silence, Leah's own set too for a breath.
+ *     b) Something tall unfolds behind him against the candlelight (SK_SoulEater, eaterA). It
+ *        takes him round the collar and the waist and hauls; he catches the frame of Leah's door
+ *        with his left hand (A_Father_GripFrame at mark father_grip) and is stretched between
+ *        the frame and its arms; her mother screams; his fingers slide off the wood; he is
+ *        dragged backward up the hall, kicking (paths.father_dragged; the hall candle is kicked
+ *        out), through her parents' door, and the door slams on them and on the candlelight.
+ *     c) The room is dark but for Leah's set spilling cold through the crack (the crt light at
+ *        mark crack_spill). The struggle behind the door stops. A second one (eaterB) unfolds in
+ *        Leah's doorway behind her mother, folds down and takes her ankle: she goes down full
+ *        length on the boards toward the closet, the dead set thrown from her arms
+ *        (A_Mother_Taken, flat/taking.ts Tumble). The last look: on her front a body's length
+ *        from the crack, she lifts her face to it, reaches, takes the hand back and lays it flat,
+ *        shakes her head: stay (A_Mother_Reach, held 5 s; Leah's eye pressed to the crack: fov,
+ *        lean, the leaves giving). Behind her the thing crouches with her ankle in its hand, its
+ *        face to the crack (A_SoulEater_DragLow; holdOn keeps the hand on her). Then she is
+ *        hauled back out of the room and up the dark hall, clawing at the boards
+ *        (A_Mother_Dragged, paths.mother_dragged), and screams Leah's name once (the script's
+ *        scream). One slipper stays where she lay (SM_Slipper). Then nothing: Leah's TV, her breath.
+ *     d) Cutscene p1_after: the slipper on the boards, the closet's crack flickering beyond it;
+ *        the crack from outside, her eye in it, her hand over her mouth (A_LeahYoung_Hush); a
+ *        hard cut to black, and the hiss goes on over the black into P.2 (played with `persist`
+ *        and handed over: flat/bridge.ts).
+ *     Dread and loss, no gore, no sting (the demo's four jump scares are elsewhere). Lights: the
+ *     scene's four, re-used: `table` is the candle in her parents' room (cut by the door: its
+ *     power follows the door's angle), `crt` her mother's set's light until it dies and then
+ *     Leah's set spilling out through the crack, `aux` her father's chest set until it dies,
+ *     `tv` Leah's set inside the closet.
+ *     Mix: the scream of her name is the loudest thing in the scene, a few dB over the dialogue,
+ *     never a sting; her wordless scream and his cry sit under it (scenes.json p1 sounds).
  * The battery lamp: flat/batteryLamp.ts (green; amber, blinking, once low; red near empty).
  * The crack's light at the hold: flat/crackLight.ts.
- * REDUCE FLASHING: the flickers dim and swell instead of strobing; no screen static spike.
+ * REDUCE FLASHING: the flickers dim and swell instead of strobing; no screen static spike; a dying
+ * screen sinks to its dot with no bright snap (flat/screenDeath.ts).
  * Unreal: one Level Sequence per cutscene (p1_closet in cutscenes.json); beat 5 is the data
  * timeline beats.hold_still (DT_Beats: an event track keyed at each beat's time); beats 1-2 are
  * a Sequence driven from the level blueprint with the timings of scenes.json p1 `tuning`. The
@@ -176,12 +209,11 @@ const SOFT_LINE = 'p1_080_mother';
  * The hold-still timeline is data: scenes.json p1 `beats.hold_still` (seconds from the
  * hand-over, a beat id, a duration where the beat has one, a note saying what it does;
  * exported as DT_Beats). holdStill() waits for each beat's time on game time and holdBeat()
- * acts it out. P.1's scare (spec: "Every TV flickers at once; the father's static stops") is
- * beats `flicker` (every screen flickers for its duration) and `silence` (everything cuts to
- * silence at once: the father's and the CRT's hiss, the warp, the room tone and, for its
- * duration, Leah's own set): no sting (the demo's four jump scares are 1.3, 1.7, 2.6 and 2.7).
- * Then `groan` (one low floorboard where he stood), `scream`, `black` (the cut to black, her
- * hiss alone) and `to_p2` (P.2 fades in out of it).
+ * acts it out (the beat notes in the data say what each does; the module comment's beat 5 is
+ * the whole of it). The script's "Every TV flickers at once; the father's static stops" is beats
+ * `flicker` and `silence`; "The mother screams Leah's name once" is beat `scream`. No sting (the
+ * demo's four jump scares are 1.3, 1.7, 2.6 and 2.7). The last beat, `after`, plays cutscene
+ * p1_after, whose emits cut to black (p1.after_black) and go on to P.2 (p1.to_p2).
  */
 /** Her set's hiss, handed over to P.2 (flat/bridge.ts). */
 const HISS_BRIDGE = 'flat.hiss';
@@ -231,31 +263,35 @@ function unwrapNear(a: number, near: number): number {
 export default class P1Scene extends FlatScene {
   readonly assets = [
     ...FlatScene.KIT, ...this.setAssets('flat', 'flat_p1'),
-    'model.prop.chair', 'model.prop.chair_cardigan', 'model.father', 'model.mother', 'model.leah_young', 'model.figure',
-    'model.prop.portable_tv', 'model.arms.leah_young', 'model.flat.arch_blanket',
+    'model.prop.chair', 'model.prop.chair_cardigan', 'model.father', 'model.mother', 'model.leah_young', 'model.soul_eater',
+    'model.prop.portable_tv', 'model.prop.slipper', 'model.arms.leah_young', 'model.flat.arch_blanket',
     'sfx.p1.stairwell', 'sfx.p1.scream', 'sfx.p1.tv', 'sfx.p1.tv.dead', 'sfx.p1.flicker', 'sfx.p1.warp', 'sfx.p1.creak', 'sfx.p1.silence',
-    'sfx.p1.door', 'sfx.p1.handover', 'sfx.brush.fabric', 'amb.rain.distant', 'sfx.siren.distant', 'amb.cine.bed', 'sfx.cine.tone',
+    'sfx.p1.door', 'sfx.p1.handover', 'sfx.p1.mother.scream', 'sfx.p1.father.cry', 'sfx.p1.struggle', 'sfx.p1.nails', 'sfx.p1.drag',
+    'sfx.p1.slam', 'sfx.p1.fall', 'sfx.p1.breath', 'sfx.p1.eater', 'sfx.brush.fabric', 'amb.rain.distant', 'sfx.siren.distant', 'amb.cine.bed', 'sfx.cine.tone',
   ];
 
   /**
-   * The blocking (scenes.json p1 `marks`): the cast's opening places (father, mother, figure,
+   * The blocking (scenes.json p1 `marks`): the cast's opening places (father, mother,
    * young_leah); the mother kneeling to Leah (mother_kneel), stepping aside (mother_aside), in
-   * the closet doorway (mother_closet) and gone past the crack (mother_gone); the father on
-   * guard at the end of the hall (father_guard); the thing's walk across the hall (figure_from
-   * to figure_to). Yaws in degrees (addModel's).
+   * the closet doorway (mother_closet) and where she stands watching it at the hold
+   * (mother_watch); the father on guard outside Leah's door (father_guard) and where his hand
+   * catches its frame (father_grip); where her mother falls toward (fall_aim), where her set
+   * comes to rest (set_rest), where Leah's set's light spills from (crack_spill). Yaws in degrees
+   * (addModel's).
    */
   private readonly fatherMark = this.mark('father');
   private readonly motherMark = this.mark('mother');
-  private readonly figureMark = this.mark('figure');
   private readonly huddleMark = this.mark('young_leah');
   private readonly motherKneel = this.markV('mother_kneel');
   private readonly motherAsideAt = this.markV('mother_aside');
   private readonly motherAsideYaw = THREE.MathUtils.degToRad(this.mark('mother_aside').yaw);
   private readonly motherCloset = this.markV('mother_closet');
-  private readonly motherGone = this.markV('mother_gone');
+  private readonly motherWatch = this.markV('mother_watch');
   private readonly fatherGuard = this.markV('father_guard');
-  private readonly figureFrom = this.markV('figure_from');
-  private readonly figureTo = this.markV('figure_to');
+  private readonly fatherGrip = this.markV('father_grip');
+  private readonly fallAim = this.markV('fall_aim');
+  private readonly setRest = this.mark('set_rest');
+  private readonly crackSpill = this.markV('crack_spill');
   /**
    * The scene's design numbers (scenes.json p1 `tuning`, DT_SceneTuning: units and notes there),
    * read once. The fallbacks are the values they replaced (a missing row warns once).
@@ -346,6 +382,37 @@ export default class P1Scene extends FlatScene {
     glanceHold: this.tuningValue('glanceHold', 1.8),
     glanceOut: this.tuningValue('glanceOut', 0.9),
     glanceMaxYaw: this.tuningValue('glanceMaxYaw', 60),
+    setLight: this.tuningValue('setLight', 0.5),
+    setRange: this.tuningValue('setRange', 1.8),
+    spillSoft: this.tuningValue('spillSoft', 0.35),
+    spill: this.tuningValue('spill', 0.9),
+    spillRange: this.tuningValue('spillRange', 5.6),
+    seizeGap: this.tuningValue('seizeGap', 0.38),
+    gripCatch: this.tuningValue('gripCatch', 0.35),
+    parentsWide: this.tuningValue('parentsWide', 88),
+    parentsWideOver: this.tuningValue('parentsWideOver', 0.9),
+    dragAccel: this.tuningValue('dragAccel', 6),
+    dragAccelSlow: this.tuningValue('dragAccelSlow', 1.3),
+    kickAtZ: this.tuningValue('kickAtZ', -3.2),
+    grabBehind: this.tuningValue('grabBehind', 0.79),
+    grabFrom: this.tuningValue('grabFrom', 0.24),
+    grabOver: this.tuningValue('grabOver', 0.18),
+    fallTurn: this.tuningValue('fallTurn', 0.3),
+    fallSoundAt: this.tuningValue('fallSoundAt', 0.26),
+    setDrop: this.tuningValue('setDrop', 0.3),
+    lookFov: this.tuningValue('lookFov', 0.78),
+    lookLean: this.tuningValue('lookLean', 0.1),
+    lookRate: this.tuningValue('lookRate', 0.7),
+    crackWide: this.tuningValue('crackWide', 38),
+    crackWideRight: this.tuningValue('crackWideRight', 25),
+    crackWideOver: this.tuningValue('crackWideOver', 1.8),
+    eaterHum: this.tuningValue('eaterHum', 0.5),
+    breath: this.tuningValue('breath', 0.3),
+    breathLook: this.tuningValue('breathLook', 0.55),
+    afterTvKey: this.tuningValue('afterTvKey', 0.75),
+    afterSpill: this.tuningValue('afterSpill', 0.3),
+    holdLeahOpen: this.tuningValue('holdLeahOpen', 106),
+    lookPitch: this.tuningValue('lookPitch', 6),
   };
   /**
    * The set's carry in her arms (ViewArms `carry`): turned about her eye, low and a little right,
@@ -363,10 +430,23 @@ export default class P1Scene extends FlatScene {
   private father!: { obj: THREE.Object3D; takes: Takes };
   private mother!: { obj: THREE.Object3D; takes: Takes };
   private huddle!: { obj: THREE.Object3D; takes: Takes };
-  private figure!: THREE.Object3D;
+  /** The two things that take them (SK_SoulEater): A her father, B her mother. Hidden until their beats. */
+  private eaterA!: { obj: THREE.Object3D; takes: Takes };
+  private eaterB!: { obj: THREE.Object3D; takes: Takes };
+  /** The flat's other small set, in her mother's arms at the hold; its screen and its dying. */
+  private motherSet!: THREE.Object3D;
+  private motherSetScreen!: THREE.MeshLambertMaterial;
+  private setDeath: ScreenDeath | null = null;
+  private fatherDeath: ScreenDeath | null = null;
+  /** Dead glass: the things' chest screens, and her father's once it has died. */
+  private deadGlass!: THREE.MeshLambertMaterial;
+  /** What is left on the boards. */
+  private slipper!: THREE.Object3D;
   private fatherScreen: THREE.MeshLambertMaterial | null = null;
   private fatherGlow: THREE.Object3D[] = [];
   private fatherScreenMesh: THREE.Mesh | null = null;
+  /** His screen's twin in dead glass (hidden until it dies). */
+  private fatherDeadScreen: THREE.Mesh | null = null;
   /** The small set: in the mother's hands, then young Leah's (the view model), then the huddle's. */
   private tv!: THREE.Object3D;
   private tvScreen!: THREE.MeshLambertMaterial;
@@ -422,8 +502,54 @@ export default class P1Scene extends FlatScene {
   private fatherDead = false;
   private crtDead = false;
   private heldBlack = 0;
-  private figureWalk: { t: number; dur: number } | null = null;
   private fatherTurn: { t: number; dur: number; from: number; to: number } | null = null;
+  // ---- the taking (beat 5): see the module comment
+  /** Her mother's set: in her arms, its bend (0..1), dead. */
+  private setHeld = false;
+  private setWarp = 0;
+  private setWarpRate = 0.4;
+  private setDead = false;
+  private readonly setDrop = new Tumble();
+  private readonly setRestAt = new THREE.Vector3();
+  /** Leah's set's light out through the crack (the crt light once her mother's set is dead): now, and what it eases to. */
+  private spill = 0;
+  private spillTo = 0;
+  /** The roots hauled along scenes.json p1 paths. */
+  private readonly fatherPath = new RootPath();
+  private readonly motherPath = new RootPath();
+  /** His root eased onto mark father_grip as his hand catches the frame (seconds in, -1 off). */
+  private fatherCatch = -1;
+  private fatherCatchX = 0;
+  /** Eater A rides behind his hips; eater B's hand is kept on her ankle (weight 0..1, and seconds into the fall, -1 off). */
+  private holdA = false;
+  private holdB = 0;
+  private takenT = -1;
+  private takenYaw = 0;
+  private candleKicked = false;
+  /** Their mouths (0 shut .. 1 wide): seconds of a cry left, the jaw now. */
+  private motherCry = 0;
+  private fatherCry = 0;
+  private motherJaw = 0;
+  private fatherJaw = 0;
+  private lastLook = false;
+  /** Bones the taking reads each frame (looked up once). */
+  private fatherPelvis: THREE.Object3D | null = null;
+  private motherHead: THREE.Object3D | null = null;
+  private motherFootL: THREE.Object3D | null = null;
+  private motherFootR: THREE.Object3D | null = null;
+  private motherHandL: THREE.Object3D | null = null;
+  private motherHandR: THREE.Object3D | null = null;
+  private eaterBHand: THREE.Object3D | null = null;
+  private eaterAChest: THREE.Object3D | null = null;
+  private eaterBChest: THREE.Object3D | null = null;
+  private motherHiss: AudioHandle | null = null;
+  private eaterHum: AudioHandle | null = null;
+  private eaterHumOn: THREE.Object3D | null = null;
+  private dragSfx: AudioHandle | null = null;
+  private dragOn: THREE.Object3D | null = null;
+  private struggleSfx: AudioHandle | null = null;
+  private muffled: AudioHandle | null = null;
+  private breath: AudioHandle | null = null;
   /** Multiplier on the set's light (the closet cutscene's key, this.tune.tvKey), eased toward tvKeyTo. */
   private tvKey = 1;
   private tvKeyTo = -1;
@@ -469,6 +595,11 @@ export default class P1Scene extends FlatScene {
    * last frame (a change since is the player's, and ends it).
    */
   private pullLeft = -1;
+  /** Game seconds since the hold began (the beats' clock, for probes). */
+  holdTime = 0;
+  /** Where the pull rests (rad): the crack, or her mother's face through the last look. */
+  private pullToYaw = CRACK_LOOK.yaw;
+  private pullToPitch = 0;
   /** Seconds left of the hand-over's look-at with no idle wait (tuning handoverPull), or <= 0. */
   private handoverPullLeft = 0;
   private pullYaw = 0;
@@ -495,6 +626,11 @@ export default class P1Scene extends FlatScene {
   /** The p1_closet trigger's box on the floor plan (min x, min z, max x, max z), for this.tune.closetForgive. */
   private closetBox: [number, number, number, number] | null = null;
   /** The battery lamp's materials (scripts/smoke.cjs reads them). */
+  /** The first of the things (the one that takes her father): what the smoke checks watch for. */
+  get figure(): THREE.Object3D {
+    return this.eaterA.obj;
+  }
+
   get tvLed(): THREE.MeshLambertMaterial {
     return this.lamp.led;
   }
@@ -562,17 +698,47 @@ export default class P1Scene extends FlatScene {
     this.father.obj.traverse((o) => {
       if (o.name === 'halo' || o.name === 'glint') this.fatherGlow.push(o);
     });
-    // the thing behind him: the suited figure's body, stretched tall, its screens dark (no suits yet)
-    this.figure = this.addModel('model.figure', this.figureMark.pos, this.figureMark.yaw);
-    this.figure.scale.set(0.95, 1.3, 0.95);
-    const dark = this.own(createPS1Material({ color: '#050506' }));
-    this.figure.traverse((o) => {
-      const m = o as THREE.Mesh;
-      if (m.isMesh && (o.name === 'screen_front' || o.name === 'screen_back')) m.material = dark;
-      if (o.name === 'halo' || o.name === 'glint') o.visible = false;
+    if (fs) this.fatherDeath = ScreenDeath.onBone(fs, 'spine_03', (m) => this.own(m));
+    // the things that take them: two soul eaters, their chest screens dead glass (no suits yet), hidden until their beats
+    this.deadGlass = this.own(createPS1Material({ color: '#050506' }));
+    if (fs && fs.parent) {
+      const dead = fs.clone();
+      dead.name = 'screen_front_dead';
+      dead.material = this.deadGlass;
+      dead.visible = false;
+      fs.parent.add(dead);
+      this.fatherDeadScreen = dead;
+    }
+    this.eaterA = this.addEater(this.deadGlass, 4);
+    this.eaterB = this.addEater(this.deadGlass, 5);
+    this.eaterAChest = findNode(this.eaterA.obj, 'spine_03');
+    this.eaterBChest = findNode(this.eaterB.obj, 'spine_03');
+    this.eaterBHand = findNode(this.eaterB.obj, 'hand_r');
+    // her parents are posed far from where their roots stand (hauled, lying full length): never culled by their rest bounds
+    for (const who of [this.father.obj, this.mother.obj]) {
+      who.traverse((o) => {
+        if ((o as THREE.Mesh).isMesh) o.frustumCulled = false;
+      });
+    }
+    this.fatherPelvis = findNode(this.father.obj, 'pelvis');
+    this.motherHead = findNode(this.mother.obj, 'head');
+    this.motherFootL = findNode(this.mother.obj, 'foot_l');
+    this.motherFootR = findNode(this.mother.obj, 'foot_r');
+    this.motherHandL = findNode(this.mother.obj, 'hand_l');
+    this.motherHandR = findNode(this.mother.obj, 'hand_r');
+    // the flat's other small set: in her mother's arms at the hold (its static and its dying its own)
+    this.motherSet = ctx.assets.getModel('model.prop.portable_tv');
+    const mscr = findMesh(this.motherSet, 'emit_screen');
+    this.motherSetScreen = mscr ? this.liveScreen(mscr, [0.5, 0, 1, 0.5], HELD_SCREEN_GAIN * 0.9, HELD_SCREEN_TINT) : this.own(createPS1Material());
+    if (mscr) this.setDeath = ScreenDeath.onProp(mscr, (m) => this.own(m));
+    this.motherSet.traverse((o) => {
+      o.frustumCulled = false;
     });
-    this.figure.visible = false;
-    this.playIdle(this.figure);
+    this.motherSet.visible = false;
+    this.scene.add(this.motherSet);
+    // and what is left on the boards afterwards
+    this.slipper = this.addModel('model.prop.slipper', [0, 0, 0], 0);
+    this.slipper.visible = false;
 
     // the small set
     this.tv = ctx.assets.getModel('model.prop.portable_tv');
@@ -608,6 +774,22 @@ export default class P1Scene extends FlatScene {
     this.slot.position.copy(this.HOLD_AT);
     this.slot.rotation.set(this.HOLD_TILT, 0, 0);
     this.view.visible = false;
+  }
+
+  /** One of the things: a soul eater, its chest screens dead glass, hidden. */
+  private addEater(glass: THREE.Material, seed: number): { obj: THREE.Object3D; takes: Takes } {
+    const gm = this.fatherGuard;
+    const e = this.addCast('model.soul_eater', [gm.x, gm.y, gm.z], 180, null, undefined, seed);
+    e.obj.traverse((o) => {
+      const m = o as THREE.Mesh;
+      if (m.isMesh) {
+        m.frustumCulled = false;
+        if (o.name === 'screen_front' || o.name === 'screen_back') m.material = glass;
+      }
+      if (o.name === 'halo' || o.name === 'glint' || o.name === 'maw_glow') o.visible = false;
+    });
+    e.obj.visible = false;
+    return e;
   }
 
   /**
@@ -784,6 +966,8 @@ export default class P1Scene extends FlatScene {
     this.scene.remove(ctx.player.camera);
     ctx.player.lookLimit = null;
     this.skipper.stop();
+    this.breath?.stop(0.2);
+    this.breath = null;
     // a hiss not handed over (a restart, QUIT TO TITLE): it was played with persist, so stop it here
     this.hiss?.stop(0.3);
     this.hiss = null;
@@ -1120,6 +1304,8 @@ export default class P1Scene extends FlatScene {
       this.fatherHiss?.setPosition(_v.set(this.fatherGuard.x, 1.3, this.fatherGuard.z - 0.15));
       this.auxLight.position.set(this.fatherGuard.x, 1.15, this.fatherGuard.z - 0.32);
       this.swingDoor(this.doors.parents, this.tune.holdParentsOpen, 0);
+      // Leah's own door thrown wide, clear of where her mother will stand
+      this.swingDoor(this.doors.leah, this.tune.holdLeahOpen, 0);
       this.swingDoor(this.doors.bath, this.tune.holdBathOpen, 0);
       this.auxLight.color.set('#a4c6e4');
       this.auxLight.intensity = 0.7;
@@ -1138,7 +1324,7 @@ export default class P1Scene extends FlatScene {
       // she shuts it all the way but for a finger's width; it settles open to the crack later
       this.swingDoor(this.doors.closetL, this.tune.closetShutDeg, this.tune.closetShut);
       this.tvKeyTo = this.tune.tvKeyShut;
-      // the door shut, she gets up and goes: a dark shape leaving the crack (then hidden)
+      // the door shut, she gets up and backs away from it, her eyes on it, to where she will stand (mark mother_watch)
       void this.wait(this.tune.motherLeaveAt).then((ok) => {
         if (!ok || this.motherLeave === -2) return;
         this.mother.takes.play('A_Mother_Idle', 1.0);
@@ -1146,6 +1332,21 @@ export default class P1Scene extends FlatScene {
       });
     } else if (name === 'p1.hold_still') {
       void this.holdStill();
+    } else if (name === 'p1.after_setup') {
+      // cutscene p1_after: her body in the closet for its last shot, her hand over her mouth
+      this.huddle.obj.rotation.set(0, 0, 0);
+      this.huddle.takes.play('A_LeahYoung_Hush', 0);
+      this.spillTo = this.tune.afterSpill;
+    } else if (name === 'p1.after_face') {
+      // the crack from outside: her set's light on her face behind it
+      this.tvKey = this.tune.afterTvKey;
+    } else if (name === 'p1.after_black') {
+      // then nothing: cut to black, her hiss alone
+      this.phase = 'end';
+      this.quietTaking(0.08);
+      ctx.fade.cut(1);
+    } else if (name === 'p1.to_p2') {
+      this.toP2();
     } else if (name === 'p1.crt_up') {
       // the examine p1_crt (scenes.json): she turns the living room set up. "They don't like the
       // noise": its hiss and picture swell (tuning crtUp, over crtUpGlide s) and stay up
@@ -1166,16 +1367,16 @@ export default class P1Scene extends FlatScene {
 
   /**
    * The closet cutscene's end state at once (its skip): the left leaf near shut, the set's key
-   * down with it, the mother gone from the doorway (hidden at her `mother_gone` mark), her
-   * pending exit cancelled.
+   * down with it, the mother back from the doorway at her `mother_watch` mark, her pending
+   * exit cancelled.
    */
   private closetShut(): void {
     this.swingDoor(this.doors.closetL, this.tune.closetShutDeg, 0);
     this.tvKeyTo = this.tune.tvKeyShut;
     this.motherLeave = -2;
     const m = this.mother.obj;
-    m.position.copy(this.motherGone);
-    m.visible = false;
+    m.position.copy(this.motherWatch);
+    m.rotation.set(0, Math.PI, 0);
     this.mother.takes.play('A_Mother_Idle', 0);
   }
 
@@ -1199,6 +1400,7 @@ export default class P1Scene extends FlatScene {
     p.velocity.set(0, 0, 0);
     p.lookLimit = CRACK_LOOK;
     this.pullLeft = -1;
+    this.holdTime = 0;
     ctx.hud.hideHint();
     // the set stays in her lap where the cutscene left it (in her arms, below the frame): no
     // first-person hold here, so nothing covers the crack
@@ -1222,22 +1424,124 @@ export default class P1Scene extends FlatScene {
       if (a.isAmbientLight) a.intensity *= this.tune.holdAmbient;
     }
     this.hallLights();
+    this.stageTaking();
+    this.skipper.start();
     // the beats (scenes.json p1 beats.hold_still), in time order, on game time
     const beats = this.def.beats?.hold_still ?? [];
-    let t = 0;
     for (let i = 0; i < beats.length; i++) {
       const b = beats[i];
-      if (b.t > t) {
-        if (!(await this.wait(b.t - t))) return;
-        t = b.t;
+      // each wait is measured against the hold's own clock, so the frame a wait overshoots by
+      // never adds up over the beats (a slow machine heard the scream late on the picture)
+      if (b.t > this.holdTime) {
+        if (!(await this.wait(b.t - this.holdTime))) return;
       }
+      // skipped meanwhile (HOLD TO SKIP): the rest never plays
+      if (this.phase !== 'hold') return;
       this.holdBeat(b, beats[i + 1]);
     }
   }
 
   /**
-   * The hall as the hold sees it: the candle in her parents' room behind the way the thing will
-   * come (the backlight it is seen against, mark hold_backlight), his chest set strong enough to
+   * The taking's opening positions: her mother where she backed away to (mark mother_watch),
+   * facing the closet, the other small set live in her arms (its hiss, its light on her: the
+   * crt light moved to it); her father on guard. The things are hidden.
+   */
+  private stageTaking(): void {
+    const m = this.mother.obj;
+    this.motherLeave = -1;
+    m.visible = true;
+    m.position.copy(this.motherWatch);
+    m.rotation.set(0, Math.PI, 0);
+    this.mother.takes.play('A_Mother_HoldTV', 0.6);
+    this.motherSet.visible = true;
+    this.setHeld = true;
+    this.setDead = false;
+    this.crtLight.distance = this.tune.setRange;
+    this.motherHiss = this.playSound('set_hiss', { noCaption: true, offset: 1.3 });
+    this.setRestAt.set(this.setRest.pos[0], this.setRest.pos[1], this.setRest.pos[2]);
+  }
+
+  /** A look left alone is drawn back to the crack for `seconds` (updateCrackPull; the player's own look ends it). */
+  private pull(seconds: number): void {
+    this.pullToYaw = CRACK_LOOK.yaw;
+    this.pullToPitch = THREE.MathUtils.degToRad(this.tune.crackPullPitch);
+    this.pullLeft = seconds;
+    this.pullYaw = this.ctx.player.yaw;
+    this.pullPitch = this.ctx.player.pitch;
+  }
+
+  /** A thing unfolds out of the dark `gap` m behind `who`, facing the way they face. */
+  private riseBehind(e: { obj: THREE.Object3D; takes: Takes }, who: THREE.Object3D, gap: number): void {
+    const y = who.rotation.y;
+    e.obj.position.set(who.position.x - Math.sin(y) * gap, 0, who.position.z - Math.cos(y) * gap);
+    e.obj.rotation.set(0, y, 0);
+    e.obj.visible = true;
+    e.takes.play('A_SoulEater_Unfold', 0, 0, true);
+  }
+
+  /** The thing's hum, at its chest, in from nothing over `over` s (one at a time). */
+  private humOn(chest: THREE.Object3D | null, over: number, volume: number): void {
+    this.eaterHum?.stop(0.2);
+    this.eaterHum = this.playSound('eater_hum', { noCaption: true, volume: 0 });
+    this.eaterHum.setVolume(volume, over);
+    this.eaterHumOn = chest;
+  }
+
+  /** The drag's loop, following `on`. */
+  private dragOnBoards(on: THREE.Object3D, volume: number): void {
+    this.dragSfx?.stop(0.1);
+    this.dragSfx = this.playSound('drag', { volume });
+    this.dragOn = on;
+  }
+
+  /**
+   * HOLD TO SKIP during the taking: like a cutscene's skip, never a cut: everything of the
+   * piece fades with the picture (SKIP_FADE_OUT), then the black and P.2 as the played ending.
+   */
+  private async skipTaking(): Promise<void> {
+    if (this.phase !== 'hold') return;
+    this.phase = 'end';
+    this.quietTaking(SKIP_FADE_OUT);
+    await this.ctx.fade.to(1, SKIP_FADE_OUT);
+    if (!this.alive) return;
+    this.toP2();
+  }
+
+  /** Every sound of the taking but her set's hiss, out over `fade` s. */
+  private quietTaking(fade: number): void {
+    this.motherHiss?.stop(fade);
+    this.eaterHum?.stop(fade);
+    this.dragSfx?.stop(fade);
+    this.struggleSfx?.stop(fade);
+    this.muffled?.stop(fade);
+    this.breath?.stop(fade);
+    this.warp?.stop(fade);
+    this.flickerSfx?.stop(fade);
+    this.fatherHiss?.stop(fade);
+    this.crtHiss?.stop(fade);
+    this.motherHiss = this.eaterHum = this.dragSfx = this.struggleSfx = this.muffled = this.breath = null;
+    this.eaterHumOn = this.dragOn = null;
+  }
+
+  /** The hiss goes on over the black into P.2 (handed over: it never waits on the load). */
+  private toP2(): void {
+    if (this.hiss) {
+      handOver(this.ctx, HISS_BRIDGE, this.hiss, 'p2');
+      this.hiss = null;
+    }
+    void this.advance({ fadeOut: 0 });
+  }
+
+  /** The last beat: the ending's two shots (cutscenes.json p1_after), then the black. */
+  private async after(): Promise<void> {
+    if (this.phase !== 'hold') return;
+    this.skipper.stop();
+    await this.ctx.cutscenes.play('p1_after');
+  }
+
+  /**
+   * The hall as the hold sees it: the candle in her parents' room (the backlight they are
+   * seen against, mark hold_backlight), his chest set strong enough to
    * light the walls round him, the warm rim on the crack's lips. Lit on the cut to the closing
    * leaf (p1.closet_close), so the slit already holds the lit hall and his screen when the
    * glide hands over, never black strips; again at the hold (a skip). Idempotent.
@@ -1255,6 +1559,7 @@ export default class P1Scene extends FlatScene {
   private holdBeat(b: BeatDef, next: BeatDef | undefined): void {
     const ctx = this.ctx;
     const dur = b.duration ?? 0;
+    const calm = ctx.settings.get('reduceFlashing');
     switch (b.id) {
       case 'door_crack':
         // the doors, not latched, ease back open to their crack: the strip of hall light she watches through
@@ -1263,82 +1568,364 @@ export default class P1Scene extends FlatScene {
         this.playSound('door_crack', { noCaption: true });
         break;
       case 'floorboard':
+        // a board in the hall: her mother twists round to look
         this.playSound('floorboard');
+        this.mother.takes.play('A_Mother_LookBack', 1.0);
+        break;
+      case 'crt_dies':
+        // the first to go: the living room's set, out of sight up the hall
+        this.crtDead = true;
+        this.crtHiss?.stop(0.04);
+        this.crtHiss = null;
+        this.playSound('crt_dies');
+        break;
+      case 'set_bends':
+        // the set in her mother's arms bends: she looks down at it
+        this.mother.takes.play('A_Mother_HoldTV', 0.7);
+        this.setWarp = 0.001;
+        this.setWarpRate = 1 / Math.max(0.2, dur);
+        this.motherSet.getWorldPosition(_v);
+        this.warp = ctx.audio.play('sfx.p1.warp', { loop: true, volume: 0.0, position: _v, refDistance: 1.2 });
+        this.warp.setVolume(this.tune.warpVol * 0.8, dur);
+        break;
+      case 'set_dies':
+        // ...and dies: the picture to a line, a dot, black; its light off her face
+        this.setDead = true;
+        this.setDeath?.start(calm);
+        this.warp?.stop(0.03);
+        this.warp = null;
+        this.motherHiss?.stop(0.03);
+        this.motherHiss = null;
+        this.motherSet.getWorldPosition(_v);
+        this.playSound('set_dies').setPosition(_v);
+        // its light is free now: from here it is Leah's own set spilling cold out through the crack
+        // (the only cold light left once her father's has died; eased in, updateTaking)
+        this.crtLight.position.copy(this.crackSpill);
+        this.crtLight.distance = this.tune.spillRange;
+        this.spill = 0;
+        this.spillTo = this.tune.spillSoft;
+        break;
+      case 'look_back':
+        // she twists round to her husband over her shoulder, the dead set clutched to her
+        this.mother.takes.play('A_Mother_LookBack', 0.9);
         break;
       case 'screen_bends':
-        // his screen bends
+        // now his: the chest screen bends
         this.warpK = 0.001;
         this.warp = ctx.audio.play('sfx.p1.warp', { loop: true, volume: 0.0, position: _v.set(this.fatherGuard.x, 1.3, this.fatherGuard.z - 0.15), refDistance: 1.5 });
         this.warp.setVolume(this.tune.warpVol, dur);
         break;
-      case 'figure_crosses':
-        // something tall crosses the hall behind him, out of the parents' room, into the bathroom
-        this.figure.position.copy(this.figureFrom);
-        this.figure.rotation.set(0, Math.atan2(this.figureTo.x - this.figureFrom.x, this.figureTo.z - this.figureFrom.z), 0);
-        this.figure.visible = true;
-        this.figureWalk = { t: 0, dur };
-        // and a look left alone is drawn back to the crack while it crosses
-        this.pullLeft = dur;
-        this.pullYaw = ctx.player.yaw;
-        this.pullPitch = ctx.player.pitch;
-        break;
-      case 'father_turns':
-        this.fatherTurn = { t: 0, dur, from: this.father.obj.rotation.y, to: 0.05 };
-        break;
       case 'flicker':
-        // the scare (dread, not a jump): every TV in the flat flickers at once, harder and harder...
+        // every TV left flickers at once, harder and harder...
         this.flickerAll(dur);
         this.warp?.setVolume(this.tune.warpPeak, (next ? next.t - b.t : 1.2) * 0.8);
         break;
       case 'silence':
-        // ...and cuts to silence: every screen black, every hiss gone, the room tone with them, her
-        // own set too, for a breath. When it comes back his static has stopped and he is gone.
+        // ...his picture collapses to a dot and everything cuts to silence: every hiss gone, the
+        // room tone with them, her own set too, for a breath. Only the candle behind them is left.
         this.heldBlack = dur;
         this.fatherDead = true;
-        this.crtDead = true;
-        this.father.obj.visible = false;
-        this.figure.visible = false;
-        this.snuff('hall');
+        this.fatherDeath?.start(calm);
+        // dead glass: a twin of his screen in the things' glass, there (hidden) since the load,
+        // so its skinned program was linked under the load's black, never here
+        if (this.fatherScreenMesh && this.fatherDeadScreen) {
+          this.fatherScreenMesh.visible = false;
+          this.fatherDeadScreen.visible = true;
+        }
         this.warp?.stop(0.02);
+        this.warp = null;
         // the stutter is cut with everything else (its caption with it), and the silence has its
         // own: a deaf player sees the moment his protection dies, not a second stutter (FEEL r10 #3)
         this.flickerSfx?.stop(0.02);
         this.flickerSfx = null;
+        this.playSound('father_dies', { noCaption: true });
         ctx.audio.caption('sfx.p1.silence');
         this.fatherHiss?.stop(0.02);
-        this.crtHiss?.stop(0.02);
+        this.fatherHiss = null;
         this.auxLight.intensity = 0;
-        this.crtLight.intensity = 0;
-        this.backlit = false;
-        this.tableLight.intensity = 0;
         // not digital zero (that reads as a dropout): the room's air, barely (this.tune.silenceAir)
         ctx.audio.setRoomTone(this.tune.silenceAir, 0.05);
         break;
-      case 'groan':
-        // in the silence, one floorboard takes a weight where he stood: low, slow, far down the hall
-        ctx.audio.play('sfx.p1.creak', { position: _v.set(this.fatherGuard.x, 0.1, this.fatherGuard.z), refDistance: 1.5, volume: 0.5, rate: 0.5, noCaption: true });
+      case 'eater_rises':
+        // something tall unfolds behind him, against the candlelight; its hum under the silence
+        this.riseBehind(this.eaterA, this.father.obj, this.tune.seizeGap);
+        this.humOn(this.eaterAChest, dur, this.tune.eaterHum);
+        this.pull(dur);
         break;
+      case 'seize':
+        // it takes him; he catches the frame of her door
+        this.eaterA.takes.play('A_SoulEater_Seize', 0.3);
+        this.father.takes.play('A_Father_GripFrame', 0.2, 0, true);
+        this.holdA = true;
+        this.fatherCatch = 0;
+        this.fatherCatchX = this.father.obj.position.x;
+        this.fatherCry = 0.75;
+        this.playSound('father_cry');
+        this.struggleSfx = this.track(this.playSound('struggle'));
+        this.breath = this.loop('sfx.p1.breath', { volume: 0, noCaption: true });
+        this.breath.setVolume(this.tune.breath, 1.2);
+        this.pull(dur);
+        break;
+      case 'mother_screams':
+        this.motherCry = dur;
+        this.motherHead?.getWorldPosition(_v);
+        this.playSound('mother_scream').setPosition(_v);
+        break;
+      case 'grip_slips':
+        // his fingers slide off the wood
+        this.playSound('nails');
+        break;
+      case 'father_dragged': {
+        // snatched back and dragged up the hall, kicking, into her parents' room
+        this.father.takes.play('A_Father_Seized', 0.3);
+        const path = this.def.paths?.father_dragged;
+        if (path) this.fatherPath.start(this.father.obj, path.points, path.speed, this.tune.dragAccel);
+        this.dragOnBoards(this.father.obj, this.soundAt('drag').volume ?? 1);
+        this.swingDoor(this.doors.parents, this.tune.parentsWide, this.tune.parentsWideOver);
+        break;
+      }
+      case 'father_cries':
+        this.fatherCry = 0.7;
+        this.father.obj.getWorldPosition(_v);
+        _v.y = 1.4;
+        this.playSound('father_cry', { rate: 0.9, volume: (this.soundAt('father_cry').volume ?? 1) * 0.75, noCaption: true }).setPosition(_v);
+        break;
+      case 'slam':
+        // the door slams on them, and on the candlelight (its power follows the door: update)
+        this.fatherPath.stop();
+        this.father.obj.visible = false;
+        this.eaterA.obj.visible = false;
+        this.holdA = false;
+        this.swingDoor(this.doors.parents, 0, dur);
+        this.playSound('slam');
+        this.dragSfx?.stop(0.05);
+        this.dragSfx = null;
+        this.dragOn = null;
+        this.eaterHum?.stop(0.15);
+        this.eaterHum = null;
+        this.eaterHumOn = null;
+        this.struggleSfx?.stop(0.05);
+        this.struggleSfx = null;
+        if (!this.candleKicked) this.kickCandle();
+        // behind it the struggle goes on, muffled
+        this.muffled = this.track(this.playSound('behind_door', { occlusion: true, noCaption: true }));
+        this.muffled.setOcclusion(1, 0);
+        this.spillTo = this.tune.spill;
+        break;
+      case 'quiet':
+        this.muffled?.stop(0.5);
+        this.muffled = null;
+        break;
+      case 'eater_returns':
+        // a second one unfolds in her doorway, behind her mother
+        this.riseBehind(this.eaterB, this.mother.obj, this.tune.grabBehind);
+        this.humOn(this.eaterBChest, dur, this.tune.eaterHum);
+        this.pull(dur);
+        break;
+      case 'reach_down':
+        this.eaterB.takes.play('A_SoulEater_DragLow', Math.max(0.2, dur));
+        break;
+      case 'taken': {
+        // her ankle is snatched from under her: down full length toward the closet, the set thrown from her arms
+        const m = this.mother.obj;
+        this.mother.takes.play('A_Mother_Taken', 0.12, 0, true);
+        this.takenT = 0;
+        this.takenYaw = m.rotation.y;
+        this.setHeld = false;
+        this.setDrop.start(this.motherSet, this.setRestAt, Math.PI / 2, THREE.MathUtils.degToRad(this.setRest.yaw), 0, this.tune.setDrop);
+        this.motherCry = 0.35;
+        void this.wait(this.tune.fallSoundAt).then((ok) => {
+          if (ok && this.phase === 'hold') this.playSound('fall');
+        });
+        this.pull(dur);
+        break;
+      }
+      case 'last_look': {
+        // the last look: Leah's eye presses to the crack; the leaves give; the hum drops, her breath comes up
+        this.mother.takes.play('A_Mother_Reach', 0.15, 0, true);
+        this.lastLook = true;
+        const p = ctx.player;
+        p.fovTarget = p.camera.fov * this.tune.lookFov;
+        p.fovRate = this.tune.lookRate;
+        p.leanTarget = this.tune.lookLean;
+        p.leanRate = this.tune.lookRate;
+        p.leanDrop = 0;
+        this.swingDoor(this.doors.closetL, this.tune.crackWide, this.tune.crackWideOver);
+        this.swingDoor(this.doors.closetR, this.tune.crackWideRight, this.tune.crackWideOver * 1.2);
+        this.eaterHum?.setVolume(this.tune.eaterHum * 0.5, 1.5);
+        this.breath?.setVolume(this.tune.breathLook, 1.0);
+        this.pull(dur);
+        // ...and a look left alone goes down to her face on the boards (the thing over her kept in the frame)
+        if (this.motherHead) {
+          this.motherHead.getWorldPosition(_v);
+          const dx = _v.x - p.position.x;
+          const dz = _v.z - p.position.z;
+          this.pullToYaw = Math.atan2(-dx, -dz);
+          this.pullToPitch = Math.atan2(_v.y - p.camera.position.y, Math.hypot(dx, dz)) + THREE.MathUtils.degToRad(this.tune.lookPitch);
+        }
+        break;
+      }
+      case 'mother_dragged': {
+        // hauled back by the ankle, out of the room and up the dark hall; a slipper stays where she lay
+        const m = this.mother.obj;
+        this.mother.takes.play('A_Mother_Dragged', 0.3);
+        this.lastLook = false;
+        if (this.motherFootL) {
+          this.motherFootL.getWorldPosition(_v);
+          this.slipper.position.set(_v.x, 0, _v.z);
+          this.slipper.rotation.set(0, m.rotation.y + 0.45, 0);
+          this.slipper.visible = true;
+        }
+        const path = this.def.paths?.mother_dragged;
+        if (path) this.motherPath.start(m, path.points, path.speed, this.tune.dragAccelSlow, 2);
+        this.dragOnBoards(m, (this.soundAt('drag').volume ?? 1) * 1.15);
+        this.motherHandR?.getWorldPosition(_v);
+        this.playSound('nails', { rate: 0.85, volume: (this.soundAt('nails').volume ?? 1) * 0.8 }).setPosition(_v);
+        this.eaterHum?.setVolume(this.tune.eaterHum, 0.6);
+        break;
+      }
       case 'scream': {
-        // the living room, through the hall and Leah's door: loud, dulled by the walls
+        // she screams Leah's name once, going
+        this.motherCry = 1.5;
         const scream = this.playSound('scream', { occlusion: true });
+        this.motherHead?.getWorldPosition(_v);
+        scream.setPosition(_v);
         scream.setOcclusion(this.tune.screamOcclusion, 0);
         break;
       }
-      case 'black':
-        // then nothing: only her TV, hissing in her arms. The screen holds on the crack; cut to black,
-        // and the hiss goes on over the black into P.2 (handed over: it never waits on the load)
-        this.phase = 'end';
-        ctx.fade.cut(1);
+      case 'gone': {
+        // then nothing: only her TV, hissing in her arms, and her breath
+        this.motherPath.stop();
+        this.mother.obj.visible = false;
+        this.eaterB.obj.visible = false;
+        this.holdB = 0;
+        this.takenT = -1;
+        this.dragSfx?.stop(0.5);
+        this.dragSfx = null;
+        this.dragOn = null;
+        this.eaterHum?.stop(1.4);
+        this.eaterHum = null;
+        this.eaterHumOn = null;
+        const p = ctx.player;
+        p.fovTarget = null;
+        p.leanTarget = 0.02;
+        this.pull(2.5);
         break;
-      case 'to_p2':
-        if (this.hiss) {
-          handOver(ctx, HISS_BRIDGE, this.hiss, 'p2');
-          this.hiss = null;
-        }
-        void this.advance({ fadeOut: 0 });
+      }
+      case 'after':
+        void this.after();
         break;
       default:
         console.warn(`[p1] unknown hold_still beat "${b.id}"`);
+    }
+  }
+
+  /** The candle on the hall floor goes over as he is dragged past it. */
+  private kickCandle(): void {
+    this.candleKicked = true;
+    this.snuff('hall');
+    this.ctx.audio.play('sfx.p1.creak', { position: _v.set(0.3, 0.05, -2.95), refDistance: 1.5, volume: 0.45, rate: 1.5, noCaption: true });
+  }
+
+  /**
+   * The taking, each frame (phase hold / end): the roots, the screens and their lights, the
+   * sounds that follow bodies. No allocation.
+   */
+  private updateTaking(dt: number, t: number, calm: boolean, fk: number, k: number, setK: number): void {
+    const ctx = this.ctx;
+    this.holdTime += dt;
+    // his root onto the grip mark as his hand catches the frame
+    if (this.fatherCatch >= 0) {
+      this.fatherCatch += dt;
+      const u = Math.min(1, this.fatherCatch / this.tune.gripCatch);
+      this.father.obj.position.x = this.fatherCatchX + (this.fatherGrip.x - this.fatherCatchX) * u * u * (3 - 2 * u);
+      if (u >= 1) this.fatherCatch = -1;
+    }
+    // dragged up the hall: the candle goes over as he passes it
+    if (this.fatherPath.running) {
+      this.fatherPath.update(dt);
+      if (!this.candleKicked && this.father.obj.position.z > this.tune.kickAtZ) this.kickCandle();
+    }
+    if (this.motherPath.running) this.motherPath.update(dt);
+    // her fall: she turns to the closet (mark fall_aim) as she tears round, and the thing's hand closes on her ankle
+    if (this.takenT >= 0) {
+      this.takenT += dt;
+      const m = this.mother.obj;
+      if (!this.motherPath.running && this.takenT <= this.tune.fallTurn + dt) {
+        const u = Math.min(1, this.takenT / this.tune.fallTurn);
+        m.rotation.y = lerpYaw(this.takenYaw, yawTo(this.fallAim.x - m.position.x, this.fallAim.z - m.position.z), u * u * (3 - 2 * u));
+      }
+      this.holdB = Math.min(1, Math.max(0, (this.takenT - this.tune.grabFrom) / this.tune.grabOver));
+    }
+    if (this.setDrop.running) this.setDrop.update(dt);
+    // the screens' collapse
+    this.setDeath?.update(dt);
+    this.fatherDeath?.update(dt);
+    // her mother's set: its static, its bend, its light on her (the crt light)
+    let sg = this.setDead ? 0 : fk;
+    if (this.setWarp > 0 && !this.setDead) {
+      this.setWarp = Math.min(1, this.setWarp + dt * this.setWarpRate);
+      const w = this.setWarp;
+      sg *= 1 + 0.5 * w * Math.sin(t * 2.9) * Math.sin(t * 0.9) - (calm ? 0 : Math.floor(t * 11) % 4 === 0 ? 0.7 * w : 0);
+      if (sg < 0) sg = 0;
+    }
+    this.motherSetScreen.userData.staticGain = HELD_SCREEN_GAIN * 0.9 * sg;
+    if (!this.setDead) {
+      this.crtLight.intensity = this.tune.setLight * sg * (0.85 + 0.6 * (k - 0.82));
+      const y = this.mother.obj.rotation.y;
+      this.crtLight.position.set(this.motherSet.position.x + Math.sin(y) * 0.2, this.motherSet.position.y + 0.12, this.motherSet.position.z + Math.cos(y) * 0.2);
+    } else {
+      // dead, its light is Leah's set spilling out through the crack (eased; it flickers and blacks out with her set)
+      this.spill += (this.spillTo - this.spill) * (1 - Math.exp(-1.4 * dt));
+      this.crtLight.intensity = this.spill * setK;
+    }
+    // her father's chest set lights the hall round him until it dies
+    this.auxLight.intensity = this.fatherDead ? 0 : this.tune.guardLight * fk * (this.warpK > 0 ? 0.62 + 0.38 * Math.sin(t * 2.3) : 1);
+    // their mouths
+    this.motherCry = Math.max(0, this.motherCry - dt);
+    this.fatherCry = Math.max(0, this.fatherCry - dt);
+    const jk = 1 - Math.exp(-16 * dt);
+    this.motherJaw += ((this.motherCry > 0 ? 0.86 + 0.1 * Math.sin(t * 31) : this.lastLook ? 0.1 + 0.05 * Math.sin(t * 9.1) * Math.sin(t * 2.3) : 0.04) - this.motherJaw) * jk;
+    this.fatherJaw += ((this.fatherCry > 0 ? 0.9 : this.holdA ? 0.35 + 0.2 * Math.sin(t * 13) : 0) - this.fatherJaw) * jk;
+    // sounds that follow bodies
+    if (this.eaterHum && this.eaterHumOn) this.eaterHum.setPosition(this.eaterHumOn.getWorldPosition(_v));
+    if (this.dragSfx && this.dragOn) this.dragSfx.setPosition(_v.set(this.dragOn.position.x, 0.2, this.dragOn.position.z));
+    void ctx;
+  }
+
+  /**
+   * The taking's poses, after the takes are sampled (updateAnimations): the things' hands kept on
+   * the people they hold, the set in her mother's arms, their jaws. No allocation.
+   */
+  private poseTaking(): void {
+    const m = this.mother.obj;
+    const f = this.father.obj;
+    if (m.visible) talk(m, this.motherJaw);
+    if (f.visible) talk(f, this.fatherJaw);
+    // eater A rides behind his hips, wherever the take and the drag put them
+    if (this.holdA && this.fatherPelvis) {
+      f.updateMatrixWorld(true);
+      this.fatherPelvis.getWorldPosition(_v);
+      const y = f.rotation.y;
+      this.eaterA.obj.position.set(_v.x - Math.sin(y) * this.tune.seizeGap, 0, _v.z - Math.cos(y) * this.tune.seizeGap);
+      this.eaterA.obj.rotation.y = y;
+    }
+    // eater B's hand on her ankle
+    if (this.holdB > 0 && this.eaterBHand && this.motherFootR) {
+      const e = this.eaterB.obj;
+      e.rotation.y = m.rotation.y;
+      m.updateMatrixWorld(true);
+      e.updateMatrixWorld(true);
+      holdOn(e, this.eaterBHand, this.motherFootR, this.holdB);
+    }
+    // the set between her hands, turned the way her chest is
+    if (this.setHeld && this.motherHandL && this.motherHandR) {
+      m.updateMatrixWorld(true);
+      this.motherHandR.getWorldPosition(_hr);
+      this.motherHandL.getWorldPosition(_hl);
+      this.motherSet.position.set((_hr.x + _hl.x) * 0.5, (_hr.y + _hl.y) * 0.5 - 0.07, (_hr.z + _hl.z) * 0.5);
+      // her left hand is on the set's right as it faces out from her: the glass looks along the hands' line turned a quarter
+      this.motherSet.rotation.set(0, Math.atan2(_hl.z - _hr.z, _hr.x - _hl.x), 0);
     }
   }
 
@@ -1391,6 +1978,7 @@ export default class P1Scene extends FlatScene {
     // over the takes: a parent's glance turns the posed head
     this.fatherGlance?.apply(dt);
     this.motherGlance?.apply(dt);
+    if (this.phase === 'hold' || this.phase === 'end') this.poseTaking();
   }
 
   /** The opening's look-at turns to `obj` (a cast member: its head bone, else its body at 1.55 m). */
@@ -1534,9 +2122,9 @@ export default class P1Scene extends FlatScene {
     this.pullLeft -= dt;
     if (this.pullLeft <= 0) this.pullLeft = -1;
     const k = 1 - Math.exp(-this.tune.crackPullRate * dt);
-    const yaw = unwrapNear(CRACK_LOOK.yaw, p.yaw);
+    const yaw = unwrapNear(this.pullToYaw, p.yaw);
     p.yaw += (yaw - p.yaw) * k;
-    p.pitch += (THREE.MathUtils.degToRad(this.tune.crackPullPitch) - p.pitch) * k;
+    p.pitch += (this.pullToPitch - p.pitch) * k;
     this.pullYaw = p.yaw;
     this.pullPitch = p.pitch;
   }
@@ -1574,6 +2162,8 @@ export default class P1Scene extends FlatScene {
       this.updateMoveHint(dt, ctx);
     }
     if (this.phase === 'hold' && this.pullLeft > 0) this.updateCrackPull(dt, ctx);
+    if (this.phase === 'hold' && this.skipper.update(dt)) void this.skipTaking();
+    this.updateFatherTurn(dt);
     // the battery: drains only while she moves (the walk), never in a cutscene; within reach
     // of the closet it cannot die (this.tune.closetForgive: reaching safety forgives)
     if (this.phase === 'walk') {
@@ -1682,12 +2272,10 @@ export default class P1Scene extends FlatScene {
       this.motherLeave += dt;
       const u = Math.min(1, this.motherLeave / this.tune.motherLeave);
       const e = u * u * (3 - 2 * u);
-      this.mother.obj.position.lerpVectors(this.motherCloset, this.motherGone, e);
-      this.mother.obj.rotation.y = Math.PI + e * 2.2;
-      if (u >= 1) {
-        this.motherLeave = -1;
-        this.mother.obj.visible = false;
-      }
+      // she backs away from the door, never turning from it
+      this.mother.obj.position.lerpVectors(this.motherCloset, this.motherWatch, e);
+      this.mother.obj.rotation.y = Math.PI;
+      if (u >= 1) this.motherLeave = -1;
     }
     // in her mother's hands the set's cold light stays low: the barricade candle keys her face
     this.tvLight.intensity = this.tvPower * this.tvKey * b * fk * held * (0.85 + 0.6 * (k - 0.82)) * (this.tvInHands ? this.tune.handsTvKey : 1);
@@ -1710,7 +2298,9 @@ export default class P1Scene extends FlatScene {
       for (let i = 0; i < this.fatherGlow.length; i++) this.fatherGlow[i].visible = glow;
     }
     if (this.crtScreen) this.crtScreen.userData.staticGain = this.crtDead ? 0 : fk * (this.crtBoost > 1 ? 1.25 : 1);
-    if (!this.crtDead) this.crtLight.intensity = 1.2 * fk * (0.8 + 0.8 * (k - 0.82)) * (this.crtBoost > 1 ? 1.3 : 1);
+    const taking = this.phase === 'hold' || this.phase === 'end';
+    // (at the hold the crt light is her mother's set's: updateTaking)
+    if (!this.crtDead && !taking) this.crtLight.intensity = 1.2 * fk * (0.8 + 0.8 * (k - 0.82)) * (this.crtBoost > 1 ? 1.3 : 1);
     // the barricade pushed: the upturned chair on top judders and settles (examine p1_barricade)
     if (this.chairShake > 0 && this.barricadeChair) {
       this.chairShake = Math.max(0, this.chairShake - dt);
@@ -1721,37 +2311,30 @@ export default class P1Scene extends FlatScene {
     const gut = 0.86 + (calm ? 0.25 : 1) * (0.08 * Math.sin(t * 9.3) * Math.sin(t * 3.7) + (calm ? 0 : 0.06 * Math.sin(t * 23.1)));
     // the opening: the barricade candle (it gutters, it does not flicker with the screens)
     if (this.phase === 'opening' || this.phase === 'walk') this.auxLight.intensity = this.phase === 'opening' ? this.auxPower * gut : 1.0;
-    // at the hold his chest set lights the hall round him; its bend swells and sags on the walls
-    if (this.phase === 'hold' && !this.fatherDead) this.auxLight.intensity = this.tune.guardLight * fk * (this.warpK > 0 ? 0.62 + 0.38 * Math.sin(t * 2.3) : 1);
-    if (this.backlit) this.tableLight.intensity = this.tune.backlightPower * gut;
+    // the taking: the roots, the screens, his chest set's light and then the spill through the crack
+    if (taking) this.updateTaking(dt, t, calm, fk, k, b * fk * held * (0.85 + 0.6 * (k - 0.82)));
+    // the candle in her parents' room is seen through their door: it goes as the door slams
+    const doorK = taking ? Math.min(1, this.doors.parents.deg / 25) : 1;
+    if (this.backlit) this.tableLight.intensity = this.tune.backlightPower * gut * doorK;
     else if (!this.fatherDead) this.tableLight.intensity = this.tablePower * gut;
     // the crack's lips at the hold: the hall's candlelight (it gutters; it goes with the hall
-    // candle in the silence) and her set's static licking up the leaves (it flickers, falters and
+    // candle as her parents' door slams) and her set's static licking up the leaves (it flickers, falters and
     // goes black with the set: the same factors as its light)
     if (this.phase === 'hold' || this.phase === 'end') {
       const sk = b * fk * held * (0.85 + 0.6 * (k - 0.82));
-      this.crack.set(this.tune.rimWarm * (this.backlit ? gut : 0.18), this.tune.lickCold * sk);
+      this.crack.set(this.tune.rimWarm * gut * (0.18 + 0.82 * doorK), this.tune.lickCold * sk);
     }
 
-    // ---- the figure and the father's turn
-    if (this.figureWalk) {
-      const w = this.figureWalk;
-      w.t += dt;
-      const u = Math.min(1, w.t / w.dur);
-      this.figure.position.lerpVectors(this.figureFrom, this.figureTo, u * u * (3 - 2 * u) * 0.4 + u * 0.6);
-      if (u >= 1) {
-        this.figureWalk = null;
-        this.figure.visible = false;
-      }
-    }
-    if (this.fatherTurn) {
-      const f = this.fatherTurn;
-      f.t += dt;
-      const u = Math.min(1, f.t / f.dur);
-      const e = u * u * (3 - 2 * u);
-      this.father.obj.rotation.y = f.from + (f.to - f.from) * e;
-      if (u >= 1) this.fatherTurn = null;
-    }
+  }
+
+  /** The father's turn to her at "Closet. Now." (the opening). */
+  private updateFatherTurn(dt: number): void {
+    const f = this.fatherTurn;
+    if (!f) return;
+    f.t += dt;
+    const u = Math.min(1, f.t / f.dur);
+    this.father.obj.rotation.y = f.from + (f.to - f.from) * u * u * (3 - 2 * u);
+    if (u >= 1) this.fatherTurn = null;
   }
 
   /**

@@ -60,6 +60,15 @@ sfx.p1.door,,SW_Sfx_P1_Door,S_Sfx_P1_Door,sfx,SC_SFX,False,True,0.04,1,,synth,do
 sfx.p1.handover,,SW_Sfx_P1_Handover,S_Sfx_P1_Handover,sfx,SC_SFX,False,True,0.05,1,,synth,handover,,-28.9,-37.7,-10
 sfx.p1.crt_knob,,SW_Sfx_P1_Crt_Knob,S_Sfx_P1_Crt_Knob,sfx,SC_SFX,False,True,0.05,1,sfx.p1.crt_knob,synth,dialDetent,,-24,-32.8,-3.4
 sfx.p1.barricade,,SW_Sfx_P1_Barricade,S_Sfx_P1_Barricade,sfx,SC_SFX,False,True,0.06,1,sfx.p1.barricade,synth,creakBoard,,-19.8,-27.4,-8.7
+sfx.p1.mother.scream,,SW_Sfx_P1_Mother_Scream,S_Sfx_P1_Mother_Scream,voice,SC_Voice,False,False,0,0,sfx.p1.mother.scream,synth,motherScream,,0,0,0
+sfx.p1.father.cry,,SW_Sfx_P1_Father_Cry,S_Sfx_P1_Father_Cry,voice,SC_Voice,False,False,0,0,sfx.p1.father.cry,synth,fatherCry,,0,0,0
+sfx.p1.struggle,,SW_Sfx_P1_Struggle,S_Sfx_P1_Struggle,sfx,SC_SFX,False,False,0,0,sfx.p1.struggle,synth,struggle,,0,0,0
+sfx.p1.nails,,SW_Sfx_P1_Nails,S_Sfx_P1_Nails,sfx,SC_SFX,False,False,0,0,sfx.p1.nails,synth,nails,,0,0,0
+sfx.p1.drag,,SW_Sfx_P1_Drag,S_Sfx_P1_Drag,sfx,SC_SFX,True,False,0,0,sfx.p1.drag,synth,dragBody,,0,0,0
+sfx.p1.slam,,SW_Sfx_P1_Slam,S_Sfx_P1_Slam,sfx,SC_SFX,False,False,0,0,sfx.p1.slam,synth,doorSlam,,0,0,0
+sfx.p1.fall,,SW_Sfx_P1_Fall,S_Sfx_P1_Fall,sfx,SC_SFX,False,False,0,0,sfx.p1.fall,synth,bodyFall,,0,0,0
+sfx.p1.breath,,SW_Sfx_P1_Breath,S_Sfx_P1_Breath,voice,SC_Voice,True,False,0,0,sfx.p1.breath,synth,hushBreath,,0,0,0
+sfx.p1.eater,,SW_Sfx_P1_Eater,S_Sfx_P1_Eater,sfx,SC_SFX,True,False,0,0,,synth,eaterHum,,0,0,0
 sfx.p2.steps,,SW_Sfx_P2_Steps,S_Sfx_P2_Steps,sfx,SC_SFX,False,True,0.06,1.5,sfx.p2.steps,synth,stepWood,,-37.1,-45.9,-19.3
 sfx.p2.door,,SW_Sfx_P2_Door,S_Sfx_P2_Door,sfx,SC_SFX,False,True,0.04,1,sfx.p2.door,synth,closetOpen,,-24.1,-32.6,-12.6
 amb.p2.birds,,SW_Amb_P2_Birds,S_Amb_P2_Birds,sfx,SC_SFX,True,False,0,0,amb.p2.birds,synth,birdsMorning,,-9.5,-15,-4.7

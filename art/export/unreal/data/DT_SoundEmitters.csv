@@ -7,7 +7,20 @@ p1__stairwell,p1,stairwell,sfx.p1.stairwell,"(X=-240,Y=290,Z=100)",2.2,220,False
 p1__stairwell_near,p1,stairwell_near,sfx.p1.stairwell,"(X=-200,Y=240,Z=100)",2.6,220,False,"the stairwell again, at the door (occluded 0.25)"
 p1__door_crack,p1,door_crack,sfx.p1.creak,"(X=760,Y=-40,Z=100)",0.35,100,False,beat door_crack: the closet door eases back to its crack
 p1__floorboard,p1,floorboard,sfx.p1.creak,"(X=320,Y=10,Z=10)",0.6,150,False,beat floorboard: a board in the hall
-p1__scream,p1,scream,sfx.p1.scream,"(X=20,Y=-80,Z=150)",3.9,600,False,"through the wall (occluded p1 SCREAM_OCCLUSION 0.45): M -8.6 LUFS, ~4 LU over the dialogue, peak -2.2 dBFS"
+p1__scream,p1,scream,sfx.p1.scream,"(X=450,Y=0,Z=40)",2.4,600,False,"beat scream: her mother screams her name as she is dragged out (moved to her head; tuning screamOcclusion): the loudest thing in the scene, never a sting"
+p1__set_hiss,p1,set_hiss,sfx.p1.tv,"(X=520,Y=12,Z=100)",0.03,100,True,the hold: the set in her mother's arms
+p1__crt_dies,p1,crt_dies,sfx.p1.tv.dead,"(X=-160,Y=-250,Z=75)",1.2,400,False,"beat crt_dies: the living room's set, out of sight up the hall"
+p1__set_dies,p1,set_dies,sfx.p1.tv.dead,"(X=520,Y=12,Z=100)",0.8,200,False,beat set_dies: her mother's set
+p1__father_dies,p1,father_dies,sfx.p1.tv.dead,"(X=435,Y=-30,Z=130)",0.9,250,False,beat silence: her father's chest set
+p1__eater_hum,p1,eater_hum,sfx.p1.eater,"(X=380,Y=-30,Z=140)",0.5,250,True,the thing's own low hum (moved with it; faded in as it rises)
+p1__father_cry,p1,father_cry,sfx.p1.father.cry,"(X=430,Y=-20,Z=150)",1.6,400,False,"beat seize (and father_cries, lower and slower, as he is dragged)"
+p1__struggle,p1,struggle,sfx.p1.struggle,"(X=420,Y=-20,Z=60)",1.3,300,False,"beat seize: his heels on the boards, the wall"
+p1__mother_scream,p1,mother_scream,sfx.p1.mother.scream,"(X=500,Y=12,Z=150)",1.5,400,False,"beat mother_screams: wordless, about 3 LU under the scream of her name"
+p1__nails,p1,nails,sfx.p1.nails,"(X=457,Y=-40,Z=120)",1.6,250,False,"beat grip_slips: his fingers dragged off Leah's door frame (again, lower, at her hands on the boards: mother_dragged)"
+p1__drag,p1,drag,sfx.p1.drag,"(X=380,Y=-15,Z=20)",1.2,300,True,"a body hauled over the boards (moved with it: father_dragged, mother_dragged)"
+p1__slam,p1,slam,sfx.p1.slam,"(X=225,Y=-50,Z=100)",1.8,500,False,beat slam: her parents' door
+p1__behind_door,p1,behind_door,sfx.p1.struggle,"(X=220,Y=-120,Z=60)",0.9,300,False,"beat slam: the struggle going on behind the shut door (fully occluded), stopped at beat quiet"
+p1__fall,p1,fall,sfx.p1.fall,"(X=580,Y=10,Z=20)",1.5,300,False,"beat taken: the dead set dropped, then her mother full length on the boards (played tuning fallSoundAt s in)"
 p2__tap,p2,tap,sfx.drip,"(X=345,Y=105,Z=85)",0.3,120,False,"the bathroom tap through its open door: a drip on game time (p2.ts, tuning drip*), the first one captioned"
 p2__birds,p2,birds,amb.p2.birds,"(X=610,Y=-260,Z=200)",0.022,300,True,"the morning birds outside Leah's window (west): up with the picture over tuning birdsIn, cut with the black (p2.black)"
 1_1__city,1_1,city,amb.apt.city,"(X=260,Y=-30,Z=140)",0.17,220,True,"the street eight metres down, through the window glass"

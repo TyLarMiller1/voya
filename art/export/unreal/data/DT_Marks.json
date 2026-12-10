@@ -78,32 +78,6 @@
     "Note": ""
   },
   {
-    "Name": "p1__figure",
-    "Scene": "p1",
-    "Mark": "figure",
-    "Location": {
-      "X": -95,
-      "Y": -260,
-      "Z": 0
-    },
-    "Yaw": 90,
-    "MeshYaw": 0,
-    "HasFace": false,
-    "FaceLocation": {
-      "X": 0,
-      "Y": 0,
-      "Z": 0
-    },
-    "Model": "model.figure",
-    "HasGaze": false,
-    "GazeLocation": {
-      "X": 0,
-      "Y": 0,
-      "Z": 0
-    },
-    "Note": ""
-  },
-  {
     "Name": "p1__young_leah",
     "Scene": "p1",
     "Mark": "young_leah",
@@ -208,38 +182,12 @@
     "Note": ""
   },
   {
-    "Name": "p1__mother_gone",
-    "Scene": "p1",
-    "Mark": "mother_gone",
-    "Location": {
-      "X": 635,
-      "Y": -75,
-      "Z": 0
-    },
-    "Yaw": 180,
-    "MeshYaw": 90,
-    "HasFace": false,
-    "FaceLocation": {
-      "X": 0,
-      "Y": 0,
-      "Z": 0
-    },
-    "Model": "model.mother",
-    "HasGaze": false,
-    "GazeLocation": {
-      "X": 0,
-      "Y": 0,
-      "Z": 0
-    },
-    "Note": ""
-  },
-  {
     "Name": "p1__father_guard",
     "Scene": "p1",
     "Mark": "father_guard",
     "Location": {
       "X": 420,
-      "Y": 0,
+      "Y": -30,
       "Z": 0
     },
     "Yaw": 0,
@@ -251,58 +199,6 @@
       "Z": 0
     },
     "Model": "model.father",
-    "HasGaze": false,
-    "GazeLocation": {
-      "X": 0,
-      "Y": 0,
-      "Z": 0
-    },
-    "Note": ""
-  },
-  {
-    "Name": "p1__figure_from",
-    "Scene": "p1",
-    "Mark": "figure_from",
-    "Location": {
-      "X": 250,
-      "Y": -95,
-      "Z": 0
-    },
-    "Yaw": 180,
-    "MeshYaw": 90,
-    "HasFace": false,
-    "FaceLocation": {
-      "X": 0,
-      "Y": 0,
-      "Z": 0
-    },
-    "Model": "model.figure",
-    "HasGaze": false,
-    "GazeLocation": {
-      "X": 0,
-      "Y": 0,
-      "Z": 0
-    },
-    "Note": ""
-  },
-  {
-    "Name": "p1__figure_to",
-    "Scene": "p1",
-    "Mark": "figure_to",
-    "Location": {
-      "X": 380,
-      "Y": 115,
-      "Z": 0
-    },
-    "Yaw": 180,
-    "MeshYaw": 90,
-    "HasFace": false,
-    "FaceLocation": {
-      "X": 0,
-      "Y": 0,
-      "Z": 0
-    },
-    "Model": "model.figure",
     "HasGaze": false,
     "GazeLocation": {
       "X": 0,
@@ -589,6 +485,136 @@
       "Z": 0
     },
     "Model": "model.prop.chair",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": ""
+  },
+  {
+    "Name": "p1__father_grip",
+    "Scene": "p1",
+    "Mark": "father_grip",
+    "Location": {
+      "X": 420,
+      "Y": -16,
+      "Z": 0
+    },
+    "Yaw": 0,
+    "MeshYaw": -90,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "model.father",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": ""
+  },
+  {
+    "Name": "p1__mother_watch",
+    "Scene": "p1",
+    "Mark": "mother_watch",
+    "Location": {
+      "X": 500,
+      "Y": 22,
+      "Z": 0
+    },
+    "Yaw": 0,
+    "MeshYaw": -90,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "model.mother",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": ""
+  },
+  {
+    "Name": "p1__fall_aim",
+    "Scene": "p1",
+    "Mark": "fall_aim",
+    "Location": {
+      "X": 780,
+      "Y": -13,
+      "Z": 0
+    },
+    "Yaw": 180,
+    "MeshYaw": 90,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": ""
+  },
+  {
+    "Name": "p1__set_rest",
+    "Scene": "p1",
+    "Mark": "set_rest",
+    "Location": {
+      "X": 546,
+      "Y": -30,
+      "Z": 9
+    },
+    "Yaw": 30,
+    "MeshYaw": -60,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "model.prop.portable_tv",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": ""
+  },
+  {
+    "Name": "p1__crack_spill",
+    "Scene": "p1",
+    "Mark": "crack_spill",
+    "Location": {
+      "X": 720,
+      "Y": 0,
+      "Z": 50
+    },
+    "Yaw": 180,
+    "MeshYaw": 90,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "",
     "HasGaze": false,
     "GazeLocation": {
       "X": 0,

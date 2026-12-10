@@ -133,15 +133,15 @@
     "Key": "holdParentsOpen",
     "Value": 40,
     "Unit": "deg",
-    "Note": "the hold: the parents' door left ajar behind the father (the way the thing comes)"
+    "Note": "the hold: the parents' door left ajar behind the father, the candle in that room the light he is seen against"
   },
   {
-    "Name": "p1__holdBathOpen",
+    "Name": "p1__holdLeahOpen",
     "Scene": "p1",
-    "Key": "holdBathOpen",
-    "Value": 80,
+    "Key": "holdLeahOpen",
+    "Value": 106,
     "Unit": "deg",
-    "Note": "the hold: the bathroom door open (the way the thing goes)"
+    "Note": "the hold: Leah's own door thrown wide, clear of where her mother stands (mark mother_watch)"
   },
   {
     "Name": "p1__openingPace",
@@ -403,15 +403,15 @@
     "Name": "p1__motherLeave",
     "Scene": "p1",
     "Key": "motherLeave",
-    "Value": 1.8,
+    "Value": 2.2,
     "Unit": "s",
-    "Note": "her exit past the crack (marks mother_closet to mother_gone)"
+    "Note": "she rises and backs away from the closet door, her eyes on it (marks mother_closet to mother_watch)"
   },
   {
     "Name": "p1__crackDeg",
     "Scene": "p1",
     "Key": "crackDeg",
-    "Value": 30,
+    "Value": 40,
     "Unit": "deg",
     "Note": "the hold: the left leaf eases back open to this"
   },
@@ -419,9 +419,9 @@
     "Name": "p1__crackDegRight",
     "Scene": "p1",
     "Key": "crackDegRight",
-    "Value": 16,
+    "Value": 26,
     "Unit": "deg",
-    "Note": "the hold: the right leaf eases open to this (a strip of hall about a quarter of the frame, ART r6 #7)"
+    "Note": "the hold: the right leaf eases open to this (a strip of hall and of her own room about a third of the frame: wide enough for two people and what takes them)"
   },
   {
     "Name": "p1__holdTvKey",
@@ -469,7 +469,7 @@
     "Key": "rimWarm",
     "Value": 0.26,
     "Unit": "ratio",
-    "Note": "the hold: the warm rim of hall candlelight on each crack lip (opacity; 18 % of it after the silence)"
+    "Note": "the hold: the warm rim of hall candlelight on each crack lip (opacity; 18 % of it once her parents' door has slammed on the candle)"
   },
   {
     "Name": "p1__lickCold",
@@ -483,7 +483,7 @@
     "Name": "p1__backlightPower",
     "Scene": "p1",
     "Key": "backlightPower",
-    "Value": 2.1,
+    "Value": 2.8,
     "Unit": "ratio",
     "Note": "the hold: the candle in her parents' room, the light the thing is seen against (the table light moved to mark hold_backlight)"
   },
@@ -491,7 +491,7 @@
     "Name": "p1__backlightRange",
     "Scene": "p1",
     "Key": "backlightRange",
-    "Value": 420,
+    "Value": 500,
     "Unit": "cm",
     "Note": "its reach"
   },
@@ -539,9 +539,9 @@
     "Name": "p1__screamOcclusion",
     "Scene": "p1",
     "Key": "screamOcclusion",
-    "Value": 0.45,
+    "Value": 0.1,
     "Unit": "ratio",
-    "Note": "the scream through the wall (0..1 occlusion): M -8.6 LUFS, ~4 LU over the dialogue"
+    "Note": "the scream of her name from the hall (0..1 occlusion): in the open, a few metres off; sounds.scream's volume keeps it at about M -8.6 LUFS, ~4 LU over the dialogue (estimated from the old measured mix; re-measure with real voice files)"
   },
   {
     "Name": "p1__ledBlinkLow",
@@ -669,7 +669,7 @@
     "Key": "crackPullRate",
     "Value": 0.9,
     "Unit": "Hz",
-    "Note": "the hold: while the figure crosses, a look left alone eases back to the crack at this rate (1 - exp(-rate dt) a frame); any look of the player's ends it (FEEL r8 #6)"
+    "Note": "the hold: while the thing rises, takes him, and through her mother's last look, a look left alone eases back to the crack at this rate (1 - exp(-rate dt) a frame); any look of the player's ends it"
   },
   {
     "Name": "p1__crackPullPitch",
@@ -782,6 +782,254 @@
     "Value": 50,
     "Unit": "cm",
     "Note": "the walk: that light this far ahead of her eye (camera space, low)"
+  },
+  {
+    "Name": "p1__holdBathOpen",
+    "Scene": "p1",
+    "Key": "holdBathOpen",
+    "Value": 80,
+    "Unit": "deg",
+    "Note": "the hold: the bathroom door open"
+  },
+  {
+    "Name": "p1__setLight",
+    "Scene": "p1",
+    "Key": "setLight",
+    "Value": 0.5,
+    "Unit": "ratio",
+    "Note": "the taking: the light of the set in her mother's arms on her face and front (the crt light moved to it at the hold)"
+  },
+  {
+    "Name": "p1__setRange",
+    "Scene": "p1",
+    "Key": "setRange",
+    "Value": 180,
+    "Unit": "cm",
+    "Note": "its reach"
+  },
+  {
+    "Name": "p1__spillSoft",
+    "Scene": "p1",
+    "Key": "spillSoft",
+    "Value": 0.35,
+    "Unit": "ratio",
+    "Note": "the taking: Leah's set's light spilling out through the crack into her room once her father's set is dead (the aux light moved to mark crack_spill; x her set's flicker)"
+  },
+  {
+    "Name": "p1__spill",
+    "Scene": "p1",
+    "Key": "spill",
+    "Value": 0.9,
+    "Unit": "ratio",
+    "Note": "and once her parents' door has slammed on the candle: the only light on her mother and the thing behind her"
+  },
+  {
+    "Name": "p1__spillRange",
+    "Scene": "p1",
+    "Key": "spillRange",
+    "Value": 560,
+    "Unit": "cm",
+    "Note": "its reach: the hall past Leah's door falls to black, so what is dragged up it goes into the dark"
+  },
+  {
+    "Name": "p1__seizeGap",
+    "Scene": "p1",
+    "Key": "seizeGap",
+    "Value": 38,
+    "Unit": "cm",
+    "Note": "the thing that takes her father stands this far behind his hips (it follows them: A_SoulEater_Seize's arms are authored for it)"
+  },
+  {
+    "Name": "p1__gripCatch",
+    "Scene": "p1",
+    "Key": "gripCatch",
+    "Value": 0.35,
+    "Unit": "s",
+    "Note": "his root eased from mark father_guard to father_grip as his hand catches the door frame"
+  },
+  {
+    "Name": "p1__parentsWide",
+    "Scene": "p1",
+    "Key": "parentsWide",
+    "Value": 88,
+    "Unit": "deg",
+    "Note": "her parents' door shouldered open as he is dragged through it"
+  },
+  {
+    "Name": "p1__parentsWideOver",
+    "Scene": "p1",
+    "Key": "parentsWideOver",
+    "Value": 0.9,
+    "Unit": "s",
+    "Note": "over this long"
+  },
+  {
+    "Name": "p1__dragAccel",
+    "Scene": "p1",
+    "Key": "dragAccel",
+    "Value": 6,
+    "Unit": "ratio",
+    "Note": "the father's drag gathers way at this (m/s2): snatched"
+  },
+  {
+    "Name": "p1__dragAccelSlow",
+    "Scene": "p1",
+    "Key": "dragAccelSlow",
+    "Value": 1.3,
+    "Unit": "ratio",
+    "Note": "her mother's (m/s2): she holds the boards a moment, then goes"
+  },
+  {
+    "Name": "p1__kickAtZ",
+    "Scene": "p1",
+    "Key": "kickAtZ",
+    "Value": -320,
+    "Unit": "cm",
+    "Note": "the hall candle is kicked out as his root passes this z"
+  },
+  {
+    "Name": "p1__grabBehind",
+    "Scene": "p1",
+    "Key": "grabBehind",
+    "Value": 79,
+    "Unit": "cm",
+    "Note": "the second thing unfolds this far behind her mother (A_SoulEater_DragLow's reach to her ankle)"
+  },
+  {
+    "Name": "p1__grabFrom",
+    "Scene": "p1",
+    "Key": "grabFrom",
+    "Value": 0.24,
+    "Unit": "s",
+    "Note": "into A_Mother_Taken: its hand closes on her ankle from here"
+  },
+  {
+    "Name": "p1__grabOver",
+    "Scene": "p1",
+    "Key": "grabOver",
+    "Value": 0.18,
+    "Unit": "s",
+    "Note": "over this long (the hold-on's weight 0 to 1)"
+  },
+  {
+    "Name": "p1__fallTurn",
+    "Scene": "p1",
+    "Key": "fallTurn",
+    "Value": 0.3,
+    "Unit": "s",
+    "Note": "she turns to mark fall_aim over this long as she tears round"
+  },
+  {
+    "Name": "p1__fallSoundAt",
+    "Scene": "p1",
+    "Key": "fallSoundAt",
+    "Value": 0.26,
+    "Unit": "s",
+    "Note": "sounds.fall starts this far into beat taken (its clatter on the set's landing, its thud on her chest hitting at 1.0 s)"
+  },
+  {
+    "Name": "p1__setDrop",
+    "Scene": "p1",
+    "Key": "setDrop",
+    "Value": 0.3,
+    "Unit": "s",
+    "Note": "the dead set's fall from her arms to mark set_rest"
+  },
+  {
+    "Name": "p1__lookFov",
+    "Scene": "p1",
+    "Key": "lookFov",
+    "Value": 0.85,
+    "Unit": "ratio",
+    "Note": "the last look: Leah's field of view x this (a push on her mother's face)"
+  },
+  {
+    "Name": "p1__lookLean",
+    "Scene": "p1",
+    "Key": "lookLean",
+    "Value": 5,
+    "Unit": "cm",
+    "Note": "and her eye this far forward, to the crack"
+  },
+  {
+    "Name": "p1__lookRate",
+    "Scene": "p1",
+    "Key": "lookRate",
+    "Value": 0.7,
+    "Unit": "Hz",
+    "Note": "both eased at this rate"
+  },
+  {
+    "Name": "p1__lookPitch",
+    "Scene": "p1",
+    "Key": "lookPitch",
+    "Value": 6,
+    "Unit": "deg",
+    "Note": "the last look: a look left alone rests this far above her mother's face (the thing behind her kept in the frame)"
+  },
+  {
+    "Name": "p1__crackWide",
+    "Scene": "p1",
+    "Key": "crackWide",
+    "Value": 47,
+    "Unit": "deg",
+    "Note": "the last look: the left leaf gives to this as she presses to the crack"
+  },
+  {
+    "Name": "p1__crackWideRight",
+    "Scene": "p1",
+    "Key": "crackWideRight",
+    "Value": 33,
+    "Unit": "deg",
+    "Note": "and the right leaf to this"
+  },
+  {
+    "Name": "p1__crackWideOver",
+    "Scene": "p1",
+    "Key": "crackWideOver",
+    "Value": 1.8,
+    "Unit": "s",
+    "Note": "over this long"
+  },
+  {
+    "Name": "p1__eaterHum",
+    "Scene": "p1",
+    "Key": "eaterHum",
+    "Value": 0.5,
+    "Unit": "ratio",
+    "Note": "the thing's hum once risen (sounds.eater_hum volume; half of it through the last look)"
+  },
+  {
+    "Name": "p1__breath",
+    "Scene": "p1",
+    "Key": "breath",
+    "Value": 0.3,
+    "Unit": "ratio",
+    "Note": "Leah's breath behind her fingers (sfx.p1.breath, 2D) from the seizing on"
+  },
+  {
+    "Name": "p1__breathLook",
+    "Scene": "p1",
+    "Key": "breathLook",
+    "Value": 0.55,
+    "Unit": "ratio",
+    "Note": "and through the last look and after"
+  },
+  {
+    "Name": "p1__afterTvKey",
+    "Scene": "p1",
+    "Key": "afterTvKey",
+    "Value": 0.75,
+    "Unit": "ratio",
+    "Note": "cutscene p1_after's last shot: her set's light on her face behind the crack (x its power)"
+  },
+  {
+    "Name": "p1__afterSpill",
+    "Scene": "p1",
+    "Key": "afterSpill",
+    "Value": 0.3,
+    "Unit": "ratio",
+    "Note": "cutscene p1_after: the spill through the crack seen from outside the closet (lower: the leaves' faces are close to it)"
   },
   {
     "Name": "p2__hiss",
