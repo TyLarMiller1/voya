@@ -6989,7 +6989,12 @@ async function walkToWorkStillFigure(browser) {
     return { win: +win.l.toFixed(1), warm: +(win.r / Math.max(1, win.b)).toFixed(2), riser: +riser.l.toFixed(1), dead: +dead.l.toFixed(1), deadWarm: +(dead.r / Math.max(1, dead.b)).toFixed(2), drawn: !!shop && shop.visible };
   });
   await shot(page, 'walk-to-work-storefront-r5.png');
-  check('1_1b Okoye\'s window is lit from inside: the display drawn, warm (R/B > 1.2), brighter than the riser under it and the shutter next door, and 0.4 warmer (R/B) than that shutter', front.drawn && front.warm > 1.2 && front.win > front.riser && front.win > 1.05 * front.dead && front.warm > front.deadWarm + 0.4, JSON.stringify(front));
+  // Phase 8: the street is lit by a real grey sky, so next door's pale shutter stands in daylight
+  // (123 in the probe against the display's 60) and a shop window no longer outshines it, as none
+  // would by day. What says "lit from inside" now is the display against its own shopfront in the
+  // same shade (the riser: 1.4x, measured 1.9x; it was "brighter than" both) and its colour
+  // against the shutter's daylight grey (unchanged).
+  check('1_1b Okoye\'s window is lit from inside: the display drawn, warm (R/B > 1.2), 1.4x brighter than the riser under it, and 0.4 warmer (R/B) than the daylit shutter next door', front.drawn && front.warm > 1.2 && front.win > 1.4 * front.riser && front.warm > front.deadWarm + 0.4, JSON.stringify(front));
   // the door: a framed shot of the storefront with Leah at the door, then 1.2
   await look(page, 32.85, 0.15, -52.4, 0, 0);
   await frames(page, 4);
@@ -7013,7 +7018,18 @@ async function stayBrightWindowAndLeave(browser) {
   await page.evaluate(() => window.__game.cutscenes.skip({ fade: false }));
   await inPlay(page);
   await page.evaluate(() => window.__game.dialogue.stop('main'));
-  // the window wall, from the couch end and from close by the sill
+  // the window wall, from the couch end and from close by the sill. Read with the morning sun's
+  // own light dark (its intensity at 0 for the reads, never its `visible`): under Phase 8 the sun
+  // is a real light, and the pale blind's rail facing it develops to white (a highlight, 231-246
+  // in the probe), which is not what this looks for. A leak or a speck is white without it: the
+  // sky's emissive or the clear colour through a seam.
+  const sunOff = (off) => page.evaluate((off) => {
+    const l = window.__game.scenes.current.scene.getObjectsByProperty('name', 'window').find((o) => o.isLight);
+    if (!l) return false;
+    if (off) { l.userData.smokeLevel = l.intensity; l.intensity = 0; } else l.intensity = l.userData.smokeLevel;
+    return true;
+  }, off);
+  const sunFound = await sunOff(true);
   const leaks = [];
   for (const [x, z, yaw, pitch] of [[-0.3, 0.4, 0, 0], [-0.6, -1.6, 0, 8], [0.6, -1.2, 30, 4]]) {
     await look(page, x, 0, z, yaw, pitch);
@@ -7027,8 +7043,10 @@ async function stayBrightWindowAndLeave(browser) {
       return n;
     }));
   }
+  await sunOff(false);
+  await frames(page, 4);
   await shot(page, '1_1-window-r4.png');
-  check('1.1 window: no near-white pixel round the opening, blind or frame (no light leak, no white specks)', leaks.every((n) => n <= 2), JSON.stringify(leaks));
+  check('1.1 window: no near-white pixel round the opening, blind or frame (no light leak, no white specks)', sunFound && leaks.every((n) => n <= 2), JSON.stringify({ sunFound, leaks }));
   const brass = await page.evaluate(() => {
     const s = window.__game.scenes.current.set;
     const maxRed = (o) => { let m = 0; o.traverse((c) => { const a = c.isMesh && c.geometry.getAttribute('ps1Baked'); if (a) for (let i = 0; i < a.count; i++) m = Math.max(m, a.getX(i)); }); return m; };
