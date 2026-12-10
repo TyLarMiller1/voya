@@ -409,6 +409,22 @@ describe('BaseScene.dispose', () => {
     expect(boneTexDispose).toHaveBeenCalledTimes(1);
     expect(skel.boneTexture).toBeNull();
   });
+
+  it("frees a casting light's shadow map (a render target three never frees with the light)", () => {
+    const am = new AssetManager({ basePath: '', assets: {} } as unknown as AssetManifest, '/');
+    const ctx = { data: { scenes: { scenes: { s: { title: 's', module: null } } } }, assets: am } as unknown as GameContext;
+    class S extends BaseScene {
+      async load() {}
+    }
+    const scene = new S('s', ctx);
+    const lamp = new THREE.PointLight(0xffffff, 1, 5);
+    lamp.castShadow = true;
+    const plain = new THREE.AmbientLight(0xffffff, 0.1); // no shadow at all: nothing to free, no throw
+    scene.scene.add(lamp, plain);
+    const shadowDispose = vi.spyOn(lamp.shadow, 'dispose');
+    scene.dispose();
+    expect(shadowDispose).toHaveBeenCalledTimes(1);
+  });
 });
 
 // ------------------------------------------------------------- authored props

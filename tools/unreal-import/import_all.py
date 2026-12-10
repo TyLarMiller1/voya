@@ -584,6 +584,8 @@ def build_level(lv):
         actor.tags = ["DL_Generated", "DL_Row:" + a["row"], "DL_Variant:" + (a["variant"] or "")]
         if not a["collide"]:
             actor.static_mesh_component.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION)
+        if not a.get("castShadow", True):
+            actor.static_mesh_component.set_cast_shadow(False)
         if a["variant"]:
             actor.set_is_temporarily_hidden_in_editor(True)
         count("placed actors")

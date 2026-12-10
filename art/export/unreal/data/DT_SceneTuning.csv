@@ -57,6 +57,7 @@ p1__holdTvLightY,p1,holdTvLightY,25,cm,the hold: that light's height (her lap)
 p1__holdTvLightZ,p1,holdTvLightZ,-772,cm,"the hold: that light's z (world: 12 cm inside the leaves' hinge line, z -7.6)"
 p1__holdTvRange,p1,holdTvRange,120,cm,the hold: that light's reach
 p1__holdAmbient,p1,holdAmbient,0.25,ratio,"the hold: the room's ambient x this (the closet near black, the hall keeps its baked light)"
+p1__holdLift,p1,holdLift,0.5,ratio,"the hold: the renderer's sky lift x this, with the ambient (Phase 8: at its whole strength the fill lit the leaves' inner faces brighter than the strip of hall between them)"
 p1__rimWarm,p1,rimWarm,0.26,ratio,the hold: the warm rim of hall candlelight on each crack lip (opacity; 18 % of it once her parents' door has slammed on the candle)
 p1__lickCold,p1,lickCold,0.12,ratio,"the hold: her set's static licking up each leaf's inner edge (opacity, x the set's flicker)"
 p1__backlightPower,p1,backlightPower,2.8,ratio,"the hold: the candle in her parents' room, the light the thing is seen against (the table light moved to mark hold_backlight)"

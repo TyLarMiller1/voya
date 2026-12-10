@@ -44,6 +44,12 @@ export interface PlacePropOptions {
    * water): geometry only, into `mirror:` batches; no colliders, no emits.
    */
   mirrorY?: number;
+  /**
+   * false: it throws no shadow (a `:noshadow` batch of its own, `userData.noShadow`): what lies
+   * flat on a wall or floor, or stands where no casting light reaches. A shadow pass draws every
+   * caster once per map face (six for a point light), so this is where a set's shadow budget goes.
+   */
+  shadow?: boolean;
 }
 
 /** What placeProp hands back. */
@@ -178,7 +184,7 @@ export function bakePropMesh(mesh: THREE.Mesh, prelight: Prelight): THREE.Buffer
  * coloured, double-sided PS1 materials) and frees them in dispose().
  */
 export class PropBatches {
-  private batches = new Map<string, { mat: THREE.Material; geos: THREE.BufferGeometry[] }>();
+  private batches = new Map<string, { mat: THREE.Material; geos: THREE.BufferGeometry[]; noShadow: boolean }>();
   private materials: THREE.Material[] = [];
 
   /** Geometry baked but not merged yet. */
@@ -190,15 +196,16 @@ export class PropBatches {
   /**
    * `alphaTest` > 0 (a glTF alphaMode MASK material: chain-link, netting, puddles,
    * chalk) gets a batch of its own, alpha-tested at that cutoff: the city kit's
-   * M_CityCutout, Masked in Unreal.
+   * M_CityCutout, Masked in Unreal. `noShadow` (a placement's `shadow: false`) batches apart
+   * too (`:noshadow`), a mesh the shadow passes skip (Unreal: Cast Shadow off).
    */
-  add(geo: THREE.BufferGeometry, map: THREE.Texture | null, mirror = false, alphaTest = 0): void {
-    const key = `${mirror ? 'mirror:' : ''}prop:${map ? map.name || map.uuid : 'plain'}${alphaTest > 0 ? ':cut' : ''}`;
+  add(geo: THREE.BufferGeometry, map: THREE.Texture | null, mirror = false, alphaTest = 0, noShadow = false): void {
+    const key = `${mirror ? 'mirror:' : ''}prop:${map ? map.name || map.uuid : 'plain'}${noShadow ? ':noshadow' : ''}${alphaTest > 0 ? ':cut' : ''}`;
     let bt = this.batches.get(key);
     if (!bt) {
       const mat = createPS1Material({ map, vertexColors: true, baked: true, side: THREE.DoubleSide, alphaTest });
       this.materials.push(mat);
-      bt = { mat, geos: [] };
+      bt = { mat, geos: [], noShadow };
       this.batches.set(key, bt);
     }
     bt.geos.push(geo);
@@ -218,6 +225,7 @@ export class PropBatches {
       }
       const mesh = new THREE.Mesh(geo, bt.mat);
       mesh.name = `batch:${key}`;
+      if (bt.noShadow) mesh.userData.noShadow = true;
       mesh.matrixAutoUpdate = false;
       mesh.updateMatrix();
       scene.add(mesh);

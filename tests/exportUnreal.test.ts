@@ -461,7 +461,7 @@ describe('export-unreal sets (DT_SetPlacements): every set key reaches a column'
         cull: { zones: [{ id: 'a', rects: [{ minX: -6.5, maxX: 6.5, minZ: -40.5, maxZ: 24 }], note: 'z' }, { id: 'b', rects: [{ minX: -1, maxX: 1, minZ: -50, maxZ: -40.5 }] }], portals: [{ a: 'a', b: 'b', z: -40.5, x1: -6.5, x2: 6.5, note: 'p' }] },
         frames: { shop: { offset: [-31, -0.15, 57.2], rotY: 0, note: 'f' } },
         placements: [
-          { asset: 'model.city.cone', pos: [6.5, 0.15, -0.5], rotY: 30, scale: [1, 2, 3], collide: false, soft: true, surface: 'wood', emit: 'lamp', water: [1, 0.5], mirrorY: 0.2, variant: 'night', name: 'cone', tag: 'roads' },
+          { asset: 'model.city.cone', pos: [6.5, 0.15, -0.5], rotY: 30, scale: [1, 2, 3], collide: false, soft: true, surface: 'wood', emit: 'lamp', water: [1, 0.5], mirrorY: 0.2, shadow: false, variant: 'night', name: 'cone', tag: 'roads' },
           { asset: 'model.city.cone', pos: [0, 0, 0] },
         ],
       },

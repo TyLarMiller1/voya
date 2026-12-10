@@ -159,7 +159,7 @@ export const KNOWN_KEYS = {
   glowQuad: ['size', 'pos', 'rx', 'ry', 'c', 'cell'],
   candle: ['pos', 'h', 'pool', 'note'],
   candlePool: ['size', 'pos'],
-  setPlacement: ['asset', 'pos', 'rotY', 'scale', 'collide', 'soft', 'surface', 'emit', 'water', 'mirrorY', 'variant', 'name', 'tag'],
+  setPlacement: ['asset', 'pos', 'rotY', 'scale', 'collide', 'soft', 'surface', 'emit', 'water', 'mirrorY', 'shadow', 'variant', 'name', 'tag'],
   titleView: ['pos', 'look', 'fov'],
   tvBattery: ['walkSeconds', 'runFactor', 'start', 'low', 'holdAt', 'holdTilt'],
   environment: ['background', 'fog', 'ambient'],
@@ -493,7 +493,7 @@ export function checkSets(sets: SetsData, assets: AssetManifest, err: (m: string
       if (!vec3(p.pos)) err(`${w}: "pos" must be [x, y, z] metres`);
       if (p.rotY !== undefined && !finite(p.rotY)) err(`${w}: "rotY" must be degrees`);
       if (p.scale !== undefined && !(vec3(p.scale) && p.scale.every((v) => v > 0))) err(`${w}: "scale" must be [x, y, z], all > 0`);
-      for (const k of ['collide', 'soft'] as const) if (p[k] !== undefined && typeof p[k] !== 'boolean') err(`${w}: "${k}" must be true or false`);
+      for (const k of ['collide', 'soft', 'shadow'] as const) if (p[k] !== undefined && typeof p[k] !== 'boolean') err(`${w}: "${k}" must be true or false`);
       if (p.surface !== undefined && !SURFACES.has(p.surface)) err(`${w}: unknown surface "${p.surface}"${suggest(String(p.surface), [...SURFACES]).replace('known keys', 'use')}`);
       for (const k of ['emit', 'variant', 'name', 'tag'] as const) if (p[k] !== undefined && !(typeof p[k] === 'string' && SLOT.test(p[k]!))) err(`${w}: "${k}" must be a name (letters, digits, _)`);
       if (p.water !== undefined && !(Array.isArray(p.water) && p.water.length === 2 && p.water.every((v) => finite(v) && v > 0))) err(`${w}: "water" must be [half x, half z] metres > 0`);

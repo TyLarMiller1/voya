@@ -1215,6 +1215,8 @@ struct DISTORTEDLIGHTDATA_API FDLSetPlacementsRow : public FTableRowBase
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "DistortedLight")
 	float MirrorZCm = 0.f;
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "DistortedLight")
+	bool CastShadow = false;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "DistortedLight")
 	FString Variant;
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "DistortedLight")
 	FString RowName;

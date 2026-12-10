@@ -1289,6 +1289,8 @@ export interface SetPlacement {
   water?: [number, number];
   /** Mirrored in the plane y = mirrorY (a PS1 reflection under water): geometry only. */
   mirrorY?: number;
+  /** false: it throws no shadow (flat on a wall or floor, or out of every casting light's reach; Unreal: Cast Shadow off). Default true. */
+  shadow?: boolean;
   /** Placed only when the scene asks for this variant (placeSet `variant`): the flat's night-only CRT. */
   variant?: string;
   /** A stable handle: placeSet hands this row's sockets / emits / colliders back under it; the scene can read its position. */

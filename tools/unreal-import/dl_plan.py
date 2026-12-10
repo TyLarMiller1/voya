@@ -261,6 +261,7 @@ def build_plan(repo):
                 "variant": r.get("Variant", ""),
                 "tag": r.get("Tag", ""),
                 "collide": bool(r.get("Collide", True)),
+                "castShadow": bool(r.get("CastShadow", True)),
             }
         )
     lights = json.load(open(j("art/export/unreal/data/DT_Lights.json"), encoding="utf8"))

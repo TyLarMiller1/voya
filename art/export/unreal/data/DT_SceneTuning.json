@@ -464,6 +464,14 @@
     "Note": "the hold: the room's ambient x this (the closet near black, the hall keeps its baked light)"
   },
   {
+    "Name": "p1__holdLift",
+    "Scene": "p1",
+    "Key": "holdLift",
+    "Value": 0.5,
+    "Unit": "ratio",
+    "Note": "the hold: the renderer's sky lift x this, with the ambient (Phase 8: at its whole strength the fill lit the leaves' inner faces brighter than the strip of hall between them)"
+  },
+  {
     "Name": "p1__rimWarm",
     "Scene": "p1",
     "Key": "rimWarm",

@@ -497,6 +497,10 @@ export abstract class BaseScene implements GameScene {
       if (m.isMesh && !Array.isArray(m.material) && m.material.userData.instanceMaterial) m.material.dispose();
       // idempotent: several SkinnedMeshes of one clone may share a skeleton
       if ((o as THREE.SkinnedMesh).isSkinnedMesh) (o as THREE.SkinnedMesh).skeleton?.dispose();
+      // a casting light's shadow map is a render target of its own (Phase 8): three frees it only
+      // here, never with the light (it leaked one map per casting light on every scene change)
+      const l = o as THREE.PointLight;
+      if (l.isLight && l.shadow) l.shadow.dispose();
     });
     for (const mat of this.materialCache.values()) mat.dispose();
     this.materialCache.clear();
@@ -694,7 +698,7 @@ export abstract class BaseScene implements GameScene {
       }
       const geo = bakePropMesh(mesh, this.prelightFn);
       if (mirror) mirrorGeometryY(geo, opts.mirrorY!);
-      this.propBatches.add(geo, src.map ?? null, mirror, src.alphaTest || 0);
+      this.propBatches.add(geo, src.map ?? null, mirror, src.alphaTest || 0, opts.shadow === false);
     });
     return parts;
   }
@@ -791,6 +795,7 @@ export abstract class BaseScene implements GameScene {
         surface: p.surface,
         emitMaterial: emit,
         mirrorY: p.mirrorY === undefined ? undefined : p.mirrorY + (moved ? oy : 0),
+        shadow: p.shadow,
       });
       if (p.water && opts.collide !== false) {
         const [hx, hz] = p.water;
