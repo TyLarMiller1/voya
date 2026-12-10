@@ -7590,7 +7590,8 @@ async function characterKits(browser) {
     const got = info[id];
     const why = [];
     if (got.placeholder) why.push('placeholder');
-    if (!(got.tris < 3000)) why.push(`${got.tris} tris`);
+    // Phase 8: the lead cast seen close indoors (Peter, Dana) keeps its authored hands and limbs: under 4,600
+    if (!(got.tris < (/^model\.(peter|dana)$/.test(id) ? 4600 : 3000))) why.push(`${got.tris} tris`);
     const missing = want.parts.filter((p) => !got.names.includes(p));
     if (missing.length) why.push(`missing ${missing.join(',')}`);
     if (id !== 'model.figure' && !got.jaw) why.push('no jaw');
@@ -7599,7 +7600,7 @@ async function characterKits(browser) {
     if (why.length) bad.push(`${id}: ${why.join('; ')}`);
   }
   const tris = Object.fromEntries(Object.entries(info).map(([id, v]) => [id.replace('model.', ''), v.tris]));
-  check('every character GLB loads under 3,000 triangles with its parts, jaw and takes', bad.length === 0, bad.length ? bad.join(' | ') : JSON.stringify(tris));
+  check('every character GLB loads under 3,000 triangles (Peter, Dana under 4,600) with its parts, jaw and takes', bad.length === 0, bad.length ? bad.join(' | ') : JSON.stringify(tris));
   const fig = info['model.figure'].height;
   const cit = ['a', 'b', 'c'].map((k) => info[`model.citizen.${k}`]);
   check(

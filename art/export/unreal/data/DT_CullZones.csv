@@ -2,8 +2,10 @@ Name,Set,Zone,Index,Min,Max,Stand,Note
 main_street__street__0,main_street,street,0,"(X=-2400,Y=-650)","(X=4050,Y=650)",False,"her street, on south to the depot across its end, and the two alleys off its east side to the backs that close them"
 main_street__street__1,main_street,street,1,"(X=400,Y=650)","(X=700,Y=1450)",False,
 main_street__street__2,main_street,street,2,"(X=2900,Y=650)","(X=3250,Y=1450)",False,
+main_street__street__stand__0,main_street,street,0,"(X=-1160,Y=-650)","(X=4050,Y=650)",True,
 main_street__main__0,main_street,main,0,"(X=4050,Y=-4450)","(X=5450,Y=6850)",False,"Main Street end building to end building (1 m behind its north building line: Okoye's display and door are set back into the shop), and the vacant lot behind the chain-link north of the junction"
 main_street__main__1,main_street,main,1,"(X=5350,Y=-650)","(X=7500,Y=650)",False,
+main_street__main__stand__0,main_street,main,0,"(X=4050,Y=-1400)","(X=5450,Y=4260)",True,
 peter_route__cutler__0,peter_route,cutler,0,"(X=-3100,Y=-1950)","(X=-1800,Y=6650)",False,"Cutler Street end to end, the vacant lot behind the chain-link, and the underpass to its closure"
 peter_route__cutler__1,peter_route,cutler,1,"(X=-4100,Y=800)","(X=-3100,Y=2300)",False,
 peter_route__cutler__2,peter_route,cutler,2,"(X=-2800,Y=6650)","(X=-2100,Y=8550)",False,

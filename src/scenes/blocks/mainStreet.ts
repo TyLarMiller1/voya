@@ -110,6 +110,8 @@ const block = (setsJson as unknown as SetsData).sets.main_street;
  * must touch one of its rects: a piece only seen down an alley needs the alley in the zone.
  */
 export const MAIN_STREET_ZONES: ViewZone[] = (block.cull?.zones ?? []).map((z) => ({ id: z.id, rects: z.rects.map((r) => ({ minX: r.minX, maxX: r.maxX, minZ: r.minZ, maxZ: r.maxZ })) }));
+/** Where the eye can be in the block (each zone's `stand` rects, else its rects): between the barriers at z 11.6, x -14 and x 42.6. */
+export const MAIN_STREET_STAND = (block.cull?.zones ?? []).flatMap((z) => (z.stand ?? z.rects).map((r) => ({ minX: r.minX, maxX: r.maxX, minZ: r.minZ, maxZ: r.maxZ })));
 export const MAIN_STREET_PORTALS: ViewPortal[] = (block.cull?.portals ?? []).map((p) => ({ a: p.a, b: p.b, z: p.z, x1: p.x1, x2: p.x2 }));
 
 /**

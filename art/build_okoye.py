@@ -89,6 +89,20 @@ HAIR = dict(style='crop', thick=1.15 if YOUNG else 0.62)  # close-cropped: a few
 
 J = B.joints(HEAD)
 A_POSE = 30.0
+# Phase 8 (late-PS2 look, rendered sharp): the lead cast ships its atlas at the painted 512 px
+SHIP = 512
+
+
+def ship_faces(paths):
+    """The expression atlases at the neutral atlas's 512 px: save_expressions ships 256; its 512 source (hires/) goes out instead."""
+    import shutil
+    for dst in paths:
+        base = os.path.basename(dst)
+        src = os.path.join(pk.ROOT, 'art/textures/hires', base)
+        shutil.copyfile(src, os.path.join(pk.ROOT, 'art/textures', base))
+        shutil.copyfile(src, dst)
+    return paths
+
 ARM_IN = 3.0
 
 
@@ -589,8 +603,10 @@ def paint(path):
     pk.paint_hair_shell(Q, '#3c3833' if not YOUNG else '#17130f', skin=skin, style='crop', grey=0.3 if not YOUNG else 0.0, edge=0.14)
     pk.paint_ears_lids(Q, '#56362a', '#4e3226', '#120a07')
     Q.posterize(64)
-    img = Q.save(path, f'T_{NAME}_D')
-    pk.save_expressions(Q, NAME, path)   # T_<Name>_{Sad,Smile,Fear}_D (faceExpressions.ts)
+    img = Q.save(path, f'T_{NAME}_D', ship=ck.SHIP_TEXTURE if YOUNG else SHIP)
+    faces = pk.save_expressions(Q, NAME, path)
+    if not YOUNG:
+        ship_faces(faces)   # T_<Name>_{Sad,Smile,Fear}_D (faceExpressions.ts)
     return img
 
 
@@ -712,7 +728,7 @@ def main():
     if not YOUNG:
         meshes.append((signal_rig(), meshes[0][1]))   # opt_rig: hidden at load, 2.7 shows it
     takes = [pk.Take('Kneel', 6.0, kneel, step=2, plant=False)] if YOUNG else [pk.Take('Shout', SHOUT_SECONDS, shout)]
-    ao, _, actions = pk.finish(NAME, f'SK_{NAME}.glb', meshes, HEAD, J, A_POSE, idle, 8.0, height=H, takes=takes)
+    ao, _, actions = pk.finish(NAME, f'SK_{NAME}.glb', meshes, HEAD, J, A_POSE, idle, 8.0, height=H, takes=takes)   # the kit's 2,990: he stands in 2.7's street, whose scene graph is at its cap
     # the .blend before the previews: it never carries the preview studio, so a no-previews rebuild writes the same file
     pk.save_blend(NAME, img)
     pk.previews(NAME, H, FLAGS, HEAD, ao, actions)

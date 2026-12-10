@@ -714,9 +714,9 @@ def paint_hi(P, path, tex_name='T_Leah_D', expressions='Leah'):
     lr[: max(2, lr.shape[0] // 4)] = _hexa('#21140e')
     lr[lr.shape[0] // 4: lr.shape[0] // 2] *= 0.85
     Q.posterize(64)
-    img = Q.save(path, tex_name)
+    img = Q.save(path, tex_name, ship=SHIP)
     if expressions:
-        pk.save_expressions(Q, expressions, path, exprs=('sad', 'smile', 'fear', 'rolled'))   # T_Leah_{Sad,Smile,Fear,Rolled}_D (faceExpressions.ts)
+        ship_faces(pk.save_expressions(Q, expressions, path, exprs=('sad', 'smile', 'fear', 'rolled')))   # T_Leah_{Sad,Smile,Fear,Rolled}_D (faceExpressions.ts)
     return img
 
 
@@ -757,9 +757,25 @@ def paint_suit(path):
     Q = pk.to_512(P)
     pk.paint_housing(Q, '#5e5d57', bezel=1.15, grime=0.5)
     Q.posterize(64)
-    return Q.save(path, 'T_LeahSuit_D')
+    return Q.save(path, 'T_LeahSuit_D', ship=SHIP)
 
 A_POSE = 30.0
+# Phase 8 (late-PS2 look, rendered sharp): the lead cast keeps its authored hands, feet and limbs (no
+# decimation to the old 3,000 budget) and ships its atlas at the painted 512 px
+CAST_BUDGET = 4600
+SHIP = 512
+
+
+def ship_faces(paths):
+    """The expression atlases at the neutral atlas's 512 px: save_expressions ships 256; its 512 source (hires/) goes out instead."""
+    import shutil
+    for dst in paths:
+        base = os.path.basename(dst)
+        src = os.path.join(pk.ROOT, 'art/textures/hires', base)
+        shutil.copyfile(src, os.path.join(pk.ROOT, 'art/textures', base))
+        shutil.copyfile(src, dst)
+    return paths
+
 ARM_IN = 3.5  # degrees further in than the authored arms: the sleeves touch the coat
 
 
@@ -956,6 +972,8 @@ def main():
     # can come off, so it hides nothing), then the hands, feet and limbs down to the budget
     # (charkit; peoplekit.finish does the same)
     ck.cull_hidden_faces([body, suit], ao, takes, keep_groups=('eyelid_upper_l', 'eyelid_upper_r'), optional=[suit])
+    # (the street Leah stays at the kit's 2,990: she stands in 1.1b and 1.3, whose scene graphs are at their cap;
+    # the home Leah, seen close in the apartment, takes CAST_BUDGET: build_leah_home.py)
     ck.decimate_to_budget([body, suit], pk.TRI_BUDGET - ck.tri_count(scr_f) - ck.tri_count(scr_b))
     print(f'[{NAME}] triangles: body {ck.tri_count(body)}, suit {sum(ck.tri_count(o) for o in meshes[1:])}, '
           f'total {sum(ck.tri_count(o) for o in meshes)}')
