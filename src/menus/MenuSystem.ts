@@ -86,7 +86,10 @@ type CardKind = 'start' | 'pause' | 'settings' | 'controls' | 'end';
 
 /** One pending step of a card on the menus' clock (MenuSystem.later). */
 interface MenuTimer {
+  /** The clock time it runs at; -1 until the first frame after it was made. */
   at: number;
+  /** Its delay (s). */
+  s: number;
   gen: number;
   f: () => void;
 }
@@ -697,7 +700,10 @@ export class MenuSystem implements System {
 
   /** Run `f` `s` seconds from now on the menus' clock, unless the card (generation `gen`) has gone by then. */
   private later(s: number, gen: number, f: () => void): void {
-    this.timers.push({ at: this.clock + s, gen, f });
+    // counted from the next frame's clock (`at` is set there): the frame in progress when it was
+    // made started before it, and its step must not count toward it (the notice came up to one
+    // step early)
+    this.timers.push({ at: -1, s, gen, f });
   }
 
   /** The menus' clock in seconds (tests and tools: it stands still while no frames are drawn). */
@@ -710,7 +716,10 @@ export class MenuSystem implements System {
     for (let i = 0; i < list.length; ) {
       const t = list[i];
       if (t.gen !== this.gen) list.splice(i, 1);
-      else if (this.clock >= t.at) {
+      else if (t.at < 0) {
+        t.at = this.clock + t.s;
+        i++;
+      } else if (this.clock >= t.at) {
         list.splice(i, 1);
         t.f();
       } else i++;

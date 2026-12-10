@@ -799,9 +799,11 @@ async function controlsMenu(page) {
     .then(() => true)
     .catch(() => false);
   const rows = await page.evaluate(() => [...document.querySelectorAll('#menu button.bind')].map((b) => b.innerText.replace(/\s+/g, ' ').trim()));
+  // the objective row's label is ui.json's (playtest round 2 renamed it: the line is pinned and Tab switches it)
+  const objLabel = await page.evaluate(() => window.__game.data.ui.actions.objective);
   check(
     'CONTROLS submenu lists every rebindable action with its key',
-    opened && rows.length === 10 && /FORWARD.*\[?W\]?/.test(rows[0]) && rows.some((r) => /INTERACT/.test(r)) && rows.some((r) => /SHOW OBJECTIVE.*TAB/.test(r)),
+    opened && rows.length === 10 && /FORWARD.*\[?W\]?/.test(rows[0]) && rows.some((r) => /INTERACT/.test(r)) && !!objLabel && rows.some((r) => r.startsWith(objLabel) && /TAB/.test(r)),
     rows.join(' | '),
   );
   const pads = await page.evaluate(() => Object.fromEntries([...document.querySelectorAll('#menu button.bind')].map((b) => [b.dataset.bind, b.querySelector('.pad')?.innerText ?? ''])));
@@ -9778,7 +9780,9 @@ async function nightDreadBeats(browser) {
   await page.evaluate(() => { const s = window.__game.scenes.current; s.shown = true; s.showFigure(true); });
   const head = await page.evaluate(() => { const s = window.__game.scenes.current; return [s.figHead.x, s.figHead.y, s.figHead.z]; });
   await aim(page, [-0.3, 0, -1.9], head);
-  await until(page, () => window.__game.player.camera.fov < 34, null, WAIT);
+  // the lean's own FOV (scenes.json windowLeanFov: 54 since the owner's Phase 8 playtest; it was 32,
+  // a zoom set for the 320x240 picture)
+  await until(page, () => window.__game.player.camera.fov < window.__game.scenes.current.tune.leanFov + 1, null, WAIT);
   await frames(page, 30);
   const fig = await page.evaluate(() => {
     const g = window.__game, s = g.scenes.current, cam = g.player.camera;
@@ -9787,7 +9791,11 @@ async function nightDreadBeats(browser) {
     return { px: +(((top.y - feet.y) / 2) * 240).toFixed(1), fov: +cam.fov.toFixed(1), lean: s.aimingOut(s.windowTarget, s.tune.leanDot), counts: s.lookingAt(s.windowTarget), onScreen: Math.abs(feet.x) < 1 && Math.abs(feet.y) < 1 && Math.abs(top.y) < 1 };
   });
   await shot(page, 'night-1_5-figure-in-road.png');
-  check('1.5: leaning in at the glass the figure in the road stands >= 30 px tall at 320x240, whole on screen, and the window look counts (FEEL p4r3 #1)', ok && fig.px >= 30 && fig.onScreen && fig.lean && fig.counts, JSON.stringify(fig));
+  // Phase 8: the picture is drawn at the display's resolution and the owner took the zoom out, so
+  // "30 px of a 320x240 picture" is no longer the measure. The figure stands a tenth of the view's
+  // height or more with the lean (24 of 240 rows: 26 measured, about 100 px on a 960-row display;
+  // without the lean it is under 21), and the lean's FOV has been reached.
+  check('1.5: leaning in at the glass the figure in the road stands >= a tenth of the view tall at the lean\'s FOV, whole on screen, and the window look counts (FEEL p4r3 #1)', ok && fig.px >= 24 && fig.fov < 56 && fig.onScreen && fig.lean && fig.counts, JSON.stringify(fig));
   // from the back of the window box (where its trigger first admits her) the lean carries her eye
   // over the sill and the look counts there too (FEEL p4r4 #1: it never did from 1.3 m back)
   await aim(page, [-0.3, 0, -0.85], head);
