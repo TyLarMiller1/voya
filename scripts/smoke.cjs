@@ -194,6 +194,37 @@ const frames = (page, n = 3) =>
     n,
   );
 /**
+ * A pad tap in the menus: button `i` of the fake pad down for a few of the game's polls (the pad
+ * is polled once a frame), then up, all inside the page. A tap is a short press: it is held for
+ * three polls at speed (frames under PAD_TAP_FRAME_MS), and for exactly one when the frames are
+ * long. On a loaded software-GL runner (4-5 fps behind the pause card, and uneven) three frames,
+ * or even two, outlasted the menus' hold-repeat delay (REPEAT_DELAY_MS, 400 ms of wall time) and
+ * the "tap" moved the focus twice.
+ */
+const PAD_TAP_FRAME_MS = 50;
+const padTap = (page, i) =>
+  page.evaluate(
+    ([i, ms]) =>
+      new Promise((r) => {
+        const set = (on) => (window.__pad.buttons[i] = { pressed: on, value: on ? 1 : 0, touched: on });
+        requestAnimationFrame((a) =>
+          requestAnimationFrame((b) => {
+            // pressed after this frame's poll: the next `n` frames see it, the last one lets go
+            const n = b - a < ms ? 3 : 1;
+            let k = 0;
+            const f = () => {
+              if (++k < n) return void requestAnimationFrame(f);
+              set(false);
+              r();
+            };
+            set(true);
+            requestAnimationFrame(f);
+          }),
+        );
+      }),
+    [i, PAD_TAP_FRAME_MS],
+  );
+/**
  * How long to wait for P.1 to play itself out from the hold to P.2 (ms). The hold-still timeline
  * and the `p1_after` cutscene run on game time, and on a software-GL runner the game clock runs
  * well under wall time (dt is capped at 1/20 s), so the wait is sized by the timeline itself
@@ -1083,9 +1114,7 @@ async function gamepadMenus(browser) {
   await page.waitForFunction(() => window.__game?.state === 'menu' && document.querySelector('#menu.show .screen.start'), null, { timeout: WAIT });
   // held for a few frames of the game's loop (the pad is polled once a frame), then released as long
   const tap = async (i) => {
-    await page.evaluate((i) => (window.__pad.buttons[i] = { pressed: true, value: 1, touched: true }), i);
-    await frames(page, 3);
-    await page.evaluate((i) => (window.__pad.buttons[i] = { pressed: false, value: 0, touched: false }), i);
+    await padTap(page, i);
     await frames(page, 3);
   };
   const st = () => page.evaluate(() => ({ state: window.__game.state, screen: window.__game.menus.screen, focus: document.activeElement?.dataset?.action ?? document.activeElement?.innerText }));
@@ -1135,7 +1164,8 @@ async function gamepadMenus(browser) {
   // held: d-pad right on the slider repeats after 0.4 s, then every 0.08 s
   const hold = async (i, ms) => {
     await page.evaluate((i) => (window.__pad.buttons[i] = { pressed: true, value: 1, touched: true }), i);
-    await page.waitForTimeout(ms);
+    // and for at least 12 drawn frames, as the slider's hold below: one repeat per polled frame at most
+    await Promise.all([page.waitForTimeout(ms), frames(page, 12)]);
     await page.evaluate((i) => (window.__pad.buttons[i] = { pressed: false, value: 0, touched: false }), i);
     await page.waitForTimeout(150);
   };
@@ -1450,9 +1480,7 @@ async function quitConfirm(browser) {
     navigator.getGamepads = () => [pad, null, null, null];
   });
   const tap = async (i) => {
-    await page.evaluate((i) => (window.__pad.buttons[i] = { pressed: true, value: 1, touched: true }), i);
-    await frames(page, 3);
-    await page.evaluate((i) => (window.__pad.buttons[i] = { pressed: false, value: 0, touched: false }), i);
+    await padTap(page, i);
     await frames(page, 3);
   };
   const st = () =>

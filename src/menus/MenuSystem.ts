@@ -90,8 +90,13 @@ interface MenuTimer {
   gen: number;
   f: () => void;
 }
-/** The most one frame may add to the menus' clock (s): a stalled or long frame never skips a beat of the notice. */
-const MENU_STEP_MAX = 0.1;
+/**
+ * The most one frame may add to the menus' clock (s): a stall or a tab coming back never skips a
+ * beat of the notice. A quarter second, so the clock keeps wall time down to 4 fps: at 0.1 a
+ * machine drawing the title backdrop at 4-5 fps (a software rasteriser under the Phase 8 renderer)
+ * held the 4 s notice for over 9 s.
+ */
+const MENU_STEP_MAX = 0.25;
 
 /** Title card actions: PRESS START, or CONTINUE / NEW GAME when a save exists. */
 export interface StartOptions {
