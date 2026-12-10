@@ -1032,6 +1032,54 @@
     "Note": "cutscene p1_after: the spill through the crack seen from outside the closet (lower: the leaves' faces are close to it)"
   },
   {
+    "Name": "p1__eaterScale",
+    "Scene": "p1",
+    "Key": "eaterScale",
+    "Value": 1.18,
+    "Unit": "ratio",
+    "Note": "the thing that takes her father stands this much taller than its model (over a man's head against the doorway)"
+  },
+  {
+    "Name": "p1__rimLight",
+    "Scene": "p1",
+    "Key": "rimLight",
+    "Value": 0.55,
+    "Unit": "ratio",
+    "Note": "the things' own pale light at the first one's face (the aux light once her father's set is dead): its power"
+  },
+  {
+    "Name": "p1__rimRange",
+    "Scene": "p1",
+    "Key": "rimRange",
+    "Value": 180,
+    "Unit": "cm",
+    "Note": "...and its reach"
+  },
+  {
+    "Name": "p1__seizeFov",
+    "Scene": "p1",
+    "Key": "seizeFov",
+    "Value": 0.9,
+    "Unit": "ratio",
+    "Note": "the seizing: Leah's field of view x this, eased toward his hand on the frame"
+  },
+  {
+    "Name": "p1__recoilOver",
+    "Scene": "p1",
+    "Key": "recoilOver",
+    "Value": 0.9,
+    "Unit": "s",
+    "Note": "her mother backs away to mark mother_recoil over this long"
+  },
+  {
+    "Name": "p1__slipperRim",
+    "Scene": "p1",
+    "Key": "slipperRim",
+    "Value": 0.5,
+    "Unit": "ratio",
+    "Note": "cutscene p1_after: a little cold light along the slipper's edge (the aux light)"
+  },
+  {
     "Name": "p2__hiss",
     "Scene": "p2",
     "Key": "hiss",

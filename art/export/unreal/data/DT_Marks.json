@@ -546,6 +546,32 @@
     "Note": ""
   },
   {
+    "Name": "p1__mother_recoil",
+    "Scene": "p1",
+    "Mark": "mother_recoil",
+    "Location": {
+      "X": 535,
+      "Y": 30,
+      "Z": 0
+    },
+    "Yaw": 180,
+    "MeshYaw": 90,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "model.mother",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": ""
+  },
+  {
     "Name": "p1__fall_aim",
     "Scene": "p1",
     "Mark": "fall_aim",
