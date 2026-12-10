@@ -11,7 +11,8 @@ What it lists, all paths relative to the repo:
   read from its GLB twin in public/assets/models (slot name -> texture, masked, colours)
 - skeletal meshes: art/export/unreal/SK_*.fbx, the skeleton each one shares, slots as above
 - sounds: DT_Sounds rows -> the WAV to import (a real .wav, else the rendered placeholder
-  art/audio/placeholders/<asset id>.wav from `npm run audio:placeholders`), the SW_ name
+  art/audio/placeholders/<asset id>.wav from `npm run audio:placeholders`), the SW_ name;
+  and every voice line whose art/audio/voice/<line id>.wav exists (tools/voices/generate.py)
 - tables: DT_*.json -> DataTable DT_* with row struct /Script/DistortedLightData.DL<Table>Row
 - levels: one per set of DT_SetPlacements, each row's mesh resolved to its imported asset
 
@@ -197,6 +198,25 @@ def build_plan(repo):
                 "folder": f"{GAME_ROOT}/Audio/{bus}",
                 "loop": bool(r.get("Loop")),
                 "soundClass": r.get("SoundClass", ""),
+            }
+        )
+    # Voice lines: art/audio/voice/<line id>.wav (tools/voices/generate.py, or a recording under the
+    # same name) -> Audio/Voice/SW_<line id>; DT_Dialogue.Voice names its cue S_<line id>. Only the
+    # lines whose WAV is there are planned: a line without one has no wave yet, which is no error.
+    have = {r["Name"] for r in sounds_rows}
+    for r in json.load(open(j("art/export/unreal/data/DT_Dialogue.json"), encoding="utf8")):
+        wav = f"art/audio/voice/{r['Name']}.wav"
+        if r.get("Type") == "sound" or f"voice.{r['Name']}" in have or not os.path.exists(j(wav)):
+            continue
+        sounds.append(
+            {
+                "id": f"voice.{r['Name']}",
+                "wav": wav,
+                "present": True,
+                "name": f"SW_{r['Name']}",
+                "folder": f"{GAME_ROOT}/Audio/Voice",
+                "loop": False,
+                "soundClass": "SC_Voice",
             }
         )
 

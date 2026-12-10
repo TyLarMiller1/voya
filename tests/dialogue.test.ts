@@ -717,6 +717,50 @@ describe('DialogueSystem', () => {
     expect(d.broadcastSource).toBeNull();
   });
 
+  it('a voiced broadcast line: its file through the TV chain at the set, timed by the file, no murmur under it, no duck', async () => {
+    const seq = dialogue.sequences.broadcast;
+    const first = `voice.${seq.lines[0].id}`;
+    const { d, played, run, ducks, lines } = setup({ [MURMUR_SOUND]: 8, [first]: 1.5 });
+    const at = new THREE.Vector3(-2.5, 0.8, -0.1);
+    d.broadcastSource = at;
+    void d.play('broadcast');
+    await new Promise((r) => setTimeout(r, 0));
+    run(0.1);
+    expect(played.map((p) => p.id)).toEqual([first]);
+    expect(played[0]).toMatchObject({ tv: true, position: at, phone: false, bus: 'voice', volume: BROADCAST_VOLUME });
+    expect(played[0].loop).toBeUndefined();
+    expect(ducks.size).toBe(0);
+    run(1.5); // the file's 1.5 s and a short tail, not the line's authored time
+    run(0.4 + (seq.lines[1].delay ?? 0));
+    expect(lines).toEqual([seq.lines[0].id, seq.lines[1].id]);
+  });
+
+  it('spokenSeconds: the voice file\'s length when one is loaded, else the reading time (what a jaw follows)', () => {
+    const line = dialogue.sequences.voiced.lines[0];
+    const none = setup();
+    expect(DialogueSystem.spokenSeconds(line, none.ctx.assets)).toBeCloseTo(DialogueSystem.durationFor(line));
+    const assets = { has: () => true, isPlaceholder: () => false, getAudio: () => ({ duration: 2.75 }) };
+    expect(DialogueSystem.spokenSeconds(line, assets)).toBe(2.75);
+    expect(DialogueSystem.spokenSeconds(line, { ...assets, isPlaceholder: () => true })).toBeCloseTo(DialogueSystem.durationFor(line));
+  });
+
+  it('a scene\'s voices load with the scene (sceneAssets), and prepareScene lets go of the other scenes\' (never another kind of sound)', () => {
+    const { d, ctx } = setup();
+    const here = dialogue.sequences.a.lines.map((l) => `voice.${l.id}`);
+    const held = new Set(['voice.old_010_leah', 'sfx.phone.ring', here[0]]);
+    Object.assign(ctx.assets, {
+      has: (id: string) => id.startsWith('voice.t_0'),
+      audioIds: () => held.keys(),
+      dropAudio: (id: string) => held.delete(id),
+    });
+    const ids = d.sceneAssets('t');
+    expect(ids).toEqual(expect.arrayContaining(here));
+    expect(ids.every((id) => id.startsWith('voice.t_'))).toBe(true);
+    expect(d.sceneAssets('nowhere')).toEqual([]);
+    d.prepareScene({ id: 't' });
+    expect([...held].sort()).toEqual(['sfx.phone.ring', here[0]].sort());
+  });
+
   it('the call-back rings back with the earpiece dual tone (sfx.phone.ringback), not the room bell (FEEL r3 #4)', async () => {
     const { d, ctx, played, run } = setup({ ...PHONE_SOUNDS, [RINGBACK_SOUND]: 0.4 });
     const pressed = presses(ctx);
