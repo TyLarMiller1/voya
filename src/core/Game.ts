@@ -16,7 +16,6 @@ import { PauseController } from './PauseController';
 import type { GameState, System } from './types';
 import { makeStateSetter } from './stateSetter';
 import { PS1Renderer } from '../rendering/Renderer';
-import { setPS1Strength } from '../rendering/ps1Material';
 import { AssetManager } from '../assets/AssetManager';
 import { setStaticCalm } from '../assets/placeholderModels';
 import { AudioSystem } from '../audio/AudioSystem';
@@ -272,7 +271,6 @@ export class Game {
     const applyVisual = () => {
       const s = settings.get('ps1Strength');
       renderer.strength = s;
-      setPS1Strength(s);
       renderer.brightness = settings.get('brightness');
       renderer.calm = settings.get('reduceFlashing');
       // REDUCE FLASHING calms every screen's static too (its 15 Hz breathing, the tube surges)

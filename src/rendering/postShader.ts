@@ -1,35 +1,66 @@
 import * as THREE from 'three';
 
 /**
- * Two fullscreen passes model the signal chain of a 1998 PlayStation played through a worn
- * VHS deck on a CRT, in that order:
+ * One fullscreen pass at the display's resolution develops the frame (Phase 8: the late-PS2 /
+ * early-PS3 look; the 320x240 "VRAM" stage, the 15-bit colour and the ordered dither are gone):
  *
- *  1. PS1 GPU   (ps1Fragment, 320x240 -> 320x240 RGBA8) gamma, brightness, split-tone grade,
- *               desaturate, Bayer 4x4 ordered dither into 15-bit colour. Runs once per
- *               low-res pixel, so the "VRAM" the tape reads holds real 15-bit pixels.
- *  2. VHS tape  (postFragment, 320x240 -> display) slow tape wobble, per-line jitter,
- *               head-switching noise in the bottom rows, an occasional tracking band
- *               (a few seconds every minute or so) with dropouts, horizontal chroma bleed (colour smears right of edges, luma stays
- *               sharp), reduced chroma, blotchy chroma noise, luma grain that crawls at 24 Hz
- *  3. CRT       scanlines that bloom shut on bright rows, edge and corner darkening
- *  then        suit static (uStatic: analogue TV snow with tearing and sync roll) and fade.
+ *  1. develop   (per tap) exposure, ACES filmic tone mapping of the linear HDR scene, sRGB,
+ *               the player's brightness, the split-tone grade (cold shadows), desaturate.
+ *  2. suit      Leah's own suit screen (SuitOverlay, `uSuit*`): the top edge of the boxy CRT
+ *               strapped to her chest, at the bottom of her view (suitBand), laid out on a
+ *               320x240 design grid whatever the display's size. Off (uSuit 0): one branch.
+ *  3. tape      only when a scene asks (uTapeDamage, a damage beat): wobble, per-line jitter,
+ *               head-switching rows, a tracking band, dropouts. At rest the picture is still.
+ *               A touch of horizontal chroma softness (uChromaBleed, composite video) and a
+ *               light film grain that crawls at 24 Hz and breaks up banding in dark fog.
+ *  4. static    suit static (uStatic: analogue snow with tearing and a sync roll), scanlines
+ *               (uScanlines, 0 at rest: a scene's CRT beat), a faint vignette, exertion
+ *               darkening, the fade and the tape-black floor under it.
  *
- * Leah's own suit screen (SuitOverlay, `uSuit*`) is drawn in stage 1, into the 320x240
- * "VRAM" picture itself: the top edge of the boxy CRT strapped to her chest, seen at the
- * bottom of her view (suitBand below), so it is dithered to 15 bits and goes through the
- * tape and the tube like everything else she sees. Off (uSuit 0) it costs one branch.
+ * Analogue effects (tape rows, snow, scanlines) are laid out on a virtual grid (uRes, 640x480
+ * rows and columns whatever the display), so a beat reads the same on every screen.
+ * Everything except brightness, desaturate, static and fade scales with uStrength (the
+ * player's FILM EFFECT setting): 0 = a clean picture, 1 = full effect.
  *
- * Everything except brightness, desaturate, static and fade scales with uStrength:
- * 0 = clean nearest-neighbour 320x240, 1 = full effect. Both passes share one uniforms
- * object. Display cost: 4 nearest taps of already-quantised pixels and a few hashes.
+ * uProbe 1 draws stages 1-2 only (no grain, tape, static, vignette or fade): the renderer's
+ * 320x240 RGBA8 probe of the developed picture (PS1Renderer.probeTarget: warm-up sync, tests).
+ *
+ * Unreal: the post-process material (tone mapper = ACES there already; the grade, the suit
+ * band, the static and the tape beats as blendables).
  */
+/** The analogue effects' virtual grid (tape rows, snow, scanline pairs). */
+export const VIRTUAL_W = 640;
+export const VIRTUAL_H = 480;
+/** Leah's suit band is laid out in these design pixels (the old picture's size). */
+export const SUIT_GRID_W = 320;
+export const SUIT_GRID_H = 240;
+/** Exposure ahead of ACES: the lift that makes every scene readable (gloomy, not pitch black). */
+export const EXPOSURE = 1.7;
+/** Post defaults at rest (resetPost puts them back). */
+export const VIGNETTE_REST = 0.55;
+export const CHROMA_REST = 0.12;
+/** Film grain, peak-to-peak luma at full strength in the mids. */
+export const GRAIN = 0.03;
+/**
+ * Tape black: the level a fade to black lands on (about RGB 9-10), with a crawling grain; the
+ * HUD's cards and their opaque blacks use the same level (hud.css --tape-black).
+ */
+export const TAPE_BLACK = 0.037;
+
 export function createPostUniforms() {
   return {
-    /** Linear HDR scene, 320x240 (input of the PS1 pass). */
+    /** Linear HDR scene at the internal resolution (the display's, times the render scale). */
     tScene: { value: null as THREE.Texture | null },
-    /** 15-bit dithered PS1 frame, 320x240 RGBA8 (input of the display pass). */
-    tPS1: { value: null as THREE.Texture | null },
-    uRes: { value: new THREE.Vector2(320, 240) },
+    /** The virtual grid the analogue effects are laid out on (tape rows, snow, scanlines). */
+    uRes: { value: new THREE.Vector2(VIRTUAL_W, VIRTUAL_H) },
+    /** Exposure ahead of the tone mapper (EXPOSURE; the renderer's `exposure`). */
+    uExposure: { value: EXPOSURE },
+    /** Display pixels per film-grain cell (the renderer sets it on resize: 1 up to ~1200 rows). */
+    uGrainPx: { value: 1 },
+    /** 1: the probe draw (develop + suit band only). */
+    uProbe: { value: 0 },
+    /** Exertion darkening 0..1 (PlayerController, through the renderer's `exertion`). */
+    uExertion: { value: 0 },
     uTime: { value: 0 },
     uStrength: { value: 1 },
     uBrightness: { value: 1 },
@@ -37,14 +68,14 @@ export function createPostUniforms() {
     uDesaturate: { value: 0 },
     uFade: { value: 0 },
     uFadeColor: { value: new THREE.Color(0, 0, 0) },
-    /** Scanline strength (round 7: 1 -> 1.18, faint but visible at 1280x960). */
-    uScanlines: { value: 1.18 },
+    /** Scanline strength: 0 at rest (a sharp picture); a scene's CRT beat raises it. */
+    uScanlines: { value: 0 },
     /** Extra VHS tape damage on top of uStrength: 0 = none, 1 = a badly chewed tape. */
     uTapeDamage: { value: 0 },
-    /** CRT edge/corner darkening, 0..1 (scaled by uStrength). */
-    uVignette: { value: 1 },
-    /** Horizontal chroma bleed amount, 0..1 (scaled by uStrength). */
-    uChromaBleed: { value: 1 },
+    /** Edge/corner darkening, 0..1 (scaled by uStrength): faint at rest. */
+    uVignette: { value: VIGNETTE_REST },
+    /** Horizontal chroma softness, 0..1 (scaled by uStrength): a trace at rest. */
+    uChromaBleed: { value: CHROMA_REST },
     /** Split-tone grade: shadows lean toward this colour (bruise blue-green). Not tied to uStrength. */
     uShadowTint: { value: new THREE.Color(0.006, 0.028, 0.068) },
     /** 0..1 amount of the split-tone grade. */
@@ -77,15 +108,27 @@ void main() {
 }
 `;
 
-export const ps1Fragment = /* glsl */ `
+export const postFragment = /* glsl */ `
 precision highp float;
 uniform sampler2D tScene;
 uniform vec2 uRes;
+uniform float uTime;
 uniform float uStrength;
 uniform float uBrightness;
+uniform float uExposure;
+uniform float uGrainPx;
+uniform float uProbe;
+uniform float uExertion;
 uniform float uDesaturate;
 uniform vec3 uShadowTint;
 uniform float uGrade;
+uniform float uStatic;
+uniform float uFade;
+uniform vec3 uFadeColor;
+uniform float uScanlines;
+uniform float uTapeDamage;
+uniform float uVignette;
+uniform float uChromaBleed;
 uniform float uCalm;
 uniform float uSuit;
 uniform float uSuitPower;
@@ -96,6 +139,19 @@ uniform float uSuitFlick;
 uniform float uSuitTime;
 varying vec2 vUv;
 
+const vec2 SUIT_GRID = vec2(${SUIT_GRID_W}.0, ${SUIT_GRID_H}.0);
+const vec3 LUMA = vec3(0.299, 0.587, 0.114);
+// a tape dropout's peak lift in luma
+const float dropAmt = 0.36;
+
+// Hoskins' hash without sine: no visible lattice on integer inputs, stable on every GPU.
+// Keep inputs small (time terms are wrapped) so precision holds after hours of play.
+float hash(vec2 p) {
+  vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+  p3 += dot(p3, p3.yzx + 33.33);
+  return fract((p3.x + p3.y) * p3.z);
+}
+
 float shash(vec2 p) {
   vec3 p3 = fract(vec3(p.xyx) * 0.1031);
   p3 += dot(p3, p3.yzx + 33.33);
@@ -103,7 +159,8 @@ float shash(vec2 p) {
 }
 
 // Leah's suit screen: the top of the boxy CRT strapped to her chest, at the bottom of her
-// view. In low-res pixels (cell: x 0..319, y 0 = bottom). Its casing is a dark plastic box
+// view. In design pixels (cell: x 0..320, y 0 = bottom, continuous: its edges are sharp at the
+// display's resolution; its static is cells of the grid). Its casing is a dark plastic box
 // whose top edge bows a little (the glass's curvature, seen from just above) with rounded
 // corners; inside a 3-4 px bezel the glass shows 15 Hz static in chunky cells, a dark sync
 // bar rolling up it, a faint sheen across the curved glass; it spills a cold flicker of light
@@ -111,8 +168,8 @@ float shash(vec2 p) {
 // the eye); looking up drops it out. An eater near (uSuitThreat) rolls it faster, tears its
 // lines and lets static creep up the edges of her view. Display-referred colour (stage 1).
 vec3 suitBand(vec3 c, vec2 cell) {
-  float H = uRes.y;
-  float u = (cell.x + 0.5) / uRes.x * 2.0 - 1.0;
+  float H = SUIT_GRID.y;
+  float u = cell.x / SUIT_GRID.x * 2.0 - 1.0;
   float look = clamp(uSuitLook, -1.0, 1.0);
   float down = max(look, 0.0);
   float hw = 0.80 + 0.17 * down;                       // half-width of the box, in u
@@ -136,15 +193,15 @@ vec3 suitBand(vec3 c, vec2 cell) {
   float th = uSuitThreat * uSuit;
   if (th > 0.01) {
     float edge = smoothstep(0.86, 1.0, au) * (1.0 - smoothstep(0.0, H * (0.12 + 0.55 * th), above + (1.0 - inBox) * 0.0));
-    float en = shash(vec2(floor(cell.x * 0.5) + floor(uSuitTime * 15.0) * 17.0, cell.y + floor(uSuitTime * 15.0) * 29.0));
+    float en = shash(vec2(floor(cell.x) + floor(uSuitTime * 15.0) * 17.0, floor(cell.y * 2.0) + floor(uSuitTime * 15.0) * 29.0));
     c = mix(c, vec3(en * en) * vec3(0.85, 0.9, 0.95), edge * th * 0.45 * (1.0 - inBox) * lev);
   }
   if (inBox < 0.5) return c;
   // the casing: dark scuffed plastic; its rim catches a little light; lit from the glass inside
   float bz = 3.5 + 1.5 * down;                         // bezel thickness, px
-  float bzu = bz * 2.0 / uRes.x;
-  float edgeDist = min(top - cell.y, (hw - au) * uRes.x * 0.5);
-  vec3 casing = vec3(0.052, 0.050, 0.047) * (0.85 + 0.3 * shash(floor(cell * 0.5)));
+  float bzu = bz * 2.0 / SUIT_GRID.x;
+  float edgeDist = min(top - cell.y, (hw - au) * SUIT_GRID.x * 0.5);
+  vec3 casing = vec3(0.052, 0.050, 0.047) * (0.85 + 0.3 * shash(floor(cell)));
   casing += vec3(0.10, 0.10, 0.09) * step(edgeDist, 1.0);          // the rim
   casing += vec3(0.30, 0.36, 0.42) * lev * 0.12 * smoothstep(bz, 1.0, edgeDist) * spillN;
   if (edgeDist < bz) return casing;
@@ -153,9 +210,10 @@ vec3 suitBand(vec3 c, vec2 cell) {
   float gx = u / max(hw - bzu, 0.05);
   float tf = floor(uSuitTime * 15.0);                  // 15 Hz, like every screen in the game
   // tearing: rows slide sideways as something nears
-  float tear = uSuitThreat * (shash(vec2(cell.y, tf)) - 0.5) * 10.0;
-  float sx = floor((cell.x + tear) * 0.5);             // cells streaked two pixels along the line
-  float n = shash(vec2(sx + tf * 13.0, cell.y + tf * 7.0));
+  float srow = floor(cell.y * 2.0);                  // two static rows to a design pixel
+  float tear = uSuitThreat * (shash(vec2(srow, tf)) - 0.5) * 10.0;
+  float sx = floor(cell.x + tear);                     // cells streaked along the line
+  float n = shash(vec2(sx + tf * 13.0, srow + tf * 7.0));
   float v = n * n;
   v = mix(v, 0.3, 0.35 * uCalm);
   // a dark sync bar rolls up the glass (faster with a threat), faint hum bars
@@ -174,71 +232,27 @@ vec3 suitBand(vec3 c, vec2 cell) {
   return glass + snow * vig + vec3(0.6, 0.7, 0.8) * line * uSuitLevel + vec3(sheen);
 }
 
-float bayer4(vec2 px) {
-  vec2 p = mod(px, 4.0);
-  // 4x4 Bayer matrix, row-major, built arithmetically (no array indexing in the hot path)
-  float a = mod(p.x, 2.0), b = mod(p.y, 2.0);
-  float c = floor(p.x * 0.5), d = floor(p.y * 0.5);
-  float m = 4.0 * (2.0 * a * (1.0 - b) + 3.0 * (1.0 - a) * b + a * b)
-          + (2.0 * c * (1.0 - d) + 3.0 * (1.0 - c) * d + c * d);
-  return (m + 0.5) / 16.0;
+// ACES filmic (Stephen Hill's fit of the RRT + ODT, as three.js's ACESFilmicToneMapping, with its
+// 1 / 0.6 pre-scale): highlights roll off instead of clipping, saturated lights go pale as they blow.
+vec3 aces(vec3 c) {
+  const mat3 IN = mat3(0.59719, 0.07600, 0.02840, 0.35458, 0.90834, 0.13383, 0.04823, 0.01566, 0.83777);
+  const mat3 OUT = mat3(1.60475, -0.10208, -0.00327, -0.53108, 1.10813, -0.07276, -0.07367, -0.00605, 1.07602);
+  c = IN * (c / 0.6);
+  vec3 a = c * (c + 0.0245786) - 0.000090537;
+  vec3 b = c * (0.983729 * c + 0.4329510) + 0.238081;
+  return clamp(OUT * (a / b), 0.0, 1.0);
 }
 
-const vec3 LUMA = vec3(0.299, 0.587, 0.114);
-
-// Stage 1: what the PlayStation put in VRAM for this low-res pixel.
-void main() {
-  vec2 cell = floor(vUv * uRes);
-  vec3 c = texture2D(tScene, (cell + 0.5) / uRes).rgb;
-  c = pow(max(c, 0.0), vec3(1.0 / 2.2));          // linear -> display
+// Stage 1: the linear HDR scene to display colour.
+vec3 develop(vec3 hdr) {
+  vec3 c = aces(max(hdr, 0.0) * uExposure);
+  c = pow(c, vec3(1.0 / 2.2));                     // linear -> display
   c = pow(c, vec3(1.0 / uBrightness));
   // grade: cold shadows under warm light, mids a little drained
   float l = dot(c, LUMA);
-  c = mix(c, vec3(l), 0.12 * uGrade);
+  c = mix(c, vec3(l), 0.1 * uGrade);
   c += uShadowTint * uGrade * (1.0 - smoothstep(0.0, 0.3, l)) * smoothstep(0.0, 0.03, l);
-  c = mix(c, vec3(dot(c, LUMA)), uDesaturate);
-  if (uSuit > 0.0) c = suitBand(c, cell);
-  // 15-bit: 5 bits per channel. The dither offset spans one 5-bit step, like the PS1 GPU.
-  float b = mix(0.5, bayer4(cell), uStrength);
-  gl_FragColor = vec4(floor(clamp(c, 0.0, 1.0) * 31.0 + b) / 31.0, 1.0);
-}
-`;
-
-export const postFragment = /* glsl */ `
-precision highp float;
-uniform sampler2D tPS1;
-uniform vec2 uRes;
-uniform float uTime;
-uniform float uStrength;
-uniform float uStatic;
-uniform float uFade;
-uniform vec3 uFadeColor;
-uniform float uScanlines;
-uniform float uTapeDamage;
-uniform float uVignette;
-uniform float uChromaBleed;
-uniform float uCalm;
-varying vec2 vUv;
-
-// Hoskins' hash without sine: no visible lattice on integer inputs, stable on every GPU.
-// Keep inputs small (time terms are wrapped) so precision holds after hours of play.
-float hash(vec2 p) {
-  vec3 p3 = fract(vec3(p.xyx) * 0.1031);
-  p3 += dot(p3, p3.yzx + 33.33);
-  return fract((p3.x + p3.y) * p3.z);
-}
-
-const vec3 LUMA = vec3(0.299, 0.587, 0.114);
-// the tracking band's schedule (see main): slot length in seconds, odds of a band in a slot
-const float BAND_SLOT = 19.0;
-const float BAND_ODDS = 0.5;
-// a tape dropout's peak lift in luma (was 0.6: a crisp white line; now ~60 % of that, softened)
-const float dropAmt = 0.36;
-
-// The tape reads VRAM: low-res pixel px (x may be fractional: the tape moves the picture
-// horizontally in an analogue way, rows stay put). Nearest tap, already 15-bit.
-vec3 ps1Pixel(vec2 px) {
-  return texture2D(tPS1, (floor(px) + 0.5) / uRes).rgb;
+  return mix(c, vec3(dot(c, LUMA)), uDesaturate);
 }
 
 vec3 rgb2yiq(vec3 c) {
@@ -249,50 +263,42 @@ vec3 yiq2rgb(vec3 c) {
 }
 
 void main() {
-  float S = uStrength;
-  float dmg = S * (1.0 + 2.0 * uTapeDamage);
   vec2 uv = vUv;
-  float row = floor(uv.y * uRes.y);           // low-res row 0 = bottom of the screen
+  if (uProbe > 0.5) {
+    vec3 p = develop(texture2D(tScene, uv).rgb);
+    if (uSuit > 0.0) p = suitBand(p, uv * SUIT_GRID);
+    gl_FragColor = vec4(clamp(p, 0.0, 1.0), 1.0);
+    return;
+  }
+  float S = uStrength;
+  // tape transport: nothing at rest; a damage beat (uTapeDamage) wobbles, tears and bands
+  float dmg = S * uTapeDamage * (1.0 + 2.0 * uTapeDamage);
+  float row = floor(uv.y * uRes.y);           // virtual row 0 = bottom of the screen
   float rowT = row / uRes.y;
   float tf = mod(floor(uTime * 24.0), 509.0);  // tape noise steps at ~24 Hz
   float lineRnd = hash(vec2(row, tf));
 
-  // ---------------- Stage 2: VHS tape transport ----------------
-  // slow wobble of the whole picture + a little per-line jitter, in low-res pixels
-  float shift = (sin(uTime * 1.3 + rowT * 5.0) * 0.22 + sin(uTime * 0.37 + rowT * 17.0) * 0.14) * dmg;
-  shift += (lineRnd - 0.5) * 0.12 * dmg * (1.0 + 4.0 * uTapeDamage);
+  // ---------------- tape (in virtual pixels) ----------------
+  float shift = (sin(uTime * 1.3 + rowT * 5.0) * 0.44 + sin(uTime * 0.37 + rowT * 17.0) * 0.28) * dmg;
+  shift += (lineRnd - 0.5) * 0.24 * dmg * (1.0 + 4.0 * uTapeDamage);
 
-  // tracking band: an event, not an overlay (a 0.3 floor kept it on screen almost
-  // always, across faces in cutscene singles). Time runs in BAND_SLOT s slots; a slot holds one
-  // band with odds BAND_ODDS (more with tape damage), never two slots running (so bands are
-  // usually 40-120 s apart, about 75 s on average, mostly a clean picture), at a random moment
-  // of the slot, for 2.5-5 s: it eases in, tears while it drifts up the screen, eases out.
-  // uTapeDamage still forces it on (a damage beat). REDUCE FLASHING (uCalm) keeps it, softer.
+  // tracking band: only while the tape is damaged; it tears while it drifts up the screen
   float bandPos = fract(uTime * 0.045 + 0.3);
   float bd = abs(rowT - bandPos);
   bd = min(bd, 1.0 - bd);
-  float bSlot = floor(uTime / BAND_SLOT);
-  float bOdds = BAND_ODDS + 0.5 * uTapeDamage;
-  float bHere = step(hash(vec2(bSlot, 41.0)), bOdds) * (1.0 - step(hash(vec2(bSlot - 1.0, 41.0)), bOdds));
-  float bU = uTime - bSlot * BAND_SLOT;
-  float bAt = 1.0 + hash(vec2(bSlot, 43.0)) * (BAND_SLOT - 7.0);
-  float bDur = 2.5 + 2.5 * hash(vec2(bSlot, 47.0));
-  float bEnv = smoothstep(bAt, bAt + 0.8, bU) * (1.0 - smoothstep(bAt + bDur - 1.2, bAt + bDur, bU));
-  float bandOn = clamp(bHere * bEnv + uTapeDamage, 0.0, 1.0);
+  float bandOn = clamp(uTapeDamage * 1.5, 0.0, 1.0);
   float band = smoothstep(0.045, 0.0, bd) * dmg * bandOn * (1.0 - 0.5 * uCalm);
-  shift += band * (lineRnd - 0.3) * 3.0;
+  shift += band * (lineRnd - 0.3) * 6.0;
 
-  // head-switching noise: the bottom few rows skew right and shimmer
-  float head = smoothstep(4.0, 0.0, row) * S;
-  shift += head * (3.0 + lineRnd * 4.0);
+  // head-switching noise: the bottom few rows skew right and shimmer (damaged tape only)
+  float head = smoothstep(8.0, 0.0, row) * min(dmg, 1.0);
+  shift += head * (6.0 + lineRnd * 8.0);
 
-  // rare dropout: a pale streak along one line for one frame. A worn oxide fleck, not a flash:
-  // about 60 % of white at its core (dropAmt), tapering softly to both ends, with a faint
-  // smear on the next row down. REDUCE FLASHING (uCalm) turns it off.
+  // rare dropout under damage: a pale streak along one line for one frame. REDUCE FLASHING: off.
   float dropRow = hash(vec2(tf, 7.0));
-  float dropOn = step(0.985 - 0.04 * uTapeDamage, hash(vec2(tf, 3.0))) * (1.0 - uCalm);
-  float dRow = (rowT - dropRow) * uRes.y;  // in low-res rows: the streak's row is [-0.5, 0.5)
-  float rowW = step(-0.5, dRow) * step(dRow, 0.5) + 0.3 * step(-1.5, dRow) * step(dRow, -0.5);
+  float dropOn = step(0.985 - 0.04 * uTapeDamage, hash(vec2(tf, 3.0))) * (1.0 - uCalm) * step(0.001, uTapeDamage);
+  float dRow = (rowT - dropRow) * uRes.y;
+  float rowW = step(-0.5, dRow) * step(dRow, 1.5) + 0.3 * step(-2.5, dRow) * step(dRow, -0.5);
   float dropX = hash(vec2(tf, 11.0));
   float dropHalf = 0.04 + 0.08 * hash(vec2(tf, 13.0));
   float dropTaper = 1.0 - smoothstep(0.25, 1.0, abs(uv.x - dropX) / dropHalf);
@@ -300,32 +306,35 @@ void main() {
 
   // suit static tears the picture as it rises
   float stc = clamp(uStatic, 0.0, 1.0);
-  shift += stc * stc * (hash(vec2(floor(row * 0.25), mod(floor(uTime * 30.0), 499.0))) - 0.5) * 18.0;
+  shift += stc * stc * (hash(vec2(floor(row * 0.125), mod(floor(uTime * 30.0), 499.0))) - 0.5) * 36.0;
 
-  vec2 px = vec2(uv.x * uRes.x + shift, uv.y * uRes.y);
+  vec2 suv = vec2(uv.x + shift / uRes.x, uv.y);
+  vec2 vpx = vec2(1.0 / uRes.x, 0.0);
 
   // luma from the pixel itself; chroma from a short trail to the left (bleeds rightwards)
-  vec3 c0 = ps1Pixel(px);
-  float bleed = uChromaBleed * S;
-  vec3 c1 = ps1Pixel(px - vec2(1.0 + bleed, 0.0));
-  vec3 c2 = ps1Pixel(px - vec2(2.0 + 2.0 * bleed, 0.0));
-  vec3 c3 = ps1Pixel(px + vec2(1.0, 0.0));
+  vec3 c0 = develop(texture2D(tScene, suv).rgb);
+  if (uSuit > 0.0) c0 = suitBand(c0, suv * SUIT_GRID);
   vec3 y0 = rgb2yiq(c0);
-  vec3 chroma = rgb2yiq(c0 * 0.3 + c1 * 0.3 + c2 * 0.25 + c3 * 0.15);
-  vec3 yiq = vec3(y0.x, mix(y0.yz, chroma.yz, bleed));
+  vec3 yiq = y0;
+  float bleed = uChromaBleed * S;
+  if (bleed > 0.001) {
+    vec3 c1 = develop(texture2D(tScene, suv - vpx * (1.0 + bleed)).rgb);
+    vec3 c2 = develop(texture2D(tScene, suv - vpx * (2.0 + 2.0 * bleed)).rgb);
+    vec3 c3 = develop(texture2D(tScene, suv + vpx).rgb);
+    vec3 chroma = rgb2yiq(c0 * 0.3 + c1 * 0.3 + c2 * 0.25 + c3 * 0.15);
+    yiq.yz = mix(y0.yz, chroma.yz, min(bleed, 1.0));
+    // a worn tape's colour: weaker, blotchy along the line (grows with the bleed and the band)
+    yiq.yz *= 1.0 - 0.1 * min(bleed, 1.0);
+    vec2 cn = vec2(hash(vec2(floor(suv.x * uRes.x * 0.0625) + tf, row)), hash(vec2(floor(suv.x * uRes.x * 0.0625) - tf, row + 91.0))) - 0.5;
+    yiq.yz += cn * 0.01 * S * (max(bleed - ${CHROMA_REST.toFixed(3)}, 0.0) + band) * (0.3 + smoothstep(0.0, 0.3, y0.x));
+  }
 
-  // tape chroma is weak and noisy: lower saturation, blotchy colour noise along the line
-  yiq.yz *= 1.0 - 0.1 * S;
-  vec2 cn = vec2(hash(vec2(floor(px.x * 0.125) + tf, row)), hash(vec2(floor(px.x * 0.125) - tf, row + 91.0))) - 0.5;
-  yiq.yz += cn * 0.01 * S * (0.3 + smoothstep(0.0, 0.3, y0.x) + band);
-
-  // luma grain, horizontally stretched like tape noise, crawling at 24 Hz; stronger in the band.
-  // Kept under half a 5-bit step in shadows and mids, so the PS1's ordered dither
-  // still reads as a pattern in gradients instead of drowning in noise.
-  float grain = hash(vec2(floor(px.x * 0.5) + tf * 7.0, row + tf * 13.0)) - 0.5;
-  float gAmt = 0.022 * (0.3 + 0.7 * smoothstep(0.05, 0.4, y0.x));
+  // film grain: fine, at the display's own pixels, crawling at 24 Hz; lighter in the blacks.
+  // It also dithers the 8-bit output, so fog and dark gradients never band.
+  vec2 gp = floor(gl_FragCoord.xy / uGrainPx);
+  float grain = hash(gp + vec2(tf * 7.0, tf * 13.0)) + hash(gp.yx + vec2(tf * 3.0, tf * 17.0)) - 1.0;
+  float gAmt = ${GRAIN.toFixed(3)} * 0.5 * (0.35 + 0.65 * smoothstep(0.02, 0.4, y0.x));
   yiq.x += grain * (gAmt + band * 0.12 + head * 0.15) * S;
-  // the band also lifts and washes the line a little
   yiq.x += band * 0.04 * (lineRnd + 0.3);
   yiq.x += dropout * dropAmt;
 
@@ -333,8 +342,8 @@ void main() {
 
   // ---------------- suit static: analogue TV snow ----------------
   if (stc > 0.0) {
-    // snow is finer than the game pixels horizontally, smeared along the line
-    float sx = floor(uv.x * uRes.x * 2.0);
+    // snow is fine horizontally, smeared along the line
+    float sx = floor(uv.x * uRes.x);
     float sf = mod(floor(uTime * 60.0), 997.0);
     float s1 = hash(vec2(sx + sf * 3.0, row + sf * 7.0));
     float s2 = hash(vec2(sx - 1.0 + sf * 3.0, row + sf * 7.0));
@@ -353,21 +362,35 @@ void main() {
     c = mix(c, snowCol, smoothstep(0.15, 1.0, stc) * 0.94);
   }
 
-  // ---------------- Stage 3: CRT ----------------
-  // scanlines at display resolution, one per low-res row; bright rows bloom them shut
-  float f = fract(uv.y * uRes.y);
+  // ---------------- scanlines (a scene's CRT beat; 0 at rest) ----------------
+  // one per pair of virtual rows; bright rows bloom them shut
+  float f = fract(uv.y * uRes.y * 0.5);
   float lum = clamp(dot(c, LUMA), 0.0, 1.0);
   float prof = smoothstep(0.35, 0.65, f) * (1.0 - smoothstep(0.92, 1.0, f));
   float depth = 0.2 * S * uScanlines * (1.0 - 0.55 * lum);
   c *= (1.0 - depth * prof) / (1.0 - depth * 0.5);   // keep average brightness
 
-  // tube edges: soft vignette, darker corners
+  // lens edges: a soft vignette, a little darker in the corners
   vec2 q = uv * 2.0 - 1.0;
   q.x *= 1.1;
   float vig = 1.0 - dot(q * q, q * q) * 0.08 - dot(q, q) * 0.06;
   c *= mix(1.0, clamp(vig, 0.0, 1.0), uVignette * S);
 
+  // exertion: the mean darkening over the frame is ~uExertion, ~0.7x at the centre and ~1.5x in
+  // the corners (the edges close in first, like tunnel vision). Independent of uStrength.
+  { vec2 eq = uv * 2.0 - 1.0; c *= 1.0 - uExertion * mix(0.7, 1.5, clamp(dot(eq, eq) * 0.5, 0.0, 1.0)); }
+
   c = mix(c, uFadeColor, uFade);
+  // tape black: a fade to black lands on the tape's noise floor (about RGB 9-10 with a crawling
+  // grain), never digital black; scaled by the fade, by how dark its colour is and by uStrength.
+  // The HUD's cards use the same level (hud.css --tape-black).
+  {
+    float tb = uFade * (1.0 - clamp(dot(uFadeColor, LUMA), 0.0, 1.0)) * S;
+    float tn = hash(gp.yx + vec2(tf * 5.0, tf * 11.0)) - 0.5;
+    float tl = ${TAPE_BLACK.toFixed(3)} + tn * 0.02 + band * 0.035 * (lineRnd + 0.4) + head * 0.05 * lineRnd;
+    tl *= 1.0 - 0.3 * prof * step(0.001, uScanlines);
+    c += vec3(tl * 0.94, tl, tl * 1.08) * tb;
+  }
   gl_FragColor = vec4(clamp(c, 0.0, 1.0), 1.0);
 }
 `;

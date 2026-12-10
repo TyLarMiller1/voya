@@ -2,8 +2,12 @@ import type { GameContext } from './Game';
 import { HITCH_MS } from './frameStats';
 
 /** Per-scene budgets from CLAUDE.md: shown amber when exceeded. */
-const BUDGET_CALLS = 150;
-const BUDGET_TRIS = 50_000;
+/** The view's budget: every eye pass of a frame summed (the main pass, the arms overlay, a mirror or lens). */
+export const BUDGET_CALLS = 150;
+export const BUDGET_TRIS = 50_000;
+/** The shadow maps' budget: every casting light's passes of a frame summed (renderer.shadowInfo). */
+export const BUDGET_SHADOW_CALLS = 200;
+export const BUDGET_SHADOW_TRIS = 130_000;
 
 /**
  * Is `?debug` on in this query string? `?debug`, `?debug=1`, `?debug=true` and any other
@@ -73,6 +77,8 @@ export class Debug {
     const p = ctx.player.position;
     const fs = ctx.frameStats;
     const st = ctx.player.state;
+    const sh = ctx.renderer.shadowInfo;
+    const size = ctx.renderer.internalSize;
     const yaw = ((((-ctx.player.yaw * 180) / Math.PI) % 360) + 360) % 360;
     const k = (s: string) => `<span class="k">${s}</span>`;
     const flag = (v: number, warn: number, bad: number, text: string) =>
@@ -86,12 +92,13 @@ export class Debug {
       `${k('fps')}   ${flag(-fps, -55, -30, String(fps))}  ${k('worst')} ${(this.worstDt * 1000).toFixed(1)}ms\n` +
       `${k('vis')}   ${flag(fs.worstMs, 33.4, HITCH_MS, `${fs.worstMs.toFixed(1)}ms`)} @${fs.worstAt.toFixed(1)}s  ${k('hitch')} ${flag(fs.hitches, 1, 3, String(fs.hitches))}\n` +
       `${k('calls')} ${flag(this.calls, BUDGET_CALLS, BUDGET_CALLS * 2, String(this.calls))}  ${k('tris')} ${flag(this.tris, BUDGET_TRIS, BUDGET_TRIS * 2, this.tris >= 1000 ? (this.tris / 1000).toFixed(1) + 'k' : String(this.tris))}\n` +
+      `${k('shdw')}  ${flag(sh.drawCalls, BUDGET_SHADOW_CALLS, BUDGET_SHADOW_CALLS * 2, String(sh.drawCalls))}  ${k('tris')} ${flag(sh.triangles, BUDGET_SHADOW_TRIS, BUDGET_SHADOW_TRIS * 2, (sh.triangles / 1000).toFixed(1) + 'k')}  ${k('res')} ${size.w}x${size.h}\n` +
       `${k('scene')} ${ctx.scenes.current?.id ?? '-'}  ${k('state')} ${ctx.state}\n` +
       `${k('pos')}   ${p.x.toFixed(1)} ${p.y.toFixed(2)} ${p.z.toFixed(1)}  ${k('hdg')} ${yaw.toFixed(0)}°\n` +
       `${k('floor')} ${body ? st.surface : '-'}${moves ? '  ' + moves : ''}\n` +
       `${k('stam')}  ${flag(st.winded ? 1 : 0, 1, 2, `${Math.round(st.stamina * 100)}%${st.winded ? ' winded' : ''}`)}\n` +
-      `${k('ps1')}   ${ctx.settings.get('ps1Strength').toFixed(2)}\n` +
-      k('` hide  [ ] ps1 strength');
+      `${k('film')}  ${ctx.settings.get('ps1Strength').toFixed(2)}\n` +
+      k('` hide  [ ] film effect');
     this.worstDt = 0;
   }
 }

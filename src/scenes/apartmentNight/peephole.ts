@@ -93,8 +93,8 @@ export class Peephole {
   /** `type`: the main frame's target type (half float where the GPU renders to it, else bytes). */
   constructor(scene: THREE.Scene, at: readonly [number, number, number], type: THREE.TextureDataType = THREE.UnsignedByteType) {
     this.target = new THREE.WebGLRenderTarget(RT_SIZE, RT_SIZE, {
-      minFilter: THREE.NearestFilter,
-      magFilter: THREE.NearestFilter,
+      minFilter: THREE.LinearFilter,
+      magFilter: THREE.LinearFilter,
       depthBuffer: true,
       generateMipmaps: false,
       type,

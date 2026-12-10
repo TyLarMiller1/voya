@@ -37,6 +37,11 @@ export interface BenchRow {
   hitches: number;
   calls: number;
   tris: number;
+  /** The most shadow-map draw calls / triangles of a frame (renderer.shadowInfo). */
+  shadowCalls: number;
+  shadowTris: number;
+  /** The scene target's size when the sweep ended (the dynamic resolution may have stepped). */
+  res: string;
 }
 
 /** Frame statistics over `n` intervals (ms) in `buf` (sorted in place). Pure: tested in tests/bench.test.ts. */
@@ -67,6 +72,8 @@ export class Bench implements System {
   private n = 0;
   private calls = 0;
   private tris = 0;
+  private shCalls = 0;
+  private shTris = 0;
   private readonly buf = new Float32Array(MAX_SAMPLES);
   private readonly panel: HTMLPreElement;
 
@@ -86,8 +93,8 @@ export class Bench implements System {
   }
 
   private show(status: string): void {
-    const head = '| scene | frames | avg fps | 1% low | worst ms | hitches | calls | tris |\n| --- | --- | --- | --- | --- | --- | --- | --- |';
-    const body = this.rows.map((r) => `| ${r.scene} | ${r.frames} | ${r.avgFps} | ${r.lowFps} | ${r.worstMs} | ${r.hitches} | ${r.calls} | ${(r.tris / 1000).toFixed(1)}k |`).join('\n');
+    const head = '| scene | frames | avg fps | 1% low | worst ms | hitches | calls | tris | shadow calls | shadow tris | res |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |';
+    const body = this.rows.map((r) => `| ${r.scene} | ${r.frames} | ${r.avgFps} | ${r.lowFps} | ${r.worstMs} | ${r.hitches} | ${r.calls} | ${(r.tris / 1000).toFixed(1)}k | ${r.shadowCalls} | ${(r.shadowTris / 1000).toFixed(1)}k | ${r.res} |`).join('\n');
     this.panel.textContent = `${status}\n${gpuName(this.ctx)} · ${navigator.userAgent}\n${head}${body ? '\n' + body : ''}`;
   }
 
@@ -127,6 +134,8 @@ export class Bench implements System {
         this.n = 0;
         this.calls = 0;
         this.tris = 0;
+        this.shCalls = 0;
+        this.shTris = 0;
         this.last = performance.now();
         this.show(`bench: measuring ${this.target}`);
       }
@@ -139,13 +148,16 @@ export class Bench implements System {
     const info = ctx.renderer.info;
     if (info.drawCalls > this.calls) this.calls = info.drawCalls;
     if (info.triangles > this.tris) this.tris = info.triangles;
+    const sh = ctx.renderer.shadowInfo;
+    if (sh.drawCalls > this.shCalls) this.shCalls = sh.drawCalls;
+    if (sh.triangles > this.shTris) this.shTris = sh.triangles;
     ctx.player.yaw += (Math.PI * 2 * dt) / BENCH_SWEEP;
     ctx.player.pitch = 0;
     this.t += dt;
     // the scene's own story may move on (an opening that ends in a scene change): keep what was measured
     if (this.t >= BENCH_SWEEP || ctx.scenes.current?.id !== this.target) {
       const s = benchStats(this.buf, this.n);
-      this.rows.push({ scene: `${this.target ?? '?'}${this.spawn ? ` (${this.spawn})` : ''}`, frames: this.n, ...s, calls: this.calls, tris: this.tris });
+      this.rows.push({ scene: `${this.target ?? '?'}${this.spawn ? ` (${this.spawn})` : ''}`, frames: this.n, ...s, calls: this.calls, tris: this.tris, shadowCalls: this.shCalls, shadowTris: this.shTris, res: `${ctx.renderer.internalSize.w}x${ctx.renderer.internalSize.h}` });
       this.phase = 'load';
     }
   }

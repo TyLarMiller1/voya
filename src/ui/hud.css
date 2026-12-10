@@ -43,8 +43,8 @@ body {
 
 #game {
   display: block;
-  image-rendering: pixelated;
-  image-rendering: crisp-edges;
+  /* the picture is drawn at display resolution; a dynamic-resolution step below it is filtered */
+  image-rendering: auto;
 }
 
 /*

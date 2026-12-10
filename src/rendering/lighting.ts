@@ -68,6 +68,140 @@ export function bakeEmitters(list: readonly BakeEmitterDef[], x: number, y: numb
 const DEG = Math.PI / 180;
 
 /**
+ * Shadow maps (a light def's `shadow: true`; Phase 8). Sizes are the machine's (the renderer sets
+ * them once: smaller on a software rasteriser). Per light: PCF-filtered, a small bias against
+ * acne on the low-poly world, a near plane that starts past the light's own fitting (a bulb's
+ * shade or a lamp's housing never blacks out the room), the far plane at the light's range.
+ * A directional light's map is a `SUN_SHADOW_HALF` m box that follows the camera (followSunShadows).
+ */
+export const SHADOW_QUALITY = { size: 1024, pointSize: 512 };
+export const SHADOW_NEAR = 0.3;
+export const SUN_SHADOW_HALF = 22;
+export const SUN_SHADOW_DEPTH = 80;
+
+function castShadows(light: THREE.Light, def: LightDef): void {
+  const l = light as THREE.SpotLight | THREE.PointLight | THREE.DirectionalLight;
+  if (!l.shadow) return;
+  l.castShadow = true;
+  const sh = l.shadow;
+  if ((l as THREE.PointLight).isPointLight) {
+    sh.mapSize.set(SHADOW_QUALITY.pointSize, SHADOW_QUALITY.pointSize);
+    sh.camera.near = SHADOW_NEAR;
+    (sh.camera as THREE.PerspectiveCamera).far = def.range && def.range > 0 ? def.range : 25;
+    sh.bias = -0.004;
+    sh.normalBias = 0.04;
+    sh.radius = 2;
+  } else if ((l as THREE.SpotLight).isSpotLight) {
+    sh.mapSize.set(SHADOW_QUALITY.size, SHADOW_QUALITY.size);
+    sh.camera.near = SHADOW_NEAR;
+    (sh.camera as THREE.PerspectiveCamera).far = def.range && def.range > 0 ? def.range : 30;
+    sh.bias = -0.002;
+    sh.normalBias = 0.03;
+    sh.radius = 2.5;
+  } else {
+    sh.mapSize.set(SHADOW_QUALITY.size, SHADOW_QUALITY.size);
+    const cam = sh.camera as THREE.OrthographicCamera;
+    cam.left = cam.bottom = -SUN_SHADOW_HALF;
+    cam.right = cam.top = SUN_SHADOW_HALF;
+    cam.near = 1;
+    cam.far = SUN_SHADOW_DEPTH;
+    sh.bias = -0.0015;
+    sh.normalBias = 0.06;
+    sh.radius = 2;
+    // the direction the data gives (pos -> target), kept for followSunShadows
+    const t = def.target ?? [0, 0, 0];
+    const p = def.pos ?? [0, 1, 0];
+    l.userData.sunDir = new THREE.Vector3(p[0] - t[0], p[1] - t[1], p[2] - t[2]).normalize();
+  }
+  sh.camera.updateProjectionMatrix();
+  // drawn once whatever its light's level (gateShadowCasters), so the map exists from the warm-up
+  sh.needsUpdate = true;
+}
+
+/**
+ * A casting light that is dark (intensity 0: a lamp not yet switched on, a set's light a scene
+ * turns down) draws no shadow map that frame: its `shadow.autoUpdate` follows its level. The flag
+ * is not `castShadow` (that changes the light count of every lit program: a recompile). Returns
+ * how many lights draw their maps this frame. Called once a frame by the renderer;
+ * allocation-free; top-level lights only (where BaseScene.addLights puts them).
+ */
+export function gateShadowCasters(scene: THREE.Object3D): number {
+  const kids = scene.children;
+  let n = 0;
+  for (let i = 0; i < kids.length; i++) {
+    const l = kids[i] as THREE.PointLight;
+    if (!l.isLight || !l.castShadow || !l.shadow) continue;
+    const lit = l.visible && l.intensity > 0.001;
+    l.shadow.autoUpdate = lit;
+    if (lit || l.shadow.needsUpdate) n++;
+  }
+  return n;
+}
+
+const _sunAt = new THREE.Vector3();
+/**
+ * Keep every shadow-casting directional light's map centred on the eye: the light and its target
+ * move with the camera (snapped to whole shadow texels, so the map never swims), its direction
+ * stays the data's. Called once a frame by the renderer; allocation-free; top-level lights only
+ * (where BaseScene.addLights puts them).
+ */
+export function followSunShadows(scene: THREE.Object3D, eye: THREE.Camera): void {
+  const kids = scene.children;
+  for (let i = 0; i < kids.length; i++) {
+    const l = kids[i] as THREE.DirectionalLight;
+    if (!l.isDirectionalLight || !l.castShadow) continue;
+    const dir = l.userData.sunDir as THREE.Vector3 | undefined;
+    if (!dir) continue;
+    const texel = (SUN_SHADOW_HALF * 2) / l.shadow.mapSize.x;
+    eye.getWorldPosition(_sunAt);
+    _sunAt.x = Math.round(_sunAt.x / texel) * texel;
+    _sunAt.y = Math.round(_sunAt.y / texel) * texel;
+    _sunAt.z = Math.round(_sunAt.z / texel) * texel;
+    l.target.position.copy(_sunAt);
+    l.position.copy(_sunAt).addScaledVector(dir, SUN_SHADOW_DEPTH * 0.5);
+    l.target.updateMatrixWorld();
+    l.updateMatrixWorld();
+  }
+}
+
+/**
+ * Who casts and who receives (called once when a scene has entered, before its warm-up): every
+ * mesh receives; a mesh casts unless it is light itself or not solid: an emissive part (a bulb, a
+ * screen, a glow decal), anything transparent, additive or not depth-written, an unlit or
+ * fog-less backdrop, a collision hull, or one marked `userData.noShadow`. Hidden meshes are
+ * flagged too (three skips them while hidden), so a prop shown later casts at once.
+ * Unreal: the per-component Cast Shadow flag.
+ */
+export function prepareShadows(root: THREE.Object3D): void {
+  root.traverse(flagShadow);
+}
+
+function solid(m: THREE.Material): boolean {
+  const l = m as THREE.MeshLambertMaterial;
+  if (m.transparent || !m.depthWrite || m.blending !== THREE.NormalBlending) return false;
+  if (!l.isMeshLambertMaterial || l.fog === false) return false;
+  // a light source: its emissive carries it (a lit lens, a tube, a screen)
+  if (l.emissive && l.emissiveIntensity > 0 && l.emissive.r + l.emissive.g + l.emissive.b > 0.25) return false;
+  return true;
+}
+
+function flagShadow(o: THREE.Object3D): void {
+  const mesh = o as THREE.Mesh;
+  if (!mesh.isMesh || !mesh.material) return;
+  mesh.receiveShadow = true;
+  if (o.userData.noShadow || o.name.startsWith('UCX_') || o.name.startsWith('emit_') || o.name.startsWith('screen_')) {
+    mesh.castShadow = false;
+    return;
+  }
+  const m = mesh.material;
+  let cast = true;
+  if (Array.isArray(m)) {
+    for (let i = 0; i < m.length; i++) if (!solid(m[i])) cast = false;
+  } else cast = solid(m);
+  mesh.castShadow = cast;
+}
+
+/**
  * A three.js light for a light def. `at` (a resolved socket position) replaces `pos`, plus the
  * def's `offset`. A spot or directional light's target object is positioned but not added:
  * the caller adds `light` and `(light as SpotLight).target` to the scene (BaseScene.addLights).
@@ -96,6 +230,7 @@ export function createLight(def: LightDef, at?: THREE.Vector3 | null): THREE.Lig
       light = new THREE.PointLight(def.color, def.intensity, def.range ?? 0, def.decay ?? 1.6);
   }
   light.name = def.id;
+  if (def.shadow && def.type !== 'hemisphere') castShadows(light, def);
   if (def.type !== 'hemisphere') {
     // the socket's position (or the authored `pos`, where the socket is authored) plus the offset
     const o = def.offset;
@@ -181,6 +316,9 @@ export function glowCellUV(geo: THREE.BufferGeometry, cell: number, grid: readon
   uv.needsUpdate = true;
 }
 
+/** Brightness kept by a glow decal that lies flat (a pool on a floor or a table top): see ps1Material DIRECT_GAIN. */
+export const POOL_GAIN = 0.5;
+
 const _gm4 = new THREE.Matrix4();
 const _geul = new THREE.Euler();
 const warnedAtlas = new Set<string>();
@@ -211,6 +349,8 @@ export function glowQuadGeometry(def: GlowDef, q: GlowQuad): THREE.PlaneGeometry
   if (def.falloff === 'atlas' && def.grid) glowCellUV(pg, q.cell ?? 0, def.grid);
   pg.applyMatrix4(_gm4.makeRotationFromEuler(_geul.set(q.rx ?? 0, q.ry ?? 0, 0, 'YXZ')));
   pg.translate(q.pos[0], q.pos[1], q.pos[2]);
-  pg.setAttribute('color', new THREE.BufferAttribute(new Float32Array(pg.getAttribute('position').count * 3).fill(q.c ?? 1), 3));
+  // a decal lying on a floor is a lamp's pool: the real light draws it now (and shadows it), the decal only warms it
+  const pool = def.falloff !== 'atlas' && Math.abs(Math.sin(q.rx ?? 0)) > 0.9 ? POOL_GAIN : 1;
+  pg.setAttribute('color', new THREE.BufferAttribute(new Float32Array(pg.getAttribute('position').count * 3).fill((q.c ?? 1) * pool), 3));
   return pg;
 }

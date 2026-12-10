@@ -15,7 +15,7 @@ import { buildingVolumes, stripHidden, stripUnseen } from './blocks/stripHidden'
 import { ThreatPresence } from './shared/ThreatPresence';
 import { Rain, buildGlowMeshes, flushGlow, setGlowQuad } from './curfew/nightDressing';
 import type { GlowMesh } from './curfew/nightDressing';
-import { DoorReflection, REFLECT_CULL, REFLECT_NEAR } from './curfew/doorGlass';
+import { DoorReflection, MIRROR_H, MIRROR_W, REFLECT_CULL, REFLECT_NEAR } from './curfew/doorGlass';
 import { callResume } from './curfew/callResume';
 import { SCARE_ASSETS } from '../scares/ScareSystem';
 import { ReflectionOccluder } from '../scares/reflectionSlot';
@@ -539,7 +539,7 @@ export default class CurfewWalk extends BaseScene {
     this.gutterMat.emissiveIntensity = LENS_GLOW;
     // a dead lamp's lens: grimy glass, nothing behind it
     const deadLensMat = this.own(createPS1Material({ color: '#2c2a26', noSnap: true }));
-    this.mirror = new DoorReflection(ctx.renderer.internalSize.w, ctx.renderer.internalSize.h);
+    this.mirror = new DoorReflection(MIRROR_W, MIRROR_H);
     const glassMat = this.own(this.mirror.material);
     const signLight = (this.def.lights ?? []).filter((l) => l.id === 'sign');
     const emit = (p: SetPlacement) =>

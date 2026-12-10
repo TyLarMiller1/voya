@@ -889,6 +889,8 @@ struct DISTORTEDLIGHTDATA_API FDLLightsRow : public FTableRowBase
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "DistortedLight")
 	FString Flicker;
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "DistortedLight")
+	bool CastShadows = false;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "DistortedLight")
 	FString Note;
 };
 

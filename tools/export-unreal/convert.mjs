@@ -697,6 +697,7 @@ function lightColumns(prefix) {
     offset: 'DT_Lights.Offset',
     flicker: 'DT_Lights.Flicker',
     variant: 'DT_Lights.Variant',
+    shadow: 'DT_Lights.CastShadows',
     note: 'DT_Lights.Note',
   };
   return Object.fromEntries(Object.entries(cols).map(([k, v]) => [`${prefix}.${k}`, v]));
@@ -852,6 +853,7 @@ function lightRows(ownerKind, owner, list) {
       Socket: l.socket ?? '',
       Offset: l.offset ? toUELocation(l.offset) : { ...ZERO_V },
       Flicker: l.flicker ?? '',
+      CastShadows: l.shadow === true,
       Note: l.note ?? '',
     };
   });

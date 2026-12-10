@@ -131,7 +131,7 @@ export const KNOWN_KEYS = {
   watcherTorch: ['cone', 'range'],
   dampener: ['flag', 'charge', 'recharge', 'low', 'minOn', 'start', 'note'],
   sceneTuning: ['value', 'unit', 'note'],
-  light: ['id', 'type', 'color', 'intensity', 'pos', 'range', 'decay', 'target', 'angle', 'penumbra', 'ground', 'socket', 'offset', 'flicker', 'variant', 'note'],
+  light: ['id', 'type', 'color', 'intensity', 'pos', 'range', 'decay', 'target', 'angle', 'penumbra', 'ground', 'socket', 'offset', 'flicker', 'variant', 'shadow', 'note'],
   bakeEmitter: ['id', 'pos', 'radius', 'color', 'wrap', 'dir', 'pow', 'note'],
   sound: ['sound', 'pos', 'volume', 'refDistance', 'loop', 'note'],
   mark: ['pos', 'yaw', 'face', 'model', 'gaze', 'note'],
@@ -598,6 +598,8 @@ export function checkLights(list: unknown, where: string, err: (m: string) => vo
     if (l.socket !== undefined && !(typeof l.socket === 'string' && /^[\w.]+:\w+$/.test(l.socket))) err(`${w}: "socket" must be "<row name or asset id>:<Socket>"`);
     if (l.offset !== undefined && !vec3(l.offset)) err(`${w}: "offset" must be [x, y, z] metres`);
     for (const k of ['flicker', 'variant'] as const) if (l[k] !== undefined && !(typeof l[k] === 'string' && SLOT.test(l[k] as string))) err(`${w}: "${k}" must be a name`);
+    if (l.shadow !== undefined && typeof l.shadow !== 'boolean') err(`${w}: "shadow" must be true or false`);
+    if (l.shadow === true && type === 'hemisphere') err(`${w}: a hemisphere light casts no shadow ("shadow" is for point, spot and directional lights)`);
   });
 }
 
