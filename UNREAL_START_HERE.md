@@ -42,8 +42,10 @@ Add `?scene=1_3` to jump to a scene, or `?debug=1` for the overlay.
 - **Placeholder audio (optional):** the sounds are procedural placeholders. To import them as WAVs, render them
   first: `npm ci && npm run audio:placeholders`. This takes about a minute and writes 48 kHz WAVs to
   `art/audio/placeholders/` (about 30 MB, gitignored). Skip this and the sounds step only warns.
-- **Voices:** a spoken line's 48 kHz WAV is `art/audio/voice/<line id>.wav` (generated speech: art/README.md,
-  Voices). The sounds step imports the ones that are there as `Audio/Voice/SW_<line id>`.
+- **Voices:** a spoken line's 48 kHz WAV is `art/audio/voice/<line id>.wav` (generated speech, gitignored: run
+  `tools/voices/generate.py` once to make them, see art/README.md, Voices; the committed web files are
+  `public/assets/audio/voice/<line id>.ogg`). The sounds step imports the WAVs that are there as
+  `Audio/Voice/SW_<line id>`.
 
 ## 3. Import everything
 

@@ -9,7 +9,7 @@
   "level": {
     "lufs": -15.0,
     "ceilingDb": -3.0,
-    "note": "File level, integrated (BS.1770). The voice bus and the master at their defaults (1 x 0.8 = -1.9 dB) put it at the dialogue anchor, -17 LUFS at the output (DIALOGUE_ANCHOR_LUFS). A line said quietly keeps its dialogue.json `volume`; the file itself is at the anchor."
+    "note": "File level, integrated (BS.1770), under a look-ahead peak limiter at ceilingDb. The voice bus and the master at their defaults (1 x 0.8 = -1.9 dB) put it at the dialogue anchor, -17 LUFS at the output (DIALOGUE_ANCHOR_LUFS). A line said quietly keeps its dialogue.json `volume`; the file itself is at the anchor."
   },
   "fit": {
     "tail": 0.25,
@@ -18,6 +18,7 @@
     "note": "A line with an authored `duration` in dialogue.json is spoken faster (by at most maxSpeedUp) when its take plus the engine's tail (VOICE_TAIL) would run more than `over` x that time."
   },
   "pronounce": {
+    "Leah": { "a": "lˈiə", "b": "lˈiːə" },
     "Peta": { "a": "pˈitə", "b": "pˈiːtə" },
     "Adeyemi's": { "a": "ˌɑdAjˈɛmiz", "b": "ˌadAjˈɛmiz" },
     "Okoye": { "a": "OkˈYjA", "b": "QkˈYjA" }

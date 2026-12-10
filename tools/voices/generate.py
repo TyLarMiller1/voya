@@ -12,7 +12,8 @@
 Reads   src/data/dialogue.json (the words, word for word; `type: "sound"` lines are not spoken)
         tools/voices/voices.json (the cast: speaker -> voice, speed, pitch; styles; per-line overrides)
 Writes  public/assets/audio/voice/<line id>.ogg   the web file (mono Vorbis; vite.config.ts picks it up by name)
-        art/audio/voice/<line id>.wav             the 48 kHz 16-bit mono source (Unreal: SW_<line id>)
+        art/audio/voice/<line id>.wav             the 48 kHz 16-bit mono source (Unreal: SW_<line id>); gitignored,
+                                                  a run makes the missing ones again
         art/audio/voice/list.json                 what each file was made from (voice, settings, a hash of
                                                   the words) and its measured length, loudness and peak
 
@@ -29,7 +30,7 @@ huggingface.co/hexgrad/Kokoro-82M at the revision pinned in voices.json, into th
 Per line: the words with *emphasis* marks dropped and the names in voices.json `pronounce` spelled out
 in phonemes -> the take at the speaker's speed (faster, within `fit`, when it would overrun the line's
 authored `duration`) -> pitch by resampling -> silence trimmed to a short head and tail -> 48 kHz ->
-levelled to `level.lufs` integrated (BS.1770) with a soft ceiling -> WAV -> Ogg.
+levelled to `level.lufs` integrated (BS.1770) under a look-ahead limiter -> WAV -> Ogg.
 """
 from __future__ import annotations
 
@@ -164,16 +165,17 @@ def loudness(x, rate: int) -> float:
     return float(pyloudnorm.Meter(rate).integrated_loudness(y))
 
 
-def soft_ceiling(x, ceiling_db: float):
-    """Transparent 6 dB under the ceiling, then a tanh knee that never passes it."""
+def soft_ceiling(x, ceiling_db: float, rate: int = OUT_RATE):
+    """A look-ahead peak limiter: the gain dips smoothly (5 ms) around a peak over the ceiling, so the
+    wave is turned down, not bent (no clipping distortion); nothing passes the ceiling."""
     import numpy as np
+    from scipy.ndimage import minimum_filter1d, uniform_filter1d
     c = 10 ** (ceiling_db / 20)
-    k = c * 0.5
-    a = np.abs(x)
-    over = a > k
-    y = x.copy()
-    y[over] = np.sign(x[over]) * (k + (c - k) * np.tanh((a[over] - k) / (c - k)))
-    return y
+    n = max(1, int(0.005 * rate))
+    g = np.minimum(1.0, c / np.maximum(np.abs(x), 1e-9))
+    g = minimum_filter1d(g, size=2 * n + 1, mode="nearest")
+    g = uniform_filter1d(g, size=n + 1, mode="nearest")
+    return np.clip(x * g, -c, c)
 
 
 def level(x, rate: int, lufs: float, ceiling_db: float):
@@ -305,10 +307,12 @@ def save_list(entries: dict, order: list[str], cast: dict) -> None:
         f.write("\n  ]\n}\n")
 
 
-def stale(line: dict, key: str, entries: dict) -> bool:
+def stale(line: dict, key: str, entries: dict, need_wav: bool = True) -> bool:
+    """The WAV sources are gitignored (the committed Ogg and list.json are the record): a run makes a
+    missing one again, --check and --list do not ask for it."""
     e = entries.get(line["id"])
     return (not e or e.get("key") != key or not os.path.exists(os.path.join(WEB_DIR, f"{line['id']}.ogg"))
-            or not os.path.exists(os.path.join(SRC_DIR, f"{line['id']}.wav")))
+            or (need_wav and not os.path.exists(os.path.join(SRC_DIR, f"{line['id']}.wav"))))
 
 
 def main() -> int:
@@ -340,12 +344,12 @@ def main() -> int:
     if a.list:
         for line, s, key, picked in plan:
             if picked:
-                mark = "stale" if stale(line, key, entries) else "ok   "
+                mark = "stale" if stale(line, key, entries, False) else "ok   "
                 voice = s["voice"] + (f"+{s['blend']}:{s['blendShare']}" if s["blend"] else "")
                 print(f"{mark} {line['id']:<22} {voice:<24} x{s['speed']:<6} {s['pitch']:+.1f} st  {tts_text(line['text'], cast.get('pronounce', {}), s['voice'][0])}")
         return 0
     if a.check:
-        bad = [line["id"] for line, _, key, _ in plan if stale(line, key, entries)]
+        bad = [line["id"] for line, _, key, _ in plan if stale(line, key, entries, False)]
         extra = sorted(set(entries) - set(order))
         for i in bad:
             print(f"stale or missing: {i}")

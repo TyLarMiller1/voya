@@ -614,8 +614,9 @@ name), `art/audio/voice/<line id>.wav` (48 kHz 16-bit mono, the Unreal source: `
 planned by `tools/unreal-import/dl_plan.py` when present) and a row in
 `art/audio/voice/list.json` (voice, settings, length, LUFS, peak, a hash of the words).
 `tests/voiceFiles.test.ts` fails when a spoken line has no file, a file has no line, or a line's
-words changed since its file was made (it skips the file checks while no voice is committed).
-Files are levelled to -15 LUFS integrated with a -3 dBFS soft ceiling: the dialogue anchor
+words changed since its file was made. The WAVs (~34 MB) are gitignored, like the placeholder
+WAVs: the Ogg files and list.json are committed, and a run of the generator makes any missing
+WAV again. Files are levelled to -15 LUFS integrated under a -3 dBFS look-ahead limiter: the dialogue anchor
 (-17 LUFS) at the output through the default voice bus and master. A line said quietly keeps its
 `volume` in dialogue.json. A recorded line replaces a generated one by taking its file names.
 

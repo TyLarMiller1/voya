@@ -11,9 +11,7 @@ import type { DialogueData, DialogueLine } from '../src/data/schema';
  * has now (art/audio/voice/list.json keeps a hash of them), and no file is left for a line that
  * is gone. `type: "sound"` lines are captions and are never voiced.
  *
- * The file checks run once any generated voice is committed; with none (the model's weights
- * could not be fetched where the set was to be made) they are skipped, and the cast is still
- * checked.
+ * The 48 kHz WAV sources (art/audio/voice/*.wav) are gitignored: the generator makes them again.
  */
 const ROOT = join(__dirname, '..');
 const WEB = join(ROOT, 'public/assets/audio/voice');
@@ -78,7 +76,7 @@ describe('the voice cast (tools/voices/voices.json)', () => {
   });
 });
 
-describe.skipIf(voiced.size === 0)('the generated voice files', () => {
+describe('the generated voice files', () => {
   it('every spoken line has a voice file', () => {
     expect(spoken.map((l) => l.id).filter((id) => !voiced.has(id))).toEqual([]);
   });
