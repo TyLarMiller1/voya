@@ -17,7 +17,8 @@ Her screens run low (`screenGain` 0.3): "You still keeping your screen down low?
 
 Takes: A_Leah_Idle, A_Leah_SitStep (1.4's back step: forearms on her thighs, hands
 together; art/lib/actingtakes.py), A_Leah_SoulPull (2.7: on her back, arching up toward the
-eater, head thrown back, held; one-shot, PULL_SECONDS, see soul_pull_pose).
+eater, head thrown back, held; one-shot, PULL_SECONDS, see soul_pull_pose), A_Leah_Lifted
+(2.7's ending: hanging from its grip by her upper arms, the legs dangling; a 3 s loop, lifted_pose).
 
 Face expressions (peoplekit.save_expressions): T_Leah_{Sad,Smile,Fear,Rolled}_D; `rolled`
 (the eyes rolled back, the whites showing under a heavy lid) is painted for Leah only, for
@@ -30,7 +31,7 @@ Writes (paths from the repository root):
   art/export/unreal/SK_Leah.fbx
   public/assets/models/SK_Leah.glb
   art/previews/SK_Leah_{front,threequarter,side,back}.png, SK_Leah_SitStep_{front,threequarter,side}.png,
-  SK_Leah_SoulPull_{front,threequarter,side}.png
+  SK_Leah_SoulPull_{front,threequarter,side}.png, SK_Leah_Lifted_{front,threequarter,side}.png
 """
 
 import math
@@ -906,6 +907,66 @@ def key_soul_pull(ao):
     return ck.key_idle(ao, 'A_Leah_SoulPull', PULL_SECONDS, fps, lambda _t: soul_pull_pose(next(times)), step=1, skip=(ck.JAW_BONE,))
 
 
+# ---------------------------------------------------------------------------
+# A_Leah_Lifted (2.7's ending: the eater has hauled her up off the road by her upper arms and
+# holds her face a foot from its own): hanging from its grip in her standing frame (the scene
+# puts her root LIFT_FEET m off the ground in front of it): the shoulders dragged up to her
+# ears, the upper arms pinned out a little from her sides, the forearms and hands hanging, the
+# spine bowed back away from it and the head thrown back, the legs dangling, the toes pointing at
+# the ground. A 3 s loop: the legs swing and kick weakly, out of step, a tremor through the
+# hands and the head. Her eyes as in the SoulPull (the lid low over the `rolled` whites); the jaw
+# free (the scene opens it: her scream). Unreal: A_Leah_Lifted, looped.
+LIFT_SECONDS = 3.0
+LIFT_ARCH = (5.0, 7.0, 6.0)    # spine_01..03 bowed back
+LIFT_NECK = (-16.0, -20.0)     # neck_01, head thrown back
+
+
+def lifted_pose(t):
+    w = 2 * math.pi * t / LIFT_SECONDS
+    s1 = math.sin(w)
+    s2 = math.sin(2 * w + 1.1)
+    s3 = math.sin(3 * w + 0.4)
+    q1 = math.sin(7 * w)
+    q2 = math.sin(5 * w + 1.3)
+    kick = max(0.0, math.sin(2 * w + 2.2)) ** 2
+    rots = [
+        ('spine_01', (1, 0, 0), -LIFT_ARCH[0] - 0.8 * s2),
+        ('spine_02', (1, 0, 0), -LIFT_ARCH[1] - 0.8 * s1),
+        ('spine_03', (1, 0, 0), -LIFT_ARCH[2]),
+        ('spine_03', (0, 1, 0), 2.0 * s1),
+        # held by the upper arms: the shoulders up at her ears
+        ('clavicle_l', (0, 1, 0), 15.0 + 1.0 * q2),
+        ('clavicle_r', (0, 1, 0), -15.0 - 1.0 * q1),
+        ('upperarm_l', (0, 1, 0), -9.0),
+        ('upperarm_r', (0, 1, 0), 9.0),
+        ('upperarm_l', (1, 0, 0), 6.0),
+        ('upperarm_r', (1, 0, 0), 4.0),
+        ('lowerarm_l', (1, 0, 0), -20.0 - 3.0 * s2 - 1.2 * q1),
+        ('lowerarm_r', (1, 0, 0), -14.0 - 3.0 * s1 - 1.2 * q2),
+        ('hand_l', (1, 0, 0), -16.0 + 3.0 * q2),
+        ('hand_r', (1, 0, 0), -12.0 + 3.0 * q1),
+        ('neck_01', (1, 0, 0), LIFT_NECK[0] + 1.0 * s2),
+        ('head', (1, 0, 0), LIFT_NECK[1] + 0.9 * q1),
+        ('head', (0, 0, 1), 5.0 + 2.0 * s1),
+        # the legs hang and swing out of step; a weak kick of the left
+        ('thigh_l', (1, 0, 0), -7.0 - 6.0 * s1 - 12.0 * kick),
+        ('thigh_r', (1, 0, 0), -2.0 + 6.0 * s2),
+        ('thigh_l', (0, 1, 0), 3.0),
+        ('thigh_r', (0, 1, 0), -4.0),
+        ('calf_l', (1, 0, 0), 20.0 + 8.0 * s3 + 16.0 * kick),
+        ('calf_r', (1, 0, 0), 12.0 + 7.0 * s1),
+        ('foot_l', (1, 0, 0), 34.0 + 4.0 * s2),
+        ('foot_r', (1, 0, 0), 40.0 - 4.0 * s1),
+    ]
+    lid = PULL_LID + 0.05 * max(0.0, q1)
+    return rots, {}, {'eyelid_upper_l': (1, lid, 1), 'eyelid_upper_r': (1, lid, 1)}
+
+
+def key_lifted(ao):
+    """A_Leah_Lifted, a loop; the jaw free."""
+    return ck.key_idle(ao, 'A_Leah_Lifted', LIFT_SECONDS, 30, lifted_pose, step=2, skip=(ck.JAW_BONE,))
+
+
 def main():
     bpy.ops.wm.read_factory_settings(use_empty=True)
     b = ck.Builder()
@@ -964,7 +1025,7 @@ def main():
     rest_ankles = {sd: ao.data.bones['calf_' + sd].tail_local.copy() for sd in ('l', 'r')}
     idle = ck.key_idle(ao, 'A_Leah_Idle', 8.0, 30, idle_pose, step=1, post=lambda a, t: ck.plant_feet(a, rest_ankles), skip=(ck.JAW_BONE,))
     # every take is keyed before the cull, so the cull sees what each one shows
-    takes = [idle, at.sit_step(ao, NAME, a_pose=A_POSE, arm_in=ARM_IN, hands='clasp', lid_open=LID_OPEN, blinks=BLINKS), key_soul_pull(ao)]
+    takes = [idle, at.sit_step(ao, NAME, a_pose=A_POSE, arm_in=ARM_IN, hands='clasp', lid_open=LID_OPEN, blinks=BLINKS), key_soul_pull(ao), key_lifted(ao)]
     ao.animation_data.action = takes[0]
     # no take may put a hand through her suit's screens (fails the build)
     ck.assert_hands_clear(ao, body, [scr_f, scr_b], takes)
@@ -998,6 +1059,9 @@ def main():
         ao.animation_data.action = takes[2]
         bpy.context.scene.frame_set(int(round(PULL_SECONDS * 30)))
         ck.render_turnaround(0.25, 1.3, os.path.join(ROOT, 'art/previews/SK_Leah_SoulPull'), dist=2.6, views=[('front', 0), ('threequarter', 35), ('side', 90)])
+        ao.animation_data.action = takes[3]
+        bpy.context.scene.frame_set(0)
+        ck.render_turnaround(1.0, 1.68, os.path.join(ROOT, 'art/previews/SK_Leah_Lifted'), dist=3.3, views=[('front', 0), ('threequarter', 35), ('side', 90)])
         ao.animation_data.action = takes[0]
         bpy.context.scene.frame_set(0)
     print(f'[{NAME}] done')

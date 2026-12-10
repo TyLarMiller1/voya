@@ -691,6 +691,15 @@ def dumps_set(s, set_id='curfew_route'):
 #   5. Main: Okoye's front with its door standing open (chase_okoye_open replaces okoye_repair)
 #      and two old floodlights blazing over it (chase_flood_w / _e, emit slot `flood`); the catch
 #      is at the corner under the scaffold, 18 m from his door.
+#   6. Wayfinding (Phase 8, the owner: "i'm not sure where to go. we should make the hole in the
+#      fense more obvious and the fact that you can vault over the wall easier to understand"):
+#      Cutler WEST of her street is shut by a site hoarding from building line to building line
+#      (chase_cutler_shut_*: it was an open, dark 18 m dead end, fatal as a wrong turn), so at
+#      the corner there is the cordon's blue to the east, a wall to the west, and the one warm
+#      light on the street over the cut in the fence: a working lamp at the fence's foot, its
+#      head over the gap (chase_gap_lamp; pool_chase_gap, gap_pool), cones either side of the
+#      cut. The same lamp reaches over the fence onto the lot wall's notch (vault_notch), and a
+#      pair of cones stands at the notch's foot on her side.
 # Clearances: the route line (CHASE_PATH) keeps >= 1.0 m either side everywhere but the three
 # tight places: the squeeze (0.75 m, standing), the vault (over 0.85 m), the crawl (1.2 m wide,
 # 1.25 m high, crouched); the lot exit between the dropped panel's post (x 20) and the bin at
@@ -746,8 +755,23 @@ for i, z in enumerate((-50.0, -48.0, -46.0, -44.0)):
 # turned 180 so its -Y (the cut's street side) faces Cutler: the gap is x 11.67..12.42
 cr('fence_torn', (12.5, PY, 31.0), 180, 'chase_lot', name='chase_fence_torn')
 
+# 2b. the way through is the one lit place on Cutler: a lamp on the south footway at the fence's
+# foot, turned along it so its head hangs over the cut (SOCKET_Light 1.85 m out: x 12.45); its
+# pole is 1.45 m west of the route line. Cones either side of the cut, where the crew left them
+cr('street_lamp', (10.6, PY, 30.45), 90, 'chase_lot', emit='lamp', name='chase_gap_lamp')
+cr('cone', (11.15, PY, 30.3), 0, 'chase_lot', name='chase_gap_cone_w')
+cr('cone', (13.2, PY, 30.2), 0, 'chase_lot', name='chase_gap_cone_e')
+# and Cutler west of her street is shut: a site hoarding across it at x -7.5, building line to
+# building line (z 18..31), its face to the corner she comes round (the last panel a hand's width
+# back so the overlap never z-fights)
+for i, (z, y, dx) in enumerate(((19.2, PY, 0.0), (21.6, 0.0, 0.0), (24.0, 0.0, 0.0), (26.4, 0.0, 0.0), (28.8, 0.0, 0.0), (29.8, PY, -0.06))):
+    cr('hoarding', (-7.5 + dx, y, z), 90, 'chase_cutler_shut', name=f'chase_cutler_shut_{i}')
+
 # 3. the party wall down the lot (x 16.6, z 31..41), the vault where it is down to 0.85 m (z 34.5)
 cr('lot_wall', (16.6, PY, 36.0), 90, 'chase_lot', name='chase_lot_wall')
+# two cones at the notch's foot on her side, either side of the way over
+cr('cone', (15.75, PY, 33.75), 0, 'chase_lot', name='chase_vault_cone_n')
+cr('cone', (15.8, PY, 35.3), 0, 'chase_lot', name='chase_vault_cone_s')
 # the lot's back strip: slabs from z 40 to 41 under the tenements behind, its ends shut
 for x in (10.0, 14.0, 18.0, 22.0):
     cr('pavement_4', (x, 0, 40.5), 180, 'chase_lot', scale=[1, 1, 0.3333])
@@ -771,6 +795,15 @@ chase_bake = [
     # behind Okoye on his step, so from the corner he stands against a lit doorway
     {'id': 'okoye_vestibule', 'pos': [33.15, 1.5, -54.45], 'radius': 3.4, 'color': [3.4, 2.1, 0.95], 'wrap': 0.2, 'pow': 0.8, 'dir': [-0.958, 0.0, -0.287]},
     {'id': 'cordon_beacons', 'pos': [19.0, 1.4, 24.5], 'radius': 7.0, 'color': [0.22, 0.32, 0.85], 'wrap': 0.3, 'pow': 1.6},
+    # the lamp over the cut in the fence: the brightest pool on Cutler (the other lamps' are 0.78..1.12 of LAMP_POOL)
+    {'id': 'pool_chase_gap', 'pos': [12.45, 5.2, 30.45], 'radius': 10.5, 'color': [round(c * 1.7, 3) for c in LAMP_POOL], 'wrap': 0.3, 'pow': 1.3,
+     'note': "chase_gap_lamp's sodium on the footway, the cut fence and its peeled flap, and over the fence onto the lot's slabs"},
+    # ... carried onto the party wall's west face at the notch, 5.4 m on: the low place reads lit against the dark wall either side
+    {'id': 'vault_notch', 'pos': [15.2, 1.6, 34.5], 'radius': 2.6, 'color': [1.25, 0.7, 0.26], 'wrap': 0.4, 'pow': 1.1, 'dir': [1, 0, 0],
+     'note': "the gap lamp's light on the lot wall's notch and the cones at its foot: the vault"},
+    # the hoarding shutting Cutler west catches lamp_cutler_12's light, so it reads as a wall, not as more dark street
+    {'id': 'cutler_shut', 'pos': [-3.5, 2.6, 24.5], 'radius': 8.0, 'color': [0.62, 0.34, 0.13], 'wrap': 0.4, 'pow': 1.0, 'dir': [-1, 0, 0],
+     'note': "the street's sodium on the hoarding across Cutler west of her street"},
 ]
 chase_glows = [
     {'id': 'flood_pool', 'color': '#fff0d0', 'opacity': 0.5, 'falloff': 'radial', 'variant': 'night',
@@ -787,6 +820,11 @@ chase_glows = [
     {'id': 'doorway_light', 'color': '#ffb060', 'opacity': 0.85, 'falloff': 'panel', 'variant': 'night', 'fogFloor': 0.5,
      'quads': [{'size': [0.6, 2.0], 'pos': [32.52, 1.16, -54.1], 'ry': 43}],
      'note': "the shop's light in the open door, turned to the corner: the lit doorway Okoye stands in when he shouts"},
+    {'id': 'gap_pool', 'color': '#ffb060', 'opacity': 0.5, 'falloff': 'radial', 'variant': 'night',
+     'quads': [{'size': [6.4, 3.4], 'pos': [12.3, 0.164, 29.6], 'rx': -90},
+               {'size': [5.0, 4.2], 'pos': [12.6, 0.164, 33.0], 'rx': -90, 'c': 0.85},
+               {'size': [3.2, 3.6], 'pos': [15.4, 0.165, 34.5], 'rx': -90, 'c': 0.6}],
+     'note': "chase_gap_lamp's pool on the footway at the cut in the fence, through it onto the lot, and at the foot of the wall's notch: the way on is the lit way"},
     {'id': 'cordon_beacon', 'color': '#5a7cff', 'opacity': 0.28, 'falloff': 'radial', 'variant': 'night',
      'quads': [{'size': [5.0, 9.0], 'pos': [18.6, 0.012, 24.5], 'rx': -90},
                {'size': [4.0, 3.0], 'pos': [18.6, 0.163, 19.5], 'rx': -90, 'c': 0.7},

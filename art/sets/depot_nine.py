@@ -163,6 +163,10 @@ for z, kind in ((-19, 'officewall_2'), (-21, 'officewall_door'), (-23, 'officewa
 for x in (31, 33, 35, 37):
     r('officewall_2', (x, 0, -18), 180, tag='office')
 r('officedoor', (30, 0, -21.89), -90, name='office_door', tag='office')
+# Phase 8 (the owner: "the door in the shipping building was hard to see"): a bulkhead lamp on the
+# partition over the office door, the one warm light on that wall (its pool and its light on the
+# leaf are scenes.json 2_6 bake `office_door_lamp`, glow `office_door_pool`)
+r('baylamp', (29.94, 2.42, -21.45), -90, emit='lamp', name='office_light', tag='office')
 r('officedesk', (35, 0, -25.3), name='office_desk', tag='office')
 r('manifests', (34.95, 0.75, -25.15), name='manifests', tag='office')
 r('desklamp', (34.9, 0.75, -25.6), emit='lamp', name='desk_lamp', tag='office')

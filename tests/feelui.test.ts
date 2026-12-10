@@ -4,6 +4,8 @@ import { readGameData, sceneModuleFiles } from '../vite.config';
 import { ambiencePixel, CARD_SKIP_HOLD } from '../src/ui/Hud';
 import { controlKeys, type ControlSource } from '../src/ui/keyLabel';
 import { END_BLACK, END_MUSIC } from '../src/scenes/endCard';
+import { END_TIMING } from '../src/menus/MenuSystem';
+import { METAL_BPM, METAL_LOOP_SEC } from '../src/audio/chaseFoley';
 
 const fresh = (): GameData => structuredClone(readGameData());
 
@@ -59,12 +61,19 @@ describe('HUD legibility and cards', () => {
     expect(ambiencePixel(5, 4)).toBe(4); // large subtitles keep the step
   });
 
-  it('a fresh card holds the skip hint back about 1.5 s; the end music sits 5 dB under the cutscene bed row after a second of silence', () => {
+  it('a fresh card holds the skip hint back about 1.5 s; the end music is a drop out of a breath of silence', () => {
     expect(CARD_SKIP_HOLD).toBeCloseTo(1.5, 5);
-    expect(END_MUSIC.volume).toBeGreaterThan(0.2); // FEEL r7 #6: 5 dB under the old cutscene-bed level (0.54)
-    expect(END_MUSIC.volume).toBeLessThan(0.4);
-    expect(END_BLACK).toBeGreaterThanOrEqual(1.1); // a full second of silence after the hush
-    expect(END_MUSIC.volume).toBeLessThan(1);
-    expect(END_MUSIC.attack).toBeLessThan(0.3); // a hit on the fade, not a swell
+    // Phase 8 (the owner): a hardcore metal drop into the thanks, after 2.7's hit and scream; it
+    // used to be a quiet rock bed (0.3) after a full second of black
+    expect(END_MUSIC.volume).toBeGreaterThan(0.6);
+    expect(END_MUSIC.volume).toBeLessThanOrEqual(1);
+    expect(END_BLACK).toBeGreaterThanOrEqual(0.4); // silence left after the hush (0.12 s)
+    expect(END_BLACK).toBeLessThanOrEqual(1);
+    expect(END_MUSIC.attack).toBeLessThan(0.05); // the drop is the cut, not a swell
+    // the card's steps land on the drop's bars (a bar is 1.2 s at METAL_BPM 200)
+    expect(END_TIMING.thanks).toBeLessThan(0.1);
+    expect(END_TIMING.logo / ((4 * 60) / METAL_BPM)).toBeCloseTo(2, 5);
+    expect(END_TIMING.buttons / ((4 * 60) / METAL_BPM)).toBeCloseTo(4, 5);
+    expect(METAL_LOOP_SEC).toBeCloseTo(9.6, 5);
   });
 });

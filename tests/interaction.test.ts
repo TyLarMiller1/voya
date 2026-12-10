@@ -183,3 +183,77 @@ describe('resolveInteractable (scenes.json `at`: an interactable on a scene mark
     expect(resolveInteractable(photo, marks)).toBe(photo);
   });
 });
+
+describe('InteractionSystem up close (the owner, Phase 8: "get too close to a door and you can\'t open it")', () => {
+  // a door in the wall at z -1: its handle at 1.05 m, a span up to head height, the leaf's rough half-width
+  const door: InteractableDef = { id: 'door', pos: [0, 1.05, -1], radius: 0.45, height: 0.75, prompt: 'Open' };
+  const bare: InteractableDef = { id: 'door', pos: [0, 1.05, -1], radius: 0.45, prompt: 'Open' };
+  const at = (z: number) => new THREE.Vector3(0, 1.6, z);
+
+  it('pressed against the door (eye 0.32 m off it) a level look opens it; so does a look at the handle or a little to the side', () => {
+    const e = at(-0.68);
+    expect(InteractionSystem.pick([door], e, look(0))?.id).toBe('door');
+    expect(InteractionSystem.pick([door], e, look(-55))?.id).toBe('door');
+    expect(InteractionSystem.pick([door], e, look(0, 30))?.id).toBe('door');
+    expect(InteractionSystem.pick([door], e, look(10, -25))?.id).toBe('door');
+    // without the span the handle alone is still found from right up against it (its radius subtends the view)
+    expect(InteractionSystem.pick([bare], e, look(-20))?.id).toBe('door');
+  });
+
+  it('she still has to face it: side-on or with her back to it, nothing', () => {
+    const e = at(-0.68);
+    expect(InteractionSystem.pick([door], e, look(0, 90))).toBeNull();
+    expect(InteractionSystem.pick([door], e, look(0, 180))).toBeNull();
+    expect(InteractionSystem.pick([door], e, look(0, 75))).toBeNull();
+  });
+
+  it('from a step back nothing changes: the 14 degree cone decides', () => {
+    const e = at(0.7); // 1.7 m from the door
+    expect(InteractionSystem.pick([door], e, look(0))?.id).toBe('door'); // the span, level
+    expect(InteractionSystem.pick([door], e, look(0, 18))).toBeNull();
+    expect(InteractionSystem.pick([bare], e, look(0))).toBeNull(); // handle 18 degrees under a level look
+  });
+
+  it('a small thing aimed at beats the big thing behind it, and the wide rule never steals its focus', () => {
+    const lock: InteractableDef = { id: 'lock', pos: [0.3, 1.45, -0.98], radius: 0.05, prompt: 'Check' };
+    const e = at(-0.6);
+    const toLock = new THREE.Vector3(0.3, 1.45 - 1.6, -0.98 + 0.6).normalize();
+    expect(InteractionSystem.pick([door, lock], e, toLock)?.id).toBe('lock');
+    expect(InteractionSystem.pick([lock, door], e, toLock)?.id).toBe('lock');
+    // looking away from the lock, at the door's middle: the door
+    expect(InteractionSystem.pick([door, lock], e, look(0, 20))?.id).toBe('door');
+    // the door focused, then the lock aimed at: the lock takes it
+    expect(InteractionSystem.pick([door, lock], e, toLock, undefined, null, door)?.id).toBe('lock');
+  });
+
+  it('holds the focus a little past the near rule\'s edge (no flicker at the rim)', () => {
+    const knob: InteractableDef = { id: 'knob', pos: [0, 1.6, -1], radius: 0.2, prompt: 'Open' };
+    const e = at(-0.5); // 0.5 m away: the rule admits asin(0.2 / 0.5) = 23.6 degrees
+    expect(InteractionSystem.pick([knob], e, look(0, 23))?.id).toBe('knob');
+    expect(InteractionSystem.pick([knob], e, look(0, 25))).toBeNull();
+    expect(InteractionSystem.pick([knob], e, look(0, 25), undefined, null, knob)?.id).toBe('knob');
+    expect(InteractionSystem.pick([knob], e, look(0, 29), undefined, null, knob)).toBeNull();
+  });
+
+  it('every door interactable in scenes.json opens from right up against it, looking level at it', async () => {
+    const scenes = (await import('../src/data/scenes.json')).default as unknown as { scenes: Record<string, { interactables?: InteractableDef[]; marks?: Record<string, { pos: [number, number, number] }> }> };
+    const doors = ['test_door', 'test_chase_door', 'test_chase_exit', '1_1_door', '1_2_back_door', '1_3_door', '1_4_back_door', '2_5_door', '2_6_office_door', '2_6_locker'];
+    let seen = 0;
+    for (const sc of Object.values(scenes.scenes)) {
+      for (const raw of sc.interactables ?? []) {
+        if (!doors.includes(raw.id)) continue;
+        seen++;
+        const def = resolveInteractable(raw, sc.marks as never);
+        expect(def.height, raw.id).toBeGreaterThan(0.4);
+        expect(def.pos[1] + def.height!, raw.id).toBeGreaterThanOrEqual(1.6);
+        // 0.35 m from it on each horizontal axis, eye at 1.6, looking level straight at it
+        for (const [dx, dz] of [[0.35, 0], [-0.35, 0], [0, 0.35], [0, -0.35]]) {
+          const e = new THREE.Vector3(def.pos[0] + dx, 1.6, def.pos[2] + dz);
+          const f = new THREE.Vector3(-dx, 0, -dz).normalize();
+          expect(InteractionSystem.pick([def], e, f)?.id, raw.id).toBe(raw.id);
+        }
+      }
+    }
+    expect(seen).toBe(doors.length);
+  });
+});

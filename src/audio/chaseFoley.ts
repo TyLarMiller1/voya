@@ -17,6 +17,18 @@ import { addPulse, addTick, Biquad, Drift, fadeEnds, levelSoft, ModeBank, OnePol
  *    throb and a rasp, a seamless HUM_LOOP_SEC loop (S level: a bed).
  *  - soulStatic: the static heard as her senses go: band-limited hiss under water (a low-pass that
  *    breathes 600-1100 Hz) with sparse crackle, a seamless SOUL_LOOP_SEC loop.
+ *  - endHit: the cut to the side close-up (Phase 8's ending): one huge hit: a sub drop from 95 to
+ *    34 Hz, a crack on its front, a slab of struck metal ringing out under it. 1.8 s.
+ *  - leahScream: her scream on that cut (the voice model cannot scream: a sound-design layer, in
+ *    the manner of P.1's motherScream): full from its first sample, a raw voice thrown up from
+ *    ~640 Hz, breaking higher, then strangled as she is emptied: it drops and gutters out. 2.7 s.
+ *    With endHit it is the loudest moment of the demo (played `{ scare: true }`: round the
+ *    gameplay ceiling, under the output safety clipper).
+ *  - metalDrop: the end card's music (music.end.metal), a placeholder for the owner's track: a
+ *    hardcore drop at METAL_BPM: a down-tuned (A1) distorted chug in sixteenths with stabs on the
+ *    flat second and the tritone, a double-kick under every chug, a snare blasting the off-beats,
+ *    a crash on the first downbeat and every fourth bar. An eight-bar loop (METAL_LOOP_SEC) that
+ *    starts on its downbeat: the drop is its first sample.
  *
  * Unreal: the rendered WAVs (`npm run audio:placeholders`) are the SoundWave sources.
  */
@@ -31,6 +43,9 @@ export const CHASE_FOLEY_LEVELS = {
   heartSlow: [-22, 'M', -8],
   eaterHum: [-26, 'S', -10],
   soulStatic: [-28, 'S', -12],
+  endHit: [-8.5, 'M', -3],
+  leahScream: [-9, 'M', -3.5],
+  metalDrop: [-13, 'S', -4],
 } as const satisfies Record<string, ChaseFoleyLevel>;
 
 export type ChaseFoleyName = keyof typeof CHASE_FOLEY_LEVELS;
@@ -38,8 +53,11 @@ export type ChaseFoleyName = keyof typeof CHASE_FOLEY_LEVELS;
 /** The loops' lengths (s): unique, >= 6 s (never audibly repeating). */
 export const HUM_LOOP_SEC = 7.3;
 export const SOUL_LOOP_SEC = 6.7;
+/** The end card's drop: its tempo and its loop (eight bars of 4/4). */
+export const METAL_BPM = 200;
+export const METAL_LOOP_SEC = (8 * 4 * 60) / METAL_BPM;
 
-const SEEDS: Record<ChaseFoleyName, number> = { yankHit: 0x2701, wetTear: 0x2702, riseWhine: 0x2703, heartSlow: 0x2704, eaterHum: 0x2705, soulStatic: 0x2706 };
+const SEEDS: Record<ChaseFoleyName, number> = { yankHit: 0x2701, wetTear: 0x2702, riseWhine: 0x2703, heartSlow: 0x2704, eaterHum: 0x2705, soulStatic: 0x2706, endHit: 0x2707, leahScream: 0x2708, metalDrop: 0x2709 };
 
 /** Render a chase synth by name (mono, `sr` Hz), or null for a name that is not one. */
 export function synthChase(name: string, sr: number): Float32Array<ArrayBuffer> | null {
@@ -190,4 +208,135 @@ const soulStatic: Render = (sr, r) =>
     }
   });
 
-const RENDER: Record<ChaseFoleyName, Render> = { yankHit, wetTear, riseWhine, heartSlow, eaterHum, soulStatic };
+const smooth = (a: number, b: number, t: number) => {
+  const u = Math.min(1, Math.max(0, (t - a) / (b - a)));
+  return u * u * (3 - 2 * u);
+};
+
+const endHit: Render = (sr, r) => {
+  const out = new Float32Array(len(sr, 1.8));
+  const N = out.length;
+  // struck metal: a slab's modes rung by the hit, long
+  const exc = new Float32Array(N);
+  addPulse(exc, sr, 0.004, 0.0016, 2.4);
+  addTick(exc, sr, r, 0.005, 0.003, 1.2);
+  const slab = new ModeBank([[146, 0.5, 1], [233, 0.42, 0.8], [411, 0.3, 0.6], [742, 0.2, 0.4], [1310, 0.12, 0.25], [2380, 0.07, 0.12]], sr);
+  const crack = new Biquad('lowpass', sr, 3400, 0.7);
+  const air = new Biquad('highpass', sr, 2600, 0.7);
+  let ph = 0;
+  for (let i = 0; i < N; i++) {
+    const t = i / sr;
+    // the sub: 95 Hz falling to 34, a long decay
+    const f = 34 + 61 * Math.exp(-t / 0.09);
+    ph += f / sr;
+    const sub = Math.sin(TWO_PI * ph) * Math.min(1, t / 0.002) * Math.exp(-t / 0.55);
+    const n = r() * 2 - 1;
+    const burst = crack.run(n) * Math.exp(-t / 0.06) * 1.1 + air.run(n) * Math.exp(-t / 0.22) * 0.3;
+    out[i] = softClip(sub * 1.5 + slab.run(exc[i]) * 0.9 + burst, 1.8);
+  }
+  return fadeEnds(out, sr, 0.0005, 0.3) as Float32Array<ArrayBuffer>;
+};
+
+const leahScream: Render = (sr, r) => {
+  const out = new Float32Array(len(sr, 2.7));
+  const N = out.length;
+  // full from the cut; breaks upward at 0.9 s; strangled from 1.7 s, guttering out
+  const amp = (t: number) => Math.min(1, t / 0.012) * (1 - 0.55 * smooth(1.7, 2.1, t)) * (1 - smooth(2.2, 2.65, t));
+  const f0 = (t: number) => 640 + 130 * smooth(0, 0.25, t) + 170 * smooth(0.85, 0.95, t) - 80 * smooth(1.2, 1.7, t) - 420 * smooth(1.7, 2.5, t)
+    + (6 + 22 * smooth(0.9, 1.8, t)) * Math.sin(TWO_PI * 6.7 * t);
+  const rough = (t: number) => 0.1 + 0.25 * smooth(0.85, 1.0, t) + 0.5 * smooth(1.7, 2.3, t);
+  const f1 = new Biquad('bandpass', sr, 900, 3.5);
+  const f2 = new Biquad('bandpass', sr, 1450, 5);
+  const f3 = new Biquad('bandpass', sr, 3100, 7);
+  const jit = new Drift(r, 42, sr);
+  // the gutter at the end: glottal stops under the squeezed voice
+  const exc = new Float32Array(N);
+  for (let t = 1.85; t < 2.6; t += 0.05 + 0.05 * r()) addTick(exc, sr, r, t, 0.002, 0.6 * (1 - smooth(2.2, 2.6, t)));
+  const throat = new ModeBank([[260, 0.02, 1], [560, 0.012, 0.6]], sr);
+  let ph = 0;
+  for (let i = 0; i < N; i++) {
+    const t = i / sr;
+    const ro = rough(t);
+    ph += (f0(t) * (1 + ro * 0.5 * (jit.next() - 0.5))) / sr;
+    if (ph >= 1) ph -= 1;
+    const src = (2 * ph - 1) * 0.8 + (r() * 2 - 1) * (0.2 + 0.5 * ro);
+    out[i] = softClip((f1.run(src) + f2.run(src) * 0.65 + f3.run(src) * 0.35) * amp(t), 2.6) + throat.run(exc[i]) * 0.5;
+  }
+  return fadeEnds(out, sr, 0.0005, 0.05) as Float32Array<ArrayBuffer>;
+};
+
+/** One bar of the drop in sixteenths: 0 rest, 1 a chug on the root, 2 the flat second, 3 the tritone, 4 an open chord left ringing. */
+const METAL_BARS: readonly (readonly number[])[] = [
+  [4, 0, 1, 1, 0, 1, 1, 0, 1, 1, 0, 1, 2, 0, 2, 0],
+  [1, 1, 0, 1, 1, 0, 1, 1, 0, 1, 1, 1, 3, 0, 3, 3],
+  [1, 0, 1, 1, 0, 1, 1, 0, 1, 1, 0, 1, 2, 0, 2, 0],
+  [1, 1, 1, 1, 3, 3, 3, 3, 2, 2, 2, 2, 4, 0, 0, 0],
+];
+const METAL_ROOTS = [55, 55, 58.27, 77.78, 55] as const;
+
+const metalDrop: Render = (sr, r) =>
+  seamless(sr, METAL_LOOP_SEC, 0.3, (out) => {
+    const N = out.length;
+    const six = 60 / METAL_BPM / 4;
+    const total = N / sr;
+    // the guitars: three detuned saws on the root, the fifth and the octave into hard clipping, a cabinet after
+    const gtr = new Float32Array(N);
+    const cabLp = new Biquad('lowpass', sr, 3600, 0.9);
+    const cabHp = new Biquad('highpass', sr, 75, 0.7);
+    const mid = new Biquad('bandpass', sr, 1500, 1.1);
+    const ph = [0, 0, 0, 0];
+    const drums = new Float32Array(N);
+    const snBp = new Biquad('bandpass', sr, 2100, 0.8);
+    const snare = new Float32Array(N);
+    const crHp = new Biquad('highpass', sr, 4200, 0.7);
+    const crash = new Float32Array(N);
+    const kick = (at: number, a: number) => {
+      const s0 = Math.round(at * sr);
+      let p = 0;
+      for (let i = 0; i < Math.round(0.09 * sr) && s0 + i < N; i++) {
+        const t = i / sr;
+        p += (46 + 110 * Math.exp(-t / 0.012)) / sr;
+        drums[s0 + i] += a * Math.sin(TWO_PI * p) * Math.exp(-t / 0.035) + (i < sr * 0.002 ? a * 0.5 * (r() * 2 - 1) : 0);
+      }
+    };
+    for (let k = 0; k * six < total; k++) {
+      const bar = Math.floor(k / 16);
+      const step = METAL_BARS[bar % 4][k % 16];
+      const at = k * six;
+      // the snare blasts the off-beat eighths; the kick doubles every chug
+      if (k % 4 === 2) {
+        const s0 = Math.round(at * sr);
+        for (let i = 0; i < Math.round(0.12 * sr) && s0 + i < N; i++) snare[s0 + i] += (r() * 2 - 1) * Math.exp(-i / (sr * 0.03)) * 0.9 + Math.sin((TWO_PI * 196 * i) / sr) * Math.exp(-i / (sr * 0.02)) * 0.5;
+      }
+      if (step) kick(at, 0.95);
+      else if (k % 2 === 0) kick(at, 0.55);
+      if (k % 64 === 0) {
+        const s0 = Math.round(at * sr);
+        for (let i = 0; i < Math.round(1.6 * sr) && s0 + i < N; i++) crash[s0 + i] += (r() * 2 - 1) * Math.exp(-i / (sr * 0.45)) * (k === 0 ? 1 : 0.7);
+      }
+      if (!step) continue;
+      const f = METAL_ROOTS[step];
+      const ring = step === 4 ? six * 3.6 : six * 0.78;
+      const s0 = Math.round(at * sr);
+      for (let i = 0; i < Math.round(ring * sr) && s0 + i < N; i++) {
+        const t = i / sr;
+        const fr = [f, f * 1.4983, f * 2.003, f * 0.5];
+        let x = 0;
+        for (let j = 0; j < 4; j++) {
+          ph[j] += fr[j] / sr;
+          if (ph[j] >= 1) ph[j] -= 1;
+          x += (2 * ph[j] - 1) * (j === 3 ? 0.5 : j === 1 ? 0.6 : 0.8);
+        }
+        // a palm mute: a fast pick attack, choked; the open chord left to ring
+        const e = Math.min(1, t / 0.002) * (step === 4 ? Math.exp(-t / 0.5) : Math.exp(-t / 0.07) * (1 - smooth(ring * 0.75, ring, t)));
+        gtr[s0 + i] += x * e;
+      }
+    }
+    for (let i = 0; i < N; i++) {
+      const g = softClip(gtr[i] * 6, 3.2);
+      const cab = cabHp.run(cabLp.run(g));
+      out[i] = softClip(cab * 0.55 + mid.run(g) * 0.12 + drums[i] * 0.95 + snBp.run(snare[i]) * 0.5 + crHp.run(crash[i]) * 0.3, 1.4);
+    }
+  });
+
+const RENDER: Record<ChaseFoleyName, Render> = { yankHit, wetTear, riseWhine, heartSlow, eaterHum, soulStatic, endHit, leahScream, metalDrop };

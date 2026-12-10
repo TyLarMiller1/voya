@@ -18,7 +18,22 @@ export const INTERACT_LOOK_DOT = 0.97;
 export const INTERACT_HOLD_DOT = 0.955;
 /** Radians (about 1.5 degrees) a rival must be nearer the view's centre than the focused item. */
 export const INTERACT_SWITCH_MARGIN = 0.026;
+/**
+ * Up close the cone is too tight to be fair: pressed against a door, its handle is 50 degrees
+ * under a level look, and 14 degrees is a 9 cm circle at arm's length (the owner's Phase 8 note:
+ * "get too close to a door and you can't open it"). So an item is also in view when the view ray
+ * passes within its `radius` (its rough size, scenes.json) of its aim point: the cone widens to
+ * the angle that radius subtends from the eye, asin(radius / distance), never past
+ * INTERACT_NEAR_MAX_DEG off the view's centre (she still has to face it). From a step back the
+ * subtended angle is under the cone's 14 degrees and nothing changes. An item in the cone proper
+ * always beats one that is only in view by this rule, so a small thing aimed at (a lock on the
+ * door) is never taken over by the big thing behind it (the door).
+ */
+export const INTERACT_NEAR_MAX_DEG = 60;
 const LOOK_ANGLE = Math.acos(INTERACT_LOOK_DOT);
+const NEAR_MAX = (INTERACT_NEAR_MAX_DEG * Math.PI) / 180;
+/** Near-rule candidates rank just inside the cone's edge, in the order of their own angles. */
+const NEAR_RANK = LOOK_ANGLE - 1e-3;
 const HOLD_ANGLE = Math.acos(INTERACT_HOLD_DOT);
 
 /** What can block the view of an item: CollisionWorld (scene colliders), or a fake in tests. */
@@ -66,9 +81,12 @@ const USE = { id: '' };
  *   the item's centre hides it: no examining through walls or closed doors.
  *   `radius` (the object's rough size) keeps its own collider, or the crate
  *   it sits on, from hiding it.
- * - A tall item (`height`, scenes.json: 2.7's lot wall) is a vertical span from `pos` up: the cone
+ * - A tall item (`height`, scenes.json: 2.7's lot wall, every door) is a vertical span from `pos` up: the cone
  *   aims at the point of the span level with the view ray, so it prompts looking level pressed
  *   against it and looking down from a step back alike.
+ * - Up close an item is in view when the view ray passes within its `radius` of that aim point
+ *   (INTERACT_NEAR_MAX_DEG): a door opens from right up against it, looking at the door and not
+ *   only at its handle. Unreal: a sphere overlap of that radius on the interaction trace.
  * - The prompt's key is the key bound to Interact right now
  *   (settings.binding('interact')), or the pad button (ui.json
  *   controls.pad.interact) when the gamepad was used last. It is rewritten
@@ -164,7 +182,16 @@ export class InteractionSystem implements System {
       if (d > INTERACT_RANGE || d < 1e-4) continue;
       const raw = Math.acos(Math.min(1, _to.dot(fwd) / d));
       // the focused item counts a margin nearer, and its cone is a little wider (HOLD_ANGLE)
-      const ang = def === current ? (raw <= HOLD_ANGLE ? Math.min(raw - INTERACT_SWITCH_MARGIN, LOOK_ANGLE - 1e-6) : raw) : raw;
+      let ang = def === current ? (raw <= HOLD_ANGLE ? Math.min(raw - INTERACT_SWITCH_MARGIN, LOOK_ANGLE - 1e-6) : raw) : raw;
+      // up close: in view when the ray passes within `radius` of the aim point (see INTERACT_NEAR_MAX_DEG)
+      if (ang >= LOOK_ANGLE) {
+        const r = def.radius || 0;
+        if (r > 0) {
+          const near = Math.min(NEAR_MAX, r >= d ? NEAR_MAX : Math.asin(r / d));
+          // the focused item holds a little past its edge, like the cone's own hysteresis
+          if (raw <= (def === current ? near + (HOLD_ANGLE - LOOK_ANGLE) : near)) ang = NEAR_RANK + raw * 1e-4 - (def === current ? 2e-4 : 0);
+        }
+      }
       if (ang >= bestAng || (flags && !flags.test(def.if))) continue;
       // line of sight, only for a candidate that would win
       const clear = d - Math.max(0, def.radius || 0);

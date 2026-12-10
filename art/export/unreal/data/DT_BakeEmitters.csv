@@ -18,33 +18,34 @@ test_room__default__window_street,scene,test_room,default,13,window_street,"(X=-
 2_6__default__hb_south,scene,2_6,default,2,hb_south,"(X=220,Y=2295,Z=540)",760,"(R=0.78,G=0.43,B=0.16)",0.25,False,"(X=0,Y=0,Z=0)",1.9,"the south high-bay over the south walkway, guard_south's beat (baked only)"
 2_6__default__hb_lockers,scene,2_6,default,3,hb_lockers,"(X=2100,Y=100,Z=540)",720,"(R=0.34,G=0.5,B=0.46)",0.3,False,"(X=0,Y=0,Z=0)",1.9,a cold fluorescent-white fitting over the pallets by the locker room: the one cold high-bay
 2_6__default__bay_lamp,scene,2_6,default,4,bay_lamp,"(X=600,Y=3750,Z=440)",700,"(R=1.25,G=0.78,B=0.38)",0.15,True,"(X=0,Y=-0.45,Z=-0.89)",1.6,the loading bay's wall lamp: the one warm pool on the concrete where Peter's phone lies (light bay_lamp)
-2_6__default__desk_lamp,scene,2_6,default,5,desk_lamp,"(X=2550,Y=3490,Z=110)",260,"(R=1.6,G=0.95,B=0.45)",0.2,False,"(X=0,Y=0,Z=0)",1.6,the shipping office's desk lamp on the manifests (light desk_lamp)
-2_6__default__exit_door,scene,2_6,default,6,exit_door,"(X=25,Y=0,Z=245)",260,"(R=0.08,G=0.36,B=0.16)",0.3,False,"(X=0,Y=0,Z=0)",1.8,the EXIT sign's green over the side door
-2_6__default__exit_bay,scene,2_6,default,7,exit_bay,"(X=600,Y=3775,Z=530)",240,"(R=0.07,G=0.3,B=0.13)",0.3,False,"(X=0,Y=0,Z=0)",1.8,the EXIT sign's green over the bay shutters
-2_6__default__rows_00,scene,2_6,default,8,rows_00,"(X=650,Y=700,Z=190)",320,"(R=0.07,G=0.11,B=0.13)",0.5,False,"(X=0,Y=0,Z=0)",2,
-2_6__default__rows_01,scene,2_6,default,9,rows_01,"(X=1300,Y=700,Z=190)",320,"(R=0.07,G=0.11,B=0.13)",0.5,False,"(X=0,Y=0,Z=0)",2,
-2_6__default__rows_02,scene,2_6,default,10,rows_02,"(X=1950,Y=700,Z=190)",320,"(R=0.07,G=0.11,B=0.13)",0.5,False,"(X=0,Y=0,Z=0)",2,
-2_6__default__rows_03,scene,2_6,default,11,rows_03,"(X=650,Y=990,Z=190)",320,"(R=0.07,G=0.11,B=0.13)",0.5,False,"(X=0,Y=0,Z=0)",2,
-2_6__default__rows_04,scene,2_6,default,12,rows_04,"(X=1300,Y=990,Z=190)",320,"(R=0.07,G=0.11,B=0.13)",0.5,False,"(X=0,Y=0,Z=0)",2,
-2_6__default__rows_05,scene,2_6,default,13,rows_05,"(X=1950,Y=990,Z=190)",320,"(R=0.07,G=0.11,B=0.13)",0.5,False,"(X=0,Y=0,Z=0)",2,
-2_6__default__rows_06,scene,2_6,default,14,rows_06,"(X=650,Y=1280,Z=190)",320,"(R=0.07,G=0.11,B=0.13)",0.5,False,"(X=0,Y=0,Z=0)",2,
-2_6__default__rows_07,scene,2_6,default,15,rows_07,"(X=1300,Y=1280,Z=190)",320,"(R=0.07,G=0.11,B=0.13)",0.5,False,"(X=0,Y=0,Z=0)",2,
-2_6__default__rows_08,scene,2_6,default,16,rows_08,"(X=1950,Y=1280,Z=190)",320,"(R=0.07,G=0.11,B=0.13)",0.5,False,"(X=0,Y=0,Z=0)",2,
-2_6__default__rows_09,scene,2_6,default,17,rows_09,"(X=650,Y=1570,Z=190)",320,"(R=0.07,G=0.11,B=0.13)",0.5,False,"(X=0,Y=0,Z=0)",2,
-2_6__default__rows_10,scene,2_6,default,18,rows_10,"(X=1300,Y=1570,Z=190)",320,"(R=0.07,G=0.11,B=0.13)",0.5,False,"(X=0,Y=0,Z=0)",2,
-2_6__default__rows_11,scene,2_6,default,19,rows_11,"(X=1950,Y=1570,Z=190)",320,"(R=0.07,G=0.11,B=0.13)",0.5,False,"(X=0,Y=0,Z=0)",2,
-2_6__default__rows_12,scene,2_6,default,20,rows_12,"(X=650,Y=1860,Z=190)",320,"(R=0.07,G=0.11,B=0.13)",0.5,False,"(X=0,Y=0,Z=0)",2,
-2_6__default__rows_13,scene,2_6,default,21,rows_13,"(X=1300,Y=1860,Z=190)",320,"(R=0.07,G=0.11,B=0.13)",0.5,False,"(X=0,Y=0,Z=0)",2,
-2_6__default__rows_14,scene,2_6,default,22,rows_14,"(X=1950,Y=1860,Z=190)",320,"(R=0.07,G=0.11,B=0.13)",0.5,False,"(X=0,Y=0,Z=0)",2,
-2_6__default__rows_15,scene,2_6,default,23,rows_15,"(X=650,Y=2150,Z=190)",320,"(R=0.07,G=0.11,B=0.13)",0.5,False,"(X=0,Y=0,Z=0)",2,
-2_6__default__rows_16,scene,2_6,default,24,rows_16,"(X=1300,Y=2150,Z=190)",320,"(R=0.07,G=0.11,B=0.13)",0.5,False,"(X=0,Y=0,Z=0)",2,
-2_6__default__rows_17,scene,2_6,default,25,rows_17,"(X=1950,Y=2150,Z=190)",320,"(R=0.07,G=0.11,B=0.13)",0.5,False,"(X=0,Y=0,Z=0)",2,
-2_6__default__rows_18,scene,2_6,default,26,rows_18,"(X=650,Y=2440,Z=190)",320,"(R=0.07,G=0.11,B=0.13)",0.5,False,"(X=0,Y=0,Z=0)",2,
-2_6__default__rows_19,scene,2_6,default,27,rows_19,"(X=1300,Y=2440,Z=190)",320,"(R=0.07,G=0.11,B=0.13)",0.5,False,"(X=0,Y=0,Z=0)",2,
-2_6__default__rows_20,scene,2_6,default,28,rows_20,"(X=1950,Y=2440,Z=190)",320,"(R=0.07,G=0.11,B=0.13)",0.5,False,"(X=0,Y=0,Z=0)",2,
-2_6__default__rows_21,scene,2_6,default,29,rows_21,"(X=650,Y=2730,Z=190)",320,"(R=0.07,G=0.11,B=0.13)",0.5,False,"(X=0,Y=0,Z=0)",2,
-2_6__default__rows_22,scene,2_6,default,30,rows_22,"(X=1300,Y=2730,Z=190)",320,"(R=0.07,G=0.11,B=0.13)",0.5,False,"(X=0,Y=0,Z=0)",2,
-2_6__default__rows_23,scene,2_6,default,31,rows_23,"(X=1950,Y=2730,Z=190)",320,"(R=0.07,G=0.11,B=0.13)",0.5,False,"(X=0,Y=0,Z=0)",2,rows_*: each rail's screens' cold static spill on the suits and the floor around it (the static dies at the pickup; the bake stays: Unreal a dynamic light channel)
+2_6__default__office_door_lamp,scene,2_6,default,5,office_door_lamp,"(X=2145,Y=2930,Z=230)",460,"(R=1.9,G=1.15,B=0.52)",0.35,False,"(X=0,Y=0,Z=0)",1.3,"the bulkhead lamp over the shipping office's door (sets.json depot_nine office_light): the door, its frame and the floor in front of it are the one warm patch on the partition, seen from the hall's far side"
+2_6__default__desk_lamp,scene,2_6,default,6,desk_lamp,"(X=2550,Y=3490,Z=110)",260,"(R=1.6,G=0.95,B=0.45)",0.2,False,"(X=0,Y=0,Z=0)",1.6,the shipping office's desk lamp on the manifests (light desk_lamp)
+2_6__default__exit_door,scene,2_6,default,7,exit_door,"(X=25,Y=0,Z=245)",260,"(R=0.08,G=0.36,B=0.16)",0.3,False,"(X=0,Y=0,Z=0)",1.8,the EXIT sign's green over the side door
+2_6__default__exit_bay,scene,2_6,default,8,exit_bay,"(X=600,Y=3775,Z=530)",240,"(R=0.07,G=0.3,B=0.13)",0.3,False,"(X=0,Y=0,Z=0)",1.8,the EXIT sign's green over the bay shutters
+2_6__default__rows_00,scene,2_6,default,9,rows_00,"(X=650,Y=700,Z=190)",320,"(R=0.07,G=0.11,B=0.13)",0.5,False,"(X=0,Y=0,Z=0)",2,
+2_6__default__rows_01,scene,2_6,default,10,rows_01,"(X=1300,Y=700,Z=190)",320,"(R=0.07,G=0.11,B=0.13)",0.5,False,"(X=0,Y=0,Z=0)",2,
+2_6__default__rows_02,scene,2_6,default,11,rows_02,"(X=1950,Y=700,Z=190)",320,"(R=0.07,G=0.11,B=0.13)",0.5,False,"(X=0,Y=0,Z=0)",2,
+2_6__default__rows_03,scene,2_6,default,12,rows_03,"(X=650,Y=990,Z=190)",320,"(R=0.07,G=0.11,B=0.13)",0.5,False,"(X=0,Y=0,Z=0)",2,
+2_6__default__rows_04,scene,2_6,default,13,rows_04,"(X=1300,Y=990,Z=190)",320,"(R=0.07,G=0.11,B=0.13)",0.5,False,"(X=0,Y=0,Z=0)",2,
+2_6__default__rows_05,scene,2_6,default,14,rows_05,"(X=1950,Y=990,Z=190)",320,"(R=0.07,G=0.11,B=0.13)",0.5,False,"(X=0,Y=0,Z=0)",2,
+2_6__default__rows_06,scene,2_6,default,15,rows_06,"(X=650,Y=1280,Z=190)",320,"(R=0.07,G=0.11,B=0.13)",0.5,False,"(X=0,Y=0,Z=0)",2,
+2_6__default__rows_07,scene,2_6,default,16,rows_07,"(X=1300,Y=1280,Z=190)",320,"(R=0.07,G=0.11,B=0.13)",0.5,False,"(X=0,Y=0,Z=0)",2,
+2_6__default__rows_08,scene,2_6,default,17,rows_08,"(X=1950,Y=1280,Z=190)",320,"(R=0.07,G=0.11,B=0.13)",0.5,False,"(X=0,Y=0,Z=0)",2,
+2_6__default__rows_09,scene,2_6,default,18,rows_09,"(X=650,Y=1570,Z=190)",320,"(R=0.07,G=0.11,B=0.13)",0.5,False,"(X=0,Y=0,Z=0)",2,
+2_6__default__rows_10,scene,2_6,default,19,rows_10,"(X=1300,Y=1570,Z=190)",320,"(R=0.07,G=0.11,B=0.13)",0.5,False,"(X=0,Y=0,Z=0)",2,
+2_6__default__rows_11,scene,2_6,default,20,rows_11,"(X=1950,Y=1570,Z=190)",320,"(R=0.07,G=0.11,B=0.13)",0.5,False,"(X=0,Y=0,Z=0)",2,
+2_6__default__rows_12,scene,2_6,default,21,rows_12,"(X=650,Y=1860,Z=190)",320,"(R=0.07,G=0.11,B=0.13)",0.5,False,"(X=0,Y=0,Z=0)",2,
+2_6__default__rows_13,scene,2_6,default,22,rows_13,"(X=1300,Y=1860,Z=190)",320,"(R=0.07,G=0.11,B=0.13)",0.5,False,"(X=0,Y=0,Z=0)",2,
+2_6__default__rows_14,scene,2_6,default,23,rows_14,"(X=1950,Y=1860,Z=190)",320,"(R=0.07,G=0.11,B=0.13)",0.5,False,"(X=0,Y=0,Z=0)",2,
+2_6__default__rows_15,scene,2_6,default,24,rows_15,"(X=650,Y=2150,Z=190)",320,"(R=0.07,G=0.11,B=0.13)",0.5,False,"(X=0,Y=0,Z=0)",2,
+2_6__default__rows_16,scene,2_6,default,25,rows_16,"(X=1300,Y=2150,Z=190)",320,"(R=0.07,G=0.11,B=0.13)",0.5,False,"(X=0,Y=0,Z=0)",2,
+2_6__default__rows_17,scene,2_6,default,26,rows_17,"(X=1950,Y=2150,Z=190)",320,"(R=0.07,G=0.11,B=0.13)",0.5,False,"(X=0,Y=0,Z=0)",2,
+2_6__default__rows_18,scene,2_6,default,27,rows_18,"(X=650,Y=2440,Z=190)",320,"(R=0.07,G=0.11,B=0.13)",0.5,False,"(X=0,Y=0,Z=0)",2,
+2_6__default__rows_19,scene,2_6,default,28,rows_19,"(X=1300,Y=2440,Z=190)",320,"(R=0.07,G=0.11,B=0.13)",0.5,False,"(X=0,Y=0,Z=0)",2,
+2_6__default__rows_20,scene,2_6,default,29,rows_20,"(X=1950,Y=2440,Z=190)",320,"(R=0.07,G=0.11,B=0.13)",0.5,False,"(X=0,Y=0,Z=0)",2,
+2_6__default__rows_21,scene,2_6,default,30,rows_21,"(X=650,Y=2730,Z=190)",320,"(R=0.07,G=0.11,B=0.13)",0.5,False,"(X=0,Y=0,Z=0)",2,
+2_6__default__rows_22,scene,2_6,default,31,rows_22,"(X=1300,Y=2730,Z=190)",320,"(R=0.07,G=0.11,B=0.13)",0.5,False,"(X=0,Y=0,Z=0)",2,
+2_6__default__rows_23,scene,2_6,default,32,rows_23,"(X=1950,Y=2730,Z=190)",320,"(R=0.07,G=0.11,B=0.13)",0.5,False,"(X=0,Y=0,Z=0)",2,rows_*: each rail's screens' cold static spill on the suits and the floor around it (the static dies at the pickup; the bake stays: Unreal a dynamic light channel)
 flat__night__table_pool,set,flat,night,0,table_pool,"(X=-38,Y=-172,Z=95)",90,"(R=2.6,G=1.2,B=0.34)",0.2,False,"(X=0,Y=0,Z=0)",1.6,"the dinner table's two candles: a tight warm pool, then a low wash over the room's west half"
 flat__night__table_wash,set,flat,night,1,table_wash,"(X=-38,Y=-172,Z=100)",230,"(R=0.24,G=0.1,B=0.03)",0.35,False,"(X=0,Y=0,Z=0)",1.8,
 flat__night__kitchen,set,flat,night,2,kitchen,"(X=80,Y=-250,Z=102)",140,"(R=1.4,G=0.64,B=0.18)",0.2,False,"(X=0,Y=0,Z=0)",1.6,the kitchen candle against the splashback
@@ -105,6 +106,9 @@ chase_route__night__flood_e,set,chase_route,night,1,flood_e,"(X=5230,Y=3320,Z=40
 chase_route__night__okoye_doorway,set,chase_route,night,2,okoye_doorway,"(X=5260,Y=3285,Z=130)",450,"(R=0.95,G=0.66,B=0.34)",0.3,False,"(X=0,Y=0,Z=0)",1.8,
 chase_route__night__okoye_vestibule,set,chase_route,night,3,okoye_vestibule,"(X=5445,Y=3315,Z=150)",340,"(R=3.4,G=2.1,B=0.95)",0.2,True,"(X=0.287,Y=-0.958,Z=0)",0.8,
 chase_route__night__cordon_beacons,set,chase_route,night,4,cordon_beacons,"(X=-2450,Y=1900,Z=140)",700,"(R=0.22,G=0.32,B=0.85)",0.3,False,"(X=0,Y=0,Z=0)",1.6,
+chase_route__night__pool_chase_gap,set,chase_route,night,5,pool_chase_gap,"(X=-3045,Y=1245,Z=520)",1050,"(R=1.785,G=0.952,B=0.34)",0.3,False,"(X=0,Y=0,Z=0)",1.3,"chase_gap_lamp's sodium on the footway, the cut fence and its peeled flap, and over the fence onto the lot's slabs"
+chase_route__night__vault_notch,set,chase_route,night,6,vault_notch,"(X=-3450,Y=1520,Z=160)",260,"(R=1.25,G=0.7,B=0.26)",0.4,True,"(X=0,Y=1,Z=0)",1.1,the gap lamp's light on the lot wall's notch and the cones at its foot: the vault
+chase_route__night__cutler_shut,set,chase_route,night,7,cutler_shut,"(X=-2450,Y=-350,Z=260)",800,"(R=0.62,G=0.34,B=0.13)",0.4,True,"(X=0,Y=-1,Z=0)",1,the street's sodium on the hoarding across Cutler west of her street
 curfew_route__night__pool_lamp_4_8,set,curfew_route,night,0,pool_lamp_4_8,"(X=-800,Y=195,Z=520)",932,"(R=0.881,G=0.47,B=0.168)",0.25,False,"(X=0,Y=0,Z=0)",1.99,
 curfew_route__night__pool_lamp_4_6,set,curfew_route,night,1,pool_lamp_4_6,"(X=600,Y=195,Z=520)",948,"(R=0.865,G=0.461,B=0.165)",0.25,False,"(X=0,Y=0,Z=0)",1.67,
 curfew_route__night__pool_lamp_4_20,set,curfew_route,night,2,pool_lamp_4_20,"(X=2000,Y=195,Z=520)",1061,"(R=1.041,G=0.555,B=0.198)",0.25,False,"(X=0,Y=0,Z=0)",1.67,

@@ -52,6 +52,7 @@
       "crouchMode": "CROUCH",
       "cameraMotion": "CAMERA MOTION",
       "reduceFlashing": "REDUCE FLASHING",
+      "objectiveShown": "OBJECTIVE ON SCREEN",
       "subtitles": "SUBTITLES",
       "subtitleSize": "SUBTITLE SIZE",
       "subtitleBackground": "SUBTITLE BACKING",
@@ -289,7 +290,7 @@
     "interact": "INTERACT",
     "phone": "PHONE",
     "suit": "SUIT / DAMPENER",
-    "objective": "SHOW OBJECTIVE"
+    "objective": "OBJECTIVE ON/OFF"
   },
   "boot": {
     "loading": "LOADING…",
@@ -379,6 +380,14 @@
         { "actions": ["suit"], "label": "BURN DAMPENER", "pad": "{button}" }
       ],
       "text": "It can't see you while it shrieks.",
+      "seconds": 6
+    },
+    "chase_gap": {
+      "text": "The fence is cut under the lamp. Squeeze through.",
+      "seconds": 6
+    },
+    "chase_vault": {
+      "text": "Run at the low wall to climb over it.",
       "seconds": 6
     }
   }

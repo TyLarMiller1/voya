@@ -1342,5 +1342,29 @@
     "ConditionRow": "",
     "ActionCount": 1,
     "OnExitCount": 0
+  },
+  {
+    "Name": "2_7__2_7_gap",
+    "Scene": "2_7",
+    "Id": "2_7_gap",
+    "Shape": "box",
+    "Location": {
+      "X": -2450,
+      "Y": 650,
+      "Z": 120
+    },
+    "BoxExtent": {
+      "X": 650,
+      "Y": 850,
+      "Z": 120
+    },
+    "After": 0,
+    "Once": true,
+    "Condition": "",
+    "Actions": "[{\"do\":\"emit\",\"event\":\"2_7.gap\"}]",
+    "OnExit": "",
+    "ConditionRow": "",
+    "ActionCount": 1,
+    "OnExitCount": 0
   }
 ]

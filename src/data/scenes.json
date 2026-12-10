@@ -465,7 +465,7 @@
             1.0,
             1.5
           ],
-          "radius": 0.6,
+          "radius": 0.6, "height": 0.8,
           "prompt": "Locked",
           "sound": "sfx.door.locked"
         },
@@ -496,7 +496,7 @@
         {
           "id": "test_chase_door",
           "pos": [0, 1.1, -17.9],
-          "radius": 0.55,
+          "radius": 0.55, "height": 0.7,
           "prompt": "Pry the boards",
           "sound": "sfx.fuse.switch",
           "actions": [
@@ -515,7 +515,7 @@
         {
           "id": "test_chase_exit",
           "pos": [39.95, 1.1, 6],
-          "radius": 0.45,
+          "radius": 0.45, "height": 0.7,
           "prompt": "Go back through",
           "sound": "sfx.fuse.switch",
           "actions": [
@@ -1127,7 +1127,7 @@
           "id": "1_1_door",
           "at": "apt_door",
           "offset": [-0.59, 1.25, -0.08],
-          "radius": 0.2,
+          "radius": 0.4, "height": 0.5,
           "prompt": "Unlock the door",
           "if": { "all": [{ "flag": "1_1_suit_taken" }, { "flag": "1_1_locks_done" }, { "flag": "1_1_tv_spoke" }] },
           "actions": [{ "do": "emit", "event": "1_1.leave" }]
@@ -1646,7 +1646,7 @@
         {
           "id": "1_2_back_door",
           "pos": [2.05, 1.05, -3.42],
-          "radius": 0.35,
+          "radius": 0.4, "height": 0.75,
           "prompt": "Open",
           "sound": "sfx.door.locked",
           "if": { "not": { "flag": "1_2_repairing" } }
@@ -2352,7 +2352,7 @@
             -0.5,
             0.0
           ],
-          "radius": 0.6,
+          "radius": 0.6, "height": 0.7,
           "prompt": "Unlock the door",
           "arms": "A_LeahArms_TurnLock",
           "sound": "sfx.1_3.keys",
@@ -3183,7 +3183,7 @@
             1.15,
             -3.05
           ],
-          "radius": 0.45,
+          "radius": 0.45, "height": 0.65,
           "prompt": "Step outside",
           "if": {"all": [{"flag": "1_4_squash_set"}, {"not": {"flag": "1_4_leaving"}}]},
           "actions": [
@@ -3476,9 +3476,9 @@
             "steamKettle": {"value": 1, "unit": "ratio", "note": "the kettle's steam at the boil"},
             "steamMug": {"value": 0.45, "unit": "ratio", "note": "the tea's steam"},
             "windowLeanFov": {
-              "value": 32,
+              "value": 54,
               "unit": "deg",
-              "note": "at the window looking down at the street she leans in: the view eases to this vertical FOV (65 her own), so the figure in the road reads (FEEL p4r3 #1: at 52 it was 2.5 px tall at 320x240)"
+              "note": "at the window looking down at the street she leans in: the view eases to this vertical FOV (65 her own): a lean, not a zoom (the owner, Phase 8: 32 zoomed too much; it was set for the 320x240 picture, and at the display's resolution the figure in the road reads without it)"
             },
             "windowLeanDolly": {
               "value": 0.3,
@@ -3531,7 +3531,8 @@
             "fridgeStop": {"value": 2.2, "unit": "s", "note": "after she sees it the fridge's compressor cuts out: the room goes quieter"},
             "figureScreenGain": {"value": 1.5, "unit": "ratio", "note": "the figure's chest and back static, its own bright copy: a lit box in the lamp's pool that reads from three floors up (FEEL p4r1 #2)"},
             "figureFrameRate": {"value": 1.6, "unit": "hz", "note": "leaning in on the figure, how fast her look eases to frame it (street_look) in the upper middle of the view (1/s of the remaining angle; never a lock)"},
-            "figureFrameDeg": {"value": 17, "unit": "deg", "note": "the framing eases her look only while her view is within this of street_look: about half the leaned-in view (windowLeanFov 32), so whenever the figure is in the picture"}
+            "figureFrameDeg": {"value": 17, "unit": "deg", "note": "the framing eases her look only while her view is within this of street_look: about half the leaned-in view, so whenever the figure is in the picture"},
+            "figureLingerHold": {"value": 2.2, "unit": "s", "note": "the call over before she looked out (the call no longer waits on the window: Phase 8): the figure stays in the road, the objective names the window, and once she has seen it (windowSeenHold) it is held this long before the lamp stutters and it is gone"}
         },
         "title": "The Two A.M. Call",
         "module": "twoAmCall",
@@ -3585,7 +3586,7 @@
             "apt_kettle": {"pos": [2.85, 1.0, -0.9], "note": "the kettle baked into the kitchenette (SM_Apt_Kitchenette): its switch, its boil and its steam"},
             "apt_kettle_led": {"pos": [2.769, 0.935, -0.9], "yaw": -90, "note": "the kettle's power LED on the base's room side (on while it heats)"},
             "street_look": {"pos": [1.3, -7.55, -10.6], "note": "where her look settles leaning in at the glass once the figure is out there (just above its feet, in the road: twoAmCall frameFigure eases her pitch to it within figureFrameDeg), so it stands in the upper middle of the view, clear of the subtitle band (FEEL p4r9 #4: aimed at the lamp's pool on the far pavement it stood bottom-centre under the plates); before it is there the window's look target"},
-            "figure": {"pos": [1.3, -8, -10.6], "face": [-0.3, -2.5], "model": "model.figure", "note": "the suited figure in the middle of the empty road below her window, standing on the street lamp's long reflection in the wet asphalt (sets.json apartment glow street_wet), face up at her window (shown unseen in the call's second half, gone when it ends); a dark shape on the light with its chest screen the brightest cold thing in the street: leaning in at the glass (windowLeanFov 32, the lean to windowLeanGap short of the pane) it stands about 40 px tall at 320x240 (FEEL p4r3 #1: on the far pavement it was 2.5 px)"}
+            "figure": {"pos": [1.3, -8, -10.6], "face": [-0.3, -2.5], "model": "model.figure", "note": "the suited figure in the middle of the empty road below her window, standing on the street lamp's long reflection in the wet asphalt (sets.json apartment glow street_wet), face up at her window (shown unseen in the call's second half, gone when it ends); a dark shape on the light with its chest screen the brightest cold thing in the street: leaning in at the glass (windowLeanFov, the lean to windowLeanGap short of the pane) it stands about 40 px tall at 320x240 (FEEL p4r3 #1: on the far pavement it was 2.5 px)"}
         },
         "objective": null,
         "fadeIn": 0,
@@ -3617,9 +3618,9 @@
             "steamKettle": {"value": 1, "unit": "ratio", "note": "the kettle's steam at the boil"},
             "steamMug": {"value": 0.45, "unit": "ratio", "note": "the tea's steam"},
             "windowLeanFov": {
-              "value": 52,
+              "value": 58,
               "unit": "deg",
-              "note": "at the window looking down at the street she leans in: the view eases to this vertical FOV (65 her own), so the pavement under the lamp reads"
+              "note": "at the window looking down at the street she leans in: the view eases to this vertical FOV (65 her own), a lean, not a zoom (Phase 8: 52 before)"
             },
             "windowLeanDolly": {
               "value": 0.3,
@@ -6427,7 +6428,7 @@
         }
       },
       "interactables": [
-        {"id": "2_5_door", "pos": [1.45, 1.15, 2.3], "radius": 0.3, "prompt": "Open", "if": {"all": [{"flag": "2_5_tin_left"}, {"not": {"flag": "2_5_door_open"}}]}, "actions": [{"do": "flag", "key": "2_5_door_open", "value": true}, {"do": "emit", "event": "2_5.open"}]},
+        {"id": "2_5_door", "pos": [1.45, 1.15, 2.3], "radius": 0.4, "height": 0.65, "prompt": "Open", "if": {"all": [{"flag": "2_5_tin_left"}, {"not": {"flag": "2_5_door_open"}}]}, "actions": [{"do": "flag", "key": "2_5_door_open", "value": true}, {"do": "emit", "event": "2_5.open"}]},
         {"id": "2_5_tin", "at": "lunch_tin", "offset": [0, 0.06, 0], "radius": 0.15, "prompt": "Look", "if": {"all": [{"flag": "2_5_door_open"}, {"not": {"flag": "2_5_tin_seen"}}]}, "actions": [{"do": "flag", "key": "2_5_tin_seen", "value": true}, {"do": "emit", "event": "2_5.tin"}]}
       ],
       "tuning": {
@@ -6948,6 +6949,15 @@
           "note": "the loading bay's wall lamp: the one warm pool on the concrete where Peter's phone lies (light bay_lamp)"
         },
         {
+          "id": "office_door_lamp",
+          "pos": [29.3, 2.3, -21.45],
+          "radius": 4.6,
+          "color": [1.9, 1.15, 0.52],
+          "wrap": 0.35,
+          "pow": 1.3,
+          "note": "the bulkhead lamp over the shipping office's door (sets.json depot_nine office_light): the door, its frame and the floor in front of it are the one warm patch on the partition, seen from the hall's far side"
+        },
+        {
           "id": "desk_lamp",
           "pos": [
             34.9,
@@ -7456,6 +7466,17 @@
           "note": "the cold high-bay's pool by the locker room"
         },
         {
+          "id": "office_door_pool",
+          "color": "#ffb066",
+          "opacity": 0.34,
+          "falloff": "radial",
+          "fogFloor": 0.3,
+          "quads": [
+            {"size": [3.4, 3.2], "pos": [28.75, 0.014, -21.45], "rx": -90}
+          ],
+          "note": "the office door lamp on the concrete in front of it: the way to the manifests reads from across the hall"
+        },
+        {
           "id": "bay_pool",
           "color": "#ffb066",
           "opacity": 0.3,
@@ -7479,7 +7500,7 @@
         },
         {
           "id": "phone_glow",
-          "color": "#b4e08c",
+          "color": "#cfe0ff",
           "opacity": 0.4,
           "falloff": "radial",
           "fogFloor": 0.3,
@@ -8138,7 +8159,7 @@
             1.05,
             -21.45
           ],
-          "radius": 0.45,
+          "radius": 0.45, "height": 0.75,
           "prompt": "Open",
           "sound": "sfx.2_6.door.open",
           "if": {
@@ -8200,7 +8221,7 @@
             1.1,
             -14.6
           ],
-          "radius": 0.3,
+          "radius": 0.35, "height": 0.5,
           "prompt": "Open",
           "sound": "sfx.2_6.locker",
           "if": {
@@ -8615,9 +8636,9 @@
           "note": "a guard's torch beam's opacity"
         },
         "phoneScale": {
-          "value": 1.4,
+          "value": 1.15,
           "unit": "ratio",
-          "note": "Peter's phone on the floor, scaled up from the apartment's so its body reads at 320x240 from where she stands (a 13 cm handset is a few pixels at 1.7 m)"
+          "note": "Peter's phone on the floor (a 2017 smartphone, the same slab as Leah's), a little over life size so its lit screen reads from where she stands"
         }
       }
     },
@@ -8664,9 +8685,10 @@
         "chase_okoye_seen": {"pos": [49.6, 0.0, -38.0], "face": [32.85, -53.4], "note": "Okoye's floodlights come into view past the corner: \"Leah! Run!\" (28 m to his door)"},
         "chase_catch": {"pos": [46.6, 0.15, -41.8], "face": [32.85, -53.4], "note": "the scripted catch: twenty yards (18 m) from his door, at the corner under the scaffold's last standing bay"},
         "chase_okoye_door": {"pos": [32.75, 0.21, -53.85], "face": [46.6, -41.8], "note": "Okoye in his open doorway on the step (SM_OkoyeRepair_Open SOCKET_Threshold), facing the corner", "model": "model.okoye"},
-        "ending_leah": {"pos": [46.6, 0.15, -41.8], "face": [44.337, -43.769], "model": "model.leah", "note": "Leah flat on her back at the catch (A_Leah_SoulPull: her hips on the mark, head away from the light), the side shot's body"},
-        "ending_eater": {"pos": [46.751, 0.15, -41.669], "face": [49.618, -39.174], "model": "model.soul_eater", "note": "the eater straddling her, facing her head: its opened face right over hers (A_SoulEater_Loom, then PeelOpen)"},
-        "ending_fill": {"pos": [47.95, 0.85, -41.5], "note": "the side shot's fill (theChase.ts: the beacon light moved here on the cut, cold and steady, tuning sideFill / sideFillReach): low on the camera's side of her face, the maw's light over her the key"},
+        "ending_leah": {"pos": [46.6, 0.15, -41.8], "face": [44.337, -43.769], "model": "model.leah", "note": "Leah flat on her back at the catch, where the grab drops her (her feet for the fall; the first shot of 2_7_ending is from here); the side close-up's body is at ending_leah_lifted"},
+        "ending_eater": {"pos": [46.751, 0.15, -41.669], "face": [49.618, -39.174], "model": "model.soul_eater", "note": "the eater over her, facing her head (A_SoulEater_Loom); it stands and hauls her up off the road by the arms (A_SoulEater_Lift), then its face opens a foot from hers (A_SoulEater_LiftPeel)"},
+        "ending_fill": {"pos": [47.667, 2.359, -41.922], "note": "the side close-up's fill (theChase.ts: the beacon light moved here on the cut, cold and steady, tuning sideFill / sideFillReach): on the camera's side of the two faces, a little above them; the maw's light between them is the key"},
+        "ending_leah_lifted": {"pos": [47.177, 0.49, -41.245], "face": [46.751, -41.669], "model": "model.leah", "note": "Leah held off the ground at the end (A_Leah_Lifted: this is her root, 0.34 m up, 0.6 m in front of the eater at ending_eater, facing it): its hands on her upper arms (A_SoulEater_Lift / LiftPeel), her face a foot (0.3 m) from its opened one; cutscene 2_7_ending's lifted, stare and side cameras are set from it"},
         "window_suit_her_w": {"pos": [-6.59, 4.82, 14.333], "face": [-5.59, 14.333], "note": "a suit standing at a dark window (her w), its chest screen against the glass; breathing with the eater's passing (ScreenBreath)"},
         "window_suit_cutler_s": {"pos": [6.717, 4.82, 31.09], "face": [6.717, 30.09], "note": "a suit standing at a dark window (cutler s), its chest screen against the glass; breathing with the eater's passing (ScreenBreath)"},
         "window_suit_lot_back": {"pos": [15.6, 4.82, 41.09], "face": [15.6, 40.09], "note": "a suit standing at a dark window (lot back), its chest screen against the glass; breathing with the eater's passing (ScreenBreath)"},
@@ -8684,15 +8706,16 @@
         {"id": "2_7_go", "shape": "timer", "after": 1.4, "once": true, "actions": [{"do": "dialogue", "sequence": "2_7_go"}]},
         {"id": "2_7_lot", "shape": "box", "pos": [20.8, 1.2, 29.6], "size": [3.0, 2.4, 2.6], "once": true, "actions": [{"do": "objective", "id": "2_7_okoye"}, {"do": "checkpoint", "id": "2_7_lot", "spawn": "lot"}]},
         {"id": "2_7_harlow", "shape": "box", "pos": [51.0, 1.5, 13.0], "size": [7.0, 3.0, 2.4], "once": true, "actions": [{"do": "checkpoint", "id": "2_7_harlow", "spawn": "harlow"}]},
-        {"id": "2_7_crawl", "shape": "box", "pos": [50.0, 1.2, -27.4], "size": [7.0, 2.4, 2.6], "once": true, "actions": [{"do": "emit", "event": "2_7.crawl"}]}
+        {"id": "2_7_crawl", "shape": "box", "pos": [50.0, 1.2, -27.4], "size": [7.0, 2.4, 2.6], "once": true, "actions": [{"do": "emit", "event": "2_7.crawl"}]},
+        {"id": "2_7_gap", "shape": "box", "pos": [6.5, 1.2, 24.5], "size": [17.0, 2.4, 13.0], "once": true, "actions": [{"do": "emit", "event": "2_7.gap"}]}
       ],
       "interactables": [
-        {"id": "2_7_vault", "pos": [16.6, 1.0, 34.5], "height": 0.75, "radius": 0.5, "prompt": "Vault", "actions": []}
+        {"id": "2_7_vault", "pos": [16.6, 1.0, 34.0], "height": 0.75, "radius": 1.1, "prompt": "Climb over", "actions": []}
       ],
       "stealth": {"note": "no watchers: only Okoye's dampener, burned against the eater (chase burst)", "watchers": {}, "dampener": {"flag": "2_5_has_dampener", "charge": 25, "recharge": 0.15, "low": 0.25, "minOn": 0.15, "note": "Okoye's dampener, what 2.6 left of it: Q burns a burst against the eater"}},
       "chase": {"path": "chase", "speed": {"base": 3.7, "max": 5.4, "min": 1.95}, "catchDistance": 1.0, "startGap": 11, "losBuy": 2.5, "burst": {"seconds": 4, "cost": 0.35}, "scriptedAt": 153.5, "restart": "default", "model": "model.soul_eater", "note": "2.7: the eater from the depot's streets behind her, down her street, Cutler (the cordon at the bus), the torn lot fence, the lot wall, Cutler east, Harlow, the collapsed scaffold, round the corner onto Main; past chase_okoye_seen (scriptedAt) the catch is the scene's. base between her walk (1.7) and her sprint (4.7); min over her walk (and her winded walk, 1.33: a winded spell always loses ground), so a walk or a stop is caught; with the chase's stamina (tuning chaseStamina, chaseRegen) a run on the line with short hesitations at the fence, the wall and the scaffold gets through (tests/chaseScene.test.ts)"},
       "traversal": {
-        "lot_wall": {"kind": "vault", "pos": [16.6, 0.15, 34.5], "yaw": 90, "width": 1.0, "depth": 0.3, "height": 0.85, "interact": "2_7_vault", "note": "the lot's party wall knocked down to 0.85 m at the notch (SM_LotWall LOT_NOTCH): push on into it (a run, a walk, winded) or Interact"},
+        "lot_wall": {"kind": "vault", "pos": [16.6, 0.15, 33.5], "yaw": 90, "width": 3.0, "depth": 0.3, "height": 1.2, "interact": "2_7_vault", "note": "the lot's party wall (SM_LotWall: 1.0-1.2 m, knocked down to 0.85 m at the notch, z 34.5): she gets over it anywhere on the stretch facing the cut in the fence (z 32..35; Phase 8, the owner: the vault was hard to find when only the 1 m notch took her), pushing on into it (a run, a walk, winded) or Interact at the notch; south of z 35 the covered car is against its far side"},
         "fence_torn": {"kind": "squeeze", "pos": [12.05, 0.15, 31.0], "yaw": 0, "width": 0.75, "depth": 1.0, "note": "the cut in the lot fence (SM_Fence_Torn: 0.75 m wide, 1.9 m high), the flap peeled back on the lot side"}
       },
       "tuning": {
@@ -8720,8 +8743,8 @@
         "shoutFovRate": {"value": 2.5, "unit": "hz", "note": "the push's ease (1/s, exponential)"},
         "shoutLook": {"value": 1.6, "unit": "s", "note": "the shout turns her head: her look eased toward his door over this, in and out, never a lock (not when she is looking back at the eater)"},
         "shoutLookRate": {"value": 3.5, "unit": "hz", "note": "how hard the look eases toward his door at the middle of shoutLook (1/s)"},
-        "sideRain": {"value": 0.3, "unit": "ratio", "note": "the side shot: the rain's opacity at this share of rainOpacity (the pair is the shot, not the weather)"},
-        "sideFill": {"value": 1.6, "unit": "ratio", "note": "the side shot's fill on her face: the beacon light's intensity once moved to mark ending_fill"},
+        "sideRain": {"value": 0.3, "unit": "ratio", "note": "the side close-up: the rain's opacity at this share of rainOpacity (the two faces are the shot, not the weather)"},
+        "sideFill": {"value": 2.2, "unit": "ratio", "note": "the side shot's fill on her face: the beacon light's intensity once moved to mark ending_fill"},
         "sideFillReach": {"value": 3, "unit": "m", "note": "its reach (her face and the eater's underside, not the street)"},
         "yankMin": {"value": 2.6, "unit": "s", "note": "the shout to the earliest grab (she gets her steps toward the light)"},
         "yankMax": {"value": 3.2, "unit": "s", "note": "the latest grab, wherever she is (0:03 on the shot list)"},
@@ -8737,7 +8760,11 @@
         "drainFade": {"value": 3.0, "unit": "s", "note": "over this long"},
         "wispRise": {"value": 1.4, "unit": "s", "note": "one wisp from her mouth to its face"},
         "wispCount": {"value": 7.0, "unit": "count", "note": "wisps in the air at once"},
-        "blackHush": {"value": 0.05, "unit": "s", "note": "the hard cut: every bus to silence this fast"}
+        "blackHush": {"value": 0.05, "unit": "s", "note": "the hard cut: every bus to silence this fast"},
+        "hitVolume": {"value": 1.0, "unit": "ratio", "note": "sfx.2_7.hit on the cut to the side close-up (played round the gameplay ceiling, like a sting): with her scream the loudest moment of the demo"},
+        "screamVolume": {"value": 1.0, "unit": "ratio", "note": "sfx.2_7.scream, her scream on that cut, cut dead by the black"},
+        "hitJolt": {"value": 0.5, "unit": "ratio", "note": "the static jolt on the picture at the cut, gone in 0.5 s (a third with REDUCE FLASHING)"},
+        "jawOpen": {"value": 1.0, "unit": "ratio", "note": "her jaw in the side close-up: wide open, screaming"}
       }
     },
     "end": {
@@ -8745,10 +8772,10 @@
       "module": "endCard",
       "roomTone": 0,
       "tuning": {
-        "black": { "value": 1.15, "unit": "s", "note": "black before the end screen (the spec's hard cut): after the hush, a full second of true silence (every bus and the reverb return at 0, no room tone)" },
+        "black": { "value": 0.6, "unit": "s", "note": "black before the end screen (the hard cut): after the hush about half a second of true silence (every bus and the reverb return at 0), the breath between 2.7's scream and the drop" },
         "hush": { "value": 0.12, "unit": "s", "note": "how fast the last scene's tails (reverb, breath, a ringing one-shot) are taken to silence as the black starts" },
-        "musicVolume": { "value": 0.3, "unit": "ratio", "note": "music.endRock on the music bus: 5 dB under the cutscene bed row it used to sit at, so it does not arrive 15 dB over the back step" },
-        "musicAttack": { "value": 0.12, "unit": "s", "note": "the end music's attack: it lands as a hit with the thanks line, not a swell" },
+        "musicVolume": {"value": 0.9, "unit": "ratio", "note": "music.end.metal on the music bus: the drop that hits with the end card after the black (Phase 8, the owner: a hardcore metal drop into the thanks); about S -18 LUFS at the output, under 2.7's hit and scream"},
+        "musicAttack": { "value": 0.005, "unit": "s", "note": "the end music's attack: it lands as a hit with the thanks line, not a swell" },
         "musicRelease": { "value": 1.6, "unit": "s", "note": "the end music fades over this as the player picks PLAY AGAIN or MAIN MENU" }
       },
       "spawns": { "default": { "pos": [0, 0, 0], "yaw": 0 } }

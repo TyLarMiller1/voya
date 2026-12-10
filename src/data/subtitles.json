@@ -308,10 +308,12 @@
     "sfx.2_6.silence": {"text": "[Every suit goes silent at once]", "seconds": 2.2, "priority": "threat"},
     "sfx.2_6.unfold": {"text": "[Something unfolds behind her]", "seconds": 2.4, "priority": "threat"},
     "sfx.2_7.yank": {"text": "[Something tears her off her feet]", "seconds": 2.2, "priority": "threat"},
-    "sfx.2_7.tear": {"text": "[Wet tearing]", "seconds": 3.0, "priority": "threat"},
-    "sfx.2_7.whine": {"text": "[A rising whine]", "seconds": 3.5, "priority": "threat"},
-    "sfx.2_7.heart": {"text": "[Heartbeat slowing]", "seconds": 4.0, "priority": "info"},
+    "sfx.2_7.tear": {"text": "[Wet tearing]", "seconds": 2.0, "priority": "threat"},
+    "sfx.2_7.whine": {"text": "[A rising whine]", "seconds": 2.0, "priority": "threat"},
+    "sfx.2_7.heart": {"text": "[Heartbeat slowing]", "seconds": 1.5, "priority": "info"},
     "sfx.2_7.hum": {"text": "[A low hum over her]", "seconds": 2.5, "oncePerScene": true, "priority": "info"},
-    "sfx.2_7.drain": {"text": "[Muffled static]", "seconds": 3.0, "oncePerScene": true, "priority": "info"}
+    "sfx.2_7.drain": {"text": "[Muffled static]", "seconds": 3.0, "oncePerScene": true, "priority": "info"},
+    "sfx.2_7.hit": {"text": "[A deafening crack]", "seconds": 1.2, "priority": "threat"},
+    "sfx.2_7.scream": {"text": "[Leah screams]", "seconds": 2.6, "priority": "threat"}
   }
 }

@@ -43,7 +43,7 @@ export interface RoutineState {
   passed: number;
 }
 
-/** The routine's chores in order (the call waits on tea, locks and window; the pour rides on the kettle). */
+/** The routine's chores in order (the call names tea, locks and window as it goes and waits on none; the pour rides on the kettle). */
 export const STEP_ORDER: readonly NightStep[] = ['tea', 'locks', 'pour', 'window'];
 
 /** The call moved on without `step` (its wait timed out). Idempotent. */

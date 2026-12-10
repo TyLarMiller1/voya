@@ -5,7 +5,8 @@ Leah in Depot 9, 2.7's chase.
     <blender python> art/build_soul_eater.py -- [no-previews]
 
 It is the suited figure (art/build_suited_figure.py: the same coat, stocking hood, Halcyon units,
-straps and battery, one atlas layout) drawn out: 2.19 m to the crown instead of 1.90, the legs a
+straps and battery, one atlas layout; the hood without its crown knot: on a head this narrow the
+knot and its flap read as horns, the owner, Phase 8) drawn out: 2.19 m to the crown instead of 1.90, the legs a
 fifth longer, the body a tenth longer and narrower, the arms stretched along their length by
 more than a quarter (the hands hang past the knees, the fingers long), and a cold seam of light
 down the front of the hood ("Its glowing seam splits", 2.7: the seam is the line the head opens
@@ -32,6 +33,18 @@ Takes (30 fps):
                       layer, the head swells HEAD_GROW; the throat and its rings of teeth show,
                       lit from inside. Its last frame is held.
 
+  A_SoulEater_Lift    1.8 s one-shot from the Loom's first pose (2.7's ending): its hands go down
+                      onto her where she lies, then it straightens to its full height and hauls
+                      her up with it: the wrists end HOLD_WRIST (round her upper arms), her face
+                      held a foot in front of its own. Its last frame is held.
+  A_SoulEater_LiftPeel 2.6 s one-shot from the Lift's last pose: the head opens along the seam in
+                      her face (the PeelOpen's petals, swell and quiver), the head pushed at her.
+                      Its last frame is held (the side close-up).
+
+The suit is a part of its own (`suit`: the two Halcyon units' cases, the straps, the cinch, the
+battery; `screen_front` / `screen_back` its glass): P.1's eaters, eighteen years before the suits
+were sold, are shown without it (src/scenes/p1.ts hides the three meshes).
+
 The head's opening (2.7):
   peel       the hood's front, split from the body along the seam (x = 0, between PEEL_Z): two
              halves, double-sided (M_SoulEater_Peel), the inside dark flesh.
@@ -51,7 +64,7 @@ Writes (paths from the repository root):
   public/assets/models/SK_SoulEater.glb
   art/previews/SK_SoulEater_{front,threequarter,side,back}.png, SK_SoulEater_Unfold_{t00,t05,t10}.png,
   SK_SoulEater_Loom_{side,threequarter}.png, SK_SoulEater_PeelOpen_{t10,t20,t40}.png
-Mesh names the game relies on: screen_front, screen_back (as on the figure), the body's
+Mesh names the game relies on: suit, screen_front, screen_back (as on the figure), the body's
 "_ps1baked" glow (setFigureGlow), peel, maw, maw_glow. Bones: the figure's, plus head_peel_l/r,
 head_peel_inner_0..3, teeth_ring_0..2. Under 3,000 triangles in all.
 """
@@ -116,8 +129,26 @@ BONES = [(n, par, tuple(warp(h, 1.0 if is_arm(n) else 0.0)), tuple(warp(t, 1.0 i
          for n, par, h, t, roll in sf.BONES]
 
 
+#: the figure's crown knot and its flap (build_suited_figure.build_body's uv rect for both)
+KNOT_RECT = (40, 186, 64, 192)
+
+
+class BareHead(ck.Builder):
+    """The figure's body without the stocking's crown knot and its tied-off flap: a smooth crown."""
+
+    def loft(self, rings, uv_rect, *a, **k):
+        if tuple(uv_rect) == KNOT_RECT:
+            return None
+        return super().loft(rings, uv_rect, *a, **k)
+
+    def ribbon(self, path, normals, width, thick, weights_fn, uv_rect, *a, **k):
+        if tuple(uv_rect) == KNOT_RECT:
+            return None
+        return super().ribbon(path, normals, width, thick, weights_fn, uv_rect, *a, **k)
+
+
 def seam(b):
-    """A thin raised seam down the hood's front centre line, from the crown knot to under the chin."""
+    """A thin raised seam down the hood's front centre line, from the crown to under the chin."""
     head = [(i, c) for i, (c, w) in enumerate(zip(b.co, b.w)) if w.get('head', 0) >= 0.9 * (sum(w.values()) or 1)]
     pts = []
     for k in range(9):
@@ -655,6 +686,104 @@ def peel_post(ao, t):
     open_petals(ao, outer, inner, quiver)
 
 
+# ---- 2.7's ending: the lift ----
+
+LIFT_SECONDS = 1.8
+HOLD_DROP = 0.03
+HOLD_SPINE = (9.0, 7.0, 4.0)       # leaning in over what it holds up
+HOLD_NECK = (6.0, 9.0)             # the hood tipped down onto her face
+GRAB_WRIST = (0.2, -0.62, 0.34)    # her upper arms where she lies under it
+HOLD_WRIST = (0.25, -0.52, 1.72)   # her upper arms (its long fingers round them), held up in front of its face
+HOLD_POLE = (0.75, 0.5, -0.8)      # the elbows out, back and down under the hands: a mantis
+LIFTPEEL_SECONDS = 2.6
+LIFTPEEL_RUN = 3.2                 # how much of peel_k's clock the LiftPeel plays
+
+
+def lift_k(t):
+    u = t / LIFT_SECONDS
+    return _ease(u / 0.24), _ease((u - 0.2) / 0.72)   # the reach down, the rise
+
+
+def stand_pose(k, extra=None):
+    """Between the Loom's bend (k = 1) and the hold at its full height (k = 0)."""
+    rots, locs = idle_pose(0.0)
+    mix = lambda hold, loom: hold + (loom - hold) * k  # noqa: E731
+    drop = mix(HOLD_DROP, LOOM_DROP)
+    a, g = _leg(drop)
+    spread = mix(4.0, 9.0)
+    pre = []
+    for side, sx in (('l', 1.0), ('r', -1.0)):
+        pre += [
+            ('thigh_' + side, (0, 1, 0), sx * spread),
+            ('thigh_' + side, (1, 0, 0), -a),
+            ('calf_' + side, (1, 0, 0), a + g),
+            ('foot_' + side, (1, 0, 0), -g),
+            ('foot_' + side, (0, 1, 0), -sx * spread),
+        ]
+    e = extra or {}
+    bend = [
+        ('spine_01', (1, 0, 0), mix(HOLD_SPINE[0], LOOM_SPINE[0])),
+        ('spine_02', (1, 0, 0), mix(HOLD_SPINE[1], LOOM_SPINE[1])),
+        ('spine_03', (1, 0, 0), mix(HOLD_SPINE[2], LOOM_SPINE[2])),
+        ('neck_01', (1, 0, 0), mix(HOLD_NECK[0], LOOM_NECK[0]) + e.get('neck', 0.0)),
+        ('head', (1, 0, 0), mix(HOLD_NECK[1], LOOM_NECK[1]) + e.get('head', 0.0)),
+        ('head', (0, 1, 0), 7.0 + e.get('cock', 0.0)),
+    ]
+    locs = dict(locs)
+    locs['pelvis'] = (0.0, mix(0.03, 0.16), -drop)
+    return pre + list(rots) + bend, locs
+
+
+def lift_pose(t):
+    _reach, rise = lift_k(t)
+    return stand_pose(1.0 - rise)
+
+
+def hold_arms(ao, reach, rise, shake=0.0):
+    """The wrists from the Loom's hang down onto her (reach), then up with her to HOLD_WRIST (rise)."""
+    bpy.context.view_layer.update()
+    for side, sx in (('l', 1.0), ('r', -1.0)):
+        w = Vector(LOOM_WRIST).lerp(Vector(GRAB_WRIST), reach).lerp(Vector(HOLD_WRIST), rise)
+        w.x *= sx
+        w.z += shake * (1.0 if side == 'l' else -0.6)
+        pole = Vector(LOOM_POLE).lerp(Vector(HOLD_POLE), rise)
+        sf._place_arm(ao, side, tuple(w), (pole.x * sx, pole.y, pole.z))
+        bpy.context.view_layer.update()
+        d = Vector((0.2 * sx, -0.55, -1.0)).lerp(Vector((-0.45 * sx, -1.0, 0.12)), max(reach * 0.5, rise))
+        sf._turn_to(ao, f'hand_{side}', d, 1.0)
+        bpy.context.view_layer.update()
+
+
+def lift_arms(ao, t):
+    reach, rise = lift_k(t)
+    hold_arms(ao, reach, rise)
+
+
+def liftpeel_pose(t):
+    _outer, _inner, push, grow, _quiver = peel_k(t * LIFTPEEL_RUN / LIFTPEEL_SECONDS)
+    rots, locs = stand_pose(0.0, {'neck': 5.0 * push, 'head': 6.0 * push, 'cock': -5.0 * push})
+    g = 1.0 + (HEAD_GROW - 1.0) * grow
+    return rots, locs, {'head': (g, g, g)}
+
+
+def liftpeel_post(ao, t):
+    outer, inner, _push, _grow, quiver = peel_k(t * LIFTPEEL_RUN / LIFTPEEL_SECONDS)
+    hold_arms(ao, 1.0, 1.0, shake=0.0016 * quiver)
+    open_petals(ao, outer, inner, quiver)
+
+
+def report_lift(ao, lift, liftpeel):
+    """Build log: where the face and the wrists are at the Lift's end and the LiftPeel's end (the scene's marks)."""
+    sc = bpy.context.scene
+    for act, f in ((lift, int(round(LIFT_SECONDS * 30))), (liftpeel, int(round(LIFTPEEL_SECONDS * 30)))):
+        ao.animation_data.action = act
+        sc.frame_set(f)
+        p = face_world(ao)
+        hl = ao.pose.bones['hand_l'].head
+        el = ao.pose.bones['lowerarm_l'].head
+        print(f'[{NAME}] {act.name} frame {f}: face at ({p.x:.3f}, {p.y:.3f}, {p.z:.3f}), left wrist ({hl.x:.3f}, {hl.y:.3f}, {hl.z:.3f}), left elbow ({el.x:.3f}, {el.y:.3f}, {el.z:.3f})')
+
+
 def calibrate_inner(ao, maw):
     """Pick each inner hinge's sign so the petal's tip first moves out of the face (-Y)."""
     for k in range(4):
@@ -678,10 +807,10 @@ def calibrate_inner(ao, maw):
 SEIZE_SECONDS = 3.0
 #: its right forearm across a man's collar (he stands SEIZE_GAP m in front of its axis, his back on its chest unit)
 SEIZE_WRIST_R = (0.12, -0.50, 1.53)
-SEIZE_POLE_R = (-1.0, -0.55, -0.25)
+SEIZE_POLE_R = (-0.55, -0.35, -1.0)   # the elbow down by its ribs (level, it read as a horn either side of its chest through the door crack)
 #: its left round his waist under his set
 SEIZE_WRIST_L = (-0.05, -0.58, 1.04)
-SEIZE_POLE_L = (1.0, -0.45, -0.35)
+SEIZE_POLE_L = (0.55, -0.3, -1.0)
 SEIZE_GAP = 0.44
 
 DRAG_SECONDS = 4.0
@@ -858,11 +987,14 @@ def main():
     sc.unit_settings.system = 'METRIC'
     sc.unit_settings.scale_length = 1.0
 
-    b = ck.Builder()
+    b = BareHead()
     sf.build_body(b)
-    front, back, zc_f, zc_b = sf.build_rig(b)
     n_seam = seam(b)
     body = b.to_object('SK_SoulEater', sharp_angle=55)
+    # the Halcyon rig: a part of its own, so a scene can show the thing without it (P.1)
+    bs = ck.Builder()
+    front, back, zc_f, zc_b = sf.build_rig(bs)
+    suit = bs.to_object('suit', sharp_angle=55)
     scr_f = pk.suit_screen('screen_front', sf.UNITS['front'])
     scr_b = pk.suit_screen('screen_back', sf.UNITS['back'])
 
@@ -870,14 +1002,17 @@ def main():
     img = sf.paint(tex_path, 'T_SoulEater_D', seam=True)
     mat = ck.make_material('M_SoulEater', img)
     body.data.materials.append(mat)
+    suit.data.materials.append(mat)
     for o, nm in ((scr_f, 'M_Screen_Front'), (scr_b, 'M_Screen_Back')):
         o.data.materials.append(pk.screen_material(nm))
 
     # light baked in the figure's frame (its constants), then the warp to the eater's proportions
     ck.bake_ao_vertex_colors(body, samples=48, distance=0.3, strength=0.85, lift=0.1)
-    ck.multiply_vertex_colors(body, lambda co, n: 0.6 + 0.4 * min(1.0, max(0.0, co.z / 1.0)) ** 0.5)
-    sf.bake_screen_light(body, zc_f, front)
-    for o in (body, scr_f, scr_b):
+    ck.bake_ao_vertex_colors(suit, others=(body,), samples=48, distance=0.3, strength=0.85, lift=0.1)
+    for o in (body, suit):
+        ck.multiply_vertex_colors(o, lambda co, n: 0.6 + 0.4 * min(1.0, max(0.0, co.z / 1.0)) ** 0.5)
+        sf.bake_screen_light(o, zc_f, front)
+    for o in (body, suit, scr_f, scr_b):
         warp_mesh(o)
 
     # the ending's head: the hood's front cut free (peel), the maw under it, the glow in it
@@ -892,7 +1027,7 @@ def main():
     maw.data.materials.append(maw_material(maw_img))
     glow.data.materials.append(maw.data.materials[0])
     bake_maw_light(maw, glow)
-    meshes = [body, peel, maw, glow, scr_f, scr_b]
+    meshes = [body, suit, peel, maw, glow, scr_f, scr_b]
     # the maw's triangles come out of the feet and legs (never the hands, the head or the shoulders)
     after = ck.decimate_to_budget(meshes, pk.TRI_BUDGET, ladder=EATER_LADDER)
     print(f'[{NAME}] decimated to {after} triangles')
@@ -909,10 +1044,13 @@ def main():
     peel_take = key_take(ao, 'A_SoulEater_PeelOpen', PEEL_SECONDS, peel_pose, post=peel_post)
     seize = key_take(ao, 'A_SoulEater_Seize', SEIZE_SECONDS, seize_pose, post=seize_arms, loop=True)
     drag = key_take(ao, 'A_SoulEater_DragLow', DRAG_SECONDS, drag_pose, post=drag_arms, loop=True)
-    takes = [idle, unfold, loom, peel_take, seize, drag]
+    lift = key_take(ao, 'A_SoulEater_Lift', LIFT_SECONDS, lift_pose, post=lift_arms)
+    liftpeel = key_take(ao, 'A_SoulEater_LiftPeel', LIFTPEEL_SECONDS, liftpeel_pose, post=liftpeel_post)
+    takes = [idle, unfold, loom, peel_take, seize, drag, lift, liftpeel]
     clear = ck.assert_hands_clear(ao, body, [scr_f, scr_b], takes)
     print(f'[{NAME}] hands clear of the screens: {clear}')
     report_loom(ao, loom, peel_take)
+    report_lift(ao, lift, liftpeel)
     ao.animation_data.action = idle
     sc.frame_start, sc.frame_end = 0, int(round(12.0 * 30))
 
@@ -925,7 +1063,8 @@ def main():
     objs = [ao] + meshes
     os.makedirs(os.path.join(ROOT, 'art/source'), exist_ok=True)
     ck.export_glb(os.path.join(ROOT, 'public/assets/models/SK_SoulEater.glb'), objs)
-    names = ['A_SoulEater_Idle', 'A_SoulEater_Unfold', 'A_SoulEater_Loom', 'A_SoulEater_PeelOpen', 'A_SoulEater_Seize', 'A_SoulEater_DragLow']
+    names = ['A_SoulEater_Idle', 'A_SoulEater_Unfold', 'A_SoulEater_Loom', 'A_SoulEater_PeelOpen', 'A_SoulEater_Seize', 'A_SoulEater_DragLow',
+             'A_SoulEater_Lift', 'A_SoulEater_LiftPeel']
     fbx_takes = pk.export_fbx_takes(os.path.join(ROOT, 'art/export/unreal/SK_SoulEater.fbx'), objs, ao, takes)
     pk.assert_takes(os.path.join(ROOT, 'art/export/unreal/SK_SoulEater.fbx'), names)
     print(f'[{NAME}] FBX takes: {fbx_takes}')
@@ -955,6 +1094,8 @@ def main():
         pdir = KV.get('previews', os.path.join(ROOT, 'art/previews'))
         nk.preview(ao, seize, (0.0, 0.4), os.path.join(pdir, 'SK_SoulEater_Seize'), (0, -0.2, 1.2), 4.2)
         nk.preview(ao, drag, (0.0,), os.path.join(pdir, 'SK_SoulEater_DragLow'), (0, -0.4, 0.8), 4.2)
+        nk.preview(ao, lift, (0.4, 1.0, LIFT_SECONDS), os.path.join(pdir, 'SK_SoulEater_Lift'), (0, -0.3, 1.2), 4.6)
+        nk.preview(ao, liftpeel, (LIFTPEEL_SECONDS,), os.path.join(pdir, 'SK_SoulEater_LiftPeel'), (0, -0.3, 1.6), 3.2)
         bpy.context.view_layer.update()
         for act, bones in ((seize, ('hand_r', 'hand_l')), (drag, ('hand_r', 'hand_l', 'head'))):
             ao.animation_data.action = act

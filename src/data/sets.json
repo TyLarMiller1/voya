@@ -1326,7 +1326,10 @@
           {"id": "flood_e", "pos": [33.2, 4.0, -52.3], "radius": 16.0, "color": [1.35, 1.2, 0.92], "wrap": 0.2, "pow": 1.4},
           {"id": "okoye_doorway", "pos": [32.85, 1.3, -52.6], "radius": 4.5, "color": [0.95, 0.66, 0.34], "wrap": 0.3, "pow": 1.8},
           {"id": "okoye_vestibule", "pos": [33.15, 1.5, -54.45], "radius": 3.4, "color": [3.4, 2.1, 0.95], "wrap": 0.2, "pow": 0.8, "dir": [-0.958, 0.0, -0.287]},
-          {"id": "cordon_beacons", "pos": [19.0, 1.4, 24.5], "radius": 7.0, "color": [0.22, 0.32, 0.85], "wrap": 0.3, "pow": 1.6}
+          {"id": "cordon_beacons", "pos": [19.0, 1.4, 24.5], "radius": 7.0, "color": [0.22, 0.32, 0.85], "wrap": 0.3, "pow": 1.6},
+          {"id": "pool_chase_gap", "pos": [12.45, 5.2, 30.45], "radius": 10.5, "color": [1.785, 0.952, 0.34], "wrap": 0.3, "pow": 1.3, "note": "chase_gap_lamp's sodium on the footway, the cut fence and its peeled flap, and over the fence onto the lot's slabs"},
+          {"id": "vault_notch", "pos": [15.2, 1.6, 34.5], "radius": 2.6, "color": [1.25, 0.7, 0.26], "wrap": 0.4, "pow": 1.1, "dir": [1, 0, 0], "note": "the gap lamp's light on the lot wall's notch and the cones at its foot: the vault"},
+          {"id": "cutler_shut", "pos": [-3.5, 2.6, 24.5], "radius": 8.0, "color": [0.62, 0.34, 0.13], "wrap": 0.4, "pow": 1.0, "dir": [-1, 0, 0], "note": "the street's sodium on the hoarding across Cutler west of her street"}
         ]
       },
       "glows": [
@@ -1334,6 +1337,7 @@
         {"id": "flood_facade", "color": "#fff0d0", "opacity": 0.3, "falloff": "radial", "variant": "night", "quads": [{"size": [8.0, 3.6], "pos": [31.0, 2.6, -53.62]}], "note": "their spill back up his front, under the brackets"},
         {"id": "doorway_spill", "color": "#ffb060", "opacity": 0.42, "falloff": "radial", "variant": "night", "quads": [{"size": [1.8, 2.2], "pos": [32.85, 0.163, -52.6], "rx": -90}], "note": "the shop light through the open door on the step and the footway"},
         {"id": "doorway_light", "color": "#ffb060", "opacity": 0.85, "falloff": "panel", "variant": "night", "fogFloor": 0.5, "quads": [{"size": [0.6, 2.0], "pos": [32.52, 1.16, -54.1], "ry": 43}], "note": "the shop's light in the open door, turned to the corner: the lit doorway Okoye stands in when he shouts"},
+        {"id": "gap_pool", "color": "#ffb060", "opacity": 0.5, "falloff": "radial", "variant": "night", "quads": [{"size": [6.4, 3.4], "pos": [12.3, 0.164, 29.6], "rx": -90}, {"size": [5.0, 4.2], "pos": [12.6, 0.164, 33.0], "rx": -90, "c": 0.85}, {"size": [3.2, 3.6], "pos": [15.4, 0.165, 34.5], "rx": -90, "c": 0.6}], "note": "chase_gap_lamp's pool on the footway at the cut in the fence, through it onto the lot, and at the foot of the wall's notch: the way on is the lit way"},
         {"id": "cordon_beacon", "color": "#5a7cff", "opacity": 0.28, "falloff": "radial", "variant": "night", "quads": [{"size": [5.0, 9.0], "pos": [18.6, 0.012, 24.5], "rx": -90}, {"size": [4.0, 3.0], "pos": [18.6, 0.163, 19.5], "rx": -90, "c": 0.7}, {"size": [4.0, 3.0], "pos": [18.6, 0.163, 29.5], "rx": -90, "c": 0.7}], "note": "the cordon's beacons on the wet road in front of it (the scene turns them)"}
       ],
       "placements": [
@@ -1357,7 +1361,18 @@
         {"asset": "model.city.barrier_jersey", "pos": [59.0, 0.0, -46.0], "rotY": -90, "name": "chase_checkpoint_east_2", "tag": "chase_checkpoint"},
         {"asset": "model.city.barrier_jersey", "pos": [59.0, 0.0, -44.0], "rotY": -90, "name": "chase_checkpoint_east_3", "tag": "chase_checkpoint"},
         {"asset": "model.city.fence_torn", "pos": [12.5, 0.15, 31.0], "rotY": 180, "name": "chase_fence_torn", "tag": "chase_lot"},
+        {"asset": "model.city.street_lamp", "pos": [10.6, 0.15, 30.45], "rotY": 90, "emit": "lamp", "name": "chase_gap_lamp", "tag": "chase_lot"},
+        {"asset": "model.city.cone", "pos": [11.15, 0.15, 30.3], "name": "chase_gap_cone_w", "tag": "chase_lot"},
+        {"asset": "model.city.cone", "pos": [13.2, 0.15, 30.2], "name": "chase_gap_cone_e", "tag": "chase_lot"},
+        {"asset": "model.city.hoarding", "pos": [-7.5, 0.15, 19.2], "rotY": 90, "name": "chase_cutler_shut_0", "tag": "chase_cutler_shut"},
+        {"asset": "model.city.hoarding", "pos": [-7.5, 0.0, 21.6], "rotY": 90, "name": "chase_cutler_shut_1", "tag": "chase_cutler_shut"},
+        {"asset": "model.city.hoarding", "pos": [-7.5, 0.0, 24.0], "rotY": 90, "name": "chase_cutler_shut_2", "tag": "chase_cutler_shut"},
+        {"asset": "model.city.hoarding", "pos": [-7.5, 0.0, 26.4], "rotY": 90, "name": "chase_cutler_shut_3", "tag": "chase_cutler_shut"},
+        {"asset": "model.city.hoarding", "pos": [-7.5, 0.0, 28.8], "rotY": 90, "name": "chase_cutler_shut_4", "tag": "chase_cutler_shut"},
+        {"asset": "model.city.hoarding", "pos": [-7.56, 0.15, 29.8], "rotY": 90, "name": "chase_cutler_shut_5", "tag": "chase_cutler_shut"},
         {"asset": "model.city.lot_wall", "pos": [16.6, 0.15, 36.0], "rotY": 90, "name": "chase_lot_wall", "tag": "chase_lot"},
+        {"asset": "model.city.cone", "pos": [15.75, 0.15, 33.75], "name": "chase_vault_cone_n", "tag": "chase_lot"},
+        {"asset": "model.city.cone", "pos": [15.8, 0.15, 35.3], "name": "chase_vault_cone_s", "tag": "chase_lot"},
         {"asset": "model.city.pavement_4", "pos": [10.0, 0, 40.5], "rotY": 180, "scale": [1, 1, 0.3333], "tag": "chase_lot"},
         {"asset": "model.city.pavement_4", "pos": [14.0, 0, 40.5], "rotY": 180, "scale": [1, 1, 0.3333], "tag": "chase_lot"},
         {"asset": "model.city.pavement_4", "pos": [18.0, 0, 40.5], "rotY": 180, "scale": [1, 1, 0.3333], "tag": "chase_lot"},
@@ -1624,6 +1639,7 @@
         {"asset": "model.depot.officewall_2", "pos": [35, 0, -18], "rotY": 180, "tag": "office"},
         {"asset": "model.depot.officewall_2", "pos": [37, 0, -18], "rotY": 180, "tag": "office"},
         {"asset": "model.depot.officedoor", "pos": [30, 0, -21.89], "rotY": -90, "name": "office_door", "tag": "office"},
+        {"asset": "model.depot.baylamp", "pos": [29.94, 2.42, -21.45], "rotY": -90, "emit": "lamp", "name": "office_light", "tag": "office"},
         {"asset": "model.depot.officedesk", "pos": [35, 0, -25.3], "name": "office_desk", "tag": "office"},
         {"asset": "model.depot.manifests", "pos": [34.95, 0.75, -25.15], "name": "manifests", "tag": "office"},
         {"asset": "model.depot.desklamp", "pos": [34.9, 0.75, -25.6], "emit": "lamp", "name": "desk_lamp", "tag": "office"},

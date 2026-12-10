@@ -532,11 +532,39 @@
     "Note": "the loading bay's wall lamp: the one warm pool on the concrete where Peter's phone lies (light bay_lamp)"
   },
   {
-    "Name": "2_6__default__desk_lamp",
+    "Name": "2_6__default__office_door_lamp",
     "OwnerKind": "scene",
     "Owner": "2_6",
     "Variant": "default",
     "Index": 5,
+    "Id": "office_door_lamp",
+    "Location": {
+      "X": 2145,
+      "Y": 2930,
+      "Z": 230
+    },
+    "RadiusCm": 460,
+    "Color": {
+      "R": 1.9,
+      "G": 1.15,
+      "B": 0.52
+    },
+    "Wrap": 0.35,
+    "HasDirection": false,
+    "Direction": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Falloff": 1.3,
+    "Note": "the bulkhead lamp over the shipping office's door (sets.json depot_nine office_light): the door, its frame and the floor in front of it are the one warm patch on the partition, seen from the hall's far side"
+  },
+  {
+    "Name": "2_6__default__desk_lamp",
+    "OwnerKind": "scene",
+    "Owner": "2_6",
+    "Variant": "default",
+    "Index": 6,
     "Id": "desk_lamp",
     "Location": {
       "X": 2550,
@@ -564,7 +592,7 @@
     "OwnerKind": "scene",
     "Owner": "2_6",
     "Variant": "default",
-    "Index": 6,
+    "Index": 7,
     "Id": "exit_door",
     "Location": {
       "X": 25,
@@ -592,7 +620,7 @@
     "OwnerKind": "scene",
     "Owner": "2_6",
     "Variant": "default",
-    "Index": 7,
+    "Index": 8,
     "Id": "exit_bay",
     "Location": {
       "X": 600,
@@ -620,7 +648,7 @@
     "OwnerKind": "scene",
     "Owner": "2_6",
     "Variant": "default",
-    "Index": 8,
+    "Index": 9,
     "Id": "rows_00",
     "Location": {
       "X": 650,
@@ -648,7 +676,7 @@
     "OwnerKind": "scene",
     "Owner": "2_6",
     "Variant": "default",
-    "Index": 9,
+    "Index": 10,
     "Id": "rows_01",
     "Location": {
       "X": 1300,
@@ -676,7 +704,7 @@
     "OwnerKind": "scene",
     "Owner": "2_6",
     "Variant": "default",
-    "Index": 10,
+    "Index": 11,
     "Id": "rows_02",
     "Location": {
       "X": 1950,
@@ -704,7 +732,7 @@
     "OwnerKind": "scene",
     "Owner": "2_6",
     "Variant": "default",
-    "Index": 11,
+    "Index": 12,
     "Id": "rows_03",
     "Location": {
       "X": 650,
@@ -732,7 +760,7 @@
     "OwnerKind": "scene",
     "Owner": "2_6",
     "Variant": "default",
-    "Index": 12,
+    "Index": 13,
     "Id": "rows_04",
     "Location": {
       "X": 1300,
@@ -760,7 +788,7 @@
     "OwnerKind": "scene",
     "Owner": "2_6",
     "Variant": "default",
-    "Index": 13,
+    "Index": 14,
     "Id": "rows_05",
     "Location": {
       "X": 1950,
@@ -788,7 +816,7 @@
     "OwnerKind": "scene",
     "Owner": "2_6",
     "Variant": "default",
-    "Index": 14,
+    "Index": 15,
     "Id": "rows_06",
     "Location": {
       "X": 650,
@@ -816,7 +844,7 @@
     "OwnerKind": "scene",
     "Owner": "2_6",
     "Variant": "default",
-    "Index": 15,
+    "Index": 16,
     "Id": "rows_07",
     "Location": {
       "X": 1300,
@@ -844,7 +872,7 @@
     "OwnerKind": "scene",
     "Owner": "2_6",
     "Variant": "default",
-    "Index": 16,
+    "Index": 17,
     "Id": "rows_08",
     "Location": {
       "X": 1950,
@@ -872,7 +900,7 @@
     "OwnerKind": "scene",
     "Owner": "2_6",
     "Variant": "default",
-    "Index": 17,
+    "Index": 18,
     "Id": "rows_09",
     "Location": {
       "X": 650,
@@ -900,7 +928,7 @@
     "OwnerKind": "scene",
     "Owner": "2_6",
     "Variant": "default",
-    "Index": 18,
+    "Index": 19,
     "Id": "rows_10",
     "Location": {
       "X": 1300,
@@ -928,7 +956,7 @@
     "OwnerKind": "scene",
     "Owner": "2_6",
     "Variant": "default",
-    "Index": 19,
+    "Index": 20,
     "Id": "rows_11",
     "Location": {
       "X": 1950,
@@ -956,7 +984,7 @@
     "OwnerKind": "scene",
     "Owner": "2_6",
     "Variant": "default",
-    "Index": 20,
+    "Index": 21,
     "Id": "rows_12",
     "Location": {
       "X": 650,
@@ -984,7 +1012,7 @@
     "OwnerKind": "scene",
     "Owner": "2_6",
     "Variant": "default",
-    "Index": 21,
+    "Index": 22,
     "Id": "rows_13",
     "Location": {
       "X": 1300,
@@ -1012,7 +1040,7 @@
     "OwnerKind": "scene",
     "Owner": "2_6",
     "Variant": "default",
-    "Index": 22,
+    "Index": 23,
     "Id": "rows_14",
     "Location": {
       "X": 1950,
@@ -1040,7 +1068,7 @@
     "OwnerKind": "scene",
     "Owner": "2_6",
     "Variant": "default",
-    "Index": 23,
+    "Index": 24,
     "Id": "rows_15",
     "Location": {
       "X": 650,
@@ -1068,7 +1096,7 @@
     "OwnerKind": "scene",
     "Owner": "2_6",
     "Variant": "default",
-    "Index": 24,
+    "Index": 25,
     "Id": "rows_16",
     "Location": {
       "X": 1300,
@@ -1096,7 +1124,7 @@
     "OwnerKind": "scene",
     "Owner": "2_6",
     "Variant": "default",
-    "Index": 25,
+    "Index": 26,
     "Id": "rows_17",
     "Location": {
       "X": 1950,
@@ -1124,7 +1152,7 @@
     "OwnerKind": "scene",
     "Owner": "2_6",
     "Variant": "default",
-    "Index": 26,
+    "Index": 27,
     "Id": "rows_18",
     "Location": {
       "X": 650,
@@ -1152,7 +1180,7 @@
     "OwnerKind": "scene",
     "Owner": "2_6",
     "Variant": "default",
-    "Index": 27,
+    "Index": 28,
     "Id": "rows_19",
     "Location": {
       "X": 1300,
@@ -1180,7 +1208,7 @@
     "OwnerKind": "scene",
     "Owner": "2_6",
     "Variant": "default",
-    "Index": 28,
+    "Index": 29,
     "Id": "rows_20",
     "Location": {
       "X": 1950,
@@ -1208,7 +1236,7 @@
     "OwnerKind": "scene",
     "Owner": "2_6",
     "Variant": "default",
-    "Index": 29,
+    "Index": 30,
     "Id": "rows_21",
     "Location": {
       "X": 650,
@@ -1236,7 +1264,7 @@
     "OwnerKind": "scene",
     "Owner": "2_6",
     "Variant": "default",
-    "Index": 30,
+    "Index": 31,
     "Id": "rows_22",
     "Location": {
       "X": 1300,
@@ -1264,7 +1292,7 @@
     "OwnerKind": "scene",
     "Owner": "2_6",
     "Variant": "default",
-    "Index": 31,
+    "Index": 32,
     "Id": "rows_23",
     "Location": {
       "X": 1950,
@@ -2966,6 +2994,90 @@
     },
     "Falloff": 1.6,
     "Note": ""
+  },
+  {
+    "Name": "chase_route__night__pool_chase_gap",
+    "OwnerKind": "set",
+    "Owner": "chase_route",
+    "Variant": "night",
+    "Index": 5,
+    "Id": "pool_chase_gap",
+    "Location": {
+      "X": -3045,
+      "Y": 1245,
+      "Z": 520
+    },
+    "RadiusCm": 1050,
+    "Color": {
+      "R": 1.785,
+      "G": 0.952,
+      "B": 0.34
+    },
+    "Wrap": 0.3,
+    "HasDirection": false,
+    "Direction": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Falloff": 1.3,
+    "Note": "chase_gap_lamp's sodium on the footway, the cut fence and its peeled flap, and over the fence onto the lot's slabs"
+  },
+  {
+    "Name": "chase_route__night__vault_notch",
+    "OwnerKind": "set",
+    "Owner": "chase_route",
+    "Variant": "night",
+    "Index": 6,
+    "Id": "vault_notch",
+    "Location": {
+      "X": -3450,
+      "Y": 1520,
+      "Z": 160
+    },
+    "RadiusCm": 260,
+    "Color": {
+      "R": 1.25,
+      "G": 0.7,
+      "B": 0.26
+    },
+    "Wrap": 0.4,
+    "HasDirection": true,
+    "Direction": {
+      "X": 0,
+      "Y": 1,
+      "Z": 0
+    },
+    "Falloff": 1.1,
+    "Note": "the gap lamp's light on the lot wall's notch and the cones at its foot: the vault"
+  },
+  {
+    "Name": "chase_route__night__cutler_shut",
+    "OwnerKind": "set",
+    "Owner": "chase_route",
+    "Variant": "night",
+    "Index": 7,
+    "Id": "cutler_shut",
+    "Location": {
+      "X": -2450,
+      "Y": -350,
+      "Z": 260
+    },
+    "RadiusCm": 800,
+    "Color": {
+      "R": 0.62,
+      "G": 0.34,
+      "B": 0.13
+    },
+    "Wrap": 0.4,
+    "HasDirection": true,
+    "Direction": {
+      "X": 0,
+      "Y": -1,
+      "Z": 0
+    },
+    "Falloff": 1,
+    "Note": "the street's sodium on the hoarding across Cutler west of her street"
   },
   {
     "Name": "curfew_route__night__pool_lamp_4_8",

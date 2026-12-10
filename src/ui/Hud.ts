@@ -194,8 +194,12 @@ export class Hud {
   private lockHint: HTMLElement;
   private objEl: HTMLElement;
   private objText: HTMLElement;
-  /** Seconds left for the objective line (game time; < 0 = not showing). */
+  /** Seconds left for the objective line (game time; < 0 = not counting: hidden, or pinned). */
   private objLeft = -1;
+  /** The objective line stays up while there is an objective (Settings objectiveShown; setObjectivePinned). */
+  private objPinned = true;
+  /** There is an objective to show (showObjective .. clearObjective). */
+  private objHas = false;
   /** The one-time hint under the objective line (hint()): element, id shown, seconds left, device drawn for. */
   private hintEl: HTMLElement;
   private hintId: string | null = null;
@@ -748,7 +752,7 @@ export class Hud {
       // the keys follow the device used last (a pad press relabels them as pad glyphs)
       else if (this.hintEnv && (this.hintEnv.input.lastDevice === 'gamepad') !== this.hintPad) this.drawHint();
     }
-    if (this.objLeft >= 0) {
+    if (this.objLeft >= 0 && !this.objPinned) {
       this.objLeft -= dt;
       if (this.objLeft < 0) this.objEl.classList.remove('show');
     }
@@ -904,6 +908,7 @@ export class Hud {
 
   /** Hide the objective line now (a scene change clears the objective); a hint under it goes too. */
   clearObjective(): void {
+    this.objHas = false;
     this.objLeft = -1;
     this.objEl.classList.remove('show');
     this.hideHint();
@@ -984,13 +989,44 @@ export class Hud {
     this.hintEl.classList.toggle('pad', pad);
   }
 
+  /**
+   * The objective line, top-right (title-safe; the hint column hangs under it). Pinned (the
+   * default: Settings objectiveShown) it stays up for as long as there is an objective; unpinned
+   * it shows `seconds` of game time, then steps out. A cutscene or a framed shot hides it either
+   * way (setCinematic, setFramed). The same words again do not restart the flicker-in while it
+   * is up (a scene that re-sets its objective every step must not blink the corner).
+   * Unreal: the objective widget anchored top-right, its visibility bound to the setting.
+   */
   showObjective(text: string, seconds: number): void {
+    const same = this.objHas && this.objText.textContent === text && this.objEl.classList.contains('show');
+    this.objHas = true;
+    this.objLeft = seconds;
+    if (same) return;
     this.objText.textContent = text;
-    // restart the flicker-in even if it is already showing
+    // restart the flicker-in for new words
     this.objEl.classList.remove('show');
     void this.objEl.offsetWidth;
     this.objEl.classList.add('show');
-    this.objLeft = seconds;
+  }
+
+  /**
+   * Settings objectiveShown: pinned, the line is up whenever there is an objective; unpinned, a
+   * line on screen steps out now (the next change shows it for its few seconds again).
+   */
+  setObjectivePinned(on: boolean): void {
+    if (on === this.objPinned) return;
+    this.objPinned = on;
+    if (on) {
+      if (this.objHas && !this.objEl.classList.contains('show')) this.objEl.classList.add('show');
+    } else {
+      this.objLeft = -1;
+      this.objEl.classList.remove('show');
+    }
+  }
+
+  /** The objective line as shown: its words, or null when it is not up (tests and tools). */
+  get objectiveLine(): string | null {
+    return this.objEl.classList.contains('show') ? this.objText.textContent : null;
   }
 
   /**

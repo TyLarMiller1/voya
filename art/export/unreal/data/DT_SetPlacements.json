@@ -41920,10 +41920,370 @@
     "Cell": "2_5"
   },
   {
-    "Name": "chase_route_chase_lot_wall",
+    "Name": "chase_route_chase_gap_lamp",
     "Set": "chase_route",
     "SetFrame": "Scene 2.7's chase, laid over curfew_route (same frame: main_street's world frame, metres, +Y up, -Z north, footway top 0.15, road 0) after dropping its rows scaffold_4, scaffold_5, lot_fence_1, lot_fence_4, okoye_repair, checkpoint_barrier_0, checkpoint_barrier_1, checkpoint_barrier_2, checkpoint_street_0, checkpoint_street_1, checkpoint_street_2, main_east_barrier_0, main_east_barrier_1, main_east_barrier_2, checkpoint_works: the cordon across Cutler at the bus (chase_cordon_*), the lot fence cut (chase_fence_torn, the squeeze 0.75 x 1.9 m), the lot's party wall (chase_lot_wall, the vault at 0.85 m), the scaffold down across Harlow (chase_scaffold_collapsed, the crawl 1.2 m wide, 1.25 m high), Okoye's door open under two floodlights (chase_okoye_open, chase_flood_*). Written by art/sets/curfew_route.py (its marks and path: --marks).",
     "Index": 20,
+    "Asset": "model.city.street_lamp",
+    "Mesh": "SM_StreetLamp",
+    "Location": {
+      "X": -3045,
+      "Y": 1060,
+      "Z": 15
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": 0,
+      "Roll": 0
+    },
+    "Scale": {
+      "X": 1,
+      "Y": 1,
+      "Z": 1
+    },
+    "Collide": true,
+    "Soft": false,
+    "Surface": "",
+    "EmitSlot": "lamp",
+    "HasWater": false,
+    "WaterExtent": {
+      "X": 0,
+      "Y": 0
+    },
+    "HasMirror": false,
+    "MirrorZCm": 0,
+    "CastShadow": true,
+    "Variant": "",
+    "RowName": "chase_gap_lamp",
+    "Tag": "chase_lot",
+    "CullCellCm": 600,
+    "Cell": "1_5"
+  },
+  {
+    "Name": "chase_route_chase_gap_cone_w",
+    "Set": "chase_route",
+    "SetFrame": "Scene 2.7's chase, laid over curfew_route (same frame: main_street's world frame, metres, +Y up, -Z north, footway top 0.15, road 0) after dropping its rows scaffold_4, scaffold_5, lot_fence_1, lot_fence_4, okoye_repair, checkpoint_barrier_0, checkpoint_barrier_1, checkpoint_barrier_2, checkpoint_street_0, checkpoint_street_1, checkpoint_street_2, main_east_barrier_0, main_east_barrier_1, main_east_barrier_2, checkpoint_works: the cordon across Cutler at the bus (chase_cordon_*), the lot fence cut (chase_fence_torn, the squeeze 0.75 x 1.9 m), the lot's party wall (chase_lot_wall, the vault at 0.85 m), the scaffold down across Harlow (chase_scaffold_collapsed, the crawl 1.2 m wide, 1.25 m high), Okoye's door open under two floodlights (chase_okoye_open, chase_flood_*). Written by art/sets/curfew_route.py (its marks and path: --marks).",
+    "Index": 21,
+    "Asset": "model.city.cone",
+    "Mesh": "SM_Cone",
+    "Location": {
+      "X": -3030,
+      "Y": 1115,
+      "Z": 15
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": 90,
+      "Roll": 0
+    },
+    "Scale": {
+      "X": 1,
+      "Y": 1,
+      "Z": 1
+    },
+    "Collide": true,
+    "Soft": false,
+    "Surface": "",
+    "EmitSlot": "",
+    "HasWater": false,
+    "WaterExtent": {
+      "X": 0,
+      "Y": 0
+    },
+    "HasMirror": false,
+    "MirrorZCm": 0,
+    "CastShadow": true,
+    "Variant": "",
+    "RowName": "chase_gap_cone_w",
+    "Tag": "chase_lot",
+    "CullCellCm": 600,
+    "Cell": "1_5"
+  },
+  {
+    "Name": "chase_route_chase_gap_cone_e",
+    "Set": "chase_route",
+    "SetFrame": "Scene 2.7's chase, laid over curfew_route (same frame: main_street's world frame, metres, +Y up, -Z north, footway top 0.15, road 0) after dropping its rows scaffold_4, scaffold_5, lot_fence_1, lot_fence_4, okoye_repair, checkpoint_barrier_0, checkpoint_barrier_1, checkpoint_barrier_2, checkpoint_street_0, checkpoint_street_1, checkpoint_street_2, main_east_barrier_0, main_east_barrier_1, main_east_barrier_2, checkpoint_works: the cordon across Cutler at the bus (chase_cordon_*), the lot fence cut (chase_fence_torn, the squeeze 0.75 x 1.9 m), the lot's party wall (chase_lot_wall, the vault at 0.85 m), the scaffold down across Harlow (chase_scaffold_collapsed, the crawl 1.2 m wide, 1.25 m high), Okoye's door open under two floodlights (chase_okoye_open, chase_flood_*). Written by art/sets/curfew_route.py (its marks and path: --marks).",
+    "Index": 22,
+    "Asset": "model.city.cone",
+    "Mesh": "SM_Cone",
+    "Location": {
+      "X": -3020,
+      "Y": 1320,
+      "Z": 15
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": 90,
+      "Roll": 0
+    },
+    "Scale": {
+      "X": 1,
+      "Y": 1,
+      "Z": 1
+    },
+    "Collide": true,
+    "Soft": false,
+    "Surface": "",
+    "EmitSlot": "",
+    "HasWater": false,
+    "WaterExtent": {
+      "X": 0,
+      "Y": 0
+    },
+    "HasMirror": false,
+    "MirrorZCm": 0,
+    "CastShadow": true,
+    "Variant": "",
+    "RowName": "chase_gap_cone_e",
+    "Tag": "chase_lot",
+    "CullCellCm": 600,
+    "Cell": "2_5"
+  },
+  {
+    "Name": "chase_route_chase_cutler_shut_0",
+    "Set": "chase_route",
+    "SetFrame": "Scene 2.7's chase, laid over curfew_route (same frame: main_street's world frame, metres, +Y up, -Z north, footway top 0.15, road 0) after dropping its rows scaffold_4, scaffold_5, lot_fence_1, lot_fence_4, okoye_repair, checkpoint_barrier_0, checkpoint_barrier_1, checkpoint_barrier_2, checkpoint_street_0, checkpoint_street_1, checkpoint_street_2, main_east_barrier_0, main_east_barrier_1, main_east_barrier_2, checkpoint_works: the cordon across Cutler at the bus (chase_cordon_*), the lot fence cut (chase_fence_torn, the squeeze 0.75 x 1.9 m), the lot's party wall (chase_lot_wall, the vault at 0.85 m), the scaffold down across Harlow (chase_scaffold_collapsed, the crawl 1.2 m wide, 1.25 m high), Okoye's door open under two floodlights (chase_okoye_open, chase_flood_*). Written by art/sets/curfew_route.py (its marks and path: --marks).",
+    "Index": 23,
+    "Asset": "model.city.hoarding",
+    "Mesh": "SM_Hoarding",
+    "Location": {
+      "X": -1920,
+      "Y": -750,
+      "Z": 15
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": 0,
+      "Roll": 0
+    },
+    "Scale": {
+      "X": 1,
+      "Y": 1,
+      "Z": 1
+    },
+    "Collide": true,
+    "Soft": false,
+    "Surface": "",
+    "EmitSlot": "",
+    "HasWater": false,
+    "WaterExtent": {
+      "X": 0,
+      "Y": 0
+    },
+    "HasMirror": false,
+    "MirrorZCm": 0,
+    "CastShadow": true,
+    "Variant": "",
+    "RowName": "chase_cutler_shut_0",
+    "Tag": "chase_cutler_shut",
+    "CullCellCm": 600,
+    "Cell": "-2_3"
+  },
+  {
+    "Name": "chase_route_chase_cutler_shut_1",
+    "Set": "chase_route",
+    "SetFrame": "Scene 2.7's chase, laid over curfew_route (same frame: main_street's world frame, metres, +Y up, -Z north, footway top 0.15, road 0) after dropping its rows scaffold_4, scaffold_5, lot_fence_1, lot_fence_4, okoye_repair, checkpoint_barrier_0, checkpoint_barrier_1, checkpoint_barrier_2, checkpoint_street_0, checkpoint_street_1, checkpoint_street_2, main_east_barrier_0, main_east_barrier_1, main_east_barrier_2, checkpoint_works: the cordon across Cutler at the bus (chase_cordon_*), the lot fence cut (chase_fence_torn, the squeeze 0.75 x 1.9 m), the lot's party wall (chase_lot_wall, the vault at 0.85 m), the scaffold down across Harlow (chase_scaffold_collapsed, the crawl 1.2 m wide, 1.25 m high), Okoye's door open under two floodlights (chase_okoye_open, chase_flood_*). Written by art/sets/curfew_route.py (its marks and path: --marks).",
+    "Index": 24,
+    "Asset": "model.city.hoarding",
+    "Mesh": "SM_Hoarding",
+    "Location": {
+      "X": -2160,
+      "Y": -750,
+      "Z": 0
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": 0,
+      "Roll": 0
+    },
+    "Scale": {
+      "X": 1,
+      "Y": 1,
+      "Z": 1
+    },
+    "Collide": true,
+    "Soft": false,
+    "Surface": "",
+    "EmitSlot": "",
+    "HasWater": false,
+    "WaterExtent": {
+      "X": 0,
+      "Y": 0
+    },
+    "HasMirror": false,
+    "MirrorZCm": 0,
+    "CastShadow": true,
+    "Variant": "",
+    "RowName": "chase_cutler_shut_1",
+    "Tag": "chase_cutler_shut",
+    "CullCellCm": 600,
+    "Cell": "-2_3"
+  },
+  {
+    "Name": "chase_route_chase_cutler_shut_2",
+    "Set": "chase_route",
+    "SetFrame": "Scene 2.7's chase, laid over curfew_route (same frame: main_street's world frame, metres, +Y up, -Z north, footway top 0.15, road 0) after dropping its rows scaffold_4, scaffold_5, lot_fence_1, lot_fence_4, okoye_repair, checkpoint_barrier_0, checkpoint_barrier_1, checkpoint_barrier_2, checkpoint_street_0, checkpoint_street_1, checkpoint_street_2, main_east_barrier_0, main_east_barrier_1, main_east_barrier_2, checkpoint_works: the cordon across Cutler at the bus (chase_cordon_*), the lot fence cut (chase_fence_torn, the squeeze 0.75 x 1.9 m), the lot's party wall (chase_lot_wall, the vault at 0.85 m), the scaffold down across Harlow (chase_scaffold_collapsed, the crawl 1.2 m wide, 1.25 m high), Okoye's door open under two floodlights (chase_okoye_open, chase_flood_*). Written by art/sets/curfew_route.py (its marks and path: --marks).",
+    "Index": 25,
+    "Asset": "model.city.hoarding",
+    "Mesh": "SM_Hoarding",
+    "Location": {
+      "X": -2400,
+      "Y": -750,
+      "Z": 0
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": 0,
+      "Roll": 0
+    },
+    "Scale": {
+      "X": 1,
+      "Y": 1,
+      "Z": 1
+    },
+    "Collide": true,
+    "Soft": false,
+    "Surface": "",
+    "EmitSlot": "",
+    "HasWater": false,
+    "WaterExtent": {
+      "X": 0,
+      "Y": 0
+    },
+    "HasMirror": false,
+    "MirrorZCm": 0,
+    "CastShadow": true,
+    "Variant": "",
+    "RowName": "chase_cutler_shut_2",
+    "Tag": "chase_cutler_shut",
+    "CullCellCm": 600,
+    "Cell": "-2_4"
+  },
+  {
+    "Name": "chase_route_chase_cutler_shut_3",
+    "Set": "chase_route",
+    "SetFrame": "Scene 2.7's chase, laid over curfew_route (same frame: main_street's world frame, metres, +Y up, -Z north, footway top 0.15, road 0) after dropping its rows scaffold_4, scaffold_5, lot_fence_1, lot_fence_4, okoye_repair, checkpoint_barrier_0, checkpoint_barrier_1, checkpoint_barrier_2, checkpoint_street_0, checkpoint_street_1, checkpoint_street_2, main_east_barrier_0, main_east_barrier_1, main_east_barrier_2, checkpoint_works: the cordon across Cutler at the bus (chase_cordon_*), the lot fence cut (chase_fence_torn, the squeeze 0.75 x 1.9 m), the lot's party wall (chase_lot_wall, the vault at 0.85 m), the scaffold down across Harlow (chase_scaffold_collapsed, the crawl 1.2 m wide, 1.25 m high), Okoye's door open under two floodlights (chase_okoye_open, chase_flood_*). Written by art/sets/curfew_route.py (its marks and path: --marks).",
+    "Index": 26,
+    "Asset": "model.city.hoarding",
+    "Mesh": "SM_Hoarding",
+    "Location": {
+      "X": -2640,
+      "Y": -750,
+      "Z": 0
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": 0,
+      "Roll": 0
+    },
+    "Scale": {
+      "X": 1,
+      "Y": 1,
+      "Z": 1
+    },
+    "Collide": true,
+    "Soft": false,
+    "Surface": "",
+    "EmitSlot": "",
+    "HasWater": false,
+    "WaterExtent": {
+      "X": 0,
+      "Y": 0
+    },
+    "HasMirror": false,
+    "MirrorZCm": 0,
+    "CastShadow": true,
+    "Variant": "",
+    "RowName": "chase_cutler_shut_3",
+    "Tag": "chase_cutler_shut",
+    "CullCellCm": 600,
+    "Cell": "-2_4"
+  },
+  {
+    "Name": "chase_route_chase_cutler_shut_4",
+    "Set": "chase_route",
+    "SetFrame": "Scene 2.7's chase, laid over curfew_route (same frame: main_street's world frame, metres, +Y up, -Z north, footway top 0.15, road 0) after dropping its rows scaffold_4, scaffold_5, lot_fence_1, lot_fence_4, okoye_repair, checkpoint_barrier_0, checkpoint_barrier_1, checkpoint_barrier_2, checkpoint_street_0, checkpoint_street_1, checkpoint_street_2, main_east_barrier_0, main_east_barrier_1, main_east_barrier_2, checkpoint_works: the cordon across Cutler at the bus (chase_cordon_*), the lot fence cut (chase_fence_torn, the squeeze 0.75 x 1.9 m), the lot's party wall (chase_lot_wall, the vault at 0.85 m), the scaffold down across Harlow (chase_scaffold_collapsed, the crawl 1.2 m wide, 1.25 m high), Okoye's door open under two floodlights (chase_okoye_open, chase_flood_*). Written by art/sets/curfew_route.py (its marks and path: --marks).",
+    "Index": 27,
+    "Asset": "model.city.hoarding",
+    "Mesh": "SM_Hoarding",
+    "Location": {
+      "X": -2880,
+      "Y": -750,
+      "Z": 0
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": 0,
+      "Roll": 0
+    },
+    "Scale": {
+      "X": 1,
+      "Y": 1,
+      "Z": 1
+    },
+    "Collide": true,
+    "Soft": false,
+    "Surface": "",
+    "EmitSlot": "",
+    "HasWater": false,
+    "WaterExtent": {
+      "X": 0,
+      "Y": 0
+    },
+    "HasMirror": false,
+    "MirrorZCm": 0,
+    "CastShadow": true,
+    "Variant": "",
+    "RowName": "chase_cutler_shut_4",
+    "Tag": "chase_cutler_shut",
+    "CullCellCm": 600,
+    "Cell": "-2_4"
+  },
+  {
+    "Name": "chase_route_chase_cutler_shut_5",
+    "Set": "chase_route",
+    "SetFrame": "Scene 2.7's chase, laid over curfew_route (same frame: main_street's world frame, metres, +Y up, -Z north, footway top 0.15, road 0) after dropping its rows scaffold_4, scaffold_5, lot_fence_1, lot_fence_4, okoye_repair, checkpoint_barrier_0, checkpoint_barrier_1, checkpoint_barrier_2, checkpoint_street_0, checkpoint_street_1, checkpoint_street_2, main_east_barrier_0, main_east_barrier_1, main_east_barrier_2, checkpoint_works: the cordon across Cutler at the bus (chase_cordon_*), the lot fence cut (chase_fence_torn, the squeeze 0.75 x 1.9 m), the lot's party wall (chase_lot_wall, the vault at 0.85 m), the scaffold down across Harlow (chase_scaffold_collapsed, the crawl 1.2 m wide, 1.25 m high), Okoye's door open under two floodlights (chase_okoye_open, chase_flood_*). Written by art/sets/curfew_route.py (its marks and path: --marks).",
+    "Index": 28,
+    "Asset": "model.city.hoarding",
+    "Mesh": "SM_Hoarding",
+    "Location": {
+      "X": -2980,
+      "Y": -756,
+      "Z": 15
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": 0,
+      "Roll": 0
+    },
+    "Scale": {
+      "X": 1,
+      "Y": 1,
+      "Z": 1
+    },
+    "Collide": true,
+    "Soft": false,
+    "Surface": "",
+    "EmitSlot": "",
+    "HasWater": false,
+    "WaterExtent": {
+      "X": 0,
+      "Y": 0
+    },
+    "HasMirror": false,
+    "MirrorZCm": 0,
+    "CastShadow": true,
+    "Variant": "",
+    "RowName": "chase_cutler_shut_5",
+    "Tag": "chase_cutler_shut",
+    "CullCellCm": 600,
+    "Cell": "-2_4"
+  },
+  {
+    "Name": "chase_route_chase_lot_wall",
+    "Set": "chase_route",
+    "SetFrame": "Scene 2.7's chase, laid over curfew_route (same frame: main_street's world frame, metres, +Y up, -Z north, footway top 0.15, road 0) after dropping its rows scaffold_4, scaffold_5, lot_fence_1, lot_fence_4, okoye_repair, checkpoint_barrier_0, checkpoint_barrier_1, checkpoint_barrier_2, checkpoint_street_0, checkpoint_street_1, checkpoint_street_2, main_east_barrier_0, main_east_barrier_1, main_east_barrier_2, checkpoint_works: the cordon across Cutler at the bus (chase_cordon_*), the lot fence cut (chase_fence_torn, the squeeze 0.75 x 1.9 m), the lot's party wall (chase_lot_wall, the vault at 0.85 m), the scaffold down across Harlow (chase_scaffold_collapsed, the crawl 1.2 m wide, 1.25 m high), Okoye's door open under two floodlights (chase_okoye_open, chase_flood_*). Written by art/sets/curfew_route.py (its marks and path: --marks).",
+    "Index": 29,
     "Asset": "model.city.lot_wall",
     "Mesh": "SM_LotWall",
     "Location": {
@@ -41960,10 +42320,90 @@
     "Cell": "2_6"
   },
   {
-    "Name": "chase_route_021",
+    "Name": "chase_route_chase_vault_cone_n",
     "Set": "chase_route",
     "SetFrame": "Scene 2.7's chase, laid over curfew_route (same frame: main_street's world frame, metres, +Y up, -Z north, footway top 0.15, road 0) after dropping its rows scaffold_4, scaffold_5, lot_fence_1, lot_fence_4, okoye_repair, checkpoint_barrier_0, checkpoint_barrier_1, checkpoint_barrier_2, checkpoint_street_0, checkpoint_street_1, checkpoint_street_2, main_east_barrier_0, main_east_barrier_1, main_east_barrier_2, checkpoint_works: the cordon across Cutler at the bus (chase_cordon_*), the lot fence cut (chase_fence_torn, the squeeze 0.75 x 1.9 m), the lot's party wall (chase_lot_wall, the vault at 0.85 m), the scaffold down across Harlow (chase_scaffold_collapsed, the crawl 1.2 m wide, 1.25 m high), Okoye's door open under two floodlights (chase_okoye_open, chase_flood_*). Written by art/sets/curfew_route.py (its marks and path: --marks).",
-    "Index": 21,
+    "Index": 30,
+    "Asset": "model.city.cone",
+    "Mesh": "SM_Cone",
+    "Location": {
+      "X": -3375,
+      "Y": 1575,
+      "Z": 15
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": 90,
+      "Roll": 0
+    },
+    "Scale": {
+      "X": 1,
+      "Y": 1,
+      "Z": 1
+    },
+    "Collide": true,
+    "Soft": false,
+    "Surface": "",
+    "EmitSlot": "",
+    "HasWater": false,
+    "WaterExtent": {
+      "X": 0,
+      "Y": 0
+    },
+    "HasMirror": false,
+    "MirrorZCm": 0,
+    "CastShadow": true,
+    "Variant": "",
+    "RowName": "chase_vault_cone_n",
+    "Tag": "chase_lot",
+    "CullCellCm": 600,
+    "Cell": "2_5"
+  },
+  {
+    "Name": "chase_route_chase_vault_cone_s",
+    "Set": "chase_route",
+    "SetFrame": "Scene 2.7's chase, laid over curfew_route (same frame: main_street's world frame, metres, +Y up, -Z north, footway top 0.15, road 0) after dropping its rows scaffold_4, scaffold_5, lot_fence_1, lot_fence_4, okoye_repair, checkpoint_barrier_0, checkpoint_barrier_1, checkpoint_barrier_2, checkpoint_street_0, checkpoint_street_1, checkpoint_street_2, main_east_barrier_0, main_east_barrier_1, main_east_barrier_2, checkpoint_works: the cordon across Cutler at the bus (chase_cordon_*), the lot fence cut (chase_fence_torn, the squeeze 0.75 x 1.9 m), the lot's party wall (chase_lot_wall, the vault at 0.85 m), the scaffold down across Harlow (chase_scaffold_collapsed, the crawl 1.2 m wide, 1.25 m high), Okoye's door open under two floodlights (chase_okoye_open, chase_flood_*). Written by art/sets/curfew_route.py (its marks and path: --marks).",
+    "Index": 31,
+    "Asset": "model.city.cone",
+    "Mesh": "SM_Cone",
+    "Location": {
+      "X": -3530,
+      "Y": 1580,
+      "Z": 15
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": 90,
+      "Roll": 0
+    },
+    "Scale": {
+      "X": 1,
+      "Y": 1,
+      "Z": 1
+    },
+    "Collide": true,
+    "Soft": false,
+    "Surface": "",
+    "EmitSlot": "",
+    "HasWater": false,
+    "WaterExtent": {
+      "X": 0,
+      "Y": 0
+    },
+    "HasMirror": false,
+    "MirrorZCm": 0,
+    "CastShadow": true,
+    "Variant": "",
+    "RowName": "chase_vault_cone_s",
+    "Tag": "chase_lot",
+    "CullCellCm": 600,
+    "Cell": "2_5"
+  },
+  {
+    "Name": "chase_route_032",
+    "Set": "chase_route",
+    "SetFrame": "Scene 2.7's chase, laid over curfew_route (same frame: main_street's world frame, metres, +Y up, -Z north, footway top 0.15, road 0) after dropping its rows scaffold_4, scaffold_5, lot_fence_1, lot_fence_4, okoye_repair, checkpoint_barrier_0, checkpoint_barrier_1, checkpoint_barrier_2, checkpoint_street_0, checkpoint_street_1, checkpoint_street_2, main_east_barrier_0, main_east_barrier_1, main_east_barrier_2, checkpoint_works: the cordon across Cutler at the bus (chase_cordon_*), the lot fence cut (chase_fence_torn, the squeeze 0.75 x 1.9 m), the lot's party wall (chase_lot_wall, the vault at 0.85 m), the scaffold down across Harlow (chase_scaffold_collapsed, the crawl 1.2 m wide, 1.25 m high), Okoye's door open under two floodlights (chase_okoye_open, chase_flood_*). Written by art/sets/curfew_route.py (its marks and path: --marks).",
+    "Index": 32,
     "Asset": "model.city.pavement_4",
     "Mesh": "SM_Pavement_4",
     "Location": {
@@ -42000,10 +42440,10 @@
     "Cell": "1_6"
   },
   {
-    "Name": "chase_route_022",
+    "Name": "chase_route_033",
     "Set": "chase_route",
     "SetFrame": "Scene 2.7's chase, laid over curfew_route (same frame: main_street's world frame, metres, +Y up, -Z north, footway top 0.15, road 0) after dropping its rows scaffold_4, scaffold_5, lot_fence_1, lot_fence_4, okoye_repair, checkpoint_barrier_0, checkpoint_barrier_1, checkpoint_barrier_2, checkpoint_street_0, checkpoint_street_1, checkpoint_street_2, main_east_barrier_0, main_east_barrier_1, main_east_barrier_2, checkpoint_works: the cordon across Cutler at the bus (chase_cordon_*), the lot fence cut (chase_fence_torn, the squeeze 0.75 x 1.9 m), the lot's party wall (chase_lot_wall, the vault at 0.85 m), the scaffold down across Harlow (chase_scaffold_collapsed, the crawl 1.2 m wide, 1.25 m high), Okoye's door open under two floodlights (chase_okoye_open, chase_flood_*). Written by art/sets/curfew_route.py (its marks and path: --marks).",
-    "Index": 22,
+    "Index": 33,
     "Asset": "model.city.pavement_4",
     "Mesh": "SM_Pavement_4",
     "Location": {
@@ -42040,10 +42480,10 @@
     "Cell": "2_6"
   },
   {
-    "Name": "chase_route_023",
+    "Name": "chase_route_034",
     "Set": "chase_route",
     "SetFrame": "Scene 2.7's chase, laid over curfew_route (same frame: main_street's world frame, metres, +Y up, -Z north, footway top 0.15, road 0) after dropping its rows scaffold_4, scaffold_5, lot_fence_1, lot_fence_4, okoye_repair, checkpoint_barrier_0, checkpoint_barrier_1, checkpoint_barrier_2, checkpoint_street_0, checkpoint_street_1, checkpoint_street_2, main_east_barrier_0, main_east_barrier_1, main_east_barrier_2, checkpoint_works: the cordon across Cutler at the bus (chase_cordon_*), the lot fence cut (chase_fence_torn, the squeeze 0.75 x 1.9 m), the lot's party wall (chase_lot_wall, the vault at 0.85 m), the scaffold down across Harlow (chase_scaffold_collapsed, the crawl 1.2 m wide, 1.25 m high), Okoye's door open under two floodlights (chase_okoye_open, chase_flood_*). Written by art/sets/curfew_route.py (its marks and path: --marks).",
-    "Index": 23,
+    "Index": 34,
     "Asset": "model.city.pavement_4",
     "Mesh": "SM_Pavement_4",
     "Location": {
@@ -42080,10 +42520,10 @@
     "Cell": "3_6"
   },
   {
-    "Name": "chase_route_024",
+    "Name": "chase_route_035",
     "Set": "chase_route",
     "SetFrame": "Scene 2.7's chase, laid over curfew_route (same frame: main_street's world frame, metres, +Y up, -Z north, footway top 0.15, road 0) after dropping its rows scaffold_4, scaffold_5, lot_fence_1, lot_fence_4, okoye_repair, checkpoint_barrier_0, checkpoint_barrier_1, checkpoint_barrier_2, checkpoint_street_0, checkpoint_street_1, checkpoint_street_2, main_east_barrier_0, main_east_barrier_1, main_east_barrier_2, checkpoint_works: the cordon across Cutler at the bus (chase_cordon_*), the lot fence cut (chase_fence_torn, the squeeze 0.75 x 1.9 m), the lot's party wall (chase_lot_wall, the vault at 0.85 m), the scaffold down across Harlow (chase_scaffold_collapsed, the crawl 1.2 m wide, 1.25 m high), Okoye's door open under two floodlights (chase_okoye_open, chase_flood_*). Written by art/sets/curfew_route.py (its marks and path: --marks).",
-    "Index": 24,
+    "Index": 35,
     "Asset": "model.city.pavement_4",
     "Mesh": "SM_Pavement_4",
     "Location": {
@@ -42123,7 +42563,7 @@
     "Name": "chase_route_chase_lot_shut_w",
     "Set": "chase_route",
     "SetFrame": "Scene 2.7's chase, laid over curfew_route (same frame: main_street's world frame, metres, +Y up, -Z north, footway top 0.15, road 0) after dropping its rows scaffold_4, scaffold_5, lot_fence_1, lot_fence_4, okoye_repair, checkpoint_barrier_0, checkpoint_barrier_1, checkpoint_barrier_2, checkpoint_street_0, checkpoint_street_1, checkpoint_street_2, main_east_barrier_0, main_east_barrier_1, main_east_barrier_2, checkpoint_works: the cordon across Cutler at the bus (chase_cordon_*), the lot fence cut (chase_fence_torn, the squeeze 0.75 x 1.9 m), the lot's party wall (chase_lot_wall, the vault at 0.85 m), the scaffold down across Harlow (chase_scaffold_collapsed, the crawl 1.2 m wide, 1.25 m high), Okoye's door open under two floodlights (chase_okoye_open, chase_flood_*). Written by art/sets/curfew_route.py (its marks and path: --marks).",
-    "Index": 25,
+    "Index": 36,
     "Asset": "model.city.hoarding",
     "Mesh": "SM_Hoarding",
     "Location": {
@@ -42163,7 +42603,7 @@
     "Name": "chase_route_chase_lot_shut_e",
     "Set": "chase_route",
     "SetFrame": "Scene 2.7's chase, laid over curfew_route (same frame: main_street's world frame, metres, +Y up, -Z north, footway top 0.15, road 0) after dropping its rows scaffold_4, scaffold_5, lot_fence_1, lot_fence_4, okoye_repair, checkpoint_barrier_0, checkpoint_barrier_1, checkpoint_barrier_2, checkpoint_street_0, checkpoint_street_1, checkpoint_street_2, main_east_barrier_0, main_east_barrier_1, main_east_barrier_2, checkpoint_works: the cordon across Cutler at the bus (chase_cordon_*), the lot fence cut (chase_fence_torn, the squeeze 0.75 x 1.9 m), the lot's party wall (chase_lot_wall, the vault at 0.85 m), the scaffold down across Harlow (chase_scaffold_collapsed, the crawl 1.2 m wide, 1.25 m high), Okoye's door open under two floodlights (chase_okoye_open, chase_flood_*). Written by art/sets/curfew_route.py (its marks and path: --marks).",
-    "Index": 26,
+    "Index": 37,
     "Asset": "model.city.hoarding",
     "Mesh": "SM_Hoarding",
     "Location": {
@@ -42203,7 +42643,7 @@
     "Name": "chase_route_chase_scaffold_collapsed",
     "Set": "chase_route",
     "SetFrame": "Scene 2.7's chase, laid over curfew_route (same frame: main_street's world frame, metres, +Y up, -Z north, footway top 0.15, road 0) after dropping its rows scaffold_4, scaffold_5, lot_fence_1, lot_fence_4, okoye_repair, checkpoint_barrier_0, checkpoint_barrier_1, checkpoint_barrier_2, checkpoint_street_0, checkpoint_street_1, checkpoint_street_2, main_east_barrier_0, main_east_barrier_1, main_east_barrier_2, checkpoint_works: the cordon across Cutler at the bus (chase_cordon_*), the lot fence cut (chase_fence_torn, the squeeze 0.75 x 1.9 m), the lot's party wall (chase_lot_wall, the vault at 0.85 m), the scaffold down across Harlow (chase_scaffold_collapsed, the crawl 1.2 m wide, 1.25 m high), Okoye's door open under two floodlights (chase_okoye_open, chase_flood_*). Written by art/sets/curfew_route.py (its marks and path: --marks).",
-    "Index": 27,
+    "Index": 38,
     "Asset": "model.city.scaffold_collapsed",
     "Mesh": "SM_Scaffold_Collapsed",
     "Location": {
@@ -42243,7 +42683,7 @@
     "Name": "chase_route_chase_okoye_open",
     "Set": "chase_route",
     "SetFrame": "Scene 2.7's chase, laid over curfew_route (same frame: main_street's world frame, metres, +Y up, -Z north, footway top 0.15, road 0) after dropping its rows scaffold_4, scaffold_5, lot_fence_1, lot_fence_4, okoye_repair, checkpoint_barrier_0, checkpoint_barrier_1, checkpoint_barrier_2, checkpoint_street_0, checkpoint_street_1, checkpoint_street_2, main_east_barrier_0, main_east_barrier_1, main_east_barrier_2, checkpoint_works: the cordon across Cutler at the bus (chase_cordon_*), the lot fence cut (chase_fence_torn, the squeeze 0.75 x 1.9 m), the lot's party wall (chase_lot_wall, the vault at 0.85 m), the scaffold down across Harlow (chase_scaffold_collapsed, the crawl 1.2 m wide, 1.25 m high), Okoye's door open under two floodlights (chase_okoye_open, chase_flood_*). Written by art/sets/curfew_route.py (its marks and path: --marks).",
-    "Index": 28,
+    "Index": 39,
     "Asset": "model.city.okoye_repair_open",
     "Mesh": "SM_OkoyeRepair_Open",
     "Location": {
@@ -42283,7 +42723,7 @@
     "Name": "chase_route_chase_flood_w",
     "Set": "chase_route",
     "SetFrame": "Scene 2.7's chase, laid over curfew_route (same frame: main_street's world frame, metres, +Y up, -Z north, footway top 0.15, road 0) after dropping its rows scaffold_4, scaffold_5, lot_fence_1, lot_fence_4, okoye_repair, checkpoint_barrier_0, checkpoint_barrier_1, checkpoint_barrier_2, checkpoint_street_0, checkpoint_street_1, checkpoint_street_2, main_east_barrier_0, main_east_barrier_1, main_east_barrier_2, checkpoint_works: the cordon across Cutler at the bus (chase_cordon_*), the lot fence cut (chase_fence_torn, the squeeze 0.75 x 1.9 m), the lot's party wall (chase_lot_wall, the vault at 0.85 m), the scaffold down across Harlow (chase_scaffold_collapsed, the crawl 1.2 m wide, 1.25 m high), Okoye's door open under two floodlights (chase_okoye_open, chase_flood_*). Written by art/sets/curfew_route.py (its marks and path: --marks).",
-    "Index": 29,
+    "Index": 40,
     "Asset": "model.city.floodlight",
     "Mesh": "SM_Floodlight",
     "Location": {
@@ -42323,7 +42763,7 @@
     "Name": "chase_route_chase_flood_e",
     "Set": "chase_route",
     "SetFrame": "Scene 2.7's chase, laid over curfew_route (same frame: main_street's world frame, metres, +Y up, -Z north, footway top 0.15, road 0) after dropping its rows scaffold_4, scaffold_5, lot_fence_1, lot_fence_4, okoye_repair, checkpoint_barrier_0, checkpoint_barrier_1, checkpoint_barrier_2, checkpoint_street_0, checkpoint_street_1, checkpoint_street_2, main_east_barrier_0, main_east_barrier_1, main_east_barrier_2, checkpoint_works: the cordon across Cutler at the bus (chase_cordon_*), the lot fence cut (chase_fence_torn, the squeeze 0.75 x 1.9 m), the lot's party wall (chase_lot_wall, the vault at 0.85 m), the scaffold down across Harlow (chase_scaffold_collapsed, the crawl 1.2 m wide, 1.25 m high), Okoye's door open under two floodlights (chase_okoye_open, chase_flood_*). Written by art/sets/curfew_route.py (its marks and path: --marks).",
-    "Index": 30,
+    "Index": 41,
     "Asset": "model.city.floodlight",
     "Mesh": "SM_Floodlight",
     "Location": {
@@ -52000,10 +52440,50 @@
     "Cell": "5_-4"
   },
   {
-    "Name": "depot_nine_office_desk",
+    "Name": "depot_nine_office_light",
     "Set": "depot_nine",
     "SetFrame": "Scene 2.6's Halcyon Depot 9 (2.7 leaves from its loading bay): the depot's own frame (metres, +Y up, -Z north, floor 0). The hall x -2..38, z 0..-26, eaves 7.2; side door on the south wall at x 0; eight charging rows x 7.0..27.3 along z -4..-22; locker room x -2..4, z -10..-18; shipping office x 30..38, z -18..-26; loading bay x 34..38, z -1..-12 (roller shutters on the east wall); the suit store beyond the north fence (x 9..27) to z -50, never reached. Written by art/sets/depot_nine.py.",
     "Index": 241,
+    "Asset": "model.depot.baylamp",
+    "Mesh": "SM_Depot_BayLamp",
+    "Location": {
+      "X": 2145,
+      "Y": 2994,
+      "Z": 242
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": 180,
+      "Roll": 0
+    },
+    "Scale": {
+      "X": 1,
+      "Y": 1,
+      "Z": 1
+    },
+    "Collide": true,
+    "Soft": false,
+    "Surface": "",
+    "EmitSlot": "lamp",
+    "HasWater": false,
+    "WaterExtent": {
+      "X": 0,
+      "Y": 0
+    },
+    "HasMirror": false,
+    "MirrorZCm": 0,
+    "CastShadow": true,
+    "Variant": "",
+    "RowName": "office_light",
+    "Tag": "office",
+    "CullCellCm": 600,
+    "Cell": "4_-4"
+  },
+  {
+    "Name": "depot_nine_office_desk",
+    "Set": "depot_nine",
+    "SetFrame": "Scene 2.6's Halcyon Depot 9 (2.7 leaves from its loading bay): the depot's own frame (metres, +Y up, -Z north, floor 0). The hall x -2..38, z 0..-26, eaves 7.2; side door on the south wall at x 0; eight charging rows x 7.0..27.3 along z -4..-22; locker room x -2..4, z -10..-18; shipping office x 30..38, z -18..-26; loading bay x 34..38, z -1..-12 (roller shutters on the east wall); the suit store beyond the north fence (x 9..27) to z -50, never reached. Written by art/sets/depot_nine.py.",
+    "Index": 242,
     "Asset": "model.depot.officedesk",
     "Mesh": "SM_Depot_OfficeDesk",
     "Location": {
@@ -52043,7 +52523,7 @@
     "Name": "depot_nine_manifests",
     "Set": "depot_nine",
     "SetFrame": "Scene 2.6's Halcyon Depot 9 (2.7 leaves from its loading bay): the depot's own frame (metres, +Y up, -Z north, floor 0). The hall x -2..38, z 0..-26, eaves 7.2; side door on the south wall at x 0; eight charging rows x 7.0..27.3 along z -4..-22; locker room x -2..4, z -10..-18; shipping office x 30..38, z -18..-26; loading bay x 34..38, z -1..-12 (roller shutters on the east wall); the suit store beyond the north fence (x 9..27) to z -50, never reached. Written by art/sets/depot_nine.py.",
-    "Index": 242,
+    "Index": 243,
     "Asset": "model.depot.manifests",
     "Mesh": "SM_Manifests",
     "Location": {
@@ -52083,7 +52563,7 @@
     "Name": "depot_nine_desk_lamp",
     "Set": "depot_nine",
     "SetFrame": "Scene 2.6's Halcyon Depot 9 (2.7 leaves from its loading bay): the depot's own frame (metres, +Y up, -Z north, floor 0). The hall x -2..38, z 0..-26, eaves 7.2; side door on the south wall at x 0; eight charging rows x 7.0..27.3 along z -4..-22; locker room x -2..4, z -10..-18; shipping office x 30..38, z -18..-26; loading bay x 34..38, z -1..-12 (roller shutters on the east wall); the suit store beyond the north fence (x 9..27) to z -50, never reached. Written by art/sets/depot_nine.py.",
-    "Index": 243,
+    "Index": 244,
     "Asset": "model.depot.desklamp",
     "Mesh": "SM_Depot_DeskLamp",
     "Location": {
@@ -52120,10 +52600,10 @@
     "Cell": "5_-5"
   },
   {
-    "Name": "depot_nine_244",
+    "Name": "depot_nine_245",
     "Set": "depot_nine",
     "SetFrame": "Scene 2.6's Halcyon Depot 9 (2.7 leaves from its loading bay): the depot's own frame (metres, +Y up, -Z north, floor 0). The hall x -2..38, z 0..-26, eaves 7.2; side door on the south wall at x 0; eight charging rows x 7.0..27.3 along z -4..-22; locker room x -2..4, z -10..-18; shipping office x 30..38, z -18..-26; loading bay x 34..38, z -1..-12 (roller shutters on the east wall); the suit store beyond the north fence (x 9..27) to z -50, never reached. Written by art/sets/depot_nine.py.",
-    "Index": 244,
+    "Index": 245,
     "Asset": "model.depot.officechair",
     "Mesh": "SM_Depot_OfficeChair",
     "Location": {
@@ -52160,10 +52640,10 @@
     "Cell": "5_-5"
   },
   {
-    "Name": "depot_nine_245",
+    "Name": "depot_nine_246",
     "Set": "depot_nine",
     "SetFrame": "Scene 2.6's Halcyon Depot 9 (2.7 leaves from its loading bay): the depot's own frame (metres, +Y up, -Z north, floor 0). The hall x -2..38, z 0..-26, eaves 7.2; side door on the south wall at x 0; eight charging rows x 7.0..27.3 along z -4..-22; locker room x -2..4, z -10..-18; shipping office x 30..38, z -18..-26; loading bay x 34..38, z -1..-12 (roller shutters on the east wall); the suit store beyond the north fence (x 9..27) to z -50, never reached. Written by art/sets/depot_nine.py.",
-    "Index": 245,
+    "Index": 246,
     "Asset": "model.depot.filingcabinet",
     "Mesh": "SM_Depot_FilingCabinet",
     "Location": {
@@ -52203,7 +52683,7 @@
     "Name": "depot_nine_cover_west_a",
     "Set": "depot_nine",
     "SetFrame": "Scene 2.6's Halcyon Depot 9 (2.7 leaves from its loading bay): the depot's own frame (metres, +Y up, -Z north, floor 0). The hall x -2..38, z 0..-26, eaves 7.2; side door on the south wall at x 0; eight charging rows x 7.0..27.3 along z -4..-22; locker room x -2..4, z -10..-18; shipping office x 30..38, z -18..-26; loading bay x 34..38, z -1..-12 (roller shutters on the east wall); the suit store beyond the north fence (x 9..27) to z -50, never reached. Written by art/sets/depot_nine.py.",
-    "Index": 246,
+    "Index": 247,
     "Asset": "model.depot.crate",
     "Mesh": "SM_Depot_Crate",
     "Location": {
@@ -52243,7 +52723,7 @@
     "Name": "depot_nine_cover_west_b",
     "Set": "depot_nine",
     "SetFrame": "Scene 2.6's Halcyon Depot 9 (2.7 leaves from its loading bay): the depot's own frame (metres, +Y up, -Z north, floor 0). The hall x -2..38, z 0..-26, eaves 7.2; side door on the south wall at x 0; eight charging rows x 7.0..27.3 along z -4..-22; locker room x -2..4, z -10..-18; shipping office x 30..38, z -18..-26; loading bay x 34..38, z -1..-12 (roller shutters on the east wall); the suit store beyond the north fence (x 9..27) to z -50, never reached. Written by art/sets/depot_nine.py.",
-    "Index": 247,
+    "Index": 248,
     "Asset": "model.depot.cratestack",
     "Mesh": "SM_Depot_CrateStack",
     "Location": {
@@ -52283,7 +52763,7 @@
     "Name": "depot_nine_cover_west_c",
     "Set": "depot_nine",
     "SetFrame": "Scene 2.6's Halcyon Depot 9 (2.7 leaves from its loading bay): the depot's own frame (metres, +Y up, -Z north, floor 0). The hall x -2..38, z 0..-26, eaves 7.2; side door on the south wall at x 0; eight charging rows x 7.0..27.3 along z -4..-22; locker room x -2..4, z -10..-18; shipping office x 30..38, z -18..-26; loading bay x 34..38, z -1..-12 (roller shutters on the east wall); the suit store beyond the north fence (x 9..27) to z -50, never reached. Written by art/sets/depot_nine.py.",
-    "Index": 248,
+    "Index": 249,
     "Asset": "model.depot.palletstack",
     "Mesh": "SM_Depot_PalletStack",
     "Location": {
@@ -52323,7 +52803,7 @@
     "Name": "depot_nine_cover_west_d",
     "Set": "depot_nine",
     "SetFrame": "Scene 2.6's Halcyon Depot 9 (2.7 leaves from its loading bay): the depot's own frame (metres, +Y up, -Z north, floor 0). The hall x -2..38, z 0..-26, eaves 7.2; side door on the south wall at x 0; eight charging rows x 7.0..27.3 along z -4..-22; locker room x -2..4, z -10..-18; shipping office x 30..38, z -18..-26; loading bay x 34..38, z -1..-12 (roller shutters on the east wall); the suit store beyond the north fence (x 9..27) to z -50, never reached. Written by art/sets/depot_nine.py.",
-    "Index": 249,
+    "Index": 250,
     "Asset": "model.depot.palletwrapped",
     "Mesh": "SM_Depot_PalletWrapped",
     "Location": {
@@ -52363,7 +52843,7 @@
     "Name": "depot_nine_cover_west_e",
     "Set": "depot_nine",
     "SetFrame": "Scene 2.6's Halcyon Depot 9 (2.7 leaves from its loading bay): the depot's own frame (metres, +Y up, -Z north, floor 0). The hall x -2..38, z 0..-26, eaves 7.2; side door on the south wall at x 0; eight charging rows x 7.0..27.3 along z -4..-22; locker room x -2..4, z -10..-18; shipping office x 30..38, z -18..-26; loading bay x 34..38, z -1..-12 (roller shutters on the east wall); the suit store beyond the north fence (x 9..27) to z -50, never reached. Written by art/sets/depot_nine.py.",
-    "Index": 250,
+    "Index": 251,
     "Asset": "model.depot.palletwrapped",
     "Mesh": "SM_Depot_PalletWrapped",
     "Location": {
@@ -52403,7 +52883,7 @@
     "Name": "depot_nine_cover_cab_a",
     "Set": "depot_nine",
     "SetFrame": "Scene 2.6's Halcyon Depot 9 (2.7 leaves from its loading bay): the depot's own frame (metres, +Y up, -Z north, floor 0). The hall x -2..38, z 0..-26, eaves 7.2; side door on the south wall at x 0; eight charging rows x 7.0..27.3 along z -4..-22; locker room x -2..4, z -10..-18; shipping office x 30..38, z -18..-26; loading bay x 34..38, z -1..-12 (roller shutters on the east wall); the suit store beyond the north fence (x 9..27) to z -50, never reached. Written by art/sets/depot_nine.py.",
-    "Index": 251,
+    "Index": 252,
     "Asset": "model.depot.chargecabinet",
     "Mesh": "SM_Depot_ChargeCabinet",
     "Location": {
@@ -52443,7 +52923,7 @@
     "Name": "depot_nine_cover_cab_b",
     "Set": "depot_nine",
     "SetFrame": "Scene 2.6's Halcyon Depot 9 (2.7 leaves from its loading bay): the depot's own frame (metres, +Y up, -Z north, floor 0). The hall x -2..38, z 0..-26, eaves 7.2; side door on the south wall at x 0; eight charging rows x 7.0..27.3 along z -4..-22; locker room x -2..4, z -10..-18; shipping office x 30..38, z -18..-26; loading bay x 34..38, z -1..-12 (roller shutters on the east wall); the suit store beyond the north fence (x 9..27) to z -50, never reached. Written by art/sets/depot_nine.py.",
-    "Index": 252,
+    "Index": 253,
     "Asset": "model.depot.chargecabinet",
     "Mesh": "SM_Depot_ChargeCabinet",
     "Location": {
@@ -52483,7 +52963,7 @@
     "Name": "depot_nine_cover_cab_c",
     "Set": "depot_nine",
     "SetFrame": "Scene 2.6's Halcyon Depot 9 (2.7 leaves from its loading bay): the depot's own frame (metres, +Y up, -Z north, floor 0). The hall x -2..38, z 0..-26, eaves 7.2; side door on the south wall at x 0; eight charging rows x 7.0..27.3 along z -4..-22; locker room x -2..4, z -10..-18; shipping office x 30..38, z -18..-26; loading bay x 34..38, z -1..-12 (roller shutters on the east wall); the suit store beyond the north fence (x 9..27) to z -50, never reached. Written by art/sets/depot_nine.py.",
-    "Index": 253,
+    "Index": 254,
     "Asset": "model.depot.chargecabinet",
     "Mesh": "SM_Depot_ChargeCabinet",
     "Location": {
@@ -52523,7 +53003,7 @@
     "Name": "depot_nine_cover_aisle_a",
     "Set": "depot_nine",
     "SetFrame": "Scene 2.6's Halcyon Depot 9 (2.7 leaves from its loading bay): the depot's own frame (metres, +Y up, -Z north, floor 0). The hall x -2..38, z 0..-26, eaves 7.2; side door on the south wall at x 0; eight charging rows x 7.0..27.3 along z -4..-22; locker room x -2..4, z -10..-18; shipping office x 30..38, z -18..-26; loading bay x 34..38, z -1..-12 (roller shutters on the east wall); the suit store beyond the north fence (x 9..27) to z -50, never reached. Written by art/sets/depot_nine.py.",
-    "Index": 254,
+    "Index": 255,
     "Asset": "model.depot.crate",
     "Mesh": "SM_Depot_Crate",
     "Location": {
@@ -52563,7 +53043,7 @@
     "Name": "depot_nine_cover_aisle_b",
     "Set": "depot_nine",
     "SetFrame": "Scene 2.6's Halcyon Depot 9 (2.7 leaves from its loading bay): the depot's own frame (metres, +Y up, -Z north, floor 0). The hall x -2..38, z 0..-26, eaves 7.2; side door on the south wall at x 0; eight charging rows x 7.0..27.3 along z -4..-22; locker room x -2..4, z -10..-18; shipping office x 30..38, z -18..-26; loading bay x 34..38, z -1..-12 (roller shutters on the east wall); the suit store beyond the north fence (x 9..27) to z -50, never reached. Written by art/sets/depot_nine.py.",
-    "Index": 255,
+    "Index": 256,
     "Asset": "model.depot.cablespool",
     "Mesh": "SM_Depot_CableSpool",
     "Location": {
@@ -52603,7 +53083,7 @@
     "Name": "depot_nine_cover_aisle_c",
     "Set": "depot_nine",
     "SetFrame": "Scene 2.6's Halcyon Depot 9 (2.7 leaves from its loading bay): the depot's own frame (metres, +Y up, -Z north, floor 0). The hall x -2..38, z 0..-26, eaves 7.2; side door on the south wall at x 0; eight charging rows x 7.0..27.3 along z -4..-22; locker room x -2..4, z -10..-18; shipping office x 30..38, z -18..-26; loading bay x 34..38, z -1..-12 (roller shutters on the east wall); the suit store beyond the north fence (x 9..27) to z -50, never reached. Written by art/sets/depot_nine.py.",
-    "Index": 256,
+    "Index": 257,
     "Asset": "model.depot.barrels",
     "Mesh": "SM_Depot_Barrels",
     "Location": {
@@ -52643,7 +53123,7 @@
     "Name": "depot_nine_cover_bay_a",
     "Set": "depot_nine",
     "SetFrame": "Scene 2.6's Halcyon Depot 9 (2.7 leaves from its loading bay): the depot's own frame (metres, +Y up, -Z north, floor 0). The hall x -2..38, z 0..-26, eaves 7.2; side door on the south wall at x 0; eight charging rows x 7.0..27.3 along z -4..-22; locker room x -2..4, z -10..-18; shipping office x 30..38, z -18..-26; loading bay x 34..38, z -1..-12 (roller shutters on the east wall); the suit store beyond the north fence (x 9..27) to z -50, never reached. Written by art/sets/depot_nine.py.",
-    "Index": 257,
+    "Index": 258,
     "Asset": "model.depot.crate",
     "Mesh": "SM_Depot_Crate",
     "Location": {
@@ -52683,7 +53163,7 @@
     "Name": "depot_nine_cover_bay_b",
     "Set": "depot_nine",
     "SetFrame": "Scene 2.6's Halcyon Depot 9 (2.7 leaves from its loading bay): the depot's own frame (metres, +Y up, -Z north, floor 0). The hall x -2..38, z 0..-26, eaves 7.2; side door on the south wall at x 0; eight charging rows x 7.0..27.3 along z -4..-22; locker room x -2..4, z -10..-18; shipping office x 30..38, z -18..-26; loading bay x 34..38, z -1..-12 (roller shutters on the east wall); the suit store beyond the north fence (x 9..27) to z -50, never reached. Written by art/sets/depot_nine.py.",
-    "Index": 258,
+    "Index": 259,
     "Asset": "model.depot.cratestack",
     "Mesh": "SM_Depot_CrateStack",
     "Location": {
@@ -52723,7 +53203,7 @@
     "Name": "depot_nine_cover_forklift",
     "Set": "depot_nine",
     "SetFrame": "Scene 2.6's Halcyon Depot 9 (2.7 leaves from its loading bay): the depot's own frame (metres, +Y up, -Z north, floor 0). The hall x -2..38, z 0..-26, eaves 7.2; side door on the south wall at x 0; eight charging rows x 7.0..27.3 along z -4..-22; locker room x -2..4, z -10..-18; shipping office x 30..38, z -18..-26; loading bay x 34..38, z -1..-12 (roller shutters on the east wall); the suit store beyond the north fence (x 9..27) to z -50, never reached. Written by art/sets/depot_nine.py.",
-    "Index": 259,
+    "Index": 260,
     "Asset": "model.depot.forklift",
     "Mesh": "SM_Depot_Forklift",
     "Location": {
@@ -52763,7 +53243,7 @@
     "Name": "depot_nine_cover_bay_c",
     "Set": "depot_nine",
     "SetFrame": "Scene 2.6's Halcyon Depot 9 (2.7 leaves from its loading bay): the depot's own frame (metres, +Y up, -Z north, floor 0). The hall x -2..38, z 0..-26, eaves 7.2; side door on the south wall at x 0; eight charging rows x 7.0..27.3 along z -4..-22; locker room x -2..4, z -10..-18; shipping office x 30..38, z -18..-26; loading bay x 34..38, z -1..-12 (roller shutters on the east wall); the suit store beyond the north fence (x 9..27) to z -50, never reached. Written by art/sets/depot_nine.py.",
-    "Index": 260,
+    "Index": 261,
     "Asset": "model.depot.barrels",
     "Mesh": "SM_Depot_Barrels",
     "Location": {
@@ -52803,7 +53283,7 @@
     "Name": "depot_nine_cover_bay_d",
     "Set": "depot_nine",
     "SetFrame": "Scene 2.6's Halcyon Depot 9 (2.7 leaves from its loading bay): the depot's own frame (metres, +Y up, -Z north, floor 0). The hall x -2..38, z 0..-26, eaves 7.2; side door on the south wall at x 0; eight charging rows x 7.0..27.3 along z -4..-22; locker room x -2..4, z -10..-18; shipping office x 30..38, z -18..-26; loading bay x 34..38, z -1..-12 (roller shutters on the east wall); the suit store beyond the north fence (x 9..27) to z -50, never reached. Written by art/sets/depot_nine.py.",
-    "Index": 261,
+    "Index": 262,
     "Asset": "model.depot.palletstack",
     "Mesh": "SM_Depot_PalletStack",
     "Location": {
@@ -52843,7 +53323,7 @@
     "Name": "depot_nine_cover_bay_e",
     "Set": "depot_nine",
     "SetFrame": "Scene 2.6's Halcyon Depot 9 (2.7 leaves from its loading bay): the depot's own frame (metres, +Y up, -Z north, floor 0). The hall x -2..38, z 0..-26, eaves 7.2; side door on the south wall at x 0; eight charging rows x 7.0..27.3 along z -4..-22; locker room x -2..4, z -10..-18; shipping office x 30..38, z -18..-26; loading bay x 34..38, z -1..-12 (roller shutters on the east wall); the suit store beyond the north fence (x 9..27) to z -50, never reached. Written by art/sets/depot_nine.py.",
-    "Index": 262,
+    "Index": 263,
     "Asset": "model.depot.cablespool",
     "Mesh": "SM_Depot_CableSpool",
     "Location": {
@@ -52883,7 +53363,7 @@
     "Name": "depot_nine_cover_bay_f",
     "Set": "depot_nine",
     "SetFrame": "Scene 2.6's Halcyon Depot 9 (2.7 leaves from its loading bay): the depot's own frame (metres, +Y up, -Z north, floor 0). The hall x -2..38, z 0..-26, eaves 7.2; side door on the south wall at x 0; eight charging rows x 7.0..27.3 along z -4..-22; locker room x -2..4, z -10..-18; shipping office x 30..38, z -18..-26; loading bay x 34..38, z -1..-12 (roller shutters on the east wall); the suit store beyond the north fence (x 9..27) to z -50, never reached. Written by art/sets/depot_nine.py.",
-    "Index": 263,
+    "Index": 264,
     "Asset": "model.depot.palletwrapped",
     "Mesh": "SM_Depot_PalletWrapped",
     "Location": {
@@ -52923,7 +53403,7 @@
     "Name": "depot_nine_hb_west",
     "Set": "depot_nine",
     "SetFrame": "Scene 2.6's Halcyon Depot 9 (2.7 leaves from its loading bay): the depot's own frame (metres, +Y up, -Z north, floor 0). The hall x -2..38, z 0..-26, eaves 7.2; side door on the south wall at x 0; eight charging rows x 7.0..27.3 along z -4..-22; locker room x -2..4, z -10..-18; shipping office x 30..38, z -18..-26; loading bay x 34..38, z -1..-12 (roller shutters on the east wall); the suit store beyond the north fence (x 9..27) to z -50, never reached. Written by art/sets/depot_nine.py.",
-    "Index": 264,
+    "Index": 265,
     "Asset": "model.depot.highbay",
     "Mesh": "SM_Depot_HighBay",
     "Location": {
@@ -52963,7 +53443,7 @@
     "Name": "depot_nine_hb_north",
     "Set": "depot_nine",
     "SetFrame": "Scene 2.6's Halcyon Depot 9 (2.7 leaves from its loading bay): the depot's own frame (metres, +Y up, -Z north, floor 0). The hall x -2..38, z 0..-26, eaves 7.2; side door on the south wall at x 0; eight charging rows x 7.0..27.3 along z -4..-22; locker room x -2..4, z -10..-18; shipping office x 30..38, z -18..-26; loading bay x 34..38, z -1..-12 (roller shutters on the east wall); the suit store beyond the north fence (x 9..27) to z -50, never reached. Written by art/sets/depot_nine.py.",
-    "Index": 265,
+    "Index": 266,
     "Asset": "model.depot.highbay",
     "Mesh": "SM_Depot_HighBay",
     "Location": {
@@ -53003,7 +53483,7 @@
     "Name": "depot_nine_hb_bay",
     "Set": "depot_nine",
     "SetFrame": "Scene 2.6's Halcyon Depot 9 (2.7 leaves from its loading bay): the depot's own frame (metres, +Y up, -Z north, floor 0). The hall x -2..38, z 0..-26, eaves 7.2; side door on the south wall at x 0; eight charging rows x 7.0..27.3 along z -4..-22; locker room x -2..4, z -10..-18; shipping office x 30..38, z -18..-26; loading bay x 34..38, z -1..-12 (roller shutters on the east wall); the suit store beyond the north fence (x 9..27) to z -50, never reached. Written by art/sets/depot_nine.py.",
-    "Index": 266,
+    "Index": 267,
     "Asset": "model.depot.highbay",
     "Mesh": "SM_Depot_HighBay",
     "Location": {
@@ -53043,7 +53523,7 @@
     "Name": "depot_nine_hb_lockers",
     "Set": "depot_nine",
     "SetFrame": "Scene 2.6's Halcyon Depot 9 (2.7 leaves from its loading bay): the depot's own frame (metres, +Y up, -Z north, floor 0). The hall x -2..38, z 0..-26, eaves 7.2; side door on the south wall at x 0; eight charging rows x 7.0..27.3 along z -4..-22; locker room x -2..4, z -10..-18; shipping office x 30..38, z -18..-26; loading bay x 34..38, z -1..-12 (roller shutters on the east wall); the suit store beyond the north fence (x 9..27) to z -50, never reached. Written by art/sets/depot_nine.py.",
-    "Index": 267,
+    "Index": 268,
     "Asset": "model.depot.highbay",
     "Mesh": "SM_Depot_HighBay",
     "Location": {
@@ -53083,7 +53563,7 @@
     "Name": "depot_nine_hb_south",
     "Set": "depot_nine",
     "SetFrame": "Scene 2.6's Halcyon Depot 9 (2.7 leaves from its loading bay): the depot's own frame (metres, +Y up, -Z north, floor 0). The hall x -2..38, z 0..-26, eaves 7.2; side door on the south wall at x 0; eight charging rows x 7.0..27.3 along z -4..-22; locker room x -2..4, z -10..-18; shipping office x 30..38, z -18..-26; loading bay x 34..38, z -1..-12 (roller shutters on the east wall); the suit store beyond the north fence (x 9..27) to z -50, never reached. Written by art/sets/depot_nine.py.",
-    "Index": 268,
+    "Index": 269,
     "Asset": "model.depot.highbay",
     "Mesh": "SM_Depot_HighBay",
     "Location": {
@@ -53123,7 +53603,7 @@
     "Name": "depot_nine_hb_far",
     "Set": "depot_nine",
     "SetFrame": "Scene 2.6's Halcyon Depot 9 (2.7 leaves from its loading bay): the depot's own frame (metres, +Y up, -Z north, floor 0). The hall x -2..38, z 0..-26, eaves 7.2; side door on the south wall at x 0; eight charging rows x 7.0..27.3 along z -4..-22; locker room x -2..4, z -10..-18; shipping office x 30..38, z -18..-26; loading bay x 34..38, z -1..-12 (roller shutters on the east wall); the suit store beyond the north fence (x 9..27) to z -50, never reached. Written by art/sets/depot_nine.py.",
-    "Index": 269,
+    "Index": 270,
     "Asset": "model.depot.highbay",
     "Mesh": "SM_Depot_HighBay",
     "Location": {
@@ -53163,7 +53643,7 @@
     "Name": "depot_nine_bay_light",
     "Set": "depot_nine",
     "SetFrame": "Scene 2.6's Halcyon Depot 9 (2.7 leaves from its loading bay): the depot's own frame (metres, +Y up, -Z north, floor 0). The hall x -2..38, z 0..-26, eaves 7.2; side door on the south wall at x 0; eight charging rows x 7.0..27.3 along z -4..-22; locker room x -2..4, z -10..-18; shipping office x 30..38, z -18..-26; loading bay x 34..38, z -1..-12 (roller shutters on the east wall); the suit store beyond the north fence (x 9..27) to z -50, never reached. Written by art/sets/depot_nine.py.",
-    "Index": 270,
+    "Index": 271,
     "Asset": "model.depot.baylamp",
     "Mesh": "SM_Depot_BayLamp",
     "Location": {

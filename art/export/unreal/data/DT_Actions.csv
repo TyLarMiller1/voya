@@ -176,6 +176,7 @@ p1__p1_barricade__Actions__1,DT_Interactables,p1__p1_barricade,Actions,1,emit,,,
 2_7__2_7_lot__Actions__1,DT_Triggers,2_7__2_7_lot,Actions,1,checkpoint,2_7_lot,,False,False,0,,,,lot,-1,-1,,False,False
 2_7__2_7_harlow__Actions__0,DT_Triggers,2_7__2_7_harlow,Actions,0,checkpoint,2_7_harlow,,False,False,0,,,,harlow,-1,-1,,False,False
 2_7__2_7_crawl__Actions__0,DT_Triggers,2_7__2_7_crawl,Actions,0,emit,,,False,False,0,2_7.crawl,,,,-1,-1,,False,False
+2_7__2_7_gap__Actions__0,DT_Triggers,2_7__2_7_gap,Actions,0,emit,,,False,False,0,2_7.gap,,,,-1,-1,,False,False
 test_call__OnAnswer__0,DT_DialogueSequences,test_call,OnAnswer,0,objective,test_listen,,False,False,0,,,,,-1,-1,,False,False
 test_call__OnMissed__0,DT_DialogueSequences,test_call,OnMissed,0,objective,test_call_back,,False,False,0,,,,,-1,-1,,False,False
 test_call__OnEnd__0,DT_DialogueSequences,test_call,OnEnd,0,objective,test_done,,False,False,0,,,,,-1,-1,,False,False

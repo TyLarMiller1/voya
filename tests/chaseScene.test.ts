@@ -4,7 +4,7 @@
  */
 import { describe, expect, it, vi } from 'vitest';
 import * as THREE from 'three';
-import { CHASE_FOLEY_LEVELS, HUM_LOOP_SEC, SOUL_LOOP_SEC, synthChase, type ChaseFoleyName } from '../src/audio/chaseFoley';
+import { CHASE_FOLEY_LEVELS, HUM_LOOP_SEC, METAL_LOOP_SEC, SOUL_LOOP_SEC, synthChase, type ChaseFoleyName } from '../src/audio/chaseFoley';
 import { kLoudness } from '../src/audio/dsp';
 import { ChaseMind, ChasePath, chaseTuning, type ChaseRules } from '../src/chase/chaseLogic';
 import { DEFAULT_TUNING, staminaRegen } from '../src/player/PlayerController';
@@ -47,7 +47,7 @@ describe('2.7 sounds', () => {
 
   it('the loops are their own lengths and meet without a click', () => {
     const sr = 16000;
-    for (const [name, sec] of [['eaterHum', HUM_LOOP_SEC], ['soulStatic', SOUL_LOOP_SEC]] as const) {
+    for (const [name, sec] of [['eaterHum', HUM_LOOP_SEC], ['soulStatic', SOUL_LOOP_SEC], ['metalDrop', METAL_LOOP_SEC]] as const) {
       const x = synthChase(name, sr)!;
       expect(x.length, name).toBe(Math.round(sec * sr));
       // the wrap step is no bigger than the signal's usual sample-to-sample step
