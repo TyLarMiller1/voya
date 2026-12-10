@@ -48,6 +48,22 @@
     "Note": ""
   },
   {
+    "Name": "main_street__street__stand__0",
+    "Set": "main_street",
+    "Zone": "street",
+    "Index": 0,
+    "Min": {
+      "X": -1160,
+      "Y": -650
+    },
+    "Max": {
+      "X": 4050,
+      "Y": 650
+    },
+    "Stand": true,
+    "Note": ""
+  },
+  {
     "Name": "main_street__main__0",
     "Set": "main_street",
     "Zone": "main",
@@ -77,6 +93,22 @@
       "Y": 650
     },
     "Stand": false,
+    "Note": ""
+  },
+  {
+    "Name": "main_street__main__stand__0",
+    "Set": "main_street",
+    "Zone": "main",
+    "Index": 0,
+    "Min": {
+      "X": 4050,
+      "Y": -1400
+    },
+    "Max": {
+      "X": 5450,
+      "Y": 4260
+    },
+    "Stand": true,
     "Note": ""
   },
   {

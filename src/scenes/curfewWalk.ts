@@ -11,7 +11,8 @@ import { setFigureGlow } from '../assets/placeholderModels';
 import { bakeEmitters } from '../rendering/lighting';
 import { CULL_STRIDE, ViewCuller, personRecord } from './blocks/viewCull';
 import type { ViewPortal, ViewZone } from './blocks/viewCull';
-import { buildingVolumes, stripHidden, stripUnseen } from './blocks/stripHidden';
+import { buildingVolumes, stripBeyond, stripHidden, stripUnseen } from './blocks/stripHidden';
+import { CityLife, lifeCells } from './blocks/cityLife';
 import { ThreatPresence } from './shared/ThreatPresence';
 import { Rain, buildGlowMeshes, flushGlow, setGlowQuad } from './curfew/nightDressing';
 import type { GlowMesh } from './curfew/nightDressing';
@@ -274,9 +275,45 @@ const _bgDusk = new THREE.Color();
 const EYE_LOW = 0.5;
 const EYE_HIGH = 3.0;
 
+/**
+ * The curfew_life rows 1.3 lays: the flat cards (posters, litter, runs, the shops' displays), the sign,
+ * the steam grates, and of the wall pieces the plywood and the awnings. No pigeons at night
+ * (`life_day`); the AC units, dishes, washing, cables and dumped furniture are left to the
+ * day scenes (2.2): this scene's graph is at its 100k cap.
+ */
+/**
+ * The curfew_life rows 1.3 lays: the flat cards (posters, litter, runs, the shops' displays), the
+ * ROOMS sign and the steam grates. No pigeons at night (`life_day`); the wall pieces and the dumped
+ * furniture are left to the day scene (2.2): this scene's graph is at its 100k cap.
+ */
+const NIGHT_LIFE_TAGS: ReadonlySet<string> = new Set(['life_flat', 'life_sign', 'life_steam']);
+function nightLife(p: SetPlacement): boolean {
+  return NIGHT_LIFE_TAGS.has(p.tag ?? '');
+}
+
+/**
+ * The vacant lot north of Main (tag `lot`, north of `LOT_DEEP_Z`): its billboard and clutter stand
+ * behind the chain-link 26 m and more west of anywhere she can stand in 1.3 (Main east of the
+ * checkpoint, x >= 19.5), behind the north building line: past the night's fog on every line of
+ * sight through the lot's mouth. Not laid; their triangles pay for the lived-in layer.
+ */
+const LOT_DEEP_Z = -56.5;
+/**
+ * The north alley off her street (tag `far_alleys`, north of `ALLEY_NORTH_Z`): its back wall, 8 m
+ * in behind the hoarding, can only be seen from in line with the alley (z -25..-36); she stands no
+ * further north than her checkpoint barrier (z -12.6), from where every ray through its mouth lands
+ * north of the wall. Not laid either.
+ */
+const ALLEY_NORTH_Z = -20;
+function curfewKeep(p: SetPlacement): boolean {
+  if (p.tag === 'lot' && p.pos[2] < LOT_DEEP_Z) return false;
+  if (p.tag === 'far_alleys' && p.pos[2] < ALLEY_NORTH_Z) return false;
+  return true;
+}
+
 export default class CurfewWalk extends BaseScene {
   readonly assets = [
-    ...this.setAssets('curfew_route'),
+    ...this.setAssets('curfew_route', 'curfew_life'),
     'model.figure', 'model.leah',
     'amb.rain.distant', 'amb.street.wind', 'amb.street.traffic', 'sfx.siren.distant', 'sfx.buzz.tube', 'sfx.shop.door',
     'sfx.static.suit', 'sfx.door.shut', 'sfx.1_3.keys', 'sfx.1_3.door_open', 'sfx.1_3.far_door',
@@ -286,6 +323,8 @@ export default class CurfewWalk extends BaseScene {
 
   // drawing
   private batches: Batch[] = [];
+  /** The lived-in layer's moving parts (the ROOMS sign, steam, the watchers at the windows). */
+  private life!: CityLife;
   private batchRec = new Float64Array(0);
   private peopleRec = new Float64Array(0);
   private culler!: ViewCuller;
@@ -555,6 +594,7 @@ export default class CurfewWalk extends BaseScene {
     const cell = set?.cullCell ?? 6;
     const cells = new Map<string, Set<number>>();
     for (let i = 0; i < rows.length; i++) {
+      if (!curfewKeep(rows[i])) continue;
       const key = cellOf(rows[i].pos[0], rows[i].pos[2], cell);
       let list = cells.get(key);
       if (!list) cells.set(key, (list = new Set()));
@@ -593,6 +633,14 @@ export default class CurfewWalk extends BaseScene {
     // she walks, from a crouch to the top of her stoop, and the door glass's mirror camera)
     const volumes = buildingVolumes(this.collision.boxes);
     const eyes = this.eyeCorners(set?.cull?.zones ?? []);
+    const stand = (set?.cull?.zones ?? []).flatMap((z) => z.stand ?? z.rects);
+    const within = (x: number, z: number): boolean => {
+      for (let i = 0; i < stand.length; i++) {
+        const r = stand[i];
+        if (Math.hypot(Math.max(r.minX - x, 0, x - r.maxX), Math.max(r.minZ - z, 0, z - r.maxZ)) <= fogFar) return true;
+      }
+      return false;
+    };
     for (const b of this.batches) {
       const before = b.mesh.geometry.getAttribute('position').count / 3;
       let geo = stripHidden(b.mesh.geometry, volumes);
@@ -601,12 +649,37 @@ export default class CurfewWalk extends BaseScene {
         if (seen !== geo && geo !== b.mesh.geometry) geo.dispose();
         geo = seen;
       }
+      // and what lies wholly past the fog from everywhere she can stand (stripBeyond): it draws as flat fog
+      const near = stripBeyond(geo, within);
+      if (near !== geo && geo !== b.mesh.geometry) geo.dispose();
+      geo = near;
       if (geo !== b.mesh.geometry) {
         b.mesh.geometry.dispose();
         b.mesh.geometry = geo;
       }
       this.stripped += before - geo.getAttribute('position').count / 3;
     }
+    // the lived-in layer (sets.json curfew_life, blocks/cityLife.ts) by night: what fits the graph budget (nightLife)
+    this.life = new CityLife({ night: true, own: (m) => this.own(m) });
+    const lifeSet = ctx.data.sets?.sets.curfew_life;
+    for (const list of lifeCells(this.setPlacements('curfew_life'), lifeSet?.cullCell ?? 12, nightLife)) {
+      this.placeSet('curfew_life', { filter: (_p, i) => list.has(i), emit: this.life.emit, each: this.life.take });
+      for (const mesh of this.flushProps()) {
+        if (mesh.name.endsWith(':cut')) mesh.castShadow = false;   // the cards throw no shadow
+        // the layer's own unseen faces go too (a board's back and edges, an awning's top)
+        if (!mesh.name.endsWith(':cut')) {
+          const seen = stripBeyond(stripUnseen(mesh.geometry, eyes), within);
+          if (seen !== mesh.geometry) {
+            mesh.geometry.dispose();
+            mesh.geometry = seen;
+          }
+        }
+        mesh.geometry.computeBoundingBox();
+        _box.copy(mesh.geometry.boundingBox!);
+        this.batches.push({ mesh, minX: _box.min.x, maxX: _box.max.x, minZ: _box.min.z, maxZ: _box.max.z, minY: _box.min.y, maxY: _box.max.y });
+      }
+    }
+    this.life.finish(this.scene, lifeSet?.glows ?? [], (m, geo) => this.ownGeometry(m, geo), (id) => ctx.assets.getTexture(id));
     this.batchRec = new Float64Array(this.batches.length * CULL_STRIDE);
     for (let i = 0; i < this.batches.length; i++) {
       const b = this.batches[i];
@@ -1290,6 +1363,7 @@ export default class CurfewWalk extends BaseScene {
       if (k <= 0) this.joltT = -1;
     }
     this.rain.update(dt, _eye.x, _eye.y, _eye.z);
+    this.life.update(dt, !!ctx.settings.get('reduceFlashing'));
   }
 
   /**
