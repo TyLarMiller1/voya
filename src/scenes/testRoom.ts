@@ -7,7 +7,7 @@ import type { Surface } from '../core/types';
 import type { AudioHandle } from '../audio/AudioSystem';
 import { ThreatPresence } from './shared/ThreatPresence';
 import { clonePS1, createPS1Material } from '../rendering/ps1Material';
-import { bakeEmitters } from '../rendering/lighting';
+import { bakeEmitters, poolGain } from '../rendering/lighting';
 import type { BakeEmitterDef } from '../data/schema';
 import { createGlowMaterial, createStaticMaterial, setFigureGlow, setStaticCalm, staticFlicker } from '../assets/placeholderModels';
 import { SCARE_ASSETS } from '../scares/ScareSystem';
@@ -1641,7 +1641,8 @@ export default class TestRoom extends BaseScene {
       g.applyMatrix4(new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(q.rx, q.ry ?? 0, 0, 'YXZ')));
       g.translate(...q.pos);
       const n = g.getAttribute('position').count;
-      const k = q.c ?? 1;
+      // a quad lying flat is a pool the real light draws now (lighting.ts poolGain, as the data glows)
+      const k = (q.c ?? 1) * poolGain(q.rx);
       g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(n * 3).fill(k), 3));
       geos.push(g);
     }

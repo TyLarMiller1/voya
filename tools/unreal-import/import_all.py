@@ -16,14 +16,16 @@ instances and tables are updated in place, generated level actors are rebuilt.
 What it does, in order (the plan comes from dl_plan.py, which the web repo tests):
  1 textures   art/textures/T_*_D.png -> Textures/, Nearest, no mips, UI2D compression, sRGB
  2 materials  M_DL_PS1 / M_DL_PS1_Masked (BaseColor = texture x tint x vertex colour, emissive),
-              M_DL_ScreenStatic (the suits' 15 Hz static), M_DL_PS1Post (320x240, 15-bit
-              ordered dither, scanlines, 24 Hz grain); one MI_ per GLB material slot
+              M_DL_ScreenStatic (the suits' 15 Hz static), M_DL_PS1Post (a placeholder post
+              pass: it still builds the pre-Phase 8 320x240 / 15-bit dither picture, which the
+              demo no longer has; replace it with the pass in docs/UNREAL_HANDOFF.md, "The look
+              (Phase 8: late-PS2 / early-PS3)"); one MI_ per GLB material slot
  3 static     SM_*.fbx -> Props/, Props/City/, Sets/<Set>/; UCX_ collision kept; MIs assigned
  4 skeletal   SK_*.fbx -> Characters/<Name>/ with their A_<Name>_<Take> animations
  5 sounds     DT_Sounds -> Audio/<Bus>/SW_*, Sound Classes SC_*; loops flagged
  6 tables     DT_*.json -> Data/DT_* (row structs /Script/DistortedLightData.DL<Table>Row)
  7 levels     Maps/Sets/L_Set_<set>: every DT_SetPlacements row as a StaticMeshActor,
-              the set's DT_Lights, an unbound PostProcessVolume with the PS1 pass
+              the set's DT_Lights, an unbound PostProcessVolume with that post pass
 A report is written to <Project>/Saved/DistortedLightImport/report.json.
 """
 
@@ -283,9 +285,12 @@ return c * scan + g * Grain + Unused.rgb * 0.0;
 
 @step
 def build_post(rebuild):
-    """A starting point for the PS1 pass (the web's postShader): 320x240 cells, 15-bit colour
-    with 4x4 ordered dither, faint scanlines, grain at 24 Hz. Vertex snap, affine warp, fog
-    tint, VHS damage and the suit band are still to port (docs/UNREAL_HANDOFF.md, PS1 look)."""
+    """A placeholder post pass, still the pre-Phase 8 picture: 320x240 cells, 15-bit colour with
+    4x4 ordered dither, faint scanlines, grain at 24 Hz. The demo's look is no longer that
+    (docs/UNREAL_HANDOFF.md, "The look (Phase 8: late-PS2 / early-PS3)": native resolution, no
+    cells, snap, affine warp or dither; exposure -> ACES -> gamma, grade, desaturate, tape damage,
+    chroma bleed, 24 Hz film grain, the suit band and static, vignette, the fade). Until it is
+    rewritten, set Dither and Scanlines to 0 and Width / Height to the viewport's."""
     mat = new_material("M_DL_PS1Post", rebuild)
     if mat is None:
         return

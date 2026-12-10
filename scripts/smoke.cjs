@@ -193,6 +193,20 @@ const frames = (page, n = 3) =>
       }),
     n,
   );
+/**
+ * How long to wait for P.1 to play itself out from the hold to P.2 (ms). The hold-still timeline
+ * and the `p1_after` cutscene run on game time, and on a software-GL runner the game clock runs
+ * well under wall time (dt is capped at 1/20 s), so the wait is sized by the timeline itself
+ * (4 s of wall time per second of it, as for the back-step cutscene below), never by a fixed
+ * multiple of SMOKE_WAIT: Phase 8's taking of the parents made the hold ~46 s (it was ~20 s).
+ */
+const p1EndWait = (page) =>
+  page.evaluate(() => {
+    const d = window.__game.data;
+    const beats = d.scenes.scenes.p1.beats?.hold_still ?? [];
+    const last = beats.reduce((m, b) => Math.max(m, b.t + (b.duration ?? 0)), 0);
+    return last + (d.cutscenes.cutscenes.p1_after?.duration ?? 0);
+  }).then((sec) => WAIT * 3 + sec * 4000);
 /** In play: the scene loaded and faded in, so input reaches the game. */
 const inPlay = (page, timeout = WAIT) =>
   until(page, () => { const g = window.__game; return !!g && g.state === 'playing' && !g.scenes.isLoading && g.fade.level < 0.05; }, null, timeout);
@@ -852,7 +866,7 @@ async function prologueP1(browser) {
   const st = await page.evaluate(() => ({ obj: window.__game.objectives.current, move: window.__game.input.canMove, limit: !!window.__game.player.lookLimit }));
   check('P.1 closet: the cutscene plays and skips into the hold-still beat (move locked, look limited)', cs && hold && st.obj === 'p1_still' && !st.move && st.limit, JSON.stringify(st));
   await shot(page, 'p1-crack.png');
-  const toP2 = await until(page, () => window.__game.scenes.current?.id === 'p2', null, WAIT * 3);
+  const toP2 = await until(page, () => window.__game.scenes.current?.id === 'p2', null, await p1EndWait(page));
   check('P.1 ends on its own (black) and P.2 follows', toP2);
   check('P.1 stays in budget (< 150 draw calls, < 50k triangles)', [b0, b1].every((b) => b.calls < 150 && b.tris < 50000), JSON.stringify([b0, b1]));
   check('P.1 ran without console errors', page.errors.length === 0, page.errors.join('\n'));
@@ -4764,7 +4778,7 @@ async function prologueClosetToP2(browser) {
     };
     requestAnimationFrame(f);
   });
-  const toP2 = await until(page, () => window.__game.scenes.current?.id === 'p2' && window.__game.fade.level < 0.99, null, WAIT * 3);
+  const toP2 = await until(page, () => window.__game.scenes.current?.id === 'p2' && window.__game.fade.level < 0.99, null, await p1EndWait(page));
   const seam = await page.evaluate(() => {
     const g = window.__game;
     const s = g.scenes.current;
@@ -11932,16 +11946,23 @@ async function chaseBasics(browser) {
         const s0 = g.chase.eaterProgress;
         const t0 = performance.now();
         let sp = 0;
+        let top = 0;
         let n = 0;
-        for (let i = 0; i < 20; i++) {
+        // sampled only while it has lost her (a slow runner's frames can outlast losBuy, after which it searches at chaseSearch)
+        for (let i = 0; i < 20 && g.chase.lost && g.chase.mind.hesitate > 0; i++) {
           await fr(1);
+          if (!(g.chase.lost && g.chase.mind.hesitate > 0)) break;
           sp += g.chase.eaterSpeed;
+          top = Math.max(top, g.chase.eaterSpeed);
           n++;
         }
-        return { avg: +(sp / n).toFixed(3), moved: +(g.chase.eaterProgress - s0).toFixed(3), log: window.__chaseLog.slice(), phase: g.chase.phase, ms: Math.round(performance.now() - t0) };
+        // the rule, from the scene's own numbers: hesitating it moves at chaseHesitate of its speed, and its speed is at most speed.max
+        return { avg: +(sp / Math.max(1, n)).toFixed(3), top: +top.toFixed(3), n, cap: +(g.chase.R.max * g.chase.tuning.chaseHesitate).toFixed(3), min: g.chase.R.min, moved: +(g.chase.eaterProgress - s0).toFixed(3), log: window.__chaseLog.slice(), phase: g.chase.phase, ms: Math.round(performance.now() - t0) };
       })
     : null;
-  check('chase: out of its sight round the corner it loses her (chase:lost:sight) and hesitates (slowed to a fraction of its pace)', lostSight && !!hes && hes.log.includes('chase:lost:sight') && hes.avg < 0.9 && hes.phase === 'running', JSON.stringify(hes));
+  // (the bound was a literal 0.9 m/s, written for the old speeds (max 4.2); with the test room's chase at 3.6 / 5.8 / 2.1 a wide gap
+  // hesitates at 5.8 x 0.2 = 1.16: the check now holds every sampled frame to the rule's own cap, which is under its slowest pace)
+  check('chase: out of its sight round the corner it loses her (chase:lost:sight) and hesitates (slowed to a fraction of its pace)', lostSight && !!hes && hes.log.includes('chase:lost:sight') && hes.n >= 1 && hes.top <= hes.cap + 0.01 && hes.cap < hes.min * 0.6 && hes.phase === 'running', JSON.stringify(hes));
 
   // 4. Q burns the dampener: invisible to it for its seconds, it slows and cannot catch her
   if (lostSight) {

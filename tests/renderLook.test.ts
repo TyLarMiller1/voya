@@ -80,6 +80,9 @@ describe('renderer: resolution rules', () => {
     expect(isSoftwareRenderer('ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)')).toBe(true);
     expect(isSoftwareRenderer('llvmpipe (LLVM 15.0.7, 256 bits)')).toBe(true);
     expect(isSoftwareRenderer('Microsoft Basic Render Driver')).toBe(true);
+    // Firefox reports a sanitised name ("<family>, or similar"): Mesa's software rasteriser keeps its name
+    expect(isSoftwareRenderer('llvmpipe, or similar')).toBe(true);
+    expect(isSoftwareRenderer('Mesa Intel(R) HD Graphics 400, or similar')).toBe(false);
     expect(isSoftwareRenderer('ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x000046A6) Direct3D11 vs_5_0 ps_5_0, D3D11)')).toBe(false);
     expect(isSoftwareRenderer('Apple M1')).toBe(false);
     expect(isSoftwareRenderer('')).toBe(false);

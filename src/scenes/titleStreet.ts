@@ -4,7 +4,7 @@ import type { GameContext } from '../core/Game';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { createPS1Material } from '../rendering/ps1Material';
 import { createGlowMaterial, setFigureGlow } from '../assets/placeholderModels';
-import { glowQuads } from '../rendering/lighting';
+import { glowQuadGeometry, glowQuads } from '../rendering/lighting';
 import { placeMainStreet } from './blocks/mainStreet';
 
 /**
@@ -144,11 +144,8 @@ export default class TitleStreet extends BaseScene {
       mat.vertexColors = true;
       const geos: THREE.BufferGeometry[] = [];
       for (const q of quads) {
-        const pg = new THREE.PlaneGeometry(q.w, q.h);
-        pg.applyMatrix4(new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(q.rx ?? 0, q.ry ?? 0, 0, 'YXZ')));
-        pg.translate(q.pos[0], q.pos[1], q.pos[2]);
-        pg.setAttribute('color', new THREE.BufferAttribute(new Float32Array(pg.getAttribute('position').count * 3).fill(q.c ?? 1), 3));
-        geos.push(pg);
+        // the shared quad builder: a pool lying on the road keeps POOL_GAIN, as in every other scene
+        geos.push(glowQuadGeometry(g, q));
       }
       const geo = geos.length === 1 ? geos[0] : mergeGeometries(geos, false)!;
       if (geo !== geos[0]) for (const pg of geos) pg.dispose();
@@ -192,7 +189,7 @@ export default class TitleStreet extends BaseScene {
       const z = cz + fz * d + rz * across;
       const y = rnd() * RAIN_H;
       const l = 0.3 + rnd() * 0.3;
-      const w = 0.002 + d * 0.0016; // about one 320x240 pixel wide at any distance (fov 40)
+      const w = 0.0008 + d * 0.00055; // half width: about a display pixel and a half across at any distance (fov 40, 1080 rows); it was one 320x240 pixel until Phase 8
       const k = i * 12;
       // bottom-left, bottom-right, top-right, top-left; the top leans into the wind
       pos.set([x - rx * w, y, z - rz * w, x + rx * w, y, z + rz * w, x + rx * w + RAIN_DRIFT * 0.08, y + l, z + rz * w, x - rx * w + RAIN_DRIFT * 0.08, y + l, z - rz * w], k);
@@ -204,7 +201,7 @@ export default class TitleStreet extends BaseScene {
     geo.setIndex(idx);
     geo.computeVertexNormals();
     geo.computeBoundingSphere();
-    const mat = createPS1Material({ color: '#000000', emissive: '#8c9aa4', transparent: true, opacity: 0.26, side: THREE.DoubleSide, noSnap: true });
+    const mat = createPS1Material({ color: '#000000', emissive: '#c2d0da', transparent: true, opacity: 0.26, side: THREE.DoubleSide, noSnap: true });
     mat.depthWrite = false;
     this.own(mat);
     for (let k = 0; k < 2; k++) {

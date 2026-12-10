@@ -319,6 +319,16 @@ export function glowCellUV(geo: THREE.BufferGeometry, cell: number, grid: readon
 /** Brightness kept by a glow decal that lies flat (a pool on a floor or a table top): see ps1Material DIRECT_GAIN. */
 export const POOL_GAIN = 0.5;
 
+/**
+ * The share of its brightness a glow quad turned `rx` (radians about x) keeps: `POOL_GAIN` when it
+ * lies flat (a pool on a floor or a table top, which the real light now draws), 1 when it stands
+ * (the light itself in a window, a wash on a wall). The one rule for data glows (glowQuadGeometry)
+ * and for the pools a scene builds in code. Pure.
+ */
+export function poolGain(rx: number | undefined): number {
+  return Math.abs(Math.sin(rx ?? 0)) > 0.9 ? POOL_GAIN : 1;
+}
+
 const _gm4 = new THREE.Matrix4();
 const _geul = new THREE.Euler();
 const warnedAtlas = new Set<string>();
@@ -350,7 +360,7 @@ export function glowQuadGeometry(def: GlowDef, q: GlowQuad): THREE.PlaneGeometry
   pg.applyMatrix4(_gm4.makeRotationFromEuler(_geul.set(q.rx ?? 0, q.ry ?? 0, 0, 'YXZ')));
   pg.translate(q.pos[0], q.pos[1], q.pos[2]);
   // a decal lying on a floor is a lamp's pool: the real light draws it now (and shadows it), the decal only warms it
-  const pool = def.falloff !== 'atlas' && Math.abs(Math.sin(q.rx ?? 0)) > 0.9 ? POOL_GAIN : 1;
+  const pool = def.falloff !== 'atlas' ? poolGain(q.rx) : 1;
   pg.setAttribute('color', new THREE.BufferAttribute(new Float32Array(pg.getAttribute('position').count * 3).fill((q.c ?? 1) * pool), 3));
   return pg;
 }

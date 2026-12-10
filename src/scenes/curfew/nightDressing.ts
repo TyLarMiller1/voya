@@ -105,6 +105,16 @@ const RAIN_H = 9;
 const RAIN_SPEED = 8.5;
 const RAIN_SLANT_X = 0.07;
 const RAIN_SLANT_Z = 0.03;
+/**
+ * A streak's half width (m): `RAIN_HALF_NEAR` + `RAIN_HALF_PER_M` per metre from the eye, about a
+ * pixel and a half of a 1080-row picture across at any distance (the 65 degree view: one such
+ * pixel is 1.18 mm per metre). Until Phase 8 it was one pixel of the 320x240 picture (0.003 +
+ * 0.0019 d), which at display resolution drew every streak as a 3 px bar.
+ */
+export const RAIN_HALF_NEAR = 0.0012;
+export const RAIN_HALF_PER_M = 0.0008;
+/** The streaks' own light: brighter than the old wide streak's #8b98a3, so the thinner line keeps the rain's weight at the scenes' opacities. */
+const RAIN_COLOR = '#c2d0da';
 
 export class Rain {
   readonly mesh: THREE.Mesh;
@@ -145,7 +155,7 @@ export class Rain {
     for (let i = 0; i < RAIN_N * 4; i++) nrm[i * 3 + 1] = 1;
     this.geo.setAttribute('normal', new THREE.BufferAttribute(nrm, 3));
     this.geo.setIndex(new THREE.BufferAttribute(idx, 1));
-    const mat = createPS1Material({ color: '#000000', emissive: '#8b98a3', transparent: true, opacity, side: THREE.DoubleSide, noSnap: true });
+    const mat = createPS1Material({ color: '#000000', emissive: RAIN_COLOR, transparent: true, opacity, side: THREE.DoubleSide, noSnap: true });
     mat.depthWrite = false;
     this.mesh = new THREE.Mesh(this.geo, mat);
     this.mesh.name = 'rain';
@@ -181,11 +191,11 @@ export class Rain {
       const z = z0 + lz;
       const y = y0 + ly;
       const l = this.sl[i];
-      // width across the view: about one 320x240 pixel at any distance
+      // width across the view: about a display pixel and a half at any distance
       const dx = x - ex;
       const dz = z - ez;
       const d = Math.sqrt(dx * dx + dz * dz) || 1;
-      const w = 0.003 + d * 0.0019;
+      const w = RAIN_HALF_NEAR + d * RAIN_HALF_PER_M;
       const rx = (-dz / d) * w;
       const rz = (dx / d) * w;
       const tx = RAIN_SLANT_X * l;

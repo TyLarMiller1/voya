@@ -222,8 +222,8 @@ export type TvCard = keyof typeof TV_CARDS;
 const DUST = 44;
 /** A mote fades out this close to the eye (m: from here to 0.5 m nearer). */
 const DUST_NEAR_FADE = 0.9;
-/** A mote's half size per metre of distance: at the player's 65 degree view, about 1.5 px of 240 across at most. */
-const DUST_MAX_HALF = 0.0035;
+/** A mote's half size per metre of distance: at the player's 65 degree view, about 2.5 px of a 1080-row picture across at most (it was 1.5 px of 240 until Phase 8). */
+const DUST_MAX_HALF = 0.0014;
 const _dustEye = new THREE.Vector3();
 
 /** 1 inside `inner`, easing to 0 at `outer` (smoothstep, no allocation). */
@@ -583,15 +583,15 @@ export class ApartmentSet {
       this.dustSeed[i * 4] = Math.random();
       this.dustSeed[i * 4 + 1] = Math.random();
       this.dustSeed[i * 4 + 2] = Math.random();
-      this.dustSeed[i * 4 + 3] = 0.005 + Math.random() * 0.006;
+      this.dustSeed[i * 4 + 3] = 0.002 + Math.random() * 0.0024; // half size (m): a fleck, not a 2 cm square
     }
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(pos, 3).setUsage(THREE.DynamicDrawUsage));
     g.setIndex(idx);
     g.boundingSphere = new THREE.Sphere(new THREE.Vector3(-0.3, 1.4, -1.4), 2.5);
     this.ownGeos.push(g);
-    // faint: a mote is a pixel or two at 320 x 240, a grey glint in the shaft, never a white speck
-    const m = this.mat(createPS1Material({ color: '#000000', emissive: '#a8aca4', transparent: true, opacity: this.mode === 'morning' ? 0.16 : 0.06, noSnap: true, side: THREE.DoubleSide }));
+    // faint: a mote is a pixel or two of the display, a grey glint in the shaft, never a white speck
+    const m = this.mat(createPS1Material({ color: '#000000', emissive: '#a8aca4', transparent: true, opacity: this.mode === 'morning' ? 0.28 : 0.1, noSnap: true, side: THREE.DoubleSide }));
     m.blending = THREE.AdditiveBlending;
     m.depthWrite = false;
     this.dust = new THREE.Mesh(g, m);
@@ -604,8 +604,8 @@ export class ApartmentSet {
 
   /**
    * Per frame: drift the motes through the shaft of window light (no allocations). Seen from the eye in use
-   * (ctx.activeCamera), a mote fades out inside `DUST_NEAR_FADE` m and never draws bigger than `DUST_MAX_HALF` per metre (about 1.5
-   * px of the 320 x 240 picture), so none passes the lens as a pale square.
+   * (ctx.activeCamera), a mote fades out inside `DUST_NEAR_FADE` m and never draws bigger than `DUST_MAX_HALF` per metre (about 2.5
+   * px of a 1080-row picture), so none passes the lens as a pale square.
    */
   updateDust(t: number): void {
     if (!this.dust) return;

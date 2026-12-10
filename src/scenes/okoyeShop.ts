@@ -4,7 +4,7 @@ import type { GameContext } from '../core/Game';
 import type { AudioHandle } from '../audio/AudioSystem';
 import type { CastMemberDef, TuningBenchDef, TuningCueDef, TuningCueOn } from '../data/schema';
 import { createPS1Material } from '../rendering/ps1Material';
-import { applyLight } from '../rendering/lighting';
+import { applyLight, POOL_GAIN } from '../rendering/lighting';
 import { createGlowMaterial, createStaticMaterial } from '../assets/placeholderModels';
 import { TuningMinigame } from '../minigames/tuning/TuningMinigame';
 import { ShotMover, type ShotKey } from '../cutscenes/ShotMover';
@@ -1176,7 +1176,7 @@ export default class OkoyeShop extends BaseScene {
     this.streetLamp.intensity = this.streetLampPower * lampOn;
     if (strike < 0) this.sodiumMat.emissive.setRGB(0, 0, 0);
     else this.sodiumMat.emissive.copy(SODIUM_STRIKE).lerp(SODIUM_FULL, strike).multiplyScalar(0.55 + 0.45 * strike);
-    this.sodiumGlow.opacity = 0.62 * lampOn;
+    this.sodiumGlow.opacity = 0.62 * POOL_GAIN * lampOn;
   }
 
   exit(ctx: GameContext): void {

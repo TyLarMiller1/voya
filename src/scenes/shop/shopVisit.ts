@@ -3,6 +3,7 @@ import { BaseScene } from '../../core/BaseScene';
 import type { CastMemberDef } from '../../data/schema';
 import { createPS1Material } from '../../rendering/ps1Material';
 import { createGlowMaterial } from '../../assets/placeholderModels';
+import { POOL_GAIN } from '../../rendering/lighting';
 import { MAIN_STREET_TO_SHOP } from '../blocks/mainStreet';
 import { bakeCharacterLight } from '../shared/characterLight';
 import { FaceExpressions, faceAssetIds } from '../shared/faceExpressions';
@@ -106,7 +107,7 @@ export abstract class ShopVisit extends BaseScene {
     if (street) street.intensity *= evening;
     if (evening > 0) {
       // the sodium pool under the lamp across the road
-      const pool = new THREE.Mesh(new THREE.PlaneGeometry(5.2, 5.2), this.own(createGlowMaterial('#ffb050', 0.62 * evening, false, 'radial')));
+      const pool = new THREE.Mesh(new THREE.PlaneGeometry(5.2, 5.2), this.own(createGlowMaterial('#ffb050', 0.62 * POOL_GAIN * evening, false, 'radial')));
       this.ownGeometry(pool, pool.geometry);
       pool.rotation.x = -Math.PI / 2;
       const head = this.lightDef('street_lamp').pos ?? [0, 0, 0];

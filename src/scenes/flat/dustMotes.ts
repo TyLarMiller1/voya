@@ -20,8 +20,12 @@ export interface MoteVolume {
   share: number;
 }
 
-/** A mote's size at its brightest (m): about a pixel and a half at 3 m on the 320x240 target. */
-const SIZE = 0.022;
+/**
+ * A mote's size at its brightest (m): about two and a half display pixels across at 3 m (1080
+ * rows), its radial falloff leaving a core of one. It was 0.022 until Phase 8 (a pixel and a half
+ * of the 320x240 picture), which at display resolution drew each mote as a soft 6 px ball.
+ */
+export const SIZE = 0.009;
 /** How far a mote wanders from its home (m, per axis). */
 const WANDER = [0.16, 0.12, 0.16] as const;
 

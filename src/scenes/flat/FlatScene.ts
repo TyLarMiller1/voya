@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { glowDef, glowQuads } from '../../rendering/lighting';
+import { glowDef, glowQuads, poolGain } from '../../rendering/lighting';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { BaseScene } from '../../core/BaseScene';
 import type { GameContext } from '../../core/Game';
@@ -386,7 +386,8 @@ export abstract class FlatScene extends BaseScene {
 
   /**
    * Quads (a PlaneGeometry facing +z, turned by rx / ry) merged into one additive mesh;
-   * `c` scales a quad's brightness through the vertex colour.
+   * `c` scales a quad's brightness through the vertex colour; a flat-lying quad (a pool) keeps
+   * `POOL_GAIN` of it (lighting.ts poolGain), as the data glows do.
    */
   protected decals(mat: THREE.Material, quads: { w: number; h: number; pos: Vec3Tuple; rx?: number; ry?: number; c?: number }[]): THREE.Mesh {
     const geos: THREE.BufferGeometry[] = [];
@@ -395,7 +396,8 @@ export abstract class FlatScene extends BaseScene {
       g.applyMatrix4(new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(q.rx ?? 0, q.ry ?? 0, 0, 'YXZ')));
       g.translate(...q.pos);
       const n = g.getAttribute('position').count;
-      g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(n * 3).fill(q.c ?? 1), 3));
+      // a quad lying flat is a pool the real light draws now: the same share as a data glow keeps
+      g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(n * 3).fill((q.c ?? 1) * poolGain(q.rx)), 3));
       geos.push(g);
     }
     (mat as THREE.MeshLambertMaterial).vertexColors = true;

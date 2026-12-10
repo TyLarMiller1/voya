@@ -94,13 +94,21 @@ switches it back.
 
 Each line names the section of `docs/UNREAL_HANDOFF.md` that has the numbers.
 
-1. **The PS1 look:**
-   - Finish `M_DL_PS1Post`: it does the 320x240 cells, 15-bit ordered dither, scanlines and grain. Still to port:
-     fog colour, desaturation and grade, VHS tape damage and chroma bleed, vignette, and the static overlay.
-   - Add a vertex-snap material function (World Position Offset in clip space) and affine UVs to `M_DL_PS1`.
-   - Lock exposure, so the dark scenes stay as dark as the demo (*PS1 look*, *Light calibration*).
+1. **The look** (*The look (Phase 8: late-PS2 / early-PS3)*, *Light calibration*):
+   - The demo is no longer a PS1 picture: native resolution (dynamic resolution or TSR, MSAA or TAA), no
+     320x240 cells, no vertex snap, no affine UVs, no 15-bit dither. Do not add them.
+   - Replace the generated `M_DL_PS1Post` (it still builds the old 320x240 / dither pass as a placeholder; set
+     its `Dither` and `Scanlines` to 0 and its `Width` / `Height` to the viewport's until then) with the
+     Phase 8 pass: exposure 1.7 -> ACES filmic -> gamma, the split-tone grade, `Desaturate`, tape damage and
+     `ChromaBleed`, film grain at 24 Hz (0.03, display pixels), the suit band and `Static`, `Vignette` 0.55,
+     the fade to tape black. Still no bloom, no motion blur, no lens effects.
+   - Materials: default lit, per-pixel, textures filtered (trilinear, mips, anisotropy 8; the importer still
+     sets Nearest / no mips: switch the `T_*` textures over), a Sky Light at each scene's ambient colour for
+     the sky lift, the bake as vertex colour or lightmaps, linear distance fog from `DT_Scenes`.
+   - Shadows: Cast Shadows only on the lights whose `DT_Lights.CastShadows` is set (one or two a scene).
+   - Lock exposure (no auto-exposure), so every scene keeps the demo's levels: readable, never pitch black.
 2. **The player:**
-   - A Character with walk 1.25 m/s, run 3.40, crouch 0.85, stamina, head bob and breath.
+   - A Character with walk 1.7 m/s, run 4.7, crouch 1.05, stamina, head bob and breath.
    - `SK_LeahArms` / `SK_LeahArms_Home` on the camera, chosen per level by `DT_Scenes.ArmsRig`.
    - Enhanced Input with the controls table in `CLAUDE.md` (*Systems -> Unreal features*).
 3. **The scene flow:**
