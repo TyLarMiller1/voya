@@ -115,6 +115,7 @@ p1__fallTurn,p1,fallTurn,0.3,s,she turns to mark fall_aim over this long as she 
 p1__fallSoundAt,p1,fallSoundAt,0.26,s,"sounds.fall starts this far into beat screens_back (its clatter on the set's landing, its thud on her chest hitting at 1.0 s)"
 p1__setDrop,p1,setDrop,0.3,s,the dead set's fall from her arms to mark set_rest
 p1__lookRate,p1,lookRate,0.7,Hz,Leah's eye eased at this rate (x3 for the flinch at the screens' return)
+p1__sirenHush,p1,sirenHush,0.4,ratio,"the sirens go on under the whole scene: from the long silence outside on, at this share of their level (cut only with the black at its end)"
 p1__darkFloor,p1,darkFloor,0.04,ratio,the dark coming in (beat blackout): the candle behind them and the crack's warm rim sink to this share (twice it in the screens' flare)
 p1__darkIn,p1,darkIn,1.6,s,over this long
 p1__glimpse,p1,glimpse,0.3,ratio,the thing rising in the dark is barely seen: its pale light at this share of tuning rimLight

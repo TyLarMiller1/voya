@@ -27,7 +27,7 @@
     "Volume": 0.3,
     "RefDistanceCm": 600,
     "Loop": true,
-    "Note": "a curfew siren over the estate, behind the family's talk (about as loud in the room as 1.3's sirens in the street; drops out at the long silence)"
+    "Note": "a curfew siren over the estate, behind the family's talk (about as loud in the room as 1.3's sirens in the street; sinks at the long silence and goes on to the end, tuning sirenHush)"
   },
   {
     "Name": "p1__siren_far",

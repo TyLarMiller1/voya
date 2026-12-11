@@ -567,7 +567,7 @@
       "reverb": "small",
       "sounds": {
         "rain": { "sound": "amb.rain.distant", "pos": [-0.6, 1.6, 3.4], "volume": 0.05, "refDistance": 2.5, "loop": true, "note": "rain on the living room window" },
-        "siren": { "sound": "sfx.siren.distant", "pos": [3, 6, 12], "volume": 0.3, "refDistance": 6, "loop": true, "note": "a curfew siren over the estate, behind the family's talk (about as loud in the room as 1.3's sirens in the street; drops out at the long silence)" },
+        "siren": { "sound": "sfx.siren.distant", "pos": [3, 6, 12], "volume": 0.3, "refDistance": 6, "loop": true, "note": "a curfew siren over the estate, behind the family's talk (about as loud in the room as 1.3's sirens in the street; sinks at the long silence and goes on to the end, tuning sirenHush)" },
         "siren_far": { "sound": "sfx.siren.distant", "pos": [-16, 8, -22], "volume": 0.2, "refDistance": 6, "loop": true, "note": "a second one further off on the other side, out of step with the first" },
         "crt_hiss": { "sound": "sfx.p1.tv", "pos": [-2.5, 0.75, 1.6], "volume": 0.03, "refDistance": 1.2, "loop": true, "note": "the living room CRT's static (p1 HISS_CRT)" },
         "father_hiss": { "sound": "sfx.p1.tv", "pos": [0.5, 1.3, 2.2], "volume": 0.04, "refDistance": 1.0, "loop": true, "note": "the father's chest screen (p1 HISS_FATHER)" },
@@ -745,6 +745,7 @@
         "fallSoundAt": { "value": 0.26, "unit": "s", "note": "sounds.fall starts this far into beat screens_back (its clatter on the set's landing, its thud on her chest hitting at 1.0 s)" },
         "setDrop": { "value": 0.3, "unit": "s", "note": "the dead set's fall from her arms to mark set_rest" },
         "lookRate": { "value": 0.7, "unit": "hz", "note": "Leah's eye eased at this rate (x3 for the flinch at the screens' return)" },
+        "sirenHush": { "value": 0.4, "unit": "ratio", "note": "the sirens go on under the whole scene: from the long silence outside on, at this share of their level (cut only with the black at its end)" },
         "darkFloor": { "value": 0.04, "unit": "ratio", "note": "the dark coming in (beat blackout): the candle behind them and the crack's warm rim sink to this share (twice it in the screens' flare)" },
         "darkIn": { "value": 1.6, "unit": "s", "note": "over this long" },
         "glimpse": { "value": 0.3, "unit": "ratio", "note": "the thing rising in the dark is barely seen: its pale light at this share of tuning rimLight" },

@@ -65,7 +65,8 @@ import type { ArmsCarry } from '../player/ViewArms';
  *     she rises (A_Mother_Idle), then steps back and aside (motherMove to mark mother_aside)
  *     so the father strapping his set over the barricade candle (A_Father_Strap, mark father)
  *     holds the frame.
- *  2. "A long silence outside": the rain and the far siren drop out, the room tone with them;
+ *  2. "A long silence outside": the rain drops out and the sirens sink (tuning sirenHush; they go on
+ *     under the whole scene, cut only with the black at its end), the room tone with them;
  *     then the wet steps on the stairwell behind the front door (occluded); her mother goes to the
  *     arch (mark mother_arch) and drags the curtain aside to the jamb (tuning arch*); every TV in the
  *     flat flickers at once, the father turns: "Closet. Now." Objective p1_closet, flag
@@ -395,6 +396,7 @@ export default class P1Scene extends FlatScene {
     fallSoundAt: this.tuningValue('fallSoundAt', 0.26),
     setDrop: this.tuningValue('setDrop', 0.3),
     lookRate: this.tuningValue('lookRate', 0.7),
+    sirenHush: this.tuningValue('sirenHush', 0.4),
     darkFloor: this.tuningValue('darkFloor', 0.04),
     darkIn: this.tuningValue('darkIn', 1.6),
     glimpse: this.tuningValue('glimpse', 0.3),
@@ -1027,8 +1029,7 @@ export default class P1Scene extends FlatScene {
     this.dread = true;
     if (ctx.hud.hintShown === 'move') ctx.hud.hideHint();
     this.rain?.setVolume(0, 3.0);
-    this.siren?.setVolume(0, 2.2);
-    this.sirenFar?.setVolume(0, 2.8);
+    this.sirensDown(2.2);
     ctx.audio.setRoomTone(0.25, 2.6);
     if (!live(await this.wait(this.tune.hushToStairwell))) return;
     // the stairwell, slow and wet, behind the front door
@@ -1087,7 +1088,7 @@ export default class P1Scene extends FlatScene {
   /**
    * A replay skips the opening (hold Interact, HoldToSkip): like a cutscene skip, a fade to
    * black, the opening's end state while black (the set in her arms, her mother aside, the
-   * father turned to her, the rain and the siren gone, the checkpoint saved: "Closet. Now." is
+   * father turned to her, the rain gone and the sirens low, the checkpoint saved: "Closet. Now." is
    * the line skipped to, and the objective says it), the move handed over, a fade in. Never
    * on a first playthrough (flat/seen.ts).
    */
@@ -1112,8 +1113,7 @@ export default class P1Scene extends FlatScene {
     this.turnFatherToHer(0);
     this.father.takes.play('A_Father_Idle', 0);
     this.rain?.setVolume(0, 0.2);
-    this.siren?.setVolume(0, 0.2);
-    this.sirenFar?.setVolume(0, 0.2);
+    this.sirensDown(0.2);
     ctx.audio.setRoomTone(0.25, 0.2);
     this.toWalk();
     ctx.save.write({ scene: this.id, spawn: 'closet_now', checkpoint: 'p1_closet_now' });
@@ -1132,8 +1132,7 @@ export default class P1Scene extends FlatScene {
     this.mother.obj.visible = false;
     this.drawArch(this.arch, 1, 0);
     this.rain?.setVolume(0, 0);
-    this.siren?.setVolume(0, 0);
-    this.sirenFar?.setVolume(0, 0);
+    this.sirensDown(0);
     ctx.audio.setRoomTone(0.25, 0);
     ctx.fade.cut(1);
     void ctx.fade.to(0, 1.6);
@@ -1367,6 +1366,9 @@ export default class P1Scene extends FlatScene {
       // then nothing: cut to black, her hiss alone
       this.phase = 'end';
       this.quietTaking(0.08);
+      this.siren?.stop(0.08);
+      this.sirenFar?.stop(0.08);
+      this.siren = this.sirenFar = null;
       ctx.fade.cut(1);
     } else if (name === 'p1.to_p2') {
       this.toP2();
@@ -1531,6 +1533,13 @@ export default class P1Scene extends FlatScene {
     await this.ctx.fade.to(1, SKIP_FADE_OUT);
     if (!this.alive) return;
     this.toP2();
+  }
+
+  /** The sirens sink under the hush (tuning sirenHush of their level) and go on under the rest of the scene. */
+  private sirensDown(over: number): void {
+    const k = this.tune.sirenHush;
+    this.siren?.setVolume((this.soundAt('siren').volume ?? 0) * k, over);
+    this.sirenFar?.setVolume((this.soundAt('siren_far').volume ?? 0) * k, over * 1.25);
   }
 
   /** Every sound of the taking but her set's hiss, out over `fade` s. */

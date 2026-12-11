@@ -928,6 +928,14 @@
     "Note": "Leah's eye eased at this rate (x3 for the flinch at the screens' return)"
   },
   {
+    "Name": "p1__sirenHush",
+    "Scene": "p1",
+    "Key": "sirenHush",
+    "Value": 0.4,
+    "Unit": "ratio",
+    "Note": "the sirens go on under the whole scene: from the long silence outside on, at this share of their level (cut only with the black at its end)"
+  },
+  {
     "Name": "p1__darkFloor",
     "Scene": "p1",
     "Key": "darkFloor",
