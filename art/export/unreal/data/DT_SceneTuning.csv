@@ -118,6 +118,7 @@ p1__lookRate,p1,lookRate,0.7,Hz,Leah's eye eased at this rate (x3 for the flinch
 p1__sirenHush,p1,sirenHush,0.4,ratio,"the sirens go on under the whole scene: from the long silence outside on, at this share of their level (cut only with the black at its end)"
 p1__darkFloor,p1,darkFloor,0.04,ratio,the dark coming in (beat blackout): the candle behind them and the crack's warm rim sink to this share (twice it in the screens' flare)
 p1__darkIn,p1,darkIn,1.6,s,over this long
+p1__darkFill,p1,darkFill,0.35,ratio,and the room's fill (the hold's ambient and the renderer's sky lift) keeps this share of itself at the darkest
 p1__glimpse,p1,glimpse,0.3,ratio,the thing rising in the dark is barely seen: its pale light at this share of tuning rimLight
 p1__flareLight,p1,flareLight,2.4,ratio,beat screens_back: their screens' lights at this x their usual power
 p1__flareStatic,p1,flareStatic,0.22,ratio,and the static tear over the picture (renderer static; REDUCE FLASHING: 0.05)

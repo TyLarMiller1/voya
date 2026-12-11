@@ -399,6 +399,7 @@ export default class P1Scene extends FlatScene {
     sirenHush: this.tuningValue('sirenHush', 0.4),
     darkFloor: this.tuningValue('darkFloor', 0.04),
     darkIn: this.tuningValue('darkIn', 1.6),
+    darkFill: this.tuningValue('darkFill', 0.35),
     glimpse: this.tuningValue('glimpse', 0.3),
     flareLight: this.tuningValue('flareLight', 2.4),
     flareStatic: this.tuningValue('flareStatic', 0.22),
@@ -524,6 +525,9 @@ export default class P1Scene extends FlatScene {
   private darkK = 1;
   private darkTo = 1;
   private darkRate = 1;
+  /** The hold's ambient lights and their levels (the dark takes them down with darkK). */
+  private readonly holdAmbients: THREE.AmbientLight[] = [];
+  private readonly holdAmbientBase: number[] = [];
   /** Beat screens_back: seconds into the flare (-1 off), and its length. */
   private flare = -1;
   private flareDur = 1;
@@ -1446,7 +1450,11 @@ export default class P1Scene extends FlatScene {
     this.huddle.obj.visible = false;
     for (let i = 0; i < this.scene.children.length; i++) {
       const a = this.scene.children[i] as THREE.AmbientLight;
-      if (a.isAmbientLight) a.intensity *= this.tune.holdAmbient;
+      if (a.isAmbientLight) {
+        a.intensity *= this.tune.holdAmbient;
+        this.holdAmbients.push(a);
+        this.holdAmbientBase.push(a.intensity);
+      }
     }
     // and the renderer's sky lift with it (Phase 8: the fill every surface gets): at its whole
     // strength it lit the leaves' inner faces brighter than the hall between them
@@ -1691,7 +1699,8 @@ export default class P1Scene extends FlatScene {
         if (path) this.motherPath.start(m, path.points, path.speed, this.tune.dragAccel, 2);
         this.dragOnBoards(m, (this.soundAt('drag').volume ?? 1) * 1.15);
         this.motherHandR?.getWorldPosition(_v);
-        this.playSound('nails', { rate: 0.85, volume: (this.soundAt('nails').volume ?? 1) * 0.8 }).setPosition(_v);
+        // (its caption is the door frame's: the drag's caption carries this)
+        this.playSound('nails', { rate: 0.85, volume: (this.soundAt('nails').volume ?? 1) * 0.8, noCaption: true }).setPosition(_v);
         break;
       }
       case 'snatched':
@@ -1892,6 +1901,10 @@ export default class P1Scene extends FlatScene {
     if (this.darkK !== this.darkTo) {
       const step = dt * this.darkRate;
       this.darkK = this.darkK > this.darkTo ? Math.max(this.darkTo, this.darkK - step) : Math.min(this.darkTo, this.darkK + step * 4);
+      // the room's fill goes with it (tuning darkFill of it left at the darkest)
+      const fill = this.tune.darkFill + (1 - this.tune.darkFill) * this.darkK;
+      for (let i = 0; i < this.holdAmbients.length; i++) this.holdAmbients[i].intensity = this.holdAmbientBase[i] * fill;
+      ctx.renderer.setLiftScale(this.tune.holdLift * fill);
     }
     if (this.fatherPath.running) this.fatherPath.update(dt);
     if (this.motherPath.running) this.motherPath.update(dt);

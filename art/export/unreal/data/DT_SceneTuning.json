@@ -952,6 +952,14 @@
     "Note": "over this long"
   },
   {
+    "Name": "p1__darkFill",
+    "Scene": "p1",
+    "Key": "darkFill",
+    "Value": 0.35,
+    "Unit": "ratio",
+    "Note": "and the room's fill (the hold's ambient and the renderer's sky lift) keeps this share of itself at the darkest"
+  },
+  {
     "Name": "p1__glimpse",
     "Scene": "p1",
     "Key": "glimpse",
