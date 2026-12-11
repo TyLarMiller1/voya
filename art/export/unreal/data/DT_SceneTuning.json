@@ -848,14 +848,6 @@
     "Note": "the thing that takes her father stands this far behind his hips (it follows them: A_SoulEater_Seize's arms are authored for it)"
   },
   {
-    "Name": "p1__gripCatch",
-    "Scene": "p1",
-    "Key": "gripCatch",
-    "Value": 0.35,
-    "Unit": "s",
-    "Note": "his root eased from mark father_guard to father_grip as his hand catches the door frame"
-  },
-  {
     "Name": "p1__parentsWide",
     "Scene": "p1",
     "Key": "parentsWide",
@@ -880,28 +872,12 @@
     "Note": "the father's drag gathers way at this (m/s2): snatched"
   },
   {
-    "Name": "p1__dragAccelSlow",
-    "Scene": "p1",
-    "Key": "dragAccelSlow",
-    "Value": 1.3,
-    "Unit": "ratio",
-    "Note": "her mother's (m/s2): she holds the boards a moment, then goes"
-  },
-  {
-    "Name": "p1__kickAtZ",
-    "Scene": "p1",
-    "Key": "kickAtZ",
-    "Value": -320,
-    "Unit": "cm",
-    "Note": "the hall candle is kicked out as his root passes this z"
-  },
-  {
     "Name": "p1__grabBehind",
     "Scene": "p1",
     "Key": "grabBehind",
     "Value": 79,
     "Unit": "cm",
-    "Note": "the second thing unfolds this far behind her mother (A_SoulEater_DragLow's reach to her ankle)"
+    "Note": "the second thing rises this far behind her mother (A_SoulEater_DragLow's reach to her ankle)"
   },
   {
     "Name": "p1__grabFrom",
@@ -933,7 +909,7 @@
     "Key": "fallSoundAt",
     "Value": 0.26,
     "Unit": "s",
-    "Note": "sounds.fall starts this far into beat taken (its clatter on the set's landing, its thud on her chest hitting at 1.0 s)"
+    "Note": "sounds.fall starts this far into beat screens_back (its clatter on the set's landing, its thud on her chest hitting at 1.0 s)"
   },
   {
     "Name": "p1__setDrop",
@@ -944,60 +920,52 @@
     "Note": "the dead set's fall from her arms to mark set_rest"
   },
   {
-    "Name": "p1__lookFov",
-    "Scene": "p1",
-    "Key": "lookFov",
-    "Value": 0.85,
-    "Unit": "ratio",
-    "Note": "the last look: Leah's field of view x this (a push on her mother's face)"
-  },
-  {
-    "Name": "p1__lookLean",
-    "Scene": "p1",
-    "Key": "lookLean",
-    "Value": 5,
-    "Unit": "cm",
-    "Note": "and her eye this far forward, to the crack"
-  },
-  {
     "Name": "p1__lookRate",
     "Scene": "p1",
     "Key": "lookRate",
     "Value": 0.7,
     "Unit": "Hz",
-    "Note": "both eased at this rate"
+    "Note": "Leah's eye eased at this rate (x3 for the flinch at the screens' return)"
   },
   {
-    "Name": "p1__lookPitch",
+    "Name": "p1__darkFloor",
     "Scene": "p1",
-    "Key": "lookPitch",
-    "Value": 6,
-    "Unit": "deg",
-    "Note": "the last look: a look left alone rests this far above her mother's face (the thing behind her kept in the frame)"
+    "Key": "darkFloor",
+    "Value": 0.04,
+    "Unit": "ratio",
+    "Note": "the dark coming in (beat blackout): the candle behind them and the crack's warm rim sink to this share (twice it in the screens' flare)"
   },
   {
-    "Name": "p1__crackWide",
+    "Name": "p1__darkIn",
     "Scene": "p1",
-    "Key": "crackWide",
-    "Value": 47,
-    "Unit": "deg",
-    "Note": "the last look: the left leaf gives to this as she presses to the crack"
-  },
-  {
-    "Name": "p1__crackWideRight",
-    "Scene": "p1",
-    "Key": "crackWideRight",
-    "Value": 33,
-    "Unit": "deg",
-    "Note": "and the right leaf to this"
-  },
-  {
-    "Name": "p1__crackWideOver",
-    "Scene": "p1",
-    "Key": "crackWideOver",
-    "Value": 1.8,
+    "Key": "darkIn",
+    "Value": 1.6,
     "Unit": "s",
     "Note": "over this long"
+  },
+  {
+    "Name": "p1__glimpse",
+    "Scene": "p1",
+    "Key": "glimpse",
+    "Value": 0.3,
+    "Unit": "ratio",
+    "Note": "the thing rising in the dark is barely seen: its pale light at this share of tuning rimLight"
+  },
+  {
+    "Name": "p1__flareLight",
+    "Scene": "p1",
+    "Key": "flareLight",
+    "Value": 2.4,
+    "Unit": "ratio",
+    "Note": "beat screens_back: their screens' lights at this x their usual power"
+  },
+  {
+    "Name": "p1__flareStatic",
+    "Scene": "p1",
+    "Key": "flareStatic",
+    "Value": 0.22,
+    "Unit": "ratio",
+    "Note": "and the static tear over the picture (renderer static; REDUCE FLASHING: 0.05)"
   },
   {
     "Name": "p1__eaterHum",
@@ -1005,7 +973,7 @@
     "Key": "eaterHum",
     "Value": 0.5,
     "Unit": "ratio",
-    "Note": "the thing's hum once risen (sounds.eater_hum volume; half of it through the last look)"
+    "Note": "the thing's hum once risen (sounds.eater_hum volume; up as the second comes, louder in the flare)"
   },
   {
     "Name": "p1__breath",
@@ -1013,7 +981,7 @@
     "Key": "breath",
     "Value": 0.3,
     "Unit": "ratio",
-    "Note": "Leah's breath behind her fingers (sfx.p1.breath, 2D) from the seizing on"
+    "Note": "Leah's breath behind her fingers (sfx.p1.breath, 2D) from the blackout on"
   },
   {
     "Name": "p1__breathLook",
@@ -1021,7 +989,7 @@
     "Key": "breathLook",
     "Value": 0.55,
     "Unit": "ratio",
-    "Note": "and through the last look and after"
+    "Note": "and once they are gone"
   },
   {
     "Name": "p1__afterTvKey",
@@ -1069,15 +1037,7 @@
     "Key": "seizeFov",
     "Value": 0.9,
     "Unit": "ratio",
-    "Note": "the seizing: Leah's field of view x this, eased toward his hand on the frame"
-  },
-  {
-    "Name": "p1__recoilOver",
-    "Scene": "p1",
-    "Key": "recoilOver",
-    "Value": 0.9,
-    "Unit": "s",
-    "Note": "her mother backs away to mark mother_recoil over this long"
+    "Note": "the screens' return: Leah's field of view x this, a flinch in"
   },
   {
     "Name": "p1__slipperRim",

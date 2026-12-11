@@ -282,7 +282,7 @@ const padTap = (page, i) =>
  * and the `p1_after` cutscene run on game time, and on a software-GL runner the game clock runs
  * well under wall time (dt is capped at 1/20 s), so the wait is sized by the timeline itself
  * (4 s of wall time per second of it, as for the back-step cutscene below), never by a fixed
- * multiple of SMOKE_WAIT: Phase 8's taking of the parents made the hold ~46 s (it was ~20 s).
+ * multiple of SMOKE_WAIT: Phase 8's taking of the parents made the hold ~46 s, the owner's restage ~17 s.
  */
 const p1EndWait = (page) =>
   page.evaluate(() => {
@@ -5415,7 +5415,12 @@ async function prologueCrackFraming(browser) {
   });
   await until(page, () => window.__game.scenes.current.figure.visible === true && window.__game.scenes.current.pullLeft > 0, null, WAIT * 2);
   const y0 = await page.evaluate(() => window.__game.player.yaw);
-  await until(page, () => window.__game.scenes.current.holdTime > 19.9, null, WAIT);
+  // 60 % into the rise (scenes.json p1 beat eater_rises; the pull lasts its duration)
+  const riseAt = await page.evaluate(() => {
+    const b = window.__game.data.scenes.scenes.p1.beats.hold_still.find((x) => x.id === 'eater_rises');
+    return b.t + b.duration * 0.6;
+  });
+  await until(page, (t) => window.__game.scenes.current.holdTime > t, riseAt, WAIT);
   const y1 = await page.evaluate(() => ({ yaw: +window.__game.player.yaw.toFixed(3), pitch: +window.__game.player.pitch.toFixed(3) }));
   check('P.1 hold (FEEL r8 #6): while the thing unfolds behind her father, a look left alone eases back to the crack', Math.abs(y1.yaw - Math.PI) < Math.abs(y0 - Math.PI) * 0.4 && y1.pitch > -0.2, JSON.stringify({ y0: +y0.toFixed(3), y1 }));
   await page.evaluate(() => {
@@ -9315,7 +9320,7 @@ async function prologueHeldSetAndSilence(browser) {
   const inFrame = (p) => !!p && Math.abs(p[0]) < 1 && p[1] > -0.98 && p[1] < 1;
   check('P.1: carrying the set, both hands are in the frame (under its corners)', hands.rig && inFrame(hands.l) && inFrame(hands.r), JSON.stringify(hands));
   await shot(page, 'p1-held-set.png');
-  await page.evaluate(() => window.__game.scenes.current.holdBeat({ t: 0, id: 'silence', duration: 1.5 }, undefined));
+  await page.evaluate(() => window.__game.scenes.current.holdBeat({ t: 0, id: 'blackout', duration: 1.5 }, undefined));
   const capUp = await until(page, () => [...document.querySelectorAll('#subtitles .sfx')].some((e) => /Silence\./.test(e.textContent)), null, 5000);
   check('P.1: the silence beat has its own caption ([His static cuts out. Silence.])', capUp);
   check('no console errors (P.1 held set / silence)', page.errors.length === 0, page.errors.join('\n'));

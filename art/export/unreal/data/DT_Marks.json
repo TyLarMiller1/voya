@@ -494,32 +494,6 @@
     "Note": ""
   },
   {
-    "Name": "p1__father_grip",
-    "Scene": "p1",
-    "Mark": "father_grip",
-    "Location": {
-      "X": 420,
-      "Y": -16,
-      "Z": 0
-    },
-    "Yaw": 0,
-    "MeshYaw": -90,
-    "HasFace": false,
-    "FaceLocation": {
-      "X": 0,
-      "Y": 0,
-      "Z": 0
-    },
-    "Model": "model.father",
-    "HasGaze": false,
-    "GazeLocation": {
-      "X": 0,
-      "Y": 0,
-      "Z": 0
-    },
-    "Note": ""
-  },
-  {
     "Name": "p1__mother_watch",
     "Scene": "p1",
     "Mark": "mother_watch",

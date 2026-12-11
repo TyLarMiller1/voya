@@ -105,35 +105,30 @@ p1__spillSoft,p1,spillSoft,0.35,ratio,the taking: Leah's set's light spilling ou
 p1__spill,p1,spill,0.9,ratio,and once her parents' door has slammed on the candle: the only light on her mother and the thing behind her
 p1__spillRange,p1,spillRange,560,cm,"its reach: the hall past Leah's door falls to black, so what is dragged up it goes into the dark"
 p1__seizeGap,p1,seizeGap,38,cm,the thing that takes her father stands this far behind his hips (it follows them: A_SoulEater_Seize's arms are authored for it)
-p1__gripCatch,p1,gripCatch,0.35,s,his root eased from mark father_guard to father_grip as his hand catches the door frame
 p1__parentsWide,p1,parentsWide,88,deg,her parents' door shouldered open as he is dragged through it
 p1__parentsWideOver,p1,parentsWideOver,0.9,s,over this long
 p1__dragAccel,p1,dragAccel,6,ratio,the father's drag gathers way at this (m/s2): snatched
-p1__dragAccelSlow,p1,dragAccelSlow,1.3,ratio,"her mother's (m/s2): she holds the boards a moment, then goes"
-p1__kickAtZ,p1,kickAtZ,-320,cm,the hall candle is kicked out as his root passes this z
-p1__grabBehind,p1,grabBehind,79,cm,the second thing unfolds this far behind her mother (A_SoulEater_DragLow's reach to her ankle)
+p1__grabBehind,p1,grabBehind,79,cm,the second thing rises this far behind her mother (A_SoulEater_DragLow's reach to her ankle)
 p1__grabFrom,p1,grabFrom,0.24,s,into A_Mother_Taken: its hand closes on her ankle from here
 p1__grabOver,p1,grabOver,0.18,s,over this long (the hold-on's weight 0 to 1)
 p1__fallTurn,p1,fallTurn,0.3,s,she turns to mark fall_aim over this long as she tears round
-p1__fallSoundAt,p1,fallSoundAt,0.26,s,"sounds.fall starts this far into beat taken (its clatter on the set's landing, its thud on her chest hitting at 1.0 s)"
+p1__fallSoundAt,p1,fallSoundAt,0.26,s,"sounds.fall starts this far into beat screens_back (its clatter on the set's landing, its thud on her chest hitting at 1.0 s)"
 p1__setDrop,p1,setDrop,0.3,s,the dead set's fall from her arms to mark set_rest
-p1__lookFov,p1,lookFov,0.85,ratio,the last look: Leah's field of view x this (a push on her mother's face)
-p1__lookLean,p1,lookLean,5,cm,"and her eye this far forward, to the crack"
-p1__lookRate,p1,lookRate,0.7,Hz,both eased at this rate
-p1__lookPitch,p1,lookPitch,6,deg,the last look: a look left alone rests this far above her mother's face (the thing behind her kept in the frame)
-p1__crackWide,p1,crackWide,47,deg,the last look: the left leaf gives to this as she presses to the crack
-p1__crackWideRight,p1,crackWideRight,33,deg,and the right leaf to this
-p1__crackWideOver,p1,crackWideOver,1.8,s,over this long
-p1__eaterHum,p1,eaterHum,0.5,ratio,the thing's hum once risen (sounds.eater_hum volume; half of it through the last look)
-p1__breath,p1,breath,0.3,ratio,"Leah's breath behind her fingers (sfx.p1.breath, 2D) from the seizing on"
-p1__breathLook,p1,breathLook,0.55,ratio,and through the last look and after
+p1__lookRate,p1,lookRate,0.7,Hz,Leah's eye eased at this rate (x3 for the flinch at the screens' return)
+p1__darkFloor,p1,darkFloor,0.04,ratio,the dark coming in (beat blackout): the candle behind them and the crack's warm rim sink to this share (twice it in the screens' flare)
+p1__darkIn,p1,darkIn,1.6,s,over this long
+p1__glimpse,p1,glimpse,0.3,ratio,the thing rising in the dark is barely seen: its pale light at this share of tuning rimLight
+p1__flareLight,p1,flareLight,2.4,ratio,beat screens_back: their screens' lights at this x their usual power
+p1__flareStatic,p1,flareStatic,0.22,ratio,and the static tear over the picture (renderer static; REDUCE FLASHING: 0.05)
+p1__eaterHum,p1,eaterHum,0.5,ratio,"the thing's hum once risen (sounds.eater_hum volume; up as the second comes, louder in the flare)"
+p1__breath,p1,breath,0.3,ratio,"Leah's breath behind her fingers (sfx.p1.breath, 2D) from the blackout on"
+p1__breathLook,p1,breathLook,0.55,ratio,and once they are gone
 p1__afterTvKey,p1,afterTvKey,0.75,ratio,cutscene p1_after's last shot: her set's light on her face behind the crack (x its power)
 p1__afterSpill,p1,afterSpill,0.3,ratio,cutscene p1_after: the spill through the crack seen from outside the closet (lower: the leaves' faces are close to it)
 p1__eaterScale,p1,eaterScale,1.18,ratio,the thing that takes her father stands this much taller than its model (over a man's head against the doorway)
 p1__rimLight,p1,rimLight,0.55,ratio,the things' own pale light at the first one's face (the aux light once her father's set is dead): its power
 p1__rimRange,p1,rimRange,180,cm,...and its reach
-p1__seizeFov,p1,seizeFov,0.9,ratio,"the seizing: Leah's field of view x this, eased toward his hand on the frame"
-p1__recoilOver,p1,recoilOver,0.9,s,her mother backs away to mark mother_recoil over this long
+p1__seizeFov,p1,seizeFov,0.9,ratio,"the screens' return: Leah's field of view x this, a flinch in"
 p1__slipperRim,p1,slipperRim,0.5,ratio,cutscene p1_after: a little cold light along the slipper's edge (the aux light)
 p2__hiss,p2,hiss,0.03,ratio,"her set's hiss, carried over from P.1 (volume)"
 p2__okoyeKey,p2,okoyeKey,2.2,ratio,on Okoye's singles her set is his key from below: its light x this

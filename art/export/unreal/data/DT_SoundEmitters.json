@@ -24,10 +24,25 @@
       "Y": 300,
       "Z": 600
     },
-    "Volume": 0.012,
-    "RefDistanceCm": 400,
+    "Volume": 0.3,
+    "RefDistanceCm": 600,
     "Loop": true,
-    "Note": "a curfew siren far off over the estate"
+    "Note": "a curfew siren over the estate, behind the family's talk (about as loud in the room as 1.3's sirens in the street; drops out at the long silence)"
+  },
+  {
+    "Name": "p1__siren_far",
+    "Scene": "p1",
+    "Id": "siren_far",
+    "Sound": "sfx.siren.distant",
+    "Location": {
+      "X": 2200,
+      "Y": -1600,
+      "Z": 800
+    },
+    "Volume": 0.2,
+    "RefDistanceCm": 600,
+    "Loop": true,
+    "Note": "a second one further off on the other side, out of step with the first"
   },
   {
     "Name": "p1__crt_hiss",
