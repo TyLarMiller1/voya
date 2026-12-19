@@ -34,6 +34,10 @@ export interface GameEvents {
   'chase:lost': { reason: 'sight' | 'burst' };
   /** The eater has her in sight again. */
   'chase:regained': Record<string, never>;
+  /** The eater lunges at her (the near miss's wind-up: the swipe starts). */
+  'chase:lunge': Record<string, never>;
+  /** Its swipe struck and missed her: her shot of adrenaline is given (the scene's jolt, scrape and static follow). */
+  'chase:miss': Record<string, never>;
   /** The eater caught her (not scripted): the fade and the restart follow. */
   'chase:caught': Record<string, never>;
   /** She reached the chase's scripted catch point: the scene takes the eater over. */

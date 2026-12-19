@@ -24,7 +24,7 @@
     "Path": "chase",
     "BaseSpeedCms": 370,
     "MaxSpeedCms": 540,
-    "MinSpeedCms": 195,
+    "MinSpeedCms": 250,
     "CatchDistanceCm": 100,
     "StartGapCm": 1100,
     "LosBuy": 2.5,
@@ -35,6 +35,6 @@
     "ScriptedAtCm": 15350,
     "Restart": "default",
     "Model": "model.soul_eater",
-    "Note": "2.7: the eater from the depot's streets behind her, down her street, Cutler (the cordon at the bus), the torn lot fence, the lot wall, Cutler east, Harlow, the collapsed scaffold, round the corner onto Main; past chase_okoye_seen (scriptedAt) the catch is the scene's. base between her walk (1.7) and her sprint (4.7); min over her walk (and her winded walk, 1.33: a winded spell always loses ground), so a walk or a stop is caught; with the chase's stamina (tuning chaseStamina, chaseRegen) a run on the line with short hesitations at the fence, the wall and the scaffold gets through (tests/chaseScene.test.ts)"
+    "Note": "2.7: the eater from the depot's streets behind her, down her street, Cutler (the cordon at the bus), the torn lot fence, the lot wall, Cutler east, Harlow, the collapsed scaffold, round the corner onto Main; past chase_okoye_seen (scriptedAt) the catch is the scene's. base between her walk (1.7) and her sprint (4.7); min (2.5) well over her walk (and her winded walk, 1.33: a winded spell always loses ground), so a walk or a stop is caught and a run is never comfortable: close behind her it lunges and misses (tuning chaseLunge*); with the chase's stamina (tuning chaseStamina, chaseRegen) a run on the line with short hesitations at the fence, the wall and the scaffold gets through (tests/chaseScene.test.ts)"
   }
 ]

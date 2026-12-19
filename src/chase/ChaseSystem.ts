@@ -31,6 +31,8 @@ const CHEST = 1.35;
 const CAUGHT_STATIC = 0.5;
 /** Within this many metres it turns its face to her (else it faces along the path). */
 const FACE_HER = 5;
+/** Within this gap (m along the path) it steps off the line toward her (`reach`). */
+const STEP_OFF_GAP = 1.5;
 
 const _her = new THREE.Vector3();
 const _dir = new THREE.Vector3();
@@ -56,7 +58,13 @@ const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
  * until it sees her again (`chase:regained`). Burning the dampener (the Suit key, Q / pad X, while
  * she has it: StealthSystem hands the key over while a chase with a `burst` runs) spends `cost` of
  * a full charge at once for `seconds` of invisibility (`chase:lost { reason: 'burst' }`): it slows
- * the same way and cannot catch her. Within `catchDistance` she is caught (`chase:caught`): her
+ * the same way and cannot catch her. Close behind her and seeing her (within `chaseLungeRange`)
+ * it lunges (`chase:lunge`): a surge at `chaseLungeSpeed` that stops `chaseLungeMiss` short of
+ * her, the strike `chaseLungeStrike` s on (`chase:miss`: her shot of adrenaline,
+ * `chaseAdrenaline` of a full stamina at once), then a stumble of `chaseLungeRecover` s; at most
+ * `chaseLungeMax` a run, `chaseLungeCooldown` apart: the scene plays the swipe, the jolt and the
+ * scrape. A start with `surge` (2.7's reveal) comes at `max` for `chaseSurge` s while further than
+ * `chaseSurgeGap` behind her. Within `catchDistance` she is caught (`chase:caught`): her
  * feet held, the static surges ("[Static roars. It has her]"), `chaseCaughtHold` s later the
  * picture fades to black over `chaseFadeOut` and she restarts at the last save if it is this
  * scene's (save.restore through scenes.request, as stealth's spotted does), else at the chase's
@@ -73,12 +81,12 @@ const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
  * end). ScreenBreath (screenBreath.ts) is the
  * scene's helper for the windows' suits breathing with the eater's passing.
  *
- * API: `start()`, `stop(fade?)`, `drive(feet, yaw)` (after `chase:scripted`), `bind(model)` (the scene's eater model: placed on its feet and turned
+ * API: `start({ fromS?, surge? })`, `stop(fade?)`, `drive(feet, yaw)` (after `chase:scripted`), `bind(model)` (the scene's eater model: placed on its feet and turned
  * each frame), `burn()`, `scripted()` (the scene takes over now), `setPeak(k, seconds?)`;
  * `active` (running), `phase`, `gap`, `progress` (hers, m), `eaterProgress`, `length`, `lost`,
  * `bursting`, `distance`, `eaterPos` (its feet), `eaterChest`, `eaterSpeed`, `eaterYaw` (deg),
  * `claimsDampener`, `traversal` (vaulting / squeezing / vault(id)). Events: `chase:start`,
- * `chase:lost`, `chase:regained`, `chase:caught`, `chase:scripted`, `chase:end`,
+ * `chase:lost`, `chase:regained`, `chase:lunge`, `chase:miss`, `chase:caught`, `chase:scripted`, `chase:end`,
  * `traverse:vault`, `traverse:squeeze`.
  *
  * Unreal: a ChaseSubsystem (World Subsystem) reading DT_Chase / DT_Traversal / DT_SceneTuning; the
@@ -105,6 +113,8 @@ export class ChaseSystem implements System {
   private readonly chest = new THREE.Vector3();
   private yaw = 0;
   private dist = Infinity;
+  /** How far (m) it has stepped off its path toward her (her a pace off the line). */
+  private reach = 0;
   private t = 0;
   private gen = 0;
   private caughtT = 0;
@@ -120,6 +130,8 @@ export class ChaseSystem implements System {
   private readonly evLost = { reason: 'sight' as 'sight' | 'burst' };
   private readonly evEnd = { result: 'stopped' as 'caught' | 'scripted' | 'escaped' | 'stopped' };
   private readonly evNone: Record<string, never> = {};
+  private readonly evLunge: Record<string, never> = {};
+  private readonly evMiss: Record<string, never> = {};
 
   init(ctx: GameContext): void {
     this.ctx = ctx;
@@ -183,6 +195,13 @@ export class ChaseSystem implements System {
   get claimsDampener(): boolean {
     return this.active && !!this.def?.burst && !!this.ctx.stealth?.hasDampener;
   }
+  /** Lunges made this run, and whether one is in its wind-up now. */
+  get lunges(): number {
+    return this.mind.lunges;
+  }
+  get lunging(): boolean {
+    return this.mind.lunging(this.R);
+  }
   /** The scene's tuning as the chase reads it (for a scene's own helpers: ScreenBreath). */
   get tuning(): Readonly<ChaseTuning> {
     return this.T;
@@ -195,10 +214,11 @@ export class ChaseSystem implements System {
   }
 
   /**
-   * Start the chase (the scene's beat): the eater `startGap` m behind her along the path, the bed
-   * up, her stamina eased. A running chase restarts from where she stands.
+   * Start the chase (the scene's beat): the eater `startGap` m behind her along the path (or at
+   * `fromS` m along it: where the scene showed it), the bed up, her stamina eased; `surge`: it
+   * comes at full tilt first (chaseSurge). A running chase restarts from where she stands.
    */
-  start(): boolean {
+  start(opts: { fromS?: number; surge?: boolean } = {}): boolean {
     const ctx = this.ctx;
     const def = this.def;
     const path = this.path;
@@ -208,7 +228,9 @@ export class ChaseSystem implements System {
     }
     const p = ctx.player.position;
     const herS = path.project(p.x, p.z);
-    this.mind.start(herS, def.startGap);
+    const gap = opts.fromS !== undefined ? Math.max(0, herS - opts.fromS) : def.startGap;
+    this.mind.start(herS, gap, opts.surge ? this.T.chaseSurge : 0);
+    this.reach = 0;
     this.caughtT = 0;
     this.fading = false;
     this.place(ctx, 0);
@@ -356,6 +378,10 @@ export class ChaseSystem implements System {
     this.mind.s = this.mind.herS = this.mind.gap = this.mind.speed = 0;
     this.mind.lost = false;
     this.mind.burst = this.mind.hesitate = this.mind.blockedT = 0;
+    this.mind.lungeT = -1;
+    this.mind.lunges = this.mind.lungeWait = this.mind.surge = 0;
+    this.mind.lungeEvent = '';
+    this.reach = 0;
     this.body = null;
     this.presence = null;
     this.bed = this.peakLayer = null;
@@ -406,8 +432,16 @@ export class ChaseSystem implements System {
       }
     }
     const change = this.mind.step(dt, herS, clear, this.R);
-    this.place(ctx, dt);
+    this.place(ctx, dt, clear);
     this.presence?.update(ctx, this.t);
+    // the near miss: the lunge, then the strike that comes up short and her shot of adrenaline
+    const le = this.mind.lungeEvent;
+    if (le === 'lunge') ctx.events.emit('chase:lunge', this.evLunge);
+    else if (le === 'miss') {
+      const st = p.state;
+      st.stamina = Math.min(1, st.stamina + this.T.chaseAdrenaline);
+      ctx.events.emit('chase:miss', this.evMiss);
+    }
     if (change === 'lost') {
       this.evLost.reason = this.mind.burst > 0 ? 'burst' : 'sight';
       ctx.events.emit('chase:lost', this.evLost);
@@ -424,14 +458,34 @@ export class ChaseSystem implements System {
   }
 
   /** The eater on the path at its progress, facing along it (toward her when close); its model with it. */
-  private place(ctx: GameContext, _dt: number): void {
+  private place(ctx: GameContext, dt: number, clear = false): void {
     const path = this.path!;
     path.pointAt(this.mind.s, this.feet);
-    this.chest.set(this.feet.x, this.feet.y + CHEST, this.feet.z);
     const p = ctx.player.position;
-    const dx = p.x - this.feet.x;
-    const dz = p.z - this.feet.z;
-    this.dist = Math.sqrt(dx * dx + dz * dz);
+    let dx = p.x - this.feet.x;
+    let dz = p.z - this.feet.z;
+    let off = Math.sqrt(dx * dx + dz * dz);
+    // at her place on the path with her off to its side (a doorway, a corner of the lot): it
+    // steps off the line to her (in clear sight, nothing solid between at knee height), so
+    // standing a pace off the path is never a stalemate
+    let want = clear && this.mind.gap < STEP_OFF_GAP && !this.mind.lost && this.mind.burst <= 0 && off > 1e-3;
+    if (want && this.collision) {
+      _tan.set(this.feet.x, this.feet.y + 0.5, this.feet.z);
+      _dir.set(dx / off, 0, dz / off);
+      if (this.collision.raycast(_tan, _dir, off, false) !== null) want = false;
+    }
+    if (want) this.reach = Math.min(off, this.reach + Math.max(this.R.min, 0.5) * dt);
+    else this.reach = Math.max(0, this.reach - 2 * dt);
+    if (this.reach > 0 && off > 1e-3) {
+      const k = Math.min(this.reach, off) / off;
+      this.feet.x += dx * k;
+      this.feet.z += dz * k;
+      dx = p.x - this.feet.x;
+      dz = p.z - this.feet.z;
+      off = Math.sqrt(dx * dx + dz * dz);
+    }
+    this.chest.set(this.feet.x, this.feet.y + CHEST, this.feet.z);
+    this.dist = off;
     if (this.dist < FACE_HER && this.dist > 1e-3) this.yaw = (Math.atan2(dx, dz) * 180) / Math.PI;
     else {
       path.tangentAt(this.mind.s, _tan);

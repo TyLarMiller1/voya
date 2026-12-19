@@ -6024,6 +6024,350 @@
     "Note": "her jaw in the side close-up: wide open, screaming"
   },
   {
+    "Name": "2_7__chaseLungeRange",
+    "Scene": "2_7",
+    "Key": "chaseLungeRange",
+    "Value": 550,
+    "Unit": "cm",
+    "Note": "the near miss: this close behind her along the path (seeing her) it lunges at her"
+  },
+  {
+    "Name": "2_7__chaseLungeSpeed",
+    "Scene": "2_7",
+    "Key": "chaseLungeSpeed",
+    "Value": 900,
+    "Unit": "cm/s",
+    "Note": "the lunge's surge: from chaseLungeRange behind a running Leah its claws come down ~3 m from her back"
+  },
+  {
+    "Name": "2_7__chaseLungeMiss",
+    "Scene": "2_7",
+    "Key": "chaseLungeMiss",
+    "Value": 135,
+    "Unit": "cm",
+    "Note": "its feet stop this far short of her: the claws come up short (over catchDistance 1.0)"
+  },
+  {
+    "Name": "2_7__chaseLungeStrike",
+    "Scene": "2_7",
+    "Key": "chaseLungeStrike",
+    "Value": 0.32,
+    "Unit": "s",
+    "Note": "the wind-up to the strike (A_SoulEater_Swipe strikes at 0.32 s)"
+  },
+  {
+    "Name": "2_7__chaseLungeRecover",
+    "Scene": "2_7",
+    "Key": "chaseLungeRecover",
+    "Value": 0.9,
+    "Unit": "s",
+    "Note": "the stumble after the miss: her window"
+  },
+  {
+    "Name": "2_7__chaseLungeStumble",
+    "Scene": "2_7",
+    "Key": "chaseLungeStumble",
+    "Value": 0.35,
+    "Unit": "ratio",
+    "Note": "its speed in the stumble"
+  },
+  {
+    "Name": "2_7__chaseLungeMax",
+    "Scene": "2_7",
+    "Key": "chaseLungeMax",
+    "Value": 3,
+    "Unit": "count",
+    "Note": "two or three 'it nearly had me' moments a run, never more"
+  },
+  {
+    "Name": "2_7__chaseLungeCooldown",
+    "Scene": "2_7",
+    "Key": "chaseLungeCooldown",
+    "Value": 4,
+    "Unit": "s",
+    "Note": "at least this long between two lunges"
+  },
+  {
+    "Name": "2_7__chaseAdrenaline",
+    "Scene": "2_7",
+    "Key": "chaseAdrenaline",
+    "Value": 0.4,
+    "Unit": "ratio",
+    "Note": "the miss's shot of adrenaline: this share of her stamina back at once"
+  },
+  {
+    "Name": "2_7__chaseSurge",
+    "Scene": "2_7",
+    "Key": "chaseSurge",
+    "Value": 2.5,
+    "Unit": "s",
+    "Note": "the reveal: out of the dark at max speed for this long ..."
+  },
+  {
+    "Name": "2_7__chaseSurgeGap",
+    "Scene": "2_7",
+    "Key": "chaseSurgeGap",
+    "Value": 600,
+    "Unit": "cm",
+    "Note": "... while further than this behind her"
+  },
+  {
+    "Name": "2_7__revealFlicker",
+    "Scene": "2_7",
+    "Key": "revealFlicker",
+    "Value": 1.9,
+    "Unit": "s",
+    "Note": "the reveal: it stands in the lamp's pool; the lamp starts to stutter this long after the entry ('Go, go, go...' at 1.4 s)"
+  },
+  {
+    "Name": "2_7__revealPop",
+    "Scene": "2_7",
+    "Key": "revealPop",
+    "Value": 2.7,
+    "Unit": "s",
+    "Note": "the lamp blows: dark, and the chase starts (its shriek revealShriek s later)"
+  },
+  {
+    "Name": "2_7__revealLight",
+    "Scene": "2_7",
+    "Key": "revealLight",
+    "Value": 2.4,
+    "Unit": "ratio",
+    "Note": "the sodium key on it under the lamp (the beacon light hung at mark chase_reveal_light)"
+  },
+  {
+    "Name": "2_7__revealLightReach",
+    "Scene": "2_7",
+    "Key": "revealLightReach",
+    "Value": 700,
+    "Unit": "cm",
+    "Note": "that light's range"
+  },
+  {
+    "Name": "2_7__revealShriek",
+    "Scene": "2_7",
+    "Key": "revealShriek",
+    "Value": 0.45,
+    "Unit": "s",
+    "Note": "the pop to its shriek, already coming on all fours"
+  },
+  {
+    "Name": "2_7__revealNear",
+    "Scene": "2_7",
+    "Key": "revealNear",
+    "Value": 400,
+    "Unit": "cm",
+    "Note": "she walks toward it this close: the lamp blows at once"
+  },
+  {
+    "Name": "2_7__shriekCooldown",
+    "Scene": "2_7",
+    "Key": "shriekCooldown",
+    "Value": 9,
+    "Unit": "s",
+    "Note": "at most one shriek this often (it shrieks again on sighting her after losing her)"
+  },
+  {
+    "Name": "2_7__shriekVolume",
+    "Scene": "2_7",
+    "Key": "shriekVolume",
+    "Value": 1,
+    "Unit": "ratio",
+    "Note": "sfx.2_7.shriek at it"
+  },
+  {
+    "Name": "2_7__gaitStand",
+    "Scene": "2_7",
+    "Key": "gaitStand",
+    "Value": 40,
+    "Unit": "cm/s",
+    "Note": "under this it stands (its idle)"
+  },
+  {
+    "Name": "2_7__gaitGallopFrom",
+    "Scene": "2_7",
+    "Key": "gaitGallopFrom",
+    "Value": 340,
+    "Unit": "cm/s",
+    "Note": "over this it drops to all fours (A_SoulEater_Gallop) ..."
+  },
+  {
+    "Name": "2_7__gaitGallopTo",
+    "Scene": "2_7",
+    "Key": "gaitGallopTo",
+    "Value": 290,
+    "Unit": "cm/s",
+    "Note": "... and rises to its run (A_SoulEater_Run) under this"
+  },
+  {
+    "Name": "2_7__gaitBlend",
+    "Scene": "2_7",
+    "Key": "gaitBlend",
+    "Value": 0.22,
+    "Unit": "s",
+    "Note": "the gait blend's ease"
+  },
+  {
+    "Name": "2_7__stepVolume",
+    "Scene": "2_7",
+    "Key": "stepVolume",
+    "Value": 1.1,
+    "Unit": "ratio",
+    "Note": "its footfalls (sfx.2_7.step) at its feet, one per contact of its takes"
+  },
+  {
+    "Name": "2_7__breathVolume",
+    "Scene": "2_7",
+    "Key": "breathVolume",
+    "Value": 0.7,
+    "Unit": "ratio",
+    "Note": "its breath (sfx.2_7.breath) at its head"
+  },
+  {
+    "Name": "2_7__headTrack",
+    "Scene": "2_7",
+    "Key": "headTrack",
+    "Value": 1600,
+    "Unit": "cm",
+    "Note": "within this its head turns to hold her (the body jerks under a head that never leaves her)"
+  },
+  {
+    "Name": "2_7__headMaxDeg",
+    "Scene": "2_7",
+    "Key": "headMaxDeg",
+    "Value": 70,
+    "Unit": "deg",
+    "Note": "how far the head turns off its body"
+  },
+  {
+    "Name": "2_7__lampKill",
+    "Scene": "2_7",
+    "Key": "lampKill",
+    "Value": 360,
+    "Unit": "cm",
+    "Note": "a street lamp on its way dies as it passes this close (lamp_4_6 .. lamp_harlow_33, the stoop's bulb)"
+  },
+  {
+    "Name": "2_7__lampDie",
+    "Scene": "2_7",
+    "Key": "lampDie",
+    "Value": 0.8,
+    "Unit": "s",
+    "Note": "the stutter before it is dead (a fade under REDUCE FLASHING)"
+  },
+  {
+    "Name": "2_7__lampVolume",
+    "Scene": "2_7",
+    "Key": "lampVolume",
+    "Value": 0.8,
+    "Unit": "ratio",
+    "Note": "sfx.2_7.lamp at the lamp's head"
+  },
+  {
+    "Name": "2_7__swipeVolume",
+    "Scene": "2_7",
+    "Key": "swipeVolume",
+    "Value": 0.9,
+    "Unit": "ratio",
+    "Note": "sfx.2_7.swipe as it lunges"
+  },
+  {
+    "Name": "2_7__scrapeVolume",
+    "Scene": "2_7",
+    "Key": "scrapeVolume",
+    "Value": 1,
+    "Unit": "ratio",
+    "Note": "the miss: claws on metal or brick beside her"
+  },
+  {
+    "Name": "2_7__missJolt",
+    "Scene": "2_7",
+    "Key": "missJolt",
+    "Value": 0.45,
+    "Unit": "ratio",
+    "Note": "the miss: a flash of static on the picture, gone in 0.35 s (a third under REDUCE FLASHING)"
+  },
+  {
+    "Name": "2_7__missKickDeg",
+    "Scene": "2_7",
+    "Key": "missKickDeg",
+    "Value": 5,
+    "Unit": "deg",
+    "Note": "the miss: her look thrown this far and back (a jolt, never a lock)"
+  },
+  {
+    "Name": "2_7__heartFar",
+    "Scene": "2_7",
+    "Key": "heartFar",
+    "Value": 1600,
+    "Unit": "cm",
+    "Note": "her heartbeat starts this close to it ..."
+  },
+  {
+    "Name": "2_7__heartNear",
+    "Scene": "2_7",
+    "Key": "heartNear",
+    "Value": 300,
+    "Unit": "cm",
+    "Note": "... and is at its fastest and loudest this close"
+  },
+  {
+    "Name": "2_7__heartRateLow",
+    "Scene": "2_7",
+    "Key": "heartRateLow",
+    "Value": 1.7,
+    "Unit": "Hz",
+    "Note": "beats a second far off"
+  },
+  {
+    "Name": "2_7__heartRateHigh",
+    "Scene": "2_7",
+    "Key": "heartRateHigh",
+    "Value": 2.9,
+    "Unit": "Hz",
+    "Note": "beats a second close"
+  },
+  {
+    "Name": "2_7__heartVolume",
+    "Scene": "2_7",
+    "Key": "heartVolume",
+    "Value": 0.9,
+    "Unit": "ratio",
+    "Note": "sfx.2_7.beat at its loudest"
+  },
+  {
+    "Name": "2_7__barrierReach",
+    "Scene": "2_7",
+    "Key": "barrierReach",
+    "Value": 170,
+    "Unit": "cm",
+    "Note": "it shoulders the cordon barrier (chase_cordon_4) over as it passes this close"
+  },
+  {
+    "Name": "2_7__toppleSeconds",
+    "Scene": "2_7",
+    "Key": "toppleSeconds",
+    "Value": 0.55,
+    "Unit": "s",
+    "Note": "the barrier's fall"
+  },
+  {
+    "Name": "2_7__fenceSeconds",
+    "Scene": "2_7",
+    "Key": "fenceSeconds",
+    "Value": 0.7,
+    "Unit": "s",
+    "Note": "the torn fence panel (chase_fence_torn) ripped down into the lot as it goes through"
+  },
+  {
+    "Name": "2_7__breakVolume",
+    "Scene": "2_7",
+    "Key": "breakVolume",
+    "Value": 1,
+    "Unit": "ratio",
+    "Note": "the barrier's crash and the fence's tearing"
+  },
+  {
     "Name": "end__black",
     "Scene": "end",
     "Key": "black",

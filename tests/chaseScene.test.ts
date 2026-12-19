@@ -227,6 +227,8 @@ describe('2.7 the race (her real speeds against the rubber band)', () => {
     let vaultDur = 0;
     let minDist = Infinity;
     let windedLoss = 0;
+    /** Her distance from it at each miss (m). */
+    const strikes: number[] = [];
     const done = [false, false, false];
     const at = [sq.a - 0.6, vault.a - 0.6, crawl.a - 0.6];
     const fa = { x: 0, y: 0, z: 0 };
@@ -300,17 +302,25 @@ describe('2.7 the race (her real speeds against the rubber band)', () => {
       if (winded && st >= t.recoverAt) winded = false;
       const before = mind.gap;
       const change = mind.step(dt, s, true, R);
+      // a miss: the shot of adrenaline (ChaseSystem)
+      if (mind.lungeEvent === 'miss') {
+        path.pointAt(mind.s, fa);
+        path.pointAt(s, fb);
+        strikes.push(Math.hypot(fa.x - fb.x, fa.z - fb.z));
+        st = Math.min(1, st + T.chaseAdrenaline);
+        if (winded && st >= t.recoverAt) winded = false;
+      }
       if (winded && !off && !stopped) windedLoss += Math.max(0, before - mind.gap);
-      if (change === 'scripted') return { result: 'through' as const, s, time, minDist, windedLoss };
+      if (change === 'scripted') return { result: 'through' as const, s, time, minDist, windedLoss, lunges: mind.lunges, strikes };
       path.pointAt(mind.s, fa);
       path.pointAt(s, fb);
       // her feet: on the ground under the heap (the path arcs over it), else on the line
       if (inCrawl) fb.y = crawlIn[1];
       const d = Math.hypot(fa.x - fb.x, fa.y - fb.y, fa.z - fb.z);
       minDist = Math.min(minDist, d);
-      if (mind.catchTest(d, R)) return { result: 'caught' as const, s, time, minDist, windedLoss };
+      if (mind.catchTest(d, R)) return { result: 'caught' as const, s, time, minDist, windedLoss, lunges: mind.lunges, strikes };
     }
-    return { result: 'timeout' as const, s, time: maxT, minDist, windedLoss };
+    return { result: 'timeout' as const, s, time: maxT, minDist, windedLoss, lunges: mind.lunges, strikes };
   }
 
   it('the obstacles are on the line, in order', () => {
@@ -321,15 +331,23 @@ describe('2.7 the race (her real speeds against the rubber band)', () => {
     expect(crawl.k).toBeGreaterThan(1);
   });
 
-  it('a run on the line with 1.5 s hesitations at the fence, the wall and the scaffold gets through, never caught', () => {
+  it('a run on the line with 1.5 s hesitations at the fence, the wall and the scaffold gets through, lunged at, never caught', () => {
     const r = race({ hesitate: 1.5 });
     expect(r.result, JSON.stringify(r)).toBe('through');
-    expect(r.minDist).toBeGreaterThan(R.catchDistance + 0.5);
-    // and it is tense: her winded spells lose her ground
+    // it reaches for her and comes up short (the lunge stops chaseLungeMiss short of her): never a catch
+    expect(r.minDist).toBeGreaterThan(R.catchDistance);
+    // and it is tense: her winded spells lose her ground, and it lunges at her more than once
     expect(r.windedLoss).toBeGreaterThan(1);
-    // a clean run on the line, and longer hesitations (2.5 s) too
-    expect(race({}).result).toBe('through');
-    expect(race({ hesitate: 2.5 }).result).toBe('through');
+    expect(r.lunges).toBeGreaterThanOrEqual(2);
+    // a clean run on the line lunges too (it is never comfortable), and longer hesitations (2 s) get through
+    const clean = race({});
+    expect(clean.result).toBe('through');
+    expect(clean.lunges).toBeGreaterThanOrEqual(2);
+    // and every miss is close: her back within ~3 m of its feet as the claws come down
+    for (const d of [...clean.strikes, ...r.strikes]) expect(d).toBeLessThan(3.3);
+    expect(race({ hesitate: 2 }).result).toBe('through');
+    // three long hesitations (3 s) are caught: the near misses are a warning, not a free pass
+    expect(race({ hesitate: 3 }).result).toBe('caught');
   });
 
   it('standing still is caught, at the start or anywhere on the way', () => {
