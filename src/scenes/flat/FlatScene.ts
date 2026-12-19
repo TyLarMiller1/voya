@@ -131,6 +131,8 @@ const _to = new THREE.Vector3();
 export abstract class FlatScene extends BaseScene {
   protected doors: Record<string, Door> = {};
   protected candles: Record<string, Candle> = {};
+  /** Every lit flame shrinks and dims with this (1 burning, toward 0 crushed: P.1's siege, the dark pressing on them). */
+  protected candleDim = 1;
   protected takes: Takes[] = [];
   protected arches: ArchBlanket[] = [];
   protected crtScreen: THREE.MeshLambertMaterial | null = null;
@@ -521,9 +523,10 @@ export abstract class FlatScene extends BaseScene {
     const calm = ctx.settings.get('reduceFlashing');
     if (this.flameMat) {
       const gut = 0.86 + (calm ? 0.25 : 1) * (0.08 * Math.sin(t * 9.3) * Math.sin(t * 3.7) + (calm ? 0 : 0.06 * Math.sin(t * 23.1)));
-      this.flameMat.emissiveIntensity = 0.9 + 1.5 * (gut - 0.86);
-      this.candleHaloMat!.opacity = 0.5 * (0.75 + 1.5 * (gut - 0.86));
-      this.candlePoolMat!.opacity = 0.36 * gut;
+      const dim = this.candleDim;
+      this.flameMat.emissiveIntensity = (0.9 + 1.5 * (gut - 0.86)) * dim;
+      this.candleHaloMat!.opacity = 0.5 * (0.75 + 1.5 * (gut - 0.86)) * dim;
+      this.candlePoolMat!.opacity = 0.36 * gut * dim;
       const sway = calm ? 0.0015 : 0.005;
       for (const id in this.candles) {
         const cd = this.candles[id];
@@ -534,7 +537,7 @@ export abstract class FlatScene extends BaseScene {
         const stretch = 1 + (calm ? 0.03 : 0.14) * Math.sin(t * (calm ? 1.7 : 6.1) + ph) * Math.sin(t * (calm ? 0.9 : 2.3) + ph * 2);
         cd.flame.position.set(cd.wick.x + lx * 0.5, cd.wick.y, cd.wick.z + lz * 0.5);
         cd.flame.rotation.set(lz * 18, 0, -lx * 18);
-        cd.flame.scale.set(1, stretch, 1);
+        cd.flame.scale.set(0.6 + 0.4 * dim, stretch * (0.35 + 0.65 * dim), 0.6 + 0.4 * dim);
         if (cd.pools) cd.pools.position.set(lx * 4, 0, lz * 4);
       }
     }

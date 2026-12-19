@@ -66,11 +66,11 @@
       ]
     },
     "flat_p1": {
-      "frame": "P.1's night dressing over 'flat': the barricade on the front door, the parents' room emptied into it (the bookcase against the door, their mattress on its end against that, their tallboy pushed hard against the mattress; a kitchen chair upturned on top is p1 mark barricade_chair: flipped, which a row's yaw cannot say); the sofa and the armchair where they live, by the windows and the TV; the coffee table dragged out between Leah and her mother with the opening's candle on it (flat candles.barricade). Same frame.",
+      "frame": "P.1's night dressing over 'flat': the barricade on the front door (the rows tagged barricade: P.1 lays them as one moving piece, knocked in by the siege), the parents' room emptied into it (the bookcase against the door, their mattress on its end against that, their tallboy pushed hard against the mattress; a kitchen chair upturned on top is p1 mark barricade_chair: flipped, which a row's yaw cannot say); the sofa and the armchair where they live, by the windows and the TV; the coffee table dragged out between Leah and her mother with the opening's candle on it (flat candles.barricade). Same frame.",
       "placements": [
-        {"asset": "model.flat.bookcase", "pos": [1.84, 0, 2], "rotY": -90},
-        {"asset": "model.flat.mattress", "pos": [1.345, 0, 2.0], "rotY": -90, "soft": true},
-        {"asset": "model.flat.chest", "pos": [1.03, 0, 2.0], "rotY": -87},
+        {"asset": "model.flat.bookcase", "pos": [1.84, 0, 2], "rotY": -90, "name": "barricade_bookcase", "tag": "barricade"},
+        {"asset": "model.flat.mattress", "pos": [1.345, 0, 2.0], "rotY": -90, "soft": true, "name": "barricade_mattress", "tag": "barricade"},
+        {"asset": "model.flat.chest", "pos": [1.03, 0, 2.0], "rotY": -87, "name": "barricade_chest", "tag": "barricade"},
         {"asset": "model.flat.sofa", "pos": [-0.6, 0, 2.48], "rotY": 180},
         {"asset": "model.flat.armchair", "pos": [-2.15, 0, 2.45], "rotY": -149},
         {"asset": "model.flat.coffee_table", "pos": [0.25, 0, 0.6], "rotY": 8}

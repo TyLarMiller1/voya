@@ -256,6 +256,54 @@
     "CooldownSeconds": 0
   },
   {
+    "Name": "sfx.p1.step",
+    "Text": "[Slow, wet footsteps]",
+    "Seconds": 3,
+    "Priority": "threat",
+    "OncePerScene": false,
+    "CooldownSeconds": 0
+  },
+  {
+    "Name": "sfx.p1.door_try",
+    "Text": "[The front door is tried. The chain catches.]",
+    "Seconds": 3.5,
+    "Priority": "threat",
+    "OncePerScene": false,
+    "CooldownSeconds": 0
+  },
+  {
+    "Name": "sfx.p1.scrape",
+    "Text": "[The barricade scrapes over the boards]",
+    "Seconds": 2.5,
+    "Priority": "threat",
+    "OncePerScene": false,
+    "CooldownSeconds": 0
+  },
+  {
+    "Name": "sfx.p1.blow",
+    "Text": "[Something pounds on the front door]",
+    "Seconds": 2.5,
+    "Priority": "threat",
+    "OncePerScene": false,
+    "CooldownSeconds": 0
+  },
+  {
+    "Name": "sfx.p1.gutter",
+    "Text": "[A candle gutters out]",
+    "Seconds": 2,
+    "Priority": "info",
+    "OncePerScene": false,
+    "CooldownSeconds": 0
+  },
+  {
+    "Name": "sfx.p1.leaf",
+    "Text": "[The closet door creaks open]",
+    "Seconds": 2.5,
+    "Priority": "threat",
+    "OncePerScene": false,
+    "CooldownSeconds": 0
+  },
+  {
     "Name": "sfx.p1.crt_knob",
     "Text": "[She turns the set up. The static swells.]",
     "Seconds": 2.5,

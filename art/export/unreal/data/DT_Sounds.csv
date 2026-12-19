@@ -68,6 +68,12 @@ sfx.p1.drag,,SW_Sfx_P1_Drag,S_Sfx_P1_Drag,sfx,SC_SFX,True,False,0,0,sfx.p1.drag,
 sfx.p1.slam,,SW_Sfx_P1_Slam,S_Sfx_P1_Slam,sfx,SC_SFX,False,False,0,0,sfx.p1.slam,synth,doorSlam,,0,0,0
 sfx.p1.fall,,SW_Sfx_P1_Fall,S_Sfx_P1_Fall,sfx,SC_SFX,False,False,0,0,sfx.p1.fall,synth,bodyFall,,0,0,0
 sfx.p1.breath,,SW_Sfx_P1_Breath,S_Sfx_P1_Breath,voice,SC_Voice,True,False,0,0,sfx.p1.breath,synth,hushBreath,,0,0,0
+sfx.p1.step,,SW_Sfx_P1_Step,S_Sfx_P1_Step,sfx,SC_SFX,False,True,0.05,1.5,sfx.p1.step,synth,wetStep,,0,0,0
+sfx.p1.door_try,,SW_Sfx_P1_Door_Try,S_Sfx_P1_Door_Try,sfx,SC_SFX,False,False,0,0,sfx.p1.door_try,synth,doorTry,,0,0,0
+sfx.p1.scrape,,SW_Sfx_P1_Scrape,S_Sfx_P1_Scrape,sfx,SC_SFX,False,True,0.05,1,sfx.p1.scrape,synth,barricadeScrape,,0,0,0
+sfx.p1.blow,,SW_Sfx_P1_Blow,S_Sfx_P1_Blow,sfx,SC_SFX,False,True,0.05,1.5,sfx.p1.blow,synth,doorBlow,,0,0,0
+sfx.p1.gutter,,SW_Sfx_P1_Gutter,S_Sfx_P1_Gutter,sfx,SC_SFX,False,True,0.08,2,sfx.p1.gutter,synth,candleGutter,,0,0,0
+sfx.p1.leaf,,SW_Sfx_P1_Leaf,S_Sfx_P1_Leaf,sfx,SC_SFX,False,True,0.03,1,sfx.p1.leaf,synth,closetOpen,,0,0,0
 sfx.p1.eater,,SW_Sfx_P1_Eater,S_Sfx_P1_Eater,sfx,SC_SFX,True,False,0,0,,synth,eaterHum,,0,0,0
 sfx.p2.steps,,SW_Sfx_P2_Steps,S_Sfx_P2_Steps,sfx,SC_SFX,False,True,0.06,1.5,sfx.p2.steps,synth,stepWood,,-37.1,-45.9,-19.3
 sfx.p2.door,,SW_Sfx_P2_Door,S_Sfx_P2_Door,sfx,SC_SFX,False,True,0.04,1,sfx.p2.door,synth,closetOpen,,-24.1,-32.6,-12.6

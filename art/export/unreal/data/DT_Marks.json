@@ -624,6 +624,110 @@
     "Note": ""
   },
   {
+    "Name": "p1__peer_stand",
+    "Scene": "p1",
+    "Mark": "peer_stand",
+    "Location": {
+      "X": 662,
+      "Y": -11,
+      "Z": 0
+    },
+    "Yaw": 0,
+    "MeshYaw": -90,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "model.soul_eater",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": "the climax: the thing at the closet doors, facing them (A_SoulEater_DoorPeer; its knuckles are then kept on the left leaf's edge)"
+  },
+  {
+    "Name": "p1__peer_away",
+    "Scene": "p1",
+    "Mark": "peer_away",
+    "Location": {
+      "X": 540,
+      "Y": 25,
+      "Z": 0
+    },
+    "Yaw": 180,
+    "MeshYaw": 90,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": "where it backs off to from the doors, out of the crack's view, before it is gone"
+  },
+  {
+    "Name": "p1__slipper_rest",
+    "Scene": "p1",
+    "Mark": "slipper_rest",
+    "Location": {
+      "X": 615,
+      "Y": 6,
+      "Z": 0
+    },
+    "Yaw": 140,
+    "MeshYaw": 50,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "model.prop.slipper",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": "the closet checkpoint: where her mother's slipper lies (the played taking leaves it at her foot)"
+  },
+  {
+    "Name": "p1__front_try",
+    "Scene": "p1",
+    "Mark": "front_try",
+    "Location": {
+      "X": -172,
+      "Y": 206,
+      "Z": 100
+    },
+    "Yaw": 180,
+    "MeshYaw": 90,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": "the front door's handle (the try's sound, the run's blows)"
+  },
+  {
     "Name": "p2__okoye_young",
     "Scene": "p2",
     "Mark": "okoye_young",

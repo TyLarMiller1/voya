@@ -65,13 +65,25 @@ import type { ArmsCarry } from '../player/ViewArms';
  *     she rises (A_Mother_Idle), then steps back and aside (motherMove to mark mother_aside)
  *     so the father strapping his set over the barricade candle (A_Father_Strap, mark father)
  *     holds the frame.
- *  2. "A long silence outside": the rain drops out and the sirens sink (tuning sirenHush; they go on
- *     under the whole scene, cut only with the black at its end), the room tone with them;
- *     then the wet steps on the stairwell behind the front door (occluded); her mother goes to the
- *     arch (mark mother_arch) and drags the curtain aside to the jamb (tuning arch*); every TV in the
- *     flat flickers at once, the father turns: "Closet. Now." Objective p1_closet, flag
- *     p1_closet_now, a checkpoint save (spawn closet_now). The move is free.
- *  3. The walk: hall, Leah's room, the closet (her clothes hang across its mouth from her own rail
+ *  2. The siege. "A long silence outside": the rain drops out and the sirens sink (tuning sirenHush;
+ *     they go on under the whole scene, cut only with the black at its end), the room tone with them.
+ *     Then slow wet steps climb the stairwell behind the front door, one by one, each nearer and
+ *     less muffled (paths.siege_steps, sounds.siege_step, tuning siege*), and stop at their door;
+ *     the father braces on the barricade (A_Father_Brace). A silence (siegeLanding). The door is
+ *     tried (sounds.door_try: the handle, the chain biting twice): on each bite the front door
+ *     kicks in against its chain and swings back (frontJolt*, updateSiege), the barricade (the
+ *     sets.json flat_p1 rows tagged barricade, baked as one batch, and the chair) is knocked into
+ *     the room (barricadeJolt*) and scrapes (sounds.scrape); her mother goes to the arch (mark
+ *     mother_arch, archGo after the try) and drags the curtain aside to the jamb (tuning arch*).
+ *     Every TV in the flat flickers at once and the room nearly goes black (siegeDark*: the
+ *     candles crushed small, the lights and the fill under a tenth, for a breath; REDUCE
+ *     FLASHING: in four times slower). The father turns: "Closet. Now." Objective p1_closet,
+ *     flag p1_closet_now, a checkpoint save (spawn closet_now). The move is free.
+ *  3. The run: the front door takes blows behind her (sounds.blow, blow*: every one kicks the door
+ *     on its chain, creeps the barricade in, stutters every screen; her father throws his weight
+ *     back against it), and once she is through the arch the living room's candles gutter out
+ *     behind her one by one (gutter*, sounds.gutter): the dark follows her.
+ *     The walk: hall, Leah's room, the closet (her clothes hang across its mouth from her own rail
  *     at eye height: she stops against them standing and crawls in under the hems; the crouch
  *     hint comes back whenever she stands pressed against them, updateWalkHints). The TV battery (scenes.json tvBattery, see
  *     flat/tvBattery.ts) drains while she moves, never while she stands still; low, the
@@ -103,6 +115,7 @@ import type { ArmsCarry } from '../player/ViewArms';
  *     set toward her; her mother in Leah's room between the door and the closet (mark
  *     mother_watch), facing the closet, the flat's other small set in her arms. Behind them the
  *     candle in her parents' room is the light they are seen against (mark hold_backlight).
+ *     The front door gives far off up the hall as it starts (beat door_gives).
  *     a) The screens go (about 6 s in all): the living room's set out of sight (sound only),
  *        then the set in her mother's arms and his chest set bend together, every TV left
  *        flickers at once, and both their screens cut out at the same moment, each to a line, a
@@ -114,16 +127,33 @@ import type { ArmsCarry } from '../player/ViewArms';
  *        doorway behind her mother (eaterB). The hum under the silence.
  *     c) The screens stutter back on, harder than they ever were (tuning flareLight,
  *        flareStatic; REDUCE FLASHING: steady), and in their light the things already have
- *        them: he is pinned from behind and hauled up the hall (A_SoulEater_Seize,
+ *        them. The flare's first tuning flareLook s hold before he is hauled: one clear look at
+ *        the tall thing behind him, his chest set's light raised to its face (flareRimY). Then he is pinned from behind and hauled up the hall (A_SoulEater_Seize,
  *        A_Father_Seized, paths.father_dragged), her ankle is taken and she goes down full
  *        length toward the closet (A_Mother_Taken, A_SoulEater_DragLow, holdOn), screaming
  *        Leah's name (the script's scream), then dragged back by it (A_Mother_Dragged,
  *        paths.mother_dragged); the set thrown from her arms, a slipper left where she fell.
  *        The screens cut out again and in the dark they are gone: the drag up the hall, his cry
  *        further off, her parents' door slamming, the struggle behind it, then nothing. Leah's
- *        TV, her breath. The whole hold is ~17 s (it was ~46 s: the owner found the long,
+ *        TV, her breath. The taking is ~17 s (it was ~46 s: the owner found the long,
  *        fully lit drag slow and the movement comic rather than intense).
- *     d) Cutscene p1_after: the slipper on the boards, the closet's crack flickering beyond it;
+ *     d) Then it comes for her (beat peer: the timeline beats.peer, ~26 s; peer()). A checkpoint
+ *        (flag p1_peer, checkpoint p1_peer, spawn closet) is written as it starts. She holds her
+ *        breath (breathHeld). Slow wet steps up the hall to her room (paths.peer_steps). The
+ *        crack goes dark: it stands at the doors (mark peer_stand, peerScale, A_SoulEater_DoorPeer),
+ *        her set's spill low on its coat (peerSpill*). Its long fingers curl round the left leaf's
+ *        edge (its middle knuckle kept on a point of the leaf, peerGrip*, holdOn) and ease it
+ *        open (peerOpenDeg, sounds.leaf); its blank head comes down to the gap, her set
+ *        flickers and its picture rolls (peerRoll*), it tilts its head (A_SoulEater_DoorTilt).
+ *        HOLD STILL, from the moment it stands there until it lets go: a push on the move keys
+ *        or the crouch (Input.moveIntent, which reads through the lock) rustles her pyjamas,
+ *        raises its hum and drains a battery of the set's own (peerDrain; the hint hold_still
+ *        says why); empty, the picture dies, in its afterglow it pulls the leaf wide and its
+ *        head comes in (peerFail*), a fade, and the checkpoint again (resumePeer: the closet as
+ *        the taking left it). Held still, her set comes back loud (peerLoud*: loud is safe), it
+ *        lets go (A_SoulEater_DoorWithdraw), backs away out of the crack and its steps go away;
+ *        far off the barricade scrapes; her breath comes back. Dread, never a sting.
+ *     e) Cutscene p1_after: the slipper on the boards, the closet's crack flickering beyond it;
  *        the crack from outside, her eye in it, her hand over her mouth (A_LeahYoung_Hush); a
  *        hard cut to black, and the hiss goes on over the black into P.2 (played with `persist`
  *        and handed over: flat/bridge.ts).
@@ -131,7 +161,8 @@ import type { ArmsCarry } from '../player/ViewArms';
  *     scene's four, re-used: `table` is the candle in her parents' room (cut by the door: its
  *     power follows the door's angle), `crt` her mother's set's light until it dies and then
  *     Leah's set spilling out through the crack, `aux` her father's chest set until it dies,
- *     `tv` Leah's set inside the closet.
+ *     `tv` Leah's set inside the closet; at the climax `crt` is her spill low under the thing and
+ *     `aux` its own faint light on its front.
  *     Mix: the scream of her name is the loudest thing in the scene, a few dB over the dialogue,
  *     never a sting; her wordless scream and his cry sit under it (scenes.json p1 sounds).
  * The battery lamp: flat/batteryLamp.ts (green; amber, blinking, once low; red near empty).
@@ -139,7 +170,7 @@ import type { ArmsCarry } from '../player/ViewArms';
  * REDUCE FLASHING: the flickers dim and swell instead of strobing; no screen static spike; a dying
  * screen sinks to its dot with no bright snap (flat/screenDeath.ts).
  * Unreal: one Level Sequence per cutscene (p1_closet in cutscenes.json); beat 5 is the data
- * timeline beats.hold_still (DT_Beats: an event track keyed at each beat's time); beats 1-2 are
+ * timelines beats.hold_still and beats.peer (DT_Beats: an event track keyed at each beat's time); beats 1-2 are
  * a Sequence driven from the level blueprint with the timings of scenes.json p1 `tuning`. The
  * blocking is scenes.json p1 `marks` (DT_Marks); the set is sets.json flat + flat_p1.
  */
@@ -160,6 +191,10 @@ const YOUNG = {
   strideCrouch: 0.38,
   bobAmount: 0.026,
 };
+/** The candles that go out behind her on the run (sets.json flat candles), in order. */
+const GUTTER_ORDER = ['barricade', 'table', 'table2', 'kitchen'] as const;
+/** Seconds a guttering flame sputters (its sound) before it is out. */
+const GUTTER_SPUTTER = 0.3;
 /**
  * The view through the crack: centred down the hall (+z), how far she can turn, and look up/down
  * (not down into her lap: the set lies there out of the frame).
@@ -241,7 +276,7 @@ const KNEEL_LAST_STEP = 0.18;
  * screamOcclusion, M -8.6 LUFS and L(3 s) -13.6, ~4 LU over the dialogue, peak -2.2 dBFS (under
  * the output ceiling, -1; the jump-scare sting stays ~3 LU over it at M -5.6).
  */
-type Phase = 'opening' | 'walk' | 'closet' | 'hold' | 'end' | 'fail';
+type Phase = 'opening' | 'walk' | 'closet' | 'hold' | 'end' | 'fail' | 'peerFail';
 
 const _v = new THREE.Vector3();
 const _q = new THREE.Quaternion();
@@ -265,7 +300,8 @@ export default class P1Scene extends FlatScene {
     'model.prop.portable_tv', 'model.prop.slipper', 'model.arms.leah_young', 'model.flat.arch_blanket',
     'sfx.p1.stairwell', 'sfx.p1.scream', 'sfx.p1.tv', 'sfx.p1.tv.dead', 'sfx.p1.flicker', 'sfx.p1.warp', 'sfx.p1.creak', 'sfx.p1.silence',
     'sfx.p1.door', 'sfx.p1.handover', 'sfx.p1.mother.scream', 'sfx.p1.father.cry', 'sfx.p1.struggle', 'sfx.p1.nails', 'sfx.p1.drag',
-    'sfx.p1.slam', 'sfx.p1.fall', 'sfx.p1.breath', 'sfx.p1.eater', 'sfx.brush.fabric', 'amb.rain.distant', 'sfx.siren.distant', 'amb.cine.bed', 'sfx.cine.tone',
+    'sfx.p1.slam', 'sfx.p1.fall', 'sfx.p1.breath', 'sfx.p1.eater', 'sfx.brush.fabric',
+    'sfx.p1.step', 'sfx.p1.door_try', 'sfx.p1.scrape', 'sfx.p1.blow', 'sfx.p1.gutter', 'sfx.p1.leaf', 'amb.rain.distant', 'sfx.siren.distant', 'amb.cine.bed', 'sfx.cine.tone',
   ];
 
   /**
@@ -289,6 +325,9 @@ export default class P1Scene extends FlatScene {
   private readonly fallAim = this.markV('fall_aim');
   private readonly setRest = this.mark('set_rest');
   private readonly crackSpill = this.markV('crack_spill');
+  private readonly frontTry = this.markV('front_try');
+  private readonly peerStand = this.markV('peer_stand');
+  private readonly peerAway = this.markV('peer_away');
   /**
    * The scene's design numbers (scenes.json p1 `tuning`, DT_SceneTuning: units and notes there),
    * read once. The fallbacks are the values they replaced (a missing row warns once).
@@ -318,7 +357,57 @@ export default class P1Scene extends FlatScene {
     asideDur: this.tuningValue('asideDur', 1.8),
     handoverToHush: this.tuningValue('handoverToHush', 1.2),
     hushToStairwell: this.tuningValue('hushToStairwell', 3.6),
-    stairwellToFlicker: this.tuningValue('stairwellToFlicker', 2.5),
+    siegeStepGap: this.tuningValue('siegeStepGap', 1.3),
+    siegeFar: this.tuningValue('siegeFar', 0.45),
+    siegeOcclusion: this.tuningValue('siegeOcclusion', 0.5),
+    siegeLanding: this.tuningValue('siegeLanding', 1.9),
+    tryOcclusion: this.tuningValue('tryOcclusion', 0.2),
+    tryChain1: this.tuningValue('tryChain1', 1.15),
+    tryChain2: this.tuningValue('tryChain2', 2.3),
+    frontJolt: this.tuningValue('frontJolt', 2.2),
+    frontJoltHard: this.tuningValue('frontJoltHard', 3.6),
+    barricadeJolt: this.tuningValue('barricadeJolt', 0.02),
+    barricadeJoltHard: this.tuningValue('barricadeJoltHard', 0.04),
+    tryToFlicker: this.tuningValue('tryToFlicker', 3.1),
+    siegeDark: this.tuningValue('siegeDark', 0.06),
+    siegeDarkIn: this.tuningValue('siegeDarkIn', 0.12),
+    siegeDarkHold: this.tuningValue('siegeDarkHold', 0.75),
+    siegeDarkOut: this.tuningValue('siegeDarkOut', 1.1),
+    blowFirst: this.tuningValue('blowFirst', 1.4),
+    blowGap: this.tuningValue('blowGap', 2.5),
+    blowGapMin: this.tuningValue('blowGapMin', 1.5),
+    blowCreep: this.tuningValue('blowCreep', 0.012),
+    blowCreepMax: this.tuningValue('blowCreepMax', 0.09),
+    blowFlicker: this.tuningValue('blowFlicker', 0.3),
+    gutterArchZ: this.tuningValue('gutterArchZ', -1.15),
+    gutterStagger: this.tuningValue('gutterStagger', 0.35),
+    gutterLight: this.tuningValue('gutterLight', 0.6),
+    flareLook: this.tuningValue('flareLook', 0.7),
+    flareRimY: this.tuningValue('flareRimY', 1.75),
+    peerScale: this.tuningValue('peerScale', 1.05),
+    peerDrain: this.tuningValue('peerDrain', 2.4),
+    peerLow: this.tuningValue('peerLow', 0.6),
+    peerRustle: this.tuningValue('peerRustle', 0.6),
+    peerRoll: this.tuningValue('peerRoll', 0.8),
+    peerRollRate: this.tuningValue('peerRollRate', 1.3),
+    peerLoud: this.tuningValue('peerLoud', 3.0),
+    peerLoudKey: this.tuningValue('peerLoudKey', 1.8),
+    peerOpenDeg: this.tuningValue('peerOpenDeg', 40),
+    peerGripOut: this.tuningValue('peerGripOut', 0.015),
+    peerGripIn: this.tuningValue('peerGripIn', 0.035),
+    peerLookUp: this.tuningValue('peerLookUp', 34),
+    peerFingerPitch: this.tuningValue('peerFingerPitch', 21),
+    peerHeadPitch: this.tuningValue('peerHeadPitch', 6),
+    peerSpill: this.tuningValue('peerSpill', 1.25),
+    peerSpillY: this.tuningValue('peerSpillY', 0.42),
+    peerHum: this.tuningValue('peerHum', 0.42),
+    peerHumMoved: this.tuningValue('peerHumMoved', 0.35),
+    breathHeld: this.tuningValue('breathHeld', 0.06),
+    peerBackDist: this.tuningValue('peerBackDist', 0.9),
+    peerFailOpen: this.tuningValue('peerFailOpen', 100),
+    peerFailGlow: this.tuningValue('peerFailGlow', 1.4),
+    peerFailLean: this.tuningValue('peerFailLean', 0.32),
+    peerRestoreFade: this.tuningValue('peerRestoreFade', 1.8),
     flicker: this.tuningValue('flicker', 0.9),
     fatherTurn: this.tuningValue('fatherTurn', 0.8),
     turnToLine: this.tuningValue('turnToLine', 0.5),
@@ -452,6 +541,59 @@ export default class P1Scene extends FlatScene {
   private tv!: THREE.Object3D;
   private tvScreen!: THREE.MeshLambertMaterial;
   private tvLight!: THREE.PointLight;
+  // ---- the siege (beat 2), the run (beat 3), the closet (beat 6): see the module comment
+  /** The barricade on the front door (sets.json flat_p1 rows tagged barricade, and the chair on top): one piece the siege knocks in. */
+  private barricade = new THREE.Group();
+  /** How far (m) it is knocked in now, and where it is going. */
+  private barricadeOff = 0;
+  private barricadeTo = 0;
+  /** The front door against its chain: seconds since the kick (-1 none) and how far (deg). */
+  private frontKickT = -1;
+  private frontKickDeg = 0;
+  private frontRest = 0;
+  /** The room almost black under the siege's flicker: seconds into it (-1 off), and the ambient lights it takes down with it. */
+  private siegeDarkT = -1;
+  private roomK = 1;
+  /** The picture's exposure before the siege's dark (-1: not dimmed): the baked candlelight goes down with it. */
+  private siegeExposure = -1;
+  private readonly roomAmbients: THREE.AmbientLight[] = [];
+  private readonly roomAmbientBase: number[] = [];
+  /** The run: seconds to the next blow on the front door, and the gap after it. */
+  private blowIn = -1;
+  private blowNext = 0;
+  /** The run: the candles going out behind her (id, seconds until it goes), and the dinner table's light falling. */
+  private readonly gutterQueue: { id: string; at: number }[] = [];
+  private gutteredArch = false;
+  private tableK = 1;
+  private tableFall = false;
+  /** The closet (beats.peer): the set's own battery for HOLD STILL, whether moving is watched now, a rustle's gap. */
+  private peerBattery!: TvBattery;
+  private peerWatch = false;
+  private peerRustleGap = 0;
+  /** Seconds into the climax's timeline (probes). */
+  peerTime = -1;
+  /** Its picture rolling near the thing (0..1, eased to rollTo), and coming back loud (0..1, eased to loudTo). */
+  private rollK = 0;
+  private rollTo = 0;
+  private loudK = 0;
+  private loudTo = 0;
+  /** The thing at the doors: where its root stands before its knuckles are put on the leaf's edge, the grip's weight, the take's clock. */
+  private readonly peerBase = new THREE.Vector3();
+  private peerOn = false;
+  private peerGripW = 0;
+  private peerGrip = false;
+  private peerBack: { t: number; dur: number; from: THREE.Vector3; to: THREE.Vector3 } | null = null;
+  private peerKnuckle: THREE.Object3D | null = null;
+  /** A point on the left closet leaf's free edge (a child of the leaf: it moves with the door). */
+  private readonly leafEdge = new THREE.Object3D();
+  private peerStep = 0;
+  private peerStepAway = 0;
+  private rollSfx: AudioHandle | null = null;
+  /** The set died while it was at the doors: its afterglow (1..0), the lean in. */
+  private peerGlow = 0;
+  private peerLean: { t: number; from: THREE.Vector3 } | null = null;
+  /** The climax's look limit (the crack's, with more room above: the fingers are over her eye line). */
+  private peerLook = { ...CRACK_LOOK, pitchMax: 0.6 };
   /** The dinner table's candles: scenes.json p1 light 'table'. */
   private readonly tablePower = this.lightDef('table').intensity;
   /** The barricade candle's light (the opening's key): scenes.json p1 light 'aux'. */
@@ -673,12 +815,20 @@ export default class P1Scene extends FlatScene {
     // the barricade: the bookcase on the front door, the parents' mattress on its end against it,
     // their tallboy hard against the mattress; the coffee table dragged out with the candle on it
     // (sets.json flat_p1; furniture, never boxes)
-    this.placeSet('flat_p1');
+    this.placeSet('flat_p1', { filter: (r) => r.tag !== 'barricade' });
+    this.flushProps();
+    // the barricade itself (the rows tagged barricade) baked in a batch of its own, so the siege
+    // can knock it in as one piece (this.barricade, moved along -x: into the room); its colliders stay
+    this.placeSet('flat_p1', { filter: (r) => r.tag === 'barricade' });
+    const parts = this.flushProps();
+    this.scene.add(this.barricade);
+    for (let i = 0; i < parts.length; i++) this.barricade.attach(parts[i]);
     // and a kitchen chair upturned on the tallboy, seat down, legs up (mark barricade_chair: its
     // pivot and yaw; flipped over, which a set row's yaw cannot say)
     const cm = this.mark('barricade_chair');
     const chair = this.addModel('model.prop.chair', cm.pos, cm.yaw);
     chair.rotation.set(Math.PI, THREE.MathUtils.degToRad(cm.yaw), 0, 'YXZ');
+    this.barricade.attach(chair);
     this.barricadeChair = chair;
     // the blackout: a curtain nailed across the hall arch, keeping the candles out of the hall's
     // windows; her mother drags it aside at the stairwell (mark arch_blanket, a soft collider)
@@ -976,8 +1126,24 @@ export default class P1Scene extends FlatScene {
     ctx.flags.set('p1_tv_dead', false);
     const ct = this.def.triggers?.find((tr) => tr.id === 'p1_closet');
     if (ct && ct.shape === 'box') this.closetBox = [ct.pos[0] - ct.size[0] / 2, ct.pos[2] - ct.size[2] / 2, ct.pos[0] + ct.size[0] / 2, ct.pos[2] + ct.size[2] / 2];
-    const resumed = ctx.flags.get('p1_closet_now') === true;
-    if (resumed) void this.resume();
+    // the siege's pieces at rest: the front door's angle, the room's fill (siegeDark* scales it)
+    this.frontRest = this.doors.front.deg;
+    for (let i = 0; i < this.scene.children.length; i++) {
+      const a = this.scene.children[i] as THREE.AmbientLight;
+      if (a.isAmbientLight) {
+        this.roomAmbients.push(a);
+        this.roomAmbientBase.push(a.intensity);
+      }
+    }
+    // the closet climax: a point on the left leaf's free edge, just round onto its inner face, where
+    // the thing's knuckles are kept (peerGripOut past the edge, peerGripIn inside the slab's middle)
+    const leaf = this.doors.closetL;
+    this.leafEdge.position.set(leaf.width / 2 + this.tune.peerGripOut, 1, -this.tune.peerGripIn);
+    leaf.model.add(this.leafEdge);
+    this.peerKnuckle = findNode(this.eaterA.obj, 'middle_01_l');
+    this.peerLook.pitchMax = THREE.MathUtils.degToRad(this.tune.peerLookUp);
+    if (ctx.flags.get('p1_peer') === true) void this.resumePeer();
+    else if (ctx.flags.get('p1_closet_now') === true) void this.resume();
     else void this.opening();
   }
 
@@ -1036,14 +1202,34 @@ export default class P1Scene extends FlatScene {
     this.sirensDown(2.2);
     ctx.audio.setRoomTone(0.25, 2.6);
     if (!live(await this.wait(this.tune.hushToStairwell))) return;
-    // the stairwell, slow and wet, behind the front door
-    const st = this.playSound('stairwell', { occlusion: true });
-    st.setOcclusion(0.55, 0);
+    // THE SIEGE. Up the stairwell, behind the front door: slow wet steps, one by one, nearer
+    // (paths.siege_steps, each a little louder), and they stop at their door
+    const steps = this.def.paths?.siege_steps?.points ?? [];
+    for (let i = 0; i < steps.length; i++) {
+      this.siegeStep(steps[i], steps.length > 1 ? i / (steps.length - 1) : 1, i === 0);
+      if (!live(await this.wait(this.tune.siegeStepGap))) return;
+    }
+    // the landing: nothing. Whatever it is stands outside their door
+    this.father.takes.play(this.hasTake('model.father', 'A_Father_Brace') ? 'A_Father_Brace' : 'A_Father_Idle', 0.5);
+    if (!live(await this.wait(this.tune.siegeLanding))) return;
+    // the door is tried: the handle turns, the chain bites, the barricade jolts and scrapes
+    const fm = this.mark('front_try').pos;
+    const tr = this.playSound('door_try', { occlusion: true });
+    tr.setPosition(_v.set(fm[0], fm[1], fm[2]));
+    tr.setOcclusion(this.tune.tryOcclusion, 0);
     if (!live(await this.wait(this.tune.archGo))) return;
     // her mother goes to the arch and drags the blackout aside: the way to the closet
     this.motherToArch();
-    if (!live(await this.wait(this.tune.stairwellToFlicker - this.tune.archGo))) return;
+    if (!live(await this.wait(Math.max(0, this.tune.tryChain1 - this.tune.archGo)))) return;
+    this.jolt(this.tune.frontJolt, this.tune.barricadeJolt, false);
+    if (!live(await this.wait(Math.max(0, this.tune.tryChain2 - this.tune.tryChain1)))) return;
+    this.jolt(this.tune.frontJoltHard, this.tune.barricadeJoltHard, true);
+    if (!live(await this.wait(Math.max(0, this.tune.tryToFlicker - this.tune.tryChain2)))) return;
+    // every screen in the flat stutters at once and the room nearly goes black (siegeDark*):
+    // the candles crushed small, the sets' light gone with them, for a breath
     this.flickerAll(this.tune.flicker);
+    this.siegeDarkT = 0;
+    this.siegeExposure = ctx.renderer.exposure;
     if (!live(await this.wait(this.tune.flicker))) return;
     // the father turns from the door to her
     this.turnFatherToHer(this.tune.fatherTurn);
@@ -1119,6 +1305,7 @@ export default class P1Scene extends FlatScene {
     this.rain?.setVolume(0, 0.2);
     this.sirensDown(0.2);
     ctx.audio.setRoomTone(0.25, 0.2);
+    this.knockedIn();
     this.toWalk();
     ctx.save.write({ scene: this.id, spawn: 'closet_now', checkpoint: 'p1_closet_now' });
     // the end state is drawn at full black first, then the picture comes back
@@ -1138,9 +1325,25 @@ export default class P1Scene extends FlatScene {
     this.rain?.setVolume(0, 0);
     this.sirensDown(0);
     ctx.audio.setRoomTone(0.25, 0);
+    this.knockedIn();
     ctx.fade.cut(1);
     void ctx.fade.to(0, 1.6);
     this.toWalk();
+  }
+
+  /** The siege's end state at once (a skip, a restart): the barricade knocked in, the room's light back, the front door shut on its chain. */
+  private knockedIn(): void {
+    this.barricadeOff = this.barricadeTo = this.tune.barricadeJolt + this.tune.barricadeJoltHard;
+    this.barricade.position.x = -this.barricadeOff;
+    this.frontKickT = -1;
+    this.setDoor(this.doors.front, this.frontRest);
+    this.siegeDarkT = -1;
+    this.roomK = 1;
+    this.candleDim = 1;
+    if (this.siegeExposure > 0) this.ctx.renderer.exposure = this.siegeExposure;
+    this.siegeExposure = -1;
+    for (let i = 0; i < this.roomAmbients.length; i++) this.roomAmbients[i].intensity = this.roomAmbientBase[i];
+    this.ctx.renderer.setLiftScale(1);
   }
 
   private toWalk(): void {
@@ -1161,6 +1364,9 @@ export default class P1Scene extends FlatScene {
     if (ctx.objectives.current !== 'p1_closet') ctx.objectives.set('p1_closet');
     this.battery.reset();
     this.startHiss();
+    // the front door takes blows behind her (blow*), and the candles go out behind her as she passes
+    this.blowIn = this.tune.blowFirst;
+    this.blowNext = this.tune.blowGap;
     // the moving light goes to Leah's room: the dresser candle is the way in
     const c = this.candleDefs.dresser.pos;
     this.auxLight.position.set(c[0], c[1] + 0.25, c[2] - 0.08);
@@ -1267,10 +1473,31 @@ export default class P1Scene extends FlatScene {
     };
   }
 
+  /** One wet step on the stairwell at `at` (k 0 far .. 1 at the door: louder, less muffled). */
+  private siegeStep(at: readonly number[], k: number, first: boolean): void {
+    const base = this.soundAt('siege_step').volume ?? 1;
+    const s = this.playSound('siege_step', { occlusion: true, noCaption: !first, volume: base * (this.tune.siegeFar + (1 - this.tune.siegeFar) * k) });
+    s.setPosition(_v.set(at[0], at[1], at[2]));
+    s.setOcclusion(this.tune.siegeOcclusion * (1 - 0.4 * k), 0);
+  }
+
+  /**
+   * The front door kicked in against its chain by `deg` and the barricade knocked `push` m into
+   * the room (cumulative: it never goes back); the chair on top judders; with `scrape` its feet
+   * scrape over the boards.
+   */
+  private jolt(deg: number, push: number, scrape: boolean): void {
+    this.frontKickT = 0;
+    this.frontKickDeg = deg;
+    this.barricadeTo += push;
+    this.chairShake = this.tune.barricadeShake;
+    if (scrape) this.playSound('scrape');
+  }
+
   /** Every screen in the flat stutters at once for `dur` s (sound: sfx.p1.flicker at `volume`). */
-  private flickerAll(dur: number, volume = 0.8): void {
+  private flickerAll(dur: number, volume = 0.8, noCaption = false): void {
     this.flickerK = dur;
-    this.flickerSfx = this.ctx.audio.play('sfx.p1.flicker', { volume });
+    this.flickerSfx = this.ctx.audio.play('sfx.p1.flicker', { volume, noCaption });
   }
 
   /**
@@ -1560,7 +1787,10 @@ export default class P1Scene extends FlatScene {
     this.breath?.stop(fade);
     this.warp?.stop(fade);
     this.setWarpSfx?.stop(fade);
+    this.rollSfx?.stop(fade);
+    this.rollSfx = null;
     this.ctx.renderer.setStatic('p1.flare', 0);
+    this.ctx.renderer.setStatic('p1.roll', 0);
     this.flare = -1;
     this.flickerSfx?.stop(fade);
     this.fatherHiss?.stop(fade);
@@ -1576,6 +1806,391 @@ export default class P1Scene extends FlatScene {
       this.hiss = null;
     }
     void this.advance({ fadeOut: 0 });
+  }
+
+  // ------------------------------------------------------------------ the closet (beats.peer)
+
+  /**
+   * After "Then nothing": it comes for her. Steps up the hall to her room, it stands at the closet
+   * doors, its fingers curl round the left leaf's edge and ease it open, and its blank head comes
+   * down to the gap. HOLD STILL: any push on the move keys (or the crouch) rustles her pyjamas and
+   * drains her set (tuning peerDrain: a battery of its own); empty, the picture dies and it opens
+   * the doors (peerFail). Held still, the set comes back loud, and it lets go and goes. The
+   * checkpoint p1_peer is written as it starts: a failure begins here again (resumePeer).
+   * Unreal: a Level Sequence on game time whose watch window drives a Blueprint "move intent"
+   * check; the fail branch a second sequence and a checkpoint load.
+   */
+  private async peer(restored: boolean): Promise<void> {
+    const ctx = this.ctx;
+    if (this.phase !== 'hold') return;
+    if (!restored) {
+      ctx.flags.set('p1_peer', true);
+      ctx.save.write({ scene: this.id, spawn: 'closet', checkpoint: 'p1_peer' });
+    }
+    this.peerBattery = new TvBattery({ walkSeconds: this.tune.peerDrain, runFactor: 1, start: 1, low: this.tune.peerLow });
+    this.peerTime = 0;
+    this.peerStep = 0;
+    this.peerStepAway = 0;
+    ctx.player.lookLimit = this.peerLook;
+    const beats = this.def.beats?.peer ?? [];
+    for (let i = 0; i < beats.length; i++) {
+      const b = beats[i];
+      if (b.t > this.peerTime) {
+        if (!(await this.wait(b.t - this.peerTime))) return;
+      }
+      if (this.phase !== 'hold') return;
+      this.peerBeat(b);
+    }
+  }
+
+  /** The look, left alone, is eased to (yaw, pitch°) for `seconds` (updateCrackPull; the player's own look ends it). */
+  private pullTo(yaw: number, pitchDeg: number, seconds: number): void {
+    this.pullToYaw = yaw;
+    this.pullToPitch = THREE.MathUtils.degToRad(pitchDeg);
+    this.pullLeft = seconds;
+    this.pullYaw = this.ctx.player.yaw;
+    this.pullPitch = this.ctx.player.pitch;
+  }
+
+  /** One wet step of the thing's in the hall (paths.peer_steps point `i`; k 0 far .. 1 at the doors). */
+  private peerStepAt(i: number, k: number, caption: boolean): void {
+    const pts = this.def.paths?.peer_steps?.points;
+    if (!pts || pts.length === 0) return;
+    const at = pts[Math.max(0, Math.min(pts.length - 1, i))];
+    const base = this.soundAt('peer_step').volume ?? 1;
+    const s = this.playSound('peer_step', { noCaption: !caption, volume: base * (this.tune.siegeFar + (1 - this.tune.siegeFar) * k) });
+    s.setPosition(_v.set(at[0], at[1], at[2]));
+  }
+
+  private peerBeat(b: BeatDef): void {
+    const ctx = this.ctx;
+    const dur = b.duration ?? 0;
+    const calm = ctx.settings.get('reduceFlashing');
+    const n = this.def.paths?.peer_steps?.points.length ?? 1;
+    switch (b.id) {
+      case 'hush':
+        // she holds her breath
+        this.breath?.setVolume(this.tune.breathHeld, 1.2);
+        break;
+      case 'step_1':
+      case 'step_2':
+      case 'step_3':
+      case 'step_4':
+      case 'step_5': {
+        const i = this.peerStep++;
+        this.peerStepAt(i, n > 1 ? i / (n - 1) : 1, i === 0);
+        break;
+      }
+      case 'stand': {
+        // it stands at the doors: the crack goes dark with its body, her set's spill on its coat
+        const e = this.eaterA;
+        e.obj.scale.setScalar(this.tune.peerScale);
+        e.obj.position.copy(this.peerStand);
+        e.obj.rotation.set(0, THREE.MathUtils.degToRad(this.mark('peer_stand').yaw), 0);
+        e.obj.visible = true;
+        e.takes.play('A_SoulEater_DoorPeer', 0, 0, true);
+        this.peerBase.copy(this.peerStand);
+        this.peerOn = true;
+        this.peerGripW = 0;
+        this.peerGrip = false;
+        this.peerBack = null;
+        this.humOn(this.eaterAChest, 2.0, this.tune.peerHum);
+        // its own pale light, faint, on its front (the aux light rides at its chest)
+        this.auxLight.color.set('#b4cadc');
+        this.auxLight.distance = this.tune.rimRange;
+        this.rim = 0;
+        this.rimTo = this.tune.rimLight * this.tune.glimpse;
+        this.rimOnEater = true;
+        // her set's spill through the gap, low: it lights the thing from under
+        this.crtLight.position.set(this.crackSpill.x, this.tune.peerSpillY, this.crackSpill.z);
+        this.spillTo = this.tune.peerSpill;
+        this.peerWatch = true;
+        this.peerRustleGap = 0;
+        this.pull(dur * 0.5);
+        break;
+      }
+      case 'grip':
+        // its long fingers curl round the leaf's edge; the leaf creaks under them
+        this.peerGrip = true;
+        this.playSound('leaf', { noCaption: true, volume: (this.soundAt('leaf').volume ?? 1) * 0.35 }).setPosition(this.leafEdge.getWorldPosition(_v));
+        this.pullTo(CRACK_LOOK.yaw, this.tune.peerFingerPitch, 2.4);
+        break;
+      case 'open':
+        // and eases it open
+        this.swingDoor(this.doors.closetL, this.tune.peerOpenDeg, dur);
+        this.playSound('leaf').setPosition(this.leafEdge.getWorldPosition(_v));
+        break;
+      case 'roll':
+        // its head comes down to the gap; her set flickers, its picture rolls
+        this.rollTo = 1;
+        this.rollSfx = this.ctx.audio.play('sfx.p1.warp', { loop: true, volume: 0, position: _v.set(this.tv.position.x, this.tv.position.y + 0.1, this.tv.position.z), refDistance: 0.8 });
+        this.rollSfx.setVolume(this.tune.warpVol * (calm ? 0.5 : 0.8), dur * 0.5);
+        this.eaterHum?.setVolume(this.tune.peerHum * 1.25, dur);
+        this.pullTo(CRACK_LOOK.yaw, this.tune.peerHeadPitch, dur + 1.5);
+        break;
+      case 'tilt':
+        // it holds there, and tilts its head
+        this.eaterA.takes.play('A_SoulEater_DoorTilt', 0.9, 0, true);
+        break;
+      case 'loud':
+        // held still, her set comes back loud: the roll gone, the hiss up, the light full on its face
+        this.rollTo = 0;
+        this.loudTo = 1;
+        this.rollSfx?.stop(0.6);
+        this.rollSfx = null;
+        break;
+      case 'withdraw': {
+        // it lets go: the fingers slide off the edge, it rises. HOLD STILL ends
+        this.peerWatch = false;
+        const e = this.eaterA.obj;
+        this.peerBase.copy(e.position);
+        this.peerGrip = false;
+        this.peerGripW = 0;
+        this.eaterA.takes.play('A_SoulEater_DoorWithdraw', 0.5, 0, true);
+        // the leaf, let go, drifts back toward the crack
+        this.swingDoor(this.doors.closetL, this.tune.crackDeg + (this.tune.peerOpenDeg - this.tune.crackDeg) * 0.4, dur + 2);
+        break;
+      }
+      case 'back':
+        this.peerBack = { t: 0, dur: Math.max(0.2, dur), from: this.eaterA.obj.position.clone(), to: this.peerAway.clone() };
+        this.eaterHum?.setVolume(this.tune.peerHum * 0.5, dur);
+        break;
+      case 'step_away_1':
+      case 'step_away_2':
+      case 'step_away_3': {
+        const i = n - 2 - this.peerStepAway++;
+        this.peerStepAt(i, Math.max(0, n > 1 ? i / (n - 1) : 0) * 0.8, false);
+        if (this.peerStepAway === 1) {
+          this.eaterHum?.stop(2.0);
+          this.eaterHum = null;
+          this.eaterHumOn = null;
+        }
+        break;
+      }
+      case 'front_door':
+        // far off, the barricade scrapes at the front door. Then nothing
+        this.playSound('scrape', { occlusion: true }).setOcclusion(0.75, 0);
+        break;
+      case 'exhale':
+        this.loudTo = 0;
+        this.breath?.setVolume(this.tune.breathLook, 1.0);
+        break;
+      case 'after':
+        void this.after();
+        break;
+      default:
+        console.warn(`[p1] unknown peer beat "${b.id}"`);
+    }
+  }
+
+  /**
+   * The set died while it was at the doors: the picture to black and only its afterglow
+   * (peerFailGlow), and in it the thing pulls the leaf wide (peerFailOpen) and leans in
+   * (peerFailLean). The fade, then the checkpoint p1_peer (resumePeer), or the scene at the closet.
+   */
+  private async peerFail(): Promise<void> {
+    const ctx = this.ctx;
+    if (this.phase !== 'hold' || !this.peerWatch) return;
+    this.phase = 'peerFail';
+    this.peerWatch = false;
+    this.skipper.stop();
+    ctx.audio.play('sfx.p1.tv.dead', { volume: 0.7 });
+    this.hiss?.stop(0.05);
+    this.hiss = null;
+    this.rollSfx?.stop(0.05);
+    this.rollSfx = null;
+    this.rollTo = this.rollK = 0;
+    this.peerGlow = 1;
+    // it lets go of the edge and pulls the leaf wide, and its head comes in
+    const e = this.eaterA.obj;
+    this.peerBase.copy(e.position);
+    this.peerGrip = false;
+    this.peerGripW = 0;
+    this.peerLean = { t: 0, from: e.position.clone() };
+    this.swingDoor(this.doors.closetL, this.tune.peerFailOpen, 1.1);
+    this.playSound('leaf', { volume: (this.soundAt('leaf').volume ?? 1) * 1.4 }).setPosition(this.leafEdge.getWorldPosition(_v));
+    this.eaterHum?.setVolume(this.tune.peerHum * 1.6, 0.8);
+    this.breath?.setVolume(this.tune.breathLook, 0.3);
+    const failing = (ok: boolean): boolean => ok && this.alive && this.phase === 'peerFail';
+    if (!failing(await this.wait(1.4))) return;
+    if (!failing(await ctx.fade.to(1, 0.7))) return;
+    this.quietTaking(0.3);
+    if (!failing(await this.wait(0.6))) return;
+    const ok = await ctx.save.restore();
+    if (!ok && this.alive) void this.requestScene(this.id, { spawn: 'closet', fadeOut: 0 });
+  }
+
+  /**
+   * The checkpoint p1_peer: the closet after "Then nothing", as the played taking left it (the
+   * leaves at their crack, her parents' door shut, the hall dark, the mother's dead set and her
+   * slipper on the boards, her own set hissing in her lap), faded in; then the climax again.
+   */
+  private async resumePeer(): Promise<void> {
+    const ctx = this.ctx;
+    const p = ctx.player;
+    this.phase = 'hold';
+    ctx.flags.set('p1_closet_now', true);
+    ctx.input.lock('p1:closet', { move: true, look: false });
+    p.tuning.eyeStand = this.tune.seatedEye;
+    p.tuning.eyeCrouch = this.tune.seatedEye;
+    const sp = this.def.spawns?.closet;
+    if (sp) p.teleport(sp.pos, sp.yaw);
+    p.yaw = CRACK_LOOK.yaw;
+    p.pitch = THREE.MathUtils.degToRad(this.tune.crackPullPitch);
+    p.lookLimit = this.peerLook;
+    ctx.hud.hideHint();
+    this.dread = true;
+    // the set in her lap, as the closet cutscene left it
+    this.huddle.obj.visible = true;
+    this.tvToHuddle();
+    this.huddle.obj.visible = false;
+    this.view.visible = false;
+    p.arms.hide();
+    this.scene.add(this.tvLight);
+    this.tvLight.position.set(this.tv.position.x, this.tune.holdTvLightY, this.tune.holdTvLightZ);
+    this.tvLight.distance = this.tune.holdTvRange;
+    this.tvKey = this.tune.holdTvKey;
+    this.tvKeyTo = -1;
+    // the doors as the taking left them
+    this.swingDoor(this.doors.closetL, this.tune.crackDeg, 0);
+    this.swingDoor(this.doors.closetR, this.tune.crackDegRight, 0);
+    this.swingDoor(this.doors.parents, 0, 0);
+    this.swingDoor(this.doors.leah, this.tune.holdLeahOpen, 0);
+    this.swingDoor(this.doors.bath, this.tune.holdBathOpen, 0);
+    this.knockedIn();
+    // nobody: what is left on the boards
+    this.father.obj.visible = false;
+    this.mother.obj.visible = false;
+    this.eaterB.obj.visible = false;
+    this.placeBodies();
+    this.motherSet.visible = true;
+    this.motherSet.position.set(this.setRest.pos[0], this.setRest.pos[1], this.setRest.pos[2]);
+    this.motherSet.rotation.set(Math.PI / 2, THREE.MathUtils.degToRad(this.setRest.yaw), 0, 'YXZ');
+    this.setHeld = false;
+    this.setDead = true;
+    const sl = this.mark('slipper_rest');
+    this.slipper.position.set(sl.pos[0], sl.pos[1], sl.pos[2]);
+    this.slipper.rotation.set(0, THREE.MathUtils.degToRad(sl.yaw), 0);
+    this.slipper.visible = true;
+    // the dark: every screen dead but hers, the hall candle out, the backlight behind a shut door
+    this.fatherDead = true;
+    this.crtDead = true;
+    if (this.fatherScreenMesh && this.fatherDeadScreen) {
+      this.fatherScreenMesh.visible = false;
+      this.fatherDeadScreen.visible = true;
+    }
+    this.snuffHall(false);
+    for (let i = 0; i < GUTTER_ORDER.length; i++) this.snuff(GUTTER_ORDER[i]);
+    this.tableK = 0;
+    this.hallLights();
+    this.darkK = this.darkTo = this.tune.darkFloor * 2;
+    for (let i = 0; i < this.scene.children.length; i++) {
+      const a = this.scene.children[i] as THREE.AmbientLight;
+      if (a.isAmbientLight) {
+        a.intensity *= this.tune.holdAmbient;
+        this.holdAmbients.push(a);
+        this.holdAmbientBase.push(a.intensity);
+      }
+    }
+    const fill = this.tune.darkFill + (1 - this.tune.darkFill) * this.darkK;
+    for (let i = 0; i < this.holdAmbients.length; i++) this.holdAmbients[i].intensity = this.holdAmbientBase[i] * fill;
+    ctx.renderer.setLiftScale(this.tune.holdLift * fill);
+    this.crtLight.position.copy(this.crackSpill);
+    this.crtLight.distance = this.tune.spillRange;
+    this.spill = this.spillTo = this.tune.spill;
+    this.auxLight.intensity = 0;
+    this.rim = this.rimTo = 0;
+    this.crack.visible = true;
+    // the sounds: only her set and her breath, the sirens far under
+    this.rain?.setVolume(0, 0);
+    this.sirensDown(0);
+    this.crtHiss?.stop(0);
+    this.fatherHiss?.stop(0);
+    this.crtHiss = this.fatherHiss = null;
+    ctx.audio.setRoomTone(this.tune.silenceAir, 0);
+    this.startHiss();
+    this.breath = this.loop('sfx.p1.breath', { volume: 0, noCaption: true });
+    this.breath.setVolume(this.tune.breathLook, 1.0);
+    this.holdTime = 0;
+    ctx.fade.cut(1);
+    void ctx.fade.to(0, this.tune.peerRestoreFade);
+    this.skipper.start();
+    if (!(await this.wait(this.tune.peerRestoreFade * 0.5))) return;
+    void this.peer(true);
+  }
+
+  /**
+   * The thing at the doors, each frame after its take is sampled (updateAnimations): its root
+   * where it stands (peerBase), leaning in on a failure, backing away; its knuckles kept on the
+   * leaf's edge (flat/taking.ts holdOn) while it grips. No allocation.
+   */
+  private posePeer(dt: number): void {
+    const e = this.eaterA.obj;
+    if (this.peerBack) {
+      const pb = this.peerBack;
+      pb.t += dt;
+      const u = Math.min(1, pb.t / pb.dur);
+      e.position.lerpVectors(pb.from, pb.to, u * u * (3 - 2 * u));
+      if (u >= 1) {
+        this.peerBack = null;
+        this.peerOn = false;
+        e.visible = false;
+        this.rimOnEater = false;
+        this.rimTo = 0;
+      }
+      return;
+    }
+    e.position.copy(this.peerBase);
+    if (this.peerLean) {
+      const l = this.peerLean;
+      l.t += dt;
+      const u = Math.min(1, l.t / 1.2);
+      const k = u * u * (3 - 2 * u) * this.tune.peerFailLean;
+      // in toward her eye, along its own facing
+      e.position.set(l.from.x + Math.sin(e.rotation.y) * k, l.from.y, l.from.z + Math.cos(e.rotation.y) * k);
+    }
+    if (this.peerGripW > 0 && this.peerKnuckle) {
+      e.updateMatrixWorld(true);
+      this.doors.closetL.pivot.updateMatrixWorld(true);
+      holdOn(e, this.peerKnuckle, this.leafEdge, this.peerGripW);
+    }
+  }
+
+  /**
+   * The climax each frame (phase hold / peerFail, once beats.peer runs): HOLD STILL's watch (a
+   * push drains her set, rustles, raises its hum), the grip's weight, the set's roll and its
+   * loud return, the afterglow of a failure.
+   */
+  private updatePeer(dt: number, ctx: GameContext, calm: boolean): void {
+    this.peerTime += dt;
+    if (this.peerWatch) {
+      const push = ctx.input.moveIntent() > 0.25 || ctx.input.wasPressed('crouch');
+      this.peerBattery.update(dt, push, false);
+      if (push) {
+        this.peerRustleGap -= dt;
+        if (this.peerRustleGap <= 0) {
+          this.peerRustleGap = this.tune.peerRustle;
+          ctx.audio.play('sfx.brush.fabric', { volume: 0.55, position: ctx.player.position });
+          ctx.hud.hint('hold_still');
+        }
+        this.eaterHum?.setVolume(this.tune.peerHum + this.tune.peerHumMoved * (1 - this.peerBattery.level), 0.2);
+      } else this.peerRustleGap = 0;
+      if (this.peerBattery.dead) void this.peerFail();
+    }
+    if (this.peerGrip) this.peerGripW = Math.min(1, this.peerGripW + dt / 0.9);
+    this.rollK += (this.rollTo - this.rollK) * (1 - Math.exp(-2.2 * dt));
+    this.loudK += (this.loudTo - this.loudK) * (1 - Math.exp(-(this.loudTo > this.loudK ? 3 : 1.2) * dt));
+    ctx.renderer.setStatic('p1.roll', this.rollK * (calm ? 0.02 : 0.07));
+    if (this.phase === 'peerFail') this.peerGlow = Math.max(0, this.peerGlow - dt / Math.max(0.1, this.tune.peerFailGlow));
+  }
+
+  /** Her set's picture rolling near the thing (a slow dark band through it) and its loud return: x its light, its static, its spill. */
+  private peerSetK(t: number, calm: boolean): number {
+    if (this.peerTime < 0) return 1;
+    const rate = this.tune.peerRollRate * (calm ? 0.5 : 1);
+    const depth = this.tune.peerRoll * (calm ? 0.5 : 1);
+    const band = 0.5 + 0.5 * Math.sin(t * Math.PI * 2 * rate);
+    return (1 - depth * this.rollK * band * band) * (1 + (this.tune.peerLoudKey - 1) * this.loudK);
   }
 
   /** The last beat: the ending's two shots (cutscenes.json p1_after), then the black. */
@@ -1607,6 +2222,15 @@ export default class P1Scene extends FlatScene {
     const dur = b.duration ?? 0;
     const calm = ctx.settings.get('reduceFlashing');
     switch (b.id) {
+      case 'door_gives': {
+        // far off up the hall, the front door gives: one last blow, the barricade going over
+        const g = this.playSound('door_gives', { occlusion: true });
+        g.setOcclusion(0.55, 0);
+        void this.wait(0.35).then((ok) => {
+          if (ok && this.phase === 'hold') this.playSound('scrape', { occlusion: true, noCaption: true }).setOcclusion(0.6, 0);
+        });
+        break;
+      }
       case 'door_crack':
         // the doors, not latched, ease back open to their crack: the strip of hall light she watches through
         this.swingDoor(this.doors.closetL, this.tune.crackDeg, dur);
@@ -1775,6 +2399,9 @@ export default class P1Scene extends FlatScene {
         this.pull(2.5);
         break;
       }
+      case 'peer':
+        void this.peer(false);
+        break;
       case 'after':
         void this.after();
         break;
@@ -1817,9 +2444,14 @@ export default class P1Scene extends FlatScene {
     this.rimOnEater = false;
     this.fatherCry = 1.4;
     this.playSound('father_cry');
+    // the flare's first moment holds: one clear look at the tall thing behind him before he is
+    // hauled (tuning flareLook; his chest set's light raised to its face, flareRimY)
     const fp = this.def.paths?.father_dragged;
-    if (fp) this.fatherPath.start(this.father.obj, fp.points, fp.speed, this.tune.dragAccel);
-    this.dragOnBoards(this.father.obj, this.soundAt('drag').volume ?? 1);
+    void this.wait(this.tune.flareLook).then((ok) => {
+      if (!ok || this.phase !== 'hold' || !fp) return;
+      this.fatherPath.start(this.father.obj, fp.points, fp.speed, this.tune.dragAccel);
+      this.dragOnBoards(this.father.obj, this.soundAt('drag').volume ?? 1);
+    });
     this.struggleSfx = this.track(this.playSound('struggle'));
     // her: the ankle snatched, down toward the closet, the set thrown
     const m = this.mother.obj;
@@ -1953,7 +2585,7 @@ export default class P1Scene extends FlatScene {
       this.auxLight.intensity = this.tune.guardLight * fk * flare * (this.warpK > 0 ? 0.62 + 0.38 * Math.sin(t * 2.3) : 1);
       if (this.flare >= 0) {
         const f = this.father.obj;
-        this.auxLight.position.set(f.position.x + Math.sin(f.rotation.y) * 0.35, 1.15, f.position.z + Math.cos(f.rotation.y) * 0.35);
+        this.auxLight.position.set(f.position.x + Math.sin(f.rotation.y) * 0.35, this.flare < this.tune.flareLook ? this.tune.flareRimY : 1.15, f.position.z + Math.cos(f.rotation.y) * 0.35);
       }
     } else {
       // then it is the things' own pale light, barely there, riding at the first one's face
@@ -2061,7 +2693,8 @@ export default class P1Scene extends FlatScene {
     // over the takes: a parent's glance turns the posed head
     this.fatherGlance?.apply(dt);
     this.motherGlance?.apply(dt);
-    if (this.phase === 'hold' || this.phase === 'end') this.poseTaking();
+    if (this.phase === 'hold' || this.phase === 'end' || this.phase === 'peerFail') this.poseTaking();
+    if (this.peerOn) this.posePeer(dt);
   }
 
   /** The opening's look-at turns to `obj` (a cast member: its head bone, else its body at 1.55 m). */
@@ -2247,6 +2880,8 @@ export default class P1Scene extends FlatScene {
     if (this.phase === 'hold' && this.pullLeft > 0) this.updateCrackPull(dt, ctx);
     if (this.phase === 'hold' && this.skipper.update(dt)) void this.skipTaking();
     this.updateFatherTurn(dt);
+    this.updateSiege(dt, ctx, calm);
+    if (this.peerTime >= 0 && (this.phase === 'hold' || this.phase === 'peerFail')) this.updatePeer(dt, ctx, calm);
     // the battery: drains only while she moves (the walk), never in a cutscene; within reach
     // of the closet it cannot die (this.tune.closetForgive: reaching safety forgives)
     if (this.phase === 'walk') {
@@ -2343,9 +2978,13 @@ export default class P1Scene extends FlatScene {
       held = 0;
       fk = 0;
     }
-    const b = this.phase === 'walk' || this.phase === 'fail' ? this.battery.brightness(t, calm) : 1;
+    const peering = this.peerTime >= 0 && (this.phase === 'hold' || this.phase === 'peerFail');
+    const b = this.phase === 'walk' || this.phase === 'fail' ? this.battery.brightness(t, calm) : peering ? this.peerBattery.brightness(t, calm) : 1;
     const k = this.flicker();
-    this.tvScreen.userData.staticGain = HELD_SCREEN_GAIN * b * fk * held;
+    // the closet climax: her set rolling near the thing, then loud (peerSetK); a dead set's afterglow
+    const pk = this.peerSetK(t, calm);
+    const glow = this.phase === 'peerFail' ? this.peerGlow * this.peerGlow * 0.5 : 0;
+    this.tvScreen.userData.staticGain = HELD_SCREEN_GAIN * (b * fk * held * pk + glow * 0.3);
     if (this.tvKeyTo >= 0) {
       // the closing door comes between the set and her face: the key follows the leaf's angle
       const d = this.doors.closetL.deg;
@@ -2361,10 +3000,12 @@ export default class P1Scene extends FlatScene {
       if (u >= 1) this.motherLeave = -1;
     }
     // in her mother's hands the set's cold light stays low: the barricade candle keys her face
-    this.tvLight.intensity = this.tvPower * this.tvKey * b * fk * held * (0.85 + 0.6 * (k - 0.82)) * (this.tvInHands ? this.tune.handsTvKey : 1);
-    if (this.hiss) this.hiss.setVolume(this.tune.hissHeld * (b > 0.2 ? 0.6 + 0.4 * b : 0.15) * (held > 0 ? 1 : 0), 0.03);
+    this.tvLight.intensity = this.tvPower * this.tvKey * ((b * fk * held * pk * (0.85 + 0.6 * (k - 0.82))) + glow) * (this.tvInHands ? this.tune.handsTvKey : 1) * this.roomK;
+    const loud = 1 + (this.tune.peerLoud - 1) * this.loudK;
+    if (this.hiss) this.hiss.setVolume(this.tune.hissHeld * (b > 0.2 ? 0.6 + 0.4 * b : 0.15) * (held > 0 ? 1 : 0) * loud * (0.55 + 0.45 * pk / (1 + (this.tune.peerLoudKey - 1) * this.loudK)), 0.03);
     // the battery lamp (flat/batteryLamp.ts)
-    this.lamp.update(this.battery.level, this.battery.def.low, this.battery.low, t, calm, held);
+    const bat = peering ? this.peerBattery : this.battery;
+    this.lamp.update(bat.level, bat.def.low, bat.low, t, calm, held);
 
     if (this.fatherScreen) {
       let g = this.fatherDead ? 0 : fk;
@@ -2381,9 +3022,9 @@ export default class P1Scene extends FlatScene {
       for (let i = 0; i < this.fatherGlow.length; i++) this.fatherGlow[i].visible = glow;
     }
     if (this.crtScreen) this.crtScreen.userData.staticGain = this.crtDead ? 0 : fk * (this.crtBoost > 1 ? 1.25 : 1);
-    const taking = this.phase === 'hold' || this.phase === 'end';
+    const taking = this.phase === 'hold' || this.phase === 'end' || this.phase === 'peerFail';
     // (at the hold the crt light is her mother's set's: updateTaking)
-    if (!this.crtDead && !taking) this.crtLight.intensity = 1.2 * fk * (0.8 + 0.8 * (k - 0.82)) * (this.crtBoost > 1 ? 1.3 : 1);
+    if (!this.crtDead && !taking) this.crtLight.intensity = 1.2 * fk * (0.8 + 0.8 * (k - 0.82)) * (this.crtBoost > 1 ? 1.3 : 1) * this.roomK;
     // the barricade pushed: the upturned chair on top judders and settles (examine p1_barricade)
     if (this.chairShake > 0 && this.barricadeChair) {
       this.chairShake = Math.max(0, this.chairShake - dt);
@@ -2393,21 +3034,110 @@ export default class P1Scene extends FlatScene {
     // the candles' light gutters with their flames
     const gut = 0.86 + (calm ? 0.25 : 1) * (0.08 * Math.sin(t * 9.3) * Math.sin(t * 3.7) + (calm ? 0 : 0.06 * Math.sin(t * 23.1)));
     // the opening: the barricade candle (it gutters, it does not flicker with the screens)
-    if (this.phase === 'opening' || this.phase === 'walk') this.auxLight.intensity = this.phase === 'opening' ? this.auxPower * gut : 1.0;
+    if (this.phase === 'opening' || this.phase === 'walk') this.auxLight.intensity = (this.phase === 'opening' ? this.auxPower * gut : 1.0) * this.roomK;
     // the taking: the roots, the screens, his chest set's light and then the spill through the crack
-    if (taking) this.updateTaking(dt, t, calm, fk, k, b * fk * held * (0.85 + 0.6 * (k - 0.82)));
+    if (taking) this.updateTaking(dt, t, calm, fk, k, b * fk * held * pk * (0.85 + 0.6 * (k - 0.82)) + glow);
     // the candle in her parents' room is seen through their door: it goes as the door slams
     const doorK = taking ? Math.min(1, this.doors.parents.deg / 25) : 1;
     if (this.backlit) this.tableLight.intensity = this.tune.backlightPower * gut * doorK * this.darkK;
-    else if (!this.fatherDead) this.tableLight.intensity = this.tablePower * gut;
+    else if (!this.fatherDead) this.tableLight.intensity = this.tablePower * gut * this.roomK * this.tableK;
     // the crack's lips at the hold: the hall's candlelight (it gutters; it goes with the hall
     // candle as her parents' door slams) and her set's static licking up the leaves (it flickers, falters and
     // goes black with the set: the same factors as its light)
-    if (this.phase === 'hold' || this.phase === 'end') {
-      const sk = b * fk * held * (0.85 + 0.6 * (k - 0.82));
+    if (taking) {
+      const sk = b * fk * held * pk * (0.85 + 0.6 * (k - 0.82)) + glow;
       this.crack.set(this.tune.rimWarm * gut * (0.18 + 0.82 * doorK) * this.darkK, this.tune.lickCold * sk);
     }
 
+  }
+
+  /**
+   * The siege and the run, each frame: the front door kicked against its chain and swinging back,
+   * the barricade knocked in, the room crushed almost black under the flicker (siegeDark*), the
+   * blows on the door behind her as she runs, the candles going out behind her. No allocation
+   * but the gutter queue's entries (once each).
+   */
+  private updateSiege(dt: number, ctx: GameContext, calm: boolean): void {
+    if (this.frontKickT >= 0) {
+      this.frontKickT += dt;
+      const u = this.frontKickT;
+      // in hard against the chain, then back and a rattle on it
+      const k = u < 0.07 ? u / 0.07 : Math.exp(-(u - 0.07) * 7) * Math.cos((u - 0.07) * 26);
+      this.setDoor(this.doors.front, this.frontRest + this.frontKickDeg * Math.max(-0.15, k));
+      if (u > 0.9) {
+        this.frontKickT = -1;
+        this.setDoor(this.doors.front, this.frontRest);
+      }
+    }
+    if (this.barricadeOff !== this.barricadeTo) {
+      this.barricadeOff += (this.barricadeTo - this.barricadeOff) * (1 - Math.exp(-22 * dt));
+      if (Math.abs(this.barricadeTo - this.barricadeOff) < 1e-4) this.barricadeOff = this.barricadeTo;
+      this.barricade.position.x = -this.barricadeOff;
+    }
+    if (this.siegeDarkT >= 0) {
+      this.siegeDarkT += dt;
+      const tin = this.tune.siegeDarkIn * (calm ? 4 : 1);
+      const hold = this.tune.siegeDarkHold;
+      const tout = this.tune.siegeDarkOut;
+      const lo = this.tune.siegeDark;
+      const u = this.siegeDarkT;
+      let k = 1;
+      if (u < tin) k = 1 + (lo - 1) * (u / tin);
+      else if (u < tin + hold) k = lo;
+      else if (u < tin + hold + tout) {
+        const w = (u - tin - hold) / tout;
+        k = lo + (1 - lo) * w * w;
+      } else this.siegeDarkT = -1;
+      this.roomK = k;
+      this.candleDim = 0.12 + 0.88 * k;
+      // the baked candlelight too: the whole picture sinks (the screens' static stays the brightest thing)
+      if (this.siegeExposure > 0) {
+        ctx.renderer.exposure = this.siegeExposure * (0.3 + 0.7 * k);
+        if (this.siegeDarkT < 0) this.siegeExposure = -1;
+      }
+      for (let i = 0; i < this.roomAmbients.length; i++) this.roomAmbients[i].intensity = this.roomAmbientBase[i] * (0.3 + 0.7 * k);
+      ctx.renderer.setLiftScale(0.3 + 0.7 * k);
+    }
+    if (this.phase === 'walk') {
+      if (this.blowIn >= 0) {
+        this.blowIn -= dt;
+        if (this.blowIn <= 0) {
+          // a blow on the front door behind her: the door on its chain, the barricade creeping in, every screen stutters
+          this.playSound('blow').setPosition(this.frontTry);
+          this.jolt(this.tune.frontJoltHard, Math.max(0, Math.min(this.tune.blowCreep, this.tune.blowCreepMax - this.barricadeTo)), false);
+          this.flickerAll(this.tune.blowFlicker, 0.5, true);
+          if (this.father.obj.visible) {
+            // her father throws his weight back against it
+            this.fatherTurn = { t: 0, dur: 0.45, from: this.father.obj.rotation.y, to: unwrapNear(THREE.MathUtils.degToRad(this.fatherMark.yaw), this.father.obj.rotation.y) };
+            if (this.father.takes.currentName !== 'A_Father_Brace' && this.hasTake('model.father', 'A_Father_Brace')) this.father.takes.play('A_Father_Brace', 0.3);
+          }
+          this.blowIn = this.blowNext;
+          this.blowNext = Math.max(this.tune.blowGapMin, this.blowNext * 0.85);
+        }
+      }
+      // the candles go out behind her as she passes the arch: the dark follows her
+      if (!this.gutteredArch && ctx.player.position.z < this.tune.gutterArchZ) {
+        this.gutteredArch = true;
+        const ids = GUTTER_ORDER;
+        for (let i = 0; i < ids.length; i++) this.gutterQueue.push({ id: ids[i], at: 0.01 + i * this.tune.gutterStagger });
+        this.tableFall = true;
+      }
+    }
+    for (let i = this.gutterQueue.length - 1; i >= 0; i--) {
+      const g = this.gutterQueue[i];
+      const was = g.at;
+      g.at -= dt;
+      if (was > 0 && g.at <= 0) {
+        const c = this.candleDefs[g.id];
+        if (c) this.playSound('gutter', { noCaption: g.id !== GUTTER_ORDER[0] }).setPosition(_v.set(c.pos[0], c.pos[1] + 0.1, c.pos[2]));
+      }
+      // the flame sputters a moment with the sound, then it is out
+      if (g.at <= -GUTTER_SPUTTER) {
+        this.snuff(g.id);
+        this.gutterQueue.splice(i, 1);
+      }
+    }
+    if (this.tableFall && this.tableK > 0) this.tableK = Math.max(0, this.tableK - dt / Math.max(0.05, this.tune.gutterLight));
   }
 
   /** The father's turn to her at "Closet. Now." (the opening). */

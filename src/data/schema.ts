@@ -36,7 +36,8 @@ export type AudioSynthName =
   // chaseFoley.ts (CHASE_FOLEY_LEVELS: 2.7)
   | 'yankHit' | 'wetTear' | 'riseWhine' | 'heartSlow' | 'eaterHum' | 'soulStatic' | 'endHit' | 'leahScream' | 'metalDrop'
   // takingFoley.ts (TAKING_LEVELS: P.1's set piece)
-  | 'motherScream' | 'fatherCry' | 'struggle' | 'nails' | 'dragBody' | 'doorSlam' | 'bodyFall' | 'hushBreath';
+  | 'motherScream' | 'fatherCry' | 'struggle' | 'nails' | 'dragBody' | 'doorSlam' | 'bodyFall' | 'hushBreath'
+  | 'wetStep' | 'doorTry' | 'barricadeScrape' | 'doorBlow' | 'candleGutter';
 /**
  * Per-play variation of a one-shot (AudioSystem.play): each play picks a playback rate
  * within 1 +- `rate` (pitch and speed; skipped when the caller passes its own rate) and a

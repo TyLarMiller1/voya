@@ -282,14 +282,15 @@ const padTap = (page, i) =>
  * and the `p1_after` cutscene run on game time, and on a software-GL runner the game clock runs
  * well under wall time (dt is capped at 1/20 s), so the wait is sized by the timeline itself
  * (4 s of wall time per second of it, as for the back-step cutscene below), never by a fixed
- * multiple of SMOKE_WAIT: Phase 8's taking of the parents made the hold ~46 s, the owner's restage ~17 s.
+ * multiple of SMOKE_WAIT: Phase 8's taking of the parents made the hold ~46 s, the owner's restage ~17 s,
+ * and the closet climax after it (beats.peer) ~26 s more.
  */
 const p1EndWait = (page) =>
   page.evaluate(() => {
     const d = window.__game.data;
-    const beats = d.scenes.scenes.p1.beats?.hold_still ?? [];
-    const last = beats.reduce((m, b) => Math.max(m, b.t + (b.duration ?? 0)), 0);
-    return last + (d.cutscenes.cutscenes.p1_after?.duration ?? 0);
+    const span = (beats) => (beats ?? []).reduce((m, b) => Math.max(m, b.t + (b.duration ?? 0)), 0);
+    // the hold runs into the closet climax (beat peer), whose own timeline ends on the cutscene
+    return span(d.scenes.scenes.p1.beats?.hold_still) + span(d.scenes.scenes.p1.beats?.peer) + (d.cutscenes.cutscenes.p1_after?.duration ?? 0);
   }).then((sec) => WAIT * 3 + sec * 4000);
 /**
  * Phase 8: `renderer.probe()` is the DEVELOPED picture (postShader `develop`: exposure 1.7 -> ACES
@@ -9327,6 +9328,81 @@ async function prologueHeldSetAndSilence(browser) {
   await page.close();
 }
 
+async function prologueClosetClimax(browser) {
+  // P.1's climax (scenes.json p1 beats.peer): from its checkpoint p1_peer, it comes to the closet, grips
+  // the left leaf, eases it open and peers in. Held still, it lets go and goes and P.1 ends on P.2;
+  // moving drains her set, it dies, the thing opens the doors, and the climax starts again from the checkpoint.
+  const page = await newPage(browser, 'p1-closet-climax');
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=p1`);
+  await until(page, () => window.__game?.scenes.current?.id === 'p1' && !window.__game.scenes.isLoading);
+  await page.keyboard.press('Backquote');
+  const fromCheckpoint = () => page.evaluate(() => {
+    const g = window.__game;
+    g.flags.set('p1_closet_now', true);
+    g.flags.set('p1_peer', true);
+    // the save the played climax writes as it starts (its failure restores it)
+    g.save.write({ scene: 'p1', spawn: 'closet', checkpoint: 'p1_peer' });
+    return g.scenes.goTo('p1', { spawn: 'closet', fadeOut: 0, fadeIn: 0 });
+  });
+  const beatAt = (id) => page.evaluate((x) => window.__game.data.scenes.scenes.p1.beats.peer.find((b) => b.id === x).t, id);
+  await fromCheckpoint();
+  await until(page, () => window.__game.scenes.entry?.spawn === 'closet' && !window.__game.scenes.isLoading && window.__game.scenes.current.peerTime >= 0, null, WAIT);
+  const start = await page.evaluate(() => {
+    const g = window.__game, s = g.scenes.current;
+    return { phase: s.phase, move: g.input.canMove, limit: !!g.player.lookLimit, eater: s.figure.visible, slipper: s.slipper.visible };
+  });
+  check('P.1 climax: the checkpoint p1_peer resumes in the closet (hold, move locked, look limited, nothing at the doors yet, the slipper on the boards)', start.phase === 'hold' && !start.move && start.limit && !start.eater && start.slipper, JSON.stringify(start));
+  // the head at the gap: the thing gripping the leaf, its hand and head in the view
+  const rollAt = await beatAt('roll');
+  await until(page, (t) => window.__game.scenes.current.peerTime >= t + 2.4, rollAt, WAIT + 20 * 4000);
+  const peak = await page.evaluate(() => {
+    const g = window.__game, s = g.scenes.current, cam = g.player.camera;
+    const e = s.figure;
+    e.updateMatrixWorld(true);
+    const v = cam.position.clone();
+    const ndc = (name) => {
+      const b = e.getObjectByName(name);
+      if (!b) return null;
+      b.getWorldPosition(v).project(cam);
+      return [+v.x.toFixed(2), +v.y.toFixed(2), v.z < 1];
+    };
+    const k = s.peerKnuckle.getWorldPosition(cam.position.clone());
+    const edge = s.leafEdge.getWorldPosition(cam.position.clone());
+    return { eater: e.visible, grip: +s.peerGripW.toFixed(2), slip: +Math.hypot(k.x - edge.x, k.z - edge.z).toFixed(3), head: ndc('head'), hand: ndc('middle_01_l'), level: +s.peerBattery.level.toFixed(2), leaf: +s.doors.closetL.deg.toFixed(1) };
+  });
+  const inView = (p) => !!p && p[2] && Math.abs(p[0]) < 0.9 && Math.abs(p[1]) < 0.9;
+  check('P.1 climax: its fingers on the leaf\'s edge (knuckles within 2 cm), the leaf eased open, its head and hand in the view', peak.eater && peak.grip === 1 && peak.slip < 0.02 && peak.leaf > 45 && inView(peak.head) && inView(peak.hand), JSON.stringify(peak));
+  const b = await budget(page);
+  check('P.1 climax stays in budget (< 150 draw calls, < 50k triangles)', b.calls < 150 && b.tris < 50000, JSON.stringify(b));
+  await shot(page, 'p1-climax-peer.png');
+  // held still: it lets go and goes, her set never drained, and P.1 ends on P.2
+  const held = await page.evaluate(() => window.__game.scenes.current.peerBattery.level);
+  const toP2 = await until(page, () => window.__game.scenes.current?.id === 'p2', null, await p1EndWait(page));
+  check('P.1 climax: held still, her set is never drained and P.1 ends on P.2', held === 1 && toP2, JSON.stringify({ held }));
+  // moving fails: from the checkpoint again, a push on the move keys while it stands at the doors
+  await fromCheckpoint();
+  await until(page, () => window.__game.scenes.entry?.spawn === 'closet' && !window.__game.scenes.isLoading && window.__game.scenes.current.peerTime >= 0, null, WAIT);
+  const standAt = await beatAt('stand');
+  await until(page, (t) => window.__game.scenes.current.peerTime >= t + 1.0, standAt, WAIT + 10 * 4000);
+  await page.keyboard.down('KeyW');
+  const died = await until(page, () => window.__game.scenes.current.phase === 'peerFail', null, WAIT + 6 * 4000);
+  await page.keyboard.up('KeyW');
+  const fail = await page.evaluate(() => {
+    const g = window.__game, s = g.scenes.current;
+    return { level: s.peerBattery.level, hint: g.hud.hintShown };
+  });
+  await frames(page, 30);
+  await shot(page, 'p1-climax-fail.png');
+  check('P.1 climax: moving while it stands at the doors drains her set until it dies (and says why: "Don\'t move.")', died && fail.level <= 0 && fail.hint === 'hold_still', JSON.stringify(fail));
+  const again = await until(page, () => {
+    const g = window.__game, s = g.scenes.current;
+    return s?.id === 'p1' && g.scenes.entry?.restored && s.phase === 'hold' && s.peerTime >= 0 && s.peerTime < 3 && g.fade.level < 0.5;
+  }, null, WAIT + 10 * 4000);
+  check('P.1 climax: the set dead, it starts again from the checkpoint p1_peer (the closet, the climax from its start)', again);
+  check('no console errors (P.1 closet climax)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+}
+
 async function prologueDawnRise(browser) {
   // P.2: the dawn rises through the first shot (the closet window's light brightens and warms)
   const page = await newPage(browser, 'p2-dawn');
@@ -13258,7 +13334,7 @@ const RENAMED_CHECKS = {
       for (const page of [...openPages]) await page.close().catch(() => {});
     };
     const ONLY = process.env.SMOKE_ONLY ? process.env.SMOKE_ONLY.split(',').map((s) => s.trim()) : null;
-    const CHECKS = { testRoomAutostart, browserBasics, menusAndSubtitles, gamepadMenus, contextLoss, sceneFlow, allocationRate, testRoomViewGated, robustness, staleSaveAndFrameStats, saves, titleLoadAndHints, assetReleaseAndPadPrompt, chunkFailureAndSharedTextures, cityWindows, characterKits, characterSuitScreens, characterLightAndBreath, characterSmoothFaces, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, peterHomeStaging, peterHomeGreetings, peterHomeExchangeAndDoors, peterHomeTuningAndBackStepKey, peterHomeHallAndOpening, peterHomeBackStep, peterHomeGoals, setLayouts, setDressing, foleyPlaceholders, prologueP1, prologueP2, prologueFixes, prologueClosetToP2, walkToWork, walkToWorkFixes, walkToWorkEdges, walkToWorkSignLineAndWalkers, stayBrightWindowAndLeave, stayBrightSourceLighting, stayBrightTvAndLockRecheck, walkToWorkStillFigure, walkToWorkLookedAtLines, okoyeShop, okoyeBench, stayBright, stayBrightScare, cutscene, sceneFeelBroadcastAndDusk, fpArms, sceneDataStaging, prologueCrackAndSkip, prologueOpeningRoom, titleKeyArt, quitToTitle, quitConfirm, okoyeShopDusk, menuBackdropAndPlayTime, firstPersonHeldProps, prologueCandleCarryAndInserts, menuClockAndPauseObjective, heldPropsWarm, noCompileInCutscenes, nextScenePrefetch, stayBrightMarksAndDaylight, walkToWorkStoop, titleNoticeBenchAndEnd, prologueOpeningFraming, prologueCrackFraming, prologueOpeningGaze, pillarboxSurround, okoyeFaceKey, castFaceShading, apartmentDoorSeams, stayBrightObjectiveAfterBroadcast, streetCaptionsPaced, streetThreatCaptionsDrop, captionsClearOnSceneChange, validatorDebugOnly, closetRailVisible, controlsHintTiming, openingExamines, firstPersonHands, faceExpressions, peterHomeCountByHeading, peterHomeRound2AndCarry, peterHomeStarStickerAndCloth, peterHomeBackStepFaceFill, spawnLookAround, stayBrightNoPromptBeforeControl, interactFocusHysteresis, walkToWorkEnterShotClean, apartmentDressingForm, padGlyphFamilies, hudPlates, okoyeBurstFramed, promptClearAndHintAgain, ps1Materials, sceneTriangleBudget, benchRoute, cutsceneSkipHintAfterBlack, prologueHeldSetAndSilence, prologueDawnRise, stayBrightStareAndOneRecheck, walkToWorkSpawnAndHopscotch, longNight, morningAfter, nightTwoAmCall, nightLastCall, suitOverlay, scareLibrary, curfewWalk, nightCheckpointRestores, curfewDoorMirror, curfewDoorFromSteps, longNightRedialReachesKnock, curfewRouteWalk, phonePanelStates, walkableFloodFill, curfewCallNeverLost, longNightSlamAlways, nightDreadBeats, curfewHarlowLookBack, longNightDeadLine, curfewCallPaths, nightSkippedChores, longNightKnockAndGlass, curfewStoopRingsSettle, nightWindowFirstFigure, nightLastCallFreezeAnywhere, nightIdleChoreWaits, nightWindowFigureFramed, longNightSuitHookClear, longNightSlamFraming, curfewBarrierLit, nightPacing, theVisitChoices, fakeCallChoices, petersRoute, theRecording, theLure, stealthBasics, chaseBasics, depotNine, theChase, cellDrawAndLod, graphicsTiers };
+    const CHECKS = { testRoomAutostart, browserBasics, menusAndSubtitles, gamepadMenus, contextLoss, sceneFlow, allocationRate, testRoomViewGated, robustness, staleSaveAndFrameStats, saves, titleLoadAndHints, assetReleaseAndPadPrompt, chunkFailureAndSharedTextures, cityWindows, characterKits, characterSuitScreens, characterLightAndBreath, characterSmoothFaces, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, peterHomeStaging, peterHomeGreetings, peterHomeExchangeAndDoors, peterHomeTuningAndBackStepKey, peterHomeHallAndOpening, peterHomeBackStep, peterHomeGoals, setLayouts, setDressing, foleyPlaceholders, prologueP1, prologueP2, prologueFixes, prologueClosetToP2, walkToWork, walkToWorkFixes, walkToWorkEdges, walkToWorkSignLineAndWalkers, stayBrightWindowAndLeave, stayBrightSourceLighting, stayBrightTvAndLockRecheck, walkToWorkStillFigure, walkToWorkLookedAtLines, okoyeShop, okoyeBench, stayBright, stayBrightScare, cutscene, sceneFeelBroadcastAndDusk, fpArms, sceneDataStaging, prologueCrackAndSkip, prologueOpeningRoom, titleKeyArt, quitToTitle, quitConfirm, okoyeShopDusk, menuBackdropAndPlayTime, firstPersonHeldProps, prologueCandleCarryAndInserts, menuClockAndPauseObjective, heldPropsWarm, noCompileInCutscenes, nextScenePrefetch, stayBrightMarksAndDaylight, walkToWorkStoop, titleNoticeBenchAndEnd, prologueOpeningFraming, prologueCrackFraming, prologueOpeningGaze, pillarboxSurround, okoyeFaceKey, castFaceShading, apartmentDoorSeams, stayBrightObjectiveAfterBroadcast, streetCaptionsPaced, streetThreatCaptionsDrop, captionsClearOnSceneChange, validatorDebugOnly, closetRailVisible, controlsHintTiming, openingExamines, firstPersonHands, faceExpressions, peterHomeCountByHeading, peterHomeRound2AndCarry, peterHomeStarStickerAndCloth, peterHomeBackStepFaceFill, spawnLookAround, stayBrightNoPromptBeforeControl, interactFocusHysteresis, walkToWorkEnterShotClean, apartmentDressingForm, padGlyphFamilies, hudPlates, okoyeBurstFramed, promptClearAndHintAgain, ps1Materials, sceneTriangleBudget, benchRoute, cutsceneSkipHintAfterBlack, prologueHeldSetAndSilence, prologueClosetClimax, prologueDawnRise, stayBrightStareAndOneRecheck, walkToWorkSpawnAndHopscotch, longNight, morningAfter, nightTwoAmCall, nightLastCall, suitOverlay, scareLibrary, curfewWalk, nightCheckpointRestores, curfewDoorMirror, curfewDoorFromSteps, longNightRedialReachesKnock, curfewRouteWalk, phonePanelStates, walkableFloodFill, curfewCallNeverLost, longNightSlamAlways, nightDreadBeats, curfewHarlowLookBack, longNightDeadLine, curfewCallPaths, nightSkippedChores, longNightKnockAndGlass, curfewStoopRingsSettle, nightWindowFirstFigure, nightLastCallFreezeAnywhere, nightIdleChoreWaits, nightWindowFigureFramed, longNightSuitHookClear, longNightSlamFraming, curfewBarrierLit, nightPacing, theVisitChoices, fakeCallChoices, petersRoute, theRecording, theLure, stealthBasics, chaseBasics, depotNine, theChase, cellDrawAndLod, graphicsTiers };
     try {
       if (ONLY) {
         for (const name of ONLY) {
@@ -13391,6 +13467,7 @@ const RENAMED_CHECKS = {
         () => promptClearAndHintAgain(browser),
         () => cutsceneSkipHintAfterBlack(browser),
         () => prologueHeldSetAndSilence(browser),
+        () => prologueClosetClimax(browser),
         () => prologueDawnRise(browser),
         () => stayBrightStareAndOneRecheck(browser),
         () => walkToWorkSpawnAndHopscotch(browser),

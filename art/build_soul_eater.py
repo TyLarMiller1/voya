@@ -923,6 +923,182 @@ EATER_LADDER = [
 ]
 
 
+# ---------------------------------------------------------------------------
+# P.1's closet (the climax): the thing comes to the closet Leah hides in. It stands at the
+# doors, its left hand comes up and its long fingers curl round the edge of the left leaf (the
+# fingertips over the leaf's inner face, the face she sees), and it stoops, slowly, in two
+# movements, until its blank head is down at the crack, the seam of its face toward her eye.
+# Then it holds, tilts its head, and goes. Authored in the eater's own frame with the closet
+# where src/scenes/p1.ts stands it (mark peer_stand); the scene keeps the knuckles on the
+# leaf's edge at runtime (flat/taking.ts holdOn), so the door can move under the hand.
+#
+#   A_SoulEater_DoorPeer      7 s one-shot: standing, head bowed at the crack, listening; the
+#                             left hand rises to the leaf's edge (1.0-2.5 s), the fingers curl
+#                             round it (2.0-2.9 s); the stoop (3.4-6.8 s, a stop half way): the
+#                             knees out, the back bent, the head down to the crack's height, the
+#                             face turned up into the girl's eye. Its last frame is held.
+#   A_SoulEater_DoorTilt      4 s one-shot from the DoorPeer's last pose: the head tips over
+#                             slowly on its side (PEER_TILT), pressing a few cm nearer the gap.
+#   A_SoulEater_DoorWithdraw  3.2 s one-shot from the DoorTilt's last pose: the head rights,
+#                             the fingers uncurl and the hand slides off the edge, the body
+#                             rises out of the stoop to its full height, head still bowed.
+# The long fingers: the gripping hand's finger bones scaled PEER_FINGER in all three takes.
+# ---------------------------------------------------------------------------
+
+PEER_SECONDS = 7.0
+TILT_SECONDS = 4.0
+WITHDRAW_SECONDS = 3.2
+PEER_DROP = 0.74                    # the hips' drop at the bottom of the stoop (m)
+PEER_SPREAD = 24.0                  # the knees out (deg)
+PEER_SPINE = (46.0, 34.0, 26.0)     # the back bent over to bring the head down to the crack
+PEER_GRIP = (0.02, -0.60, 0.94)     # the left hand's middle knuckle on the leaf's edge
+PEER_HAND = (-0.18, -1.0, 0.04)     # the hand's line, wrist to knuckles: in through the gap
+PEER_PALM = (1.0, 0.25, 0.0)        # the palm toward the leaf (its left); the fingers curl to it
+PEER_POLE_L = (1.0, 0.1, 0.7)       # the elbow out and up: a long arm folded like a leg
+PEER_HANG_R = (-0.34, -0.36, 0.18)  # the other hand's knuckles down by the boards
+PEER_POLE_R = (-1.0, 0.2, 0.5)
+PEER_EYE = (-0.03, -0.95, 0.69)     # the girl's eye behind the crack
+PEER_TILT = 30.0                    # the head on its side at the gap (deg)
+PEER_FINGER = 1.5                   # the gripping hand's fingers, this long
+PEER_CURL = (18.0, 100.0)           # each finger's two joints curled toward the palm (deg)
+PEER_FINGERS = ('index', 'middle', 'ring', 'pinky')
+
+
+def peer_k(t):
+    """DoorPeer's clocks at t: reach (the hand up to the edge), curl, stoop (in two movements, a stop between), look."""
+    reach = _ease((t - 1.0) / 1.5)
+    curl = _ease((t - 2.0) / 0.9)
+    stoop = 0.5 * _ease((t - 3.4) / 1.3) + 0.5 * _ease((t - 5.1) / 1.7)
+    return reach, curl, stoop
+
+
+def door_pose(stoop, push=0.0):
+    """Standing at the doors (stoop 0) .. stooped with its head at the crack (stoop 1); `push` leans the head in."""
+    rots, locs = idle_pose(0.0)
+    drop = PEER_DROP * stoop
+    a, g = _leg(drop)
+    spread = PEER_SPREAD * stoop
+    pre = []
+    for side, sx in (('l', 1.0), ('r', -1.0)):
+        pre += [
+            ('thigh_' + side, (0, 1, 0), sx * spread),
+            ('thigh_' + side, (1, 0, 0), -a),
+            ('calf_' + side, (1, 0, 0), a + g),
+            ('foot_' + side, (1, 0, 0), -g),
+            ('foot_' + side, (0, 1, 0), -sx * spread),
+        ]
+    bend = [
+        ('spine_01', (1, 0, 0), 4.0 + PEER_SPINE[0] * stoop + 3.0 * push),
+        ('spine_02', (1, 0, 0), 3.0 + PEER_SPINE[1] * stoop + 3.0 * push),
+        ('spine_03', (1, 0, 0), 2.0 + PEER_SPINE[2] * stoop),
+        ('spine_02', (0, 1, 0), -6.0 * stoop),           # the left shoulder up toward the gripping hand
+    ]
+    locs = dict(locs)
+    locs["pelvis"] = (0.0, 0.20 * stoop, -drop)
+    scales = {f'{n}_01_l': (PEER_FINGER, PEER_FINGER, PEER_FINGER) for n in PEER_FINGERS}
+    return pre + list(rots) + bend, locs, scales
+
+
+def door_hands(ao, reach, curl, stoop):
+    """The left hand from its hang to the leaf's edge (reach), the fingers round it (curl); the right one down by the boards."""
+    bpy.context.view_layer.update()
+    # the left: two passes, so the middle knuckle (not the wrist) lands on PEER_GRIP
+    hang = ao.pose.bones['lowerarm_l'].tail.copy()
+    line = Vector(PEER_HAND).normalized()
+    target = Vector(PEER_GRIP)
+    # on its way it swings out round the chest (never through it)
+    out = Vector((0.22 * math.sin(math.pi * reach), 0.0, 0.0))
+    w = hang.lerp(target - line * 0.15, reach) + out
+    for _ in range(2):
+        nk.place_arm(ao, 'l', w, PEER_POLE_L)
+        nk.hand(ao, 'l', tuple(line), PEER_PALM, reach)
+        bpy.context.view_layer.update()
+        knuckle = ao.pose.bones['middle_01_l'].head
+        wrist = ao.pose.bones['hand_l'].head
+        w = hang.lerp(target - (knuckle - wrist), reach) + out
+    bpy.context.view_layer.update()
+    hl = ao.pose.bones['hand_l']
+    along = (hl.tail - hl.head).normalized()
+    palm = Vector(PEER_PALM)
+    palm = (palm - along * palm.dot(along)).normalized()
+    a1, a2 = (math.radians(c * curl) for c in PEER_CURL)
+    for n in PEER_FINGERS:
+        nk.turn_to(ao, f'{n}_01_l', along * math.cos(a1) + palm * math.sin(a1))
+        nk.turn_to(ao, f'{n}_02_l', along * math.cos(a2) + palm * math.sin(a2))
+    nk.turn_to(ao, 'thumb_01_l', along * 0.7 - palm * 0.5, curl)
+    # the right: from its hang down to the boards beside it as it stoops
+    hang = ao.pose.bones['lowerarm_r'].tail.copy()
+    nk.place_arm(ao, 'r', hang.lerp(Vector(PEER_HANG_R), stoop), PEER_POLE_R)
+    nk.hand(ao, 'r', (0.0, -0.45, -1.0), None, stoop)
+
+
+def door_head(ao, stoop, tilt):
+    """The face bowed to the crack standing, turned into her eye stooped; `tilt` deg on its side."""
+    nk.look_at(ao, Vector(PEER_EYE), 0.55 + 0.45 * stoop, neck=0.5)
+    if tilt:
+        ck.pose_rotate(ao, 'head', tuple(nk.carried_dir(ao, 'head', (0, -1, 0))), -tilt)
+
+
+def peer_pose(t):
+    return door_pose(peer_k(t)[2])
+
+
+def peer_post(ao, t):
+    reach, curl, stoop = peer_k(t)
+    _plant(ao, PEER_DROP * stoop)
+    door_hands(ao, reach, curl, stoop)
+    door_head(ao, stoop, 0.0)
+
+
+def tilt_k(t):
+    return PEER_TILT * _ease(t / 2.6), _ease(t / 3.4)
+
+
+def tilt_pose(t):
+    _tilt, push = tilt_k(t)
+    return door_pose(1.0, push)
+
+
+def tilt_post(ao, t):
+    tilt, push = tilt_k(t)
+    _plant(ao, PEER_DROP)
+    door_hands(ao, 1.0, 1.0 + 0.08 * push, 1.0)
+    door_head(ao, 1.0, tilt)
+
+
+def withdraw_k(t):
+    """The head rights, the fingers let go, the hand slides off, the body rises."""
+    tilt = PEER_TILT * (1.0 - _ease(t / 0.9))
+    curl = 1.0 - _ease((t - 0.3) / 0.7)
+    reach = 1.0 - _ease((t - 0.7) / 1.5)
+    stoop = 1.0 - _ease((t - 0.5) / 2.4)
+    return tilt, curl, reach, stoop
+
+
+def withdraw_pose(t):
+    _tilt, _curl, _reach, stoop = withdraw_k(t)
+    return door_pose(stoop, 1.0 - _ease(t / 0.8))
+
+
+def withdraw_post(ao, t):
+    tilt, curl, reach, stoop = withdraw_k(t)
+    _plant(ao, PEER_DROP * stoop)
+    door_hands(ao, reach, curl, stoop)
+    door_head(ao, stoop, tilt)
+
+
+def report_peer(ao, peer, tilt):
+    """Build log: where the face and the gripping knuckle are at the DoorPeer's end (src/scenes/p1.ts stands it so)."""
+    sc = bpy.context.scene
+    for act, f in ((peer, int(round(PEER_SECONDS * 30))), (tilt, int(round(TILT_SECONDS * 30)))):
+        ao.animation_data.action = act
+        sc.frame_set(f)
+        p = face_world(ao)
+        k = ao.pose.bones['middle_01_l'].head
+        tip = ao.pose.bones['middle_02_l'].tail
+        print(f'[{NAME}] {act.name} frame {f}: face at ({p.x:.3f}, {p.y:.3f}, {p.z:.3f}), knuckle ({k.x:.3f}, {k.y:.3f}, {k.z:.3f}), fingertip ({tip.x:.3f}, {tip.y:.3f}, {tip.z:.3f})')
+
+
 def face_world(ao, at=None):
     """MAW_C (or `at`, rest frame) as the posed head carries it (armature space)."""
     bpy.context.view_layer.update()
@@ -1047,10 +1223,16 @@ def main():
     lift = key_take(ao, 'A_SoulEater_Lift', LIFT_SECONDS, lift_pose, post=lift_arms)
     liftpeel = key_take(ao, 'A_SoulEater_LiftPeel', LIFTPEEL_SECONDS, liftpeel_pose, post=liftpeel_post)
     takes = [idle, unfold, loom, peel_take, seize, drag, lift, liftpeel]
+    # P.1's closet: the thing at the doors (appended: the takes list and the names list end in step)
+    peer = key_take(ao, 'A_SoulEater_DoorPeer', PEER_SECONDS, peer_pose, post=peer_post)
+    peer_tilt = key_take(ao, 'A_SoulEater_DoorTilt', TILT_SECONDS, tilt_pose, post=tilt_post)
+    peer_back = key_take(ao, 'A_SoulEater_DoorWithdraw', WITHDRAW_SECONDS, withdraw_pose, post=withdraw_post)
+    takes += [peer, peer_tilt, peer_back]
     clear = ck.assert_hands_clear(ao, body, [scr_f, scr_b], takes)
     print(f'[{NAME}] hands clear of the screens: {clear}')
     report_loom(ao, loom, peel_take)
     report_lift(ao, lift, liftpeel)
+    report_peer(ao, peer, peer_tilt)
     ao.animation_data.action = idle
     sc.frame_start, sc.frame_end = 0, int(round(12.0 * 30))
 
@@ -1064,7 +1246,8 @@ def main():
     os.makedirs(os.path.join(ROOT, 'art/source'), exist_ok=True)
     ck.export_glb(os.path.join(ROOT, 'public/assets/models/SK_SoulEater.glb'), objs)
     names = ['A_SoulEater_Idle', 'A_SoulEater_Unfold', 'A_SoulEater_Loom', 'A_SoulEater_PeelOpen', 'A_SoulEater_Seize', 'A_SoulEater_DragLow',
-             'A_SoulEater_Lift', 'A_SoulEater_LiftPeel']
+             'A_SoulEater_Lift', 'A_SoulEater_LiftPeel',
+             'A_SoulEater_DoorPeer', 'A_SoulEater_DoorTilt', 'A_SoulEater_DoorWithdraw']
     fbx_takes = pk.export_fbx_takes(os.path.join(ROOT, 'art/export/unreal/SK_SoulEater.fbx'), objs, ao, takes)
     pk.assert_takes(os.path.join(ROOT, 'art/export/unreal/SK_SoulEater.fbx'), names)
     print(f'[{NAME}] FBX takes: {fbx_takes}')

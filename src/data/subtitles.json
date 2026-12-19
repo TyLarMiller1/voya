@@ -173,6 +173,36 @@
       "oncePerScene": true,
       "priority": "info"
     },
+    "sfx.p1.step": {
+      "text": "[Slow, wet footsteps]",
+      "seconds": 3,
+      "priority": "threat"
+    },
+    "sfx.p1.door_try": {
+      "text": "[The front door is tried. The chain catches.]",
+      "seconds": 3.5,
+      "priority": "threat"
+    },
+    "sfx.p1.scrape": {
+      "text": "[The barricade scrapes over the boards]",
+      "seconds": 2.5,
+      "priority": "threat"
+    },
+    "sfx.p1.blow": {
+      "text": "[Something pounds on the front door]",
+      "seconds": 2.5,
+      "priority": "threat"
+    },
+    "sfx.p1.gutter": {
+      "text": "[A candle gutters out]",
+      "seconds": 2,
+      "priority": "info"
+    },
+    "sfx.p1.leaf": {
+      "text": "[The closet door creaks open]",
+      "seconds": 2.5,
+      "priority": "threat"
+    },
     "sfx.p1.crt_knob": {
       "text": "[She turns the set up. The static swells.]",
       "seconds": 2.5,

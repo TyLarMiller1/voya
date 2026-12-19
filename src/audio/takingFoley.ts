@@ -24,6 +24,19 @@ import { addPulse, addTick, Biquad, Drift, fadeEnds, levelSoft, ModeBank, OnePol
  *  - hushBreath: a child's breath held in behind her fingers: short shaking breaths through
  *    the nose, a swallowed sob every few. A seamless BREATH_LOOP_SEC loop.
  *
+ * The siege and the closet (P.1's rebuild: docs/horror-direction.md):
+ *  - wetStep: one heavy bare step, wet: the weight coming down on a board (a low thud through
+ *    the board's modes), a wet smack, the squelch as it peels off, a drip after. 1.3 s. The
+ *    scene plays it step by step where the thing is (the stairwell's climb, the hall, the room).
+ *  - doorTry: the front door tried: the handle turned slowly (the latch's ticks, its spring),
+ *    the door pushed until the chain snaps taut (a clank, the chain rattling), the slab's knock
+ *    on the barricade; then a second, harder push on the chain. 3.4 s.
+ *  - barricadeScrape: the furniture against the door shoved an inch: a jolt, then heavy wood
+ *    dragged over boards in stick-slip judders. 2.0 s.
+ *  - doorBlow: a blow on the front door: the slab's boom, the chain rattling on its keeper,
+ *    the barricade knocking behind it. 1.5 s.
+ *  - candleGutter: a candle going out by itself: the flame fluttering, a soft puff. 0.8 s.
+ *
  * Unreal: the rendered WAVs (`npm run audio:placeholders`) are the SoundWave sources.
  */
 
@@ -39,6 +52,11 @@ export const TAKING_LEVELS = {
   doorSlam: [-17, 'M', -5],
   bodyFall: [-19, 'M', -6],
   hushBreath: [-30, 'S', -14],
+  wetStep: [-19, 'M', -6],
+  doorTry: [-15, 'M', -5],
+  barricadeScrape: [-17, 'M', -6],
+  doorBlow: [-13, 'M', -4],
+  candleGutter: [-33, 'M', -16],
 } as const satisfies Record<string, TakingLevel>;
 
 export type TakingName = keyof typeof TAKING_LEVELS;
@@ -49,6 +67,7 @@ export const BREATH_LOOP_SEC = 8.7;
 
 const SEEDS: Record<TakingName, number> = {
   motherScream: 0x1801, fatherCry: 0x1802, struggle: 0x1803, nails: 0x1804, dragBody: 0x1805, doorSlam: 0x1806, bodyFall: 0x1807, hushBreath: 0x1808,
+  wetStep: 0x1809, doorTry: 0x180a, barricadeScrape: 0x180b, doorBlow: 0x180c, candleGutter: 0x180d,
 };
 
 /** Render a taking synth by name (mono, `sr` Hz), or null for a name that is not one. */
@@ -305,4 +324,129 @@ const hushBreath: Render = (sr, r) =>
     }
   });
 
-const RENDER: Record<TakingName, Render> = { motherScream, fatherCry, struggle, nails, dragBody, doorSlam, bodyFall, hushBreath };
+/** A chain on its keeper: a hard metal clank and the links rattling down after it. */
+function chainClank(exc: Float32Array, sr: number, r: () => number, at: number, amp: number, rattle: number): void {
+  addPulse(exc, sr, at, 0.0008, amp);
+  addTick(exc, sr, r, at + 0.0005, 0.0006, amp * 0.8);
+  let t = at + 0.03;
+  for (let k = 0; k < 9 && t < at + rattle; k++) {
+    addTick(exc, sr, r, t, 0.0005, amp * 0.5 * Math.exp(-(t - at) / (rattle * 0.45)) * (0.5 + 0.5 * r()));
+    t += 0.028 + 0.045 * r();
+  }
+}
+
+const wetStep: Render = (sr, r) => {
+  const N = len(sr, 1.3);
+  const out = new Float32Array(N);
+  // the weight down on a board: the heel, then the flat of the foot
+  const hits = boardHits(sr, r, N, [[0.02, 1.6], [0.07, 0.9]]);
+  const bodyExc = new Float32Array(N);
+  addPulse(bodyExc, sr, 0.03, 0.02, 2.2);
+  const body = new ModeBank([[48, 0.12, 1], [76, 0.08, 0.5]], sr);
+  const smack = new Biquad('bandpass', sr, 950, 1.3);
+  const sq = new Biquad('bandpass', sr, 1500, 4);
+  const drip = new ModeBank([[1650, 0.04, 1], [2400, 0.02, 0.4]], sr);
+  const dripExc = new Float32Array(N);
+  addPulse(dripExc, sr, 1.02, 0.0006, 0.5);
+  for (let i = 0; i < N; i++) {
+    const t = i / sr;
+    const n = r() * 2 - 1;
+    // the wet slap on contact, the squelch as the foot comes up (its band sliding down)
+    const sm = t < 0.02 ? 0 : Math.exp(-(t - 0.02) / 0.035);
+    const lift = smooth(0.38, 0.46, t) * (1 - smooth(0.62, 0.8, t));
+    if ((i & 31) === 0) sq.set(1700 - 1100 * smooth(0.38, 0.8, t), 4);
+    out[i] = hits[i] * 0.7 + body.run(bodyExc[i]) * 1.4 + smack.run(n) * sm * 0.9 + sq.run(n) * lift * (0.6 + 0.4 * Math.sin(t * 2 * Math.PI * 31)) * 1.1 + drip.run(dripExc[i]) * 0.5;
+  }
+  return fadeEnds(out, sr, 0.001, 0.15) as Float32Array<ArrayBuffer>;
+};
+
+const doorTry: Render = (sr, r) => {
+  const N = len(sr, 3.4);
+  const out = new Float32Array(N);
+  // the handle turned slowly: the latch's detents, the spring under them
+  const latchExc = new Float32Array(N);
+  for (let k = 0, t = 0.12; k < 6; k++, t += 0.11 + 0.05 * r()) addTick(latchExc, sr, r, t, 0.0007, 0.35 + 0.2 * k / 5);
+  const latch = new ModeBank([[2300, 0.02, 1], [3900, 0.012, 0.6], [5600, 0.006, 0.3]], sr);
+  const spring = new Biquad('bandpass', sr, 3100, 6);
+  // the door pushed to the chain (1.15 s) and again harder (2.3 s): clank, rattle, the slab's knock
+  const chainExc = new Float32Array(N);
+  chainClank(chainExc, sr, r, 1.15, 1.4, 0.45);
+  chainClank(chainExc, sr, r, 2.3, 1.9, 0.6);
+  const chain = new ModeBank([[1850, 0.05, 1], [2700, 0.04, 0.7], [4300, 0.025, 0.5], [6100, 0.012, 0.3]], sr);
+  const slab = boardHits(sr, r, N, [[1.16, 1.4], [2.31, 2.0]]);
+  const slabLow = new ModeBank([[68, 0.12, 1], [118, 0.08, 0.6]], sr);
+  const slabExc = new Float32Array(N);
+  addPulse(slabExc, sr, 1.16, 0.01, 1.4);
+  addPulse(slabExc, sr, 2.31, 0.012, 2.0);
+  for (let i = 0; i < N; i++) {
+    const t = i / sr;
+    const n = r() * 2 - 1;
+    const sp = smooth(0.1, 0.2, t) * (1 - smooth(0.85, 1.0, t)) * (0.5 + 0.5 * Math.sin(t * 2 * Math.PI * 7));
+    out[i] = latch.run(latchExc[i]) * 0.6 + spring.run(n) * sp * 0.05 + chain.run(chainExc[i]) * 0.45 + slab[i] * 0.6 + slabLow.run(slabExc[i]) * 1.2;
+  }
+  return fadeEnds(out, sr, 0.002, 0.25) as Float32Array<ArrayBuffer>;
+};
+
+const barricadeScrape: Render = (sr, r) => {
+  const N = len(sr, 2.0);
+  const out = new Float32Array(N);
+  // the jolt: the whole stack knocked an inch
+  const exc = new Float32Array(N);
+  addPulse(exc, sr, 0.01, 0.012, 2.2);
+  const wood = new ModeBank([[62, 0.1, 1], [104, 0.07, 0.7], [170, 0.05, 0.5], [390, 0.02, 0.3]], sr);
+  // then dragged: stick-slip judders through the furniture's feet on the boards
+  const feet = new ModeBank([[210, 0.03, 1], [450, 0.02, 0.6], [930, 0.012, 0.35]], sr);
+  const grit = new Biquad('bandpass', sr, 1300, 0.8);
+  let ph = 0;
+  for (let i = 0; i < N; i++) {
+    const t = i / sr;
+    const g = smooth(0.06, 0.16, t) * (1 - smooth(0.9, 1.6, t));
+    ph += (34 + 22 * Math.sin(t * 5.1) + 10 * r()) / sr;
+    let slip = 0;
+    if (ph >= 1) {
+      ph -= 1;
+      slip = (0.5 + 0.5 * r()) * g;
+    }
+    out[i] = wood.run(exc[i]) * 1.1 + feet.run(slip) * 0.9 + grit.run(r() * 2 - 1) * g * 0.12;
+  }
+  return fadeEnds(out, sr, 0.001, 0.2) as Float32Array<ArrayBuffer>;
+};
+
+const doorBlow: Render = (sr, r) => {
+  const N = len(sr, 1.5);
+  const out = new Float32Array(N);
+  const exc = new Float32Array(N);
+  addPulse(exc, sr, 0.015, 0.014, 3.2);
+  addTick(exc, sr, r, 0.016, 0.003, 1.0);
+  const slab = new ModeBank([[58, 0.16, 1], [97, 0.11, 0.8], [151, 0.07, 0.55], [330, 0.03, 0.3], [760, 0.012, 0.2]], sr);
+  const chainExc = new Float32Array(N);
+  chainClank(chainExc, sr, r, 0.03, 1.1, 0.7);
+  const chain = new ModeBank([[1850, 0.05, 1], [2700, 0.04, 0.7], [4300, 0.025, 0.5]], sr);
+  // the barricade knocking behind it, a beat late
+  const behind = boardHits(sr, r, N, [[0.06, 1.2], [0.11, 0.6]]);
+  const air = new Biquad('lowpass', sr, 500, 0.7);
+  for (let i = 0; i < N; i++) {
+    const t = i / sr;
+    const wa = t < 0.015 ? 0 : Math.exp(-(t - 0.015) / 0.06);
+    out[i] = slab.run(exc[i]) * 1.4 + chain.run(chainExc[i]) * 0.35 + behind[i] * 0.55 + air.run(r() * 2 - 1) * wa * 0.5;
+  }
+  return fadeEnds(out, sr, 0.0005, 0.25) as Float32Array<ArrayBuffer>;
+};
+
+const candleGutter: Render = (sr, r) => {
+  const N = len(sr, 0.8);
+  const out = new Float32Array(N);
+  const flut = new Biquad('bandpass', sr, 700, 1.1);
+  const puff = new Biquad('lowpass', sr, 900, 0.7);
+  for (let i = 0; i < N; i++) {
+    const t = i / sr;
+    const n = r() * 2 - 1;
+    // the flame fluttering harder, then the puff as it goes
+    const f = smooth(0, 0.08, t) * (1 - smooth(0.4, 0.55, t)) * (0.4 + 0.6 * Math.abs(Math.sin(t * 2 * Math.PI * (18 + 14 * t))));
+    const p = smooth(0.45, 0.5, t) * Math.exp(-Math.max(0, t - 0.5) / 0.08);
+    out[i] = flut.run(n) * f * 0.6 + puff.run(n) * p;
+  }
+  return fadeEnds(out, sr, 0.002, 0.1) as Float32Array<ArrayBuffer>;
+};
+
+const RENDER: Record<TakingName, Render> = { motherScream, fatherCry, struggle, nails, dragBody, doorSlam, bodyFall, hushBreath, wetStep, doorTry, barricadeScrape, doorBlow, candleGutter };
