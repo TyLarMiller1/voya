@@ -41,6 +41,27 @@ Takes (30 fps):
                       her face (the PeelOpen's petals, swell and quiver), the head pushed at her.
                       Its last frame is held (the side close-up).
 
+The pursuit (2.7's chase; src/chase/gaitLogic.ts plays them by its ground speed, so the stride
+matches the ground: the numbers there, EATER_GAIT, are this script's report_chase):
+  A_SoulEater_Run     0.8 s loop, in place: long loping strides (3.35 m a cycle at 4.18 m/s),
+                      the legs from CMU motion capture (art/mocap/cmu/09_05.bvh, a run: half a
+                      cycle mirrored into a whole one, scaled to the eater's legs and stretched by
+                      RUN_STRIDE_K, read by art/lib/mocapkit.py; the IK places the ankles on the
+                      captured tracks, so the contacts are the capture's), the torso pitched
+                      forward (RUN_LEAN), a hitch in the right stride and a twitch, the long arms
+                      trailing wide and swinging, the head held level and locked forward while the
+                      body jerks under it.
+  A_SoulEater_Gallop  0.6 s loop, in place, on all fours (3.48 m a cycle at 5.8 m/s): hind legs
+                      then hands, a rotary gallop (GALLOP_FALLS), the spine flexing, the head low
+                      and level: fast and wrong. Hand-keyed (the CMU set holds no fast quadruped).
+  A_SoulEater_Swipe   0.9 s one-shot: a lunge and a raking swipe of the right arm across, the left
+                      reaching after it; the strike at SWIPE_STRIKE (0.32 s, ChaseMind's
+                      chaseLungeStrike), the follow-through and the recovery.
+  A_SoulEater_Shriek  1.2 s one-shot keying only the head's petals (PEEL_BONES): the seam splits
+                      and closes mid-stride, laid over the run or the gallop.
+Motion capture credit (art/mocap/cmu/README.md): The data used in this project was obtained from
+mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.
+
 The suit is a part of its own (`suit`: the two Halcyon units' cases, the straps, the cinch, the
 battery; `screen_front` / `screen_back` its glass): P.1's eaters, eighteen years before the suits
 were sold, are shown without it (src/scenes/p1.ts hides the three meshes).
@@ -980,6 +1001,376 @@ def preview_face(ao, path):
 
 
 # ---------------------------------------------------------------------------
+# 2.7's chase: the run (motion capture), the gallop, the swipe, the shriek
+# ---------------------------------------------------------------------------
+#
+# The run is CMU subject 9's run (art/mocap/cmu/09_05.bvh; credit in its README): one stride cut
+# from a left strike to a right strike, mirrored into a whole cycle, the travel taken off at its
+# own mean speed (art/lib/mocapkit.py), scaled to the eater's legs (RUN_K) and pushed: the
+# stride a little longer, the hips lower, the torso pitched well forward, the arms not swung
+# like a man's but trailing wide behind it, a hitch on the right foot, and the head held level
+# and dead ahead whatever the body does (the game then turns it onto Leah). The rig's own IK puts
+# its ankles, knees and wrists on the clip's positions, so the CMU skeleton's rest pose never
+# matters. Being in place at the clip's own speed, a planted foot slides back at exactly
+# RUN_SPEED: the game plays the take at ground speed / RUN_SPEED and the feet never skate.
+#
+# The gallop is keyed by hand (CMU's all-fours trials hold no fast locomotion): a rotary gallop on
+# its long arms and legs, the hind feet then the hands (GALLOP_FALLS), each planted limb sliding
+# back at GALLOP_SPEED, the spine gathering and stretching, the head craned up level on her.
+# The swipe rides the run's legs (its own clock from the run's phase 0: the game carries the
+# run's phase on from its end); the shriek keys only the head's petals, so it plays over either
+# gait at full weight.
+
+import mocapkit as mc  # noqa: E402
+
+RUN_CLIP = os.path.join(ROOT, 'art/mocap/cmu/09_05.bvh')
+RUN_JOINTS = ('Hips', 'LeftUpLeg', 'RightUpLeg', 'LeftLeg', 'RightLeg', 'LeftFoot', 'RightFoot', 'LeftToeBase', 'RightToeBase',
+              'Neck', 'LeftArm', 'RightArm', 'LeftHand', 'RightHand', 'Head')
+RUN_SECONDS = 24 / 30          # one cycle (two strides; the clip's 0.75 s let out to a lope)
+RUN_STRIDE_K = 1.06            # the stride pushed past the clip's (scaled) length
+RUN_DROP = 0.17                # the hips lower than the clip's: a crouched lope
+RUN_LEAN = (26.0, 20.0, 12.0)   # spine_01..03 pitched further forward than the clip (deg)
+RUN_TWIST_K = 1.7              # the clip's shoulder twist, exaggerated
+RUN_WIDE = 0.035               # the feet set wider than a man's
+ARM_OUT, ARM_BACK, ARM_SWING, ARM_DOWN = 0.40, 0.36, 0.30, 0.60   # the wrist from the shoulder: out, behind, swing, down
+GALLOP_SECONDS = 18 / 30
+GALLOP_SPEED = 5.8             # authored ground speed (m/s): every planted limb slides back at it
+GALLOP_DUTY = 0.27             # share of the cycle each limb is down
+#: touchdown phase of each limb: hind left, hind right, fore left, fore right (rotary, a little uneven)
+GALLOP_FALLS = {'hl': 0.0, 'hr': 0.09, 'fl': 0.43, 'fr': 0.55}
+GALLOP_DROP = 0.50
+GALLOP_PELVIS = 30.0
+GALLOP_SPINE = (24.0, 20.0, 12.0)
+GALLOP_FLEX = 9.0
+SWIPE_SECONDS = 27 / 30
+SWIPE_STRIKE = 0.32            # the claws at full reach (the game's chaseLungeStrike lands on it)
+SHRIEK_SECONDS = 36 / 30
+PEEL_BONES = ('head_peel_l', 'head_peel_r') + tuple(f'head_peel_inner_{k}' for k in range(4))
+LOOK_FAR = 40.0
+
+_RUN = {}
+
+
+def run_data():
+    """The cut cycle and its derived numbers (once)."""
+    if not _RUN:
+        import numpy as np
+        c = mc.cut_half(RUN_CLIP, RUN_JOINTS, lead='LeftFoot')
+        k = (_bone_len('thigh_l') + _bone_len('calf_l')) / mc.leg_length(RUN_CLIP)
+        hm = c.joints['Hips'].mean(axis=0)
+        ank = min(float(c.joints['LeftFoot'][:, 2].min()), float(c.joints['RightFoot'][:, 2].min()))
+        rest_ank = Vector(next(t for n, _p, _h, t, _r in BONES if n == 'calf_l')).z
+        trunk = c.joints['Neck'] - c.joints['Hips']
+        pitch = np.degrees(np.arctan2(-trunk[:, 1], trunk[:, 2]))
+        sw = c.joints['LeftHand'][:, 1] - c.joints['LeftArm'][:, 1]
+        _RUN.update(c=c, k=k, hm=hm, lift=rest_ank - k * ank, pitch=float(pitch.mean()), swing=float(np.abs(sw - sw.mean()).max()), swm=float(sw.mean()))
+        # the clip's travel per second (stretched to RUN_SECONDS), scaled and pushed
+        _RUN['speed'] = c.stride * k * RUN_STRIDE_K / RUN_SECONDS
+    return _RUN
+
+
+def _v(a):
+    return Vector((float(a[0]), float(a[1]), float(a[2])))
+
+
+def _pulse(u, at, width, period=1.0):
+    """A kick at phase `at` dying over `width` (phase units), wrapping."""
+    w = (u - at) % period
+    return math.exp(-w / width) * math.sin(min(math.pi, w / width * 1.6))
+
+
+def run_trunk(t, extra=None):
+    """The run's pelvis and spine at t (s): the clip's bob, sway, surge and twist, pitched forward, with the hitch."""
+    R = run_data()
+    c, k, hm = R['c'], R['k'], R['hm']
+    u = (t / RUN_SECONDS) % 1.0
+    H = c.at('Hips', u)
+    nk_ = c.at('Neck', u) - H
+    sh = c.at('LeftArm', u) - c.at('RightArm', u)
+    dp = math.degrees(math.atan2(-nk_[1], nk_[2])) - R['pitch']
+    twist = math.degrees(math.atan2(sh[1], sh[0])) * RUN_TWIST_K
+    roll = -math.degrees(math.atan2(sh[2], sh[0])) * 1.5
+    # wrong: the right foot lands hard (a hitch through the body), a twitch in the shoulders mid-stride
+    hitch = 9.0 * _pulse(u, 0.5, 0.06) + 3.0 * _pulse(u, 0.0, 0.05)
+    twitch = 6.0 * _pulse(u, 0.31, 0.025)
+    e = extra or {}
+    rots, locs = idle_pose(0.0)
+    rots = list(rots) + [
+        ('pelvis', (0, 0, 1), 0.35 * twist),
+        ('spine_01', (1, 0, 0), RUN_LEAN[0] + 0.4 * dp + 0.4 * e.get('pitch', 0.0)),
+        ('spine_02', (1, 0, 0), RUN_LEAN[1] + 0.35 * dp + 0.35 * e.get('pitch', 0.0)),
+        ('spine_03', (1, 0, 0), RUN_LEAN[2] + 0.25 * dp + 0.25 * e.get('pitch', 0.0) - 0.4 * hitch),
+        ('spine_02', (0, 0, 1), -0.35 * twist + 0.5 * e.get('twist', 0.0)),
+        ('spine_03', (0, 0, 1), -0.45 * twist + twitch + 0.5 * e.get('twist', 0.0)),
+        ('spine_02', (0, 1, 0), 0.5 * roll - hitch),
+        ('spine_03', (0, 1, 0), 0.5 * roll + e.get('roll', 0.0)),
+    ]
+    locs = dict(locs)
+    locs['pelvis'] = (k * (H[0] - hm[0]), k * RUN_STRIDE_K * (H[1] - hm[1]), k * (H[2] - hm[2]) - RUN_DROP - 0.03 * hitch / 9.0)
+    return rots, locs
+
+
+def run_pose(t):
+    return run_trunk(t)
+
+
+def run_legs(ao, t):
+    """The ankles, knees and feet on the clip's (scaled), the soles on the ground in stance."""
+    R = run_data()
+    c, k, hm = R['c'], R['k'], R['hm']
+    u = (t / RUN_SECONDS) % 1.0
+    for side, nm, sx in (('l', 'Left', 1.0), ('r', 'Right', -1.0)):
+        A = c.at(f'{nm}Foot', u)
+        Kn = c.at(f'{nm}Leg', u)
+        U = c.at(f'{nm}UpLeg', u)
+        T = c.at(f'{nm}ToeBase', u)
+        tgt = Vector((k * A[0] + sx * RUN_WIDE, k * RUN_STRIDE_K * (A[1] - hm[1]), k * A[2] + R['lift']))
+        pole = _v(Kn) - (_v(U) + _v(A)) * 0.5
+        pole.x = 0.15 * sx
+        nk.place_leg(ao, side, tgt, tuple(pole))
+        d = _v(T) - _v(A)
+        d.y *= RUN_STRIDE_K
+        nk.foot(ao, side, tuple(d.normalized()))
+
+
+def run_arm_target(u, side):
+    """A trailing arm (from the shoulder): wide, behind it, swinging with the clip's arm on that side; (wrist, pole, hand)."""
+    R = run_data()
+    c = R['c']
+    nm, sx = ('Left', 1.0) if side == 'l' else ('Right', -1.0)
+    hs = c.at(f'{nm}Hand', u) - c.at(f'{nm}Arm', u)
+    w = max(-1.0, min(1.0, (hs[1] - R['swm']) / max(1e-3, R['swing'])))
+    wob = 0.04 * math.sin(2 * math.pi * (u * 2 + (0.2 if side == 'l' else 0.65)))
+    wrist = Vector((sx * (ARM_OUT + 0.10 * abs(w) + wob), ARM_BACK + ARM_SWING * w, -ARM_DOWN + 0.14 * max(0.0, -w)))
+    pole = Vector((sx * 1.0, 0.25, 0.45))
+    hand = Vector((sx * 0.35, 0.8 + 0.2 * w, -0.5))
+    return wrist, pole, hand
+
+
+def _arm(ao, side, wrist_rel, pole, hand):
+    bpy.context.view_layer.update()
+    s = ao.pose.bones[f'upperarm_{side}'].head.copy()
+    nk.place_arm(ao, side, s + wrist_rel, tuple(pole))
+    nk.hand(ao, side, tuple(hand))
+
+
+def lock_head(ao, cock=9.0):
+    """The head level and dead ahead (the game turns it onto her), cocked."""
+    bpy.context.view_layer.update()
+    h = ao.pose.bones['head'].head
+    nk.look_at(ao, Vector((0.0, -LOOK_FAR, h.z + 0.05)), 1.0, neck=0.45)
+    ck.pose_rotate(ao, 'head', tuple(nk.carried_dir(ao, 'head', (0, -1, 0))), cock)
+
+
+def run_post(ao, t):
+    run_legs(ao, t)
+    u = (t / RUN_SECONDS) % 1.0
+    for side in ('l', 'r'):
+        _arm(ao, side, *run_arm_target(u, side))
+    lock_head(ao)
+
+
+# ---- the swipe: wind up, the claws across at her chest, overbalanced, back into the run ----
+
+def swipe_k(t):
+    """Weights of the swipe's beats at t: wind-up, strike, follow-through (each 0..1, summing <= 1)."""
+    wind = nk.bump(0.0, 0.12, 0.14, SWIPE_STRIKE - 0.04, t)
+    strike = nk.bump(0.14, SWIPE_STRIKE - 0.02, SWIPE_STRIKE + 0.02, 0.46, t)
+    follow = nk.bump(SWIPE_STRIKE + 0.02, 0.46, 0.5, SWIPE_SECONDS - 0.04, t)
+    return wind, strike, follow
+
+
+def swipe_pose(t):
+    wind, strike, follow = swipe_k(t)
+    pitch = -14.0 * wind + 22.0 * strike + 30.0 * follow
+    twist = -26.0 * wind + 30.0 * strike + 38.0 * follow
+    roll = 6.0 * strike + 10.0 * follow
+    return run_trunk(t, {'pitch': pitch, 'twist': twist, 'roll': roll})
+
+
+SWIPE_R = {   # the right (striking) arm: wrist from the shoulder, elbow pole, hand line
+    'wind': ((-0.55, 0.28, 0.30), (-1.0, 0.4, 0.5), (-0.2, -0.2, 1.0)),
+    'strike': ((0.12, -1.0, -0.30), (-0.5, 0.1, -1.0), (0.45, -1.0, 0.05)),
+    'follow': ((0.45, -0.55, -0.72), (-0.4, 0.2, -1.0), (0.8, -0.3, -0.5)),
+}
+SWIPE_L = {   # the left reaches too, lower, a beat behind
+    'wind': ((0.52, 0.10, -0.35), (1.0, 0.3, 0.3), (0.3, -0.4, -0.6)),
+    'strike': ((0.30, -0.80, -0.55), (1.0, 0.2, -0.6), (-0.1, -1.0, -0.3)),
+    'follow': ((0.55, -0.35, -0.70), (1.0, 0.3, -0.4), (0.2, -0.6, -0.8)),
+}
+
+
+def swipe_post(ao, t):
+    run_legs(ao, t)
+    u = (t / RUN_SECONDS) % 1.0
+    wind, strike, follow = swipe_k(t)
+    rest = max(0.0, 1.0 - wind - strike - follow)
+    for side, table in (('r', SWIPE_R), ('l', SWIPE_L)):
+        w0, p0, h0 = run_arm_target(u, side)
+        w, p, h = w0 * rest, p0 * rest, h0 * rest
+        for key, kk in (('wind', wind), ('strike', strike), ('follow', follow)):
+            a, b, c = table[key]
+            w = w + Vector(a) * kk
+            p = p + Vector(b) * kk
+            h = h + Vector(c) * kk
+        _arm(ao, side, w, p, h)
+    lock_head(ao, cock=9.0 * rest)
+
+
+# ---- the gallop: on all fours ----
+
+def gallop_limb(u, fall):
+    """A limb's place in its stride at phase u: (along, lift): along 0 at touchdown (forward) .. 1 at lift-off (back), then the swing forward."""
+    w = (u - fall) % 1.0
+    if w < GALLOP_DUTY:
+        return w / GALLOP_DUTY, 0.0, True
+    s = (w - GALLOP_DUTY) / (1.0 - GALLOP_DUTY)
+    along = 1.0 - (s * s * (3 - 2 * s)) * 1.08 + 0.08 * s ** 4   # a reach past the touchdown, back onto it
+    lift = math.sin(math.pi * s) ** 0.7
+    return along, lift, False
+
+
+def gallop_flex(u):
+    """Spine: + gathered (after the hands land), - stretched (after the hind feet push)."""
+    return math.cos(2 * math.pi * (u - 0.72))
+
+
+def gallop_pose(t):
+    u = (t / GALLOP_SECONDS) % 1.0
+    f = gallop_flex(u)
+    bob = 0.05 * math.cos(2 * math.pi * (u - 0.3)) + 0.025 * math.cos(4 * math.pi * (u - 0.32))
+    jolt = 5.0 * _pulse(u, GALLOP_FALLS['fr'], 0.05)   # the right hand lands hard: a lurch
+    rots, locs = idle_pose(0.0)
+    rots = list(rots) + [
+        ('pelvis', (1, 0, 0), GALLOP_PELVIS + 4.0 * f),
+        ('spine_01', (1, 0, 0), GALLOP_SPINE[0] + GALLOP_FLEX * 0.45 * f),
+        ('spine_02', (1, 0, 0), GALLOP_SPINE[1] + GALLOP_FLEX * 0.35 * f),
+        ('spine_03', (1, 0, 0), GALLOP_SPINE[2] + GALLOP_FLEX * 0.2 * f - jolt),
+        ('spine_02', (0, 0, 1), 6.0 * math.sin(2 * math.pi * (u - 0.45))),
+        ('spine_03', (0, 1, 0), -jolt + 4.0 * math.sin(2 * math.pi * (u - 0.5))),
+    ]
+    locs = dict(locs)
+    locs['pelvis'] = (0.0, 0.06 * f, -GALLOP_DROP + bob)
+    return rots, locs
+
+
+#: limb frames: the stance sweep (m) and where it is centred, from the hips / shoulders at rest
+GALLOP_SWEEP = GALLOP_SPEED * GALLOP_DUTY * GALLOP_SECONDS
+HIND_Y = 0.26          # the hind feet's stance centred this far behind the hips
+FORE_Y = -0.08         # the hands' centred this far behind the shoulders' neutral place
+WRIST_DOWN = 0.30      # the wrist's height with the hand planted, fingers clawed into the road
+_GALLOP_SHOULDER = {}
+
+
+def gallop_post(ao, t):
+    u = (t / GALLOP_SECONDS) % 1.0
+    rest_ank = Vector(next(tl for n, _p, _h, tl, _r in BONES if n == 'calf_l')).z
+    for side, sx in (('l', 1.0), ('r', -1.0)):
+        along, lift, down = gallop_limb(u, GALLOP_FALLS['h' + side])
+        y = HIND_Y + GALLOP_SWEEP * (along - 0.5)
+        # the swing tucks the foot up under it, the heel kicked high behind
+        z = rest_ank + 0.42 * lift + 0.12 * lift * max(0.0, along - 0.5)
+        nk.place_leg(ao, side, Vector((sx * 0.13, y, z)), (0.2 * sx, -1.0, 0.25))
+        nk.foot(ao, side, (0.0, -0.6 - 0.3 * lift, -0.6 + 0.9 * lift))
+    sy = _GALLOP_SHOULDER['y']
+    for side, sx in (('l', 1.0), ('r', -1.0)):
+        along, lift, down = gallop_limb(u, GALLOP_FALLS['f' + side])
+        y = sy + FORE_Y + GALLOP_SWEEP * (along - 0.5)
+        # the swing throws the hand out and up ahead of it, claws first, then slams it down
+        z = WRIST_DOWN + 0.24 * lift
+        y -= 0.30 * lift * (1.0 - along)
+        wrist = Vector((sx * 0.26, y, z))
+        nk.place_arm(ao, side, wrist, (sx * 0.4, 1.0, 0.1))
+        if down:
+            nk.hand(ao, side, (sx * 0.1, -0.45, -0.9))
+        else:
+            nk.hand(ao, side, (sx * 0.15, -0.95, -0.1 - 0.5 * (1.0 - lift)))
+    lock_head(ao, cock=6.0)
+
+
+def gallop_shoulder(ao):
+    """Where the shoulders sit (y) in the gallop's trunk, averaged over the cycle: the hands' stance is centred under it."""
+    ys = []
+    for f in range(0, 18, 3):
+        t = f / 30
+        for pb in ao.pose.bones:
+            pb.rotation_mode = 'QUATERNION'
+            pb.rotation_quaternion = (1, 0, 0, 0)
+            pb.location = (0, 0, 0)
+        bpy.context.view_layer.update()
+        rots, locs = gallop_pose(t)
+        for bone, off in locs.items():
+            pb = ao.pose.bones[bone]
+            M = pb.matrix.copy()
+            M.translation = M.translation + Vector(off)
+            pb.matrix = M
+            bpy.context.view_layer.update()
+        for bone, axis, deg in rots:
+            ck.pose_rotate(ao, bone, axis, deg)
+        ys.append(ao.pose.bones['upperarm_l'].head.y)
+    for pb in ao.pose.bones:
+        pb.rotation_quaternion = (1, 0, 0, 0)
+        pb.location = (0, 0, 0)
+    bpy.context.view_layer.update()
+    _GALLOP_SHOULDER['y'] = sum(ys) / len(ys)
+    return _GALLOP_SHOULDER['y']
+
+
+# ---- the shriek: the seam splits mid-stride and shuts (the petals only) ----
+
+def shriek_k(t):
+    crack = nk.ramp(0.0, 0.08, t) * 0.08
+    burst = nk.bump(0.08, 0.24, 0.82, 1.0, t)
+    quiver = 4.0 * math.sin(t * 41.0) * nk.bump(0.2, 0.3, 0.8, 0.95, t)
+    return crack * (1.0 - burst) + 0.62 * burst, 0.75 * nk.bump(0.14, 0.32, 0.78, 0.98, t), quiver
+
+
+def key_petals(ao, name, seconds, fn):
+    """A take of the head's petals only (PEEL_BONES), keyed every frame; the last key the shut pose."""
+    sc = bpy.context.scene
+    frames = int(round(seconds * 30))
+    act = bpy.data.actions.new(name)
+    act.use_fake_user = True
+    ao.animation_data.action = act
+    for f in range(frames + 1):
+        for pb in ao.pose.bones:
+            pb.rotation_mode = 'QUATERNION'
+            pb.rotation_quaternion = (1, 0, 0, 0)
+            pb.location = (0, 0, 0)
+            pb.scale = (1, 1, 1)
+        bpy.context.view_layer.update()
+        outer, inner, quiver = fn(f / 30 if f < frames else seconds)
+        open_petals(ao, outer, inner, quiver)
+        for b in PEEL_BONES:
+            ao.pose.bones[b].keyframe_insert('rotation_quaternion', frame=f)
+    for pb in ao.pose.bones:
+        pb.rotation_quaternion = (1, 0, 0, 0)
+    sc.frame_set(0)
+    return act
+
+
+def report_chase(ao, run, gallop):
+    """Build log: the authored ground speeds (scenes.json 2_7 tuning eaterRunSpeed / eaterGallopSpeed) and the feet's slide in stance."""
+    R = run_data()
+    print(f'[{NAME}] A_SoulEater_Run: {RUN_SECONDS:.3f} s a cycle, stride {R["speed"] * RUN_SECONDS:.3f} m, ground speed {R["speed"]:.3f} m/s (clip {R["c"].speed:.2f} m/s x {R["k"]:.3f})')
+    print(f'[{NAME}] A_SoulEater_Gallop: {GALLOP_SECONDS:.3f} s a cycle, stride {GALLOP_SPEED * GALLOP_SECONDS:.3f} m, ground speed {GALLOP_SPEED:.3f} m/s')
+    sc = bpy.context.scene
+    for act, secs in ((run, RUN_SECONDS), (gallop, GALLOP_SECONDS)):
+        ao.animation_data.action = act
+        lows = []
+        for f in range(int(round(secs * 30))):
+            sc.frame_set(f)
+            lows.append((round(ao.pose.bones['foot_l'].head.z, 3), round(ao.pose.bones['foot_l'].head.y, 3)))
+        print(f'[{NAME}] {act.name} left ankle (z, y) by frame: {lows}')
+        if act is gallop:
+            hands = []
+            for f in range(int(round(secs * 30))):
+                sc.frame_set(f)
+                hands.append((round(ao.pose.bones['hand_l'].head.z, 3), round(ao.pose.bones['hand_l'].head.y, 3)))
+            print(f'[{NAME}] {act.name} left wrist (z, y) by frame: {hands}')
+
+
+# ---------------------------------------------------------------------------
 
 def main():
     bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -1046,11 +1437,18 @@ def main():
     drag = key_take(ao, 'A_SoulEater_DragLow', DRAG_SECONDS, drag_pose, post=drag_arms, loop=True)
     lift = key_take(ao, 'A_SoulEater_Lift', LIFT_SECONDS, lift_pose, post=lift_arms)
     liftpeel = key_take(ao, 'A_SoulEater_LiftPeel', LIFTPEEL_SECONDS, liftpeel_pose, post=liftpeel_post)
-    takes = [idle, unfold, loom, peel_take, seize, drag, lift, liftpeel]
+    chase_skip = tuple(f'teeth_ring_{k}' for k in range(len(RINGS))) + PEEL_BONES
+    run = ck.key_idle(ao, 'A_SoulEater_Run', RUN_SECONDS, 30, run_pose, step=1, post=run_post, skip=chase_skip)
+    gallop_shoulder(ao)
+    gallop = ck.key_idle(ao, 'A_SoulEater_Gallop', GALLOP_SECONDS, 30, gallop_pose, step=1, post=gallop_post, skip=chase_skip)
+    swipe = nk.one_shot(ao, 'A_SoulEater_Swipe', SWIPE_SECONDS, swipe_pose, post=swipe_post, skip=chase_skip)
+    shriek = key_petals(ao, 'A_SoulEater_Shriek', SHRIEK_SECONDS, shriek_k)
+    takes = [idle, unfold, loom, peel_take, seize, drag, lift, liftpeel, run, gallop, swipe, shriek]
     clear = ck.assert_hands_clear(ao, body, [scr_f, scr_b], takes)
     print(f'[{NAME}] hands clear of the screens: {clear}')
     report_loom(ao, loom, peel_take)
     report_lift(ao, lift, liftpeel)
+    report_chase(ao, run, gallop)
     ao.animation_data.action = idle
     sc.frame_start, sc.frame_end = 0, int(round(12.0 * 30))
 
@@ -1064,7 +1462,7 @@ def main():
     os.makedirs(os.path.join(ROOT, 'art/source'), exist_ok=True)
     ck.export_glb(os.path.join(ROOT, 'public/assets/models/SK_SoulEater.glb'), objs)
     names = ['A_SoulEater_Idle', 'A_SoulEater_Unfold', 'A_SoulEater_Loom', 'A_SoulEater_PeelOpen', 'A_SoulEater_Seize', 'A_SoulEater_DragLow',
-             'A_SoulEater_Lift', 'A_SoulEater_LiftPeel']
+             'A_SoulEater_Lift', 'A_SoulEater_LiftPeel', 'A_SoulEater_Run', 'A_SoulEater_Gallop', 'A_SoulEater_Swipe', 'A_SoulEater_Shriek']
     fbx_takes = pk.export_fbx_takes(os.path.join(ROOT, 'art/export/unreal/SK_SoulEater.fbx'), objs, ao, takes)
     pk.assert_takes(os.path.join(ROOT, 'art/export/unreal/SK_SoulEater.fbx'), names)
     print(f'[{NAME}] FBX takes: {fbx_takes}')
@@ -1101,6 +1499,14 @@ def main():
             ao.animation_data.action = act
             sc.frame_set(0)
             print(f'[{NAME}] {act.name}:', {b: tuple(round(v, 3) for v in ao.pose.bones[b].head) for b in bones})
+        ao.animation_data.action = idle
+        sc.frame_set(0)
+    if 'chase-previews' in FLAGS:
+        pdir = KV.get('previews', os.path.join(ROOT, 'art/previews'))
+        nk.preview(ao, run, (0.0, 0.2, 0.4, 0.6), os.path.join(pdir, 'SK_SoulEater_Run'), (0, -0.2, 1.1), 5.0)
+        nk.preview(ao, gallop, (0.0, 0.15, 0.3, 0.45), os.path.join(pdir, 'SK_SoulEater_Gallop'), (0, -0.4, 0.7), 5.0)
+        nk.preview(ao, swipe, (0.12, SWIPE_STRIKE, 0.5), os.path.join(pdir, 'SK_SoulEater_Swipe'), (0, -0.4, 1.1), 5.0)
+        nk.preview(ao, shriek, (0.5,), os.path.join(pdir, 'SK_SoulEater_Shriek'), (0, -0.1, 1.9), 1.6, views=(('front', 0), ('threequarter', 35)))
         ao.animation_data.action = idle
         sc.frame_set(0)
     print(f'[{NAME}] done')

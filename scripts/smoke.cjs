@@ -12001,9 +12001,76 @@ async function depotNine(browser) {
  * cannot pass it), with the eater held off (`chase.stop`) so the walk is the route's, not the race's;
  * a catch before `scriptedAt` (standing still past the lot's checkpoint) restores that checkpoint;
  * the scripted catch plays the ending (Okoye's shout, the yank: scare 2_7_yank, state cutscene,
- * her controls locked, the frame under budget) and reaches `end` and its card.
+ * her controls locked, the frame under budget) and reaches `end` and its card. The predator
+ * (Phase 8): at a fresh entry it stands under the lamp at mark `chase_eater_reveal` (phase
+ * `reveal`, chase idle); the lamp blows and it is coming on all fours (chase running, the reveal
+ * lamp dead, the gallop's weight up, a shriek); standing in its way she gets a near miss
+ * (`chase:lunge`, `chase:miss`: the static flash, her stamina up, a claw scrape captioned), the
+ * stoop's bulb dies as it passes; at the lot it bursts the torn fence flat and knocks the cordon's
+ * barrier over (both land with their colliders laid).
  */
 async function theChase(browser) {
+  // ---- 0. the predator: the reveal, the gallop, a near miss, the lamps, the fence and the barrier
+  {
+    const page = await newPage(browser, '2_7-predator');
+    await page.goto(`${BASE}?debug=1&autostart=1&scene=2_7`);
+    const ok = await inPlay(page, WAIT * 2);
+    const entry = ok ? await page.evaluate(() => {
+      const g = window.__game, s = g.scenes.current, m = g.data.scenes.scenes['2_7'].marks.chase_eater_reveal.pos, e = s.eater.position;
+      g.chase.R.catchDistance = -1;
+      window.__pred = { lunge: 0, miss: 0, stamina: [], staticMax: 0, gallopMax: 0, shriek: 0, captions: [], run: true };
+      g.events.on('chase:lunge', () => window.__pred.lunge++);
+      g.events.on('chase:miss', () => { window.__pred.miss++; window.__pred.stamina.push(+g.player.state.stamina.toFixed(2)); });
+      const f = () => {
+        const w = window.__pred;
+        if (!w.run) return;
+        const st = s.gait && s.gait.state;
+        if (st) { w.gallopMax = Math.max(w.gallopMax, st.wGallop); if (st.shriekT >= 0) w.shriek++; }
+        w.staticMax = Math.max(w.staticMax, g.renderer.staticShares?.get?.('2_7:miss') ?? 0);
+        for (const c of g.hud.captionsShown ?? []) if (!w.captions.includes(c.text)) w.captions.push(c.text);
+        requestAnimationFrame(f);
+      };
+      requestAnimationFrame(f);
+      return { phase: s.phase, chase: g.chase.phase, visible: s.eater.visible, d: +Math.hypot(e.x - m[0], e.z - m[2]).toFixed(2) };
+    }) : null;
+    if (ok) await shot(page, 'chase-2_7-reveal.png');
+    check('2.7: a fresh entry opens on the reveal: the eater standing under the lamp at mark chase_eater_reveal, the chase not yet running',
+      !!entry && entry.phase === 'reveal' && entry.chase === 'idle' && entry.visible && entry.d < 0.3, JSON.stringify(entry));
+    const going = ok && (await until(page, () => window.__game.chase.active, null, WAIT * 2));
+    await frames(page, 30);
+    const after = going ? await page.evaluate(() => { const g = window.__game, s = g.scenes.current; const l = s.lamps.find((x) => x.name === 'lamp_4_6'); return { phase: s.phase, lamp: l ? +l.level.toFixed(2) : null, gallop: +window.__pred.gallopMax.toFixed(2), shriek: window.__pred.shriek }; }) : null;
+    if (going) await shot(page, 'chase-2_7-reveal-coming.png');
+    check('2.7: the lamp blows and it comes on all fours (chase running, the reveal lamp dead, the gallop up, a shriek)',
+      !!after && after.phase === 'run' && after.lamp !== null && after.lamp < 0.05 && after.gallop > 0.5 && after.shriek > 0, JSON.stringify(after));
+    // standing in its way a few metres up her street: it lunges and misses; the stoop's bulb dies as it passes
+    // (this page's eater never takes her: the catch and its restore are part 2's)
+    if (going) await page.evaluate(() => { const g = window.__game; g.player.state.stamina = 0.2; });
+    const missed = going && (await until(page, () => window.__pred.miss >= 1, null, WAIT * 2));
+    if (missed) await shot(page, 'chase-2_7-near-miss.png');
+    const miss = going ? await page.evaluate(() => { const g = window.__game, s = g.scenes.current; return { ...window.__pred, stoop: +(s.stoop ? s.stoop.intensity : -1).toFixed(2) }; }) : null;
+    check('2.7: a near miss: chase:lunge then chase:miss, a flash of static, her stamina kicked up, the claws captioned; never a jump scare',
+      missed && !!miss && miss.lunge >= 1 && miss.staticMax > 0 && miss.stamina[0] >= 0.5 && miss.captions.some((c) => c === '[Claws screech on metal]' || c === '[Claws rake the brick]'),
+      JSON.stringify(miss && { lunge: miss.lunge, miss: miss.miss, staticMax: miss.staticMax, stamina: miss.stamina, captions: miss.captions }));
+    const stoopDead = going && (await until(page, () => (window.__game.scenes.current.stoop?.intensity ?? 1) < 0.01, null, WAIT * 2));
+    check('2.7: the stoop\'s bulb dies as it passes', stoopDead, JSON.stringify(miss && miss.stoop));
+    // the lot: her past the wall, it coming from the street: the fence bursts, the barrier topples
+    if (going) await page.evaluate(() => {
+      const g = window.__game, s = g.scenes.current;
+      g.chase.stop(0);
+      g.player.teleport([25.5, 0.15, 25.5], 0);
+      g.chase.start({ fromS: s.path.project(12.05, 28.6) });
+      const p = g.player.position; g.player.yaw = Math.atan2(-(20.0 - p.x), -(30.5 - p.z)); g.player.pitch = -0.05;
+    });
+    const broke = going && (await until(page, () => { const s = window.__game.scenes.current; return !!s.fence?.done && !!s.barrier?.done; }, null, WAIT * 3));
+    if (broke) await shot(page, 'chase-2_7-broken.png');
+    const pieces = going ? await page.evaluate(() => { const s = window.__game.scenes.current; const w = window.__pred; w.run = false; const f = (pc) => pc && { done: pc.done, rx: +pc.pivot.rotation.x.toFixed(2), rz: +pc.pivot.rotation.z.toFixed(2), colliders: pc.colliders.length }; return { fence: f(s.fence), barrier: f(s.barrier), captions: w.captions }; }) : null;
+    check('2.7: it bursts the torn fence flat and knocks the cordon barrier over, both landing with their colliders, captioned',
+      broke && !!pieces && pieces.fence.colliders > 0 && pieces.barrier.colliders > 0 && pieces.captions.includes('[The fence tears loose]') && pieces.captions.includes('[A barrier crashes over]'),
+      JSON.stringify(pieces));
+    check('no console errors (2.7 predator)', page.errors.length === 0, page.errors.join('\n'));
+    await page.close();
+  }
+
   // ---- 1. the route, walked with the controller
   let page = await newPage(browser, '2_7-route');
   await page.goto(`${BASE}?debug=1&autostart=1&scene=2_7`);

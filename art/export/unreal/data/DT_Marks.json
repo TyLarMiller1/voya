@@ -5044,6 +5044,58 @@
     "Note": "the eater behind her, north up her street"
   },
   {
+    "Name": "2_7__chase_eater_reveal",
+    "Scene": "2_7",
+    "Mark": "chase_eater_reveal",
+    "Location": {
+      "X": 600,
+      "Y": 500,
+      "Z": 15
+    },
+    "Yaw": 180,
+    "MeshYaw": 90,
+    "HasFace": true,
+    "FaceLocation": {
+      "X": -300,
+      "Y": 500,
+      "Z": 15
+    },
+    "Model": "",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": "the reveal: it stands in lamp_4_6's pool on her footway at the street's mouth, on the chase path, facing her (she spawns looking back at it); the lamp blows and it comes out of the dark on all fours"
+  },
+  {
+    "Name": "2_7__chase_reveal_light",
+    "Scene": "2_7",
+    "Mark": "chase_reveal_light",
+    "Location": {
+      "X": 620,
+      "Y": 300,
+      "Z": 460
+    },
+    "Yaw": 180,
+    "MeshYaw": 90,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": "the reveal's key: the beacon light hung under lamp_4_6's head as its sodium on the figure (put back at the cordon when the lamp blows)"
+  },
+  {
     "Name": "2_7__chase_cordon",
     "Scene": "2_7",
     "Mark": "chase_cordon",

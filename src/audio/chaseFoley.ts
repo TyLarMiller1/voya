@@ -30,6 +30,27 @@ import { addPulse, addTick, Biquad, Drift, fadeEnds, levelSoft, ModeBank, OnePol
  *    a crash on the first downbeat and every fourth bar. An eight-bar loop (METAL_LOOP_SEC) that
  *    starts on its downbeat: the drop is its first sample.
  *
+ *
+ * The pursuit (Phase 8 rebuild of 2.7: the eater has a body):
+ *  - eaterStep: one of its footfalls: a heavy wet slap (a palm or a bare foot on soaked asphalt),
+ *    a low body thud under it and a skitter of nails. One-shot, varied per play (assets `vary`),
+ *    0.45 s; EaterGait fires it on each contact of its run and gallop takes.
+ *  - eaterBreath: its breath, close: ragged wet rasps in and out at uneven intervals, a throat
+ *    clicking between them; a seamless BREATH_LOOP_SEC loop, positioned on it.
+ *  - eaterShriek: the shriek as its seam splits mid-stride: several raw voices thrown up a fifth
+ *    and torn apart into static, a rasp under it, 1.7 s.
+ *  - clawSwipe: the swipe's air: a short heavy whoosh and a click of nails, 0.45 s.
+ *  - clawMetal / clawBrick: the miss: claws raking a shutter or a barrier (a screech of steel on
+ *    steel, rung modes) or the brick beside her (a gritty dry rasp with chips falling), ~0.9 s.
+ *  - barrierCrash: the cordon's crowd barrier thrown over: a hollow steel clang, its feet
+ *    clattering, a rattle settling. 1.5 s.
+ *  - fenceBurst: the torn fence panel ripped out: a shriek of wire, the chain-link's shimmer
+ *    crashing down, a post rung. 1.6 s.
+ *  - lampPop: a sodium lamp blowing: a hard pop of the tube, glass tinkling down, a ballast's dying
+ *    buzz. 1.3 s.
+ *  - heartBeat: one beat of her heart heard from inside (lub-dub, low), played faster and louder
+ *    as it closes (theChase.ts `heartNear` / `heartFar`).
+ *
  * Unreal: the rendered WAVs (`npm run audio:placeholders`) are the SoundWave sources.
  */
 
@@ -46,6 +67,16 @@ export const CHASE_FOLEY_LEVELS = {
   endHit: [-8.5, 'M', -3],
   leahScream: [-9, 'M', -3.5],
   metalDrop: [-13, 'S', -4],
+  eaterStep: [-20, 'M', -7],
+  eaterBreath: [-25, 'S', -10],
+  eaterShriek: [-12, 'M', -4],
+  clawSwipe: [-20, 'M', -8],
+  clawMetal: [-15, 'M', -5],
+  clawBrick: [-16, 'M', -6],
+  barrierCrash: [-15, 'M', -5],
+  fenceBurst: [-15, 'M', -5],
+  lampPop: [-17, 'M', -6],
+  heartBeat: [-21, 'M', -9],
 } as const satisfies Record<string, ChaseFoleyLevel>;
 
 export type ChaseFoleyName = keyof typeof CHASE_FOLEY_LEVELS;
@@ -53,11 +84,14 @@ export type ChaseFoleyName = keyof typeof CHASE_FOLEY_LEVELS;
 /** The loops' lengths (s): unique, >= 6 s (never audibly repeating). */
 export const HUM_LOOP_SEC = 7.3;
 export const SOUL_LOOP_SEC = 6.7;
+export const BREATH_LOOP_SEC = 6.1;
 /** The end card's drop: its tempo and its loop (eight bars of 4/4). */
 export const METAL_BPM = 200;
 export const METAL_LOOP_SEC = (8 * 4 * 60) / METAL_BPM;
 
-const SEEDS: Record<ChaseFoleyName, number> = { yankHit: 0x2701, wetTear: 0x2702, riseWhine: 0x2703, heartSlow: 0x2704, eaterHum: 0x2705, soulStatic: 0x2706, endHit: 0x2707, leahScream: 0x2708, metalDrop: 0x2709 };
+const SEEDS: Record<ChaseFoleyName, number> = { yankHit: 0x2701, wetTear: 0x2702, riseWhine: 0x2703, heartSlow: 0x2704, eaterHum: 0x2705, soulStatic: 0x2706, endHit: 0x2707, leahScream: 0x2708, metalDrop: 0x2709,
+  eaterStep: 0x270a, eaterBreath: 0x270b, eaterShriek: 0x270c, clawSwipe: 0x270d, clawMetal: 0x270e, clawBrick: 0x270f,
+  barrierCrash: 0x2710, fenceBurst: 0x2711, lampPop: 0x2712, heartBeat: 0x2713 };
 
 /** Render a chase synth by name (mono, `sr` Hz), or null for a name that is not one. */
 export function synthChase(name: string, sr: number): Float32Array<ArrayBuffer> | null {
@@ -339,4 +373,232 @@ const metalDrop: Render = (sr, r) =>
     }
   });
 
-const RENDER: Record<ChaseFoleyName, Render> = { yankHit, wetTear, riseWhine, heartSlow, eaterHum, soulStatic, endHit, leahScream, metalDrop };
+// ---------------------------------------------------------------- the pursuit
+
+const eaterStep: Render = (sr, r) => {
+  const out = new Float32Array(len(sr, 0.45));
+  const N = out.length;
+  const exc = new Float32Array(N);
+  // the weight landing (a soft heavy contact) and, a hair later, the flat of it slapping the water
+  addPulse(exc, sr, 0.004, 0.009, 2.6);
+  const body = new ModeBank([[48, 0.07, 1], [86, 0.05, 0.8], [170, 0.03, 0.45], [340, 0.015, 0.2]], sr);
+  const slap = new Biquad('bandpass', sr, 1300, 0.8);
+  const splash = new Biquad('highpass', sr, 2600, 0.7);
+  // nails skittering on the asphalt after it
+  const nails = new Float32Array(N);
+  for (let t = 0.02; t < 0.16; t += 0.012 + 0.03 * r()) addTick(nails, sr, r, t, 0.0003, 0.5 + 0.5 * r());
+  const click = new Biquad('bandpass', sr, 3800, 1.5);
+  for (let i = 0; i < N; i++) {
+    const t = i / sr;
+    const n = r() * 2 - 1;
+    const ws = t > 0.008 ? Math.exp(-(t - 0.008) / 0.035) : 0;
+    const wsp = t > 0.012 ? Math.min(1, (t - 0.012) / 0.01) * Math.exp(-(t - 0.012) / 0.09) : 0;
+    out[i] = softClip(body.run(exc[i]) * 1.6, 1.4) + slap.run(n) * ws * 0.9 + splash.run(n) * wsp * 0.22 + click.run(nails[i]) * 0.35;
+  }
+  return fadeEnds(out, sr, 0.0005, 0.1) as Float32Array<ArrayBuffer>;
+};
+
+const eaterBreath: Render = (sr, r) =>
+  seamless(sr, BREATH_LOOP_SEC, 0.6, (out) => {
+    const N = out.length;
+    const total = N / sr;
+    // ragged breaths at uneven intervals: a short wet intake, a long rasping out
+    const env = new Float32Array(N);
+    const pitch = new Float32Array(N);
+    for (let t = 0.1; t < total - 0.2; ) {
+      const inn = 0.18 + 0.12 * r();
+      const outn = 0.35 + 0.35 * r();
+      const a = 0.55 + 0.45 * r();
+      for (let i = Math.round(t * sr); i < Math.min(N, Math.round((t + inn + outn) * sr)); i++) {
+        const u = i / sr - t;
+        const e = u < inn ? Math.sin((Math.PI * u) / inn) * 0.6 : Math.min(1, (u - inn) / 0.03) * Math.exp(-(u - inn) / (outn * 0.45));
+        env[i] = Math.max(env[i], e * a);
+        pitch[i] = u < inn ? 1.25 : 1;
+      }
+      t += inn + outn + 0.08 + 0.45 * r();
+    }
+    // the throat clicking between them
+    const exc = new Float32Array(N);
+    for (let t = 0.2; t < total; t += 0.25 + 0.9 * r()) addTick(exc, sr, r, t, 0.0006, 0.4 * r());
+    const throat = new ModeBank([[210, 0.012, 1], [470, 0.008, 0.5]], sr);
+    const f1 = new Biquad('bandpass', sr, 520, 2.2);
+    const f2 = new Biquad('bandpass', sr, 1250, 3.2);
+    const wet = new Biquad('bandpass', sr, 2400, 1.2);
+    const gurgle = new Drift(r, 22, sr);
+    let ph = 0;
+    for (let i = 0; i < N; i++) {
+      const n = r() * 2 - 1;
+      ph += (68 * pitch[i] * (0.85 + 0.3 * gurgle.next())) / sr;
+      if (ph >= 1) ph -= 1;
+      // a voiced rasp (a low buzz through the breath) and the air itself
+      const src = n * 0.8 + (2 * ph - 1) * 0.35;
+      const e = env[i];
+      out[i] = (f1.run(src) + f2.run(src) * 0.6 + wet.run(n) * 0.25 * gurgle.next()) * e + throat.run(exc[i]) * 0.6;
+    }
+  });
+
+const eaterShriek: Render = (sr, r) => {
+  const out = new Float32Array(len(sr, 1.7));
+  const N = out.length;
+  // five raw voices, detuned, thrown up a fifth and held, splitting apart into static
+  const base = [310, 327, 352, 466, 498];
+  const ph = new Float64Array(base.length);
+  const f1 = new Biquad('bandpass', sr, 1100, 2.5);
+  const f2 = new Biquad('bandpass', sr, 2300, 4);
+  const f3 = new Biquad('bandpass', sr, 3900, 6);
+  const hiss = new Biquad('bandpass', sr, 5200, 0.8);
+  const rasp = new Biquad('bandpass', sr, 240, 2);
+  const jit = new Drift(r, 60, sr);
+  const amp = (t: number) => Math.min(1, t / 0.03) * (1 - 0.35 * smooth(0.5, 0.9, t)) * (1 - smooth(1.25, 1.68, t));
+  for (let i = 0; i < N; i++) {
+    const t = i / sr;
+    const rise = 1 + 0.5 * smooth(0, 0.22, t) - 0.12 * smooth(0.9, 1.6, t);
+    const tear = smooth(0.35, 1.0, t);
+    let v = 0;
+    for (let k = 0; k < base.length; k++) {
+      const wob = 1 + 0.03 * Math.sin(TWO_PI * (5.3 + k * 1.7) * t + k) + tear * 0.04 * (jit.next() - 0.5);
+      ph[k] += (base[k] * rise * wob) / sr;
+      if (ph[k] >= 1) ph[k] -= 1;
+      v += 2 * ph[k] - 1;
+    }
+    v /= base.length;
+    const n = r() * 2 - 1;
+    const src = softClip(v * 2.2 + n * (0.15 + 0.6 * tear), 2.5);
+    out[i] = (f1.run(src) + f2.run(src) * 0.8 + f3.run(src) * 0.45 + hiss.run(n) * 0.3 * tear + rasp.run(n) * 0.5) * amp(t);
+  }
+  return fadeEnds(out, sr, 0.002, 0.1) as Float32Array<ArrayBuffer>;
+};
+
+const clawSwipe: Render = (sr, r) => {
+  const out = new Float32Array(len(sr, 0.45));
+  const N = out.length;
+  const bp = new Biquad('bandpass', sr, 400, 1.1);
+  const exc = new Float32Array(N);
+  for (let k = 0; k < 4; k++) addTick(exc, sr, r, 0.16 + k * 0.012 + 0.004 * r(), 0.0003, 0.6);
+  const nail = new Biquad('bandpass', sr, 4200, 2);
+  for (let i = 0; i < N; i++) {
+    const t = i / sr;
+    // the air moved by an arm: a band sweeping up and dying
+    if ((i & 15) === 0) bp.set(300 + 1700 * smooth(0, 0.18, t), 1.1);
+    const w = smooth(0, 0.13, t) * Math.exp(-Math.max(0, t - 0.15) / 0.06);
+    out[i] = bp.run(r() * 2 - 1) * w * 1.4 + nail.run(exc[i]) * 0.5;
+  }
+  return fadeEnds(out, sr, 0.002, 0.08) as Float32Array<ArrayBuffer>;
+};
+
+const clawMetal: Render = (sr, r) => {
+  const out = new Float32Array(len(sr, 0.95));
+  const N = out.length;
+  // stick-slip of four nails down steel: a train of tiny impacts ringing the sheet's modes
+  const exc = new Float32Array(N);
+  for (let k = 0; k < 4; k++) {
+    let t = 0.01 + k * 0.006;
+    while (t < 0.55) {
+      addTick(exc, sr, r, t, 0.00012, 0.35 * (1 - t / 0.6));
+      t += 1 / (880 + 310 * k + 200 * r()) * (1 + 0.6 * (t / 0.55));
+    }
+  }
+  const sheet = new ModeBank([[612, 0.25, 0.5], [1180, 0.2, 0.8], [1890, 0.16, 1], [2740, 0.12, 0.8], [3560, 0.09, 0.5], [5100, 0.05, 0.3]], sr);
+  const grind = new Biquad('bandpass', sr, 3000, 1.3);
+  for (let i = 0; i < N; i++) {
+    const t = i / sr;
+    const w = smooth(0, 0.02, t) * (1 - smooth(0.45, 0.58, t));
+    out[i] = softClip(sheet.run(exc[i]) * 2 + grind.run(r() * 2 - 1) * 0.3 * w, 1.6);
+  }
+  return fadeEnds(out, sr, 0.001, 0.2) as Float32Array<ArrayBuffer>;
+};
+
+const clawBrick: Render = (sr, r) => {
+  const out = new Float32Array(len(sr, 0.85));
+  const N = out.length;
+  const exc = new Float32Array(N);
+  // grit popping under the nails, then chips falling
+  for (let t = 0.005; t < 0.42; t += 0.002 + 0.006 * r()) addTick(exc, sr, r, t, 0.0002, 0.5 * r());
+  for (let k = 0; k < 7; k++) addTick(exc, sr, r, 0.46 + r() * 0.3, 0.0004, 0.4 * r());
+  const grit = new Biquad('bandpass', sr, 2200, 0.9);
+  const rasp = new Biquad('bandpass', sr, 900, 0.8);
+  const chips = new ModeBank([[2900, 0.01, 1], [4400, 0.008, 0.7]], sr);
+  for (let i = 0; i < N; i++) {
+    const t = i / sr;
+    const w = smooth(0, 0.015, t) * (1 - smooth(0.36, 0.44, t));
+    out[i] = grit.run(exc[i]) * 1.2 + rasp.run(r() * 2 - 1) * w * 0.7 + chips.run(t > 0.44 ? exc[i] : 0) * 0.6;
+  }
+  return fadeEnds(out, sr, 0.001, 0.15) as Float32Array<ArrayBuffer>;
+};
+
+const barrierCrash: Render = (sr, r) => {
+  const out = new Float32Array(len(sr, 1.5));
+  const N = out.length;
+  const exc = new Float32Array(N);
+  // the shove (a scrape of its feet), the hit on the road, its feet bouncing, a rattle settling
+  addPulse(exc, sr, 0.3, 0.002, 2.4);
+  addTick(exc, sr, r, 0.301, 0.002, 1);
+  for (const [t, a] of [[0.47, 0.9], [0.58, 0.5], [0.66, 0.3], [0.72, 0.18]] as const) addPulse(exc, sr, t, 0.0015, a);
+  for (let t = 0.75; t < 1.2; t += 0.015 + 0.04 * r()) addTick(exc, sr, r, t, 0.0003, 0.2 * (1.25 - t));
+  const tube = new ModeBank([[220, 0.35, 0.8], [463, 0.3, 1], [790, 0.22, 0.7], [1270, 0.15, 0.5], [2110, 0.08, 0.3]], sr);
+  const scrape = new Biquad('bandpass', sr, 1500, 1.5);
+  const thud = new ModeBank([[70, 0.08, 1]], sr);
+  for (let i = 0; i < N; i++) {
+    const t = i / sr;
+    const ws = t < 0.3 ? smooth(0, 0.08, t) : 0;
+    out[i] = softClip(tube.run(exc[i]) * 1.5 + thud.run(exc[i]) * 1.2, 1.5) + scrape.run(r() * 2 - 1) * ws * 0.25;
+  }
+  return fadeEnds(out, sr, 0.002, 0.3) as Float32Array<ArrayBuffer>;
+};
+
+const fenceBurst: Render = (sr, r) => {
+  const out = new Float32Array(len(sr, 1.6));
+  const N = out.length;
+  const exc = new Float32Array(N);
+  // the wire's ties snapping, the panel's crash, the chain-link's long shimmer
+  for (let k = 0; k < 6; k++) addTick(exc, sr, r, 0.02 + k * 0.03 + 0.02 * r(), 0.0002, 1);
+  addPulse(exc, sr, 0.38, 0.002, 2);
+  const post = new ModeBank([[310, 0.4, 1], [680, 0.3, 0.6], [1430, 0.2, 0.4]], sr);
+  const wire = new Biquad('bandpass', sr, 4800, 1.2);
+  const shim = new Drift(r, 70, sr);
+  const snap = new Biquad('highpass', sr, 2000, 0.7);
+  for (let i = 0; i < N; i++) {
+    const t = i / sr;
+    const ws = t > 0.38 ? Math.exp(-(t - 0.38) / 0.35) : smooth(0, 0.3, t) * 0.3;
+    out[i] = softClip(post.run(exc[i]) * 1.2 + snap.run(exc[i]) * 0.6, 1.5) + wire.run(r() * 2 - 1) * ws * (0.4 + 0.6 * shim.next()) * 0.6;
+  }
+  return fadeEnds(out, sr, 0.001, 0.3) as Float32Array<ArrayBuffer>;
+};
+
+const lampPop: Render = (sr, r) => {
+  const out = new Float32Array(len(sr, 1.3));
+  const N = out.length;
+  const exc = new Float32Array(N);
+  // the tube going: a hard pop, then glass tinkling down onto the road below
+  addTick(exc, sr, r, 0.003, 0.0015, 2);
+  for (let k = 0; k < 9; k++) addTick(exc, sr, r, 0.55 + 0.4 * r(), 0.0002, 0.3 * r());
+  const glass = new ModeBank([[3300, 0.05, 1], [5100, 0.035, 0.7], [7200, 0.02, 0.4]], sr);
+  const pop = new Biquad('lowpass', sr, 2500, 0.7);
+  const buzz = new Biquad('bandpass', sr, 240, 3);
+  let ph = 0;
+  for (let i = 0; i < N; i++) {
+    const t = i / sr;
+    // the ballast buzz dying after it
+    ph += 120 / sr;
+    const wb = t > 0.02 ? Math.exp(-(t - 0.02) / 0.25) : 0;
+    const hum = buzz.run(Math.sign(Math.sin(TWO_PI * ph)) * 0.5) * wb * (0.6 + 0.4 * (r() < 0.98 ? 1 : 0));
+    out[i] = pop.run(exc[i]) * (t < 0.05 ? 1.6 : 0) + glass.run(t > 0.5 ? exc[i] : 0) * 0.5 + hum;
+  }
+  return fadeEnds(out, sr, 0.0005, 0.2) as Float32Array<ArrayBuffer>;
+};
+
+const heartBeat: Render = (sr, r) => {
+  const out = new Float32Array(len(sr, 0.55));
+  const exc = new Float32Array(out.length);
+  addPulse(exc, sr, 0.01, 0.012, 1.5);
+  addPulse(exc, sr, 0.19, 0.014, 0.95);
+  const chest = new ModeBank([[46, 0.1, 1], [72, 0.07, 0.7], [110, 0.04, 0.35]], sr);
+  const lp = new Biquad('lowpass', sr, 240, 0.7);
+  for (let i = 0; i < out.length; i++) out[i] = lp.run(chest.run(exc[i]) + (r() * 2 - 1) * 0.0004);
+  return fadeEnds(out, sr, 0.002, 0.1) as Float32Array<ArrayBuffer>;
+};
+
+const RENDER: Record<ChaseFoleyName, Render> = {
+  yankHit, wetTear, riseWhine, heartSlow, eaterHum, soulStatic, endHit, leahScream, metalDrop,
+  eaterStep, eaterBreath, eaterShriek, clawSwipe, clawMetal, clawBrick, barrierCrash, fenceBurst, lampPop, heartBeat,
+};

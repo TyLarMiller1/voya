@@ -1214,5 +1214,69 @@
     "Priority": "threat",
     "OncePerScene": false,
     "CooldownSeconds": 0
+  },
+  {
+    "Name": "sfx.2_7.step",
+    "Text": "[Something running on all fours]",
+    "Seconds": 2.5,
+    "Priority": "threat",
+    "OncePerScene": true,
+    "CooldownSeconds": 0
+  },
+  {
+    "Name": "sfx.2_7.shriek",
+    "Text": "[An inhuman shriek]",
+    "Seconds": 2,
+    "Priority": "threat",
+    "OncePerScene": false,
+    "CooldownSeconds": 0
+  },
+  {
+    "Name": "sfx.2_7.scrape.metal",
+    "Text": "[Claws screech on metal]",
+    "Seconds": 1.6,
+    "Priority": "threat",
+    "OncePerScene": false,
+    "CooldownSeconds": 0
+  },
+  {
+    "Name": "sfx.2_7.scrape.brick",
+    "Text": "[Claws rake the brick]",
+    "Seconds": 1.6,
+    "Priority": "threat",
+    "OncePerScene": false,
+    "CooldownSeconds": 0
+  },
+  {
+    "Name": "sfx.2_7.barrier",
+    "Text": "[A barrier crashes over]",
+    "Seconds": 1.8,
+    "Priority": "info",
+    "OncePerScene": false,
+    "CooldownSeconds": 0
+  },
+  {
+    "Name": "sfx.2_7.fence",
+    "Text": "[The fence tears loose]",
+    "Seconds": 1.8,
+    "Priority": "info",
+    "OncePerScene": false,
+    "CooldownSeconds": 0
+  },
+  {
+    "Name": "sfx.2_7.lamp",
+    "Text": "[A streetlamp blows]",
+    "Seconds": 1.6,
+    "Priority": "info",
+    "OncePerScene": false,
+    "CooldownSeconds": 0
+  },
+  {
+    "Name": "sfx.2_7.beat",
+    "Text": "[Her heart pounding]",
+    "Seconds": 2,
+    "Priority": "ambience",
+    "OncePerScene": true,
+    "CooldownSeconds": 0
   }
 ]

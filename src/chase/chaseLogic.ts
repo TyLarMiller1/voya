@@ -86,11 +86,33 @@ export const CHASE_DEFAULTS = {
   chaseBreathDepth: 0.35,
   /** One breath (s). */
   chaseBreathPeriod: 3.4,
+  // ---- the near misses (the lunge) ----
+  /** It lunges once it is this close behind her along the path (m), seeing her (never lost, never in a burst); 0: never (a scene with near misses sets it). */
+  chaseLungeRange: 0,
+  /** The lunge surges at this speed (m/s) ... */
+  chaseLungeSpeed: 9,
+  /** ... but its feet stop this far short of her along the path (m): the claws reach for her and come up short. */
+  chaseLungeMiss: 1.35,
+  /** The strike comes this long (s) after the lunge starts (the wind-up): the miss. */
+  chaseLungeStrike: 0.32,
+  /** After the miss it stumbles this long (s) at `chaseLungeStumble` of its speed: her window. */
+  chaseLungeRecover: 0.9,
+  chaseLungeStumble: 0.35,
+  /** At most this many lunges a run (a catch after them is a catch), and this long (s) between two. */
+  chaseLungeMax: 3,
+  chaseLungeCooldown: 4,
+  /** The shot of adrenaline a miss gives her: this share of a full stamina at once. */
+  chaseAdrenaline: 0.4,
+  // ---- the reveal's surge ----
+  /** A start with a surge (ChaseSystem.start({ surge: true }): 2.7's reveal) runs at `max` for this long (s) ... */
+  chaseSurge: 2.5,
+  /** ... while it is further than this behind her (m): it comes out of the dark at full tilt, then the rubber band has it. */
+  chaseSurgeGap: 6,
 };
 export type ChaseTuning = { -readonly [K in keyof typeof CHASE_DEFAULTS]: number };
 
 /** The scenes.json tuning unit of each key (validated against SCENE_TUNING_UNITS when a scene writes one). */
-export const CHASE_TUNING_UNITS: Record<keyof ChaseTuning, 'm' | 's' | 'deg' | 'ratio'> = {
+export const CHASE_TUNING_UNITS: Record<keyof ChaseTuning, 'm' | 'mps' | 's' | 'deg' | 'ratio' | 'count'> = {
   chaseRubber: 'ratio',
   chaseHesitate: 'ratio',
   chaseSearch: 'ratio',
@@ -121,6 +143,17 @@ export const CHASE_TUNING_UNITS: Record<keyof ChaseTuning, 'm' | 's' | 'deg' | '
   chaseBreathFloor: 'ratio',
   chaseBreathDepth: 'ratio',
   chaseBreathPeriod: 's',
+  chaseLungeRange: 'm',
+  chaseLungeSpeed: 'mps',
+  chaseLungeMiss: 'm',
+  chaseLungeStrike: 's',
+  chaseLungeRecover: 's',
+  chaseLungeStumble: 'ratio',
+  chaseLungeMax: 'count',
+  chaseLungeCooldown: 's',
+  chaseAdrenaline: 'ratio',
+  chaseSurge: 's',
+  chaseSurgeGap: 'm',
 };
 
 /** The defaults with a scene's `tuning` rows over them (a number, or `{ value }`). */
@@ -308,8 +341,12 @@ export interface ChaseRules {
   /** Metres along the path from which the catch is the scene's (< 0: none). */
   scriptedAt: number;
   length: number;
-  T: Pick<ChaseTuning, 'chaseRubber' | 'chaseHesitate' | 'chaseSearch' | 'chaseSightLose' | 'chaseEndMargin'>;
+  T: Pick<ChaseTuning, 'chaseRubber' | 'chaseHesitate' | 'chaseSearch' | 'chaseSightLose' | 'chaseEndMargin'>
+    & Partial<Pick<ChaseTuning, 'chaseLungeRange' | 'chaseLungeSpeed' | 'chaseLungeMiss' | 'chaseLungeStrike' | 'chaseLungeRecover' | 'chaseLungeStumble' | 'chaseLungeMax' | 'chaseLungeCooldown' | 'chaseSurgeGap'>>;
 }
+
+/** What a lunge did this step ('' = nothing): it started (the wind-up), or it struck and missed. */
+export type LungeEvent = '' | 'lunge' | 'miss';
 
 /** The eater's progress and its knowledge of her: one per chase (ChaseSystem). */
 export class ChaseMind {
@@ -329,9 +366,20 @@ export class ChaseMind {
   burst = 0;
   /** Seconds the line between them has been blocked. */
   blockedT = 0;
+  /** The lunge (the near miss): seconds into it (-1: none), lunges made this run, seconds before another may start. */
+  lungeT = -1;
+  lunges = 0;
+  lungeWait = 0;
+  /** What the lunge did in the last step. */
+  lungeEvent: LungeEvent = '';
+  /** Seconds of the opening surge left (0: none). */
+  surge = 0;
 
-  /** Start (or restart) with her at `herS`: it is `startGap` m behind her along the path. */
-  start(herS: number, startGap: number): void {
+  /**
+   * Start (or restart) with her at `herS`: it is `startGap` m behind her along the path; with
+   * `surge` s it comes at `max` for that long while further than `chaseSurgeGap` behind her.
+   */
+  start(herS: number, startGap: number, surge = 0): void {
     this.phase = 'running';
     this.herS = herS;
     this.s = Math.max(0, herS - startGap);
@@ -339,6 +387,22 @@ export class ChaseMind {
     this.speed = 0;
     this.lost = false;
     this.hesitate = this.burst = this.blockedT = 0;
+    this.lungeT = -1;
+    this.lunges = 0;
+    this.lungeWait = 0;
+    this.lungeEvent = '';
+    this.surge = surge > 0 ? surge : 0;
+  }
+
+  /** In the lunge's wind-up (surging at her, before the strike). */
+  lunging(R: Pick<ChaseRules, 'T'>): boolean {
+    return this.lungeT >= 0 && this.lungeT < (R.T.chaseLungeStrike ?? 0);
+  }
+
+  /** Stumbling after a miss. */
+  recovering(R: Pick<ChaseRules, 'T'>): boolean {
+    const st = R.T.chaseLungeStrike ?? 0;
+    return this.lungeT >= st && this.lungeT < st + (R.T.chaseLungeRecover ?? 0);
   }
 
   /** The dampener burned: invisible to it for `seconds`. */
@@ -352,6 +416,7 @@ export class ChaseMind {
    * and reports a change (one per step; the scripted/escaped ends win).
    */
   step(dt: number, herS: number, clear: boolean, R: ChaseRules): ChaseChange {
+    this.lungeEvent = '';
     if (this.phase !== 'running' || !(dt > 0)) return '';
     this.herS = herS;
     if (R.scriptedAt >= 0 && herS >= R.scriptedAt) {
@@ -380,7 +445,45 @@ export class ChaseMind {
     if (this.burst > 0 || this.hesitate > 0) v *= R.T.chaseHesitate;
     else if (this.lost) v *= R.T.chaseSearch;
     if (this.hesitate > 0) this.hesitate = Math.max(0, this.hesitate - dt);
-    const move = Math.min(v * dt, Math.abs(gap));
+    // the opening surge: out of the dark at full tilt
+    if (this.surge > 0) {
+      this.surge = Math.max(0, this.surge - dt);
+      if (!this.lost && this.burst <= 0 && gap > (R.T.chaseSurgeGap ?? 0)) v = Math.max(v, R.max);
+    }
+    // the near miss: close behind her, seeing her, it lunges (a surge that stops short of her),
+    // strikes and misses, and stumbles; a lost sight or a burst calls it off
+    const strike = R.T.chaseLungeStrike ?? 0;
+    const recover = R.T.chaseLungeRecover ?? 0;
+    const range = R.T.chaseLungeRange ?? 0;
+    const miss = R.T.chaseLungeMiss ?? 0;
+    if (this.lungeWait > 0) this.lungeWait = Math.max(0, this.lungeWait - dt);
+    let cap = Infinity;
+    if (this.lungeT >= 0) {
+      if (this.lost) this.lungeT = -1;
+      else {
+        const was = this.lungeT;
+        this.lungeT += dt;
+        if (was < strike && this.lungeT >= strike) this.lungeEvent = 'miss';
+        if (this.lungeT < strike) {
+          v = Math.max(v, R.T.chaseLungeSpeed ?? v);
+          cap = herS - miss;
+        } else if (this.lungeT < strike + recover) {
+          // the stumble: slowed, and it does not come on inside its miss (her window)
+          v *= R.T.chaseLungeStumble ?? 1;
+          cap = herS - miss;
+        }
+        else this.lungeT = -1;
+      }
+    } else if (range > 0 && !this.lost && this.lungeWait <= 0 && this.lunges < (R.T.chaseLungeMax ?? 0) && gap > miss && gap <= range) {
+      this.lungeT = 0;
+      this.lunges++;
+      this.lungeWait = R.T.chaseLungeCooldown ?? 0;
+      this.lungeEvent = 'lunge';
+      v = Math.max(v, R.T.chaseLungeSpeed ?? v);
+      cap = herS - miss;
+    }
+    let move = Math.min(v * dt, Math.abs(gap));
+    if (gap >= 0 && this.s + move > cap) move = Math.max(0, cap - this.s);
     this.s += gap >= 0 ? move : -move;
     if (this.s < 0) this.s = 0;
     if (this.s > R.length) this.s = R.length;
@@ -393,6 +496,7 @@ export class ChaseMind {
   catchTest(d: number, R: Pick<ChaseRules, 'catchDistance'>): boolean {
     if (this.phase !== 'running' || this.burst > 0) return false;
     if (d > R.catchDistance) return false;
+    this.lungeT = -1;
     this.phase = 'caught';
     return true;
   }

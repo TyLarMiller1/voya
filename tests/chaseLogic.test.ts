@@ -179,6 +179,85 @@ describe('ChaseMind', () => {
   });
 });
 
+describe('ChaseMind: the near misses and the surge', () => {
+  const lungeR = () => rules({ length: 1000, T: { ...CHASE_DEFAULTS, chaseLungeRange: 4, chaseLungeMax: 2, chaseLungeCooldown: 3 } });
+
+  it('close behind her it lunges, stops chaseLungeMiss short of her, strikes (miss) and stumbles', () => {
+    const R = lungeR();
+    const m = new ChaseMind();
+    m.start(30, 3.9);
+    const ev: string[] = [];
+    let minGap = Infinity;
+    // she stands: through the lunge and its stumble it never closes inside the miss
+    for (let t = 0; t < 1.2; t += 1 / 60) {
+      m.step(1 / 60, 30, true, R);
+      if (m.lungeEvent) ev.push(m.lungeEvent);
+      if (m.lungeT >= 0) minGap = Math.min(minGap, m.gap);
+      if (m.catchTest(Math.abs(m.gap), R)) break;
+    }
+    expect(ev).toEqual(['lunge', 'miss']);
+    expect(minGap).toBeGreaterThanOrEqual(CHASE_DEFAULTS.chaseLungeMiss - 1e-6);
+    expect(m.phase).toBe('running');
+    expect(m.lunges).toBe(1);
+  });
+
+  it('a lunge surges faster than its max, and the stumble after it is her window', () => {
+    const R = lungeR();
+    const m = new ChaseMind();
+    m.start(30, 3.9);
+    m.step(1 / 60, 30, true, R);
+    expect(m.lunging(R)).toBe(true);
+    expect(m.speed).toBeGreaterThanOrEqual(CHASE_DEFAULTS.chaseLungeSpeed - 1e-6);
+    for (let t = 0; t < CHASE_DEFAULTS.chaseLungeStrike + 0.05; t += 1 / 60) m.step(1 / 60, 30 + t * 4, true, R);
+    expect(m.recovering(R)).toBe(true);
+    expect(m.speed).toBeLessThan(R.max * CHASE_DEFAULTS.chaseLungeStumble + 1e-6);
+  });
+
+  it('at most chaseLungeMax a run, chaseLungeCooldown apart; a lost sight calls one off', () => {
+    const R = lungeR();
+    const m = new ChaseMind();
+    m.start(30, 3.9);
+    let lunges = 0;
+    let lastAt = -10;
+    let minApart = Infinity;
+    for (let t = 0; t < 20; t += 1 / 60) {
+      // she keeps 3-4 m ahead of it, so it is always in range
+      const her = m.s + 3.6;
+      m.step(1 / 60, her, true, R);
+      if (m.lungeEvent === 'lunge') {
+        lunges++;
+        minApart = Math.min(minApart, t - lastAt);
+        lastAt = t;
+      }
+    }
+    expect(lunges).toBe(2);
+    expect(minApart).toBeGreaterThanOrEqual(3 - 1e-6);
+    const b = new ChaseMind();
+    b.start(30, 3.9);
+    b.step(1 / 60, 30, true, R);
+    expect(b.lungeT).toBeGreaterThanOrEqual(0);
+    for (let t = 0; t < 0.4; t += 1 / 60) b.step(1 / 60, 30, false, R);
+    expect(b.lost).toBe(true);
+    expect(b.lungeT).toBe(-1);
+  });
+
+  it('the surge: out of the dark at max while far behind her, then the rubber band', () => {
+    const R = rules({ length: 1000, base: 2.4, startGap: 11, T: { ...CHASE_DEFAULTS, chaseLungeRange: 0 } });
+    const m = new ChaseMind();
+    m.start(20, 9, 2);
+    m.step(1 / 60, 20, true, R);
+    expect(m.speed).toBeCloseTo(R.max, 6);
+    const n = new ChaseMind();
+    n.start(20, 9);
+    n.step(1 / 60, 20, true, R);
+    expect(n.speed).toBeLessThan(R.max - 0.5);
+    // within chaseSurgeGap it is the rubber band again
+    m.s = 20 - CHASE_DEFAULTS.chaseSurgeGap + 0.5;
+    m.step(1 / 60, 20, true, R);
+    expect(m.speed).toBeLessThan(R.max);
+  });
+});
+
 describe('traversal', () => {
   const wall: TraversalDef = { kind: 'vault', pos: [0, 0, 0], yaw: 0, width: 2, depth: 0.4, height: 0.75 };
   it('a vault starts within reach of a face, inside its width, facing across', () => {
