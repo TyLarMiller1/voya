@@ -655,6 +655,17 @@ export class Input {
     return out;
   }
 
+  /**
+   * How hard the player is pushing to move (0..1: the move keys, the left stick or the d-pad),
+   * whatever locks the move: a scene that holds her still reads the push (P.1's closet, where
+   * moving is what gives her away). Allocation-free.
+   */
+  moveIntent(): number {
+    const kb = this.kbDown;
+    if (kb.has('forward') || kb.has('back') || kb.has('left') || kb.has('right')) return 1;
+    return Math.min(1, Math.hypot(this.padMove.x, this.padMove.y));
+  }
+
   isDown(a: Action): boolean {
     if (a === 'run') {
       if (this.padRunLatch) return true;

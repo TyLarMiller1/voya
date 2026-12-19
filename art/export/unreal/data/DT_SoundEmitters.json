@@ -75,19 +75,124 @@
     "Note": "the father's chest screen (p1 HISS_FATHER)"
   },
   {
-    "Name": "p1__stairwell",
+    "Name": "p1__siege_step",
     "Scene": "p1",
-    "Id": "stairwell",
-    "Sound": "sfx.p1.stairwell",
+    "Id": "siege_step",
+    "Sound": "sfx.p1.step",
     "Location": {
       "X": -240,
-      "Y": 290,
-      "Z": 100
+      "Y": 300,
+      "Z": 10
     },
-    "Volume": 2.2,
+    "Volume": 1.5,
     "RefDistanceCm": 220,
     "Loop": false,
-    "Note": "footsteps in the stairwell behind the front door, slow and wet (occluded 0.55)"
+    "Note": "the siege: one wet step on the stairwell behind the front door (placed at each point of paths.siege_steps, the first ones farther and lower; occluded tuning siegeOcclusion)"
+  },
+  {
+    "Name": "p1__door_try",
+    "Scene": "p1",
+    "Id": "door_try",
+    "Sound": "sfx.p1.door_try",
+    "Location": {
+      "X": -200,
+      "Y": 210,
+      "Z": 100
+    },
+    "Volume": 1.6,
+    "RefDistanceCm": 250,
+    "Loop": false,
+    "Note": "the siege: the front door tried, the handle, the chain biting twice (occluded tuning tryOcclusion)"
+  },
+  {
+    "Name": "p1__scrape",
+    "Scene": "p1",
+    "Id": "scrape",
+    "Sound": "sfx.p1.scrape",
+    "Location": {
+      "X": -200,
+      "Y": 150,
+      "Z": 30
+    },
+    "Volume": 1.3,
+    "RefDistanceCm": 250,
+    "Loop": false,
+    "Note": "the barricade shoved over the boards by the door (the try's second push; the door giving at the hold, farther; the thing leaving after the closet)"
+  },
+  {
+    "Name": "p1__blow",
+    "Scene": "p1",
+    "Id": "blow",
+    "Sound": "sfx.p1.blow",
+    "Location": {
+      "X": -200,
+      "Y": 205,
+      "Z": 120
+    },
+    "Volume": 1.5,
+    "RefDistanceCm": 300,
+    "Loop": false,
+    "Note": "the run: a blow on the front door behind her (tuning blow*)"
+  },
+  {
+    "Name": "p1__door_gives",
+    "Scene": "p1",
+    "Id": "door_gives",
+    "Sound": "sfx.p1.blow",
+    "Location": {
+      "X": -200,
+      "Y": 205,
+      "Z": 120
+    },
+    "Volume": 2.4,
+    "RefDistanceCm": 300,
+    "Loop": false,
+    "Note": "beat door_gives: the front door's last blow, the barricade going over (with sounds.scrape), heard from the closet"
+  },
+  {
+    "Name": "p1__peer_step",
+    "Scene": "p1",
+    "Id": "peer_step",
+    "Sound": "sfx.p1.step",
+    "Location": {
+      "X": 460,
+      "Y": 0,
+      "Z": 10
+    },
+    "Volume": 1.3,
+    "RefDistanceCm": 160,
+    "Loop": false,
+    "Note": "the closet: one wet step coming to the bedroom (placed at each point of paths.peer_steps; going away, the other way)"
+  },
+  {
+    "Name": "p1__leaf",
+    "Scene": "p1",
+    "Id": "leaf",
+    "Sound": "sfx.p1.leaf",
+    "Location": {
+      "X": 735,
+      "Y": -20,
+      "Z": 100
+    },
+    "Volume": 0.7,
+    "RefDistanceCm": 120,
+    "Loop": false,
+    "Note": "the closet: the left leaf eased open under its fingers (moved to the leaf's edge)"
+  },
+  {
+    "Name": "p1__gutter",
+    "Scene": "p1",
+    "Id": "gutter",
+    "Sound": "sfx.p1.gutter",
+    "Location": {
+      "X": -29,
+      "Y": -165,
+      "Z": 85
+    },
+    "Volume": 0.9,
+    "RefDistanceCm": 150,
+    "Loop": false,
+    "Note": "the run: a candle guttering out behind her (placed at each candle as it goes)"
   },
   {
     "Name": "p1__stairwell_near",

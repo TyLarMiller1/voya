@@ -31,6 +31,12 @@ sfx.p1.drag,[Something is dragged away over the boards],3,threat,False,0
 sfx.p1.slam,[A door slams],2,threat,False,0
 sfx.p1.fall,[She falls],2,threat,False,0
 sfx.p1.breath,[Leah breathes through her fingers],3,info,True,0
+sfx.p1.step,"[Slow, wet footsteps]",3,threat,False,0
+sfx.p1.door_try,[The front door is tried. The chain catches.],3.5,threat,False,0
+sfx.p1.scrape,[The barricade scrapes over the boards],2.5,threat,False,0
+sfx.p1.blow,[Something pounds on the front door],2.5,threat,False,0
+sfx.p1.gutter,[A candle gutters out],2,info,False,0
+sfx.p1.leaf,[The closet door creaks open],2.5,threat,False,0
 sfx.p1.crt_knob,[She turns the set up. The static swells.],2.5,info,False,0
 sfx.p1.barricade,[The barricade creaks. It holds.],2.5,info,False,0
 sfx.p2.steps,[Slow footsteps],2.5,info,True,0

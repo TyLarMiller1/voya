@@ -325,6 +325,10 @@
       ],
       "seconds": 6
     },
+    "hold_still": {
+      "text": "Don't move.",
+      "seconds": 4
+    },
     "battery": {
       "text": "Stand still to save the battery.",
       "seconds": 7

@@ -31,12 +31,62 @@ p1__asideAt,p1,asideAt,1.6,s,after the set leaves her hands her mother steps asi
 p1__asideDur,p1,asideDur,1.8,s,the step aside
 p1__handoverToHush,p1,handoverToHush,1.2,s,from the hand-over to the long silence outside (rain and siren drop out)
 p1__hushToStairwell,p1,hushToStairwell,3.6,s,the silence before the wet steps on the stairwell
-p1__stairwellToFlicker,p1,stairwellToFlicker,2.5,s,from the stairwell to every TV flickering at once
+p1__siegeStepGap,p1,siegeStepGap,1.3,s,"the siege: one wet step on the stairwell every this many seconds (one per point of paths.siege_steps), slowing a little toward the top"
+p1__siegeFar,p1,siegeFar,0.45,ratio,the first step's share of sounds.siege_step volume (it climbs to the whole of it at the landing)
+p1__siegeOcclusion,p1,siegeOcclusion,0.5,ratio,"the steps behind the front door, occluded this much"
+p1__siegeLanding,p1,siegeLanding,1.9,s,"after the last step on their landing: nothing, this long, then the door is tried"
+p1__tryOcclusion,p1,tryOcclusion,0.2,ratio,"the door tried (sounds.door_try), occluded this much (the handle is on her side of the door)"
+p1__tryChain1,p1,tryChain1,1.15,s,the try: the door pushed to the chain this far into sfx.p1.door_try (its first clank)
+p1__tryChain2,p1,tryChain2,2.3,s,"...and again, harder (its second clank)"
+p1__frontJolt,p1,frontJolt,2.2,deg,the front door opened against its chain on the first push (and straight back)
+p1__frontJoltHard,p1,frontJoltHard,3.6,deg,"...and on the second, and on a blow in the run"
+p1__barricadeJolt,p1,barricadeJolt,2,cm,"the barricade (bookcase, mattress, tallboy) knocked in toward the room on the first push"
+p1__barricadeJoltHard,p1,barricadeJoltHard,4,cm,...on the second (it scrapes: sounds.scrape)
+p1__tryToFlicker,p1,tryToFlicker,3.1,s,from the try to every TV flickering at once and the room going almost black
+p1__siegeDark,p1,siegeDark,0.06,ratio,"the room at its darkest under the flicker: every light, the fill and the sky lift x this"
+p1__siegeDarkIn,p1,siegeDarkIn,0.12,s,the dark comes in (REDUCE FLASHING: x4)
+p1__siegeDarkHold,p1,siegeDarkHold,0.75,s,held
+p1__siegeDarkOut,p1,siegeDarkOut,1.1,s,"and the light comes back, not all at once"
+p1__blowFirst,p1,blowFirst,1.4,s,"the run: the first blow on the front door this long after ""Closet. Now."" (sounds.blow)"
+p1__blowGap,p1,blowGap,2.5,s,then a blow every this many seconds...
+p1__blowGapMin,p1,blowGapMin,1.5,s,...closing to this (each gap x 0.85)
+p1__blowCreep,p1,blowCreep,1.2,cm,each blow knocks the barricade this much further into the room...
+p1__blowCreepMax,p1,blowCreepMax,9,cm,...never more than this in all
+p1__blowFlicker,p1,blowFlicker,0.3,s,each blow: every TV stutters this long (her own too)
+p1__gutterArchZ,p1,gutterArchZ,-115,cm,"the run: once she is through the hall arch (z under this) the living room's candles gutter out behind her, one after another"
+p1__gutterStagger,p1,gutterStagger,0.35,s,the candles go this far apart
+p1__gutterLight,p1,gutterLight,0.6,s,a candle's real light falls to nothing over this
+p1__flareLook,p1,flareLook,0.7,s,"the screens' return: the thing holds him, tall behind him in the flare, this long before the haul begins (the one clear look)"
+p1__flareRimY,p1,flareRimY,175,cm,"...the flare's light raised to this height, up the thing's chest and face over his head"
+p1__peerScale,p1,peerScale,1.05,ratio,the climax: the thing at the closet this much taller than its model (A_SoulEater_DoorPeer is authored for it)
+p1__peerDrain,p1,peerDrain,2.4,s,"the climax: HOLD STILL: moving (the move keys, the stick, crouch) empties her set in this long"
+p1__peerLow,p1,peerLow,0.6,ratio,...and it falters from here (the battery lamp warns)
+p1__peerRustle,p1,peerRustle,0.6,s,a push while she must hold still: her pyjamas rustle (at most this often)
+p1__peerRoll,p1,peerRoll,0.8,ratio,"its picture rolls near the thing: the deepest dip of the rolling bar (screen, light, hiss)"
+p1__peerRollRate,p1,peerRollRate,1.3,Hz,...the bar rolls through this often
+p1__peerLoud,p1,peerLoud,3,ratio,"held still, the set comes back loud: its hiss x this"
+p1__peerLoudKey,p1,peerLoudKey,1.8,ratio,...and its light x this
+p1__peerOpenDeg,p1,peerOpenDeg,55,deg,the fingers ease the left leaf open to this (from crackDeg)
+p1__peerGripOut,p1,peerGripOut,-3,cm,"the knuckles held this far past the leaf's free edge (negative: in from it, so the long fingers lie over the lit inner face)..."
+p1__peerGripIn,p1,peerGripIn,3,cm,...and this far in front of its inner face (the fingertips over the face she sees)
+p1__peerLookUp,p1,peerLookUp,34,deg,the climax: she may look this far up (the fingers are over her eye line)
+p1__peerFingerPitch,p1,peerFingerPitch,21,deg,a look left alone is drawn up to the fingers as they curl round the leaf
+p1__peerHeadPitch,p1,peerHeadPitch,6,deg,...and down to the head at the gap
+p1__peerSpill,p1,peerSpill,1.25,ratio,her set's spill through the crack at the climax (on its face from below): x its power
+p1__peerSpillY,p1,peerSpillY,42,cm,...from this height
+p1__peerHum,p1,peerHum,0.42,ratio,its hum at the doors (sounds.eater_hum volume)
+p1__peerHumMoved,p1,peerHumMoved,0.35,ratio,...louder by this much as her set fails
+p1__breathHeld,p1,breathHeld,0.06,ratio,she holds her breath as the steps come (sfx.p1.breath)
+p1__peerBackDist,p1,peerBackDist,90,cm,"it backs away from the doors this far, then is gone"
+p1__peerFailOpen,p1,peerFailOpen,100,deg,moved and the set died: the leaf is opened this far
+p1__peerFailGlow,p1,peerFailGlow,1.4,s,"...in the screen's afterglow, fading over this (no flash, no sting)"
+p1__peerFailLean,p1,peerFailLean,32,cm,...as it leans in this far
+p1__peerRestoreFade,p1,peerRestoreFade,1.8,s,the closet checkpoint (p1_peer): the picture comes up over this
 p1__flicker,p1,flicker,0.9,s,the stairwell beat's flicker
 p1__fatherTurn,p1,fatherTurn,0.8,s,the father turns from the door to her
 p1__turnToLine,p1,turnToLine,0.5,s,"his turn to ""Closet. Now."""
 p1__lineToWalk,p1,lineToWalk,0.6,s,"the line's start to the walk (objective, checkpoint)"
-p1__archGo,p1,archGo,0.5,s,after the stairwell starts her mother sets off for the arch curtain
+p1__archGo,p1,archGo,0.9,s,after the door is tried her mother runs for the arch curtain (the way to the closet)
 p1__archWalk,p1,archWalk,1.5,s,her walk to mark mother_arch
 p1__archDraw,p1,archDraw,0.9,s,she drags the curtain aside to the jamb
 p1__archSweep,p1,archSweep,1.2,ratio,the curtain's cloth sweep (sfx.brush.fabric volume)

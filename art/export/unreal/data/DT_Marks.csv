@@ -23,6 +23,10 @@ p1__mother_recoil,p1,mother_recoil,"(X=535,Y=30,Z=0)",180,90,False,"(X=0,Y=0,Z=0
 p1__fall_aim,p1,fall_aim,"(X=780,Y=-13,Z=0)",180,90,False,"(X=0,Y=0,Z=0)",,False,"(X=0,Y=0,Z=0)",
 p1__set_rest,p1,set_rest,"(X=546,Y=-30,Z=9)",30,-60,False,"(X=0,Y=0,Z=0)",model.prop.portable_tv,False,"(X=0,Y=0,Z=0)",
 p1__crack_spill,p1,crack_spill,"(X=720,Y=0,Z=50)",180,90,False,"(X=0,Y=0,Z=0)",,False,"(X=0,Y=0,Z=0)",
+p1__peer_stand,p1,peer_stand,"(X=662,Y=-11,Z=0)",0,-90,False,"(X=0,Y=0,Z=0)",model.soul_eater,False,"(X=0,Y=0,Z=0)","the climax: the thing at the closet doors, facing them (A_SoulEater_DoorPeer; its knuckles are then kept on the left leaf's edge)"
+p1__peer_away,p1,peer_away,"(X=540,Y=25,Z=0)",180,90,False,"(X=0,Y=0,Z=0)",,False,"(X=0,Y=0,Z=0)","where it backs off to from the doors, out of the crack's view, before it is gone"
+p1__slipper_rest,p1,slipper_rest,"(X=615,Y=6,Z=0)",140,50,False,"(X=0,Y=0,Z=0)",model.prop.slipper,False,"(X=0,Y=0,Z=0)",the closet checkpoint: where her mother's slipper lies (the played taking leaves it at her foot)
+p1__front_try,p1,front_try,"(X=-172,Y=206,Z=100)",180,90,False,"(X=0,Y=0,Z=0)",,False,"(X=0,Y=0,Z=0)","the front door's handle (the try's sound, the run's blows)"
 p2__okoye_young,p2,okoye_young,"(X=702,Y=-30,Z=0)",0,-90,False,"(X=0,Y=0,Z=0)",model.okoye_young,False,"(X=0,Y=0,Z=0)",
 p2__okoye_face,p2,okoye_face,"(X=722,Y=-30,Z=100)",180,90,False,"(X=0,Y=0,Z=0)",,False,"(X=0,Y=0,Z=0)",
 p2__bookcase_toppled,p2,bookcase_toppled,"(X=-220,Y=105,Z=30)",-100.3,169.7,False,"(X=0,Y=0,Z=0)",model.flat.bookcase,False,"(X=0,Y=0,Z=0)",

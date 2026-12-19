@@ -256,12 +256,412 @@
     "Note": "the silence before the wet steps on the stairwell"
   },
   {
-    "Name": "p1__stairwellToFlicker",
+    "Name": "p1__siegeStepGap",
     "Scene": "p1",
-    "Key": "stairwellToFlicker",
+    "Key": "siegeStepGap",
+    "Value": 1.3,
+    "Unit": "s",
+    "Note": "the siege: one wet step on the stairwell every this many seconds (one per point of paths.siege_steps), slowing a little toward the top"
+  },
+  {
+    "Name": "p1__siegeFar",
+    "Scene": "p1",
+    "Key": "siegeFar",
+    "Value": 0.45,
+    "Unit": "ratio",
+    "Note": "the first step's share of sounds.siege_step volume (it climbs to the whole of it at the landing)"
+  },
+  {
+    "Name": "p1__siegeOcclusion",
+    "Scene": "p1",
+    "Key": "siegeOcclusion",
+    "Value": 0.5,
+    "Unit": "ratio",
+    "Note": "the steps behind the front door, occluded this much"
+  },
+  {
+    "Name": "p1__siegeLanding",
+    "Scene": "p1",
+    "Key": "siegeLanding",
+    "Value": 1.9,
+    "Unit": "s",
+    "Note": "after the last step on their landing: nothing, this long, then the door is tried"
+  },
+  {
+    "Name": "p1__tryOcclusion",
+    "Scene": "p1",
+    "Key": "tryOcclusion",
+    "Value": 0.2,
+    "Unit": "ratio",
+    "Note": "the door tried (sounds.door_try), occluded this much (the handle is on her side of the door)"
+  },
+  {
+    "Name": "p1__tryChain1",
+    "Scene": "p1",
+    "Key": "tryChain1",
+    "Value": 1.15,
+    "Unit": "s",
+    "Note": "the try: the door pushed to the chain this far into sfx.p1.door_try (its first clank)"
+  },
+  {
+    "Name": "p1__tryChain2",
+    "Scene": "p1",
+    "Key": "tryChain2",
+    "Value": 2.3,
+    "Unit": "s",
+    "Note": "...and again, harder (its second clank)"
+  },
+  {
+    "Name": "p1__frontJolt",
+    "Scene": "p1",
+    "Key": "frontJolt",
+    "Value": 2.2,
+    "Unit": "deg",
+    "Note": "the front door opened against its chain on the first push (and straight back)"
+  },
+  {
+    "Name": "p1__frontJoltHard",
+    "Scene": "p1",
+    "Key": "frontJoltHard",
+    "Value": 3.6,
+    "Unit": "deg",
+    "Note": "...and on the second, and on a blow in the run"
+  },
+  {
+    "Name": "p1__barricadeJolt",
+    "Scene": "p1",
+    "Key": "barricadeJolt",
+    "Value": 2,
+    "Unit": "cm",
+    "Note": "the barricade (bookcase, mattress, tallboy) knocked in toward the room on the first push"
+  },
+  {
+    "Name": "p1__barricadeJoltHard",
+    "Scene": "p1",
+    "Key": "barricadeJoltHard",
+    "Value": 4,
+    "Unit": "cm",
+    "Note": "...on the second (it scrapes: sounds.scrape)"
+  },
+  {
+    "Name": "p1__tryToFlicker",
+    "Scene": "p1",
+    "Key": "tryToFlicker",
+    "Value": 3.1,
+    "Unit": "s",
+    "Note": "from the try to every TV flickering at once and the room going almost black"
+  },
+  {
+    "Name": "p1__siegeDark",
+    "Scene": "p1",
+    "Key": "siegeDark",
+    "Value": 0.06,
+    "Unit": "ratio",
+    "Note": "the room at its darkest under the flicker: every light, the fill and the sky lift x this"
+  },
+  {
+    "Name": "p1__siegeDarkIn",
+    "Scene": "p1",
+    "Key": "siegeDarkIn",
+    "Value": 0.12,
+    "Unit": "s",
+    "Note": "the dark comes in (REDUCE FLASHING: x4)"
+  },
+  {
+    "Name": "p1__siegeDarkHold",
+    "Scene": "p1",
+    "Key": "siegeDarkHold",
+    "Value": 0.75,
+    "Unit": "s",
+    "Note": "held"
+  },
+  {
+    "Name": "p1__siegeDarkOut",
+    "Scene": "p1",
+    "Key": "siegeDarkOut",
+    "Value": 1.1,
+    "Unit": "s",
+    "Note": "and the light comes back, not all at once"
+  },
+  {
+    "Name": "p1__blowFirst",
+    "Scene": "p1",
+    "Key": "blowFirst",
+    "Value": 1.4,
+    "Unit": "s",
+    "Note": "the run: the first blow on the front door this long after \"Closet. Now.\" (sounds.blow)"
+  },
+  {
+    "Name": "p1__blowGap",
+    "Scene": "p1",
+    "Key": "blowGap",
     "Value": 2.5,
     "Unit": "s",
-    "Note": "from the stairwell to every TV flickering at once"
+    "Note": "then a blow every this many seconds..."
+  },
+  {
+    "Name": "p1__blowGapMin",
+    "Scene": "p1",
+    "Key": "blowGapMin",
+    "Value": 1.5,
+    "Unit": "s",
+    "Note": "...closing to this (each gap x 0.85)"
+  },
+  {
+    "Name": "p1__blowCreep",
+    "Scene": "p1",
+    "Key": "blowCreep",
+    "Value": 1.2,
+    "Unit": "cm",
+    "Note": "each blow knocks the barricade this much further into the room..."
+  },
+  {
+    "Name": "p1__blowCreepMax",
+    "Scene": "p1",
+    "Key": "blowCreepMax",
+    "Value": 9,
+    "Unit": "cm",
+    "Note": "...never more than this in all"
+  },
+  {
+    "Name": "p1__blowFlicker",
+    "Scene": "p1",
+    "Key": "blowFlicker",
+    "Value": 0.3,
+    "Unit": "s",
+    "Note": "each blow: every TV stutters this long (her own too)"
+  },
+  {
+    "Name": "p1__gutterArchZ",
+    "Scene": "p1",
+    "Key": "gutterArchZ",
+    "Value": -115,
+    "Unit": "cm",
+    "Note": "the run: once she is through the hall arch (z under this) the living room's candles gutter out behind her, one after another"
+  },
+  {
+    "Name": "p1__gutterStagger",
+    "Scene": "p1",
+    "Key": "gutterStagger",
+    "Value": 0.35,
+    "Unit": "s",
+    "Note": "the candles go this far apart"
+  },
+  {
+    "Name": "p1__gutterLight",
+    "Scene": "p1",
+    "Key": "gutterLight",
+    "Value": 0.6,
+    "Unit": "s",
+    "Note": "a candle's real light falls to nothing over this"
+  },
+  {
+    "Name": "p1__flareLook",
+    "Scene": "p1",
+    "Key": "flareLook",
+    "Value": 0.7,
+    "Unit": "s",
+    "Note": "the screens' return: the thing holds him, tall behind him in the flare, this long before the haul begins (the one clear look)"
+  },
+  {
+    "Name": "p1__flareRimY",
+    "Scene": "p1",
+    "Key": "flareRimY",
+    "Value": 175,
+    "Unit": "cm",
+    "Note": "...the flare's light raised to this height, up the thing's chest and face over his head"
+  },
+  {
+    "Name": "p1__peerScale",
+    "Scene": "p1",
+    "Key": "peerScale",
+    "Value": 1.05,
+    "Unit": "ratio",
+    "Note": "the climax: the thing at the closet this much taller than its model (A_SoulEater_DoorPeer is authored for it)"
+  },
+  {
+    "Name": "p1__peerDrain",
+    "Scene": "p1",
+    "Key": "peerDrain",
+    "Value": 2.4,
+    "Unit": "s",
+    "Note": "the climax: HOLD STILL: moving (the move keys, the stick, crouch) empties her set in this long"
+  },
+  {
+    "Name": "p1__peerLow",
+    "Scene": "p1",
+    "Key": "peerLow",
+    "Value": 0.6,
+    "Unit": "ratio",
+    "Note": "...and it falters from here (the battery lamp warns)"
+  },
+  {
+    "Name": "p1__peerRustle",
+    "Scene": "p1",
+    "Key": "peerRustle",
+    "Value": 0.6,
+    "Unit": "s",
+    "Note": "a push while she must hold still: her pyjamas rustle (at most this often)"
+  },
+  {
+    "Name": "p1__peerRoll",
+    "Scene": "p1",
+    "Key": "peerRoll",
+    "Value": 0.8,
+    "Unit": "ratio",
+    "Note": "its picture rolls near the thing: the deepest dip of the rolling bar (screen, light, hiss)"
+  },
+  {
+    "Name": "p1__peerRollRate",
+    "Scene": "p1",
+    "Key": "peerRollRate",
+    "Value": 1.3,
+    "Unit": "Hz",
+    "Note": "...the bar rolls through this often"
+  },
+  {
+    "Name": "p1__peerLoud",
+    "Scene": "p1",
+    "Key": "peerLoud",
+    "Value": 3,
+    "Unit": "ratio",
+    "Note": "held still, the set comes back loud: its hiss x this"
+  },
+  {
+    "Name": "p1__peerLoudKey",
+    "Scene": "p1",
+    "Key": "peerLoudKey",
+    "Value": 1.8,
+    "Unit": "ratio",
+    "Note": "...and its light x this"
+  },
+  {
+    "Name": "p1__peerOpenDeg",
+    "Scene": "p1",
+    "Key": "peerOpenDeg",
+    "Value": 55,
+    "Unit": "deg",
+    "Note": "the fingers ease the left leaf open to this (from crackDeg)"
+  },
+  {
+    "Name": "p1__peerGripOut",
+    "Scene": "p1",
+    "Key": "peerGripOut",
+    "Value": -3,
+    "Unit": "cm",
+    "Note": "the knuckles held this far past the leaf's free edge (negative: in from it, so the long fingers lie over the lit inner face)..."
+  },
+  {
+    "Name": "p1__peerGripIn",
+    "Scene": "p1",
+    "Key": "peerGripIn",
+    "Value": 3,
+    "Unit": "cm",
+    "Note": "...and this far in front of its inner face (the fingertips over the face she sees)"
+  },
+  {
+    "Name": "p1__peerLookUp",
+    "Scene": "p1",
+    "Key": "peerLookUp",
+    "Value": 34,
+    "Unit": "deg",
+    "Note": "the climax: she may look this far up (the fingers are over her eye line)"
+  },
+  {
+    "Name": "p1__peerFingerPitch",
+    "Scene": "p1",
+    "Key": "peerFingerPitch",
+    "Value": 21,
+    "Unit": "deg",
+    "Note": "a look left alone is drawn up to the fingers as they curl round the leaf"
+  },
+  {
+    "Name": "p1__peerHeadPitch",
+    "Scene": "p1",
+    "Key": "peerHeadPitch",
+    "Value": 6,
+    "Unit": "deg",
+    "Note": "...and down to the head at the gap"
+  },
+  {
+    "Name": "p1__peerSpill",
+    "Scene": "p1",
+    "Key": "peerSpill",
+    "Value": 1.25,
+    "Unit": "ratio",
+    "Note": "her set's spill through the crack at the climax (on its face from below): x its power"
+  },
+  {
+    "Name": "p1__peerSpillY",
+    "Scene": "p1",
+    "Key": "peerSpillY",
+    "Value": 42,
+    "Unit": "cm",
+    "Note": "...from this height"
+  },
+  {
+    "Name": "p1__peerHum",
+    "Scene": "p1",
+    "Key": "peerHum",
+    "Value": 0.42,
+    "Unit": "ratio",
+    "Note": "its hum at the doors (sounds.eater_hum volume)"
+  },
+  {
+    "Name": "p1__peerHumMoved",
+    "Scene": "p1",
+    "Key": "peerHumMoved",
+    "Value": 0.35,
+    "Unit": "ratio",
+    "Note": "...louder by this much as her set fails"
+  },
+  {
+    "Name": "p1__breathHeld",
+    "Scene": "p1",
+    "Key": "breathHeld",
+    "Value": 0.06,
+    "Unit": "ratio",
+    "Note": "she holds her breath as the steps come (sfx.p1.breath)"
+  },
+  {
+    "Name": "p1__peerBackDist",
+    "Scene": "p1",
+    "Key": "peerBackDist",
+    "Value": 90,
+    "Unit": "cm",
+    "Note": "it backs away from the doors this far, then is gone"
+  },
+  {
+    "Name": "p1__peerFailOpen",
+    "Scene": "p1",
+    "Key": "peerFailOpen",
+    "Value": 100,
+    "Unit": "deg",
+    "Note": "moved and the set died: the leaf is opened this far"
+  },
+  {
+    "Name": "p1__peerFailGlow",
+    "Scene": "p1",
+    "Key": "peerFailGlow",
+    "Value": 1.4,
+    "Unit": "s",
+    "Note": "...in the screen's afterglow, fading over this (no flash, no sting)"
+  },
+  {
+    "Name": "p1__peerFailLean",
+    "Scene": "p1",
+    "Key": "peerFailLean",
+    "Value": 32,
+    "Unit": "cm",
+    "Note": "...as it leans in this far"
+  },
+  {
+    "Name": "p1__peerRestoreFade",
+    "Scene": "p1",
+    "Key": "peerRestoreFade",
+    "Value": 1.8,
+    "Unit": "s",
+    "Note": "the closet checkpoint (p1_peer): the picture comes up over this"
   },
   {
     "Name": "p1__flicker",
@@ -299,9 +699,9 @@
     "Name": "p1__archGo",
     "Scene": "p1",
     "Key": "archGo",
-    "Value": 0.5,
+    "Value": 0.9,
     "Unit": "s",
-    "Note": "after the stairwell starts her mother sets off for the arch curtain"
+    "Note": "after the door is tried her mother runs for the arch curtain (the way to the closet)"
   },
   {
     "Name": "p1__archWalk",

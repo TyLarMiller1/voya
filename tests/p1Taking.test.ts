@@ -52,10 +52,20 @@ describe('P.1 the taking: sounds', () => {
     }
     const scares = data.scares!.scares as unknown as Record<string, { scene: string; jump?: boolean }>;
     expect(Object.values(scares).filter((s) => s.scene === 'p1' && s.jump).length).toBe(0);
-    // the beats of the hold are in time order and end on the cutscene
+    // the beats of the hold are in time order and end on the closet climax, whose own timeline ends on the cutscene
     const beats = data.scenes.scenes.p1.beats!.hold_still;
     for (let i = 1; i < beats.length; i++) expect(beats[i].t, beats[i].id).toBeGreaterThanOrEqual(beats[i - 1].t);
-    expect(beats[beats.length - 1].id).toBe('after');
+    expect(beats[beats.length - 1].id).toBe('peer');
+    const peer = data.scenes.scenes.p1.beats!.peer;
+    for (let i = 1; i < peer.length; i++) expect(peer[i].t, peer[i].id).toBeGreaterThanOrEqual(peer[i - 1].t);
+    expect(peer[peer.length - 1].id).toBe('after');
+    // HOLD STILL is a stretch of the timeline: it stands at the doors, grips, opens, peers and withdraws, in that order
+    const at = (id: string): number => peer.find((b) => b.id === id)!.t;
+    expect(at('stand')).toBeLessThan(at('grip'));
+    expect(at('grip')).toBeLessThan(at('open'));
+    expect(at('open')).toBeLessThan(at('roll'));
+    expect(at('roll')).toBeLessThan(at('loud'));
+    expect(at('loud')).toBeLessThan(at('withdraw'));
     expect(data.cutscenes.cutscenes.p1_after.skippable).toBe(true);
   });
 });
