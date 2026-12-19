@@ -6376,11 +6376,11 @@ async function walkToWorkEdges(browser) {
     return {
       // Okoye's door (x 32.35..33.35, its leaf 0.1 behind the building line z -53.5) and window (over its riser, on the line)
       okoyeDoor: probe(32.85, -53.0, 0, -1), okoyeWindow: probe(30.0, -53.0, 0, -1),
-      // the north pawn's door (x 25.4..26.8, 0.9 back) and her street's pawn door (yaw -90 at x 6.5: z -17.6..-16.2)
+      // the north pawn's door (x 25.4..26.8, 0.9 back) and her street's check-casher's door (the same recess, yaw -90 at x 6.5: z -17.6..-16.2)
       pawnDoor: probe(26.1, -53.0, 0, -1), pawnDoorEast: probe(6.0, -16.9, 1, 0),
     };
   });
-  check('1_1b shopfronts: the colliders follow the recesses (Okoye door 0.6 = 0.5 + its leaf 0.1 back in a real frame (ART r5 #5), window 0.5 to the riser; the pawn doors 1.4)',
+  check('1_1b shopfronts: the colliders follow the recesses (Okoye door 0.6 = 0.5 + its leaf 0.1 back in a real frame (ART r5 #5), window 0.5 to the riser; the pawn and check-casher doors 1.4)',
     Math.abs(fronts.okoyeDoor - 0.6) < 0.03 && Math.abs(fronts.okoyeWindow - 0.5) < 0.03 && Math.abs(fronts.pawnDoor - 1.4) < 0.03 && Math.abs(fronts.pawnDoorEast - 1.4) < 0.03, JSON.stringify(fronts));
   // footways: the clear width across every footway (box to box, no body margin) never under 1.5 m
   const ways = await page.evaluate(() => {
@@ -9385,7 +9385,7 @@ async function stayBrightStareAndOneRecheck(browser) {
 
 async function walkToWorkSpawnAndHopscotch(browser) {
   // 1.1b: the spawn looks down the street (W walks freely), the hopscotch is half under a puddle,
-  // and the block carries two laundry fronts, not five
+  // and no business stands twice on the block (Phase 8: the streets were one block repeated)
   const page = await newPage(browser, '1_1b-spawn');
   await page.goto(`${BASE}?debug=1&autostart=1&scene=1_1b`);
   await until(page, () => {
@@ -9399,11 +9399,16 @@ async function walkToWorkSpawnAndHopscotch(browser) {
   const data = await page.evaluate(() => {
     const rows = window.__game.data.sets.sets.main_street.placements;
     return {
-      laundries: rows.filter((r) => /shopfront_laundry/.test(r.asset)).length,
+      repeats: (() => {
+        const n = {};
+        for (const r of rows) if (/shopfront_(?!shuttered)|corner_store|okoye_repair/.test(r.asset)) n[r.asset] = (n[r.asset] ?? 0) + 1;
+        return Object.entries(n).filter(([, k]) => k > 1);
+      })(),
+      businesses: rows.filter((r) => /shopfront_(?!shuttered)/.test(r.asset)).length,
       puddle: rows.some((r) => /decal_puddle/.test(r.asset) && Math.hypot(r.pos[0] - 5.12, r.pos[2] + 25.45) < 0.3),
     };
   });
-  check('1.1b: a puddle washes over the hopscotch; two laundry fronts on the block', data.puddle && data.laundries === 2, JSON.stringify(data));
+  check('1.1b: a puddle washes over the hopscotch; no business twice on the block, a dozen or more of them', data.puddle && data.repeats.length === 0 && data.businesses >= 12, JSON.stringify(data));
   check('no console errors (1.1b spawn / hopscotch)', page.errors.length === 0, page.errors.join('\n'));
   await page.close();
 }
@@ -9535,6 +9540,7 @@ async function sceneTriangleBudget(browser) {
     const casting = await page.evaluate(() => { let n = 0; window.__game.scenes.current.scene.traverse((o) => { if (o.isLight && o.castShadow) n++; }); return n; });
     rows[id] = { graph, drawn, calls, shTris, shCalls, shLights: Math.max(shLights, casting) };
   }
+  if (process.env.SMOKE_BUDGET_LOG) console.log(`budget rows ${JSON.stringify(rows)}`);
   const shOver = Object.entries(rows).filter(([, r]) => r.shTris >= SHADOW_TRIS_MAX || r.shCalls >= SHADOW_CALLS_MAX || r.shLights > SHADOW_LIGHTS_MAX);
   check(`shadow budget: every scene's casting lights (at most ${SHADOW_LIGHTS_MAX}) draw < ${SHADOW_TRIS_MAX / 1000}k triangles and < ${SHADOW_CALLS_MAX} calls into their maps from its spawn`, shOver.length === 0, JSON.stringify(shOver));
   const over = Object.entries(rows).filter(([, r]) => r.drawn >= DRAWN_TRIS_MAX || r.graph >= GRAPH_TRIS_MAX || r.calls >= 150);

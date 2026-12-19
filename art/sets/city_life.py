@@ -36,7 +36,11 @@ import math
 import os
 import random
 import re
+import sys
 import zlib
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'props'))
+import city_fronts as cf  # noqa: E402
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 SETS = os.path.join(ROOT, 'src', 'data', 'sets.json')
@@ -66,6 +70,17 @@ FACADES = {
     'shopfront_shuttered': {'w': 8.0, 'top': 10.8, 'cols': (-2.6, 0.0, 2.6), 'floors': [(4.95, 1.7), (7.95, 1.7)], 'skip': set(), 'kit_ac': set(), 'escape': None, 'shop': 'shut'},
     'corner_store': {'w': 8.0, 'top': 10.6, 'cols': (-2.6, 0.0, 2.6), 'floors': [(4.85, 1.7), (7.85, 1.7)], 'skip': set(), 'kit_ac': set(), 'escape': None, 'shop': 'corner'},
 }
+# the named businesses and the later tenements (art/props/city_fronts.py, the kit's own numbers):
+# a business's `shop` is its key there, dressed by its own glass (only the generic shuttered front
+# takes the posters and an awning here)
+for _kind in cf.WIDTH:
+    _i = cf.facade_info(_kind)
+    FACADES[_kind] = {'w': _i['w'], 'top': _i['top'], 'cols': _i['cols'], 'floors': _i['floors'], 'skip': _i['skip'],
+                      'kit_ac': _i['kit_ac'], 'escape': _i['escape'], 'feet': _i.get('feet', (-_i['w'] / 2 + 0.6, _i['w'] / 2 - 0.6))}
+    if _i['shop']:
+        FACADES[_kind]['shop'] = 'shut' if _i['shop'] == 'shuttered_b' else _i['shop']
+# Halcyon's fitting centre is the one clean front: nothing boarded, rusted or hung on its windows
+FACADES['shopfront_halcyon']['skip'] = {(fi, x) for fi in range(len(FACADES['shopfront_halcyon']['floors'])) for x in FACADES['shopfront_halcyon']['cols']}
 # solid pieces: the radius of their footprint (m) for the clearance test
 SOLID = {'bag_pile': 1.0, 'crates': 0.75, 'mattress': 0.75, 'dumped_tv': 0.4}
 
@@ -105,7 +120,9 @@ def build(base_id, scene_ids, far_tags):
     base = data['sets'][base_id]['placements']
     walked = lines_of(scene_ids)
     solids = [(p['pos'][0], p['pos'][2], 1.6) for p in base if p['asset'][len(C):] in ('car_sedan', 'car_sedan_b', 'car_covered', 'bus_stop', 'bus_burned', 'scaffold_bay', 'tree_bare', 'road_works')]
-    solids += [(p['pos'][0], p['pos'][2], 0.8) for p in base if p['asset'][len(C):] in ('trash_can', 'bin_bags', 'hydrant', 'newsbox', 'street_lamp', 'barrier_jersey', 'barrier_crowd', 'hoarding', 'fence_chain_link', 'cone')]
+    # the kerb's furniture counts wider (1.75 m): a pile at the wall abreast of a bin at the kerb would
+    # leave less than 1.5 m of footway between them (1.1b's footway sweep)
+    solids += [(p['pos'][0], p['pos'][2], 1.75) for p in base if p['asset'][len(C):] in ('trash_can', 'bin_bags', 'hydrant', 'newsbox', 'street_lamp', 'barrier_jersey', 'barrier_crowd', 'hoarding', 'fence_chain_link', 'cone')]
     fronts = [p for p in base if p['asset'][len(C):] in FACADES]
     rows, watchers, lit = [], [], []
     count = {}
@@ -213,7 +230,7 @@ def build(base_id, scene_ids, far_tags):
                 put(p, 'posters_a' if R() < 0.5 else 'posters_b', (-0.6 if shop == 'corner' else 0.4) + (R() - 0.5) * 0.8, -0.05, 0.55 + R() * 0.25, 'life_flat')
             if shop == 'shut' and R() < 0.3 and not far:
                 put(p, 'awning', 0.0, -0.26, 2.25, 'life_wall')
-        if kind == 'tenement_b' and R() < 0.3 and not far:
+        if kind in ('tenement_b', 'tenement_b2') and R() < 0.3 and not far:
             put(p, 'meter_box', 2.45, 0, 0.9, 'life_wall')
         if far:
             continue

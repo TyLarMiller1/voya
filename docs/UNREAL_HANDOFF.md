@@ -409,10 +409,11 @@ import them into separate folders, or rename one at the source.
 
 ## City kit (1.1b, 1.3, 2.2, 2.7)
 
-`art/props/build_city_kit.py` writes 36 `SM_` pieces to `art/export/unreal/props/city/` (list and
-pivots: art/README.md "Static props"). Import as the fixtures below: Static Mesh, Combine Meshes on,
-Import Collision on (`UCX_`), sockets from `SOCKET_` empties, Uniform Scale 1.0. Five materials, one
-per atlas: `M_CityKit`, `M_CityStreet`, `M_CitySigns`, `M_CityWreck` (the burned bus `SM_Bus_Burned`;
+`art/props/build_city_kit.py` writes 62 `SM_` pieces to `art/export/unreal/props/city/` (list and
+pivots: art/README.md "Static props"; the 21 named businesses `SM_Shopfront_*` and the tenements
+`SM_Tenement_C/D/E/F/B2` are Phase 8's, from the table `art/props/city_fronts.py`). Import as the fixtures below: Static Mesh, Combine Meshes on,
+Import Collision on (`UCX_`), sockets from `SOCKET_` empties, Uniform Scale 1.0. Materials, one
+per atlas: `M_CityFronts` (T_CityFronts_D, 1024 x 512: the businesses' fascias, windows, doors, sign faces, walls and trims; opaque like M_CityKit; the lit signs at night are the scene's glow decals `shop_green` / `shop_red` / `shop_cold` in DT_Glows, an emissive decal or a small emissive card in Unreal), `M_CityKit`, `M_CityStreet`, `M_CitySigns`, `M_CityWreck` (the burned bus `SM_Bus_Burned`;
 opaque, BaseColor = texture x vertex colour AO) and `M_CityCutout` (**Masked**, opacity mask = the texture's alpha, clip 0.5, two-sided: the
 chain-link, scaffold netting, chalk and puddle decals; the web build batches it apart and cuts it in
 `ps1Material.ts` FRAG_MAP: past `CUT_NEAR` (1.2 m) its mipmapped alpha against a 4x4 screen-position

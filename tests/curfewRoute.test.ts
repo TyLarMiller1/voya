@@ -21,6 +21,9 @@ describe('curfew_route.py and sets.json', () => {
       mkdirSync(join(dir, 'art', 'sets'), { recursive: true });
       mkdirSync(join(dir, 'src', 'data'), { recursive: true });
       copyFileSync(join(ROOT, 'art', 'sets', 'curfew_route.py'), join(dir, 'art', 'sets', 'curfew_route.py'));
+      // the named fronts' table it reads (widths, windows, lit signs): pure Python, beside the kit
+      mkdirSync(join(dir, 'art', 'props'), { recursive: true });
+      copyFileSync(join(ROOT, 'art', 'props', 'city_fronts.py'), join(dir, 'art', 'props', 'city_fronts.py'));
       copyFileSync(join(ROOT, 'src', 'data', 'sets.json'), join(dir, 'src', 'data', 'sets.json'));
       const r = spawnSync(python!, ['-I', join(dir, 'art', 'sets', 'curfew_route.py')], { cwd: dir, encoding: 'utf8' });
       expect(r.status, r.stderr).toBe(0);

@@ -30,6 +30,9 @@ describe('city_life.py and sets.json', () => {
       mkdirSync(join(dir, 'art', 'sets'), { recursive: true });
       mkdirSync(join(dir, 'src', 'data'), { recursive: true });
       copyFileSync(join(ROOT, 'art', 'sets', 'city_life.py'), join(dir, 'art', 'sets', 'city_life.py'));
+      // the named fronts' table it reads (widths, windows, lit signs): pure Python, beside the kit
+      mkdirSync(join(dir, 'art', 'props'), { recursive: true });
+      copyFileSync(join(ROOT, 'art', 'props', 'city_fronts.py'), join(dir, 'art', 'props', 'city_fronts.py'));
       copyFileSync(join(ROOT, 'src', 'data', 'sets.json'), join(dir, 'src', 'data', 'sets.json'));
       copyFileSync(join(ROOT, 'src', 'data', 'scenes.json'), join(dir, 'src', 'data', 'scenes.json'));
       const r = spawnSync(python!, ['-I', join(dir, 'art', 'sets', 'city_life.py')], { cwd: dir, encoding: 'utf8' });

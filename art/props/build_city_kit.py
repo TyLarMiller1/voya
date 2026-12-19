@@ -15,6 +15,9 @@ it uses):
   M_CityShop   T_CityShop_D    (256)  Okoye's shopfront: the painted shop behind the display, the
                                       aisle through the door, the sets and radios in the window,
                                       the door's timber, kick plate and brass
+  M_CityFronts T_CityFronts_D  (1024 x 512) the named businesses and the later tenements: each
+                                      shop's fascia, window, door and sign faces, their walls and
+                                      trims (city_fronts.py the table, cityfronts_paint.py the paint)
 
 Pieces (SM_<Name>; metres, Z up, the front faces -Y):
   facades   SM_Tenement_A (8 m: raised ground floor, a five-step stoop, fire escape),
@@ -24,6 +27,15 @@ Pieces (SM_<Name>; metres, Z up, the front faces -Y):
             display window 0.85 m deep of sets and radios in front of the painted shop, a timber
             door with a glass panel and the OPEN card, the lightbox sign with its dead second R
             as emit_sign, the TV . RADIO blade sign; SOCKET_Door, SOCKET_Sign).
+            The named businesses (Phase 8: every street its own place, no shop twice), one
+            SM_Shopfront_<Name> each from city_fronts.SHOPS (8 or 6 m; the Pawn's frame and
+            collision): Pharmacy, Liquor, Checks, Halcyon (the fitting centre, the one clean
+            front), Bakery, Takeaway, Phone, Barber, Church, Cleaners, Bar, Hardware, Video,
+            Butcher, Market (Harlow's covered market), Greengrocer, Noodle (2.2's), Electronics
+            (burned), Travel, Shoes, Shuttered_B (a nameless dead front for the fog ends).
+            The later tenements from city_fronts.TENEMENTS: SM_Tenement_C (8 m painted brick),
+            _D (6 m, two storeys of stucco), _E (8 m yellow brick, two bays), _F (6 m, six
+            storeys, a fire escape), _B2 (SM_Tenement_B in blue render).
             Pivot: the middle of the frontage at pavement level (the building line); the
             building runs back +Y. Street-facing shells: front, reveals, sides when asked;
             no roof or back (never seen from the street).
@@ -48,7 +60,7 @@ Pieces (SM_<Name>; metres, Z up, the front faces -Y):
 
 Every solid piece carries UCX_<name>_NN boxes that hug what is seen; baked AO in the Col
 vertex colour. Writes (paths from the repository root):
-  art/textures/T_City{Kit,Street,Signs,Cutout,Wreck,Shop}_D.png
+  art/textures/T_City{Kit,Street,Signs,Cutout,Wreck,Shop,Fronts}_D.png
   public/assets/models/city/SM_<Name>.glb         (web build, textures embedded)
   art/export/unreal/props/city/SM_<Name>.fbx      (Unreal: UCX_, SOCKET_, emit_; FBX read back)
   art/source/SM_CityKit.blend
@@ -68,9 +80,16 @@ from mathutils import Matrix, Vector  # noqa: E402
 import propkit as pk  # noqa: E402
 from citykit_atlas import *  # noqa: E402,F401,F403
 import citykit_atlas as ca  # noqa: E402
+import city_fronts as cf  # noqa: E402
+import cityfronts_paint as cfp  # noqa: E402
 
 ROOT = ca.ROOT
-SLOT = {KIT: 'kit', STREET: 'street', SIGNS: 'signs', CUT: 'cut', WRECK: 'wreck', SHOP: 'shop'}  # noqa: F405
+# T_CityFronts_D (M_CityFronts): the businesses and the later tenements' walls (art/props/city_fronts.py,
+# painted by cityfronts_paint.py), 1024 x 512
+FRONTS = 6
+MAT_NAMES.append('M_CityFronts')  # noqa: F405
+TEX_NAMES.append('T_CityFronts_D')  # noqa: F405
+SLOT = {KIT: 'kit', STREET: 'street', SIGNS: 'signs', CUT: 'cut', WRECK: 'wreck', SHOP: 'shop', FRONTS: 'fronts'}  # noqa: F405
 
 
 # ---------------------------------------------------------------------------
@@ -209,12 +228,13 @@ class Facade:
     recessed; the wall between them is merged into vertical runs of tiled quads.
     """
 
-    def __init__(self, m, W, top, wall=None, wall_t=BRICK_T):
+    def __init__(self, m, W, top, wall=None, wall_t=BRICK_T, slot=None):
         self.m = m
         self.W = W
         self.top = top
         self.wall = wall or K_BRICK  # noqa: F405
         self.wall_t = wall_t
+        self.slot = KIT if slot is None else slot  # noqa: F405  (the atlas the wall is on: T_CityFronts_D's walls for the later fronts)
         self.holes = []   # (x0, x1, z0, z1)
         self.bands = []   # (z0, z1, region, tile): wall material by height (plinth, shopfront)
 
@@ -228,7 +248,7 @@ class Facade:
         for z0, z1, r, t, s in self.bands:
             if z0 - 1e-6 <= z < z1 - 1e-6:
                 return r, t, s
-        return self.wall, self.wall_t, KIT  # noqa: F405
+        return self.wall, self.wall_t, self.slot
 
     def build(self):
         m, W = self.m, self.W
@@ -413,8 +433,8 @@ def poster_quad(m, x, z, w, h, r, y=-0.012, tilt=0.0):
     m.qn(pts, r, (0, -1, 0), [(0, 0), (1, 0), (1, 1), (0, 1)])
 
 
-def side_walls(m, W, D, top, which=('+x', '-x'), r=None, t=BRICK_T):
-    m.use(KIT)  # noqa: F405
+def side_walls(m, W, D, top, which=('+x', '-x'), r=None, t=BRICK_T, slot=None):
+    m.use(KIT if slot is None else slot)  # noqa: F405
     r = r or K_BRICK  # noqa: F405
     if '+x' in which:
         m.trect((W / 2, 0, 0), (0, 1, 0), (0, 0, 1), 0, D, 0, top, r, t, t, n=(1, 0, 0), cell=2.5)
@@ -564,12 +584,13 @@ def tenement_a(mats, coll):
     return finish(m, name, mats, cols, coll)
 
 
-def tenement_b(mats, coll, name='SM_Tenement_B'):
-    """A narrower rendered house: three storeys, the door to one side up two steps."""
+def tenement_b(mats, coll, name='SM_Tenement_B', wall=None, posters=None, seed=61):
+    """A narrower rendered house: three storeys, the door to one side up two steps (`wall`: another render, SM_Tenement_B2)."""
     m = KMesh()
     W, D, ST = 6.0, 9.0, 3.0
     top = 0.3 + 4 * ST - 0.2
-    f = Facade(m, W, top, K_RENDER, RENDER_T)  # noqa: F405
+    wall = wall or (K_RENDER, RENDER_T, KIT)  # noqa: F405
+    f = Facade(m, W, top, wall[0], wall[1], slot=wall[2])
     f.band(0, 0.4, K_CONCRETE, CONC_T)  # noqa: F405
     cols = []
     f.hole(-2.3, -1.2, 0.34, 2.64)
@@ -583,14 +604,15 @@ def tenement_b(mats, coll, name='SM_Tenement_B'):
             window(f, x, 0.3 + fl * ST + 0.8, 1.0, 1.7, wins[k])
             k += 1
     f.build()
-    blown_render(f, 61, 4)
+    blown_render(f, seed, 4)
     cornice(m, W, top - 0.5, depth=0.3, h=0.28)
     coping(m, W, top)
     downpipe(m, -W / 2 + 0.12, top)
     ac_unit(m, -1.6, 0.3 + 2 * ST + 0.55)
-    poster_quad(m, 0.1, 1.4, 0.45, 0.68, G_P_STAY, tilt=-0.02)  # noqa: F405
-    poster_quad(m, 0.62, 1.32, 0.45, 0.68, G_P_UNITY, tilt=0.04)  # noqa: F405
-    side_walls(m, W, D, top, r=K_RENDER, t=RENDER_T)  # noqa: F405
+    pa, pb = posters or (G_P_STAY, G_P_UNITY)  # noqa: F405
+    poster_quad(m, 0.1, 1.4, 0.45, 0.68, pa, tilt=-0.02)
+    poster_quad(m, 0.62, 1.32, 0.45, 0.68, pb, tilt=0.04)
+    side_walls(m, W, D, top, r=wall[0], t=wall[1], slot=wall[2])
     cols.append(((0, D / 2, top / 2), (W, D, top)))
     return finish(m, name, mats, cols, coll)
 
@@ -761,6 +783,367 @@ def corner_store(mats, coll):
     cols.append(((0, D / 2, top / 2), (W, D, top)))
     cols.append(((-3.8, -0.06, G / 2), (0.4, 0.12, G)))
     return finish(m, name, mats, cols, coll)
+
+
+# ---------------------------------------------------------------------------
+# the businesses and the later tenements (art/props/city_fronts.py; T_CityFronts_D)
+# ---------------------------------------------------------------------------
+
+def FR(name):
+    """A T_CityFronts_D region (city_fronts.REG) in the kit's 256-unit atlas space."""
+    return cf.kit_region(cf.REG[name])
+
+
+def FR_split(name, i, n, axis=0):
+    """Part i of n of a region, cut along x (axis 0) or y."""
+    x0, y0, x1, y1 = cf.REG[name]
+    if axis == 0:
+        a = x0 + (x1 - x0) * i // n
+        b = x0 + (x1 - x0) * (i + 1) // n
+        return cf.kit_region((a, y0, b, y1))
+    a = y0 + (y1 - y0) * i // n
+    b = y0 + (y1 - y0) * (i + 1) // n
+    return cf.kit_region((x0, a, x1, b))
+
+
+WIN = {'A': K_WIN_A, 'B': K_WIN_B, 'C': K_WIN_C, 'D': K_WIN_D, 'E': K_WIN_E}  # noqa: F405
+
+
+def wall_of(key):
+    """(region, tile metres, slot) of a wall by name."""
+    if key == 'brick':
+        return K_BRICK, BRICK_T, KIT  # noqa: F405
+    if key == 'brick2':
+        return K_BRICK2, BRICK2_T, KIT  # noqa: F405
+    if key == 'render':
+        return K_RENDER, RENDER_T, KIT  # noqa: F405
+    return FR(f'tile_{key}' if not key.startswith('tile_') else key), 1.6, FRONTS
+
+
+def trim_of(key):
+    return FR(f'trim_{key}'), 1.6, FRONTS
+
+
+def door_span(layout, a, b):
+    if layout == 'left':
+        return a + 0.8, a + 2.2
+    if layout == 'centre':
+        return -0.7, 0.7
+    return b - 2.2, b - 0.8
+
+
+def spans_minus(a, b, cuts):
+    """[a, b] minus the (x0, x1) cuts, as sorted spans."""
+    out, x = [], a
+    for c0, c1 in sorted(cuts):
+        if c0 > x + 1e-6:
+            out.append((x, c0))
+        x = max(x, c1)
+    if b > x + 1e-6:
+        out.append((x, b))
+    return out
+
+
+def front_top(m, W, top, style, wall, cols_x, plaque=None):
+    """The top of a front: a cornice, a bracketed cornice, a plain band and coping, or a pediment with its date stone."""
+    if style in ('cornice', 'bracket', 'pediment'):
+        cornice(m, W, top - 0.55)
+    else:
+        m.use(KIT)  # noqa: F405
+        m.qn([V(-W / 2, -0.012, top - 0.75), V(W / 2, -0.012, top - 0.75), V(W / 2, -0.012, top - 0.55), V(-W / 2, -0.012, top - 0.55)], m.sub(K_SILL, W, 0.2), (0, -1, 0))  # noqa: F405
+    if style == 'bracket':
+        m.use(KIT)  # noqa: F405
+        for x in [-W / 2 + 0.25, *[(c + d) / 2 for c, d in zip(cols_x, cols_x[1:])], W / 2 - 0.25]:
+            m.box(V(x, -0.12, top - 0.75), (0.14, 0.24, 0.42), K_CORNICE, skip=('+y', '-z'), seed=int(x * 10) + 3)  # noqa: F405
+    coping(m, W, top)
+    if style == 'pediment':
+        pw, ph = W * 0.42, 0.9
+        r, t, slot = wall
+        m.use(slot)
+        m.box(V(0, 0.15, top + ph / 2), (pw, 0.3, ph), r, skip=('+y', '-z'), by_size=True, seed=7)
+        m.use(KIT)  # noqa: F405
+        m.box(V(0, 0.12, top + ph + 0.04), (pw + 0.06, 0.36, 0.08), K_TARROOF, skip=('+y',), seed=8)  # noqa: F405
+        if plaque:
+            m.use(FRONTS)
+            m.qn([V(-0.45, -0.012, top + 0.22), V(0.45, -0.012, top + 0.22), V(0.45, -0.012, top + 0.67), V(-0.45, -0.012, top + 0.67)], FR(plaque), (0, -1, 0), [(0, 0), (1, 0), (1, 1), (0, 1)])
+
+
+def blade(m, x, z, region, trim, out=1.0, w=0.76, h=0.76):
+    """A sign on an iron bracket out over the footway, its face on both sides (each reads right)."""
+    m.use(KIT)  # noqa: F405
+    m.tube([V(x, -0.02, z + h / 2 + 0.12), V(x, -out - 0.05, z + h / 2 + 0.12)], 0.022, 4, K_IRON, caps=True)  # noqa: F405
+    m.tube([V(x, -0.02, z - h / 2), V(x, -out * 0.6, z + h / 2 + 0.12)], 0.016, 4, K_IRON, caps=False)  # noqa: F405
+    r, _, slot = trim
+    m.use(slot)
+    m.box(V(x, -out / 2 - 0.12, z), (0.05, w, h), r, skip=('+x', '-x'), seed=int(x * 10))
+    m.use(FRONTS)
+    y0, y1 = -out / 2 - 0.12 - w / 2, -out / 2 - 0.12 + w / 2
+    for xx, n in ((x - 0.026, (-1, 0, 0)), (x + 0.026, (1, 0, 0))):
+        uv = [(0, 0), (1, 0), (1, 1), (0, 1)] if n[0] > 0 else [(1, 0), (0, 0), (0, 1), (1, 1)]
+        m.qn([V(xx, y1, z - h / 2), V(xx, y0, z - h / 2), V(xx, y0, z + h / 2), V(xx, y1, z + h / 2)], region, n, uv)
+
+
+def awning(m, x0, x1, z, region_key, depth=1.25, drop=0.5, val=0.26):
+    """A shop's striped awning out over the footway from z on the wall: the slope, its underside, the valance, the ends."""
+    x_a, y_a, x_b, y_b = cf.REG[region_key]
+    hgt = y_b - y_a
+    top_r = cf.kit_region((x_a, y_a + hgt // 4, x_b, y_b))
+    val_r = cf.kit_region((x_a, y_a, x_b, y_a + hgt // 4))
+    m.use(FRONTS)
+    a0, a1 = V(x0, -0.02, z), V(x1, -0.02, z)
+    b0, b1 = V(x0, -depth, z - drop), V(x1, -depth, z - drop)
+    m.qn([b0, b1, a1, a0], top_r, (0, -0.37, 0.93), [(0, 0), (1, 0), (1, 1), (0, 1)])
+    m.qn([a0, a1, b1, b0], top_r, (0, 0.37, -0.93), [(0, 1), (1, 1), (1, 0), (0, 0)])
+    c0, c1 = b0 + V(0, 0, -val), b1 + V(0, 0, -val)
+    m.qn([c0, c1, b1, b0], val_r, (0, -1, 0), [(0, 0), (1, 0), (1, 1), (0, 1)])
+    m.qn([b0, b1, c1, c0], val_r, (0, 1, 0), [(0, 1), (1, 1), (1, 0), (0, 0)])
+    for x, n in ((x0, (-1, 0, 0)), (x1, (1, 0, 0))):
+        m.qn([V(x, -0.02, z), V(x, -depth, z - drop), V(x, -depth, z - drop - val)], top_r, n, [(1, 1), (0, 0), (0, 0)])
+        m.qn([V(x, -depth, z - drop - val), V(x, -depth, z - drop), V(x, -0.02, z)], top_r, (-n[0], 0, 0), [(0, 0), (0, 0), (1, 1)])
+
+
+def business(mats, coll, key):
+    """
+    A business of city_fronts.SHOPS: an 8 or 6 m front under one to three storeys; pilasters, the
+    fascia (a board, or a deep lightbox) with the shop's name, the ground floor laid out by its
+    `layout`, its sign furniture, the upper windows of the kit, the top. Same frame and
+    collision rules as SM_Shopfront_Pawn (the door recess 0.9 deep with its threshold step).
+    """
+    S = cf.SHOPS[key]
+    name = S['piece']
+    m = KMesh()
+    W, D, G, n = float(S['W']), 9.0, S.get('G', 3.9), S['floors']
+    top = cf.shop_top(S)
+    wall = wall_of(S['wall'])
+    trim = trim_of(S['trim'])
+    face = wall_of(S['tiles']) if S.get('tiles') else (wall_of('clad') if S.get('clad') else trim)
+    lay = S['layout']
+    f = Facade(m, W, top, wall[0], wall[1], slot=wall[2])
+    cols = []
+    a, b = -W / 2 + 0.4, W / 2 - 0.4
+    f.hole(a, b, 0.0, G)
+    # pilasters, a concrete foot under each
+    for s in (-1, 1):
+        m.use(face[2])
+        m.box(V(s * (W / 2 - 0.2), -0.06, G / 2), (0.4, 0.12, G), face[0], skip=('+y', '-z', '+z'), seed=s)
+        m.use(KIT)  # noqa: F405
+        m.box(V(s * (W / 2 - 0.2), -0.08, 0.2), (0.48, 0.16, 0.4), K_CONCRETE, skip=('+y', '-z'), seed=s + 3)  # noqa: F405
+        cols.append(((s * (W / 2 - 0.2), -0.08, G / 2), (0.48, 0.16, G)))
+    # the fascia: a board (or a deep lightbox), the name on its face
+    fz0, fz1 = G - 1.0, G - 0.25
+    deep = 0.34 if S.get('fascia') == 'lightbox' else 0.22
+    m.use(trim[2])
+    m.box(V(0, -deep / 2, (fz0 + fz1) / 2), (W - 0.8, deep, fz1 - fz0), trim[0], skip=('+y',), seed=2)
+    m.use(FRONTS)
+    fx = W / 2 - 0.62
+    m.qn([V(-fx, -deep - 0.01, fz0 + 0.03), V(fx, -deep - 0.01, fz0 + 0.03), V(fx, -deep - 0.01, fz1 - 0.03), V(-fx, -deep - 0.01, fz1 - 0.03)], FR(f'{key}_fascia'), (0, -1, 0), [(0, 0), (1, 0), (1, 1), (0, 1)])
+    m.use(trim[2])
+    m.box(V(0, -0.04, G - 0.12), (W - 0.8, 0.08, 0.24), trim[0], skip=('+y',), seed=4)
+    zt = fz0 - 0.3   # the ground floor's openings stop here; a transom strip up to the fascia
+    if lay in ('shutter',):
+        m.use(KIT)  # noqa: F405
+        m.box(V(0, -0.12, fz0 - 0.16), (W - 0.8, 0.24, 0.32), K_IRON, skip=('+y',), seed=6)  # noqa: F405
+        m.trect((0, -0.03, 0), (1, 0, 0), (0, 0, 1), a, b, 0, fz0 - 0.32, K_SHUTTER, 3.2, 3.2, n=(0, -1, 0), cell=1.8)  # noqa: F405
+        m.use(trim[2])
+        m.trect((0, 0, 0), (1, 0, 0), (0, 0, 1), a, b, fz0 - 0.32, fz0, trim[0], 1.6, 1.6, n=(0, -1, 0))
+        # the business's own board on the shutter (TO LET, FOR LEASE, the old hours), posters and a tag
+        m.use(FRONTS)
+        bx = 1.25 if W > 7 else 0.8
+        m.qn([V(bx - 1.2, -0.045, 1.35), V(bx + 1.2, -0.045, 1.35), V(bx + 1.2, -0.045, 2.55), V(bx - 1.2, -0.045, 2.55)], FR(f'{key}_window'), (0, -1, 0), [(0, 0), (1, 0), (1, 1), (0, 1)])
+        poster_quad(m, -2.2, 1.45, 0.5, 0.75, G_P_CURFEW if key != 'travel' else G_P_STAY, y=-0.042, tilt=0.02)  # noqa: F405
+        poster_quad(m, -1.62, 1.4, 0.5, 0.75, G_P_MISSING, y=-0.042, tilt=-0.03)  # noqa: F405
+        m.use(CUT)  # noqa: F405
+        tx = -0.9 if key != 'shoes' else 2.2
+        m.qn([V(tx - 0.6, -0.046, 0.35), V(tx + 0.6, -0.046, 0.35), V(tx + 0.6, -0.046, 1.15), V(tx - 0.6, -0.046, 1.15)], cut(C_TAG), (0, -1, 0), [(0, 0), (1, 0), (1, 1), (0, 1)])  # noqa: F405
+        cols.append(((0, D / 2, top / 2), (W, D, top)))
+    elif lay == 'hall':
+        # the gateway: a deep hall through a chain-link gate, a shuttered stall bay either side
+        h0, h1 = -1.6, 1.6
+        HD = 2.6
+        m.use(FRONTS)
+        m.qn([V(h0, HD, 0), V(h1, HD, 0), V(h1, HD, zt), V(h0, HD, zt)], FR(f'{key}_window'), (0, -1, 0))
+        m.qn([V(h0, 0, 0), V(h0, HD, 0), V(h0, HD, zt), V(h0, 0, zt)], FR(f'{key}_door'), (1, 0, 0))
+        m.qn([V(h1, HD, 0), V(h1, 0, 0), V(h1, 0, zt), V(h1, HD, zt)], FR(f'{key}_door'), (-1, 0, 0))
+        m.use(KIT)  # noqa: F405
+        m.qn([V(h0, 0, zt), V(h1, 0, zt), V(h1, HD, zt), V(h0, HD, zt)], K_DARK, (0, 0, -1))  # noqa: F405
+        m.qn([V(h0, -0.1, 0.02), V(h1, -0.1, 0.02), V(h1, HD, 0.02), V(h0, HD, 0.02)], m.sub(K_STOOP, h1 - h0, HD), (0, 0, 1))  # noqa: F405
+        m.use(CUT)  # noqa: F405
+        m.trect((0, 0.04, 0), (1, 0, 0), (0, 0, 1), h0, h1, 0.0, zt, cut(C_CHAIN), 1.25, 1.25, n=(0, -1, 0))  # noqa: F405
+        m.use(KIT)  # noqa: F405
+        m.box(V(0, 0.04, zt - 0.04), (h1 - h0, 0.06, 0.08), K_IRON, skip=('+y',), seed=12)  # noqa: F405
+        for x0, x1 in ((a, -2.0), (2.0, b)):
+            m.trect((0, -0.03, 0), (1, 0, 0), (0, 0, 1), x0, x1, 0, zt, K_SHUTTER, 3.2, 3.2, n=(0, -1, 0), cell=1.8)  # noqa: F405
+        m.use(trim[2])
+        for x0, x1 in ((-2.0, h0), (h1, 2.0)):
+            m.trect((0, 0, 0), (1, 0, 0), (0, 0, 1), x0, x1, 0, zt, trim[0], 1.6, 1.6, n=(0, -1, 0))
+        m.trect((0, 0, 0), (1, 0, 0), (0, 0, 1), a, b, zt, fz0, trim[0], 1.6, 1.6, n=(0, -1, 0))
+        cols.append(((0, D / 2, top / 2), (W, D, top)))
+    else:
+        d0, d1 = door_span('right' if lay in ('half', 'burned', 'boarded') else lay, a, b)
+        if lay == 'centre':
+            wins = [(a, d0 - 0.3), (d1 + 0.3, b)]
+        elif lay == 'left':
+            wins = [(d1 + 0.4, b)]
+        else:
+            wins = [(a, d0 - 0.4)]
+        hd = 2.45
+        m.use(trim[2])
+        for x0, x1 in spans_minus(a, b, [*wins, (d0, d1)]):
+            m.trect((0, 0, 0), (1, 0, 0), (0, 0, 1), x0, x1, 0, zt, trim[0], 1.6, 1.6, n=(0, -1, 0))
+        m.trect((0, 0, 0), (1, 0, 0), (0, 0, 1), d0, d1, hd, zt, trim[0], 1.6, 1.6, n=(0, -1, 0))
+        m.trect((0, 0, 0), (1, 0, 0), (0, 0, 1), a, b, zt, fz0, trim[0], 1.6, 1.6, n=(0, -1, 0))
+        m.use(face[2])
+        for x0, x1 in wins:
+            m.trect((0, 0, 0), (1, 0, 0), (0, 0, 1), x0, x1, 0, 0.6, face[0], 1.6, 1.6, n=(0, -1, 0))
+        if lay == 'boarded':
+            # plywood over the glass and the door, flush with the front
+            m.use(FRONTS)
+            for i, (x0, x1) in enumerate(wins):
+                m.qn([V(x0, -0.02, 0.6), V(x1, -0.02, 0.6), V(x1, -0.02, zt), V(x0, -0.02, zt)], FR(f'{key}_window'), (0, -1, 0))
+            m.use(trim[2])
+            m.trect((0, 0, 0), (1, 0, 0), (0, 0, 1), d0, d1, 0, hd, trim[0], 1.6, 1.6, n=(0, -1, 0))
+            m.use(FRONTS)
+            m.qn([V(d0 + 0.05, -0.02, 0.02), V(d1 - 0.05, -0.02, 0.02), V(d1 - 0.05, -0.02, hd - 0.05), V(d0 + 0.05, -0.02, hd - 0.05)], FR(f'{key}_door'), (0, -1, 0))
+            cols.append(((0, D / 2, top / 2), (W, D, top)))
+        else:
+            for i, (x0, x1) in enumerate(wins):
+                reg = FR(f'{key}_window') if len(wins) == 1 else FR_split(f'{key}_window', i, len(wins))
+                recess(m, x0, x1, 0.6, zt, 0.12, reg, trim[0], back_slot=FRONTS, reveal_slot=trim[2])
+            recess(m, d0, d1, 0.0, hd, 0.9, FR(f'{key}_door'), trim[0], back_slot=FRONTS, reveal_slot=trim[2], div=(1, 2))
+            cx = (d0 + d1) / 2
+            sill = ((cx, 0.45, -0.065), (d1 - d0, 0.9, 0.17))
+            m.use(KIT)  # noqa: F405
+            m.box(V(*sill[0]), sill[1], {'-y': K_STOOP, '+z': K_STOOP, '+x': K_CONCRETE, '-x': K_CONCRETE, '+y': K_CONCRETE, '-z': K_CONCRETE}, skip=('+y', '-z', '+x', '-x'), seed=11)  # noqa: F405
+            if lay == 'half':
+                # the roller shutter half down over the glass, its box under the transom
+                m.use(KIT)  # noqa: F405
+                for x0, x1 in wins:
+                    m.box(V((x0 + x1) / 2, -0.1, zt - 0.12), (x1 - x0, 0.2, 0.24), K_IRON, skip=('+y',), seed=13)  # noqa: F405
+                    m.trect((0, -0.03, 0), (1, 0, 0), (0, 0, 1), x0, x1, 1.45, zt - 0.24, K_SHUTTER, 3.2, 3.2, n=(0, -1, 0), cell=1.8)  # noqa: F405
+            if lay == 'burned':
+                # soot up the front from the glass: dark fans over the transom and the fascia's foot
+                m.use(KIT)  # noqa: F405
+                for x0, x1 in wins:
+                    m.qn([V(x0, -0.013, zt), V(x1, -0.013, zt), V(x1 - 0.6, -0.013, fz0 + 0.5), V(x0 + 0.4, -0.013, fz0 + 0.5)], K_DARK, (0, -1, 0))  # noqa: F405
+            flush = [(x0, x1, 0.0) for x0, x1 in spans_minus(-W / 2, W / 2, [*wins, (d0, d1)])]
+            cols += shop_cols(W, D, top, hd, 0.9, flush, [(x0, x1, 0.6, 0.12) for x0, x1 in wins])
+            cols.append(sill)
+    # upper floors
+    xs = cf.upper_cols(int(W))
+    letters = S.get('upper', 'ABACAD')
+    k = 0
+    for fl in range(n):
+        for x in xs:
+            window(f, x, G + 0.35 + fl * 3.0 + 0.7, 1.0, 1.7, WIN[letters[k % len(letters)]])
+            k += 1
+    f.build()
+    if S['wall'] == 'render':
+        blown_render(f, sum(map(ord, key)), 3)
+    plaque = f'{key}_plaque' if any(fu[0] == 'plaque' for fu in S['furniture']) else None
+    front_top(m, W, top, S['top'], wall, xs, plaque if S['top'] == 'pediment' else None)
+    downpipe(m, -W / 2 + 0.12, top)
+    for fu in S['furniture']:
+        kind = fu[0]
+        if kind == 'blade':
+            blade(m, fu[1], fu[2], FR(f'{key}_blade'), trim)
+        elif kind == 'cross':
+            x, z = fu[1], fu[2]
+            m.use(KIT)  # noqa: F405
+            m.tube([V(x, -0.02, z + 0.5), V(x, -0.95, z + 0.5)], 0.022, 4, K_IRON, caps=True)  # noqa: F405
+            m.use(trim[2])
+            m.box(V(x, -0.62, z), (0.12, 0.72, 0.72), {'+x': FR(f'{key}_cross'), '-x': FR(f'{key}_cross'), '+y': trim[0], '-y': trim[0], '+z': trim[0], '-z': trim[0]}, by_size=False, seed=5)
+        elif kind == 'pole':
+            x, z = fu[1], fu[2]
+            m.use(FRONTS)
+            m.cyl(V(x, -0.17, z - 0.42), V(x, -0.17, z + 0.42), 0.075, 8, FR(f'{key}_pole'), caps=False)
+            m.use(KIT)  # noqa: F405
+            for zz in (z - 0.47, z + 0.47):
+                m.cyl(V(x, -0.17, zz - 0.05), V(x, -0.17, zz + 0.05), 0.09, 8, K_IRON, caps=True)  # noqa: F405
+                m.box(V(x, -0.08, zz), (0.04, 0.16, 0.04), K_IRON, skip=('+y',), seed=int(zz * 10))  # noqa: F405
+        elif kind == 'awning':
+            awning(m, fu[1], fu[2], fu[3], f'{key}_awning')
+        elif kind == 'banner':
+            x, z, w, h = fu[1:5]
+            m.use(FRONTS)
+            m.qn([V(x - w / 2, -deep - 0.02, z - h / 2), V(x + w / 2, -deep - 0.02, z - h / 2), V(x + w / 2, -deep - 0.02, z + h / 2), V(x - w / 2, -deep - 0.02, z + h / 2)], FR(f'{key}_banner'), (0, -1, 0), [(0, 0), (1, 0), (1, 1), (0, 1)])
+        elif kind == 'plaque' and S['top'] != 'pediment':
+            m.use(FRONTS)
+            z = top - 1.15
+            m.qn([V(-0.45, -0.012, z), V(0.45, -0.012, z), V(0.45, -0.012, z + 0.45), V(-0.45, -0.012, z + 0.45)], FR(f'{key}_plaque'), (0, -1, 0), [(0, 0), (1, 0), (1, 1), (0, 1)])
+        elif kind == 'ac':
+            ac_unit(m, fu[1], fu[2])
+    side_walls(m, W, D, top, r=wall[0], t=wall[1], slot=wall[2])
+    return finish(m, name, mats, cols, coll)
+
+
+def tenement_x(mats, coll, key):
+    """
+    A later tenement of city_fronts.TENEMENTS: painted brick, stucco, bays, a fire escape; two to
+    six storeys over a ground floor 0.3 m up two steps. Pivot and frame as SM_Tenement_B.
+    """
+    T = cf.TENEMENTS[key]
+    if T.get('like_b'):
+        return tenement_b(mats, coll, T['piece'], wall=wall_of(T['wall']), posters=(G_P_MISSING, G_P_CURFEW), seed=37)  # noqa: F405
+    L = cf.tenement_layout(T)
+    name = T['piece']
+    m = KMesh()
+    W, D, G, ST, top = float(T['W']), 9.0, L['G'], L['ST'], L['top']
+    wall = wall_of(T['wall'])
+    f = Facade(m, W, top, wall[0], wall[1], slot=wall[2])
+    f.band(0, 0.4, K_CONCRETE, CONC_T)  # noqa: F405
+    cols = []
+    if T['door'] == 'centre':
+        d0, d1 = -0.6, 0.6
+    else:
+        d0, d1 = -W / 2 + 0.7, -W / 2 + 1.8
+    dz0 = 0.34
+    f.hole(d0, d1, dz0, dz0 + 2.35)
+    recess(m, d0, d1, dz0, dz0 + 2.35, 0.3, K_DOOR, div=(2, 4))  # noqa: F405
+    m.use(KIT)  # noqa: F405
+    m.box(V((d0 + d1) / 2, -0.03, dz0 + 2.47), (d1 - d0 + 0.3, 0.12, 0.24), K_SILL, seed=1)  # noqa: F405
+    stoop(m, (d0 + d1) / 2, d1 - d0 + 0.3, 2, 0.17, 0.32, 0.0, cols, name)
+    letters = 'ABDAECBAAD'
+    k = 0
+    bays = (-2.3, 2.3) if T.get('bays') else ()
+    for fl, sill in enumerate(L['sills']):
+        for x in L['cols']:
+            if fl == 0 and x - 0.5 < d1 + 0.15 and x + 0.5 > d0 - 0.15:
+                continue
+            if x in bays and 1 <= fl <= 3:
+                continue
+            window(f, x, sill, 1.0, 1.7, WIN[letters[k % len(letters)]])
+            k += 1
+    f.build()
+    front_top(m, W, top, T['top'], wall, L['cols'])
+    downpipe(m, W / 2 - 0.12, top)
+    for x in bays:
+        # a bay up floors 1-3: the box out from the wall, a window on its face and a narrow one each side
+        z0, z1 = G + ST + 0.35, G + 4 * ST + 0.1
+        bw, bd = 1.9, 0.55
+        m.use(wall[2])
+        m.box(V(x, -bd / 2, (z0 + z1) / 2), (bw, bd, z1 - z0), wall[0], skip=('+y', '-z', '+z'), seed=int(x * 10))
+        m.use(KIT)  # noqa: F405
+        m.box(V(x, -bd / 2 - 0.02, z1 + 0.06), (bw + 0.12, bd + 0.08, 0.12), K_TARROOF, skip=('+y',), seed=21)  # noqa: F405
+        m.box(V(x, -bd / 2, z0 - 0.15), (bw, bd, 0.3), K_SILL, skip=('+y',), seed=22)  # noqa: F405
+        for fl in range(3):
+            zs = G + (fl + 1) * ST + 0.8
+            wl = WIN['ABE'[fl]]
+            m.qn([V(x - 0.55, -bd - 0.01, zs), V(x + 0.55, -bd - 0.01, zs), V(x + 0.55, -bd - 0.01, zs + 1.6), V(x - 0.55, -bd - 0.01, zs + 1.6)], wl, (0, -1, 0))
+            for s in (-1, 1):
+                xx = x + s * (bw / 2 + 0.01)
+                m.qn([V(xx, -0.08, zs), V(xx, -bd + 0.08, zs), V(xx, -bd + 0.08, zs + 1.6), V(xx, -0.08, zs + 1.6)], wl, (s, 0, 0), [(0.3, 0), (0.7, 0), (0.7, 1), (0.3, 1)] if s > 0 else [(0.7, 0), (0.3, 0), (0.3, 1), (0.7, 1)])
+            m.box(V(x, -bd - 0.04, zs - 0.04), (1.3, 0.1, 0.08), K_SILL, skip=('+y',), seed=fl)  # noqa: F405
+    if T.get('escape'):
+        fire_escape(m, -2.9, 0.4, [G + ST * i for i in range(1, min(5, T['floors'] + 1))], -2.3)
+    if key == 'tenement_c':
+        ac_unit(m, 2.6, G + 2 * ST + 0.5)
+        poster_quad(m, 1.5, 1.5, 0.45, 0.68, G_P_UNITY, tilt=0.03)  # noqa: F405
+    if key == 'tenement_d':
+        poster_quad(m, 1.6, 1.45, 0.45, 0.68, G_P_STAY, tilt=-0.02)  # noqa: F405
+    side_walls(m, W, D, top, r=wall[0], t=wall[1], slot=wall[2])
+    cols.append(((0, D / 2, top / 2), (W, D, top)))
+    return finish(m, name, mats, cols, coll)
+
 
 
 OK_WIN_FRAME = 0.1    # the window's timber frame, front to the glazing bars' back
@@ -2176,6 +2559,8 @@ BUILDERS = [
     lambda M, C: barrier_police(M, C),
     lambda M, C: lot_wall(M, C),
     lambda M, C: floodlight(M, C),
+    *[(lambda k: (lambda M, C: business(M, C, k)))(k) for k in cf.SHOPS],
+    *[(lambda k: (lambda M, C: tenement_x(M, C, k)))(k) for k in cf.TENEMENTS],
 ]
 
 # AO bake settings by piece: (distance, strength, lift)
@@ -2218,7 +2603,8 @@ def main():
             ca.paint_signs(os.path.join(ROOT, 'art/textures/T_CitySigns_D.png')),
             ca.paint_cutout(os.path.join(ROOT, 'art/textures/T_CityCutout_D.png')),
             ca.paint_wreck(os.path.join(ROOT, 'art/textures/T_CityWreck_D.png')),
-            ca.paint_shop(os.path.join(ROOT, 'art/textures/T_CityShop_D.png'))]
+            ca.paint_shop(os.path.join(ROOT, 'art/textures/T_CityShop_D.png')),
+            cfp.paint_fronts(os.path.join(ROOT, 'art/textures/T_CityFronts_D.png'))]
     mats = materials(imgs)
     coll = bpy.context.scene.collection
     built = [b(mats, coll) for b in BUILDERS]
