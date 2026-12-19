@@ -5119,84 +5119,6 @@
     "Opacity": 0.8,
     "Falloff": "atlas",
     "Location": {
-      "X": -1140,
-      "Y": 662,
-      "Z": 867.5
-    },
-    "SizeCm": {
-      "X": 92,
-      "Y": 165
-    },
-    "Normal": {
-      "X": 0,
-      "Y": -1,
-      "Z": 0
-    },
-    "Up": {
-      "X": 0,
-      "Y": 0,
-      "Z": 1
-    },
-    "Brightness": 0.69,
-    "Atlas": "tex.window.watchers",
-    "AtlasGrid": {
-      "X": 4,
-      "Y": 2
-    },
-    "AtlasCell": 7,
-    "FogFloor": 0.3,
-    "Note": "someone standing at an upstairs window with their suit on (tex.window.watchers cells 0-4, 7): the screen and what it lights of them; the scene re-rolls each one's level like static"
-  },
-  {
-    "Name": "main_street_life__watchers__1",
-    "OwnerKind": "set",
-    "Owner": "main_street_life",
-    "Id": "watchers",
-    "Variant": "",
-    "Quad": 1,
-    "Color": "#c8dcff",
-    "Opacity": 0.8,
-    "Falloff": "atlas",
-    "Location": {
-      "X": -1660,
-      "Y": 662,
-      "Z": 867.5
-    },
-    "SizeCm": {
-      "X": 92,
-      "Y": 165
-    },
-    "Normal": {
-      "X": 0,
-      "Y": -1,
-      "Z": 0
-    },
-    "Up": {
-      "X": 0,
-      "Y": 0,
-      "Z": 1
-    },
-    "Brightness": 0.68,
-    "Atlas": "tex.window.watchers",
-    "AtlasGrid": {
-      "X": 4,
-      "Y": 2
-    },
-    "AtlasCell": 1,
-    "FogFloor": 0.3,
-    "Note": "someone standing at an upstairs window with their suit on (tex.window.watchers cells 0-4, 7): the screen and what it lights of them; the scene re-rolls each one's level like static"
-  },
-  {
-    "Name": "main_street_life__watchers__2",
-    "OwnerKind": "set",
-    "Owner": "main_street_life",
-    "Id": "watchers",
-    "Variant": "",
-    "Quad": 2,
-    "Color": "#c8dcff",
-    "Opacity": 0.8,
-    "Falloff": "atlas",
-    "Location": {
       "X": -260,
       "Y": 662,
       "Z": 567.5
@@ -5226,17 +5148,17 @@
     "Note": "someone standing at an upstairs window with their suit on (tex.window.watchers cells 0-4, 7): the screen and what it lights of them; the scene re-rolls each one's level like static"
   },
   {
-    "Name": "main_street_life__watchers__3",
+    "Name": "main_street_life__watchers__1",
     "OwnerKind": "set",
     "Owner": "main_street_life",
     "Id": "watchers",
     "Variant": "",
-    "Quad": 3,
+    "Quad": 1,
     "Color": "#c8dcff",
     "Opacity": 0.8,
     "Falloff": "atlas",
     "Location": {
-      "X": 2160,
+      "X": 1900,
       "Y": 662,
       "Z": 595
     },
@@ -5254,28 +5176,67 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.89,
+    "Brightness": 0.79,
     "Atlas": "tex.window.watchers",
     "AtlasGrid": {
       "X": 4,
       "Y": 2
     },
-    "AtlasCell": 0,
+    "AtlasCell": 3,
     "FogFloor": 0.3,
     "Note": "someone standing at an upstairs window with their suit on (tex.window.watchers cells 0-4, 7): the screen and what it lights of them; the scene re-rolls each one's level like static"
   },
   {
-    "Name": "main_street_life__watchers__4",
+    "Name": "main_street_life__watchers__2",
     "OwnerKind": "set",
     "Owner": "main_street_life",
     "Id": "watchers",
     "Variant": "",
-    "Quad": 4,
+    "Quad": 2,
     "Color": "#c8dcff",
     "Opacity": 0.8,
     "Falloff": "atlas",
     "Location": {
-      "X": 3650,
+      "X": 2760,
+      "Y": 662,
+      "Z": 510
+    },
+    "SizeCm": {
+      "X": 92,
+      "Y": 160
+    },
+    "Normal": {
+      "X": 0,
+      "Y": -1,
+      "Z": 0
+    },
+    "Up": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Brightness": 0.79,
+    "Atlas": "tex.window.watchers",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 2,
+    "FogFloor": 0.3,
+    "Note": "someone standing at an upstairs window with their suit on (tex.window.watchers cells 0-4, 7): the screen and what it lights of them; the scene re-rolls each one's level like static"
+  },
+  {
+    "Name": "main_street_life__watchers__3",
+    "OwnerKind": "set",
+    "Owner": "main_street_life",
+    "Id": "watchers",
+    "Variant": "",
+    "Quad": 3,
+    "Color": "#c8dcff",
+    "Opacity": 0.8,
+    "Falloff": "atlas",
+    "Location": {
+      "X": 3910,
       "Y": 662,
       "Z": 895
     },
@@ -5293,46 +5254,7 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.9,
-    "Atlas": "tex.window.watchers",
-    "AtlasGrid": {
-      "X": 4,
-      "Y": 2
-    },
-    "AtlasCell": 7,
-    "FogFloor": 0.3,
-    "Note": "someone standing at an upstairs window with their suit on (tex.window.watchers cells 0-4, 7): the screen and what it lights of them; the scene re-rolls each one's level like static"
-  },
-  {
-    "Name": "main_street_life__watchers__5",
-    "OwnerKind": "set",
-    "Owner": "main_street_life",
-    "Id": "watchers",
-    "Variant": "",
-    "Quad": 5,
-    "Color": "#c8dcff",
-    "Opacity": 0.8,
-    "Falloff": "atlas",
-    "Location": {
-      "X": -40,
-      "Y": -662,
-      "Z": 267.5
-    },
-    "SizeCm": {
-      "X": 92,
-      "Y": 165
-    },
-    "Normal": {
-      "X": 0,
-      "Y": 1,
-      "Z": 0
-    },
-    "Up": {
-      "X": 0,
-      "Y": 0,
-      "Z": 1
-    },
-    "Brightness": 0.75,
+    "Brightness": 0.99,
     "Atlas": "tex.window.watchers",
     "AtlasGrid": {
       "X": 4,
@@ -5343,58 +5265,19 @@
     "Note": "someone standing at an upstairs window with their suit on (tex.window.watchers cells 0-4, 7): the screen and what it lights of them; the scene re-rolls each one's level like static"
   },
   {
-    "Name": "main_street_life__watchers__6",
+    "Name": "main_street_life__watchers__4",
     "OwnerKind": "set",
     "Owner": "main_street_life",
     "Id": "watchers",
     "Variant": "",
-    "Quad": 6,
+    "Quad": 4,
     "Color": "#c8dcff",
     "Opacity": 0.8,
     "Falloff": "atlas",
     "Location": {
-      "X": -560,
+      "X": -300,
       "Y": -662,
-      "Z": 867.5
-    },
-    "SizeCm": {
-      "X": 92,
-      "Y": 165
-    },
-    "Normal": {
-      "X": 0,
-      "Y": 1,
-      "Z": 0
-    },
-    "Up": {
-      "X": 0,
-      "Y": 0,
-      "Z": 1
-    },
-    "Brightness": 0.77,
-    "Atlas": "tex.window.watchers",
-    "AtlasGrid": {
-      "X": 4,
-      "Y": 2
-    },
-    "AtlasCell": 7,
-    "FogFloor": 0.3,
-    "Note": "someone standing at an upstairs window with their suit on (tex.window.watchers cells 0-4, 7): the screen and what it lights of them; the scene re-rolls each one's level like static"
-  },
-  {
-    "Name": "main_street_life__watchers__7",
-    "OwnerKind": "set",
-    "Owner": "main_street_life",
-    "Id": "watchers",
-    "Variant": "",
-    "Quad": 7,
-    "Color": "#c8dcff",
-    "Opacity": 0.8,
-    "Falloff": "atlas",
-    "Location": {
-      "X": 540,
-      "Y": -662,
-      "Z": 810
+      "Z": 510
     },
     "SizeCm": {
       "X": 92,
@@ -5410,7 +5293,124 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.81,
+    "Brightness": 0.7,
+    "Atlas": "tex.window.watchers",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 0,
+    "FogFloor": 0.3,
+    "Note": "someone standing at an upstairs window with their suit on (tex.window.watchers cells 0-4, 7): the screen and what it lights of them; the scene re-rolls each one's level like static"
+  },
+  {
+    "Name": "main_street_life__watchers__5",
+    "OwnerKind": "set",
+    "Owner": "main_street_life",
+    "Id": "watchers",
+    "Variant": "",
+    "Quad": 5,
+    "Color": "#c8dcff",
+    "Opacity": 0.8,
+    "Falloff": "atlas",
+    "Location": {
+      "X": -300,
+      "Y": -662,
+      "Z": 1110
+    },
+    "SizeCm": {
+      "X": 92,
+      "Y": 160
+    },
+    "Normal": {
+      "X": 0,
+      "Y": 1,
+      "Z": 0
+    },
+    "Up": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Brightness": 0.9,
+    "Atlas": "tex.window.watchers",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 4,
+    "FogFloor": 0.3,
+    "Note": "someone standing at an upstairs window with their suit on (tex.window.watchers cells 0-4, 7): the screen and what it lights of them; the scene re-rolls each one's level like static"
+  },
+  {
+    "Name": "main_street_life__watchers__6",
+    "OwnerKind": "set",
+    "Owner": "main_street_life",
+    "Id": "watchers",
+    "Variant": "",
+    "Quad": 6,
+    "Color": "#c8dcff",
+    "Opacity": 0.8,
+    "Falloff": "atlas",
+    "Location": {
+      "X": 2740,
+      "Y": -662,
+      "Z": 1110
+    },
+    "SizeCm": {
+      "X": 92,
+      "Y": 160
+    },
+    "Normal": {
+      "X": 0,
+      "Y": 1,
+      "Z": 0
+    },
+    "Up": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Brightness": 0.7,
+    "Atlas": "tex.window.watchers",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 2,
+    "FogFloor": 0.3,
+    "Note": "someone standing at an upstairs window with their suit on (tex.window.watchers cells 0-4, 7): the screen and what it lights of them; the scene re-rolls each one's level like static"
+  },
+  {
+    "Name": "main_street_life__watchers__7",
+    "OwnerKind": "set",
+    "Owner": "main_street_life",
+    "Id": "watchers",
+    "Variant": "",
+    "Quad": 7,
+    "Color": "#c8dcff",
+    "Opacity": 0.8,
+    "Falloff": "atlas",
+    "Location": {
+      "X": 4038,
+      "Y": -1090,
+      "Z": 595
+    },
+    "SizeCm": {
+      "X": 92,
+      "Y": 160
+    },
+    "Normal": {
+      "X": 1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Up": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Brightness": 0.77,
     "Atlas": "tex.window.watchers",
     "AtlasGrid": {
       "X": 4,
@@ -5431,321 +5431,9 @@
     "Opacity": 0.8,
     "Falloff": "atlas",
     "Location": {
-      "X": 540,
-      "Y": -662,
-      "Z": 1110
-    },
-    "SizeCm": {
-      "X": 92,
-      "Y": 160
-    },
-    "Normal": {
-      "X": 0,
-      "Y": 1,
-      "Z": 0
-    },
-    "Up": {
-      "X": 0,
-      "Y": 0,
-      "Z": 1
-    },
-    "Brightness": 0.69,
-    "Atlas": "tex.window.watchers",
-    "AtlasGrid": {
-      "X": 4,
-      "Y": 2
-    },
-    "AtlasCell": 7,
-    "FogFloor": 0.3,
-    "Note": "someone standing at an upstairs window with their suit on (tex.window.watchers cells 0-4, 7): the screen and what it lights of them; the scene re-rolls each one's level like static"
-  },
-  {
-    "Name": "main_street_life__watchers__9",
-    "OwnerKind": "set",
-    "Owner": "main_street_life",
-    "Id": "watchers",
-    "Variant": "",
-    "Quad": 9,
-    "Color": "#c8dcff",
-    "Opacity": 0.8,
-    "Falloff": "atlas",
-    "Location": {
-      "X": 2740,
-      "Y": -662,
-      "Z": 510
-    },
-    "SizeCm": {
-      "X": 92,
-      "Y": 160
-    },
-    "Normal": {
-      "X": 0,
-      "Y": 1,
-      "Z": 0
-    },
-    "Up": {
-      "X": 0,
-      "Y": 0,
-      "Z": 1
-    },
-    "Brightness": 0.96,
-    "Atlas": "tex.window.watchers",
-    "AtlasGrid": {
-      "X": 4,
-      "Y": 2
-    },
-    "AtlasCell": 4,
-    "FogFloor": 0.3,
-    "Note": "someone standing at an upstairs window with their suit on (tex.window.watchers cells 0-4, 7): the screen and what it lights of them; the scene re-rolls each one's level like static"
-  },
-  {
-    "Name": "main_street_life__watchers__10",
-    "OwnerKind": "set",
-    "Owner": "main_street_life",
-    "Id": "watchers",
-    "Variant": "",
-    "Quad": 10,
-    "Color": "#c8dcff",
-    "Opacity": 0.8,
-    "Falloff": "atlas",
-    "Location": {
-      "X": 3300,
-      "Y": -662,
-      "Z": 867.5
-    },
-    "SizeCm": {
-      "X": 92,
-      "Y": 165
-    },
-    "Normal": {
-      "X": 0,
-      "Y": 1,
-      "Z": 0
-    },
-    "Up": {
-      "X": 0,
-      "Y": 0,
-      "Z": 1
-    },
-    "Brightness": 0.9,
-    "Atlas": "tex.window.watchers",
-    "AtlasGrid": {
-      "X": 4,
-      "Y": 2
-    },
-    "AtlasCell": 0,
-    "FogFloor": 0.3,
-    "Note": "someone standing at an upstairs window with their suit on (tex.window.watchers cells 0-4, 7): the screen and what it lights of them; the scene re-rolls each one's level like static"
-  },
-  {
-    "Name": "main_street_life__watchers__11",
-    "OwnerKind": "set",
-    "Owner": "main_street_life",
-    "Id": "watchers",
-    "Variant": "",
-    "Quad": 11,
-    "Color": "#c8dcff",
-    "Opacity": 0.8,
-    "Falloff": "atlas",
-    "Location": {
-      "X": 4038,
-      "Y": -1390,
-      "Z": 267.5
-    },
-    "SizeCm": {
-      "X": 92,
-      "Y": 165
-    },
-    "Normal": {
-      "X": 1,
-      "Y": 0,
-      "Z": 0
-    },
-    "Up": {
-      "X": 0,
-      "Y": 0,
-      "Z": 1
-    },
-    "Brightness": 0.77,
-    "Atlas": "tex.window.watchers",
-    "AtlasGrid": {
-      "X": 4,
-      "Y": 2
-    },
-    "AtlasCell": 4,
-    "FogFloor": 0.3,
-    "Note": "someone standing at an upstairs window with their suit on (tex.window.watchers cells 0-4, 7): the screen and what it lights of them; the scene re-rolls each one's level like static"
-  },
-  {
-    "Name": "main_street_life__watchers__12",
-    "OwnerKind": "set",
-    "Owner": "main_street_life",
-    "Id": "watchers",
-    "Variant": "",
-    "Quad": 12,
-    "Color": "#c8dcff",
-    "Opacity": 0.8,
-    "Falloff": "atlas",
-    "Location": {
-      "X": 4038,
-      "Y": -1390,
-      "Z": 867.5
-    },
-    "SizeCm": {
-      "X": 92,
-      "Y": 165
-    },
-    "Normal": {
-      "X": 1,
-      "Y": 0,
-      "Z": 0
-    },
-    "Up": {
-      "X": 0,
-      "Y": 0,
-      "Z": 1
-    },
-    "Brightness": 0.97,
-    "Atlas": "tex.window.watchers",
-    "AtlasGrid": {
-      "X": 4,
-      "Y": 2
-    },
-    "AtlasCell": 7,
-    "FogFloor": 0.3,
-    "Note": "someone standing at an upstairs window with their suit on (tex.window.watchers cells 0-4, 7): the screen and what it lights of them; the scene re-rolls each one's level like static"
-  },
-  {
-    "Name": "main_street_life__watchers__13",
-    "OwnerKind": "set",
-    "Owner": "main_street_life",
-    "Id": "watchers",
-    "Variant": "",
-    "Quad": 13,
-    "Color": "#c8dcff",
-    "Opacity": 0.8,
-    "Falloff": "atlas",
-    "Location": {
-      "X": 4038,
-      "Y": -1650,
-      "Z": 867.5
-    },
-    "SizeCm": {
-      "X": 92,
-      "Y": 165
-    },
-    "Normal": {
-      "X": 1,
-      "Y": 0,
-      "Z": 0
-    },
-    "Up": {
-      "X": 0,
-      "Y": 0,
-      "Z": 1
-    },
-    "Brightness": 0.83,
-    "Atlas": "tex.window.watchers",
-    "AtlasGrid": {
-      "X": 4,
-      "Y": 2
-    },
-    "AtlasCell": 1,
-    "FogFloor": 0.3,
-    "Note": "someone standing at an upstairs window with their suit on (tex.window.watchers cells 0-4, 7): the screen and what it lights of them; the scene re-rolls each one's level like static"
-  },
-  {
-    "Name": "main_street_life__watchers__14",
-    "OwnerKind": "set",
-    "Owner": "main_street_life",
-    "Id": "watchers",
-    "Variant": "",
-    "Quad": 14,
-    "Color": "#c8dcff",
-    "Opacity": 0.8,
-    "Falloff": "atlas",
-    "Location": {
-      "X": 4038,
-      "Y": -1910,
-      "Z": 867.5
-    },
-    "SizeCm": {
-      "X": 92,
-      "Y": 165
-    },
-    "Normal": {
-      "X": 1,
-      "Y": 0,
-      "Z": 0
-    },
-    "Up": {
-      "X": 0,
-      "Y": 0,
-      "Z": 1
-    },
-    "Brightness": 0.89,
-    "Atlas": "tex.window.watchers",
-    "AtlasGrid": {
-      "X": 4,
-      "Y": 2
-    },
-    "AtlasCell": 2,
-    "FogFloor": 0.3,
-    "Note": "someone standing at an upstairs window with their suit on (tex.window.watchers cells 0-4, 7): the screen and what it lights of them; the scene re-rolls each one's level like static"
-  },
-  {
-    "Name": "main_street_life__watchers__15",
-    "OwnerKind": "set",
-    "Owner": "main_street_life",
-    "Id": "watchers",
-    "Variant": "",
-    "Quad": 15,
-    "Color": "#c8dcff",
-    "Opacity": 0.8,
-    "Falloff": "atlas",
-    "Location": {
-      "X": 4038,
-      "Y": -2190,
-      "Z": 595
-    },
-    "SizeCm": {
-      "X": 92,
-      "Y": 160
-    },
-    "Normal": {
-      "X": 1,
-      "Y": 0,
-      "Z": 0
-    },
-    "Up": {
-      "X": 0,
-      "Y": 0,
-      "Z": 1
-    },
-    "Brightness": 0.79,
-    "Atlas": "tex.window.watchers",
-    "AtlasGrid": {
-      "X": 4,
-      "Y": 2
-    },
-    "AtlasCell": 4,
-    "FogFloor": 0.3,
-    "Note": "someone standing at an upstairs window with their suit on (tex.window.watchers cells 0-4, 7): the screen and what it lights of them; the scene re-rolls each one's level like static"
-  },
-  {
-    "Name": "main_street_life__watchers__16",
-    "OwnerKind": "set",
-    "Owner": "main_street_life",
-    "Id": "watchers",
-    "Variant": "",
-    "Quad": 16,
-    "Color": "#c8dcff",
-    "Opacity": 0.8,
-    "Falloff": "atlas",
-    "Location": {
       "X": 4038,
       "Y": 1310,
-      "Z": 595
+      "Z": 895
     },
     "SizeCm": {
       "X": 92,
@@ -5772,12 +5460,51 @@
     "Note": "someone standing at an upstairs window with their suit on (tex.window.watchers cells 0-4, 7): the screen and what it lights of them; the scene re-rolls each one's level like static"
   },
   {
-    "Name": "main_street_life__watchers__17",
+    "Name": "main_street_life__watchers__9",
     "OwnerKind": "set",
     "Owner": "main_street_life",
     "Id": "watchers",
     "Variant": "",
-    "Quad": 17,
+    "Quad": 9,
+    "Color": "#c8dcff",
+    "Opacity": 0.8,
+    "Falloff": "atlas",
+    "Location": {
+      "X": 4038,
+      "Y": 2110,
+      "Z": 810
+    },
+    "SizeCm": {
+      "X": 92,
+      "Y": 160
+    },
+    "Normal": {
+      "X": 1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Up": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Brightness": 0.85,
+    "Atlas": "tex.window.watchers",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 4,
+    "FogFloor": 0.3,
+    "Note": "someone standing at an upstairs window with their suit on (tex.window.watchers cells 0-4, 7): the screen and what it lights of them; the scene re-rolls each one's level like static"
+  },
+  {
+    "Name": "main_street_life__watchers__10",
+    "OwnerKind": "set",
+    "Owner": "main_street_life",
+    "Id": "watchers",
+    "Variant": "",
+    "Quad": 10,
     "Color": "#c8dcff",
     "Opacity": 0.8,
     "Falloff": "atlas",
@@ -5811,12 +5538,12 @@
     "Note": "someone standing at an upstairs window with their suit on (tex.window.watchers cells 0-4, 7): the screen and what it lights of them; the scene re-rolls each one's level like static"
   },
   {
-    "Name": "main_street_life__watchers__18",
+    "Name": "main_street_life__watchers__11",
     "OwnerKind": "set",
     "Owner": "main_street_life",
     "Id": "watchers",
     "Variant": "",
-    "Quad": 18,
+    "Quad": 11,
     "Color": "#c8dcff",
     "Opacity": 0.8,
     "Falloff": "atlas",
@@ -5850,12 +5577,12 @@
     "Note": "someone standing at an upstairs window with their suit on (tex.window.watchers cells 0-4, 7): the screen and what it lights of them; the scene re-rolls each one's level like static"
   },
   {
-    "Name": "main_street_life__watchers__19",
+    "Name": "main_street_life__watchers__12",
     "OwnerKind": "set",
     "Owner": "main_street_life",
     "Id": "watchers",
     "Variant": "",
-    "Quad": 19,
+    "Quad": 12,
     "Color": "#c8dcff",
     "Opacity": 0.8,
     "Falloff": "atlas",
@@ -5889,23 +5616,23 @@
     "Note": "someone standing at an upstairs window with their suit on (tex.window.watchers cells 0-4, 7): the screen and what it lights of them; the scene re-rolls each one's level like static"
   },
   {
-    "Name": "main_street_life__watchers__20",
+    "Name": "main_street_life__watchers__13",
     "OwnerKind": "set",
     "Owner": "main_street_life",
     "Id": "watchers",
     "Variant": "",
-    "Quad": 20,
+    "Quad": 13,
     "Color": "#c8dcff",
     "Opacity": 0.8,
     "Falloff": "atlas",
     "Location": {
       "X": 5362,
-      "Y": 1260,
-      "Z": 267.5
+      "Y": -1860,
+      "Z": 810
     },
     "SizeCm": {
       "X": 92,
-      "Y": 165
+      "Y": 160
     },
     "Normal": {
       "X": -1,
@@ -5917,23 +5644,62 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.76,
+    "Brightness": 0.79,
     "Atlas": "tex.window.watchers",
     "AtlasGrid": {
       "X": 4,
       "Y": 2
     },
-    "AtlasCell": 2,
+    "AtlasCell": 0,
     "FogFloor": 0.3,
     "Note": "someone standing at an upstairs window with their suit on (tex.window.watchers cells 0-4, 7): the screen and what it lights of them; the scene re-rolls each one's level like static"
   },
   {
-    "Name": "main_street_life__watchers__21",
+    "Name": "main_street_life__watchers__14",
     "OwnerKind": "set",
     "Owner": "main_street_life",
     "Id": "watchers",
     "Variant": "",
-    "Quad": 21,
+    "Quad": 14,
+    "Color": "#c8dcff",
+    "Opacity": 0.8,
+    "Falloff": "atlas",
+    "Location": {
+      "X": 5362,
+      "Y": -1600,
+      "Z": 810
+    },
+    "SizeCm": {
+      "X": 92,
+      "Y": 160
+    },
+    "Normal": {
+      "X": -1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Up": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Brightness": 0.77,
+    "Atlas": "tex.window.watchers",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 4,
+    "FogFloor": 0.3,
+    "Note": "someone standing at an upstairs window with their suit on (tex.window.watchers cells 0-4, 7): the screen and what it lights of them; the scene re-rolls each one's level like static"
+  },
+  {
+    "Name": "main_street_life__watchers__15",
+    "OwnerKind": "set",
+    "Owner": "main_street_life",
+    "Id": "watchers",
+    "Variant": "",
+    "Quad": 15,
     "Color": "#c8dcff",
     "Opacity": 0.8,
     "Falloff": "atlas",
@@ -5967,18 +5733,18 @@
     "Note": "someone standing at an upstairs window with their suit on (tex.window.watchers cells 0-4, 7): the screen and what it lights of them; the scene re-rolls each one's level like static"
   },
   {
-    "Name": "main_street_life__watchers__22",
+    "Name": "main_street_life__watchers__16",
     "OwnerKind": "set",
     "Owner": "main_street_life",
     "Id": "watchers",
     "Variant": "",
-    "Quad": 22,
+    "Quad": 16,
     "Color": "#c8dcff",
     "Opacity": 0.8,
     "Falloff": "atlas",
     "Location": {
       "X": 5362,
-      "Y": 3800,
+      "Y": 4360,
       "Z": 595
     },
     "SizeCm": {
@@ -5995,85 +5761,7 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.62,
-    "Atlas": "tex.window.watchers",
-    "AtlasGrid": {
-      "X": 4,
-      "Y": 2
-    },
-    "AtlasCell": 1,
-    "FogFloor": 0.3,
-    "Note": "someone standing at an upstairs window with their suit on (tex.window.watchers cells 0-4, 7): the screen and what it lights of them; the scene re-rolls each one's level like static"
-  },
-  {
-    "Name": "main_street_life__watchers__23",
-    "OwnerKind": "set",
-    "Owner": "main_street_life",
-    "Id": "watchers",
-    "Variant": "",
-    "Quad": 23,
-    "Color": "#c8dcff",
-    "Opacity": 0.8,
-    "Falloff": "atlas",
-    "Location": {
-      "X": 5362,
-      "Y": 4340,
-      "Z": 510
-    },
-    "SizeCm": {
-      "X": 92,
-      "Y": 160
-    },
-    "Normal": {
-      "X": -1,
-      "Y": 0,
-      "Z": 0
-    },
-    "Up": {
-      "X": 0,
-      "Y": 0,
-      "Z": 1
-    },
-    "Brightness": 0.95,
-    "Atlas": "tex.window.watchers",
-    "AtlasGrid": {
-      "X": 4,
-      "Y": 2
-    },
-    "AtlasCell": 3,
-    "FogFloor": 0.3,
-    "Note": "someone standing at an upstairs window with their suit on (tex.window.watchers cells 0-4, 7): the screen and what it lights of them; the scene re-rolls each one's level like static"
-  },
-  {
-    "Name": "main_street_life__watchers__24",
-    "OwnerKind": "set",
-    "Owner": "main_street_life",
-    "Id": "watchers",
-    "Variant": "",
-    "Quad": 24,
-    "Color": "#c8dcff",
-    "Opacity": 0.8,
-    "Falloff": "atlas",
-    "Location": {
-      "X": 5362,
-      "Y": 4640,
-      "Z": 510
-    },
-    "SizeCm": {
-      "X": 92,
-      "Y": 160
-    },
-    "Normal": {
-      "X": -1,
-      "Y": 0,
-      "Z": 0
-    },
-    "Up": {
-      "X": 0,
-      "Y": 0,
-      "Z": 1
-    },
-    "Brightness": 0.98,
+    "Brightness": 0.91,
     "Atlas": "tex.window.watchers",
     "AtlasGrid": {
       "X": 4,
@@ -6084,19 +5772,19 @@
     "Note": "someone standing at an upstairs window with their suit on (tex.window.watchers cells 0-4, 7): the screen and what it lights of them; the scene re-rolls each one's level like static"
   },
   {
-    "Name": "main_street_life__watchers__25",
+    "Name": "main_street_life__watchers__17",
     "OwnerKind": "set",
     "Owner": "main_street_life",
     "Id": "watchers",
     "Variant": "",
-    "Quad": 25,
+    "Quad": 17,
     "Color": "#c8dcff",
     "Opacity": 0.8,
     "Falloff": "atlas",
     "Location": {
-      "X": 6262,
-      "Y": 640,
-      "Z": 810
+      "X": 5362,
+      "Y": 4360,
+      "Z": 1195
     },
     "SizeCm": {
       "X": 92,
@@ -6112,7 +5800,7 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.94,
+    "Brightness": 0.77,
     "Atlas": "tex.window.watchers",
     "AtlasGrid": {
       "X": 4,
@@ -6123,19 +5811,19 @@
     "Note": "someone standing at an upstairs window with their suit on (tex.window.watchers cells 0-4, 7): the screen and what it lights of them; the scene re-rolls each one's level like static"
   },
   {
-    "Name": "main_street_life__watchers__26",
+    "Name": "main_street_life__watchers__18",
     "OwnerKind": "set",
     "Owner": "main_street_life",
     "Id": "watchers",
     "Variant": "",
-    "Quad": 26,
+    "Quad": 18,
     "Color": "#c8dcff",
     "Opacity": 0.8,
     "Falloff": "atlas",
     "Location": {
-      "X": -2560,
+      "X": -1700,
       "Y": -662,
-      "Z": 1110
+      "Z": 595
     },
     "SizeCm": {
       "X": 92,
@@ -6151,23 +5839,62 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.73,
+    "Brightness": 0.67,
     "Atlas": "tex.window.watchers",
     "AtlasGrid": {
       "X": 4,
       "Y": 2
     },
-    "AtlasCell": 2,
+    "AtlasCell": 7,
     "FogFloor": 0.3,
     "Note": "someone standing at an upstairs window with their suit on (tex.window.watchers cells 0-4, 7): the screen and what it lights of them; the scene re-rolls each one's level like static"
   },
   {
-    "Name": "main_street_life__watchers__27",
+    "Name": "main_street_life__watchers__19",
     "OwnerKind": "set",
     "Owner": "main_street_life",
     "Id": "watchers",
     "Variant": "",
-    "Quad": 27,
+    "Quad": 19,
+    "Color": "#c8dcff",
+    "Opacity": 0.8,
+    "Falloff": "atlas",
+    "Location": {
+      "X": -2260,
+      "Y": -662,
+      "Z": 810
+    },
+    "SizeCm": {
+      "X": 92,
+      "Y": 160
+    },
+    "Normal": {
+      "X": 0,
+      "Y": 1,
+      "Z": 0
+    },
+    "Up": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Brightness": 0.91,
+    "Atlas": "tex.window.watchers",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 0,
+    "FogFloor": 0.3,
+    "Note": "someone standing at an upstairs window with their suit on (tex.window.watchers cells 0-4, 7): the screen and what it lights of them; the scene re-rolls each one's level like static"
+  },
+  {
+    "Name": "main_street_life__watchers__20",
+    "OwnerKind": "set",
+    "Owner": "main_street_life",
+    "Id": "watchers",
+    "Variant": "",
+    "Quad": 20,
     "Color": "#c8dcff",
     "Opacity": 0.8,
     "Falloff": "atlas",
@@ -6201,12 +5928,12 @@
     "Note": "someone standing at an upstairs window with their suit on (tex.window.watchers cells 0-4, 7): the screen and what it lights of them; the scene re-rolls each one's level like static"
   },
   {
-    "Name": "main_street_life__watchers__28",
+    "Name": "main_street_life__watchers__21",
     "OwnerKind": "set",
     "Owner": "main_street_life",
     "Id": "watchers",
     "Variant": "",
-    "Quad": 28,
+    "Quad": 21,
     "Color": "#c8dcff",
     "Opacity": 0.8,
     "Falloff": "atlas",
@@ -6240,12 +5967,12 @@
     "Note": "someone standing at an upstairs window with their suit on (tex.window.watchers cells 0-4, 7): the screen and what it lights of them; the scene re-rolls each one's level like static"
   },
   {
-    "Name": "main_street_life__watchers__29",
+    "Name": "main_street_life__watchers__22",
     "OwnerKind": "set",
     "Owner": "main_street_life",
     "Id": "watchers",
     "Variant": "",
-    "Quad": 29,
+    "Quad": 22,
     "Color": "#c8dcff",
     "Opacity": 0.8,
     "Falloff": "atlas",
@@ -6279,12 +6006,12 @@
     "Note": "someone standing at an upstairs window with their suit on (tex.window.watchers cells 0-4, 7): the screen and what it lights of them; the scene re-rolls each one's level like static"
   },
   {
-    "Name": "main_street_life__watchers__30",
+    "Name": "main_street_life__watchers__23",
     "OwnerKind": "set",
     "Owner": "main_street_life",
     "Id": "watchers",
     "Variant": "",
-    "Quad": 30,
+    "Quad": 23,
     "Color": "#c8dcff",
     "Opacity": 0.8,
     "Falloff": "atlas",
@@ -6318,12 +6045,12 @@
     "Note": "someone standing at an upstairs window with their suit on (tex.window.watchers cells 0-4, 7): the screen and what it lights of them; the scene re-rolls each one's level like static"
   },
   {
-    "Name": "main_street_life__watchers__31",
+    "Name": "main_street_life__watchers__24",
     "OwnerKind": "set",
     "Owner": "main_street_life",
     "Id": "watchers",
     "Variant": "",
-    "Quad": 31,
+    "Quad": 24,
     "Color": "#c8dcff",
     "Opacity": 0.8,
     "Falloff": "atlas",
@@ -6357,12 +6084,12 @@
     "Note": "someone standing at an upstairs window with their suit on (tex.window.watchers cells 0-4, 7): the screen and what it lights of them; the scene re-rolls each one's level like static"
   },
   {
-    "Name": "main_street_life__watchers__32",
+    "Name": "main_street_life__watchers__25",
     "OwnerKind": "set",
     "Owner": "main_street_life",
     "Id": "watchers",
     "Variant": "",
-    "Quad": 32,
+    "Quad": 25,
     "Color": "#c8dcff",
     "Opacity": 0.8,
     "Falloff": "atlas",
@@ -6396,12 +6123,12 @@
     "Note": "someone standing at an upstairs window with their suit on (tex.window.watchers cells 0-4, 7): the screen and what it lights of them; the scene re-rolls each one's level like static"
   },
   {
-    "Name": "main_street_life__watchers__33",
+    "Name": "main_street_life__watchers__26",
     "OwnerKind": "set",
     "Owner": "main_street_life",
     "Id": "watchers",
     "Variant": "",
-    "Quad": 33,
+    "Quad": 26,
     "Color": "#c8dcff",
     "Opacity": 0.8,
     "Falloff": "atlas",
@@ -6435,12 +6162,12 @@
     "Note": "someone standing at an upstairs window with their suit on (tex.window.watchers cells 0-4, 7): the screen and what it lights of them; the scene re-rolls each one's level like static"
   },
   {
-    "Name": "main_street_life__watchers__34",
+    "Name": "main_street_life__watchers__27",
     "OwnerKind": "set",
     "Owner": "main_street_life",
     "Id": "watchers",
     "Variant": "",
-    "Quad": 34,
+    "Quad": 27,
     "Color": "#c8dcff",
     "Opacity": 0.8,
     "Falloff": "atlas",
@@ -6474,12 +6201,12 @@
     "Note": "someone standing at an upstairs window with their suit on (tex.window.watchers cells 0-4, 7): the screen and what it lights of them; the scene re-rolls each one's level like static"
   },
   {
-    "Name": "main_street_life__watchers__35",
+    "Name": "main_street_life__watchers__28",
     "OwnerKind": "set",
     "Owner": "main_street_life",
     "Id": "watchers",
     "Variant": "",
-    "Quad": 35,
+    "Quad": 28,
     "Color": "#c8dcff",
     "Opacity": 0.8,
     "Falloff": "atlas",
@@ -6513,57 +6240,18 @@
     "Note": "someone standing at an upstairs window with their suit on (tex.window.watchers cells 0-4, 7): the screen and what it lights of them; the scene re-rolls each one's level like static"
   },
   {
-    "Name": "main_street_life__watchers__36",
+    "Name": "main_street_life__watchers__29",
     "OwnerKind": "set",
     "Owner": "main_street_life",
     "Id": "watchers",
     "Variant": "",
-    "Quad": 36,
+    "Quad": 29,
     "Color": "#c8dcff",
     "Opacity": 0.8,
     "Falloff": "atlas",
     "Location": {
       "X": 5362,
-      "Y": -3800,
-      "Z": 595
-    },
-    "SizeCm": {
-      "X": 92,
-      "Y": 160
-    },
-    "Normal": {
-      "X": -1,
-      "Y": 0,
-      "Z": 0
-    },
-    "Up": {
-      "X": 0,
-      "Y": 0,
-      "Z": 1
-    },
-    "Brightness": 0.84,
-    "Atlas": "tex.window.watchers",
-    "AtlasGrid": {
-      "X": 4,
-      "Y": 2
-    },
-    "AtlasCell": 1,
-    "FogFloor": 0.3,
-    "Note": "someone standing at an upstairs window with their suit on (tex.window.watchers cells 0-4, 7): the screen and what it lights of them; the scene re-rolls each one's level like static"
-  },
-  {
-    "Name": "main_street_life__watchers__37",
-    "OwnerKind": "set",
-    "Owner": "main_street_life",
-    "Id": "watchers",
-    "Variant": "",
-    "Quad": 37,
-    "Color": "#c8dcff",
-    "Opacity": 0.8,
-    "Falloff": "atlas",
-    "Location": {
-      "X": 5362,
-      "Y": -3800,
+      "Y": -4060,
       "Z": 895
     },
     "SizeCm": {
@@ -6591,12 +6279,12 @@
     "Note": "someone standing at an upstairs window with their suit on (tex.window.watchers cells 0-4, 7): the screen and what it lights of them; the scene re-rolls each one's level like static"
   },
   {
-    "Name": "main_street_life__watchers__38",
+    "Name": "main_street_life__watchers__30",
     "OwnerKind": "set",
     "Owner": "main_street_life",
     "Id": "watchers",
     "Variant": "",
-    "Quad": 38,
+    "Quad": 30,
     "Color": "#c8dcff",
     "Opacity": 0.8,
     "Falloff": "atlas",
@@ -6630,12 +6318,12 @@
     "Note": "someone standing at an upstairs window with their suit on (tex.window.watchers cells 0-4, 7): the screen and what it lights of them; the scene re-rolls each one's level like static"
   },
   {
-    "Name": "main_street_life__watchers__39",
+    "Name": "main_street_life__watchers__31",
     "OwnerKind": "set",
     "Owner": "main_street_life",
     "Id": "watchers",
     "Variant": "",
-    "Quad": 39,
+    "Quad": 31,
     "Color": "#c8dcff",
     "Opacity": 0.8,
     "Falloff": "atlas",
@@ -6669,51 +6357,12 @@
     "Note": "someone standing at an upstairs window with their suit on (tex.window.watchers cells 0-4, 7): the screen and what it lights of them; the scene re-rolls each one's level like static"
   },
   {
-    "Name": "main_street_life__watchers__40",
+    "Name": "main_street_life__watchers__32",
     "OwnerKind": "set",
     "Owner": "main_street_life",
     "Id": "watchers",
     "Variant": "",
-    "Quad": 40,
-    "Color": "#c8dcff",
-    "Opacity": 0.8,
-    "Falloff": "atlas",
-    "Location": {
-      "X": 4038,
-      "Y": -4110,
-      "Z": 595
-    },
-    "SizeCm": {
-      "X": 92,
-      "Y": 160
-    },
-    "Normal": {
-      "X": 1,
-      "Y": 0,
-      "Z": 0
-    },
-    "Up": {
-      "X": 0,
-      "Y": 0,
-      "Z": 1
-    },
-    "Brightness": 0.66,
-    "Atlas": "tex.window.watchers",
-    "AtlasGrid": {
-      "X": 4,
-      "Y": 2
-    },
-    "AtlasCell": 7,
-    "FogFloor": 0.3,
-    "Note": "someone standing at an upstairs window with their suit on (tex.window.watchers cells 0-4, 7): the screen and what it lights of them; the scene re-rolls each one's level like static"
-  },
-  {
-    "Name": "main_street_life__watchers__41",
-    "OwnerKind": "set",
-    "Owner": "main_street_life",
-    "Id": "watchers",
-    "Variant": "",
-    "Quad": 41,
+    "Quad": 32,
     "Color": "#c8dcff",
     "Opacity": 0.8,
     "Falloff": "atlas",
@@ -6747,97 +6396,175 @@
     "Note": "someone standing at an upstairs window with their suit on (tex.window.watchers cells 0-4, 7): the screen and what it lights of them; the scene re-rolls each one's level like static"
   },
   {
-    "Name": "main_street_life__watchers__42",
+    "Name": "main_street_life__watchers__33",
     "OwnerKind": "set",
     "Owner": "main_street_life",
     "Id": "watchers",
     "Variant": "",
-    "Quad": 42,
-    "Color": "#c8dcff",
-    "Opacity": 0.8,
-    "Falloff": "atlas",
-    "Location": {
-      "X": 4090,
-      "Y": -4462,
-      "Z": 795
-    },
-    "SizeCm": {
-      "X": 92,
-      "Y": 160
-    },
-    "Normal": {
-      "X": 0,
-      "Y": 1,
-      "Z": 0
-    },
-    "Up": {
-      "X": 0,
-      "Y": 0,
-      "Z": 1
-    },
-    "Brightness": 0.93,
-    "Atlas": "tex.window.watchers",
-    "AtlasGrid": {
-      "X": 4,
-      "Y": 2
-    },
-    "AtlasCell": 3,
-    "FogFloor": 0.3,
-    "Note": "someone standing at an upstairs window with their suit on (tex.window.watchers cells 0-4, 7): the screen and what it lights of them; the scene re-rolls each one's level like static"
-  },
-  {
-    "Name": "main_street_life__watchers__43",
-    "OwnerKind": "set",
-    "Owner": "main_street_life",
-    "Id": "watchers",
-    "Variant": "",
-    "Quad": 43,
-    "Color": "#c8dcff",
-    "Opacity": 0.8,
-    "Falloff": "atlas",
-    "Location": {
-      "X": 4390,
-      "Y": -4462,
-      "Z": 1095
-    },
-    "SizeCm": {
-      "X": 92,
-      "Y": 160
-    },
-    "Normal": {
-      "X": 0,
-      "Y": 1,
-      "Z": 0
-    },
-    "Up": {
-      "X": 0,
-      "Y": 0,
-      "Z": 1
-    },
-    "Brightness": 0.72,
-    "Atlas": "tex.window.watchers",
-    "AtlasGrid": {
-      "X": 4,
-      "Y": 2
-    },
-    "AtlasCell": 7,
-    "FogFloor": 0.3,
-    "Note": "someone standing at an upstairs window with their suit on (tex.window.watchers cells 0-4, 7): the screen and what it lights of them; the scene re-rolls each one's level like static"
-  },
-  {
-    "Name": "main_street_life__watchers__44",
-    "OwnerKind": "set",
-    "Owner": "main_street_life",
-    "Id": "watchers",
-    "Variant": "",
-    "Quad": 44,
+    "Quad": 33,
     "Color": "#c8dcff",
     "Opacity": 0.8,
     "Falloff": "atlas",
     "Location": {
       "X": 5362,
-      "Y": 5460,
+      "Y": 4940,
+      "Z": 895
+    },
+    "SizeCm": {
+      "X": 92,
+      "Y": 160
+    },
+    "Normal": {
+      "X": -1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Up": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Brightness": 0.86,
+    "Atlas": "tex.window.watchers",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 0,
+    "FogFloor": 0.3,
+    "Note": "someone standing at an upstairs window with their suit on (tex.window.watchers cells 0-4, 7): the screen and what it lights of them; the scene re-rolls each one's level like static"
+  },
+  {
+    "Name": "main_street_life__watchers__34",
+    "OwnerKind": "set",
+    "Owner": "main_street_life",
+    "Id": "watchers",
+    "Variant": "",
+    "Quad": 34,
+    "Color": "#c8dcff",
+    "Opacity": 0.8,
+    "Falloff": "atlas",
+    "Location": {
+      "X": 5362,
+      "Y": 5200,
+      "Z": 895
+    },
+    "SizeCm": {
+      "X": 92,
+      "Y": 160
+    },
+    "Normal": {
+      "X": -1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Up": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Brightness": 0.8,
+    "Atlas": "tex.window.watchers",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 4,
+    "FogFloor": 0.3,
+    "Note": "someone standing at an upstairs window with their suit on (tex.window.watchers cells 0-4, 7): the screen and what it lights of them; the scene re-rolls each one's level like static"
+  },
+  {
+    "Name": "main_street_life__watchers__35",
+    "OwnerKind": "set",
+    "Owner": "main_street_life",
+    "Id": "watchers",
+    "Variant": "",
+    "Quad": 35,
+    "Color": "#c8dcff",
+    "Opacity": 0.8,
+    "Falloff": "atlas",
+    "Location": {
+      "X": 5362,
+      "Y": 6040,
+      "Z": 510
+    },
+    "SizeCm": {
+      "X": 92,
+      "Y": 160
+    },
+    "Normal": {
+      "X": -1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Up": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Brightness": 0.76,
+    "Atlas": "tex.window.watchers",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 0,
+    "FogFloor": 0.3,
+    "Note": "someone standing at an upstairs window with their suit on (tex.window.watchers cells 0-4, 7): the screen and what it lights of them; the scene re-rolls each one's level like static"
+  },
+  {
+    "Name": "main_street_life__watchers__36",
+    "OwnerKind": "set",
+    "Owner": "main_street_life",
+    "Id": "watchers",
+    "Variant": "",
+    "Quad": 36,
+    "Color": "#c8dcff",
+    "Opacity": 0.8,
+    "Falloff": "atlas",
+    "Location": {
+      "X": 5362,
+      "Y": 6860,
       "Z": 595
+    },
+    "SizeCm": {
+      "X": 92,
+      "Y": 160
+    },
+    "Normal": {
+      "X": -1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Up": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Brightness": 0.83,
+    "Atlas": "tex.window.watchers",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 4,
+    "FogFloor": 0.3,
+    "Note": "someone standing at an upstairs window with their suit on (tex.window.watchers cells 0-4, 7): the screen and what it lights of them; the scene re-rolls each one's level like static"
+  },
+  {
+    "Name": "main_street_life__watchers__37",
+    "OwnerKind": "set",
+    "Owner": "main_street_life",
+    "Id": "watchers",
+    "Variant": "",
+    "Quad": 37,
+    "Color": "#c8dcff",
+    "Opacity": 0.8,
+    "Falloff": "atlas",
+    "Location": {
+      "X": 5362,
+      "Y": 6860,
+      "Z": 895
     },
     "SizeCm": {
       "X": 92,
@@ -6864,174 +6591,18 @@
     "Note": "someone standing at an upstairs window with their suit on (tex.window.watchers cells 0-4, 7): the screen and what it lights of them; the scene re-rolls each one's level like static"
   },
   {
-    "Name": "main_street_life__watchers__45",
+    "Name": "main_street_life__watchers__38",
     "OwnerKind": "set",
     "Owner": "main_street_life",
     "Id": "watchers",
     "Variant": "",
-    "Quad": 45,
-    "Color": "#c8dcff",
-    "Opacity": 0.8,
-    "Falloff": "atlas",
-    "Location": {
-      "X": 5362,
-      "Y": 5200,
-      "Z": 895
-    },
-    "SizeCm": {
-      "X": 92,
-      "Y": 160
-    },
-    "Normal": {
-      "X": -1,
-      "Y": 0,
-      "Z": 0
-    },
-    "Up": {
-      "X": 0,
-      "Y": 0,
-      "Z": 1
-    },
-    "Brightness": 0.96,
-    "Atlas": "tex.window.watchers",
-    "AtlasGrid": {
-      "X": 4,
-      "Y": 2
-    },
-    "AtlasCell": 4,
-    "FogFloor": 0.3,
-    "Note": "someone standing at an upstairs window with their suit on (tex.window.watchers cells 0-4, 7): the screen and what it lights of them; the scene re-rolls each one's level like static"
-  },
-  {
-    "Name": "main_street_life__watchers__46",
-    "OwnerKind": "set",
-    "Owner": "main_street_life",
-    "Id": "watchers",
-    "Variant": "",
-    "Quad": 46,
-    "Color": "#c8dcff",
-    "Opacity": 0.8,
-    "Falloff": "atlas",
-    "Location": {
-      "X": 5362,
-      "Y": 5460,
-      "Z": 895
-    },
-    "SizeCm": {
-      "X": 92,
-      "Y": 160
-    },
-    "Normal": {
-      "X": -1,
-      "Y": 0,
-      "Z": 0
-    },
-    "Up": {
-      "X": 0,
-      "Y": 0,
-      "Z": 1
-    },
-    "Brightness": 0.82,
-    "Atlas": "tex.window.watchers",
-    "AtlasGrid": {
-      "X": 4,
-      "Y": 2
-    },
-    "AtlasCell": 3,
-    "FogFloor": 0.3,
-    "Note": "someone standing at an upstairs window with their suit on (tex.window.watchers cells 0-4, 7): the screen and what it lights of them; the scene re-rolls each one's level like static"
-  },
-  {
-    "Name": "main_street_life__watchers__47",
-    "OwnerKind": "set",
-    "Owner": "main_street_life",
-    "Id": "watchers",
-    "Variant": "",
-    "Quad": 47,
-    "Color": "#c8dcff",
-    "Opacity": 0.8,
-    "Falloff": "atlas",
-    "Location": {
-      "X": 5362,
-      "Y": 6040,
-      "Z": 1110
-    },
-    "SizeCm": {
-      "X": 92,
-      "Y": 160
-    },
-    "Normal": {
-      "X": -1,
-      "Y": 0,
-      "Z": 0
-    },
-    "Up": {
-      "X": 0,
-      "Y": 0,
-      "Z": 1
-    },
-    "Brightness": 1,
-    "Atlas": "tex.window.watchers",
-    "AtlasGrid": {
-      "X": 4,
-      "Y": 2
-    },
-    "AtlasCell": 0,
-    "FogFloor": 0.3,
-    "Note": "someone standing at an upstairs window with their suit on (tex.window.watchers cells 0-4, 7): the screen and what it lights of them; the scene re-rolls each one's level like static"
-  },
-  {
-    "Name": "main_street_life__watchers__48",
-    "OwnerKind": "set",
-    "Owner": "main_street_life",
-    "Id": "watchers",
-    "Variant": "",
-    "Quad": 48,
-    "Color": "#c8dcff",
-    "Opacity": 0.8,
-    "Falloff": "atlas",
-    "Location": {
-      "X": 5362,
-      "Y": 6860,
-      "Z": 895
-    },
-    "SizeCm": {
-      "X": 92,
-      "Y": 160
-    },
-    "Normal": {
-      "X": -1,
-      "Y": 0,
-      "Z": 0
-    },
-    "Up": {
-      "X": 0,
-      "Y": 0,
-      "Z": 1
-    },
-    "Brightness": 0.8,
-    "Atlas": "tex.window.watchers",
-    "AtlasGrid": {
-      "X": 4,
-      "Y": 2
-    },
-    "AtlasCell": 7,
-    "FogFloor": 0.3,
-    "Note": "someone standing at an upstairs window with their suit on (tex.window.watchers cells 0-4, 7): the screen and what it lights of them; the scene re-rolls each one's level like static"
-  },
-  {
-    "Name": "main_street_life__watchers__49",
-    "OwnerKind": "set",
-    "Owner": "main_street_life",
-    "Id": "watchers",
-    "Variant": "",
-    "Quad": 49,
+    "Quad": 38,
     "Color": "#c8dcff",
     "Opacity": 0.8,
     "Falloff": "atlas",
     "Location": {
       "X": 4038,
-      "Y": 4610,
+      "Y": 4910,
       "Z": 510
     },
     "SizeCm": {
@@ -7048,69 +6619,30 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.83,
-    "Atlas": "tex.window.watchers",
-    "AtlasGrid": {
-      "X": 4,
-      "Y": 2
-    },
-    "AtlasCell": 1,
-    "FogFloor": 0.3,
-    "Note": "someone standing at an upstairs window with their suit on (tex.window.watchers cells 0-4, 7): the screen and what it lights of them; the scene re-rolls each one's level like static"
-  },
-  {
-    "Name": "main_street_life__watchers__50",
-    "OwnerKind": "set",
-    "Owner": "main_street_life",
-    "Id": "watchers",
-    "Variant": "",
-    "Quad": 50,
-    "Color": "#c8dcff",
-    "Opacity": 0.8,
-    "Falloff": "atlas",
-    "Location": {
-      "X": 4038,
-      "Y": 5710,
-      "Z": 595
-    },
-    "SizeCm": {
-      "X": 92,
-      "Y": 160
-    },
-    "Normal": {
-      "X": 1,
-      "Y": 0,
-      "Z": 0
-    },
-    "Up": {
-      "X": 0,
-      "Y": 0,
-      "Z": 1
-    },
     "Brightness": 0.96,
     "Atlas": "tex.window.watchers",
     "AtlasGrid": {
       "X": 4,
       "Y": 2
     },
-    "AtlasCell": 7,
+    "AtlasCell": 0,
     "FogFloor": 0.3,
     "Note": "someone standing at an upstairs window with their suit on (tex.window.watchers cells 0-4, 7): the screen and what it lights of them; the scene re-rolls each one's level like static"
   },
   {
-    "Name": "main_street_life__watchers__51",
+    "Name": "main_street_life__watchers__39",
     "OwnerKind": "set",
     "Owner": "main_street_life",
     "Id": "watchers",
     "Variant": "",
-    "Quad": 51,
+    "Quad": 39,
     "Color": "#c8dcff",
     "Opacity": 0.8,
     "Falloff": "atlas",
     "Location": {
       "X": 4038,
-      "Y": 5450,
-      "Z": 595
+      "Y": 4610,
+      "Z": 1110
     },
     "SizeCm": {
       "X": 92,
@@ -7126,62 +6658,23 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.66,
+    "Brightness": 0.71,
     "Atlas": "tex.window.watchers",
     "AtlasGrid": {
       "X": 4,
       "Y": 2
     },
-    "AtlasCell": 2,
+    "AtlasCell": 0,
     "FogFloor": 0.3,
     "Note": "someone standing at an upstairs window with their suit on (tex.window.watchers cells 0-4, 7): the screen and what it lights of them; the scene re-rolls each one's level like static"
   },
   {
-    "Name": "main_street_life__watchers__52",
+    "Name": "main_street_life__watchers__40",
     "OwnerKind": "set",
     "Owner": "main_street_life",
     "Id": "watchers",
     "Variant": "",
-    "Quad": 52,
-    "Color": "#c8dcff",
-    "Opacity": 0.8,
-    "Falloff": "atlas",
-    "Location": {
-      "X": 4038,
-      "Y": 5190,
-      "Z": 895
-    },
-    "SizeCm": {
-      "X": 92,
-      "Y": 160
-    },
-    "Normal": {
-      "X": 1,
-      "Y": 0,
-      "Z": 0
-    },
-    "Up": {
-      "X": 0,
-      "Y": 0,
-      "Z": 1
-    },
-    "Brightness": 0.83,
-    "Atlas": "tex.window.watchers",
-    "AtlasGrid": {
-      "X": 4,
-      "Y": 2
-    },
-    "AtlasCell": 7,
-    "FogFloor": 0.3,
-    "Note": "someone standing at an upstairs window with their suit on (tex.window.watchers cells 0-4, 7): the screen and what it lights of them; the scene re-rolls each one's level like static"
-  },
-  {
-    "Name": "main_street_life__watchers__53",
-    "OwnerKind": "set",
-    "Owner": "main_street_life",
-    "Id": "watchers",
-    "Variant": "",
-    "Quad": 53,
+    "Quad": 40,
     "Color": "#c8dcff",
     "Opacity": 0.8,
     "Falloff": "atlas",
@@ -7215,12 +6708,12 @@
     "Note": "someone standing at an upstairs window with their suit on (tex.window.watchers cells 0-4, 7): the screen and what it lights of them; the scene re-rolls each one's level like static"
   },
   {
-    "Name": "main_street_life__watchers__54",
+    "Name": "main_street_life__watchers__41",
     "OwnerKind": "set",
     "Owner": "main_street_life",
     "Id": "watchers",
     "Variant": "",
-    "Quad": 54,
+    "Quad": 41,
     "Color": "#c8dcff",
     "Opacity": 0.8,
     "Falloff": "atlas",
@@ -7254,12 +6747,12 @@
     "Note": "someone standing at an upstairs window with their suit on (tex.window.watchers cells 0-4, 7): the screen and what it lights of them; the scene re-rolls each one's level like static"
   },
   {
-    "Name": "main_street_life__watchers__55",
+    "Name": "main_street_life__watchers__42",
     "OwnerKind": "set",
     "Owner": "main_street_life",
     "Id": "watchers",
     "Variant": "",
-    "Quad": 55,
+    "Quad": 42,
     "Color": "#c8dcff",
     "Opacity": 0.8,
     "Falloff": "atlas",
@@ -7293,19 +6786,19 @@
     "Note": "someone standing at an upstairs window with their suit on (tex.window.watchers cells 0-4, 7): the screen and what it lights of them; the scene re-rolls each one's level like static"
   },
   {
-    "Name": "main_street_life__watchers__56",
+    "Name": "main_street_life__watchers__43",
     "OwnerKind": "set",
     "Owner": "main_street_life",
     "Id": "watchers",
     "Variant": "",
-    "Quad": 56,
+    "Quad": 43,
     "Color": "#c8dcff",
     "Opacity": 0.8,
     "Falloff": "atlas",
     "Location": {
-      "X": 4910,
+      "X": 4090,
       "Y": 6862,
-      "Z": 495
+      "Z": 580
     },
     "SizeCm": {
       "X": 92,
@@ -7321,30 +6814,30 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.8,
+    "Brightness": 0.93,
     "Atlas": "tex.window.watchers",
     "AtlasGrid": {
       "X": 4,
       "Y": 2
     },
-    "AtlasCell": 3,
+    "AtlasCell": 1,
     "FogFloor": 0.3,
     "Note": "someone standing at an upstairs window with their suit on (tex.window.watchers cells 0-4, 7): the screen and what it lights of them; the scene re-rolls each one's level like static"
   },
   {
-    "Name": "main_street_life__watchers__57",
+    "Name": "main_street_life__watchers__44",
     "OwnerKind": "set",
     "Owner": "main_street_life",
     "Id": "watchers",
     "Variant": "",
-    "Quad": 57,
+    "Quad": 44,
     "Color": "#c8dcff",
     "Opacity": 0.8,
     "Falloff": "atlas",
     "Location": {
-      "X": 4910,
+      "X": 4610,
       "Y": 6862,
-      "Z": 795
+      "Z": 880
     },
     "SizeCm": {
       "X": 92,
@@ -7360,13 +6853,13 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.75,
+    "Brightness": 0.92,
     "Atlas": "tex.window.watchers",
     "AtlasGrid": {
       "X": 4,
       "Y": 2
     },
-    "AtlasCell": 0,
+    "AtlasCell": 7,
     "FogFloor": 0.3,
     "Note": "someone standing at an upstairs window with their suit on (tex.window.watchers cells 0-4, 7): the screen and what it lights of them; the scene re-rolls each one's level like static"
   },
@@ -7420,9 +6913,9 @@
     "Opacity": 0.7,
     "Falloff": "atlas",
     "Location": {
-      "X": 3390,
-      "Y": 662,
-      "Z": 895
+      "X": 2460,
+      "Y": -662,
+      "Z": 810
     },
     "SizeCm": {
       "X": 92,
@@ -7430,7 +6923,7 @@
     },
     "Normal": {
       "X": 0,
-      "Y": -1,
+      "Y": 1,
       "Z": 0
     },
     "Up": {
@@ -7438,13 +6931,13 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.76,
+    "Brightness": 0.83,
     "Atlas": "tex.window.watchers",
     "AtlasGrid": {
       "X": 4,
       "Y": 2
     },
-    "AtlasCell": 5,
+    "AtlasCell": 6,
     "FogFloor": 0.3,
     "Note": "a room with its light on by day and a shape against it, or a set left on (cells 5, 6)"
   },
@@ -7459,17 +6952,17 @@
     "Opacity": 0.7,
     "Falloff": "atlas",
     "Location": {
-      "X": 4038,
-      "Y": -1090,
-      "Z": 810
+      "X": -1440,
+      "Y": -662,
+      "Z": 595
     },
     "SizeCm": {
       "X": 92,
       "Y": 160
     },
     "Normal": {
-      "X": 1,
-      "Y": 0,
+      "X": 0,
+      "Y": 1,
       "Z": 0
     },
     "Up": {
@@ -7477,7 +6970,7 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.88,
+    "Brightness": 0.71,
     "Atlas": "tex.window.watchers",
     "AtlasGrid": {
       "X": 4,
@@ -7498,17 +6991,17 @@
     "Opacity": 0.7,
     "Falloff": "atlas",
     "Location": {
-      "X": 4038,
-      "Y": -790,
-      "Z": 1110
+      "X": -2560,
+      "Y": -662,
+      "Z": 510
     },
     "SizeCm": {
       "X": 92,
       "Y": 160
     },
     "Normal": {
-      "X": 1,
-      "Y": 0,
+      "X": 0,
+      "Y": 1,
       "Z": 0
     },
     "Up": {
@@ -7516,13 +7009,13 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.96,
+    "Brightness": 0.65,
     "Atlas": "tex.window.watchers",
     "AtlasGrid": {
       "X": 4,
       "Y": 2
     },
-    "AtlasCell": 6,
+    "AtlasCell": 5,
     "FogFloor": 0.3,
     "Note": "a room with its light on by day and a shape against it, or a set left on (cells 5, 6)"
   },
@@ -7533,201 +7026,6 @@
     "Id": "lit_rooms",
     "Variant": "",
     "Quad": 4,
-    "Color": "#fff0e0",
-    "Opacity": 0.7,
-    "Falloff": "atlas",
-    "Location": {
-      "X": 4038,
-      "Y": 1850,
-      "Z": 567.5
-    },
-    "SizeCm": {
-      "X": 92,
-      "Y": 165
-    },
-    "Normal": {
-      "X": 1,
-      "Y": 0,
-      "Z": 0
-    },
-    "Up": {
-      "X": 0,
-      "Y": 0,
-      "Z": 1
-    },
-    "Brightness": 0.98,
-    "Atlas": "tex.window.watchers",
-    "AtlasGrid": {
-      "X": 4,
-      "Y": 2
-    },
-    "AtlasCell": 6,
-    "FogFloor": 0.3,
-    "Note": "a room with its light on by day and a shape against it, or a set left on (cells 5, 6)"
-  },
-  {
-    "Name": "main_street_life__lit_rooms__5",
-    "OwnerKind": "set",
-    "Owner": "main_street_life",
-    "Id": "lit_rooms",
-    "Variant": "",
-    "Quad": 5,
-    "Color": "#fff0e0",
-    "Opacity": 0.7,
-    "Falloff": "atlas",
-    "Location": {
-      "X": 5362,
-      "Y": -1600,
-      "Z": 867.5
-    },
-    "SizeCm": {
-      "X": 92,
-      "Y": 165
-    },
-    "Normal": {
-      "X": -1,
-      "Y": 0,
-      "Z": 0
-    },
-    "Up": {
-      "X": 0,
-      "Y": 0,
-      "Z": 1
-    },
-    "Brightness": 0.63,
-    "Atlas": "tex.window.watchers",
-    "AtlasGrid": {
-      "X": 4,
-      "Y": 2
-    },
-    "AtlasCell": 6,
-    "FogFloor": 0.3,
-    "Note": "a room with its light on by day and a shape against it, or a set left on (cells 5, 6)"
-  },
-  {
-    "Name": "main_street_life__lit_rooms__6",
-    "OwnerKind": "set",
-    "Owner": "main_street_life",
-    "Id": "lit_rooms",
-    "Variant": "",
-    "Quad": 6,
-    "Color": "#fff0e0",
-    "Opacity": 0.7,
-    "Falloff": "atlas",
-    "Location": {
-      "X": -1940,
-      "Y": 662,
-      "Z": 1110
-    },
-    "SizeCm": {
-      "X": 92,
-      "Y": 160
-    },
-    "Normal": {
-      "X": 0,
-      "Y": -1,
-      "Z": 0
-    },
-    "Up": {
-      "X": 0,
-      "Y": 0,
-      "Z": 1
-    },
-    "Brightness": 0.84,
-    "Atlas": "tex.window.watchers",
-    "AtlasGrid": {
-      "X": 4,
-      "Y": 2
-    },
-    "AtlasCell": 6,
-    "FogFloor": 0.3,
-    "Note": "a room with its light on by day and a shape against it, or a set left on (cells 5, 6)"
-  },
-  {
-    "Name": "main_street_life__lit_rooms__7",
-    "OwnerKind": "set",
-    "Owner": "main_street_life",
-    "Id": "lit_rooms",
-    "Variant": "",
-    "Quad": 7,
-    "Color": "#fff0e0",
-    "Opacity": 0.7,
-    "Falloff": "atlas",
-    "Location": {
-      "X": -1960,
-      "Y": -662,
-      "Z": 895
-    },
-    "SizeCm": {
-      "X": 92,
-      "Y": 160
-    },
-    "Normal": {
-      "X": 0,
-      "Y": 1,
-      "Z": 0
-    },
-    "Up": {
-      "X": 0,
-      "Y": 0,
-      "Z": 1
-    },
-    "Brightness": 0.66,
-    "Atlas": "tex.window.watchers",
-    "AtlasGrid": {
-      "X": 4,
-      "Y": 2
-    },
-    "AtlasCell": 5,
-    "FogFloor": 0.3,
-    "Note": "a room with its light on by day and a shape against it, or a set left on (cells 5, 6)"
-  },
-  {
-    "Name": "main_street_life__lit_rooms__8",
-    "OwnerKind": "set",
-    "Owner": "main_street_life",
-    "Id": "lit_rooms",
-    "Variant": "",
-    "Quad": 8,
-    "Color": "#fff0e0",
-    "Opacity": 0.7,
-    "Falloff": "atlas",
-    "Location": {
-      "X": -2560,
-      "Y": -662,
-      "Z": 810
-    },
-    "SizeCm": {
-      "X": 92,
-      "Y": 160
-    },
-    "Normal": {
-      "X": 0,
-      "Y": 1,
-      "Z": 0
-    },
-    "Up": {
-      "X": 0,
-      "Y": 0,
-      "Z": 1
-    },
-    "Brightness": 0.78,
-    "Atlas": "tex.window.watchers",
-    "AtlasGrid": {
-      "X": 4,
-      "Y": 2
-    },
-    "AtlasCell": 5,
-    "FogFloor": 0.3,
-    "Note": "a room with its light on by day and a shape against it, or a set left on (cells 5, 6)"
-  },
-  {
-    "Name": "main_street_life__lit_rooms__9",
-    "OwnerKind": "set",
-    "Owner": "main_street_life",
-    "Id": "lit_rooms",
-    "Variant": "",
-    "Quad": 9,
     "Color": "#fff0e0",
     "Opacity": 0.7,
     "Falloff": "atlas",
@@ -7761,90 +7059,12 @@
     "Note": "a room with its light on by day and a shape against it, or a set left on (cells 5, 6)"
   },
   {
-    "Name": "main_street_life__lit_rooms__10",
+    "Name": "main_street_life__lit_rooms__5",
     "OwnerKind": "set",
     "Owner": "main_street_life",
     "Id": "lit_rooms",
     "Variant": "",
-    "Quad": 10,
-    "Color": "#fff0e0",
-    "Opacity": 0.7,
-    "Falloff": "atlas",
-    "Location": {
-      "X": 5362,
-      "Y": -4360,
-      "Z": 810
-    },
-    "SizeCm": {
-      "X": 92,
-      "Y": 160
-    },
-    "Normal": {
-      "X": -1,
-      "Y": 0,
-      "Z": 0
-    },
-    "Up": {
-      "X": 0,
-      "Y": 0,
-      "Z": 1
-    },
-    "Brightness": 0.86,
-    "Atlas": "tex.window.watchers",
-    "AtlasGrid": {
-      "X": 4,
-      "Y": 2
-    },
-    "AtlasCell": 6,
-    "FogFloor": 0.3,
-    "Note": "a room with its light on by day and a shape against it, or a set left on (cells 5, 6)"
-  },
-  {
-    "Name": "main_street_life__lit_rooms__11",
-    "OwnerKind": "set",
-    "Owner": "main_street_life",
-    "Id": "lit_rooms",
-    "Variant": "",
-    "Quad": 11,
-    "Color": "#fff0e0",
-    "Opacity": 0.7,
-    "Falloff": "atlas",
-    "Location": {
-      "X": 5362,
-      "Y": -4660,
-      "Z": 1110
-    },
-    "SizeCm": {
-      "X": 92,
-      "Y": 160
-    },
-    "Normal": {
-      "X": -1,
-      "Y": 0,
-      "Z": 0
-    },
-    "Up": {
-      "X": 0,
-      "Y": 0,
-      "Z": 1
-    },
-    "Brightness": 0.98,
-    "Atlas": "tex.window.watchers",
-    "AtlasGrid": {
-      "X": 4,
-      "Y": 2
-    },
-    "AtlasCell": 5,
-    "FogFloor": 0.3,
-    "Note": "a room with its light on by day and a shape against it, or a set left on (cells 5, 6)"
-  },
-  {
-    "Name": "main_street_life__lit_rooms__12",
-    "OwnerKind": "set",
-    "Owner": "main_street_life",
-    "Id": "lit_rooms",
-    "Variant": "",
-    "Quad": 12,
+    "Quad": 5,
     "Color": "#fff0e0",
     "Opacity": 0.7,
     "Falloff": "atlas",
@@ -7878,51 +7098,12 @@
     "Note": "a room with its light on by day and a shape against it, or a set left on (cells 5, 6)"
   },
   {
-    "Name": "main_street_life__lit_rooms__13",
+    "Name": "main_street_life__lit_rooms__6",
     "OwnerKind": "set",
     "Owner": "main_street_life",
     "Id": "lit_rooms",
     "Variant": "",
-    "Quad": 13,
-    "Color": "#fff0e0",
-    "Opacity": 0.7,
-    "Falloff": "atlas",
-    "Location": {
-      "X": 5362,
-      "Y": 4940,
-      "Z": 895
-    },
-    "SizeCm": {
-      "X": 92,
-      "Y": 160
-    },
-    "Normal": {
-      "X": -1,
-      "Y": 0,
-      "Z": 0
-    },
-    "Up": {
-      "X": 0,
-      "Y": 0,
-      "Z": 1
-    },
-    "Brightness": 0.79,
-    "Atlas": "tex.window.watchers",
-    "AtlasGrid": {
-      "X": 4,
-      "Y": 2
-    },
-    "AtlasCell": 6,
-    "FogFloor": 0.3,
-    "Note": "a room with its light on by day and a shape against it, or a set left on (cells 5, 6)"
-  },
-  {
-    "Name": "main_street_life__lit_rooms__14",
-    "OwnerKind": "set",
-    "Owner": "main_street_life",
-    "Id": "lit_rooms",
-    "Variant": "",
-    "Quad": 14,
+    "Quad": 6,
     "Color": "#fff0e0",
     "Opacity": 0.7,
     "Falloff": "atlas",
@@ -7966,84 +7147,6 @@
     "Opacity": 0.8,
     "Falloff": "atlas",
     "Location": {
-      "X": -1140,
-      "Y": 662,
-      "Z": 867.5
-    },
-    "SizeCm": {
-      "X": 92,
-      "Y": 165
-    },
-    "Normal": {
-      "X": 0,
-      "Y": -1,
-      "Z": 0
-    },
-    "Up": {
-      "X": 0,
-      "Y": 0,
-      "Z": 1
-    },
-    "Brightness": 0.69,
-    "Atlas": "tex.window.watchers",
-    "AtlasGrid": {
-      "X": 4,
-      "Y": 2
-    },
-    "AtlasCell": 7,
-    "FogFloor": 0.3,
-    "Note": "someone standing at an upstairs window with their suit on (tex.window.watchers cells 0-4, 7): the screen and what it lights of them; the scene re-rolls each one's level like static"
-  },
-  {
-    "Name": "curfew_life__watchers__1",
-    "OwnerKind": "set",
-    "Owner": "curfew_life",
-    "Id": "watchers",
-    "Variant": "",
-    "Quad": 1,
-    "Color": "#c8dcff",
-    "Opacity": 0.8,
-    "Falloff": "atlas",
-    "Location": {
-      "X": -1660,
-      "Y": 662,
-      "Z": 867.5
-    },
-    "SizeCm": {
-      "X": 92,
-      "Y": 165
-    },
-    "Normal": {
-      "X": 0,
-      "Y": -1,
-      "Z": 0
-    },
-    "Up": {
-      "X": 0,
-      "Y": 0,
-      "Z": 1
-    },
-    "Brightness": 0.68,
-    "Atlas": "tex.window.watchers",
-    "AtlasGrid": {
-      "X": 4,
-      "Y": 2
-    },
-    "AtlasCell": 1,
-    "FogFloor": 0.3,
-    "Note": "someone standing at an upstairs window with their suit on (tex.window.watchers cells 0-4, 7): the screen and what it lights of them; the scene re-rolls each one's level like static"
-  },
-  {
-    "Name": "curfew_life__watchers__2",
-    "OwnerKind": "set",
-    "Owner": "curfew_life",
-    "Id": "watchers",
-    "Variant": "",
-    "Quad": 2,
-    "Color": "#c8dcff",
-    "Opacity": 0.8,
-    "Falloff": "atlas",
-    "Location": {
       "X": -260,
       "Y": 662,
       "Z": 567.5
@@ -8073,17 +7176,17 @@
     "Note": "someone standing at an upstairs window with their suit on (tex.window.watchers cells 0-4, 7): the screen and what it lights of them; the scene re-rolls each one's level like static"
   },
   {
-    "Name": "curfew_life__watchers__3",
+    "Name": "curfew_life__watchers__1",
     "OwnerKind": "set",
     "Owner": "curfew_life",
     "Id": "watchers",
     "Variant": "",
-    "Quad": 3,
+    "Quad": 1,
     "Color": "#c8dcff",
     "Opacity": 0.8,
     "Falloff": "atlas",
     "Location": {
-      "X": 2160,
+      "X": 1900,
       "Y": 662,
       "Z": 595
     },
@@ -8101,28 +7204,67 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.89,
+    "Brightness": 0.79,
     "Atlas": "tex.window.watchers",
     "AtlasGrid": {
       "X": 4,
       "Y": 2
     },
-    "AtlasCell": 0,
+    "AtlasCell": 3,
     "FogFloor": 0.3,
     "Note": "someone standing at an upstairs window with their suit on (tex.window.watchers cells 0-4, 7): the screen and what it lights of them; the scene re-rolls each one's level like static"
   },
   {
-    "Name": "curfew_life__watchers__4",
+    "Name": "curfew_life__watchers__2",
     "OwnerKind": "set",
     "Owner": "curfew_life",
     "Id": "watchers",
     "Variant": "",
-    "Quad": 4,
+    "Quad": 2,
     "Color": "#c8dcff",
     "Opacity": 0.8,
     "Falloff": "atlas",
     "Location": {
-      "X": 3650,
+      "X": 2760,
+      "Y": 662,
+      "Z": 510
+    },
+    "SizeCm": {
+      "X": 92,
+      "Y": 160
+    },
+    "Normal": {
+      "X": 0,
+      "Y": -1,
+      "Z": 0
+    },
+    "Up": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Brightness": 0.79,
+    "Atlas": "tex.window.watchers",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 2,
+    "FogFloor": 0.3,
+    "Note": "someone standing at an upstairs window with their suit on (tex.window.watchers cells 0-4, 7): the screen and what it lights of them; the scene re-rolls each one's level like static"
+  },
+  {
+    "Name": "curfew_life__watchers__3",
+    "OwnerKind": "set",
+    "Owner": "curfew_life",
+    "Id": "watchers",
+    "Variant": "",
+    "Quad": 3,
+    "Color": "#c8dcff",
+    "Opacity": 0.8,
+    "Falloff": "atlas",
+    "Location": {
+      "X": 3910,
       "Y": 662,
       "Z": 895
     },
@@ -8140,46 +7282,7 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.9,
-    "Atlas": "tex.window.watchers",
-    "AtlasGrid": {
-      "X": 4,
-      "Y": 2
-    },
-    "AtlasCell": 7,
-    "FogFloor": 0.3,
-    "Note": "someone standing at an upstairs window with their suit on (tex.window.watchers cells 0-4, 7): the screen and what it lights of them; the scene re-rolls each one's level like static"
-  },
-  {
-    "Name": "curfew_life__watchers__5",
-    "OwnerKind": "set",
-    "Owner": "curfew_life",
-    "Id": "watchers",
-    "Variant": "",
-    "Quad": 5,
-    "Color": "#c8dcff",
-    "Opacity": 0.8,
-    "Falloff": "atlas",
-    "Location": {
-      "X": -40,
-      "Y": -662,
-      "Z": 267.5
-    },
-    "SizeCm": {
-      "X": 92,
-      "Y": 165
-    },
-    "Normal": {
-      "X": 0,
-      "Y": 1,
-      "Z": 0
-    },
-    "Up": {
-      "X": 0,
-      "Y": 0,
-      "Z": 1
-    },
-    "Brightness": 0.75,
+    "Brightness": 0.99,
     "Atlas": "tex.window.watchers",
     "AtlasGrid": {
       "X": 4,
@@ -8190,134 +7293,17 @@
     "Note": "someone standing at an upstairs window with their suit on (tex.window.watchers cells 0-4, 7): the screen and what it lights of them; the scene re-rolls each one's level like static"
   },
   {
-    "Name": "curfew_life__watchers__6",
+    "Name": "curfew_life__watchers__4",
     "OwnerKind": "set",
     "Owner": "curfew_life",
     "Id": "watchers",
     "Variant": "",
-    "Quad": 6,
+    "Quad": 4,
     "Color": "#c8dcff",
     "Opacity": 0.8,
     "Falloff": "atlas",
     "Location": {
-      "X": -560,
-      "Y": -662,
-      "Z": 867.5
-    },
-    "SizeCm": {
-      "X": 92,
-      "Y": 165
-    },
-    "Normal": {
-      "X": 0,
-      "Y": 1,
-      "Z": 0
-    },
-    "Up": {
-      "X": 0,
-      "Y": 0,
-      "Z": 1
-    },
-    "Brightness": 0.77,
-    "Atlas": "tex.window.watchers",
-    "AtlasGrid": {
-      "X": 4,
-      "Y": 2
-    },
-    "AtlasCell": 7,
-    "FogFloor": 0.3,
-    "Note": "someone standing at an upstairs window with their suit on (tex.window.watchers cells 0-4, 7): the screen and what it lights of them; the scene re-rolls each one's level like static"
-  },
-  {
-    "Name": "curfew_life__watchers__7",
-    "OwnerKind": "set",
-    "Owner": "curfew_life",
-    "Id": "watchers",
-    "Variant": "",
-    "Quad": 7,
-    "Color": "#c8dcff",
-    "Opacity": 0.8,
-    "Falloff": "atlas",
-    "Location": {
-      "X": 540,
-      "Y": -662,
-      "Z": 810
-    },
-    "SizeCm": {
-      "X": 92,
-      "Y": 160
-    },
-    "Normal": {
-      "X": 0,
-      "Y": 1,
-      "Z": 0
-    },
-    "Up": {
-      "X": 0,
-      "Y": 0,
-      "Z": 1
-    },
-    "Brightness": 0.81,
-    "Atlas": "tex.window.watchers",
-    "AtlasGrid": {
-      "X": 4,
-      "Y": 2
-    },
-    "AtlasCell": 7,
-    "FogFloor": 0.3,
-    "Note": "someone standing at an upstairs window with their suit on (tex.window.watchers cells 0-4, 7): the screen and what it lights of them; the scene re-rolls each one's level like static"
-  },
-  {
-    "Name": "curfew_life__watchers__8",
-    "OwnerKind": "set",
-    "Owner": "curfew_life",
-    "Id": "watchers",
-    "Variant": "",
-    "Quad": 8,
-    "Color": "#c8dcff",
-    "Opacity": 0.8,
-    "Falloff": "atlas",
-    "Location": {
-      "X": 540,
-      "Y": -662,
-      "Z": 1110
-    },
-    "SizeCm": {
-      "X": 92,
-      "Y": 160
-    },
-    "Normal": {
-      "X": 0,
-      "Y": 1,
-      "Z": 0
-    },
-    "Up": {
-      "X": 0,
-      "Y": 0,
-      "Z": 1
-    },
-    "Brightness": 0.69,
-    "Atlas": "tex.window.watchers",
-    "AtlasGrid": {
-      "X": 4,
-      "Y": 2
-    },
-    "AtlasCell": 7,
-    "FogFloor": 0.3,
-    "Note": "someone standing at an upstairs window with their suit on (tex.window.watchers cells 0-4, 7): the screen and what it lights of them; the scene re-rolls each one's level like static"
-  },
-  {
-    "Name": "curfew_life__watchers__9",
-    "OwnerKind": "set",
-    "Owner": "curfew_life",
-    "Id": "watchers",
-    "Variant": "",
-    "Quad": 9,
-    "Color": "#c8dcff",
-    "Opacity": 0.8,
-    "Falloff": "atlas",
-    "Location": {
-      "X": 2740,
+      "X": -300,
       "Y": -662,
       "Z": 510
     },
@@ -8335,34 +7321,34 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.96,
+    "Brightness": 0.7,
     "Atlas": "tex.window.watchers",
     "AtlasGrid": {
       "X": 4,
       "Y": 2
     },
-    "AtlasCell": 4,
+    "AtlasCell": 0,
     "FogFloor": 0.3,
     "Note": "someone standing at an upstairs window with their suit on (tex.window.watchers cells 0-4, 7): the screen and what it lights of them; the scene re-rolls each one's level like static"
   },
   {
-    "Name": "curfew_life__watchers__10",
+    "Name": "curfew_life__watchers__5",
     "OwnerKind": "set",
     "Owner": "curfew_life",
     "Id": "watchers",
     "Variant": "",
-    "Quad": 10,
+    "Quad": 5,
     "Color": "#c8dcff",
     "Opacity": 0.8,
     "Falloff": "atlas",
     "Location": {
-      "X": 3300,
+      "X": -300,
       "Y": -662,
-      "Z": 867.5
+      "Z": 1110
     },
     "SizeCm": {
       "X": 92,
-      "Y": 165
+      "Y": 160
     },
     "Normal": {
       "X": 0,
@@ -8380,24 +7366,63 @@
       "X": 4,
       "Y": 2
     },
-    "AtlasCell": 0,
+    "AtlasCell": 4,
     "FogFloor": 0.3,
     "Note": "someone standing at an upstairs window with their suit on (tex.window.watchers cells 0-4, 7): the screen and what it lights of them; the scene re-rolls each one's level like static"
   },
   {
-    "Name": "curfew_life__watchers__11",
+    "Name": "curfew_life__watchers__6",
     "OwnerKind": "set",
     "Owner": "curfew_life",
     "Id": "watchers",
     "Variant": "",
-    "Quad": 11,
+    "Quad": 6,
+    "Color": "#c8dcff",
+    "Opacity": 0.8,
+    "Falloff": "atlas",
+    "Location": {
+      "X": 2740,
+      "Y": -662,
+      "Z": 1110
+    },
+    "SizeCm": {
+      "X": 92,
+      "Y": 160
+    },
+    "Normal": {
+      "X": 0,
+      "Y": 1,
+      "Z": 0
+    },
+    "Up": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Brightness": 0.7,
+    "Atlas": "tex.window.watchers",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 2,
+    "FogFloor": 0.3,
+    "Note": "someone standing at an upstairs window with their suit on (tex.window.watchers cells 0-4, 7): the screen and what it lights of them; the scene re-rolls each one's level like static"
+  },
+  {
+    "Name": "curfew_life__watchers__7",
+    "OwnerKind": "set",
+    "Owner": "curfew_life",
+    "Id": "watchers",
+    "Variant": "",
+    "Quad": 7,
     "Color": "#c8dcff",
     "Opacity": 0.8,
     "Falloff": "atlas",
     "Location": {
       "X": 4038,
       "Y": 1310,
-      "Z": 595
+      "Z": 895
     },
     "SizeCm": {
       "X": 92,
@@ -8424,12 +7449,51 @@
     "Note": "someone standing at an upstairs window with their suit on (tex.window.watchers cells 0-4, 7): the screen and what it lights of them; the scene re-rolls each one's level like static"
   },
   {
-    "Name": "curfew_life__watchers__12",
+    "Name": "curfew_life__watchers__8",
     "OwnerKind": "set",
     "Owner": "curfew_life",
     "Id": "watchers",
     "Variant": "",
-    "Quad": 12,
+    "Quad": 8,
+    "Color": "#c8dcff",
+    "Opacity": 0.8,
+    "Falloff": "atlas",
+    "Location": {
+      "X": 4038,
+      "Y": 2110,
+      "Z": 810
+    },
+    "SizeCm": {
+      "X": 92,
+      "Y": 160
+    },
+    "Normal": {
+      "X": 1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Up": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Brightness": 0.85,
+    "Atlas": "tex.window.watchers",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 4,
+    "FogFloor": 0.3,
+    "Note": "someone standing at an upstairs window with their suit on (tex.window.watchers cells 0-4, 7): the screen and what it lights of them; the scene re-rolls each one's level like static"
+  },
+  {
+    "Name": "curfew_life__watchers__9",
+    "OwnerKind": "set",
+    "Owner": "curfew_life",
+    "Id": "watchers",
+    "Variant": "",
+    "Quad": 9,
     "Color": "#c8dcff",
     "Opacity": 0.8,
     "Falloff": "atlas",
@@ -8463,12 +7527,12 @@
     "Note": "someone standing at an upstairs window with their suit on (tex.window.watchers cells 0-4, 7): the screen and what it lights of them; the scene re-rolls each one's level like static"
   },
   {
-    "Name": "curfew_life__watchers__13",
+    "Name": "curfew_life__watchers__10",
     "OwnerKind": "set",
     "Owner": "curfew_life",
     "Id": "watchers",
     "Variant": "",
-    "Quad": 13,
+    "Quad": 10,
     "Color": "#c8dcff",
     "Opacity": 0.8,
     "Falloff": "atlas",
@@ -8502,12 +7566,12 @@
     "Note": "someone standing at an upstairs window with their suit on (tex.window.watchers cells 0-4, 7): the screen and what it lights of them; the scene re-rolls each one's level like static"
   },
   {
-    "Name": "curfew_life__watchers__14",
+    "Name": "curfew_life__watchers__11",
     "OwnerKind": "set",
     "Owner": "curfew_life",
     "Id": "watchers",
     "Variant": "",
-    "Quad": 14,
+    "Quad": 11,
     "Color": "#c8dcff",
     "Opacity": 0.8,
     "Falloff": "atlas",
@@ -8541,51 +7605,12 @@
     "Note": "someone standing at an upstairs window with their suit on (tex.window.watchers cells 0-4, 7): the screen and what it lights of them; the scene re-rolls each one's level like static"
   },
   {
-    "Name": "curfew_life__watchers__15",
+    "Name": "curfew_life__watchers__12",
     "OwnerKind": "set",
     "Owner": "curfew_life",
     "Id": "watchers",
     "Variant": "",
-    "Quad": 15,
-    "Color": "#c8dcff",
-    "Opacity": 0.8,
-    "Falloff": "atlas",
-    "Location": {
-      "X": 5362,
-      "Y": 1260,
-      "Z": 267.5
-    },
-    "SizeCm": {
-      "X": 92,
-      "Y": 165
-    },
-    "Normal": {
-      "X": -1,
-      "Y": 0,
-      "Z": 0
-    },
-    "Up": {
-      "X": 0,
-      "Y": 0,
-      "Z": 1
-    },
-    "Brightness": 0.76,
-    "Atlas": "tex.window.watchers",
-    "AtlasGrid": {
-      "X": 4,
-      "Y": 2
-    },
-    "AtlasCell": 2,
-    "FogFloor": 0.3,
-    "Note": "someone standing at an upstairs window with their suit on (tex.window.watchers cells 0-4, 7): the screen and what it lights of them; the scene re-rolls each one's level like static"
-  },
-  {
-    "Name": "curfew_life__watchers__16",
-    "OwnerKind": "set",
-    "Owner": "curfew_life",
-    "Id": "watchers",
-    "Variant": "",
-    "Quad": 16,
+    "Quad": 12,
     "Color": "#c8dcff",
     "Opacity": 0.8,
     "Falloff": "atlas",
@@ -8619,18 +7644,18 @@
     "Note": "someone standing at an upstairs window with their suit on (tex.window.watchers cells 0-4, 7): the screen and what it lights of them; the scene re-rolls each one's level like static"
   },
   {
-    "Name": "curfew_life__watchers__17",
+    "Name": "curfew_life__watchers__13",
     "OwnerKind": "set",
     "Owner": "curfew_life",
     "Id": "watchers",
     "Variant": "",
-    "Quad": 17,
+    "Quad": 13,
     "Color": "#c8dcff",
     "Opacity": 0.8,
     "Falloff": "atlas",
     "Location": {
       "X": 5362,
-      "Y": 3800,
+      "Y": 4360,
       "Z": 595
     },
     "SizeCm": {
@@ -8647,85 +7672,7 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.62,
-    "Atlas": "tex.window.watchers",
-    "AtlasGrid": {
-      "X": 4,
-      "Y": 2
-    },
-    "AtlasCell": 1,
-    "FogFloor": 0.3,
-    "Note": "someone standing at an upstairs window with their suit on (tex.window.watchers cells 0-4, 7): the screen and what it lights of them; the scene re-rolls each one's level like static"
-  },
-  {
-    "Name": "curfew_life__watchers__18",
-    "OwnerKind": "set",
-    "Owner": "curfew_life",
-    "Id": "watchers",
-    "Variant": "",
-    "Quad": 18,
-    "Color": "#c8dcff",
-    "Opacity": 0.8,
-    "Falloff": "atlas",
-    "Location": {
-      "X": 5362,
-      "Y": 4340,
-      "Z": 510
-    },
-    "SizeCm": {
-      "X": 92,
-      "Y": 160
-    },
-    "Normal": {
-      "X": -1,
-      "Y": 0,
-      "Z": 0
-    },
-    "Up": {
-      "X": 0,
-      "Y": 0,
-      "Z": 1
-    },
-    "Brightness": 0.95,
-    "Atlas": "tex.window.watchers",
-    "AtlasGrid": {
-      "X": 4,
-      "Y": 2
-    },
-    "AtlasCell": 3,
-    "FogFloor": 0.3,
-    "Note": "someone standing at an upstairs window with their suit on (tex.window.watchers cells 0-4, 7): the screen and what it lights of them; the scene re-rolls each one's level like static"
-  },
-  {
-    "Name": "curfew_life__watchers__19",
-    "OwnerKind": "set",
-    "Owner": "curfew_life",
-    "Id": "watchers",
-    "Variant": "",
-    "Quad": 19,
-    "Color": "#c8dcff",
-    "Opacity": 0.8,
-    "Falloff": "atlas",
-    "Location": {
-      "X": 5362,
-      "Y": 4640,
-      "Z": 510
-    },
-    "SizeCm": {
-      "X": 92,
-      "Y": 160
-    },
-    "Normal": {
-      "X": -1,
-      "Y": 0,
-      "Z": 0
-    },
-    "Up": {
-      "X": 0,
-      "Y": 0,
-      "Z": 1
-    },
-    "Brightness": 0.98,
+    "Brightness": 0.91,
     "Atlas": "tex.window.watchers",
     "AtlasGrid": {
       "X": 4,
@@ -8736,12 +7683,51 @@
     "Note": "someone standing at an upstairs window with their suit on (tex.window.watchers cells 0-4, 7): the screen and what it lights of them; the scene re-rolls each one's level like static"
   },
   {
-    "Name": "curfew_life__watchers__20",
+    "Name": "curfew_life__watchers__14",
     "OwnerKind": "set",
     "Owner": "curfew_life",
     "Id": "watchers",
     "Variant": "",
-    "Quad": 20,
+    "Quad": 14,
+    "Color": "#c8dcff",
+    "Opacity": 0.8,
+    "Falloff": "atlas",
+    "Location": {
+      "X": 5362,
+      "Y": 4360,
+      "Z": 1195
+    },
+    "SizeCm": {
+      "X": 92,
+      "Y": 160
+    },
+    "Normal": {
+      "X": -1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Up": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Brightness": 0.77,
+    "Atlas": "tex.window.watchers",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 0,
+    "FogFloor": 0.3,
+    "Note": "someone standing at an upstairs window with their suit on (tex.window.watchers cells 0-4, 7): the screen and what it lights of them; the scene re-rolls each one's level like static"
+  },
+  {
+    "Name": "curfew_life__watchers__15",
+    "OwnerKind": "set",
+    "Owner": "curfew_life",
+    "Id": "watchers",
+    "Variant": "",
+    "Quad": 15,
     "Color": "#c8dcff",
     "Opacity": 0.8,
     "Falloff": "atlas",
@@ -8775,12 +7761,12 @@
     "Note": "someone standing at an upstairs window with their suit on (tex.window.watchers cells 0-4, 7): the screen and what it lights of them; the scene re-rolls each one's level like static"
   },
   {
-    "Name": "curfew_life__watchers__21",
+    "Name": "curfew_life__watchers__16",
     "OwnerKind": "set",
     "Owner": "curfew_life",
     "Id": "watchers",
     "Variant": "",
-    "Quad": 21,
+    "Quad": 16,
     "Color": "#c8dcff",
     "Opacity": 0.8,
     "Falloff": "atlas",
@@ -8814,12 +7800,12 @@
     "Note": "someone standing at an upstairs window with their suit on (tex.window.watchers cells 0-4, 7): the screen and what it lights of them; the scene re-rolls each one's level like static"
   },
   {
-    "Name": "curfew_life__watchers__22",
+    "Name": "curfew_life__watchers__17",
     "OwnerKind": "set",
     "Owner": "curfew_life",
     "Id": "watchers",
     "Variant": "",
-    "Quad": 22,
+    "Quad": 17,
     "Color": "#c8dcff",
     "Opacity": 0.8,
     "Falloff": "atlas",
@@ -8853,19 +7839,175 @@
     "Note": "someone standing at an upstairs window with their suit on (tex.window.watchers cells 0-4, 7): the screen and what it lights of them; the scene re-rolls each one's level like static"
   },
   {
-    "Name": "curfew_life__watchers__23",
+    "Name": "curfew_life__watchers__18",
     "OwnerKind": "set",
     "Owner": "curfew_life",
     "Id": "watchers",
     "Variant": "",
-    "Quad": 23,
+    "Quad": 18,
     "Color": "#c8dcff",
     "Opacity": 0.8,
     "Falloff": "atlas",
     "Location": {
       "X": 5362,
-      "Y": 5460,
+      "Y": 4940,
+      "Z": 895
+    },
+    "SizeCm": {
+      "X": 92,
+      "Y": 160
+    },
+    "Normal": {
+      "X": -1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Up": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Brightness": 0.86,
+    "Atlas": "tex.window.watchers",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 0,
+    "FogFloor": 0.3,
+    "Note": "someone standing at an upstairs window with their suit on (tex.window.watchers cells 0-4, 7): the screen and what it lights of them; the scene re-rolls each one's level like static"
+  },
+  {
+    "Name": "curfew_life__watchers__19",
+    "OwnerKind": "set",
+    "Owner": "curfew_life",
+    "Id": "watchers",
+    "Variant": "",
+    "Quad": 19,
+    "Color": "#c8dcff",
+    "Opacity": 0.8,
+    "Falloff": "atlas",
+    "Location": {
+      "X": 5362,
+      "Y": 5200,
+      "Z": 895
+    },
+    "SizeCm": {
+      "X": 92,
+      "Y": 160
+    },
+    "Normal": {
+      "X": -1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Up": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Brightness": 0.8,
+    "Atlas": "tex.window.watchers",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 4,
+    "FogFloor": 0.3,
+    "Note": "someone standing at an upstairs window with their suit on (tex.window.watchers cells 0-4, 7): the screen and what it lights of them; the scene re-rolls each one's level like static"
+  },
+  {
+    "Name": "curfew_life__watchers__20",
+    "OwnerKind": "set",
+    "Owner": "curfew_life",
+    "Id": "watchers",
+    "Variant": "",
+    "Quad": 20,
+    "Color": "#c8dcff",
+    "Opacity": 0.8,
+    "Falloff": "atlas",
+    "Location": {
+      "X": 5362,
+      "Y": 6040,
+      "Z": 510
+    },
+    "SizeCm": {
+      "X": 92,
+      "Y": 160
+    },
+    "Normal": {
+      "X": -1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Up": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Brightness": 0.76,
+    "Atlas": "tex.window.watchers",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 0,
+    "FogFloor": 0.3,
+    "Note": "someone standing at an upstairs window with their suit on (tex.window.watchers cells 0-4, 7): the screen and what it lights of them; the scene re-rolls each one's level like static"
+  },
+  {
+    "Name": "curfew_life__watchers__21",
+    "OwnerKind": "set",
+    "Owner": "curfew_life",
+    "Id": "watchers",
+    "Variant": "",
+    "Quad": 21,
+    "Color": "#c8dcff",
+    "Opacity": 0.8,
+    "Falloff": "atlas",
+    "Location": {
+      "X": 5362,
+      "Y": 6860,
       "Z": 595
+    },
+    "SizeCm": {
+      "X": 92,
+      "Y": 160
+    },
+    "Normal": {
+      "X": -1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Up": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Brightness": 0.83,
+    "Atlas": "tex.window.watchers",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 4,
+    "FogFloor": 0.3,
+    "Note": "someone standing at an upstairs window with their suit on (tex.window.watchers cells 0-4, 7): the screen and what it lights of them; the scene re-rolls each one's level like static"
+  },
+  {
+    "Name": "curfew_life__watchers__22",
+    "OwnerKind": "set",
+    "Owner": "curfew_life",
+    "Id": "watchers",
+    "Variant": "",
+    "Quad": 22,
+    "Color": "#c8dcff",
+    "Opacity": 0.8,
+    "Falloff": "atlas",
+    "Location": {
+      "X": 5362,
+      "Y": 6860,
+      "Z": 895
     },
     "SizeCm": {
       "X": 92,
@@ -8892,246 +8034,12 @@
     "Note": "someone standing at an upstairs window with their suit on (tex.window.watchers cells 0-4, 7): the screen and what it lights of them; the scene re-rolls each one's level like static"
   },
   {
-    "Name": "curfew_life__watchers__24",
+    "Name": "curfew_life__watchers__23",
     "OwnerKind": "set",
     "Owner": "curfew_life",
     "Id": "watchers",
     "Variant": "",
-    "Quad": 24,
-    "Color": "#c8dcff",
-    "Opacity": 0.8,
-    "Falloff": "atlas",
-    "Location": {
-      "X": 5362,
-      "Y": 5200,
-      "Z": 895
-    },
-    "SizeCm": {
-      "X": 92,
-      "Y": 160
-    },
-    "Normal": {
-      "X": -1,
-      "Y": 0,
-      "Z": 0
-    },
-    "Up": {
-      "X": 0,
-      "Y": 0,
-      "Z": 1
-    },
-    "Brightness": 0.96,
-    "Atlas": "tex.window.watchers",
-    "AtlasGrid": {
-      "X": 4,
-      "Y": 2
-    },
-    "AtlasCell": 4,
-    "FogFloor": 0.3,
-    "Note": "someone standing at an upstairs window with their suit on (tex.window.watchers cells 0-4, 7): the screen and what it lights of them; the scene re-rolls each one's level like static"
-  },
-  {
-    "Name": "curfew_life__watchers__25",
-    "OwnerKind": "set",
-    "Owner": "curfew_life",
-    "Id": "watchers",
-    "Variant": "",
-    "Quad": 25,
-    "Color": "#c8dcff",
-    "Opacity": 0.8,
-    "Falloff": "atlas",
-    "Location": {
-      "X": 5362,
-      "Y": 5460,
-      "Z": 895
-    },
-    "SizeCm": {
-      "X": 92,
-      "Y": 160
-    },
-    "Normal": {
-      "X": -1,
-      "Y": 0,
-      "Z": 0
-    },
-    "Up": {
-      "X": 0,
-      "Y": 0,
-      "Z": 1
-    },
-    "Brightness": 0.82,
-    "Atlas": "tex.window.watchers",
-    "AtlasGrid": {
-      "X": 4,
-      "Y": 2
-    },
-    "AtlasCell": 3,
-    "FogFloor": 0.3,
-    "Note": "someone standing at an upstairs window with their suit on (tex.window.watchers cells 0-4, 7): the screen and what it lights of them; the scene re-rolls each one's level like static"
-  },
-  {
-    "Name": "curfew_life__watchers__26",
-    "OwnerKind": "set",
-    "Owner": "curfew_life",
-    "Id": "watchers",
-    "Variant": "",
-    "Quad": 26,
-    "Color": "#c8dcff",
-    "Opacity": 0.8,
-    "Falloff": "atlas",
-    "Location": {
-      "X": 5362,
-      "Y": 6040,
-      "Z": 1110
-    },
-    "SizeCm": {
-      "X": 92,
-      "Y": 160
-    },
-    "Normal": {
-      "X": -1,
-      "Y": 0,
-      "Z": 0
-    },
-    "Up": {
-      "X": 0,
-      "Y": 0,
-      "Z": 1
-    },
-    "Brightness": 1,
-    "Atlas": "tex.window.watchers",
-    "AtlasGrid": {
-      "X": 4,
-      "Y": 2
-    },
-    "AtlasCell": 0,
-    "FogFloor": 0.3,
-    "Note": "someone standing at an upstairs window with their suit on (tex.window.watchers cells 0-4, 7): the screen and what it lights of them; the scene re-rolls each one's level like static"
-  },
-  {
-    "Name": "curfew_life__watchers__27",
-    "OwnerKind": "set",
-    "Owner": "curfew_life",
-    "Id": "watchers",
-    "Variant": "",
-    "Quad": 27,
-    "Color": "#c8dcff",
-    "Opacity": 0.8,
-    "Falloff": "atlas",
-    "Location": {
-      "X": 5362,
-      "Y": 6860,
-      "Z": 895
-    },
-    "SizeCm": {
-      "X": 92,
-      "Y": 160
-    },
-    "Normal": {
-      "X": -1,
-      "Y": 0,
-      "Z": 0
-    },
-    "Up": {
-      "X": 0,
-      "Y": 0,
-      "Z": 1
-    },
-    "Brightness": 0.8,
-    "Atlas": "tex.window.watchers",
-    "AtlasGrid": {
-      "X": 4,
-      "Y": 2
-    },
-    "AtlasCell": 7,
-    "FogFloor": 0.3,
-    "Note": "someone standing at an upstairs window with their suit on (tex.window.watchers cells 0-4, 7): the screen and what it lights of them; the scene re-rolls each one's level like static"
-  },
-  {
-    "Name": "curfew_life__watchers__28",
-    "OwnerKind": "set",
-    "Owner": "curfew_life",
-    "Id": "watchers",
-    "Variant": "",
-    "Quad": 28,
-    "Color": "#c8dcff",
-    "Opacity": 0.8,
-    "Falloff": "atlas",
-    "Location": {
-      "X": 4910,
-      "Y": 6862,
-      "Z": 495
-    },
-    "SizeCm": {
-      "X": 92,
-      "Y": 160
-    },
-    "Normal": {
-      "X": 0,
-      "Y": -1,
-      "Z": 0
-    },
-    "Up": {
-      "X": 0,
-      "Y": 0,
-      "Z": 1
-    },
-    "Brightness": 0.8,
-    "Atlas": "tex.window.watchers",
-    "AtlasGrid": {
-      "X": 4,
-      "Y": 2
-    },
-    "AtlasCell": 3,
-    "FogFloor": 0.3,
-    "Note": "someone standing at an upstairs window with their suit on (tex.window.watchers cells 0-4, 7): the screen and what it lights of them; the scene re-rolls each one's level like static"
-  },
-  {
-    "Name": "curfew_life__watchers__29",
-    "OwnerKind": "set",
-    "Owner": "curfew_life",
-    "Id": "watchers",
-    "Variant": "",
-    "Quad": 29,
-    "Color": "#c8dcff",
-    "Opacity": 0.8,
-    "Falloff": "atlas",
-    "Location": {
-      "X": 4910,
-      "Y": 6862,
-      "Z": 795
-    },
-    "SizeCm": {
-      "X": 92,
-      "Y": 160
-    },
-    "Normal": {
-      "X": 0,
-      "Y": -1,
-      "Z": 0
-    },
-    "Up": {
-      "X": 0,
-      "Y": 0,
-      "Z": 1
-    },
-    "Brightness": 0.75,
-    "Atlas": "tex.window.watchers",
-    "AtlasGrid": {
-      "X": 4,
-      "Y": 2
-    },
-    "AtlasCell": 0,
-    "FogFloor": 0.3,
-    "Note": "someone standing at an upstairs window with their suit on (tex.window.watchers cells 0-4, 7): the screen and what it lights of them; the scene re-rolls each one's level like static"
-  },
-  {
-    "Name": "curfew_life__watchers__30",
-    "OwnerKind": "set",
-    "Owner": "curfew_life",
-    "Id": "watchers",
-    "Variant": "",
-    "Quad": 30,
+    "Quad": 23,
     "Color": "#c8dcff",
     "Opacity": 0.8,
     "Falloff": "atlas",
@@ -9165,129 +8073,12 @@
     "Note": "someone standing at an upstairs window with their suit on (tex.window.watchers cells 0-4, 7): the screen and what it lights of them; the scene re-rolls each one's level like static"
   },
   {
-    "Name": "curfew_life__watchers__31",
+    "Name": "curfew_life__watchers__24",
     "OwnerKind": "set",
     "Owner": "curfew_life",
     "Id": "watchers",
     "Variant": "",
-    "Quad": 31,
-    "Color": "#c8dcff",
-    "Opacity": 0.8,
-    "Falloff": "atlas",
-    "Location": {
-      "X": 750,
-      "Y": 4438,
-      "Z": 867.5
-    },
-    "SizeCm": {
-      "X": 92,
-      "Y": 165
-    },
-    "Normal": {
-      "X": 0,
-      "Y": 1,
-      "Z": 0
-    },
-    "Up": {
-      "X": 0,
-      "Y": 0,
-      "Z": 1
-    },
-    "Brightness": 1,
-    "Atlas": "tex.window.watchers",
-    "AtlasGrid": {
-      "X": 4,
-      "Y": 2
-    },
-    "AtlasCell": 3,
-    "FogFloor": 0.3,
-    "Note": "someone standing at an upstairs window with their suit on (tex.window.watchers cells 0-4, 7): the screen and what it lights of them; the scene re-rolls each one's level like static"
-  },
-  {
-    "Name": "curfew_life__watchers__32",
-    "OwnerKind": "set",
-    "Owner": "curfew_life",
-    "Id": "watchers",
-    "Variant": "",
-    "Quad": 32,
-    "Color": "#c8dcff",
-    "Opacity": 0.8,
-    "Falloff": "atlas",
-    "Location": {
-      "X": 1010,
-      "Y": 4438,
-      "Z": 867.5
-    },
-    "SizeCm": {
-      "X": 92,
-      "Y": 165
-    },
-    "Normal": {
-      "X": 0,
-      "Y": 1,
-      "Z": 0
-    },
-    "Up": {
-      "X": 0,
-      "Y": 0,
-      "Z": 1
-    },
-    "Brightness": 0.82,
-    "Atlas": "tex.window.watchers",
-    "AtlasGrid": {
-      "X": 4,
-      "Y": 2
-    },
-    "AtlasCell": 7,
-    "FogFloor": 0.3,
-    "Note": "someone standing at an upstairs window with their suit on (tex.window.watchers cells 0-4, 7): the screen and what it lights of them; the scene re-rolls each one's level like static"
-  },
-  {
-    "Name": "curfew_life__watchers__33",
-    "OwnerKind": "set",
-    "Owner": "curfew_life",
-    "Id": "watchers",
-    "Variant": "",
-    "Quad": 33,
-    "Color": "#c8dcff",
-    "Opacity": 0.8,
-    "Falloff": "atlas",
-    "Location": {
-      "X": -390,
-      "Y": 4438,
-      "Z": 595
-    },
-    "SizeCm": {
-      "X": 92,
-      "Y": 160
-    },
-    "Normal": {
-      "X": 0,
-      "Y": 1,
-      "Z": 0
-    },
-    "Up": {
-      "X": 0,
-      "Y": 0,
-      "Z": 1
-    },
-    "Brightness": 0.7,
-    "Atlas": "tex.window.watchers",
-    "AtlasGrid": {
-      "X": 4,
-      "Y": 2
-    },
-    "AtlasCell": 7,
-    "FogFloor": 0.3,
-    "Note": "someone standing at an upstairs window with their suit on (tex.window.watchers cells 0-4, 7): the screen and what it lights of them; the scene re-rolls each one's level like static"
-  },
-  {
-    "Name": "curfew_life__watchers__34",
-    "OwnerKind": "set",
-    "Owner": "curfew_life",
-    "Id": "watchers",
-    "Variant": "",
-    "Quad": 34,
+    "Quad": 24,
     "Color": "#c8dcff",
     "Opacity": 0.8,
     "Falloff": "atlas",
@@ -9321,58 +8112,19 @@
     "Note": "someone standing at an upstairs window with their suit on (tex.window.watchers cells 0-4, 7): the screen and what it lights of them; the scene re-rolls each one's level like static"
   },
   {
-    "Name": "curfew_life__watchers__35",
+    "Name": "curfew_life__watchers__25",
     "OwnerKind": "set",
     "Owner": "curfew_life",
     "Id": "watchers",
     "Variant": "",
-    "Quad": 35,
+    "Quad": 25,
     "Color": "#c8dcff",
     "Opacity": 0.8,
     "Falloff": "atlas",
     "Location": {
-      "X": 2175,
+      "X": 900,
       "Y": 5762,
-      "Z": 867.5
-    },
-    "SizeCm": {
-      "X": 92,
-      "Y": 165
-    },
-    "Normal": {
-      "X": 0,
-      "Y": -1,
-      "Z": 0
-    },
-    "Up": {
-      "X": 0,
-      "Y": 0,
-      "Z": 1
-    },
-    "Brightness": 0.65,
-    "Atlas": "tex.window.watchers",
-    "AtlasGrid": {
-      "X": 4,
-      "Y": 2
-    },
-    "AtlasCell": 4,
-    "FogFloor": 0.3,
-    "Note": "someone standing at an upstairs window with their suit on (tex.window.watchers cells 0-4, 7): the screen and what it lights of them; the scene re-rolls each one's level like static"
-  },
-  {
-    "Name": "curfew_life__watchers__36",
-    "OwnerKind": "set",
-    "Owner": "curfew_life",
-    "Id": "watchers",
-    "Variant": "",
-    "Quad": 36,
-    "Color": "#c8dcff",
-    "Opacity": 0.8,
-    "Falloff": "atlas",
-    "Location": {
-      "X": 1160,
-      "Y": 5762,
-      "Z": 595
+      "Z": 895
     },
     "SizeCm": {
       "X": 92,
@@ -9388,46 +8140,7 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.79,
-    "Atlas": "tex.window.watchers",
-    "AtlasGrid": {
-      "X": 4,
-      "Y": 2
-    },
-    "AtlasCell": 4,
-    "FogFloor": 0.3,
-    "Note": "someone standing at an upstairs window with their suit on (tex.window.watchers cells 0-4, 7): the screen and what it lights of them; the scene re-rolls each one's level like static"
-  },
-  {
-    "Name": "curfew_life__watchers__37",
-    "OwnerKind": "set",
-    "Owner": "curfew_life",
-    "Id": "watchers",
-    "Variant": "",
-    "Quad": 37,
-    "Color": "#c8dcff",
-    "Opacity": 0.8,
-    "Falloff": "atlas",
-    "Location": {
-      "X": 100,
-      "Y": 5762,
-      "Z": 867.5
-    },
-    "SizeCm": {
-      "X": 92,
-      "Y": 165
-    },
-    "Normal": {
-      "X": 0,
-      "Y": -1,
-      "Z": 0
-    },
-    "Up": {
-      "X": 0,
-      "Y": 0,
-      "Z": 1
-    },
-    "Brightness": 0.91,
+    "Brightness": 0.89,
     "Atlas": "tex.window.watchers",
     "AtlasGrid": {
       "X": 4,
@@ -9438,66 +8151,27 @@
     "Note": "someone standing at an upstairs window with their suit on (tex.window.watchers cells 0-4, 7): the screen and what it lights of them; the scene re-rolls each one's level like static"
   },
   {
-    "Name": "curfew_life__watchers__38",
+    "Name": "curfew_life__watchers__26",
     "OwnerKind": "set",
     "Owner": "curfew_life",
     "Id": "watchers",
     "Variant": "",
-    "Quad": 38,
+    "Quad": 26,
     "Color": "#c8dcff",
     "Opacity": 0.8,
     "Falloff": "atlas",
     "Location": {
-      "X": -160,
+      "X": -440,
       "Y": 5762,
-      "Z": 867.5
-    },
-    "SizeCm": {
-      "X": 92,
-      "Y": 165
-    },
-    "Normal": {
-      "X": 0,
-      "Y": -1,
-      "Z": 0
-    },
-    "Up": {
-      "X": 0,
-      "Y": 0,
-      "Z": 1
-    },
-    "Brightness": 0.77,
-    "Atlas": "tex.window.watchers",
-    "AtlasGrid": {
-      "X": 4,
-      "Y": 2
-    },
-    "AtlasCell": 7,
-    "FogFloor": 0.3,
-    "Note": "someone standing at an upstairs window with their suit on (tex.window.watchers cells 0-4, 7): the screen and what it lights of them; the scene re-rolls each one's level like static"
-  },
-  {
-    "Name": "curfew_life__watchers__39",
-    "OwnerKind": "set",
-    "Owner": "curfew_life",
-    "Id": "watchers",
-    "Variant": "",
-    "Quad": 39,
-    "Color": "#c8dcff",
-    "Opacity": 0.8,
-    "Falloff": "atlas",
-    "Location": {
-      "X": -1788,
-      "Y": 1990,
-      "Z": 1110
+      "Z": 895
     },
     "SizeCm": {
       "X": 92,
       "Y": 160
     },
     "Normal": {
-      "X": -1,
-      "Y": 0,
+      "X": 0,
+      "Y": -1,
       "Z": 0
     },
     "Up": {
@@ -9516,12 +8190,12 @@
     "Note": "someone standing at an upstairs window with their suit on (tex.window.watchers cells 0-4, 7): the screen and what it lights of them; the scene re-rolls each one's level like static"
   },
   {
-    "Name": "curfew_life__watchers__40",
+    "Name": "curfew_life__watchers__27",
     "OwnerKind": "set",
     "Owner": "curfew_life",
     "Id": "watchers",
     "Variant": "",
-    "Quad": 40,
+    "Quad": 27,
     "Color": "#c8dcff",
     "Opacity": 0.8,
     "Falloff": "atlas",
@@ -9544,7 +8218,7 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.95,
+    "Brightness": 0.88,
     "Atlas": "tex.window.watchers",
     "AtlasGrid": {
       "X": 4,
@@ -9555,51 +8229,12 @@
     "Note": "someone standing at an upstairs window with their suit on (tex.window.watchers cells 0-4, 7): the screen and what it lights of them; the scene re-rolls each one's level like static"
   },
   {
-    "Name": "curfew_life__watchers__41",
+    "Name": "curfew_life__watchers__28",
     "OwnerKind": "set",
     "Owner": "curfew_life",
     "Id": "watchers",
     "Variant": "",
-    "Quad": 41,
-    "Color": "#c8dcff",
-    "Opacity": 0.8,
-    "Falloff": "atlas",
-    "Location": {
-      "X": -3112,
-      "Y": 110,
-      "Z": 567.5
-    },
-    "SizeCm": {
-      "X": 92,
-      "Y": 165
-    },
-    "Normal": {
-      "X": 1,
-      "Y": 0,
-      "Z": 0
-    },
-    "Up": {
-      "X": 0,
-      "Y": 0,
-      "Z": 1
-    },
-    "Brightness": 0.71,
-    "Atlas": "tex.window.watchers",
-    "AtlasGrid": {
-      "X": 4,
-      "Y": 2
-    },
-    "AtlasCell": 7,
-    "FogFloor": 0.3,
-    "Note": "someone standing at an upstairs window with their suit on (tex.window.watchers cells 0-4, 7): the screen and what it lights of them; the scene re-rolls each one's level like static"
-  },
-  {
-    "Name": "curfew_life__watchers__42",
-    "OwnerKind": "set",
-    "Owner": "curfew_life",
-    "Id": "watchers",
-    "Variant": "",
-    "Quad": 42,
+    "Quad": 28,
     "Color": "#c8dcff",
     "Opacity": 0.8,
     "Falloff": "atlas",
@@ -9633,12 +8268,12 @@
     "Note": "someone standing at an upstairs window with their suit on (tex.window.watchers cells 0-4, 7): the screen and what it lights of them; the scene re-rolls each one's level like static"
   },
   {
-    "Name": "curfew_life__watchers__43",
+    "Name": "curfew_life__watchers__29",
     "OwnerKind": "set",
     "Owner": "curfew_life",
     "Id": "watchers",
     "Variant": "",
-    "Quad": 43,
+    "Quad": 29,
     "Color": "#c8dcff",
     "Opacity": 0.8,
     "Falloff": "atlas",
@@ -9672,140 +8307,23 @@
     "Note": "someone standing at an upstairs window with their suit on (tex.window.watchers cells 0-4, 7): the screen and what it lights of them; the scene re-rolls each one's level like static"
   },
   {
-    "Name": "curfew_life__watchers__44",
+    "Name": "curfew_life__watchers__30",
     "OwnerKind": "set",
     "Owner": "curfew_life",
     "Id": "watchers",
     "Variant": "",
-    "Quad": 44,
+    "Quad": 30,
     "Color": "#c8dcff",
     "Opacity": 0.8,
     "Falloff": "atlas",
     "Location": {
       "X": -3112,
-      "Y": 4360,
-      "Z": 567.5
+      "Y": 3560,
+      "Z": 595
     },
     "SizeCm": {
       "X": 92,
-      "Y": 165
-    },
-    "Normal": {
-      "X": 1,
-      "Y": 0,
-      "Z": 0
-    },
-    "Up": {
-      "X": 0,
-      "Y": 0,
-      "Z": 1
-    },
-    "Brightness": 0.69,
-    "Atlas": "tex.window.watchers",
-    "AtlasGrid": {
-      "X": 4,
-      "Y": 2
-    },
-    "AtlasCell": 1,
-    "FogFloor": 0.3,
-    "Note": "someone standing at an upstairs window with their suit on (tex.window.watchers cells 0-4, 7): the screen and what it lights of them; the scene re-rolls each one's level like static"
-  },
-  {
-    "Name": "curfew_life__watchers__45",
-    "OwnerKind": "set",
-    "Owner": "curfew_life",
-    "Id": "watchers",
-    "Variant": "",
-    "Quad": 45,
-    "Color": "#c8dcff",
-    "Opacity": 0.8,
-    "Falloff": "atlas",
-    "Location": {
-      "X": -3112,
-      "Y": 3840,
-      "Z": 567.5
-    },
-    "SizeCm": {
-      "X": 92,
-      "Y": 165
-    },
-    "Normal": {
-      "X": 1,
-      "Y": 0,
-      "Z": 0
-    },
-    "Up": {
-      "X": 0,
-      "Y": 0,
-      "Z": 1
-    },
-    "Brightness": 0.92,
-    "Atlas": "tex.window.watchers",
-    "AtlasGrid": {
-      "X": 4,
-      "Y": 2
-    },
-    "AtlasCell": 1,
-    "FogFloor": 0.3,
-    "Note": "someone standing at an upstairs window with their suit on (tex.window.watchers cells 0-4, 7): the screen and what it lights of them; the scene re-rolls each one's level like static"
-  },
-  {
-    "Name": "curfew_life__watchers__46",
-    "OwnerKind": "set",
-    "Owner": "curfew_life",
-    "Id": "watchers",
-    "Variant": "",
-    "Quad": 46,
-    "Color": "#c8dcff",
-    "Opacity": 0.8,
-    "Falloff": "atlas",
-    "Location": {
-      "X": -3112,
-      "Y": 4360,
-      "Z": 867.5
-    },
-    "SizeCm": {
-      "X": 92,
-      "Y": 165
-    },
-    "Normal": {
-      "X": 1,
-      "Y": 0,
-      "Z": 0
-    },
-    "Up": {
-      "X": 0,
-      "Y": 0,
-      "Z": 1
-    },
-    "Brightness": 0.74,
-    "Atlas": "tex.window.watchers",
-    "AtlasGrid": {
-      "X": 4,
-      "Y": 2
-    },
-    "AtlasCell": 0,
-    "FogFloor": 0.3,
-    "Note": "someone standing at an upstairs window with their suit on (tex.window.watchers cells 0-4, 7): the screen and what it lights of them; the scene re-rolls each one's level like static"
-  },
-  {
-    "Name": "curfew_life__watchers__47",
-    "OwnerKind": "set",
-    "Owner": "curfew_life",
-    "Id": "watchers",
-    "Variant": "",
-    "Quad": 47,
-    "Color": "#c8dcff",
-    "Opacity": 0.8,
-    "Falloff": "atlas",
-    "Location": {
-      "X": -3112,
-      "Y": 4100,
-      "Z": 867.5
-    },
-    "SizeCm": {
-      "X": 92,
-      "Y": 165
+      "Y": 160
     },
     "Normal": {
       "X": 1,
@@ -9823,101 +8341,23 @@
       "X": 4,
       "Y": 2
     },
-    "AtlasCell": 1,
+    "AtlasCell": 2,
     "FogFloor": 0.3,
     "Note": "someone standing at an upstairs window with their suit on (tex.window.watchers cells 0-4, 7): the screen and what it lights of them; the scene re-rolls each one's level like static"
   },
   {
-    "Name": "curfew_life__watchers__48",
+    "Name": "curfew_life__watchers__31",
     "OwnerKind": "set",
     "Owner": "curfew_life",
     "Id": "watchers",
     "Variant": "",
-    "Quad": 48,
+    "Quad": 31,
     "Color": "#c8dcff",
     "Opacity": 0.8,
     "Falloff": "atlas",
     "Location": {
       "X": -3112,
-      "Y": 4660,
-      "Z": 510
-    },
-    "SizeCm": {
-      "X": 92,
-      "Y": 160
-    },
-    "Normal": {
-      "X": 1,
-      "Y": 0,
-      "Z": 0
-    },
-    "Up": {
-      "X": 0,
-      "Y": 0,
-      "Z": 1
-    },
-    "Brightness": 0.67,
-    "Atlas": "tex.window.watchers",
-    "AtlasGrid": {
-      "X": 4,
-      "Y": 2
-    },
-    "AtlasCell": 4,
-    "FogFloor": 0.3,
-    "Note": "someone standing at an upstairs window with their suit on (tex.window.watchers cells 0-4, 7): the screen and what it lights of them; the scene re-rolls each one's level like static"
-  },
-  {
-    "Name": "curfew_life__watchers__49",
-    "OwnerKind": "set",
-    "Owner": "curfew_life",
-    "Id": "watchers",
-    "Variant": "",
-    "Quad": 49,
-    "Color": "#c8dcff",
-    "Opacity": 0.8,
-    "Falloff": "atlas",
-    "Location": {
-      "X": -4112,
-      "Y": 1260,
-      "Z": 1110
-    },
-    "SizeCm": {
-      "X": 92,
-      "Y": 160
-    },
-    "Normal": {
-      "X": 1,
-      "Y": 0,
-      "Z": 0
-    },
-    "Up": {
-      "X": 0,
-      "Y": 0,
-      "Z": 1
-    },
-    "Brightness": 0.8,
-    "Atlas": "tex.window.watchers",
-    "AtlasGrid": {
-      "X": 4,
-      "Y": 2
-    },
-    "AtlasCell": 0,
-    "FogFloor": 0.3,
-    "Note": "someone standing at an upstairs window with their suit on (tex.window.watchers cells 0-4, 7): the screen and what it lights of them; the scene re-rolls each one's level like static"
-  },
-  {
-    "Name": "curfew_life__watchers__50",
-    "OwnerKind": "set",
-    "Owner": "curfew_life",
-    "Id": "watchers",
-    "Variant": "",
-    "Quad": 50,
-    "Color": "#c8dcff",
-    "Opacity": 0.8,
-    "Falloff": "atlas",
-    "Location": {
-      "X": -4112,
-      "Y": 2460,
+      "Y": 6435,
       "Z": 810
     },
     "SizeCm": {
@@ -9934,7 +8374,46 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.8,
+    "Brightness": 0.66,
+    "Atlas": "tex.window.watchers",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 0,
+    "FogFloor": 0.3,
+    "Note": "someone standing at an upstairs window with their suit on (tex.window.watchers cells 0-4, 7): the screen and what it lights of them; the scene re-rolls each one's level like static"
+  },
+  {
+    "Name": "curfew_life__watchers__32",
+    "OwnerKind": "set",
+    "Owner": "curfew_life",
+    "Id": "watchers",
+    "Variant": "",
+    "Quad": 32,
+    "Color": "#c8dcff",
+    "Opacity": 0.8,
+    "Falloff": "atlas",
+    "Location": {
+      "X": -2590,
+      "Y": -1962,
+      "Z": 880
+    },
+    "SizeCm": {
+      "X": 92,
+      "Y": 160
+    },
+    "Normal": {
+      "X": 0,
+      "Y": 1,
+      "Z": 0
+    },
+    "Up": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Brightness": 0.92,
     "Atlas": "tex.window.watchers",
     "AtlasGrid": {
       "X": 4,
@@ -9945,12 +8424,12 @@
     "Note": "someone standing at an upstairs window with their suit on (tex.window.watchers cells 0-4, 7): the screen and what it lights of them; the scene re-rolls each one's level like static"
   },
   {
-    "Name": "curfew_life__watchers__51",
+    "Name": "curfew_life__watchers__33",
     "OwnerKind": "set",
     "Owner": "curfew_life",
     "Id": "watchers",
     "Variant": "",
-    "Quad": 51,
+    "Quad": 33,
     "Color": "#c8dcff",
     "Opacity": 0.8,
     "Falloff": "atlas",
@@ -9984,12 +8463,12 @@
     "Note": "someone standing at an upstairs window with their suit on (tex.window.watchers cells 0-4, 7): the screen and what it lights of them; the scene re-rolls each one's level like static"
   },
   {
-    "Name": "curfew_life__watchers__52",
+    "Name": "curfew_life__watchers__34",
     "OwnerKind": "set",
     "Owner": "curfew_life",
     "Id": "watchers",
     "Variant": "",
-    "Quad": 52,
+    "Quad": 34,
     "Color": "#c8dcff",
     "Opacity": 0.8,
     "Falloff": "atlas",
@@ -10072,9 +8551,9 @@
     "Opacity": 0.7,
     "Falloff": "atlas",
     "Location": {
-      "X": 3390,
-      "Y": 662,
-      "Z": 895
+      "X": 2460,
+      "Y": -662,
+      "Z": 810
     },
     "SizeCm": {
       "X": 92,
@@ -10082,7 +8561,7 @@
     },
     "Normal": {
       "X": 0,
-      "Y": -1,
+      "Y": 1,
       "Z": 0
     },
     "Up": {
@@ -10090,13 +8569,13 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.76,
+    "Brightness": 0.83,
     "Atlas": "tex.window.watchers",
     "AtlasGrid": {
       "X": 4,
       "Y": 2
     },
-    "AtlasCell": 5,
+    "AtlasCell": 6,
     "FogFloor": 0.3,
     "Note": "a room with its light on by day and a shape against it, or a set left on (cells 5, 6)"
   },
@@ -10107,84 +8586,6 @@
     "Id": "lit_rooms",
     "Variant": "",
     "Quad": 2,
-    "Color": "#fff0e0",
-    "Opacity": 0.7,
-    "Falloff": "atlas",
-    "Location": {
-      "X": 4038,
-      "Y": 1850,
-      "Z": 567.5
-    },
-    "SizeCm": {
-      "X": 92,
-      "Y": 165
-    },
-    "Normal": {
-      "X": 1,
-      "Y": 0,
-      "Z": 0
-    },
-    "Up": {
-      "X": 0,
-      "Y": 0,
-      "Z": 1
-    },
-    "Brightness": 0.98,
-    "Atlas": "tex.window.watchers",
-    "AtlasGrid": {
-      "X": 4,
-      "Y": 2
-    },
-    "AtlasCell": 6,
-    "FogFloor": 0.3,
-    "Note": "a room with its light on by day and a shape against it, or a set left on (cells 5, 6)"
-  },
-  {
-    "Name": "curfew_life__lit_rooms__3",
-    "OwnerKind": "set",
-    "Owner": "curfew_life",
-    "Id": "lit_rooms",
-    "Variant": "",
-    "Quad": 3,
-    "Color": "#fff0e0",
-    "Opacity": 0.7,
-    "Falloff": "atlas",
-    "Location": {
-      "X": 5362,
-      "Y": 4940,
-      "Z": 895
-    },
-    "SizeCm": {
-      "X": 92,
-      "Y": 160
-    },
-    "Normal": {
-      "X": -1,
-      "Y": 0,
-      "Z": 0
-    },
-    "Up": {
-      "X": 0,
-      "Y": 0,
-      "Z": 1
-    },
-    "Brightness": 0.79,
-    "Atlas": "tex.window.watchers",
-    "AtlasGrid": {
-      "X": 4,
-      "Y": 2
-    },
-    "AtlasCell": 6,
-    "FogFloor": 0.3,
-    "Note": "a room with its light on by day and a shape against it, or a set left on (cells 5, 6)"
-  },
-  {
-    "Name": "curfew_life__lit_rooms__4",
-    "OwnerKind": "set",
-    "Owner": "curfew_life",
-    "Id": "lit_rooms",
-    "Variant": "",
-    "Quad": 4,
     "Color": "#fff0e0",
     "Opacity": 0.7,
     "Falloff": "atlas",
@@ -10218,12 +8619,12 @@
     "Note": "a room with its light on by day and a shape against it, or a set left on (cells 5, 6)"
   },
   {
-    "Name": "curfew_life__lit_rooms__5",
+    "Name": "curfew_life__lit_rooms__3",
     "OwnerKind": "set",
     "Owner": "curfew_life",
     "Id": "lit_rooms",
     "Variant": "",
-    "Quad": 5,
+    "Quad": 3,
     "Color": "#fff0e0",
     "Opacity": 0.7,
     "Falloff": "atlas",
@@ -10257,6 +8658,84 @@
     "Note": "a room with its light on by day and a shape against it, or a set left on (cells 5, 6)"
   },
   {
+    "Name": "curfew_life__lit_rooms__4",
+    "OwnerKind": "set",
+    "Owner": "curfew_life",
+    "Id": "lit_rooms",
+    "Variant": "",
+    "Quad": 4,
+    "Color": "#fff0e0",
+    "Opacity": 0.7,
+    "Falloff": "atlas",
+    "Location": {
+      "X": -1788,
+      "Y": 1990,
+      "Z": 810
+    },
+    "SizeCm": {
+      "X": 92,
+      "Y": 160
+    },
+    "Normal": {
+      "X": -1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Up": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Brightness": 0.83,
+    "Atlas": "tex.window.watchers",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 6,
+    "FogFloor": 0.3,
+    "Note": "a room with its light on by day and a shape against it, or a set left on (cells 5, 6)"
+  },
+  {
+    "Name": "curfew_life__lit_rooms__5",
+    "OwnerKind": "set",
+    "Owner": "curfew_life",
+    "Id": "lit_rooms",
+    "Variant": "",
+    "Quad": 5,
+    "Color": "#fff0e0",
+    "Opacity": 0.7,
+    "Falloff": "atlas",
+    "Location": {
+      "X": -1788,
+      "Y": 1690,
+      "Z": 1110
+    },
+    "SizeCm": {
+      "X": 92,
+      "Y": 160
+    },
+    "Normal": {
+      "X": -1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Up": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Brightness": 0.92,
+    "Atlas": "tex.window.watchers",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 5,
+    "FogFloor": 0.3,
+    "Note": "a room with its light on by day and a shape against it, or a set left on (cells 5, 6)"
+  },
+  {
     "Name": "curfew_life__lit_rooms__6",
     "OwnerKind": "set",
     "Owner": "curfew_life",
@@ -10267,17 +8746,17 @@
     "Opacity": 0.7,
     "Falloff": "atlas",
     "Location": {
-      "X": 1290,
-      "Y": 4438,
-      "Z": 510
+      "X": -1788,
+      "Y": 3110,
+      "Z": 1110
     },
     "SizeCm": {
       "X": 92,
       "Y": 160
     },
     "Normal": {
-      "X": 0,
-      "Y": 1,
+      "X": -1,
+      "Y": 0,
       "Z": 0
     },
     "Up": {
@@ -10285,7 +8764,7 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.98,
+    "Brightness": 0.81,
     "Atlas": "tex.window.watchers",
     "AtlasGrid": {
       "X": 4,
@@ -10302,84 +8781,6 @@
     "Id": "lit_rooms",
     "Variant": "",
     "Quad": 7,
-    "Color": "#fff0e0",
-    "Opacity": 0.7,
-    "Falloff": "atlas",
-    "Location": {
-      "X": 1590,
-      "Y": 4438,
-      "Z": 510
-    },
-    "SizeCm": {
-      "X": 92,
-      "Y": 160
-    },
-    "Normal": {
-      "X": 0,
-      "Y": 1,
-      "Z": 0
-    },
-    "Up": {
-      "X": 0,
-      "Y": 0,
-      "Z": 1
-    },
-    "Brightness": 0.72,
-    "Atlas": "tex.window.watchers",
-    "AtlasGrid": {
-      "X": 4,
-      "Y": 2
-    },
-    "AtlasCell": 6,
-    "FogFloor": 0.3,
-    "Note": "a room with its light on by day and a shape against it, or a set left on (cells 5, 6)"
-  },
-  {
-    "Name": "curfew_life__lit_rooms__8",
-    "OwnerKind": "set",
-    "Owner": "curfew_life",
-    "Id": "lit_rooms",
-    "Variant": "",
-    "Quad": 8,
-    "Color": "#fff0e0",
-    "Opacity": 0.7,
-    "Falloff": "atlas",
-    "Location": {
-      "X": 3110,
-      "Y": 5762,
-      "Z": 1110
-    },
-    "SizeCm": {
-      "X": 92,
-      "Y": 160
-    },
-    "Normal": {
-      "X": 0,
-      "Y": -1,
-      "Z": 0
-    },
-    "Up": {
-      "X": 0,
-      "Y": 0,
-      "Z": 1
-    },
-    "Brightness": 0.64,
-    "Atlas": "tex.window.watchers",
-    "AtlasGrid": {
-      "X": 4,
-      "Y": 2
-    },
-    "AtlasCell": 6,
-    "FogFloor": 0.3,
-    "Note": "a room with its light on by day and a shape against it, or a set left on (cells 5, 6)"
-  },
-  {
-    "Name": "curfew_life__lit_rooms__9",
-    "OwnerKind": "set",
-    "Owner": "curfew_life",
-    "Id": "lit_rooms",
-    "Variant": "",
-    "Quad": 9,
     "Color": "#fff0e0",
     "Opacity": 0.7,
     "Falloff": "atlas",
@@ -10403,6 +8804,84 @@
       "Z": 1
     },
     "Brightness": 0.92,
+    "Atlas": "tex.window.watchers",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 5,
+    "FogFloor": 0.3,
+    "Note": "a room with its light on by day and a shape against it, or a set left on (cells 5, 6)"
+  },
+  {
+    "Name": "curfew_life__lit_rooms__8",
+    "OwnerKind": "set",
+    "Owner": "curfew_life",
+    "Id": "lit_rooms",
+    "Variant": "",
+    "Quad": 8,
+    "Color": "#fff0e0",
+    "Opacity": 0.7,
+    "Falloff": "atlas",
+    "Location": {
+      "X": -3110,
+      "Y": -1962,
+      "Z": 580
+    },
+    "SizeCm": {
+      "X": 92,
+      "Y": 160
+    },
+    "Normal": {
+      "X": 0,
+      "Y": 1,
+      "Z": 0
+    },
+    "Up": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Brightness": 0.81,
+    "Atlas": "tex.window.watchers",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 5,
+    "FogFloor": 0.3,
+    "Note": "a room with its light on by day and a shape against it, or a set left on (cells 5, 6)"
+  },
+  {
+    "Name": "curfew_life__lit_rooms__9",
+    "OwnerKind": "set",
+    "Owner": "curfew_life",
+    "Id": "lit_rooms",
+    "Variant": "",
+    "Quad": 9,
+    "Color": "#fff0e0",
+    "Opacity": 0.7,
+    "Falloff": "atlas",
+    "Location": {
+      "X": -3110,
+      "Y": -1962,
+      "Z": 880
+    },
+    "SizeCm": {
+      "X": 92,
+      "Y": 160
+    },
+    "Normal": {
+      "X": 0,
+      "Y": 1,
+      "Z": 0
+    },
+    "Up": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Brightness": 0.96,
     "Atlas": "tex.window.watchers",
     "AtlasGrid": {
       "X": 4,
@@ -10448,45 +8927,6 @@
       "Y": 2
     },
     "AtlasCell": 5,
-    "FogFloor": 0.3,
-    "Note": "a room with its light on by day and a shape against it, or a set left on (cells 5, 6)"
-  },
-  {
-    "Name": "curfew_life__lit_rooms__11",
-    "OwnerKind": "set",
-    "Owner": "curfew_life",
-    "Id": "lit_rooms",
-    "Variant": "",
-    "Quad": 11,
-    "Color": "#fff0e0",
-    "Opacity": 0.7,
-    "Falloff": "atlas",
-    "Location": {
-      "X": -1410,
-      "Y": -662,
-      "Z": 510
-    },
-    "SizeCm": {
-      "X": 92,
-      "Y": 160
-    },
-    "Normal": {
-      "X": 0,
-      "Y": 1,
-      "Z": 0
-    },
-    "Up": {
-      "X": 0,
-      "Y": 0,
-      "Z": 1
-    },
-    "Brightness": 0.92,
-    "Atlas": "tex.window.watchers",
-    "AtlasGrid": {
-      "X": 4,
-      "Y": 2
-    },
-    "AtlasCell": 6,
     "FogFloor": 0.3,
     "Note": "a room with its light on by day and a shape against it, or a set left on (cells 5, 6)"
   },
@@ -12685,13 +11125,13 @@
     "Opacity": 0.52,
     "Falloff": "atlas",
     "Location": {
-      "X": -1660,
+      "X": -540,
       "Y": 662,
-      "Z": 1167.5
+      "Z": 510
     },
     "SizeCm": {
       "X": 92,
-      "Y": 164.5
+      "Y": 159.8
     },
     "Normal": {
       "X": 0,
@@ -12726,7 +11166,7 @@
     "Location": {
       "X": -540,
       "Y": 662,
-      "Z": 810
+      "Z": 1110
     },
     "SizeCm": {
       "X": 92,
@@ -12763,9 +11203,9 @@
     "Opacity": 0.52,
     "Falloff": "atlas",
     "Location": {
-      "X": -540,
+      "X": 2160,
       "Y": 662,
-      "Z": 1110
+      "Z": 595
     },
     "SizeCm": {
       "X": 92,
@@ -12802,9 +11242,9 @@
     "Opacity": 0.52,
     "Falloff": "atlas",
     "Location": {
-      "X": 1640,
+      "X": 1900,
       "Y": 662,
-      "Z": 595
+      "Z": 895
     },
     "SizeCm": {
       "X": 92,
@@ -12841,7 +11281,7 @@
     "Opacity": 0.52,
     "Falloff": "atlas",
     "Location": {
-      "X": 2160,
+      "X": 1640,
       "Y": 662,
       "Z": 895
     },
@@ -12880,9 +11320,9 @@
     "Opacity": 0.52,
     "Falloff": "atlas",
     "Location": {
-      "X": 2460,
+      "X": 3650,
       "Y": 662,
-      "Z": 1110
+      "Z": 595
     },
     "SizeCm": {
       "X": 92,
@@ -12921,7 +11361,7 @@
     "Location": {
       "X": -860,
       "Y": -662,
-      "Z": 510
+      "Z": 810
     },
     "SizeCm": {
       "X": 92,
@@ -12958,13 +11398,13 @@
     "Opacity": 0.52,
     "Falloff": "atlas",
     "Location": {
-      "X": -560,
+      "X": -300,
       "Y": -662,
-      "Z": 267.5
+      "Z": 1110
     },
     "SizeCm": {
       "X": 92,
-      "Y": 164.5
+      "Y": 159.8
     },
     "Normal": {
       "X": 0,
@@ -12997,13 +11437,13 @@
     "Opacity": 0.52,
     "Falloff": "atlas",
     "Location": {
-      "X": -560,
+      "X": 540,
       "Y": -662,
-      "Z": 867.5
+      "Z": 510
     },
     "SizeCm": {
       "X": 92,
-      "Y": 164.5
+      "Y": 159.8
     },
     "Normal": {
       "X": 0,
@@ -13036,13 +11476,13 @@
     "Opacity": 0.52,
     "Falloff": "atlas",
     "Location": {
-      "X": 540,
+      "X": 2160,
       "Y": -662,
-      "Z": 510
+      "Z": 267.5
     },
     "SizeCm": {
       "X": 92,
-      "Y": 159.8
+      "Y": 164.5
     },
     "Normal": {
       "X": 0,
@@ -13075,13 +11515,13 @@
     "Opacity": 0.52,
     "Falloff": "atlas",
     "Location": {
-      "X": 540,
+      "X": 1640,
       "Y": -662,
-      "Z": 1110
+      "Z": 867.5
     },
     "SizeCm": {
       "X": 92,
-      "Y": 159.8
+      "Y": 164.5
     },
     "Normal": {
       "X": 0,
@@ -13114,13 +11554,13 @@
     "Opacity": 0.52,
     "Falloff": "atlas",
     "Location": {
-      "X": 1100,
+      "X": 2160,
       "Y": -662,
-      "Z": 895
+      "Z": 1167.5
     },
     "SizeCm": {
       "X": 92,
-      "Y": 159.8
+      "Y": 164.5
     },
     "Normal": {
       "X": 0,
@@ -13153,13 +11593,13 @@
     "Opacity": 0.52,
     "Falloff": "atlas",
     "Location": {
-      "X": 2160,
+      "X": 3300,
       "Y": -662,
-      "Z": 1167.5
+      "Z": 510
     },
     "SizeCm": {
       "X": 92,
-      "Y": 164.5
+      "Y": 159.8
     },
     "Normal": {
       "X": 0,
@@ -13192,9 +11632,9 @@
     "Opacity": 0.52,
     "Falloff": "atlas",
     "Location": {
-      "X": 2440,
+      "X": 3040,
       "Y": -662,
-      "Z": 510
+      "Z": 810
     },
     "SizeCm": {
       "X": 92,
@@ -13231,7 +11671,7 @@
     "Opacity": 0.52,
     "Falloff": "atlas",
     "Location": {
-      "X": 2440,
+      "X": 3560,
       "Y": -662,
       "Z": 810
     },
@@ -13270,17 +11710,17 @@
     "Opacity": 0.52,
     "Falloff": "atlas",
     "Location": {
-      "X": 3560,
-      "Y": -662,
-      "Z": 267.5
+      "X": 4038,
+      "Y": 1050,
+      "Z": 595
     },
     "SizeCm": {
       "X": 92,
-      "Y": 164.5
+      "Y": 159.8
     },
     "Normal": {
-      "X": 0,
-      "Y": 1,
+      "X": 1,
+      "Y": 0,
       "Z": 0
     },
     "Up": {
@@ -13310,8 +11750,8 @@
     "Falloff": "atlas",
     "Location": {
       "X": 4038,
-      "Y": 1310,
-      "Z": 595
+      "Y": 1590,
+      "Z": 810
     },
     "SizeCm": {
       "X": 92,
@@ -13349,8 +11789,8 @@
     "Falloff": "atlas",
     "Location": {
       "X": 4038,
-      "Y": 1050,
-      "Z": 595
+      "Y": 2110,
+      "Z": 1110
     },
     "SizeCm": {
       "X": 92,
@@ -13388,8 +11828,8 @@
     "Falloff": "atlas",
     "Location": {
       "X": 4038,
-      "Y": 790,
-      "Z": 895
+      "Y": 2710,
+      "Z": 510
     },
     "SizeCm": {
       "X": 92,
@@ -13427,12 +11867,12 @@
     "Falloff": "atlas",
     "Location": {
       "X": 4038,
-      "Y": 1590,
-      "Z": 867.5
+      "Y": 2990,
+      "Z": 595
     },
     "SizeCm": {
       "X": 92,
-      "Y": 164.5
+      "Y": 159.8
     },
     "Normal": {
       "X": 1,
@@ -13466,12 +11906,12 @@
     "Falloff": "atlas",
     "Location": {
       "X": 4038,
-      "Y": 2110,
-      "Z": 1167.5
+      "Y": 3510,
+      "Z": 895
     },
     "SizeCm": {
       "X": 92,
-      "Y": 164.5
+      "Y": 159.8
     },
     "Normal": {
       "X": 1,
@@ -13505,12 +11945,12 @@
     "Falloff": "atlas",
     "Location": {
       "X": 4038,
-      "Y": 1850,
-      "Z": 1167.5
+      "Y": 3250,
+      "Z": 895
     },
     "SizeCm": {
       "X": 92,
-      "Y": 164.5
+      "Y": 159.8
     },
     "Normal": {
       "X": 1,
@@ -13544,12 +11984,12 @@
     "Falloff": "atlas",
     "Location": {
       "X": 4038,
-      "Y": 1590,
-      "Z": 1167.5
+      "Y": 2990,
+      "Z": 895
     },
     "SizeCm": {
       "X": 92,
-      "Y": 164.5
+      "Y": 159.8
     },
     "Normal": {
       "X": 1,
@@ -13583,12 +12023,12 @@
     "Falloff": "atlas",
     "Location": {
       "X": 4038,
-      "Y": 2710,
-      "Z": 510
+      "Y": 3790,
+      "Z": 267.5
     },
     "SizeCm": {
       "X": 92,
-      "Y": 159.8
+      "Y": 164.5
     },
     "Normal": {
       "X": 1,
@@ -13622,12 +12062,12 @@
     "Falloff": "atlas",
     "Location": {
       "X": 4038,
-      "Y": 2410,
-      "Z": 510
+      "Y": 4310,
+      "Z": 567.5
     },
     "SizeCm": {
       "X": 92,
-      "Y": 159.8
+      "Y": 164.5
     },
     "Normal": {
       "X": 1,
@@ -13661,12 +12101,12 @@
     "Falloff": "atlas",
     "Location": {
       "X": 4038,
-      "Y": 2410,
-      "Z": 810
+      "Y": 3790,
+      "Z": 567.5
     },
     "SizeCm": {
       "X": 92,
-      "Y": 159.8
+      "Y": 164.5
     },
     "Normal": {
       "X": 1,
@@ -13700,12 +12140,12 @@
     "Falloff": "atlas",
     "Location": {
       "X": 4038,
-      "Y": 3510,
-      "Z": 595
+      "Y": 3790,
+      "Z": 867.5
     },
     "SizeCm": {
       "X": 92,
-      "Y": 159.8
+      "Y": 164.5
     },
     "Normal": {
       "X": 1,
@@ -13738,16 +12178,16 @@
     "Opacity": 0.52,
     "Falloff": "atlas",
     "Location": {
-      "X": 4038,
-      "Y": 3250,
-      "Z": 895
+      "X": 5362,
+      "Y": 740,
+      "Z": 595
     },
     "SizeCm": {
       "X": 92,
       "Y": 159.8
     },
     "Normal": {
-      "X": 1,
+      "X": -1,
       "Y": 0,
       "Z": 0
     },
@@ -13777,16 +12217,16 @@
     "Opacity": 0.52,
     "Falloff": "atlas",
     "Location": {
-      "X": 4038,
-      "Y": 4050,
-      "Z": 567.5
+      "X": 5362,
+      "Y": 1260,
+      "Z": 895
     },
     "SizeCm": {
       "X": 92,
-      "Y": 164.5
+      "Y": 159.8
     },
     "Normal": {
-      "X": 1,
+      "X": -1,
       "Y": 0,
       "Z": 0
     },
@@ -13816,17 +12256,17 @@
     "Opacity": 0.52,
     "Falloff": "atlas",
     "Location": {
-      "X": 5362,
-      "Y": 2400,
-      "Z": 595
+      "X": 710,
+      "Y": 1462,
+      "Z": 510
     },
     "SizeCm": {
       "X": 92,
       "Y": 159.8
     },
     "Normal": {
-      "X": -1,
-      "Y": 0,
+      "X": 0,
+      "Y": -1,
       "Z": 0
     },
     "Up": {
@@ -13855,17 +12295,17 @@
     "Opacity": 0.52,
     "Falloff": "atlas",
     "Location": {
-      "X": 5362,
-      "Y": 4060,
-      "Z": 895
+      "X": 2935,
+      "Y": 1462,
+      "Z": 810
     },
     "SizeCm": {
       "X": 92,
       "Y": 159.8
     },
     "Normal": {
-      "X": -1,
-      "Y": 0,
+      "X": 0,
+      "Y": -1,
       "Z": 0
     },
     "Up": {
@@ -13895,8 +12335,8 @@
     "Falloff": "atlas",
     "Location": {
       "X": 5362,
-      "Y": 4640,
-      "Z": 510
+      "Y": 4940,
+      "Z": 595
     },
     "SizeCm": {
       "X": 92,
@@ -13934,8 +12374,8 @@
     "Falloff": "atlas",
     "Location": {
       "X": 5362,
-      "Y": 4640,
-      "Z": 810
+      "Y": 5460,
+      "Z": 595
     },
     "SizeCm": {
       "X": 92,
@@ -13972,17 +12412,17 @@
     "Opacity": 0.52,
     "Falloff": "atlas",
     "Location": {
-      "X": 710,
-      "Y": 1462,
-      "Z": 810
+      "X": 5362,
+      "Y": 6340,
+      "Z": 595
     },
     "SizeCm": {
       "X": 92,
       "Y": 159.8
     },
     "Normal": {
-      "X": 0,
-      "Y": -1,
+      "X": -1,
+      "Y": 0,
       "Z": 0
     },
     "Up": {
@@ -14011,17 +12451,17 @@
     "Opacity": 0.52,
     "Falloff": "atlas",
     "Location": {
-      "X": 410,
-      "Y": 1462,
-      "Z": 810
+      "X": 5362,
+      "Y": 6600,
+      "Z": 595
     },
     "SizeCm": {
       "X": 92,
       "Y": 159.8
     },
     "Normal": {
-      "X": 0,
-      "Y": -1,
+      "X": -1,
+      "Y": 0,
       "Z": 0
     },
     "Up": {
@@ -14050,17 +12490,17 @@
     "Opacity": 0.52,
     "Falloff": "atlas",
     "Location": {
-      "X": 5362,
-      "Y": 4940,
-      "Z": 595
+      "X": 1660,
+      "Y": 6662,
+      "Z": 810
     },
     "SizeCm": {
       "X": 92,
       "Y": 159.8
     },
     "Normal": {
-      "X": -1,
-      "Y": 0,
+      "X": 0,
+      "Y": -1,
       "Z": 0
     },
     "Up": {
@@ -14089,17 +12529,17 @@
     "Opacity": 0.52,
     "Falloff": "atlas",
     "Location": {
-      "X": 5362,
-      "Y": 5200,
-      "Z": 595
+      "X": 1360,
+      "Y": 6662,
+      "Z": 810
     },
     "SizeCm": {
       "X": 92,
       "Y": 159.8
     },
     "Normal": {
-      "X": -1,
-      "Y": 0,
+      "X": 0,
+      "Y": -1,
       "Z": 0
     },
     "Up": {
@@ -14128,17 +12568,17 @@
     "Opacity": 0.52,
     "Falloff": "atlas",
     "Location": {
-      "X": 5362,
-      "Y": 5200,
-      "Z": 895
+      "X": 2970,
+      "Y": 4438,
+      "Z": 200
     },
     "SizeCm": {
-      "X": 92,
+      "X": 101.2,
       "Y": 159.8
     },
     "Normal": {
-      "X": -1,
-      "Y": 0,
+      "X": 0,
+      "Y": 1,
       "Z": 0
     },
     "Up": {
@@ -14167,17 +12607,17 @@
     "Opacity": 0.52,
     "Falloff": "atlas",
     "Location": {
-      "X": 5362,
-      "Y": 5740,
-      "Z": 510
+      "X": 2690,
+      "Y": 4438,
+      "Z": 810
     },
     "SizeCm": {
       "X": 92,
       "Y": 159.8
     },
     "Normal": {
-      "X": -1,
-      "Y": 0,
+      "X": 0,
+      "Y": 1,
       "Z": 0
     },
     "Up": {
@@ -14206,17 +12646,17 @@
     "Opacity": 0.52,
     "Falloff": "atlas",
     "Location": {
-      "X": 5362,
-      "Y": 6040,
-      "Z": 510
+      "X": 2990,
+      "Y": 4438,
+      "Z": 810
     },
     "SizeCm": {
       "X": 92,
       "Y": 159.8
     },
     "Normal": {
-      "X": -1,
-      "Y": 0,
+      "X": 0,
+      "Y": 1,
       "Z": 0
     },
     "Up": {
@@ -14245,17 +12685,17 @@
     "Opacity": 0.52,
     "Falloff": "atlas",
     "Location": {
-      "X": 5362,
-      "Y": 6040,
-      "Z": 810
+      "X": 2990,
+      "Y": 4438,
+      "Z": 1110
     },
     "SizeCm": {
       "X": 92,
       "Y": 159.8
     },
     "Normal": {
-      "X": -1,
-      "Y": 0,
+      "X": 0,
+      "Y": 1,
       "Z": 0
     },
     "Up": {
@@ -14284,17 +12724,17 @@
     "Opacity": 0.52,
     "Falloff": "atlas",
     "Location": {
-      "X": 5362,
-      "Y": 5740,
-      "Z": 1110
+      "X": 1890,
+      "Y": 4438,
+      "Z": 595
     },
     "SizeCm": {
       "X": 92,
       "Y": 159.8
     },
     "Normal": {
-      "X": -1,
-      "Y": 0,
+      "X": 0,
+      "Y": 1,
       "Z": 0
     },
     "Up": {
@@ -14323,9 +12763,9 @@
     "Opacity": 0.52,
     "Falloff": "atlas",
     "Location": {
-      "X": 4910,
-      "Y": 6862,
-      "Z": 495
+      "X": 750,
+      "Y": 4438,
+      "Z": 1110
     },
     "SizeCm": {
       "X": 92,
@@ -14333,7 +12773,7 @@
     },
     "Normal": {
       "X": 0,
-      "Y": -1,
+      "Y": 1,
       "Z": 0
     },
     "Up": {
@@ -14362,9 +12802,9 @@
     "Opacity": 0.52,
     "Falloff": "atlas",
     "Location": {
-      "X": 4090,
-      "Y": 6862,
-      "Z": 580
+      "X": -110,
+      "Y": 4438,
+      "Z": 810
     },
     "SizeCm": {
       "X": 92,
@@ -14372,7 +12812,7 @@
     },
     "Normal": {
       "X": 0,
-      "Y": -1,
+      "Y": 1,
       "Z": 0
     },
     "Up": {
@@ -14401,17 +12841,17 @@
     "Opacity": 0.52,
     "Falloff": "atlas",
     "Location": {
-      "X": 1360,
-      "Y": 6662,
-      "Z": 1110
+      "X": -1275,
+      "Y": 4438,
+      "Z": 200
     },
     "SizeCm": {
-      "X": 92,
+      "X": 126.5,
       "Y": 159.8
     },
     "Normal": {
       "X": 0,
-      "Y": -1,
+      "Y": 1,
       "Z": 0
     },
     "Up": {
@@ -14440,12 +12880,12 @@
     "Opacity": 0.52,
     "Falloff": "atlas",
     "Location": {
-      "X": 2990,
+      "X": -1625,
       "Y": 4438,
-      "Z": 510
+      "Z": 810
     },
     "SizeCm": {
-      "X": 92,
+      "X": 115,
       "Y": 159.8
     },
     "Normal": {
@@ -14479,8 +12919,8 @@
     "Opacity": 0.52,
     "Falloff": "atlas",
     "Location": {
-      "X": 1890,
-      "Y": 4438,
+      "X": 3650,
+      "Y": 5762,
       "Z": 595
     },
     "SizeCm": {
@@ -14489,7 +12929,7 @@
     },
     "Normal": {
       "X": 0,
-      "Y": 1,
+      "Y": -1,
       "Z": 0
     },
     "Up": {
@@ -14518,17 +12958,17 @@
     "Opacity": 0.52,
     "Falloff": "atlas",
     "Location": {
-      "X": 1570,
-      "Y": 4438,
-      "Z": 200
+      "X": 2810,
+      "Y": 5762,
+      "Z": 510
     },
     "SizeCm": {
-      "X": 101.2,
+      "X": 92,
       "Y": 159.8
     },
     "Normal": {
       "X": 0,
-      "Y": 1,
+      "Y": -1,
       "Z": 0
     },
     "Up": {
@@ -14557,17 +12997,17 @@
     "Opacity": 0.52,
     "Falloff": "atlas",
     "Location": {
-      "X": 1290,
-      "Y": 4438,
-      "Z": 810
+      "X": 2175,
+      "Y": 5762,
+      "Z": 1110
     },
     "SizeCm": {
-      "X": 92,
+      "X": 109.3,
       "Y": 159.8
     },
     "Normal": {
       "X": 0,
-      "Y": 1,
+      "Y": -1,
       "Z": 0
     },
     "Up": {
@@ -14596,17 +13036,17 @@
     "Opacity": 0.52,
     "Falloff": "atlas",
     "Location": {
-      "X": 1290,
-      "Y": 4438,
-      "Z": 1110
+      "X": 2175,
+      "Y": 5762,
+      "Z": 1410
     },
     "SizeCm": {
-      "X": 92,
+      "X": 109.3,
       "Y": 159.8
     },
     "Normal": {
       "X": 0,
-      "Y": 1,
+      "Y": -1,
       "Z": 0
     },
     "Up": {
@@ -14635,17 +13075,17 @@
     "Opacity": 0.52,
     "Falloff": "atlas",
     "Location": {
-      "X": -910,
-      "Y": 4438,
-      "Z": 895
+      "X": -1590,
+      "Y": 5762,
+      "Z": 200
     },
     "SizeCm": {
-      "X": 92,
+      "X": 118.1,
       "Y": 159.8
     },
     "Normal": {
       "X": 0,
-      "Y": 1,
+      "Y": -1,
       "Z": 0
     },
     "Up": {
@@ -14674,17 +13114,17 @@
     "Opacity": 0.52,
     "Falloff": "atlas",
     "Location": {
-      "X": -1250,
-      "Y": 4438,
-      "Z": 810
+      "X": -1788,
+      "Y": 1970,
+      "Z": 200
     },
     "SizeCm": {
-      "X": 115,
+      "X": 101.2,
       "Y": 159.8
     },
     "Normal": {
-      "X": 0,
-      "Y": 1,
+      "X": -1,
+      "Y": 0,
       "Z": 0
     },
     "Up": {
@@ -14713,17 +13153,17 @@
     "Opacity": 0.52,
     "Falloff": "atlas",
     "Location": {
-      "X": 3910,
-      "Y": 5762,
-      "Z": 595
+      "X": -1788,
+      "Y": 1690,
+      "Z": 810
     },
     "SizeCm": {
       "X": 92,
       "Y": 159.8
     },
     "Normal": {
-      "X": 0,
-      "Y": -1,
+      "X": -1,
+      "Y": 0,
       "Z": 0
     },
     "Up": {
@@ -14752,17 +13192,17 @@
     "Opacity": 0.52,
     "Falloff": "atlas",
     "Location": {
-      "X": 3910,
-      "Y": 5762,
-      "Z": 895
+      "X": -1788,
+      "Y": 1990,
+      "Z": 1110
     },
     "SizeCm": {
       "X": 92,
       "Y": 159.8
     },
     "Normal": {
-      "X": 0,
-      "Y": -1,
+      "X": -1,
+      "Y": 0,
       "Z": 0
     },
     "Up": {
@@ -14791,17 +13231,17 @@
     "Opacity": 0.52,
     "Falloff": "atlas",
     "Location": {
-      "X": 2810,
-      "Y": 5762,
-      "Z": 810
+      "X": -1788,
+      "Y": 3110,
+      "Z": 510
     },
     "SizeCm": {
       "X": 92,
       "Y": 159.8
     },
     "Normal": {
-      "X": 0,
-      "Y": -1,
+      "X": -1,
+      "Y": 0,
       "Z": 0
     },
     "Up": {
@@ -14830,17 +13270,17 @@
     "Opacity": 0.52,
     "Falloff": "atlas",
     "Location": {
-      "X": 2483.7,
-      "Y": 5762,
-      "Z": 867.5
+      "X": -1788,
+      "Y": 3110,
+      "Z": 1710
     },
     "SizeCm": {
-      "X": 109.3,
-      "Y": 164.5
+      "X": 92,
+      "Y": 159.8
     },
     "Normal": {
-      "X": 0,
-      "Y": -1,
+      "X": -1,
+      "Y": 0,
       "Z": 0
     },
     "Up": {
@@ -14869,17 +13309,17 @@
     "Opacity": 0.52,
     "Falloff": "atlas",
     "Location": {
-      "X": 1866.3,
-      "Y": 5762,
-      "Z": 1167.5
+      "X": -1788,
+      "Y": -2210,
+      "Z": 895
     },
     "SizeCm": {
-      "X": 109.3,
-      "Y": 164.5
+      "X": 92,
+      "Y": 159.8
     },
     "Normal": {
-      "X": 0,
-      "Y": -1,
+      "X": -1,
+      "Y": 0,
       "Z": 0
     },
     "Up": {
@@ -14908,17 +13348,17 @@
     "Opacity": 0.52,
     "Falloff": "atlas",
     "Location": {
-      "X": -160,
-      "Y": 5762,
-      "Z": 267.5
+      "X": -3112,
+      "Y": -690,
+      "Z": 895
     },
     "SizeCm": {
       "X": 92,
-      "Y": 164.5
+      "Y": 159.8
     },
     "Normal": {
-      "X": 0,
-      "Y": -1,
+      "X": 1,
+      "Y": 0,
       "Z": 0
     },
     "Up": {
@@ -14947,17 +13387,17 @@
     "Opacity": 0.52,
     "Falloff": "atlas",
     "Location": {
-      "X": -160,
-      "Y": 5762,
-      "Z": 567.5
+      "X": -3112,
+      "Y": 110,
+      "Z": 510
     },
     "SizeCm": {
       "X": 92,
-      "Y": 164.5
+      "Y": 159.8
     },
     "Normal": {
-      "X": 0,
-      "Y": -1,
+      "X": 1,
+      "Y": 0,
       "Z": 0
     },
     "Up": {
@@ -14986,17 +13426,17 @@
     "Opacity": 0.52,
     "Falloff": "atlas",
     "Location": {
-      "X": 360,
-      "Y": 5762,
-      "Z": 867.5
+      "X": -3112,
+      "Y": -150,
+      "Z": 510
     },
     "SizeCm": {
       "X": 92,
-      "Y": 164.5
+      "Y": 159.8
     },
     "Normal": {
-      "X": 0,
-      "Y": -1,
+      "X": 1,
+      "Y": 0,
       "Z": 0
     },
     "Up": {
@@ -15025,17 +13465,17 @@
     "Opacity": 0.52,
     "Falloff": "atlas",
     "Location": {
-      "X": 100,
-      "Y": 5762,
-      "Z": 867.5
+      "X": -3112,
+      "Y": -410,
+      "Z": 510
     },
     "SizeCm": {
       "X": 92,
-      "Y": 164.5
+      "Y": 159.8
     },
     "Normal": {
-      "X": 0,
-      "Y": -1,
+      "X": 1,
+      "Y": 0,
       "Z": 0
     },
     "Up": {
@@ -15064,17 +13504,17 @@
     "Opacity": 0.52,
     "Falloff": "atlas",
     "Location": {
-      "X": -700,
-      "Y": 5762,
-      "Z": 595
+      "X": -3112,
+      "Y": -410,
+      "Z": 1110
     },
     "SizeCm": {
       "X": 92,
       "Y": 159.8
     },
     "Normal": {
-      "X": 0,
-      "Y": -1,
+      "X": 1,
+      "Y": 0,
       "Z": 0
     },
     "Up": {
@@ -15103,17 +13543,17 @@
     "Opacity": 0.52,
     "Falloff": "atlas",
     "Location": {
-      "X": -960,
-      "Y": 5762,
-      "Z": 595
+      "X": -3112,
+      "Y": 415,
+      "Z": 200
     },
     "SizeCm": {
-      "X": 92,
+      "X": 92.8,
       "Y": 159.8
     },
     "Normal": {
-      "X": 0,
-      "Y": -1,
+      "X": 1,
+      "Y": 0,
       "Z": 0
     },
     "Up": {
@@ -15142,17 +13582,17 @@
     "Opacity": 0.52,
     "Falloff": "atlas",
     "Location": {
-      "X": -1613.3,
-      "Y": 5762,
-      "Z": 510
+      "X": -3112,
+      "Y": 396.7,
+      "Z": 1110
     },
     "SizeCm": {
-      "X": 107.3,
+      "X": 84.3,
       "Y": 159.8
     },
     "Normal": {
-      "X": 0,
-      "Y": -1,
+      "X": 1,
+      "Y": 0,
       "Z": 0
     },
     "Up": {
@@ -15181,17 +13621,17 @@
     "Opacity": 0.52,
     "Falloff": "atlas",
     "Location": {
-      "X": -1613.3,
-      "Y": 5762,
-      "Z": 1110
+      "X": -3112,
+      "Y": 2760,
+      "Z": 810
     },
     "SizeCm": {
-      "X": 107.3,
+      "X": 92,
       "Y": 159.8
     },
     "Normal": {
-      "X": 0,
-      "Y": -1,
+      "X": 1,
+      "Y": 0,
       "Z": 0
     },
     "Up": {
@@ -15220,16 +13660,16 @@
     "Opacity": 0.52,
     "Falloff": "atlas",
     "Location": {
-      "X": -1788,
-      "Y": 1990,
-      "Z": 810
+      "X": -3112,
+      "Y": 3300,
+      "Z": 595
     },
     "SizeCm": {
       "X": 92,
       "Y": 159.8
     },
     "Normal": {
-      "X": -1,
+      "X": 1,
       "Y": 0,
       "Z": 0
     },
@@ -15259,16 +13699,16 @@
     "Opacity": 0.52,
     "Falloff": "atlas",
     "Location": {
-      "X": -1788,
-      "Y": 2290,
-      "Z": 895
+      "X": -3112,
+      "Y": 4100,
+      "Z": 510
     },
     "SizeCm": {
       "X": 92,
       "Y": 159.8
     },
     "Normal": {
-      "X": -1,
+      "X": 1,
       "Y": 0,
       "Z": 0
     },
@@ -15298,16 +13738,16 @@
     "Opacity": 0.52,
     "Falloff": "atlas",
     "Location": {
-      "X": -1788,
-      "Y": 3390,
-      "Z": 810
+      "X": -3112,
+      "Y": 3840,
+      "Z": 1110
     },
     "SizeCm": {
       "X": 92,
       "Y": 159.8
     },
     "Normal": {
-      "X": -1,
+      "X": 1,
       "Y": 0,
       "Z": 0
     },
@@ -15337,16 +13777,16 @@
     "Opacity": 0.52,
     "Falloff": "atlas",
     "Location": {
-      "X": -1788,
-      "Y": 3090,
-      "Z": 1110
+      "X": -3112,
+      "Y": 4940,
+      "Z": 510
     },
     "SizeCm": {
       "X": 92,
       "Y": 159.8
     },
     "Normal": {
-      "X": -1,
+      "X": 1,
       "Y": 0,
       "Z": 0
     },
@@ -15376,16 +13816,16 @@
     "Opacity": 0.52,
     "Falloff": "atlas",
     "Location": {
-      "X": -1788,
-      "Y": -1950,
-      "Z": 595
+      "X": -3112,
+      "Y": 4660,
+      "Z": 810
     },
     "SizeCm": {
       "X": 92,
       "Y": 159.8
     },
     "Normal": {
-      "X": -1,
+      "X": 1,
       "Y": 0,
       "Z": 0
     },
@@ -15415,16 +13855,16 @@
     "Opacity": 0.52,
     "Falloff": "atlas",
     "Location": {
-      "X": -1788,
-      "Y": -1690,
-      "Z": 595
+      "X": -3112,
+      "Y": 4940,
+      "Z": 1110
     },
     "SizeCm": {
       "X": 92,
       "Y": 159.8
     },
     "Normal": {
-      "X": -1,
+      "X": 1,
       "Y": 0,
       "Z": 0
     },
@@ -15455,11 +13895,11 @@
     "Falloff": "atlas",
     "Location": {
       "X": -3112,
-      "Y": -1770,
-      "Z": 200
+      "Y": 4940,
+      "Z": 1710
     },
     "SizeCm": {
-      "X": 101.2,
+      "X": 92,
       "Y": 159.8
     },
     "Normal": {
@@ -15494,8 +13934,8 @@
     "Falloff": "atlas",
     "Location": {
       "X": -3112,
-      "Y": -1490,
-      "Z": 510
+      "Y": 4660,
+      "Z": 1710
     },
     "SizeCm": {
       "X": 92,
@@ -15533,11 +13973,11 @@
     "Falloff": "atlas",
     "Location": {
       "X": -3112,
-      "Y": -690,
-      "Z": 895
+      "Y": 6100,
+      "Z": 510
     },
     "SizeCm": {
-      "X": 92,
+      "X": 115,
       "Y": 159.8
     },
     "Normal": {
@@ -15572,11 +14012,11 @@
     "Falloff": "atlas",
     "Location": {
       "X": -3112,
-      "Y": -1210,
-      "Z": 895
+      "Y": 6100,
+      "Z": 810
     },
     "SizeCm": {
-      "X": 92,
+      "X": 115,
       "Y": 159.8
     },
     "Normal": {
@@ -15611,12 +14051,12 @@
     "Falloff": "atlas",
     "Location": {
       "X": -3112,
-      "Y": -410,
-      "Z": 267.5
+      "Y": 6100,
+      "Z": 1110
     },
     "SizeCm": {
-      "X": 92,
-      "Y": 164.5
+      "X": 115,
+      "Y": 159.8
     },
     "Normal": {
       "X": 1,
@@ -15649,17 +14089,17 @@
     "Opacity": 0.52,
     "Falloff": "atlas",
     "Location": {
-      "X": -3112,
-      "Y": -150,
-      "Z": 567.5
+      "X": -1990,
+      "Y": 6662,
+      "Z": 495
     },
     "SizeCm": {
       "X": 92,
-      "Y": 164.5
+      "Y": 159.8
     },
     "Normal": {
-      "X": 1,
-      "Y": 0,
+      "X": 0,
+      "Y": -1,
       "Z": 0
     },
     "Up": {
@@ -15688,17 +14128,17 @@
     "Opacity": 0.52,
     "Falloff": "atlas",
     "Location": {
-      "X": -3112,
-      "Y": -150,
-      "Z": 1167.5
+      "X": -2590,
+      "Y": 6662,
+      "Z": 580
     },
     "SizeCm": {
       "X": 92,
-      "Y": 164.5
+      "Y": 159.8
     },
     "Normal": {
-      "X": 1,
-      "Y": 0,
+      "X": 0,
+      "Y": -1,
       "Z": 0
     },
     "Up": {
@@ -15727,17 +14167,17 @@
     "Opacity": 0.52,
     "Falloff": "atlas",
     "Location": {
-      "X": -3112,
-      "Y": 415,
-      "Z": 200
+      "X": -3110,
+      "Y": 6662,
+      "Z": 580
     },
     "SizeCm": {
-      "X": 92.8,
+      "X": 92,
       "Y": 159.8
     },
     "Normal": {
-      "X": 1,
-      "Y": 0,
+      "X": 0,
+      "Y": -1,
       "Z": 0
     },
     "Up": {
@@ -15766,17 +14206,17 @@
     "Opacity": 0.52,
     "Falloff": "atlas",
     "Location": {
-      "X": -3112,
-      "Y": 396.7,
-      "Z": 1110
+      "X": -2010,
+      "Y": -1962,
+      "Z": 495
     },
     "SizeCm": {
-      "X": 84.3,
+      "X": 92,
       "Y": 159.8
     },
     "Normal": {
-      "X": 1,
-      "Y": 0,
+      "X": 0,
+      "Y": 1,
       "Z": 0
     },
     "Up": {
@@ -15805,17 +14245,17 @@
     "Opacity": 0.52,
     "Falloff": "atlas",
     "Location": {
-      "X": -3112,
-      "Y": 2460,
-      "Z": 510
+      "X": -2310,
+      "Y": -1962,
+      "Z": 1095
     },
     "SizeCm": {
       "X": 92,
       "Y": 159.8
     },
     "Normal": {
-      "X": 1,
-      "Y": 0,
+      "X": 0,
+      "Y": 1,
       "Z": 0
     },
     "Up": {
@@ -15844,17 +14284,17 @@
     "Opacity": 0.52,
     "Falloff": "atlas",
     "Location": {
-      "X": -3112,
-      "Y": 2760,
-      "Z": 1110
+      "X": -2850,
+      "Y": -1962,
+      "Z": 580
     },
     "SizeCm": {
       "X": 92,
       "Y": 159.8
     },
     "Normal": {
-      "X": 1,
-      "Y": 0,
+      "X": 0,
+      "Y": 1,
       "Z": 0
     },
     "Up": {
@@ -15883,17 +14323,17 @@
     "Opacity": 0.52,
     "Falloff": "atlas",
     "Location": {
-      "X": -3112,
-      "Y": 3300,
-      "Z": 595
+      "X": -2850,
+      "Y": -1962,
+      "Z": 880
     },
     "SizeCm": {
       "X": 92,
       "Y": 159.8
     },
     "Normal": {
-      "X": 1,
-      "Y": 0,
+      "X": 0,
+      "Y": 1,
       "Z": 0
     },
     "Up": {
@@ -15922,12 +14362,12 @@
     "Opacity": 0.52,
     "Falloff": "atlas",
     "Location": {
-      "X": -3112,
-      "Y": 3560,
-      "Z": 895
+      "X": -4112,
+      "Y": 980,
+      "Z": 200
     },
     "SizeCm": {
-      "X": 92,
+      "X": 101.2,
       "Y": 159.8
     },
     "Normal": {
@@ -15961,13 +14401,13 @@
     "Opacity": 0.52,
     "Falloff": "atlas",
     "Location": {
-      "X": -3112,
-      "Y": 3840,
-      "Z": 267.5
+      "X": -4112,
+      "Y": 960,
+      "Z": 810
     },
     "SizeCm": {
       "X": 92,
-      "Y": 164.5
+      "Y": 159.8
     },
     "Normal": {
       "X": 1,
@@ -16000,13 +14440,13 @@
     "Opacity": 0.52,
     "Falloff": "atlas",
     "Location": {
-      "X": -3112,
-      "Y": 4360,
-      "Z": 567.5
+      "X": -4112,
+      "Y": 1260,
+      "Z": 1110
     },
     "SizeCm": {
       "X": 92,
-      "Y": 164.5
+      "Y": 159.8
     },
     "Normal": {
       "X": 1,
@@ -16039,13 +14479,13 @@
     "Opacity": 0.52,
     "Falloff": "atlas",
     "Location": {
-      "X": -3112,
-      "Y": 3840,
-      "Z": 567.5
+      "X": -4112,
+      "Y": 1580,
+      "Z": 200
     },
     "SizeCm": {
-      "X": 92,
-      "Y": 164.5
+      "X": 101.2,
+      "Y": 159.8
     },
     "Normal": {
       "X": 1,
@@ -16078,13 +14518,13 @@
     "Opacity": 0.52,
     "Falloff": "atlas",
     "Location": {
-      "X": -3112,
-      "Y": 4100,
-      "Z": 867.5
+      "X": -4112,
+      "Y": 1560,
+      "Z": 510
     },
     "SizeCm": {
       "X": 92,
-      "Y": 164.5
+      "Y": 159.8
     },
     "Normal": {
       "X": 1,
@@ -16117,13 +14557,13 @@
     "Opacity": 0.52,
     "Falloff": "atlas",
     "Location": {
-      "X": -3112,
-      "Y": 3840,
-      "Z": 867.5
+      "X": -4112,
+      "Y": 1860,
+      "Z": 810
     },
     "SizeCm": {
       "X": 92,
-      "Y": 164.5
+      "Y": 159.8
     },
     "Normal": {
       "X": 1,
@@ -16156,9 +14596,9 @@
     "Opacity": 0.52,
     "Falloff": "atlas",
     "Location": {
-      "X": -3112,
-      "Y": 4660,
-      "Z": 810
+      "X": -4112,
+      "Y": 360,
+      "Z": 510
     },
     "SizeCm": {
       "X": 92,
@@ -16195,9 +14635,9 @@
     "Opacity": 0.52,
     "Falloff": "atlas",
     "Location": {
-      "X": -3112,
-      "Y": 4960,
-      "Z": 1110
+      "X": -4112,
+      "Y": 660,
+      "Z": 810
     },
     "SizeCm": {
       "X": 92,
@@ -16234,9 +14674,9 @@
     "Opacity": 0.52,
     "Falloff": "atlas",
     "Location": {
-      "X": -3112,
-      "Y": 5500,
-      "Z": 895
+      "X": -4112,
+      "Y": 2760,
+      "Z": 510
     },
     "SizeCm": {
       "X": 92,
@@ -16273,12 +14713,12 @@
     "Opacity": 0.52,
     "Falloff": "atlas",
     "Location": {
-      "X": -3112,
-      "Y": 6475,
-      "Z": 510
+      "X": -4112,
+      "Y": 3060,
+      "Z": 1110
     },
     "SizeCm": {
-      "X": 115,
+      "X": 92,
       "Y": 159.8
     },
     "Normal": {
@@ -16312,17 +14752,17 @@
     "Opacity": 0.52,
     "Falloff": "atlas",
     "Location": {
-      "X": -3112,
-      "Y": 6475,
-      "Z": 810
+      "X": -1666.7,
+      "Y": -662,
+      "Z": 510
     },
     "SizeCm": {
-      "X": 115,
+      "X": 76.7,
       "Y": 159.8
     },
     "Normal": {
-      "X": 1,
-      "Y": 0,
+      "X": 0,
+      "Y": 1,
       "Z": 0
     },
     "Up": {
@@ -16351,17 +14791,17 @@
     "Opacity": 0.52,
     "Falloff": "atlas",
     "Location": {
-      "X": -3112,
-      "Y": 6100,
-      "Z": 810
+      "X": -1433.3,
+      "Y": -662,
+      "Z": 510
     },
     "SizeCm": {
-      "X": 115,
+      "X": 76.7,
       "Y": 159.8
     },
     "Normal": {
-      "X": 1,
-      "Y": 0,
+      "X": 0,
+      "Y": 1,
       "Z": 0
     },
     "Up": {
@@ -16380,435 +14820,6 @@
     "Note": "lit rooms upstairs along the route, each its cell of the window-states atlas (curtains, a blind, a back, a bare bulb, lace, slats, one in ten dark and cracked); in fog they fade toward black, keeping fogFloor"
   },
   {
-    "Name": "curfew_route__windows_warm__night__95",
-    "OwnerKind": "set",
-    "Owner": "curfew_route",
-    "Id": "windows_warm",
-    "Variant": "night",
-    "Quad": 95,
-    "Color": "#ffe8d0",
-    "Opacity": 0.52,
-    "Falloff": "atlas",
-    "Location": {
-      "X": -3112,
-      "Y": 6475,
-      "Z": 1110
-    },
-    "SizeCm": {
-      "X": 115,
-      "Y": 159.8
-    },
-    "Normal": {
-      "X": 1,
-      "Y": 0,
-      "Z": 0
-    },
-    "Up": {
-      "X": 0,
-      "Y": 0,
-      "Z": 1
-    },
-    "Brightness": 0.69,
-    "Atlas": "tex.window.states",
-    "AtlasGrid": {
-      "X": 4,
-      "Y": 2
-    },
-    "AtlasCell": 5,
-    "FogFloor": 0.35,
-    "Note": "lit rooms upstairs along the route, each its cell of the window-states atlas (curtains, a blind, a back, a bare bulb, lace, slats, one in ten dark and cracked); in fog they fade toward black, keeping fogFloor"
-  },
-  {
-    "Name": "curfew_route__windows_warm__night__96",
-    "OwnerKind": "set",
-    "Owner": "curfew_route",
-    "Id": "windows_warm",
-    "Variant": "night",
-    "Quad": 96,
-    "Color": "#ffe8d0",
-    "Opacity": 0.52,
-    "Falloff": "atlas",
-    "Location": {
-      "X": -2010,
-      "Y": -1962,
-      "Z": 495
-    },
-    "SizeCm": {
-      "X": 92,
-      "Y": 159.8
-    },
-    "Normal": {
-      "X": 0,
-      "Y": 1,
-      "Z": 0
-    },
-    "Up": {
-      "X": 0,
-      "Y": 0,
-      "Z": 1
-    },
-    "Brightness": 0.54,
-    "Atlas": "tex.window.states",
-    "AtlasGrid": {
-      "X": 4,
-      "Y": 2
-    },
-    "AtlasCell": 7,
-    "FogFloor": 0.35,
-    "Note": "lit rooms upstairs along the route, each its cell of the window-states atlas (curtains, a blind, a back, a bare bulb, lace, slats, one in ten dark and cracked); in fog they fade toward black, keeping fogFloor"
-  },
-  {
-    "Name": "curfew_route__windows_warm__night__97",
-    "OwnerKind": "set",
-    "Owner": "curfew_route",
-    "Id": "windows_warm",
-    "Variant": "night",
-    "Quad": 97,
-    "Color": "#ffe8d0",
-    "Opacity": 0.52,
-    "Falloff": "atlas",
-    "Location": {
-      "X": -4112,
-      "Y": 1580,
-      "Z": 200
-    },
-    "SizeCm": {
-      "X": 101.2,
-      "Y": 159.8
-    },
-    "Normal": {
-      "X": 1,
-      "Y": 0,
-      "Z": 0
-    },
-    "Up": {
-      "X": 0,
-      "Y": 0,
-      "Z": 1
-    },
-    "Brightness": 0.69,
-    "Atlas": "tex.window.states",
-    "AtlasGrid": {
-      "X": 4,
-      "Y": 2
-    },
-    "AtlasCell": 3,
-    "FogFloor": 0.35,
-    "Note": "lit rooms upstairs along the route, each its cell of the window-states atlas (curtains, a blind, a back, a bare bulb, lace, slats, one in ten dark and cracked); in fog they fade toward black, keeping fogFloor"
-  },
-  {
-    "Name": "curfew_route__windows_warm__night__98",
-    "OwnerKind": "set",
-    "Owner": "curfew_route",
-    "Id": "windows_warm",
-    "Variant": "night",
-    "Quad": 98,
-    "Color": "#ffe8d0",
-    "Opacity": 0.52,
-    "Falloff": "atlas",
-    "Location": {
-      "X": -4112,
-      "Y": 1560,
-      "Z": 1110
-    },
-    "SizeCm": {
-      "X": 92,
-      "Y": 159.8
-    },
-    "Normal": {
-      "X": 1,
-      "Y": 0,
-      "Z": 0
-    },
-    "Up": {
-      "X": 0,
-      "Y": 0,
-      "Z": 1
-    },
-    "Brightness": 0.57,
-    "Atlas": "tex.window.states",
-    "AtlasGrid": {
-      "X": 4,
-      "Y": 2
-    },
-    "AtlasCell": 5,
-    "FogFloor": 0.35,
-    "Note": "lit rooms upstairs along the route, each its cell of the window-states atlas (curtains, a blind, a back, a bare bulb, lace, slats, one in ten dark and cracked); in fog they fade toward black, keeping fogFloor"
-  },
-  {
-    "Name": "curfew_route__windows_warm__night__99",
-    "OwnerKind": "set",
-    "Owner": "curfew_route",
-    "Id": "windows_warm",
-    "Variant": "night",
-    "Quad": 99,
-    "Color": "#ffe8d0",
-    "Opacity": 0.52,
-    "Falloff": "atlas",
-    "Location": {
-      "X": -4112,
-      "Y": 2180,
-      "Z": 200
-    },
-    "SizeCm": {
-      "X": 101.2,
-      "Y": 159.8
-    },
-    "Normal": {
-      "X": 1,
-      "Y": 0,
-      "Z": 0
-    },
-    "Up": {
-      "X": 0,
-      "Y": 0,
-      "Z": 1
-    },
-    "Brightness": 0.94,
-    "Atlas": "tex.window.states",
-    "AtlasGrid": {
-      "X": 4,
-      "Y": 2
-    },
-    "AtlasCell": 0,
-    "FogFloor": 0.35,
-    "Note": "lit rooms upstairs along the route, each its cell of the window-states atlas (curtains, a blind, a back, a bare bulb, lace, slats, one in ten dark and cracked); in fog they fade toward black, keeping fogFloor"
-  },
-  {
-    "Name": "curfew_route__windows_warm__night__100",
-    "OwnerKind": "set",
-    "Owner": "curfew_route",
-    "Id": "windows_warm",
-    "Variant": "night",
-    "Quad": 100,
-    "Color": "#ffe8d0",
-    "Opacity": 0.52,
-    "Falloff": "atlas",
-    "Location": {
-      "X": -4112,
-      "Y": 2460,
-      "Z": 510
-    },
-    "SizeCm": {
-      "X": 92,
-      "Y": 159.8
-    },
-    "Normal": {
-      "X": 1,
-      "Y": 0,
-      "Z": 0
-    },
-    "Up": {
-      "X": 0,
-      "Y": 0,
-      "Z": 1
-    },
-    "Brightness": 0.5,
-    "Atlas": "tex.window.states",
-    "AtlasGrid": {
-      "X": 4,
-      "Y": 2
-    },
-    "AtlasCell": 7,
-    "FogFloor": 0.35,
-    "Note": "lit rooms upstairs along the route, each its cell of the window-states atlas (curtains, a blind, a back, a bare bulb, lace, slats, one in ten dark and cracked); in fog they fade toward black, keeping fogFloor"
-  },
-  {
-    "Name": "curfew_route__windows_warm__night__101",
-    "OwnerKind": "set",
-    "Owner": "curfew_route",
-    "Id": "windows_warm",
-    "Variant": "night",
-    "Quad": 101,
-    "Color": "#ffe8d0",
-    "Opacity": 0.52,
-    "Falloff": "atlas",
-    "Location": {
-      "X": -4112,
-      "Y": 2160,
-      "Z": 510
-    },
-    "SizeCm": {
-      "X": 92,
-      "Y": 159.8
-    },
-    "Normal": {
-      "X": 1,
-      "Y": 0,
-      "Z": 0
-    },
-    "Up": {
-      "X": 0,
-      "Y": 0,
-      "Z": 1
-    },
-    "Brightness": 0.74,
-    "Atlas": "tex.window.states",
-    "AtlasGrid": {
-      "X": 4,
-      "Y": 2
-    },
-    "AtlasCell": 2,
-    "FogFloor": 0.35,
-    "Note": "lit rooms upstairs along the route, each its cell of the window-states atlas (curtains, a blind, a back, a bare bulb, lace, slats, one in ten dark and cracked); in fog they fade toward black, keeping fogFloor"
-  },
-  {
-    "Name": "curfew_route__windows_warm__night__102",
-    "OwnerKind": "set",
-    "Owner": "curfew_route",
-    "Id": "windows_warm",
-    "Variant": "night",
-    "Quad": 102,
-    "Color": "#ffe8d0",
-    "Opacity": 0.52,
-    "Falloff": "atlas",
-    "Location": {
-      "X": -4112,
-      "Y": 360,
-      "Z": 510
-    },
-    "SizeCm": {
-      "X": 92,
-      "Y": 159.8
-    },
-    "Normal": {
-      "X": 1,
-      "Y": 0,
-      "Z": 0
-    },
-    "Up": {
-      "X": 0,
-      "Y": 0,
-      "Z": 1
-    },
-    "Brightness": 0.71,
-    "Atlas": "tex.window.states",
-    "AtlasGrid": {
-      "X": 4,
-      "Y": 2
-    },
-    "AtlasCell": 0,
-    "FogFloor": 0.35,
-    "Note": "lit rooms upstairs along the route, each its cell of the window-states atlas (curtains, a blind, a back, a bare bulb, lace, slats, one in ten dark and cracked); in fog they fade toward black, keeping fogFloor"
-  },
-  {
-    "Name": "curfew_route__windows_warm__night__103",
-    "OwnerKind": "set",
-    "Owner": "curfew_route",
-    "Id": "windows_warm",
-    "Variant": "night",
-    "Quad": 103,
-    "Color": "#ffe8d0",
-    "Opacity": 0.52,
-    "Falloff": "atlas",
-    "Location": {
-      "X": -4112,
-      "Y": 3060,
-      "Z": 810
-    },
-    "SizeCm": {
-      "X": 92,
-      "Y": 159.8
-    },
-    "Normal": {
-      "X": 1,
-      "Y": 0,
-      "Z": 0
-    },
-    "Up": {
-      "X": 0,
-      "Y": 0,
-      "Z": 1
-    },
-    "Brightness": 0.66,
-    "Atlas": "tex.window.states",
-    "AtlasGrid": {
-      "X": 4,
-      "Y": 2
-    },
-    "AtlasCell": 5,
-    "FogFloor": 0.35,
-    "Note": "lit rooms upstairs along the route, each its cell of the window-states atlas (curtains, a blind, a back, a bare bulb, lace, slats, one in ten dark and cracked); in fog they fade toward black, keeping fogFloor"
-  },
-  {
-    "Name": "curfew_route__windows_warm__night__104",
-    "OwnerKind": "set",
-    "Owner": "curfew_route",
-    "Id": "windows_warm",
-    "Variant": "night",
-    "Quad": 104,
-    "Color": "#ffe8d0",
-    "Opacity": 0.52,
-    "Falloff": "atlas",
-    "Location": {
-      "X": -4112,
-      "Y": 2760,
-      "Z": 1110
-    },
-    "SizeCm": {
-      "X": 92,
-      "Y": 159.8
-    },
-    "Normal": {
-      "X": 1,
-      "Y": 0,
-      "Z": 0
-    },
-    "Up": {
-      "X": 0,
-      "Y": 0,
-      "Z": 1
-    },
-    "Brightness": 0.97,
-    "Atlas": "tex.window.states",
-    "AtlasGrid": {
-      "X": 4,
-      "Y": 2
-    },
-    "AtlasCell": 3,
-    "FogFloor": 0.35,
-    "Note": "lit rooms upstairs along the route, each its cell of the window-states atlas (curtains, a blind, a back, a bare bulb, lace, slats, one in ten dark and cracked); in fog they fade toward black, keeping fogFloor"
-  },
-  {
-    "Name": "curfew_route__windows_warm__night__105",
-    "OwnerKind": "set",
-    "Owner": "curfew_route",
-    "Id": "windows_warm",
-    "Variant": "night",
-    "Quad": 105,
-    "Color": "#ffe8d0",
-    "Opacity": 0.52,
-    "Falloff": "atlas",
-    "Location": {
-      "X": -1450,
-      "Y": -662,
-      "Z": 200
-    },
-    "SizeCm": {
-      "X": 84.3,
-      "Y": 159.8
-    },
-    "Normal": {
-      "X": 0,
-      "Y": 1,
-      "Z": 0
-    },
-    "Up": {
-      "X": 0,
-      "Y": 0,
-      "Z": 1
-    },
-    "Brightness": 0.67,
-    "Atlas": "tex.window.states",
-    "AtlasGrid": {
-      "X": 4,
-      "Y": 2
-    },
-    "AtlasCell": 1,
-    "FogFloor": 0.35,
-    "Note": "lit rooms upstairs along the route, each its cell of the window-states atlas (curtains, a blind, a back, a bare bulb, lace, slats, one in ten dark and cracked); in fog they fade toward black, keeping fogFloor"
-  },
-  {
     "Name": "curfew_route__windows_tv__night__0",
     "OwnerKind": "set",
     "Owner": "curfew_route",
@@ -16821,7 +14832,7 @@
     "Location": {
       "X": -860,
       "Y": -662,
-      "Z": 810
+      "Z": 1110
     },
     "SizeCm": {
       "X": 92,
@@ -16858,13 +14869,13 @@
     "Opacity": 0.42,
     "Falloff": "atlas",
     "Location": {
-      "X": -40,
+      "X": 1100,
       "Y": -662,
-      "Z": 867.5
+      "Z": 595
     },
     "SizeCm": {
       "X": 92,
-      "Y": 164.5
+      "Y": 159.8
     },
     "Normal": {
       "X": 0,
@@ -16897,17 +14908,17 @@
     "Opacity": 0.42,
     "Falloff": "atlas",
     "Location": {
-      "X": 3560,
-      "Y": -662,
-      "Z": 1167.5
+      "X": 4038,
+      "Y": 1850,
+      "Z": 810
     },
     "SizeCm": {
       "X": 92,
-      "Y": 164.5
+      "Y": 159.8
     },
     "Normal": {
-      "X": 0,
-      "Y": 1,
+      "X": 1,
+      "Y": 0,
       "Z": 0
     },
     "Up": {
@@ -16937,8 +14948,8 @@
     "Falloff": "atlas",
     "Location": {
       "X": 4038,
-      "Y": 1310,
-      "Z": 895
+      "Y": 1590,
+      "Z": 1110
     },
     "SizeCm": {
       "X": 92,
@@ -16976,12 +14987,12 @@
     "Falloff": "atlas",
     "Location": {
       "X": 4038,
-      "Y": 1590,
-      "Z": 267.5
+      "Y": 2710,
+      "Z": 810
     },
     "SizeCm": {
       "X": 92,
-      "Y": 164.5
+      "Y": 159.8
     },
     "Normal": {
       "X": 1,
@@ -17015,12 +15026,12 @@
     "Falloff": "atlas",
     "Location": {
       "X": 4038,
-      "Y": 3250,
-      "Z": 595
+      "Y": 4310,
+      "Z": 1167.5
     },
     "SizeCm": {
       "X": 92,
-      "Y": 159.8
+      "Y": 164.5
     },
     "Normal": {
       "X": 1,
@@ -17053,16 +15064,16 @@
     "Opacity": 0.42,
     "Falloff": "atlas",
     "Location": {
-      "X": 4038,
-      "Y": 4310,
-      "Z": 867.5
+      "X": 5362,
+      "Y": 1540,
+      "Z": 510
     },
     "SizeCm": {
       "X": 92,
-      "Y": 164.5
+      "Y": 159.8
     },
     "Normal": {
-      "X": 1,
+      "X": -1,
       "Y": 0,
       "Z": 0
     },
@@ -17092,16 +15103,16 @@
     "Opacity": 0.42,
     "Falloff": "atlas",
     "Location": {
-      "X": 4038,
-      "Y": 4050,
-      "Z": 867.5
+      "X": 5362,
+      "Y": 1840,
+      "Z": 510
     },
     "SizeCm": {
       "X": 92,
-      "Y": 164.5
+      "Y": 159.8
     },
     "Normal": {
-      "X": 1,
+      "X": -1,
       "Y": 0,
       "Z": 0
     },
@@ -17131,16 +15142,16 @@
     "Opacity": 0.42,
     "Falloff": "atlas",
     "Location": {
-      "X": 4038,
-      "Y": 3790,
-      "Z": 1167.5
+      "X": 5362,
+      "Y": 1840,
+      "Z": 1110
     },
     "SizeCm": {
       "X": 92,
-      "Y": 164.5
+      "Y": 159.8
     },
     "Normal": {
-      "X": 1,
+      "X": -1,
       "Y": 0,
       "Z": 0
     },
@@ -17171,12 +15182,12 @@
     "Falloff": "atlas",
     "Location": {
       "X": 5362,
-      "Y": 1260,
-      "Z": 567.5
+      "Y": 2400,
+      "Z": 895
     },
     "SizeCm": {
       "X": 92,
-      "Y": 164.5
+      "Y": 159.8
     },
     "Normal": {
       "X": -1,
@@ -17210,11 +15221,11 @@
     "Falloff": "atlas",
     "Location": {
       "X": 5362,
-      "Y": 1820,
-      "Z": 200
+      "Y": 4060,
+      "Z": 895
     },
     "SizeCm": {
-      "X": 101.2,
+      "X": 92,
       "Y": 159.8
     },
     "Normal": {
@@ -17248,17 +15259,17 @@
     "Opacity": 0.42,
     "Falloff": "atlas",
     "Location": {
-      "X": 5362,
-      "Y": 3800,
-      "Z": 595
+      "X": 2955,
+      "Y": 1462,
+      "Z": 200
     },
     "SizeCm": {
-      "X": 92,
+      "X": 101.2,
       "Y": 159.8
     },
     "Normal": {
-      "X": -1,
-      "Y": 0,
+      "X": 0,
+      "Y": -1,
       "Z": 0
     },
     "Up": {
@@ -17287,17 +15298,17 @@
     "Opacity": 0.42,
     "Falloff": "atlas",
     "Location": {
-      "X": 5362,
-      "Y": 4340,
-      "Z": 510
+      "X": 2935,
+      "Y": 1462,
+      "Z": 1110
     },
     "SizeCm": {
       "X": 92,
       "Y": 159.8
     },
     "Normal": {
-      "X": -1,
-      "Y": 0,
+      "X": 0,
+      "Y": -1,
       "Z": 0
     },
     "Up": {
@@ -17326,17 +15337,17 @@
     "Opacity": 0.42,
     "Falloff": "atlas",
     "Location": {
-      "X": 5362,
-      "Y": 6020,
-      "Z": 200
+      "X": 2990,
+      "Y": 4438,
+      "Z": 510
     },
     "SizeCm": {
-      "X": 101.2,
+      "X": 92,
       "Y": 159.8
     },
     "Normal": {
-      "X": -1,
-      "Y": 0,
+      "X": 0,
+      "Y": 1,
       "Z": 0
     },
     "Up": {
@@ -17365,17 +15376,17 @@
     "Opacity": 0.42,
     "Falloff": "atlas",
     "Location": {
-      "X": 5362,
-      "Y": 6040,
-      "Z": 1110
+      "X": 2150,
+      "Y": 4438,
+      "Z": 595
     },
     "SizeCm": {
       "X": 92,
       "Y": 159.8
     },
     "Normal": {
-      "X": -1,
-      "Y": 0,
+      "X": 0,
+      "Y": 1,
       "Z": 0
     },
     "Up": {
@@ -17404,9 +15415,9 @@
     "Opacity": 0.42,
     "Falloff": "atlas",
     "Location": {
-      "X": 4350,
-      "Y": 6862,
-      "Z": 580
+      "X": 190,
+      "Y": 4438,
+      "Z": 510
     },
     "SizeCm": {
       "X": 92,
@@ -17414,7 +15425,7 @@
     },
     "Normal": {
       "X": 0,
-      "Y": -1,
+      "Y": 1,
       "Z": 0
     },
     "Up": {
@@ -17443,9 +15454,9 @@
     "Opacity": 0.42,
     "Falloff": "atlas",
     "Location": {
-      "X": 1660,
-      "Y": 6662,
-      "Z": 1110
+      "X": -390,
+      "Y": 4438,
+      "Z": 895
     },
     "SizeCm": {
       "X": 92,
@@ -17453,7 +15464,7 @@
     },
     "Normal": {
       "X": 0,
-      "Y": -1,
+      "Y": 1,
       "Z": 0
     },
     "Up": {
@@ -17482,9 +15493,9 @@
     "Opacity": 0.42,
     "Falloff": "atlas",
     "Location": {
-      "X": -110,
-      "Y": 4438,
-      "Z": 1110
+      "X": -700,
+      "Y": 5762,
+      "Z": 595
     },
     "SizeCm": {
       "X": 92,
@@ -17492,7 +15503,7 @@
     },
     "Normal": {
       "X": 0,
-      "Y": 1,
+      "Y": -1,
       "Z": 0
     },
     "Up": {
@@ -17521,9 +15532,9 @@
     "Opacity": 0.42,
     "Falloff": "atlas",
     "Location": {
-      "X": 190,
-      "Y": 4438,
-      "Z": 1110
+      "X": -960,
+      "Y": 5762,
+      "Z": 595
     },
     "SizeCm": {
       "X": 92,
@@ -17531,7 +15542,7 @@
     },
     "Normal": {
       "X": 0,
-      "Y": 1,
+      "Y": -1,
       "Z": 0
     },
     "Up": {
@@ -17560,17 +15571,17 @@
     "Opacity": 0.42,
     "Falloff": "atlas",
     "Location": {
-      "X": -1625,
-      "Y": 4438,
-      "Z": 1110
+      "X": -1788,
+      "Y": 1690,
+      "Z": 510
     },
     "SizeCm": {
-      "X": 115,
+      "X": 92,
       "Y": 159.8
     },
     "Normal": {
-      "X": 0,
-      "Y": 1,
+      "X": -1,
+      "Y": 0,
       "Z": 0
     },
     "Up": {
@@ -17599,17 +15610,17 @@
     "Opacity": 0.42,
     "Falloff": "atlas",
     "Location": {
-      "X": 3390,
-      "Y": 5762,
-      "Z": 895
+      "X": -1788,
+      "Y": 2550,
+      "Z": 595
     },
     "SizeCm": {
       "X": 92,
       "Y": 159.8
     },
     "Normal": {
-      "X": 0,
-      "Y": -1,
+      "X": -1,
+      "Y": 0,
       "Z": 0
     },
     "Up": {
@@ -17638,17 +15649,17 @@
     "Opacity": 0.42,
     "Falloff": "atlas",
     "Location": {
-      "X": 2483.7,
-      "Y": 5762,
-      "Z": 267.5
+      "X": -1788,
+      "Y": 3390,
+      "Z": 810
     },
     "SizeCm": {
-      "X": 109.3,
-      "Y": 164.5
+      "X": 92,
+      "Y": 159.8
     },
     "Normal": {
-      "X": 0,
-      "Y": -1,
+      "X": -1,
+      "Y": 0,
       "Z": 0
     },
     "Up": {
@@ -17677,17 +15688,17 @@
     "Opacity": 0.42,
     "Falloff": "atlas",
     "Location": {
-      "X": 2175,
-      "Y": 5762,
-      "Z": 567.5
+      "X": -1788,
+      "Y": 3110,
+      "Z": 1410
     },
     "SizeCm": {
-      "X": 109.3,
-      "Y": 164.5
+      "X": 92,
+      "Y": 159.8
     },
     "Normal": {
-      "X": 0,
-      "Y": -1,
+      "X": -1,
+      "Y": 0,
       "Z": 0
     },
     "Up": {
@@ -17716,17 +15727,17 @@
     "Opacity": 0.42,
     "Falloff": "atlas",
     "Location": {
-      "X": 900,
-      "Y": 5762,
-      "Z": 595
+      "X": -1788,
+      "Y": -1690,
+      "Z": 895
     },
     "SizeCm": {
       "X": 92,
       "Y": 159.8
     },
     "Normal": {
-      "X": 0,
-      "Y": -1,
+      "X": -1,
+      "Y": 0,
       "Z": 0
     },
     "Up": {
@@ -17756,8 +15767,8 @@
     "Falloff": "atlas",
     "Location": {
       "X": -3112,
-      "Y": -1790,
-      "Z": 510
+      "Y": 5760,
+      "Z": 595
     },
     "SizeCm": {
       "X": 92,
@@ -17794,17 +15805,17 @@
     "Opacity": 0.42,
     "Falloff": "atlas",
     "Location": {
-      "X": -3112,
-      "Y": 110,
-      "Z": 867.5
+      "X": -1990,
+      "Y": 6662,
+      "Z": 795
     },
     "SizeCm": {
       "X": 92,
-      "Y": 164.5
+      "Y": 159.8
     },
     "Normal": {
-      "X": 1,
-      "Y": 0,
+      "X": 0,
+      "Y": -1,
       "Z": 0
     },
     "Up": {
@@ -17833,17 +15844,17 @@
     "Opacity": 0.42,
     "Falloff": "atlas",
     "Location": {
-      "X": -3112,
-      "Y": -150,
-      "Z": 867.5
+      "X": -2290,
+      "Y": 6662,
+      "Z": 795
     },
     "SizeCm": {
       "X": 92,
-      "Y": 164.5
+      "Y": 159.8
     },
     "Normal": {
-      "X": 1,
-      "Y": 0,
+      "X": 0,
+      "Y": -1,
       "Z": 0
     },
     "Up": {
@@ -17872,17 +15883,17 @@
     "Opacity": 0.42,
     "Falloff": "atlas",
     "Location": {
-      "X": -3112,
-      "Y": 671.7,
-      "Z": 510
+      "X": -2590,
+      "Y": 6662,
+      "Z": 880
     },
     "SizeCm": {
-      "X": 84.3,
+      "X": 92,
       "Y": 159.8
     },
     "Normal": {
-      "X": 1,
-      "Y": 0,
+      "X": 0,
+      "Y": -1,
       "Z": 0
     },
     "Up": {
@@ -17911,9 +15922,9 @@
     "Opacity": 0.42,
     "Falloff": "atlas",
     "Location": {
-      "X": -3112,
-      "Y": 3300,
-      "Z": 895
+      "X": -4112,
+      "Y": 1260,
+      "Z": 510
     },
     "SizeCm": {
       "X": 92,
@@ -17950,12 +15961,12 @@
     "Opacity": 0.42,
     "Falloff": "atlas",
     "Location": {
-      "X": -3112,
-      "Y": 6100,
-      "Z": 510
+      "X": -4112,
+      "Y": 2760,
+      "Z": 1110
     },
     "SizeCm": {
-      "X": 115,
+      "X": 92,
       "Y": 159.8
     },
     "Normal": {
@@ -17979,84 +15990,6 @@
     "Note": "a set left on in an upstairs room (atlas cell 6): the cold blue that flickers (Halcyon's late broadcast)"
   },
   {
-    "Name": "curfew_route__windows_tv__night__30",
-    "OwnerKind": "set",
-    "Owner": "curfew_route",
-    "Id": "windows_tv",
-    "Variant": "night",
-    "Quad": 30,
-    "Color": "#c4d4ff",
-    "Opacity": 0.42,
-    "Falloff": "atlas",
-    "Location": {
-      "X": -4112,
-      "Y": 1560,
-      "Z": 510
-    },
-    "SizeCm": {
-      "X": 92,
-      "Y": 159.8
-    },
-    "Normal": {
-      "X": 1,
-      "Y": 0,
-      "Z": 0
-    },
-    "Up": {
-      "X": 0,
-      "Y": 0,
-      "Z": 1
-    },
-    "Brightness": 0.57,
-    "Atlas": "tex.window.states",
-    "AtlasGrid": {
-      "X": 4,
-      "Y": 2
-    },
-    "AtlasCell": 6,
-    "FogFloor": 0.35,
-    "Note": "a set left on in an upstairs room (atlas cell 6): the cold blue that flickers (Halcyon's late broadcast)"
-  },
-  {
-    "Name": "curfew_route__windows_tv__night__31",
-    "OwnerKind": "set",
-    "Owner": "curfew_route",
-    "Id": "windows_tv",
-    "Variant": "night",
-    "Quad": 31,
-    "Color": "#c4d4ff",
-    "Opacity": 0.42,
-    "Falloff": "atlas",
-    "Location": {
-      "X": -4112,
-      "Y": 2760,
-      "Z": 510
-    },
-    "SizeCm": {
-      "X": 92,
-      "Y": 159.8
-    },
-    "Normal": {
-      "X": 1,
-      "Y": 0,
-      "Z": 0
-    },
-    "Up": {
-      "X": 0,
-      "Y": 0,
-      "Z": 1
-    },
-    "Brightness": 0.88,
-    "Atlas": "tex.window.states",
-    "AtlasGrid": {
-      "X": 4,
-      "Y": 2
-    },
-    "AtlasCell": 6,
-    "FogFloor": 0.35,
-    "Note": "a set left on in an upstairs room (atlas cell 6): the cold blue that flickers (Halcyon's late broadcast)"
-  },
-  {
     "Name": "curfew_route__windows_curfew__night__0",
     "OwnerKind": "set",
     "Owner": "curfew_route",
@@ -18067,9 +16000,9 @@
     "Opacity": 0.52,
     "Falloff": "atlas",
     "Location": {
-      "X": 3390,
-      "Y": 662,
-      "Z": 895
+      "X": -1160,
+      "Y": -662,
+      "Z": 510
     },
     "SizeCm": {
       "X": 92,
@@ -18077,7 +16010,7 @@
     },
     "Normal": {
       "X": 0,
-      "Y": -1,
+      "Y": 1,
       "Z": 0
     },
     "Up": {
@@ -18106,13 +16039,13 @@
     "Opacity": 0.52,
     "Falloff": "atlas",
     "Location": {
-      "X": 540,
+      "X": 1900,
       "Y": -662,
-      "Z": 810
+      "Z": 567.5
     },
     "SizeCm": {
       "X": 92,
-      "Y": 159.8
+      "Y": 164.5
     },
     "Normal": {
       "X": 0,
@@ -18145,13 +16078,13 @@
     "Opacity": 0.52,
     "Falloff": "atlas",
     "Location": {
-      "X": 240,
+      "X": 2160,
       "Y": -662,
-      "Z": 1110
+      "Z": 567.5
     },
     "SizeCm": {
       "X": 92,
-      "Y": 159.8
+      "Y": 164.5
     },
     "Normal": {
       "X": 0,
@@ -18184,9 +16117,9 @@
     "Opacity": 0.52,
     "Falloff": "atlas",
     "Location": {
-      "X": 2740,
+      "X": 3040,
       "Y": -662,
-      "Z": 810
+      "Z": 1110
     },
     "SizeCm": {
       "X": 92,
@@ -18223,17 +16156,17 @@
     "Opacity": 0.52,
     "Falloff": "atlas",
     "Location": {
-      "X": 3560,
-      "Y": -662,
-      "Z": 567.5
+      "X": 4038,
+      "Y": 1050,
+      "Z": 895
     },
     "SizeCm": {
       "X": 92,
-      "Y": 164.5
+      "Y": 159.8
     },
     "Normal": {
-      "X": 0,
-      "Y": 1,
+      "X": 1,
+      "Y": 0,
       "Z": 0
     },
     "Up": {
@@ -18263,8 +16196,8 @@
     "Falloff": "atlas",
     "Location": {
       "X": 5362,
-      "Y": 1840,
-      "Z": 510
+      "Y": 4640,
+      "Z": 595
     },
     "SizeCm": {
       "X": 92,
@@ -18302,8 +16235,8 @@
     "Falloff": "atlas",
     "Location": {
       "X": 5362,
-      "Y": 1540,
-      "Z": 1110
+      "Y": 4360,
+      "Z": 1195
     },
     "SizeCm": {
       "X": 92,
@@ -18340,17 +16273,17 @@
     "Opacity": 0.52,
     "Falloff": "atlas",
     "Location": {
-      "X": 5362,
-      "Y": 2140,
-      "Z": 595
+      "X": 430,
+      "Y": 1462,
+      "Z": 200
     },
     "SizeCm": {
-      "X": 92,
+      "X": 101.2,
       "Y": 159.8
     },
     "Normal": {
-      "X": -1,
-      "Y": 0,
+      "X": 0,
+      "Y": -1,
       "Z": 0
     },
     "Up": {
@@ -18379,17 +16312,17 @@
     "Opacity": 0.52,
     "Falloff": "atlas",
     "Location": {
-      "X": 5362,
-      "Y": 4060,
-      "Z": 595
+      "X": 3235,
+      "Y": 1462,
+      "Z": 510
     },
     "SizeCm": {
       "X": 92,
       "Y": 159.8
     },
     "Normal": {
-      "X": -1,
-      "Y": 0,
+      "X": 0,
+      "Y": -1,
       "Z": 0
     },
     "Up": {
@@ -18419,8 +16352,8 @@
     "Falloff": "atlas",
     "Location": {
       "X": 5362,
-      "Y": 4340,
-      "Z": 810
+      "Y": 5200,
+      "Z": 595
     },
     "SizeCm": {
       "X": 92,
@@ -18457,17 +16390,17 @@
     "Opacity": 0.52,
     "Falloff": "atlas",
     "Location": {
-      "X": 410,
-      "Y": 1462,
-      "Z": 1110
+      "X": 5362,
+      "Y": 6340,
+      "Z": 895
     },
     "SizeCm": {
       "X": 92,
       "Y": 159.8
     },
     "Normal": {
-      "X": 0,
-      "Y": -1,
+      "X": -1,
+      "Y": 0,
       "Z": 0
     },
     "Up": {
@@ -18496,9 +16429,9 @@
     "Opacity": 0.52,
     "Falloff": "atlas",
     "Location": {
-      "X": 3235,
-      "Y": 1462,
-      "Z": 1110
+      "X": 1660,
+      "Y": 6662,
+      "Z": 510
     },
     "SizeCm": {
       "X": 92,
@@ -18535,9 +16468,9 @@
     "Opacity": 0.52,
     "Falloff": "atlas",
     "Location": {
-      "X": 5210,
-      "Y": 6862,
-      "Z": 795
+      "X": 520,
+      "Y": 4438,
+      "Z": 1410
     },
     "SizeCm": {
       "X": 92,
@@ -18545,7 +16478,7 @@
     },
     "Normal": {
       "X": 0,
-      "Y": -1,
+      "Y": 1,
       "Z": 0
     },
     "Up": {
@@ -18574,9 +16507,9 @@
     "Opacity": 0.52,
     "Falloff": "atlas",
     "Location": {
-      "X": 5210,
-      "Y": 6862,
-      "Z": 1095
+      "X": 980,
+      "Y": 4438,
+      "Z": 1410
     },
     "SizeCm": {
       "X": 92,
@@ -18584,7 +16517,7 @@
     },
     "Normal": {
       "X": 0,
-      "Y": -1,
+      "Y": 1,
       "Z": 0
     },
     "Up": {
@@ -18613,17 +16546,17 @@
     "Opacity": 0.52,
     "Falloff": "atlas",
     "Location": {
-      "X": 1380,
-      "Y": 6662,
-      "Z": 200
+      "X": -910,
+      "Y": 4438,
+      "Z": 595
     },
     "SizeCm": {
-      "X": 101.2,
+      "X": 92,
       "Y": 159.8
     },
     "Normal": {
       "X": 0,
-      "Y": -1,
+      "Y": 1,
       "Z": 0
     },
     "Up": {
@@ -18652,9 +16585,9 @@
     "Opacity": 0.52,
     "Falloff": "atlas",
     "Location": {
-      "X": 1660,
-      "Y": 6662,
-      "Z": 510
+      "X": -650,
+      "Y": 4438,
+      "Z": 595
     },
     "SizeCm": {
       "X": 92,
@@ -18662,7 +16595,7 @@
     },
     "Normal": {
       "X": 0,
-      "Y": -1,
+      "Y": 1,
       "Z": 0
     },
     "Up": {
@@ -18691,17 +16624,17 @@
     "Opacity": 0.52,
     "Falloff": "atlas",
     "Location": {
-      "X": 1590,
-      "Y": 4438,
-      "Z": 510
+      "X": 2175,
+      "Y": 5762,
+      "Z": 810
     },
     "SizeCm": {
-      "X": 92,
+      "X": 109.3,
       "Y": 159.8
     },
     "Normal": {
       "X": 0,
-      "Y": 1,
+      "Y": -1,
       "Z": 0
     },
     "Up": {
@@ -18730,17 +16663,17 @@
     "Opacity": 0.52,
     "Falloff": "atlas",
     "Location": {
-      "X": 490,
-      "Y": 4438,
-      "Z": 267.5
+      "X": 1160,
+      "Y": 5762,
+      "Z": 595
     },
     "SizeCm": {
       "X": 92,
-      "Y": 164.5
+      "Y": 159.8
     },
     "Normal": {
       "X": 0,
-      "Y": 1,
+      "Y": -1,
       "Z": 0
     },
     "Up": {
@@ -18769,17 +16702,17 @@
     "Opacity": 0.52,
     "Falloff": "atlas",
     "Location": {
-      "X": 490,
-      "Y": 4438,
-      "Z": 867.5
+      "X": 640,
+      "Y": 5762,
+      "Z": 895
     },
     "SizeCm": {
       "X": 92,
-      "Y": 164.5
+      "Y": 159.8
     },
     "Normal": {
       "X": 0,
-      "Y": 1,
+      "Y": -1,
       "Z": 0
     },
     "Up": {
@@ -18808,17 +16741,17 @@
     "Opacity": 0.52,
     "Falloff": "atlas",
     "Location": {
-      "X": -160,
-      "Y": 5762,
-      "Z": 1167.5
+      "X": -3112,
+      "Y": 110,
+      "Z": 1110
     },
     "SizeCm": {
       "X": 92,
-      "Y": 164.5
+      "Y": 159.8
     },
     "Normal": {
-      "X": 0,
-      "Y": -1,
+      "X": 1,
+      "Y": 0,
       "Z": 0
     },
     "Up": {
@@ -18847,16 +16780,16 @@
     "Opacity": 0.52,
     "Falloff": "atlas",
     "Location": {
-      "X": -1788,
-      "Y": 1690,
-      "Z": 1110
+      "X": -3112,
+      "Y": 3040,
+      "Z": 595
     },
     "SizeCm": {
       "X": 92,
       "Y": 159.8
     },
     "Normal": {
-      "X": -1,
+      "X": 1,
       "Y": 0,
       "Z": 0
     },
@@ -18886,16 +16819,16 @@
     "Opacity": 0.52,
     "Falloff": "atlas",
     "Location": {
-      "X": -1788,
-      "Y": 2290,
-      "Z": 595
+      "X": -3112,
+      "Y": 3300,
+      "Z": 895
     },
     "SizeCm": {
       "X": 92,
       "Y": 159.8
     },
     "Normal": {
-      "X": -1,
+      "X": 1,
       "Y": 0,
       "Z": 0
     },
@@ -18925,16 +16858,16 @@
     "Opacity": 0.52,
     "Falloff": "atlas",
     "Location": {
-      "X": -1788,
-      "Y": 3390,
-      "Z": 510
+      "X": -3112,
+      "Y": 4360,
+      "Z": 1110
     },
     "SizeCm": {
       "X": 92,
       "Y": 159.8
     },
     "Normal": {
-      "X": -1,
+      "X": 1,
       "Y": 0,
       "Z": 0
     },
@@ -18964,17 +16897,17 @@
     "Opacity": 0.52,
     "Falloff": "atlas",
     "Location": {
-      "X": -3112,
-      "Y": 110,
-      "Z": 567.5
+      "X": -2270,
+      "Y": 6662,
+      "Z": 185
     },
     "SizeCm": {
-      "X": 92,
-      "Y": 164.5
+      "X": 101.2,
+      "Y": 159.8
     },
     "Normal": {
-      "X": 1,
-      "Y": 0,
+      "X": 0,
+      "Y": -1,
       "Z": 0
     },
     "Up": {
@@ -19003,17 +16936,17 @@
     "Opacity": 0.52,
     "Falloff": "atlas",
     "Location": {
-      "X": -3112,
-      "Y": -410,
-      "Z": 1167.5
+      "X": -2850,
+      "Y": 6662,
+      "Z": 580
     },
     "SizeCm": {
       "X": 92,
-      "Y": 164.5
+      "Y": 159.8
     },
     "Normal": {
-      "X": 1,
-      "Y": 0,
+      "X": 0,
+      "Y": -1,
       "Z": 0
     },
     "Up": {
@@ -19042,17 +16975,17 @@
     "Opacity": 0.52,
     "Falloff": "atlas",
     "Location": {
-      "X": -3112,
-      "Y": 2480,
-      "Z": 200
+      "X": -2310,
+      "Y": -1962,
+      "Z": 795
     },
     "SizeCm": {
-      "X": 101.2,
+      "X": 92,
       "Y": 159.8
     },
     "Normal": {
-      "X": 1,
-      "Y": 0,
+      "X": 0,
+      "Y": 1,
       "Z": 0
     },
     "Up": {
@@ -19071,23 +17004,62 @@
     "Note": "rooms lit until the curfew sirens: the scene puts them out as the wail starts"
   },
   {
-    "Name": "curfew_route__windows_curfew__night__26",
+    "Name": "curfew_route__shop_green__night__0",
     "OwnerKind": "set",
     "Owner": "curfew_route",
-    "Id": "windows_curfew",
+    "Id": "shop_green",
     "Variant": "night",
-    "Quad": 26,
-    "Color": "#ffe8d0",
-    "Opacity": 0.52,
-    "Falloff": "atlas",
+    "Quad": 0,
+    "Color": "#5dff8a",
+    "Opacity": 0.55,
+    "Falloff": "radial",
     "Location": {
-      "X": -3110,
-      "Y": 6662,
-      "Z": 880
+      "X": 4112,
+      "Y": 3609,
+      "Z": 370
     },
     "SizeCm": {
-      "X": 92,
-      "Y": 159.8
+      "X": 110,
+      "Y": 110
+    },
+    "Normal": {
+      "X": 0,
+      "Y": 1,
+      "Z": 0
+    },
+    "Up": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Brightness": 1,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
+    "Note": "the green light of the businesses still lit after curfew (art/props/city_fronts.py glow): signs and shop glass"
+  },
+  {
+    "Name": "curfew_route__shop_green__night__1",
+    "OwnerKind": "set",
+    "Owner": "curfew_route",
+    "Id": "shop_green",
+    "Variant": "night",
+    "Quad": 1,
+    "Color": "#5dff8a",
+    "Opacity": 0.55,
+    "Falloff": "radial",
+    "Location": {
+      "X": 4112,
+      "Y": 3601,
+      "Z": 370
+    },
+    "SizeCm": {
+      "X": 110,
+      "Y": 110
     },
     "Normal": {
       "X": 0,
@@ -19099,112 +17071,34 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.53,
-    "Atlas": "tex.window.states",
+    "Brightness": 1,
+    "Atlas": "",
     "AtlasGrid": {
-      "X": 4,
-      "Y": 2
+      "X": 0,
+      "Y": 0
     },
-    "AtlasCell": 7,
-    "FogFloor": 0.35,
-    "Note": "rooms lit until the curfew sirens: the scene puts them out as the wail starts"
+    "AtlasCell": -1,
+    "FogFloor": 0,
+    "Note": "the green light of the businesses still lit after curfew (art/props/city_fronts.py glow): signs and shop glass"
   },
   {
-    "Name": "curfew_route__windows_curfew__night__27",
+    "Name": "curfew_route__shop_red__night__0",
     "OwnerKind": "set",
     "Owner": "curfew_route",
-    "Id": "windows_curfew",
+    "Id": "shop_red",
     "Variant": "night",
-    "Quad": 27,
-    "Color": "#ffe8d0",
-    "Opacity": 0.52,
-    "Falloff": "atlas",
+    "Quad": 0,
+    "Color": "#ff3424",
+    "Opacity": 0.6,
+    "Falloff": "radial",
     "Location": {
-      "X": -2310,
-      "Y": -1962,
-      "Z": 495
+      "X": 4041,
+      "Y": 920,
+      "Z": 205
     },
     "SizeCm": {
-      "X": 92,
-      "Y": 159.8
-    },
-    "Normal": {
-      "X": 0,
-      "Y": 1,
-      "Z": 0
-    },
-    "Up": {
-      "X": 0,
-      "Y": 0,
-      "Z": 1
-    },
-    "Brightness": 1.17,
-    "Atlas": "tex.window.states",
-    "AtlasGrid": {
-      "X": 4,
-      "Y": 2
-    },
-    "AtlasCell": 7,
-    "FogFloor": 0.35,
-    "Note": "rooms lit until the curfew sirens: the scene puts them out as the wail starts"
-  },
-  {
-    "Name": "curfew_route__windows_curfew__night__28",
-    "OwnerKind": "set",
-    "Owner": "curfew_route",
-    "Id": "windows_curfew",
-    "Variant": "night",
-    "Quad": 28,
-    "Color": "#ffe8d0",
-    "Opacity": 0.52,
-    "Falloff": "atlas",
-    "Location": {
-      "X": -2590,
-      "Y": -1962,
-      "Z": 880
-    },
-    "SizeCm": {
-      "X": 92,
-      "Y": 159.8
-    },
-    "Normal": {
-      "X": 0,
-      "Y": 1,
-      "Z": 0
-    },
-    "Up": {
-      "X": 0,
-      "Y": 0,
-      "Z": 1
-    },
-    "Brightness": 0.54,
-    "Atlas": "tex.window.states",
-    "AtlasGrid": {
-      "X": 4,
-      "Y": 2
-    },
-    "AtlasCell": 2,
-    "FogFloor": 0.35,
-    "Note": "rooms lit until the curfew sirens: the scene puts them out as the wail starts"
-  },
-  {
-    "Name": "curfew_route__windows_curfew__night__29",
-    "OwnerKind": "set",
-    "Owner": "curfew_route",
-    "Id": "windows_curfew",
-    "Variant": "night",
-    "Quad": 29,
-    "Color": "#ffe8d0",
-    "Opacity": 0.52,
-    "Falloff": "atlas",
-    "Location": {
-      "X": -4112,
-      "Y": 1860,
-      "Z": 1110
-    },
-    "SizeCm": {
-      "X": 92,
-      "Y": 159.8
+      "X": 360,
+      "Y": 140
     },
     "Normal": {
       "X": 1,
@@ -19216,34 +17110,34 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.9,
-    "Atlas": "tex.window.states",
+    "Brightness": 1,
+    "Atlas": "",
     "AtlasGrid": {
-      "X": 4,
-      "Y": 2
+      "X": 0,
+      "Y": 0
     },
-    "AtlasCell": 3,
-    "FogFloor": 0.35,
-    "Note": "rooms lit until the curfew sirens: the scene puts them out as the wail starts"
+    "AtlasCell": -1,
+    "FogFloor": 0,
+    "Note": "the red light of the businesses still lit after curfew (art/props/city_fronts.py glow): signs and shop glass"
   },
   {
-    "Name": "curfew_route__windows_curfew__night__30",
+    "Name": "curfew_route__shop_cold__night__0",
     "OwnerKind": "set",
     "Owner": "curfew_route",
-    "Id": "windows_curfew",
+    "Id": "shop_cold",
     "Variant": "night",
-    "Quad": 30,
-    "Color": "#ffe8d0",
-    "Opacity": 0.52,
-    "Falloff": "atlas",
+    "Quad": 0,
+    "Color": "#c8e4ff",
+    "Opacity": 0.34,
+    "Falloff": "radial",
     "Location": {
-      "X": -4112,
-      "Y": 2160,
-      "Z": 1110
+      "X": 4041,
+      "Y": 3380,
+      "Z": 190
     },
     "SizeCm": {
-      "X": 92,
-      "Y": 159.8
+      "X": 420,
+      "Y": 200
     },
     "Normal": {
       "X": 1,
@@ -19255,37 +17149,37 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.89,
-    "Atlas": "tex.window.states",
+    "Brightness": 1,
+    "Atlas": "",
     "AtlasGrid": {
-      "X": 4,
-      "Y": 2
+      "X": 0,
+      "Y": 0
     },
-    "AtlasCell": 1,
-    "FogFloor": 0.35,
-    "Note": "rooms lit until the curfew sirens: the scene puts them out as the wail starts"
+    "AtlasCell": -1,
+    "FogFloor": 0,
+    "Note": "the cold light of the businesses still lit after curfew (art/props/city_fronts.py glow): signs and shop glass"
   },
   {
-    "Name": "curfew_route__windows_curfew__night__31",
+    "Name": "curfew_route__shop_cold__night__1",
     "OwnerKind": "set",
     "Owner": "curfew_route",
-    "Id": "windows_curfew",
+    "Id": "shop_cold",
     "Variant": "night",
-    "Quad": 31,
-    "Color": "#ffe8d0",
-    "Opacity": 0.52,
-    "Falloff": "atlas",
+    "Quad": 1,
+    "Color": "#c8e4ff",
+    "Opacity": 0.34,
+    "Falloff": "radial",
     "Location": {
-      "X": -4112,
-      "Y": 2780,
-      "Z": 200
+      "X": 5314,
+      "Y": 1000,
+      "Z": 340
     },
     "SizeCm": {
-      "X": 101.2,
-      "Y": 159.8
+      "X": 600,
+      "Y": 80
     },
     "Normal": {
-      "X": 1,
+      "X": -1,
       "Y": 0,
       "Z": 0
     },
@@ -19294,38 +17188,38 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.7,
-    "Atlas": "tex.window.states",
+    "Brightness": 1,
+    "Atlas": "",
     "AtlasGrid": {
-      "X": 4,
-      "Y": 2
+      "X": 0,
+      "Y": 0
     },
-    "AtlasCell": 5,
-    "FogFloor": 0.35,
-    "Note": "rooms lit until the curfew sirens: the scene puts them out as the wail starts"
+    "AtlasCell": -1,
+    "FogFloor": 0,
+    "Note": "the cold light of the businesses still lit after curfew (art/props/city_fronts.py glow): signs and shop glass"
   },
   {
-    "Name": "curfew_route__windows_curfew__night__32",
+    "Name": "curfew_route__shop_cold__night__2",
     "OwnerKind": "set",
     "Owner": "curfew_route",
-    "Id": "windows_curfew",
+    "Id": "shop_cold",
     "Variant": "night",
-    "Quad": 32,
-    "Color": "#ffe8d0",
-    "Opacity": 0.52,
-    "Falloff": "atlas",
+    "Quad": 2,
+    "Color": "#c8e4ff",
+    "Opacity": 0.34,
+    "Falloff": "radial",
     "Location": {
-      "X": -1433.3,
-      "Y": -662,
-      "Z": 510
+      "X": 5359,
+      "Y": 760,
+      "Z": 175
     },
     "SizeCm": {
-      "X": 76.7,
-      "Y": 159.8
+      "X": 230,
+      "Y": 200
     },
     "Normal": {
-      "X": 0,
-      "Y": 1,
+      "X": -1,
+      "Y": 0,
       "Z": 0
     },
     "Up": {
@@ -19333,15 +17227,54 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.52,
-    "Atlas": "tex.window.states",
+    "Brightness": 1,
+    "Atlas": "",
     "AtlasGrid": {
-      "X": 4,
-      "Y": 2
+      "X": 0,
+      "Y": 0
     },
-    "AtlasCell": 1,
-    "FogFloor": 0.35,
-    "Note": "rooms lit until the curfew sirens: the scene puts them out as the wail starts"
+    "AtlasCell": -1,
+    "FogFloor": 0,
+    "Note": "the cold light of the businesses still lit after curfew (art/props/city_fronts.py glow): signs and shop glass"
+  },
+  {
+    "Name": "curfew_route__shop_cold__night__3",
+    "OwnerKind": "set",
+    "Owner": "curfew_route",
+    "Id": "shop_cold",
+    "Variant": "night",
+    "Quad": 3,
+    "Color": "#c8e4ff",
+    "Opacity": 0.34,
+    "Falloff": "radial",
+    "Location": {
+      "X": 5359,
+      "Y": 1240,
+      "Z": 175
+    },
+    "SizeCm": {
+      "X": 230,
+      "Y": 200
+    },
+    "Normal": {
+      "X": -1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Up": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Brightness": 1,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
+    "Note": "the cold light of the businesses still lit after curfew (art/props/city_fronts.py glow): signs and shop glass"
   },
   {
     "Name": "curfew_route__stoop_pool__night__0",

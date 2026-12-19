@@ -36,6 +36,10 @@ import math
 import os
 import random
 import re
+import sys
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'props'))
+import city_fronts as cf  # noqa: E402  (pure data: widths, windows, lit signs of the named fronts)
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 SETS = os.path.join(ROOT, 'src', 'data', 'sets.json')
@@ -108,7 +112,7 @@ WALK = [(19.5, 58.0, -53.5, -40.5), (44.5, 57.5, -40.5, 18.0), (57.5, 60.9, -17.
         (-19.5, 62.0, 18.0, 31.0), (-6.5, 6.5, -12.6, 18.0), (6.5, 14.5, -7.0, -4.0)]
 FOG_GONE = 22.0
 BIG = ('tenement_a', 'tenement_b', 'shopfront_pawn', 'shopfront_laundry', 'shopfront_shuttered',
-       'corner_store', 'billboard_halcyon', 'okoye_repair')
+       'corner_store', 'billboard_halcyon', 'okoye_repair') + tuple(cf.WIDTH)
 
 
 def walk_dist(x, z):
@@ -182,6 +186,7 @@ def road_ew(z, x0, x1, tag, manhole=None):
 
 
 WIDTH = {'tenement_a': 8, 'tenement_b': 6, 'shopfront_pawn': 8, 'shopfront_laundry': 8, 'shopfront_shuttered': 8, 'corner_store': 8}
+WIDTH.update(cf.WIDTH)   # the named businesses and the later tenements (art/props/city_fronts.py)
 
 
 def frontage(line, a0, a1, axis, rot, seq, tag, y=PY):
@@ -278,10 +283,13 @@ r('barrier_jersey', (60.4, PY, -16.0), 90, 'harlow_alley', name='alley_barrier_0
 r('barrier_jersey', (60.4, PY, -14.0), 90, 'harlow_alley', name='alley_barrier_1')
 
 # west side: the corner tenement's side wall (Main's row), then fronts to Cutler's corner
-frontage(HX - 6.5, -31.5, 18.0, 'z', 90, ['tenement_b', 'shopfront_shuttered', 'tenement_b', 'tenement_a', 'tenement_b', 'shopfront_pawn', 'tenement_b'], 'harlow_west')
+# Harlow is the market street: the video shop and the cobbler under the scaffold's west side, the
+# butcher, the old covered market (its arch the street's landmark) and the greengrocer on the east;
+# every business here is the only one of its kind on the route (tests/cityFronts.test.ts)
+frontage(HX - 6.5, -31.5, 18.0, 'z', 90, ['tenement_b2', 'shopfront_video', 'tenement_d', 'tenement_e', 'tenement_b', 'shopfront_shoes', 'tenement_b'], 'harlow_west')
 # east side: the corner block on Main, fronts to the alley, past it to Cutler
-frontage(HX + 6.5, -40.5, -17.0, 'z', -90, ['shopfront_shuttered', 'tenement_b', 'tenement_a', 'tenement_b'], 'harlow_east')
-frontage(HX + 6.5, -13.0, 18.0, 'z', -90, ['shopfront_laundry', 'tenement_a', 'shopfront_shuttered', 'tenement_b'], 'harlow_east')
+frontage(HX + 6.5, -40.5, -17.0, 'z', -90, ['shopfront_butcher', 'tenement_d', 'tenement_e', 'tenement_b'], 'harlow_east')
+frontage(HX + 6.5, -13.0, 18.0, 'z', -90, ['shopfront_market', 'tenement_c', 'shopfront_greengrocer', 'tenement_b2'], 'harlow_east')
 
 # THE SCAFFOLDING: a run of bays down the west footway from the corner, a tunnel she walks
 # through (posts and boards; the street side netted at the top lift). Chase: it collapses
@@ -333,19 +341,21 @@ footway_ew(19.5, -19.5, -6.5, -1, 'cutler')
 # south footway (z 28..31), one run end to end
 footway_ew(29.5, -19.5, 66.5, +1, 'cutler')
 # north side: between her street's corner block (x 6.5..15.5) and Harlow's (35.5..44.5)
-frontage(18.0, 15.5, 35.5, 'x', 0, ['tenement_b', 'shopfront_shuttered', 'tenement_b'], 'cutler_north')
-frontage(18.0, -23.5, -15.5, 'x', 0, ['shopfront_shuttered'], 'cutler_north')
+# Cutler is the dead street: the noodle house shut (2.2's sign), the burned-out electronics shop
+# opposite the burned bus, the travel agent's shutter down, a front nobody let
+frontage(18.0, 15.5, 35.5, 'x', 0, ['tenement_b2', 'shopfront_noodle', 'tenement_f'], 'cutler_north')
+frontage(18.0, -23.5, -15.5, 'x', 0, ['shopfront_shuttered_b'], 'cutler_north')
 # south side: fronts, the vacant lot behind the fence (x 8..23), fronts on to the east end
-frontage(31.0, -19.5, 8.0, 'x', 180, ['tenement_b', 'shopfront_laundry', 'tenement_a', 'tenement_b'], 'cutler_south')
-frontage(31.0, 23.0, 66.5, 'x', 180, ['tenement_b', 'shopfront_pawn', 'tenement_a', 'tenement_b', 'shopfront_shuttered', 'tenement_b'], 'cutler_south')
+frontage(31.0, -19.5, 8.0, 'x', 180, ['tenement_d', 'shopfront_travel', 'tenement_c', 'tenement_b'], 'cutler_south')
+frontage(31.0, 23.0, 66.5, 'x', 180, ['tenement_b', 'shopfront_electronics', 'tenement_c', 'tenement_f', 'shopfront_shuttered', 'tenement_b2'], 'cutler_south')
 # the ends: across Cutler east past Harlow, and west past her street
 r('tenement_b', (66.5, 0, 21.5), -90, 'cutler_far')
-r('shopfront_shuttered', (66.5, 0, 28.5), -90, 'cutler_far')
+r('shopfront_shuttered_b', (66.5, 0, 28.5), -90, 'cutler_far')
 r('barrier_jersey', (62.0, 0, 22.5), 90, 'cutler_far')
 r('barrier_jersey', (62.0, 0, 24.5), 90, 'cutler_far')
 r('barrier_jersey', (62.0, 0, 26.5), 90, 'cutler_far')
 r('tenement_b', (-19.5, 0, 21.5), 90, 'cutler_far')
-r('shopfront_shuttered', (-19.5, 0, 28.5), 90, 'cutler_far')
+r('shopfront_shuttered_b', (-19.5, 0, 28.5), 90, 'cutler_far')
 
 # THE BURNED-OUT BUS: against the north kerb, nose west, its doors to the footway she walks.
 # Chase: a police barricade closes the footway beside it.
@@ -368,8 +378,8 @@ r('bin_bags', (11.2, PY, 33.4), 60, 'lot')
 r('bin_bags', (13.0, PY, 38.8), -20, 'lot')
 r('trash_can', (21.4, PY, 32.2), 0, 'lot')
 r('decal_puddle_b', (16.0, PY, 34.0), 0, 'lot', collide=False)
-for x in (11.0, 17.0, 23.0):
-    r('tenement_b', (x, PY, 41.0), 180, 'lot')
+for x, kind in ((11.0, 'tenement_b2'), (17.0, 'tenement_b'), (23.0, 'tenement_d')):
+    r(kind, (x, PY, 41.0), 180, 'lot')
 # the backs either side of the lot's, closing the metre between the Cutler fronts' rears (z 40)
 # and this row (z 41): from the footway the slot showed the sky as a pale post (ART p4r2 #12)
 r('tenement_b', (5.0, PY, 41.0), 180, 'lot')
@@ -396,7 +406,7 @@ r('decal_puddle_a', (14.0, 0, 22.2), 80, 'cutler', collide=False, water=[1.2, 0.
 r('road_4', (0, 0, 18.75), 90, 'her_street', scale=[1.125, 1, 1])
 r('pavement_4', (5, 0, 16.75), -90, 'her_street', scale=[0.625, 1, 1])
 r('pavement_4', (-5, 0, 16.75), 90, 'her_street', scale=[0.625, 1, 1])
-r('tenement_b', (-6.5, PY, 15.5), 90, 'her_street', scale=[0.8333, 1, 1])
+r('tenement_d', (-6.5, PY, 15.5), 90, 'her_street', scale=[0.8333, 1, 1])
 # the site gate in the hoarding across her footway at the jersey barriers: left open tonight
 r('hoarding', (6.2, PY, 10.45), 90, 'her_street', name='site_gate')
 r('street_lamp', (-3.72, PY, 15.5), 90, 'her_street', emit='lamp', name='lamp_her_south')
@@ -551,6 +561,9 @@ WINDOWS = {
 }
 for k in ('shopfront_pawn', 'shopfront_laundry', 'shopfront_shuttered'):
     WINDOWS[k] = [(x, 3.9 + 0.35 + 3 * fl + 0.7 + 0.85, 1.0, 1.7) for fl in range(2) for x in (-2.6, 0.0, 2.6)]
+for k in cf.WIDTH:
+    if k not in WINDOWS:
+        WINDOWS[k] = cf.facade_info(k)['windows']
 warm, tv, out = [], [], []
 wrng = random.Random(1313)
 # the window states' draws have their own stream, so the lit windows' places and levels stay as they were
@@ -586,6 +599,36 @@ glows.append({'id': 'windows_tv', 'color': '#c4d4ff', 'opacity': 0.42, **ATLAS, 
               'note': "a set left on in an upstairs room (atlas cell 6): the cold blue that flickers (Halcyon's late broadcast)"})
 glows.append({'id': 'windows_curfew', 'color': '#ffe8d0', 'opacity': 0.52, **ATLAS, 'variant': 'night', 'quads': out,
               'note': 'rooms lit until the curfew sirens: the scene puts them out as the wail starts'})
+# The named businesses still lit after curfew (art/props/city_fronts.py `glow`): the pharmacy's
+# green cross and its strip-lit shelves, the liquor store's red tubes behind its bars, Halcyon's
+# lightbox and its two lit mannequins: the only colour on the route at night, so each one is a
+# landmark. A glow on a blade sign (the cross) lights both its faces; one on the fascia sits on the
+# board's face, one in the glass just in front of the window's back.
+SHOP_GLOW = {'green': ('#5dff8a', 0.55), 'red': ('#ff3424', 0.6), 'cold': ('#c8e4ff', 0.34)}
+shop_quads = {g: [] for g in SHOP_GLOW}
+for p in rows:
+    kind = p['asset'][len(C):]
+    info = cf.facade_info(kind)
+    if not info or not info['glow']:
+        continue
+    S = cf.SHOPS[info['shop']]
+    deep = 0.34 if S.get('fascia') == 'lightbox' else 0.22
+    blades = [f[1] for f in S['furniture'] if f[0] in ('cross', 'blade')]
+    x0, y0, z0 = p['pos']
+    rot = p.get('rotY', 0)
+    for (gx, gz, w, h, group) in info['glow']:
+        if any(abs(gx - bx) < 0.01 for bx in blades):
+            for side in (-1, 1):
+                wx, wz = turn(x0, z0, rot, gx + side * 0.04, 0.62)
+                shop_quads[group].append({'size': [w, h], 'pos': [round(wx, 3), round(y0 + gz, 3), round(wz, 3)], 'ry': (rot + 90 * side) % 360 - (360 if (rot + 90 * side) % 360 > 180 else 0)})
+            continue
+        lz = deep + 0.02 if gz > 2.8 else -0.09
+        wx, wz = turn(x0, z0, rot, gx, lz)
+        shop_quads[group].append({'size': [w, h], 'pos': [round(wx, 3), round(y0 + gz, 3), round(wz, 3)], 'ry': rot})
+for g, (col, op) in SHOP_GLOW.items():
+    if shop_quads[g]:
+        glows.append({'id': f'shop_{g}', 'color': col, 'opacity': op, 'falloff': 'radial', 'variant': 'night', 'quads': shop_quads[g],
+                      'note': f"the {g} light of the businesses still lit after curfew (art/props/city_fronts.py glow): signs and shop glass"})
 glows.append({'id': 'stoop_pool', 'color': '#ffae60', 'opacity': 0.34, 'falloff': 'radial', 'variant': 'night',
               'quads': [{'size': [3.6, 3.0], 'pos': [4.9, 0.163, 0.0], 'rx': -90, 'ry': 90}], 'note': "the bulb over her door, on the footway at the foot of her stoop"})
 glows.append({'id': 'alley_pool', 'color': '#bfe0c4', 'opacity': 0.26, 'falloff': 'radial', 'variant': 'night',

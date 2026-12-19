@@ -412,7 +412,7 @@ nothing else) and stops the build on any break.
 
 `props/build_city_kit.py` (same toolkit, ~4 s; atlases painted by `props/citykit_atlas.py`, its
 lettering from the game's pixel font `src/ui/pixelFont.ts`) builds the modular day/night city of
-1.1b, 1.3, 2.2 and the 2.7 chase: 36 `SM_` pieces, ~12.5k triangles in all, on five atlases (256 px; the cutout painted at 256 so the puddles' dithered wet rims and the chalk's strokes hold):
+1.1b, 1.3, 2.2 and the 2.7 chase: 62 `SM_` pieces, ~37k triangles in all, on five atlases (256 px; `T_CityFronts_D` 1024 x 512, below; the cutout painted at 256 so the puddles' dithered wet rims and the chalk's strokes hold):
 `T_CityKit_D` (brick, render, windows, doors, shutters, stoops, trims; `M_CityKit`), `T_CityShop_D` (Okoye's display window and the shop seen through it; `M_CityShop`),
 `T_CityStreet_D` (paving, kerbs, asphalt, street furniture, cars, hoarding; `M_CityStreet`),
 `T_CitySigns_D` (the Halcyon billboard, posters: STAY BRIGHT. STAY SAFE., UNITY NIGHT IN 30 DAYS,
@@ -447,6 +447,28 @@ at least 5 screen pixels tall): the billboard from the corner of Main, Okoye's 5
   preview `previews/SM_Bus_Burned_v*.png`),
   decals `SM_Decal_Hopscotch`, `SM_Decal_Puddle_A`, `_B` (no collision; a scene puts a film-thin
   `water` collider under a puddle).
+- The named businesses and the later tenements (Phase 8, the owner's playtest: "the streets are all
+  the same and the same businesses are repeated"): one table, `props/city_fronts.py` (plain Python:
+  each shop's width, storeys, wall, trim, fascia, ground-floor layout, sign furniture, upper
+  windows, what stays lit at night, and the regions of its atlas), painted by
+  `props/cityfronts_paint.py` into `T_CityFronts_D` (1024 x 512, `M_CityFronts`: fascias, windows,
+  doors, sign faces, the walls and trims they use), built by `business()` / `tenement_x()` in the
+  kit. Twenty-one `SM_Shopfront_<Name>` (8 or 6 m, the Pawn's frame, door recess and collision; ~800-1,050
+  triangles each): Pharmacy (a lit green cross), Liquor (red tubes behind bars), Checks, Halcyon
+  (the fitting centre: white cladding, two lit mannequins in 2017 suits, the one clean front),
+  Bakery, Takeaway, Phone, Barber (a pole), Church, Cleaners, Bar (boarded), Hardware, Video
+  (closing down, 30 SEPT 2017), Butcher, Market (the covered market's gateway, Harlow's landmark),
+  Greengrocer, Noodle (2.2's, closed), Electronics (burned, across from the bus), Travel, Shoes,
+  Shuttered_B (a nameless dead front for the far ends). Tenements `SM_Tenement_C` (8 m painted
+  brick), `_D` (6 m, two storeys of stucco), `_E` (8 m yellow brick, two bays), `_F` (6 m, six
+  storeys, fire escape), `_B2` (B in blue render). Every business stands once in `main_street` and
+  once in `curfew_route`, no two neighbours on a building line are the same piece
+  (`tests/cityFronts.test.ts`); the streets' characters: Main the high street (Okoye's, the pharmacy
+  across from him, Halcyon past the checkpoint), Harlow the market street under the scaffold,
+  Cutler the dead street (the burned bus, the burned shop, shutters), her street residential.
+  The lit signs are glows written by `sets/curfew_route.py` (`shop_green`, `shop_red`, `shop_cold`)
+  from the table's `glow`; `sets/curfew_route.py` and `sets/city_life.py` read widths, windows
+  and floors from the table.
 Placing: `placeProp('model.city.<snake_name>', [x, y, z], { rotY })`; yaw -90 turns a facade's
 front to -X, 90 to +X, 180 to -Z. The reference block (Leah's street and Main Street) is the
 placement table `src/data/sets.json` set `main_street` (laid with `BaseScene.placeSet('main_street',
