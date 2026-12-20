@@ -21,7 +21,10 @@ const GLB_DIR = join(ROOT, 'public', 'assets', 'models');
 const FBX_DIR = join(ROOT, 'art', 'export', 'unreal');
 const NOT_DEPS = new Set(['art/lib/sourcestamp.py']);
 // sourcestamp.EXTRA_DEPS: the tools a kit runs on its output (glbkit packs every GLB)
-const EXTRA_DEPS = { 'art/lib/glbkit.py': ['tools/glb-pack/pack.mjs'] };
+const EXTRA_DEPS = {
+  'art/lib/glbkit.py': ['tools/glb-pack/pack.mjs'],
+  'art/build_soul_eater.py': ['art/source/ai/soul_eater_body.ply', 'art/source/ai/soul_eater_body.json', 'art/source/ai/soul_eater_concept.png'],
+};
 const FOLDER_MAP = [['props/city/', 'city/']];
 // the same pattern as sourcestamp.IMPORT (Python's re.M)
 const IMPORT = /^[ \t]*(?:from[ \t]+([A-Za-z_][\w.]*)[ \t]+import\b|import[ \t]+([A-Za-z_][\w.,\t ]*?)[ \t]*(?:#.*)?$)/gm;

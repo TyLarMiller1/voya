@@ -1,0 +1,38 @@
+[
+ {
+  "id": "a_11",
+  "seed": 11,
+  "prompt": "plain grey background, full body front view of a tall emaciated eyeless humanoid creature standing in A-pose, gaunt wet grey skin over ribs, impossibly long thin arms past the knees, long bony fingers, smooth elongated hairless head with a vertical seam, horror creature, 3d render",
+  "negative": "clothes, coat, horns, blood, gore, two figures, cropped, cut off, text, watermark, cartoon, anime, scenery, floor shadow, tail, wings",
+  "w": 512,
+  "h": 512,
+  "steps": 20
+ },
+ {
+  "id": "a_23",
+  "seed": 23,
+  "prompt": "plain grey background, full body front view of a tall emaciated eyeless humanoid creature standing in A-pose, gaunt wet grey skin over ribs, impossibly long thin arms past the knees, long bony fingers, smooth elongated hairless head with a vertical seam, horror creature, 3d render",
+  "negative": "clothes, coat, horns, blood, gore, two figures, cropped, cut off, text, watermark, cartoon, anime, scenery, floor shadow, tail, wings",
+  "w": 512,
+  "h": 512,
+  "steps": 20
+ },
+ {
+  "id": "b_11",
+  "seed": 11,
+  "prompt": "plain white background, full body 3d sculpture of a starved flayed humanoid creature standing upright, front view, arms slightly away from body, skeletal, too long limbs, sunken chest, knotted joints, grey bruised skin, faceless swollen head with a crack down the middle, long neck",
+  "negative": "clothes, coat, horns, blood, gore, two figures, cropped, cut off, text, watermark, cartoon, anime, scenery, floor shadow, tail, wings",
+  "w": 512,
+  "h": 512,
+  "steps": 20
+ },
+ {
+  "id": "c_11",
+  "seed": 11,
+  "prompt": "plain grey background, creature design, full body, front view, gaunt eyeless humanoid predator standing in A pose, inhumanly tall and thin, ribcage showing, spindly arms to the knees, elongated clawed fingers, slick grey skin, smooth faceless head, horror concept art",
+  "negative": "clothes, coat, horns, blood, gore, two figures, cropped, cut off, text, watermark, cartoon, anime, scenery, floor shadow, tail, wings",
+  "w": 512,
+  "h": 512,
+  "steps": 20
+ }
+]

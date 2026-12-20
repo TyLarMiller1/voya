@@ -50,7 +50,12 @@ IMPORT = re.compile(r'^\s*(?:from\s+([A-Za-z_][\w.]*)\s+import\b|import\s+([A-Za
 NOT_DEPS = {'art/lib/sourcestamp.py'}
 # a tool a kit runs on its output is a source too: glbkit.finish_glb packs every GLB with
 # tools/glb-pack/pack.mjs (meshopt compression; the encoder's version is pinned in that file)
-EXTRA_DEPS = {'art/lib/glbkit.py': ['tools/glb-pack/pack.mjs']}
+EXTRA_DEPS = {
+    'art/lib/glbkit.py': ['tools/glb-pack/pack.mjs'],
+    # the soul eater's body is fitted from a generated scan (art/source/ai/README.md)
+    'art/build_soul_eater.py': ['art/source/ai/soul_eater_body.ply', 'art/source/ai/soul_eater_body.json',
+                                'art/source/ai/soul_eater_concept.png'],
+}
 
 _START = time.time()
 _PENDING = []

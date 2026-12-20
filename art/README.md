@@ -25,7 +25,7 @@ edit a `.blend` by hand, the script no longer reproduces it: port the change bac
 | `SK_Citizen_B` (`model.citizen.b`) | `build_citizens.py -- variant=b` | `public/assets/models/SK_Citizen_B.glb` | `export/unreal/SK_Citizen_B.fbx` | `textures/T_Citizen_B_D.png` |
 | `SK_Citizen_C` (`model.citizen.c`) | `build_citizens.py -- variant=c` | `public/assets/models/SK_Citizen_C.glb` | `export/unreal/SK_Citizen_C.fbx` | `textures/T_Citizen_C_D.png` |
 | `SK_HalcyonRep` (`model.halcyon_rep`) | `build_citizens.py -- variant=rep` | `public/assets/models/SK_HalcyonRep.glb` | `export/unreal/SK_HalcyonRep.fbx` | `textures/T_HalcyonRep_D.png` |
-| `SK_SoulEater` (`model.soul_eater`; the eater out of its disguise, 2.6/2.7: takes A_SoulEater_Idle, A_SoulEater_Unfold, the ending's Loom/PeelOpen/Lift/LiftPeel, the chase's Run (CMU mocap, `art/mocap/cmu/`, `lib/mocapkit.py`), Gallop, Swipe, Shriek, the near miss's Pounce, Scrabble, Rise (hand-keyed); P.1's closet climax: DoorPeer, DoorTilt, DoorWithdraw) | `build_soul_eater.py` (the suited figure warped: imports `build_suited_figure.py`) | `public/assets/models/SK_SoulEater.glb` | `export/unreal/SK_SoulEater.fbx` | `textures/T_SoulEater_D.png` |
+| `SK_SoulEater` (`model.soul_eater`; the eater out of its disguise, 2.6/2.7: takes A_SoulEater_Idle, A_SoulEater_Unfold, the ending's Loom/PeelOpen/Lift/LiftPeel, the chase's Run (CMU mocap, `art/mocap/cmu/`, `lib/mocapkit.py`), Gallop, Swipe, Shriek, the near miss's Pounce, Scrabble, Rise (hand-keyed); P.1's closet climax: DoorPeer, DoorTilt, DoorWithdraw) | `build_soul_eater.py` (the body a generated scan fitted to the rig, `art/source/ai/` and `lib/meshfit.py`; the head, hands and rig from the suited figure warped: imports `build_suited_figure.py`) | `public/assets/models/SK_SoulEater.glb` | `export/unreal/SK_SoulEater.fbx` | `textures/T_SoulEater_D.png` |
 | `SK_DepotGuard` (`model.depot_guard`; Depot 9's night guard, 2.6: takes A_DepotGuard_Idle, A_DepotGuard_Walk) | `build_citizens.py -- variant=guard` | `public/assets/models/SK_DepotGuard.glb` | `export/unreal/SK_DepotGuard.fbx` | `textures/T_DepotGuard_D.png` |
 | `SM_Depot_*`, `SM_PeterNote`, `SM_Manifests` (`model.depot.*`; Depot 9, 2.6: the hall shell, the charging rails, scanner gates, cover, lockers, the office) | `props/build_depot_kit.py` | `public/assets/models/props/depot/SM_*.glb` | `export/unreal/props/depot/SM_*.fbx` | `textures/T_DepotKit_D.png`, `T_DepotProps_D.png`, `T_DepotCutout_D.png` |
 | `SM_Shop*`, `SM_BenchLamp`... (`model.prop.shop_*` etc., Okoye's Repair) | `props/build_okoye_shop.py` | `public/assets/models/props/SM_*.glb` | `export/unreal/props/SM_*.fbx` | `textures/T_OkoyeShop_D.png` |
@@ -643,6 +643,19 @@ LIGHT on a maker's plate. `python3 art/ui/build_logo.py`.
   and settling, two blinks at 1.6 s and 5.3 s: shut in 0.1 s, held 0.05 s, open over
   0.17 s; the elbows are authored soft, ~14 degrees, so the arms never hang dead
   straight). 30 fps keys (Leah every frame, for the blinks).
+
+## Generated models (the soul eater)
+
+SK_SoulEater's body is generated: an open text-to-image model drew four concepts, the scariest
+(pale, ribbed, arms past the knees) was matted and turned into a raw mesh by an open
+image-to-3D model on CPU, and `build_soul_eater.py` fits that mesh to the eater's existing rig
+(`lib/meshfit.py`: landmark joints in `source/ai/soul_eater_body.json`, skinned and posed onto the
+rest bones, head and hands cut for the authored ones, capped, symmetrised, decimated to the
+budget, unwrapped, the concept projected onto it for colour). Models, revisions, licences
+(all allow commercial use), prompts, seeds and settings are in `source/ai/README.md`; the
+generation scripts as run are in `source/ai/tools/` (not part of any build). The raw scan is
+committed and never edited by hand; to change the body's fit edit the JSON, to change the
+body regenerate and re-pick the joints. The export is deterministic like every other one.
 
 ## Placeholder audio
 

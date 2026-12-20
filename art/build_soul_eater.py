@@ -4,14 +4,23 @@ Leah in Depot 9, 2.7's chase.
 
     <blender python> art/build_soul_eater.py -- [no-previews]
 
-It is the suited figure (art/build_suited_figure.py: the same coat, stocking hood, Halcyon units,
-straps and battery, one atlas layout; the hood without its crown knot: on a head this narrow the
-knot and its flap read as horns, the owner, Phase 8) drawn out: 2.19 m to the crown instead of 1.90, the legs a
-fifth longer, the body a tenth longer and narrower, the arms stretched along their length by
-more than a quarter (the hands hang past the knees, the fingers long), and a cold seam of light
-down the front of the hood ("Its glowing seam splits", 2.7: the seam is the line the head opens
-along). The mesh and the skeleton are the figure's warped by one function, so the rig keeps the
-figure's bones (the UE5 Mannequin's names) at the eater's proportions.
+Its body is a generated creature (art/source/ai/README.md has the provenance: an open
+text-to-image model drew the concept, an open image-to-3D model turned it into the raw scan
+art/source/ai/soul_eater_body.ply). This script fits that scan to the eater's skeleton
+(art/lib/meshfit.py: the scan's joints are landmarks in soul_eater_body.json, the scan is skinned
+to a skeleton through them and posed onto the eater's rest bones, thinned along each bone by
+`radial`), cuts its head and hands off for the authored ones, caps, symmetrises, decimates it
+to the budget left by the fixed parts, unwraps it and bakes the concept picture onto it by
+projection (T_SoulEater_D: 512 source in art/textures/hires/, 256 shipped). The result is a
+gaunt, eyeless, ribbed grey thing with arms past its knees, no coat (owner, Phase 8: the old
+eater read as a tall man in a coat).
+
+The rest is the suited figure (art/build_suited_figure.py) drawn out, as before: the skeleton
+(the UE5 Mannequin's names) at the eater's proportions, 2.19 m to the crown; the stocking hood
+head with a cold seam of light down its front ("Its glowing seam splits", 2.7: the seam is the
+line the head opens along), the long-fingered hands (painted as skin), the hood's peel, the maw and its
+teeth rings; the Halcyon chest rig (`suit`, `screen_front`/`screen_back`) is kept as an optional
+part, hidden wherever the eater shows itself.
 
 Takes (30 fps):
   A_SoulEater_Idle    12 s loop: the figure's stillness, the head cocked further, a slow sway.
@@ -105,6 +114,7 @@ import charkit as ck  # noqa: E402
 import peoplekit as pk  # noqa: E402
 import build_suited_figure as sf  # noqa: E402
 import nightkit as nk  # noqa: E402
+import meshfit as mf  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 NAME = 'SoulEater'
@@ -184,6 +194,221 @@ def seam(b):
     nrm = [(0, -1, 0.15)] * len(pts)
     b.ribbon(pts, nrm, 0.012, 0.003, lambda p: {'head': 1.0}, sf.R_SEAM)
     return len(pts)
+
+
+# ---------------------------------------------------------------------------
+# the body: generated (art/source/ai/, see its README and soul_eater_body.json)
+# ---------------------------------------------------------------------------
+# The eater's flesh is an image-to-3D reconstruction of a generated concept picture: a starved,
+# too-long thing with skin pulled over its ribs. meshfit turns the raw scan into a body on the
+# eater's skeleton (its landmark joints in the fit table, weights by bone distance, each bone's
+# segment turned onto the eater's, stretched to its length and thinned `radial` across it),
+# symmetric, decimated to the budget, unwrapped into the lower half of the atlas and painted by
+# projecting the concept picture back through the scan. Kept hand-authored on it: the head (the
+# hood's smooth skull, now bare skin, with its seam and the opening the ending peels: the peel,
+# the maw, the teeth rings) and the hands (the long fingers P.1's door grip and the menace layer
+# need); the generated body is cut at the neck and the wrists and closed there.
+
+AI_DIR = os.path.join(ROOT, 'art/source/ai')
+AI_FIT = os.path.join(AI_DIR, 'soul_eater_body.json')
+AI_RECT = (0, 0, 256, 128)           # the generated body's UVs: the atlas's lower half (256 px atlas, y up)
+SUIT_UV_TO = (240, 240, 256, 256)    # the hidden chest rig's straps and battery, squeezed into a corner
+SKIN_CONTRAST = 1.6                   # the projected picture's relief about its mean
+SKIN_LIFT = 0.42                     # the skin's mean albedo (pale: the thing must read in the dark)
+SUIT_TRIS = 140                      # the hidden rig decimated to this (it is never shown: eaterBare, P.1)
+HEAD_KEEP = 0.5                      # hood faces kept: every vertex at least this much `head`
+BODY_BONES = ('pelvis', 'spine_01', 'spine_02', 'spine_03', 'neck_01', 'head',
+              'clavicle_l', 'upperarm_l', 'lowerarm_l', 'hand_l', 'thigh_l', 'calf_l', 'foot_l', 'ball_l',
+              'clavicle_r', 'upperarm_r', 'lowerarm_r', 'hand_r', 'thigh_r', 'calf_r', 'foot_r', 'ball_r')
+
+
+def load_fit():
+    import json
+    with open(AI_FIT) as f:
+        return json.load(f)
+
+
+def ai_bones(fit):
+    """The scan's landmark skeleton, in the eater's bone names: (name, parent, head, tail)."""
+    sc, off = fit.get('scale', 1.0), Vector(fit.get('offset', (0, 0, 0)))
+    J = {k: Vector(v) * sc + off for k, v in fit['joints'].items()}
+    # the spine split between the pelvis and the neck at the eater's own proportions
+    eb = {n: (Vector(h), Vector(t)) for n, _p, h, t, _r in BONES}
+    z0, z1 = eb['pelvis'][0].z, eb['neck_01'][0].z
+    frac = {n: (eb[n][0].z - z0) / (z1 - z0) for n in ('spine_01', 'spine_02', 'spine_03')}
+    sp = {n: J['pelvis'].lerp(J['neck'], frac[n]) for n in frac}
+    out = [('pelvis', None, J['pelvis'], sp['spine_01']),
+           ('spine_01', 'pelvis', sp['spine_01'], sp['spine_02']),
+           ('spine_02', 'spine_01', sp['spine_02'], sp['spine_03']),
+           ('spine_03', 'spine_02', sp['spine_03'], J['neck']),
+           ('neck_01', 'spine_03', J['neck'], J['skull']),
+           ('head', 'neck_01', J['skull'], J['crown'])]
+    for s in ('l', 'r'):
+        out += [(f'clavicle_{s}', 'spine_03', J['neck'].lerp(J[f'shoulder_{s}'], 0.12), J[f'shoulder_{s}']),
+                (f'upperarm_{s}', f'clavicle_{s}', J[f'shoulder_{s}'], J[f'elbow_{s}']),
+                (f'lowerarm_{s}', f'upperarm_{s}', J[f'elbow_{s}'], J[f'wrist_{s}']),
+                (f'hand_{s}', f'lowerarm_{s}', J[f'wrist_{s}'], J[f'fingertip_{s}']),
+                (f'thigh_{s}', 'pelvis', J[f'hip_{s}'], J[f'knee_{s}']),
+                (f'calf_{s}', f'thigh_{s}', J[f'knee_{s}'], J[f'ankle_{s}']),
+                (f'foot_{s}', f'calf_{s}', J[f'ankle_{s}'], J[f'ball_{s}']),
+                (f'ball_{s}', f'foot_{s}', J[f'ball_{s}'], J[f'toe_{s}'])]
+    return out
+
+
+def eater_rest():
+    """The eater's own bones (pre-rebind, arms hanging): {name: (head, tail)}; the hand's tail at the
+    fingertips' reach (the scan's hand bone runs wrist to fingertip)."""
+    eb = {n: (Vector(h), Vector(t)) for n, _p, h, t, _r in BONES}
+    return {n: eb[n] for n in BODY_BONES}
+
+
+def build_ai_body(fit):
+    """The generated body, fitted, weighted, cut, closed and decimated: (low, high) objects."""
+    raw = mf.import_ply(os.path.join(AI_DIR, fit['mesh']), 'ai_body_high')
+    me = raw.data
+    for a in list(me.color_attributes):
+        me.color_attributes.remove(a)
+    mf.orient(raw, [tuple(a) for a in fit['axes']], fit.get('scale', 1.0), fit.get('offset', (0, 0, 0)))
+    xs = [v.co.x for v in me.vertices]
+    zs = [v.co.z for v in me.vertices]
+    front = (min(xs), max(xs), min(zs), max(zs))   # the scan's front view, floor disc and all, as the picture frames it
+    floor = fit['floor_z'] * fit.get('scale', 1.0) + fit.get('offset', (0, 0, 0))[2]
+    crumbs = mf.keep_largest(raw, reject=lambda c: c.z < floor)
+    src = ai_bones(fit)
+    mf.skin_weights(raw, [(n, p, h, t) for n, p, h, t in src], falloff=fit.get('falloff', 0.6), smooth=fit.get('smooth', 4))
+    dst = eater_rest()
+    radial = {n: fit['radial'].get(n.rsplit('_', 1)[0] if n[-2:] in ('_l', '_r') else n, 1.0) for n in dst}
+    mf.fit_to_skeleton(raw, {n: (h, t) for n, _p, h, t in src}, dst, radial)
+    # the head and the hands are the authored ones: cut the scan at the skull and the wrists
+    mf.delete_where(raw, lambda v, w: w.get('head', 0) > 0.5 or w.get('hand_l', 0) > 0.5 or w.get('hand_r', 0) > 0.5)
+    mf.cap_holes(raw)
+    mf.symmetrize(raw)
+    # the mirrored half carries the other side's groups: flipped to its own
+    mf.mirror_groups(raw)
+    high = raw
+    low = high.copy()
+    low.data = high.data.copy()
+    low.name = low.data.name = 'ai_body'
+    bpy.context.scene.collection.objects.link(low)
+    print(f'[{NAME}] generated body: {len(me.vertices)} vertices fitted ({crumbs} islands in the scan)')
+    return low, high, front
+
+
+def finish_ai_body(low, high, target):
+    tris = mf.decimate(low, target)
+    for nm in ('raw_co', 'raw_no'):
+        attr = low.data.attributes.get(nm)
+        if attr:
+            low.data.attributes.remove(attr)
+    for p in low.data.polygons:
+        p.use_smooth = True
+    mf.unwrap(low, AI_RECT)
+    print(f'[{NAME}] generated body decimated to {tris} triangles')
+    return tris
+
+
+def bake_creature_light(ob):
+    """
+    `_ps1baked` for the bare body (setFigureGlow / the chase's eaterGlow scale it): its own cold
+    seam light falling from the head down over the collarbones, the ribs' fronts and the tops of
+    the long arms, and a thin cold rim on the shoulders' tops and the outline from behind and
+    above. The flanks and the back stay dark: lit from its head, never from a chest screen.
+    """
+    me = ob.data
+    at = me.attributes.get('_ps1baked') or me.attributes.new('_ps1baked', 'FLOAT_VECTOR', 'POINT')
+    E = Vector((0.0, -0.16, 1.96))
+    for i, v in enumerate(me.vertices):
+        p, n = v.co, v.normal
+        dv = E - p
+        d2 = dv.length_squared
+        facing = max(0.0, dv.normalized().dot(n))
+        glow = min(2.2, 0.09 * facing * facing / (d2 + 0.06))
+        glow *= min(1.0, max(0.0, (p.z - 0.9) / 0.6))
+        up = max(0.0, n.z)
+        side = max(0.0, abs(n.x) - 0.55) / 0.45
+        backn = max(0.0, n.y)
+        high = min(1.0, max(0.0, (p.z - 1.1) / 0.3))
+        rim = high * (0.5 * up * up + 0.3 * side * side * (0.35 + 0.65 * backn) + 0.06 * backn)
+        at.data[i].vector = (glow * 0.55 + rim * 0.42, glow * 0.78 + rim * 0.62, glow * 0.9 + rim * 0.58)
+
+
+def keep_head_hands(body):
+    """Strip the figure's body to the hood (now bare skin), its seam and the hands."""
+    gname = {g.index: g.name for g in body.vertex_groups}
+    hands = ('hand_', 'index_', 'middle_', 'ring_', 'pinky_', 'thumb_')
+
+    def keep_v(v):
+        w = {gname[g.group]: g.weight for g in v.groups}
+        tot = sum(w.values()) or 1.0
+        hand = sum(x for k, x in w.items() if k.startswith(hands)) / tot
+        return w.get('head', 0.0) / tot >= HEAD_KEEP or hand >= 0.99
+    keep = [keep_v(v) for v in body.data.vertices]
+    mf.delete_where(body, lambda v, _w: not keep[v.index])
+
+
+def remap_suit_uvs(suit):
+    """The hidden rig's straps, metal and battery (atlas x >= 192, y < 128) into a corner of the
+    housing's square: the lower half of the atlas is the generated body's now."""
+    uv = suit.data.uv_layers.active.data
+    x0, y0, x1, y1 = (c / 256 for c in SUIT_UV_TO)
+    for lp in uv:
+        u, v = lp.uv
+        if v < 0.5:
+            lp.uv = (x0 + (u - 0.75) / 0.25 * (x1 - x0) * 0.999, y0 + v / 0.5 * (y1 - y0) * 0.999)
+
+
+def decimate_suit(suit):
+    mf.decimate(suit, SUIT_TRIS, symmetric=True)
+
+
+def paint_eater(tex_path, hires_path, body_rgb, body_mask):
+    """
+    T_SoulEater_D: the figure's atlas (sf.paint: the seam, the rig's housing) with the skin
+    regions repainted as the eater's (the hood and the gloves are bare skin: cold grey, wet,
+    bruised, veined) and the lower half the generated body's projection (512 source, 256 shipped).
+    """
+    import numpy as np
+    base = sf.paint(tex_path, 'T_SoulEater_D', seam=True)
+    px = np.empty(256 * 256 * 4, np.float32)
+    base.pixels.foreach_get(px)
+    img = px.reshape(256, 256, 4)[:, :, :3].copy()
+    bpy.data.images.remove(base)
+    body = mf.fill_gutters(body_rgb, body_mask)
+    # the projected picture graded to the night's palette: its relief (ribs, sinew, the knots of
+    # the joints) pushed (CONTRAST about the skin's mean, LIFT the mean), desaturated toward a
+    # cold, wet grey; the shadows bruise-blue, the lights a sick nicotine yellow
+    lum = body @ np.array([0.3, 0.55, 0.15], np.float32)
+    mean = float(lum[body_mask].mean())
+    k = np.clip((lum - mean) * SKIN_CONTRAST + SKIN_LIFT, 0.0, 1.0)[..., None]
+    shadow = np.array([0.74, 0.80, 0.92], np.float32)
+    light = np.array([1.06, 1.0, 0.84], np.float32)
+    graded = k * (shadow * (1 - k) + light * k)
+    graded = 0.85 * graded + 0.15 * np.clip(body / max(1e-3, mean) * SKIN_LIFT, 0, 1)
+    rng = np.random.default_rng(31)
+    grain = rng.normal(0.0, 1.0, graded.shape[:2]).astype(np.float32)[..., None]
+    graded = np.clip(graded * (1.0 + 0.03 * grain), 0, 1)
+    hi = np.zeros((512, 512, 3), np.float32)
+    hi[:, :] = np.repeat(np.repeat(img, 2, axis=0), 2, axis=1)
+    x0, y0, x1, y1 = (c * 2 for c in AI_RECT)
+    hi[y0:y1, x0:x1] = graded[y0:y1, x0:x1]
+    # the bare skin of the hood and the hands: the body's own mean, darker, with veins
+    skin = graded[y0:y1, x0:x1][body_mask[y0:y1, x0:x1]].mean(axis=0) * 0.9
+    for r in (sf.R_HEAD, sf.R_GLOVE):
+        rx0, ry0, rx1, ry1 = (c * 2 for c in r)
+        h, w = ry1 - ry0, rx1 - rx0
+        n = rng.normal(0.0, 1.0, (h, w)).astype(np.float32)
+        veins = np.zeros((h, w), np.float32)
+        for _k in range(6):
+            x = rng.uniform(0, w)
+            for y in range(h):
+                x += rng.normal(0, 0.7)
+                xi = int(x) % w
+                veins[y, xi] = 1.0
+        hi[ry0:ry1, rx0:rx1] = np.clip(skin * (1.0 + 0.07 * n[..., None]) * (1.0 - 0.28 * veins[..., None]), 0, 1)
+    # the seam keeps its pale light; the rig's housing keeps its paint
+    ck._write_png(hires_path, 'T_SoulEater_D_src', hi)
+    lo = hi.reshape(256, 2, 256, 2, 3).mean(axis=(1, 3))
+    return ck._write_png(tex_path, 'T_SoulEater_D', lo)
 
 
 # ---------------------------------------------------------------------------
@@ -326,6 +551,7 @@ TOOTH_JAG = (1.0, 0.68, 1.22, 0.84, 1.1, 0.74)   # each tooth's length, round a 
 TOOTH_SWEEP = 0.85   # the tips swept round the ring (alternate rings the other way): a spiral into the throat
 GLOW_SCALE = 0.3     # the light's disc, of the hole's rim: a small hot core down the throat, not a lid
 GLOW_Y = 0.036
+MAW_TRIS = 349     # the maw and its glow disc (build_maw), counted before they are built
 
 
 def peel_bones():
@@ -1710,14 +1936,6 @@ def main():
     scr_f = pk.suit_screen('screen_front', sf.UNITS['front'])
     scr_b = pk.suit_screen('screen_back', sf.UNITS['back'])
 
-    tex_path = os.path.join(ROOT, 'art/textures/T_SoulEater_D.png')
-    img = sf.paint(tex_path, 'T_SoulEater_D', seam=True)
-    mat = ck.make_material('M_SoulEater', img)
-    body.data.materials.append(mat)
-    suit.data.materials.append(mat)
-    for o, nm in ((scr_f, 'M_Screen_Front'), (scr_b, 'M_Screen_Back')):
-        o.data.materials.append(pk.screen_material(nm))
-
     # light baked in the figure's frame (its constants), then the warp to the eater's proportions
     ck.bake_ao_vertex_colors(body, samples=48, distance=0.3, strength=0.85, lift=0.1)
     ck.bake_ao_vertex_colors(suit, others=(body,), samples=48, distance=0.3, strength=0.85, lift=0.1)
@@ -1726,6 +1944,36 @@ def main():
         sf.bake_screen_light(o, zc_f, front)
     for o in (body, suit, scr_f, scr_b):
         warp_mesh(o)
+    # the figure's coat, sleeves, trousers and boots go: the hood (bare skin now) and the hands stay
+    keep_head_hands(body)
+    remap_suit_uvs(suit)
+    decimate_suit(suit)
+
+    # the generated body: fitted to the bones, cut at the neck and the wrists, lit and painted
+    fit = load_fit()
+    ai_low, ai_high, front_view = build_ai_body(fit)
+    fixed = ck.tri_count(body) + ck.tri_count(suit) + 4 + MAW_TRIS
+    finish_ai_body(ai_low, ai_high, pk.TRI_BUDGET - fixed - 12)
+    ck.bake_ao_vertex_colors(ai_low, others=(body,), samples=48, distance=0.3, strength=0.8, lift=0.12)
+    ck.multiply_vertex_colors(ai_low, lambda co, n: 0.62 + 0.38 * min(1.0, max(0.0, co.z / 1.2)) ** 0.5)
+    bake_creature_light(ai_low)
+    sample = mf.concept_projection(os.path.join(AI_DIR, fit['concept']), front_view)
+    body_rgb, body_mask = mf.bake_projection(ai_low, ai_high, sample, tuple(c * 2 for c in AI_RECT), 512,
+                                             back_dark=fit.get('back_dark', 0.45))
+    print(f'[{NAME}] generated body painted: {body_mask[:256].mean():.2f} of its texels from the concept')
+    bpy.data.objects.remove(ai_high, do_unlink=True)
+    tex_path = os.path.join(ROOT, 'art/textures/T_SoulEater_D.png')
+    img = paint_eater(tex_path, os.path.join(ROOT, 'art/textures/hires/T_SoulEater_D.png'), body_rgb, body_mask)
+    mat = ck.make_material('M_SoulEater', img)
+    for o in (body, suit, ai_low):
+        o.data.materials.clear()
+        o.data.materials.append(mat)
+    for o, nm in ((scr_f, 'M_Screen_Front'), (scr_b, 'M_Screen_Back')):
+        o.data.materials.append(pk.screen_material(nm))
+    for o in bpy.context.view_layer.objects:
+        o.select_set(o in (body, ai_low))
+    bpy.context.view_layer.objects.active = body
+    bpy.ops.object.join()
 
     # the ending's head: the hood's front cut free (peel), the maw under it, the glow in it
     peel, rim = split_peel(body)
