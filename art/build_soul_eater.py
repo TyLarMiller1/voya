@@ -16,10 +16,11 @@ gaunt, eyeless, ribbed grey thing with arms past its knees, no coat (owner, Phas
 eater read as a tall man in a coat).
 
 The rest is the suited figure (art/build_suited_figure.py) drawn out, as before: the skeleton
-(the UE5 Mannequin's names) at the eater's proportions, 2.19 m to the crown; the stocking hood
-head with a cold seam of light down its front ("Its glowing seam splits", 2.7: the seam is the
-line the head opens along), the long-fingered hands (painted as skin), the hood's peel, the maw and its
-teeth rings; the Halcyon chest rig (`suit`, `screen_front`/`screen_back`) is kept as an optional
+(the UE5 Mannequin's names) at the eater's proportions, 2.21 m to the crown; the long-fingered
+hands (painted as skin), the face's peel, the maw and its teeth rings. The head is sculpted here
+(build_head: a gaunt, lopsided, eyeless skull with the skin shrunk onto it, a seam down its face
+that is a fanged mouth with a cold light deep in it: "Its glowing seam splits", 2.7, the line the
+head opens along); the Halcyon chest rig (`suit`, `screen_front`/`screen_back`) is kept as an optional
 part, hidden wherever the eater shows itself.
 
 Takes (30 fps):
@@ -78,7 +79,7 @@ battery; `screen_front` / `screen_back` its glass): P.1's eaters, eighteen years
 were sold, are shown without it (src/scenes/p1.ts hides the three meshes).
 
 The head's opening (2.7):
-  peel       the hood's front, split from the body along the seam (x = 0, between PEEL_Z): two
+  peel       the face, split from the head along the seam (x = 0, between PEEL_Z): two
              halves, double-sided (M_SoulEater_Peel), the inside dark flesh.
   maw        the throat (a near-black funnel into the head), the gums, three rings of jagged
              bone-white teeth (16, 13, 10, filling the hole's width, tips swept round into a
@@ -162,40 +163,6 @@ BONES = [(n, par, tuple(warp(h, 1.0 if is_arm(n) else 0.0)), tuple(warp(t, 1.0 i
          for n, par, h, t, roll in sf.BONES]
 
 
-#: the figure's crown knot and its flap (build_suited_figure.build_body's uv rect for both)
-KNOT_RECT = (40, 186, 64, 192)
-
-
-class BareHead(ck.Builder):
-    """The figure's body without the stocking's crown knot and its tied-off flap: a smooth crown."""
-
-    def loft(self, rings, uv_rect, *a, **k):
-        if tuple(uv_rect) == KNOT_RECT:
-            return None
-        return super().loft(rings, uv_rect, *a, **k)
-
-    def ribbon(self, path, normals, width, thick, weights_fn, uv_rect, *a, **k):
-        if tuple(uv_rect) == KNOT_RECT:
-            return None
-        return super().ribbon(path, normals, width, thick, weights_fn, uv_rect, *a, **k)
-
-
-def seam(b):
-    """A thin raised seam down the hood's front centre line, from the crown to under the chin."""
-    head = [(i, c) for i, (c, w) in enumerate(zip(b.co, b.w)) if w.get('head', 0) >= 0.9 * (sum(w.values()) or 1)]
-    pts = []
-    for k in range(9):
-        z = 1.715 + k * 0.021
-        near = [c for _i, c in head if abs(c.z - z) < 0.012 and abs(c.x) < 0.03]
-        if not near:
-            continue
-        front = min(near, key=lambda c: c.y)
-        pts.append((0.0, front.y - 0.003, z))
-    nrm = [(0, -1, 0.15)] * len(pts)
-    b.ribbon(pts, nrm, 0.012, 0.003, lambda p: {'head': 1.0}, sf.R_SEAM)
-    return len(pts)
-
-
 # ---------------------------------------------------------------------------
 # the body: generated (art/source/ai/, see its README and soul_eater_body.json)
 # ---------------------------------------------------------------------------
@@ -204,19 +171,18 @@ def seam(b):
 # eater's skeleton (its landmark joints in the fit table, weights by bone distance, each bone's
 # segment turned onto the eater's, stretched to its length and thinned `radial` across it),
 # symmetric, decimated to the budget, unwrapped into the lower half of the atlas and painted by
-# projecting the concept picture back through the scan. Kept hand-authored on it: the head (the
-# hood's smooth skull, now bare skin, with its seam and the opening the ending peels: the peel,
-# the maw, the teeth rings) and the hands (the long fingers P.1's door grip and the menace layer
+# projecting the concept picture back through the scan. Not taken from it: the head (sculpted
+# by build_head below, with its seam and the opening the ending peels: the peel, the maw, the
+# teeth rings) and the hands (the long fingers P.1's door grip and the menace layer
 # need); the generated body is cut at the neck and the wrists and closed there.
 
 AI_DIR = os.path.join(ROOT, 'art/source/ai')
 AI_FIT = os.path.join(AI_DIR, 'soul_eater_body.json')
 AI_RECT = (0, 0, 256, 128)           # the generated body's UVs: the atlas's lower half (256 px atlas, y up)
-SUIT_UV_TO = (240, 240, 256, 256)    # the hidden chest rig's straps and battery, squeezed into a corner
-SKIN_CONTRAST = 1.6                   # the projected picture's relief about its mean
-SKIN_LIFT = 0.42                     # the skin's mean albedo (pale: the thing must read in the dark)
-SUIT_TRIS = 140                      # the hidden rig decimated to this (it is never shown: eaterBare, P.1)
-HEAD_KEEP = 0.5                      # hood faces kept: every vertex at least this much `head`
+SKIN_CONTRAST = 1.9                   # the projected picture's relief about its mean
+SKIN_LIFT = 0.34                     # the skin's mean relief luminance (skin_tone's units: a dark, bruised grey that still reads)
+AI_NECK_CUT = 1.872                  # the scan cut flat across the neck here (its ragged skull and jaw go): the head's neck runs down into it
+SUIT_TRIS = 48                       # the hidden rig decimated to this (it is never shown: eaterBare, P.1)
 BODY_BONES = ('pelvis', 'spine_01', 'spine_02', 'spine_03', 'neck_01', 'head',
               'clavicle_l', 'upperarm_l', 'lowerarm_l', 'hand_l', 'thigh_l', 'calf_l', 'foot_l', 'ball_l',
               'clavicle_r', 'upperarm_r', 'lowerarm_r', 'hand_r', 'thigh_r', 'calf_r', 'foot_r', 'ball_r')
@@ -280,7 +246,7 @@ def build_ai_body(fit):
     radial = {n: fit['radial'].get(n.rsplit('_', 1)[0] if n[-2:] in ('_l', '_r') else n, 1.0) for n in dst}
     mf.fit_to_skeleton(raw, {n: (h, t) for n, _p, h, t in src}, dst, radial)
     # the head and the hands are the authored ones: cut the scan at the skull and the wrists
-    mf.delete_where(raw, lambda v, w: w.get('head', 0) > 0.5 or w.get('hand_l', 0) > 0.5 or w.get('hand_r', 0) > 0.5)
+    mf.delete_where(raw, lambda v, w: w.get('head', 0) > 0.5 or v.co.z > AI_NECK_CUT or w.get('hand_l', 0) > 0.5 or w.get('hand_r', 0) > 0.5)
     mf.cap_holes(raw)
     mf.symmetrize(raw)
     # the mirrored half carries the other side's groups: flipped to its own
@@ -332,83 +298,512 @@ def bake_creature_light(ob):
         at.data[i].vector = (glow * 0.55 + rim * 0.42, glow * 0.78 + rim * 0.62, glow * 0.9 + rim * 0.58)
 
 
-def keep_head_hands(body):
-    """Strip the figure's body to the hood (now bare skin), its seam and the hands."""
+def keep_hands(body):
+    """Strip the figure's body to the hands (the long fingers): the head is sculpted (build_head)."""
     gname = {g.index: g.name for g in body.vertex_groups}
     hands = ('hand_', 'index_', 'middle_', 'ring_', 'pinky_', 'thumb_')
 
     def keep_v(v):
         w = {gname[g.group]: g.weight for g in v.groups}
         tot = sum(w.values()) or 1.0
-        hand = sum(x for k, x in w.items() if k.startswith(hands)) / tot
-        return w.get('head', 0.0) / tot >= HEAD_KEEP or hand >= 0.99
+        return sum(x for k, x in w.items() if k.startswith(hands)) / tot >= 0.99
     keep = [keep_v(v) for v in body.data.vertices]
     mf.delete_where(body, lambda v, _w: not keep[v.index])
 
 
 def remap_suit_uvs(suit):
-    """The hidden rig's straps, metal and battery (atlas x >= 192, y < 128) into a corner of the
-    housing's square: the lower half of the atlas is the generated body's now."""
+    """Every UV of the hidden rig into SUIT_RECT (the lower half of the atlas is the generated
+    body's, the housing's old square the head's): the housing's square (x, y >= 128) into its top
+    half, the straps, metal and battery (x >= 192, y < 128) into its bottom half; paint_eater lays
+    the figure's paint there shrunk to match. The rig is never shown (eaterBare, P.1)."""
     uv = suit.data.uv_layers.active.data
-    x0, y0, x1, y1 = (c / 256 for c in SUIT_UV_TO)
+    sx0, sy0, sx1, sy1 = SUIT_RECT
+    ym = (sy0 + sy1) / 2
+    seen = {'housing': 0, 'straps': 0, 'other': 0}
     for lp in uv:
-        u, v = lp.uv
-        if v < 0.5:
-            lp.uv = (x0 + (u - 0.75) / 0.25 * (x1 - x0) * 0.999, y0 + v / 0.5 * (y1 - y0) * 0.999)
+        x, y = lp.uv[0] * 256, lp.uv[1] * 256
+        if y >= 128 and x >= 128:
+            lp.uv = ((sx0 + (x - 128) / 128 * (sx1 - sx0) * 0.999) / 256, (ym + (y - 128) / 128 * (sy1 - ym) * 0.999) / 256)
+            seen['housing'] += 1
+        elif y < 128 and x >= 192:
+            lp.uv = ((sx0 + (x - 192) / 64 * (sx1 - sx0) * 0.999) / 256, (sy0 + y / 128 * (ym - sy0) * 0.999) / 256)
+            seen['straps'] += 1
+        else:
+            lp.uv = ((sx0 + 1) / 256, (sy0 + 1) / 256)
+            seen['other'] += 1
+    print(f'[{NAME}] the hidden rig\'s UVs into {SUIT_RECT}: {seen}')
 
 
 def decimate_suit(suit):
     mf.decimate(suit, SUIT_TRIS, symmetric=True)
 
 
-def paint_eater(tex_path, hires_path, body_rgb, body_mask):
+#: where the body's skin folds (elbows, knees, armpits, groin, wrists, ankles, the neck's root):
+#: (bone whose head is the joint, the dark's radius m, its depth)
+JOINT_DARK = [('lowerarm_l', 0.05, 0.4), ('lowerarm_r', 0.05, 0.4), ('calf_l', 0.06, 0.4), ('calf_r', 0.06, 0.4),
+              ('upperarm_l', 0.07, 0.45), ('upperarm_r', 0.07, 0.45), ('thigh_l', 0.07, 0.4), ('thigh_r', 0.07, 0.4),
+              ('hand_l', 0.035, 0.3), ('hand_r', 0.035, 0.3), ('foot_l', 0.04, 0.3), ('foot_r', 0.04, 0.3),
+              ('neck_01', 0.06, 0.3)]
+
+
+def paint_eater(tex_path, hires_path, body_rgb, body_mask, body_pos):
     """
-    T_SoulEater_D: the figure's atlas (sf.paint: the seam, the rig's housing) with the skin
-    regions repainted as the eater's (the hood and the gloves are bare skin: cold grey, wet,
-    bruised, veined) and the lower half the generated body's projection (512 source, 256 shipped).
+    T_SoulEater_D (512 source, 256 shipped): the lower half the generated body's skin, the upper
+    right quadrant the sculpted head's (paint_head), the hands' strip, the hidden rig's paint shrunk
+    into SUIT_RECT. The skin: the concept's projected relief (ribs, sinew, the knots of the joints)
+    as the luminance of skin_tone (bruise-grey mottled with nicotine-yellow and violet in one 3D
+    pattern over body and head), its recesses and the folds of the joints sunk toward black, the
+    crests catching a painted wet glint.
     """
     import numpy as np
-    base = sf.paint(tex_path, 'T_SoulEater_D', seam=True)
+    base = sf.paint(tex_path, 'T_SoulEater_D', seam=False)
     px = np.empty(256 * 256 * 4, np.float32)
     base.pixels.foreach_get(px)
     img = px.reshape(256, 256, 4)[:, :, :3].copy()
     bpy.data.images.remove(base)
-    body = mf.fill_gutters(body_rgb, body_mask)
-    # the projected picture graded to the night's palette: its relief (ribs, sinew, the knots of
-    # the joints) pushed (CONTRAST about the skin's mean, LIFT the mean), desaturated toward a
-    # cold, wet grey; the shadows bruise-blue, the lights a sick nicotine yellow
-    lum = body @ np.array([0.3, 0.55, 0.15], np.float32)
-    mean = float(lum[body_mask].mean())
-    k = np.clip((lum - mean) * SKIN_CONTRAST + SKIN_LIFT, 0.0, 1.0)[..., None]
-    shadow = np.array([0.74, 0.80, 0.92], np.float32)
-    light = np.array([1.06, 1.0, 0.84], np.float32)
-    graded = k * (shadow * (1 - k) + light * k)
-    graded = 0.85 * graded + 0.15 * np.clip(body / max(1e-3, mean) * SKIN_LIFT, 0, 1)
-    rng = np.random.default_rng(31)
-    grain = rng.normal(0.0, 1.0, graded.shape[:2]).astype(np.float32)[..., None]
-    graded = np.clip(graded * (1.0 + 0.03 * grain), 0, 1)
     hi = np.zeros((512, 512, 3), np.float32)
     hi[:, :] = np.repeat(np.repeat(img, 2, axis=0), 2, axis=1)
+    # the hidden rig's paint, shrunk into SUIT_RECT (remap_suit_uvs)
+    sx0, sy0, sx1, sy1 = (c * 2 for c in SUIT_RECT)
+    ym = (sy0 + sy1) // 2
+    housing = hi[256:512, 256:512]
+    hi[ym:sy1, sx0:sx1] = housing.reshape(sy1 - ym, 256 // (sy1 - ym), sx1 - sx0, 256 // (sx1 - sx0), 3).mean(axis=(1, 3))
+    straps = hi[0:256, 384:512]
+    hi[sy0:ym, sx0:sx1] = straps.reshape(ym - sy0, 256 // (ym - sy0), sx1 - sx0, 128 // (sx1 - sx0), 3).mean(axis=(1, 3))
+    body = mf.fill_gutters(body_rgb, body_mask)
+    pos = mf.fill_gutters(body_pos, body_mask)
+    # the projected picture's relief about its mean, as skin_tone's luminance
+    lum = body @ np.array([0.3, 0.55, 0.15], np.float32)
+    mean = float(lum[body_mask].mean())
+    k = np.clip((lum - mean) * SKIN_CONTRAST + SKIN_LIFT, 0.0, 1.0)
+    eb = eater_rest()
+    for bone, rad, depth in JOINT_DARK:
+        j = np.array(tuple(eb[bone][0]), np.float32)
+        d2 = ((pos - j) ** 2).sum(axis=2)
+        k = k * (1.0 - depth * np.exp(-0.5 * d2 / (rad * rad)))
+    graded = skin_tone(pos, k)
+    # the wet: a glint on the relief's crests (the material is diffuse only)
+    rng = np.random.default_rng(31)
+    sm = lum.copy()
+    for ax in (0, 1):
+        sm = (np.roll(sm, 1, ax) + 2 * sm + np.roll(sm, -1, ax)) / 4
+        sm = (np.roll(sm, 2, ax) + 2 * sm + np.roll(sm, -2, ax)) / 4
+    crest = np.clip(((lum - sm) * SKIN_CONTRAST - 0.035) / 0.06, 0, 1) * (0.5 + 0.5 * rng.random(lum.shape))
+    graded = graded + np.array([0.16, 0.17, 0.16], np.float32) * (crest * 0.6)[..., None]
+    grain = rng.normal(0.0, 1.0, graded.shape[:2]).astype(np.float32)[..., None]
+    graded = np.clip(graded * (1.0 + 0.04 * grain), 0, 1)
     x0, y0, x1, y1 = (c * 2 for c in AI_RECT)
     hi[y0:y1, x0:x1] = graded[y0:y1, x0:x1]
-    # the bare skin of the hood and the hands: the body's own mean, darker, with veins
-    skin = graded[y0:y1, x0:x1][body_mask[y0:y1, x0:x1]].mean(axis=0) * 0.9
-    for r in (sf.R_HEAD, sf.R_GLOVE):
-        rx0, ry0, rx1, ry1 = (c * 2 for c in r)
-        h, w = ry1 - ry0, rx1 - rx0
-        n = rng.normal(0.0, 1.0, (h, w)).astype(np.float32)
-        veins = np.zeros((h, w), np.float32)
-        for _k in range(6):
-            x = rng.uniform(0, w)
-            for y in range(h):
-                x += rng.normal(0, 0.7)
-                xi = int(x) % w
-                veins[y, xi] = 1.0
-        hi[ry0:ry1, rx0:rx1] = np.clip(skin * (1.0 + 0.07 * n[..., None]) * (1.0 - 0.28 * veins[..., None]), 0, 1)
-    # the seam keeps its pale light; the rig's housing keeps its paint
+    # the hands: the skin's tone over a plane of points (no 3D here), veined
+    rx0, ry0, rx1, ry1 = (c * 2 for c in sf.R_GLOVE)
+    h, w = ry1 - ry0, rx1 - rx0
+    gy, gx = np.mgrid[0:h, 0:w].astype(np.float32)
+    P = np.stack([gx * 0.003, np.zeros_like(gx), 1.0 + gy * 0.003], axis=2)
+    n = rng.normal(0.0, 1.0, (h, w)).astype(np.float32)
+    veins = np.zeros((h, w), np.float32)
+    for _k in range(6):
+        x = rng.uniform(0, w)
+        for y in range(h):
+            x += rng.normal(0, 0.7)
+            veins[y, int(x) % w] = 1.0
+    hk = np.clip(SKIN_LIFT * 0.85 + 0.05 * n - 0.12 * veins, 0, 1)
+    hi[ry0:ry1, rx0:rx1] = skin_tone(P, hk)
+    paint_head(hi)
     ck._write_png(hires_path, 'T_SoulEater_D_src', hi)
     lo = hi.reshape(256, 2, 256, 2, 3).mean(axis=(1, 3))
     return ck._write_png(tex_path, 'T_SoulEater_D', lo)
+
+
+# ---------------------------------------------------------------------------
+# the head: sculpted here (Phase 8, the owner: the hood's smooth egg read as a mannequin)
+# ---------------------------------------------------------------------------
+# A gaunt, eyeless skull with the skin shrunk onto it: the cranium long and swept back, the
+# temples pinched, the orbits sunk under a brow ridge with skin grown over them (no eyes), the
+# cheeks fallen in under the cheekbones, a narrow jaw to a pointed chin, cords in the neck, a few
+# lumps on the skull, the left side a little larger and its orbit lower (nothing about it is
+# even). Down the middle of the face, from the crown to under the chin, the seam, and it is a
+# mouth: a groove that gapes mid-face (mouth_w), wet raw flesh inside it with a thread of the cold
+# light at its floor (the 2.7 script's "glowing seam"), dark wet lips, and hooked fangs grown out
+# of both lips across it, interlocking (the rings of teeth inside answer them). No horns (the script).
+#
+# A loft of HEAD_RINGS (an ellipse per height: half width, front and back depth about a centre
+# line) by HEAD_COLS (angles round from the front; dense at the face, a vertex column at 0 so the
+# peel splits on the seam's floor), pushed along each ring's normal by head_disp (the sculpt:
+# gaussians in angle and height). The same function at texel scale, with the wrinkles, creases
+# and pores the mesh cannot carry, paints its texture (paint_head): the relief, the cavities
+# darkened, the crests catching a wet glint (the game's material is diffuse only: the sheen is
+# painted), the bruise and nicotine mottling of the body's own 3D pattern, veins, the seam.
+# Its UVs are a cylinder round the head in HEAD_RECT (HEAD_U_AT / HEAD_V_AT: the seam's strip gets
+# ~5x the back's texels, the face ~2x).
+# The face (|angle| < PEEL_ANG, PEEL_Z) is what split_peel cuts free for the ending.
+
+HEAD_RECT = (128, 128, 256, 256)    # the head's own texture (the hidden rig moved out of it: SUIT_RECT)
+SUIT_RECT = (96, 128, 128, 192)     # every UV of the hidden rig (housing above, straps and battery below)
+#: (z, half width, front depth, back depth, centre y, head weight; the rest neck_01)
+HEAD_RINGS = [
+    (1.858, 0.043, 0.038, 0.044, 0.014, 0.0),
+    (1.898, 0.036, 0.036, 0.040, 0.010, 0.5),
+    (1.930, 0.040, 0.052, 0.044, 0.002, 1.0),
+    (1.958, 0.047, 0.074, 0.052, -0.002, 1.0),
+    (1.988, 0.052, 0.081, 0.060, -0.004, 1.0),
+    (2.016, 0.060, 0.085, 0.066, -0.004, 1.0),
+    (2.046, 0.071, 0.089, 0.074, -0.004, 1.0),
+    (2.078, 0.074, 0.093, 0.080, -0.004, 1.0),
+    (2.110, 0.075, 0.094, 0.086, -0.002, 1.0),
+    (2.140, 0.070, 0.088, 0.090, 0.000, 1.0),
+    (2.166, 0.071, 0.075, 0.090, 0.004, 1.0),
+    (2.188, 0.064, 0.060, 0.080, 0.008, 1.0),
+    (2.204, 0.046, 0.036, 0.058, 0.012, 1.0),
+]
+HEAD_CROWN = Vector((0.0, 0.014, 2.214))
+HEAD_SIDE = (4, 11, 22, 36, 52, 70, 92, 118, 148)   # one side's columns (deg from the front)
+HEAD_COLS = [-180.0] + [-float(a) for a in reversed(HEAD_SIDE)] + [0.0] + [float(a) for a in HEAD_SIDE]
+HEAD_LEFT_K = 0.11                 # the left of the skull this much wider (its cranium)
+PEEL_ANG = 64.0                     # face centres within this of the front (and in PEEL_Z) are the peel
+#: lumps on the skull: (angle deg, z, height m, spread deg, spread m)
+HEAD_LUMPS = [(70, 2.170, 0.017, 13, 0.014), (112, 2.146, 0.013, 15, 0.016), (-96, 2.178, 0.015, 12, 0.012),
+              (-138, 2.118, 0.012, 17, 0.018), (160, 2.090, 0.009, 13, 0.02), (30, 2.190, 0.008, 10, 0.009),
+              (-48, 2.166, 0.008, 9, 0.010), (-75, 2.120, 0.010, 11, 0.016), (135, 2.188, 0.010, 14, 0.010),
+              (-165, 2.165, 0.011, 15, 0.014), (95, 2.100, 0.007, 10, 0.012)]
+
+
+def _g(x, s):
+    import numpy as np
+    return np.exp(-0.5 * (np.asarray(x, np.float64) / s) ** 2)
+
+
+def _wrap(a):
+    import numpy as np
+    return (np.asarray(a, np.float64) + 180.0) % 360.0 - 180.0
+
+
+def mouth_w(z):
+    """The mouth's half width down the face (deg from the seam): widest where it gapes, mid-face."""
+    import numpy as np
+    return 1.5 + 7.5 * _g(np.asarray(z, np.float64) - 2.062, 0.048)
+
+
+def head_disp(th, z, fine=False, seed=7):
+    """The sculpt: the head's skin pushed out (+) or in (-) along the ring's normal (m), at angle th
+    (deg from the front, + the figure's left) and height z. `fine` adds what only the texture
+    carries: the seam's lip creases, fanned wrinkles, neck creases, pores."""
+    import numpy as np
+    th = np.asarray(th, np.float64)
+    z = np.asarray(z, np.float64)
+    a = np.abs(th)
+    front = np.clip((z - 1.925) / 0.015, 0, 1) * np.clip((2.207 - z) / 0.018, 0, 1)
+    d = np.zeros(np.broadcast(th, z).shape)
+    # the seam: a groove down the face's middle, its lips swollen and drawn up into it, parted
+    # wider over the middle of the face (a slit of a mouth from the crown to the chin)
+    gape = _g(z - 2.062, 0.05)
+    d += front * (-0.016 * _g(a, 2.2 + 4.6 * gape) + 0.007 * _g(a - (6.5 + 7.5 * gape), 3.4))
+    # the orbits, skin grown over them; the left lower and deeper
+    for s, zc, dep in ((1, 2.073, 0.025), (-1, 2.083, 0.020)):
+        d -= dep * _g(th - s * 27, 12) * _g(z - zc, 0.017)
+    d += 0.007 * _g(a - 24, 17) * _g(z - 2.112, 0.008)             # the brow over them
+    d += 0.006 * _g(a, 14) * _g(z - 2.118, 0.009)                  # and over the seam: it overhangs
+    d -= 0.008 * _g(a, 12) * _g(z - 2.080, 0.012)                  # the bridge between the sockets sunk
+    d += 0.005 * _g(a, 16) * _g(z - 1.950, 0.010)                  # the chin thrust out
+    d += 0.005 * _g(_wrap(th - 180), 30) * _g(z - 2.075, 0.012)    # the occiput's ridge
+    d -= 0.004 * _g(_wrap(th - 180), 40) * _g(z - 2.035, 0.014)    # and the hollow of the nape under it
+    d += 0.008 * _g(a - 56, 13) * _g(z - 2.044, 0.010)             # cheekbones
+    for s, dep in ((1, 0.014), (-1, 0.016)):                        # the cheeks fallen in under them, drawn down
+        d -= dep * _g(th - s * 50, 13) * _g(z - 2.006, 0.026)
+    d += 0.005 * _g(a - 44, 20) * _g(z - 1.960, 0.008)             # the jaw's line
+    d += 0.006 * _g(a - 80, 14) * _g(z - 1.962, 0.012)             # and its angles
+    d -= 0.012 * _g(a - 84, 13) * _g(z - 2.136, 0.014)             # temples pinched
+    d += 0.004 * _g(a - 24, 8) * _g(z - 1.89, 0.02)                # the neck's cords
+    d += 0.003 * _g(a - 155, 10) * _g(z - 1.89, 0.02)
+    for t0, z0, amp, st, sz in HEAD_LUMPS:
+        d += amp * _g(_wrap(th - t0), st) * _g(z - z0, sz)
+    if fine:
+        rng = np.random.default_rng(seed)
+        # an uneven field (smoothed noise over the grid) that breaks every pattern below up
+        field = rng.normal(0.0, 1.0, d.shape)
+        for _k in range(6):
+            field = (np.roll(field, 1, 0) + np.roll(field, -1, 0) + np.roll(field, 1, 1) + np.roll(field, -1, 1) + 2 * field) / 6
+        field = np.clip(0.5 + field / (field.std() * 3 + 1e-9), 0, 1)
+        near = _g(a, 12.0) * front
+        # creases across the seam's lips, fanning out and down from it (skin pulled into the split)
+        wob = 3.0 * (field - 0.5)
+        ph = (z - 0.014 * (a / 10.0) ** 1.3) / 0.0068 * 2 * math.pi
+        d += 0.0007 * near * np.sin(ph + 1.1 * np.sin(z * 70.0) + wob) * (0.3 + 1.0 * field)
+        # folds dragged from the cheeks and the orbits toward the seam
+        for s in (1, -1):
+            d += 0.0009 * np.sin((z + 0.0004 * th) / 0.0042) * _g(th - s * 36, 16) * _g(z - 2.02, 0.03) * field
+        # the neck's creases
+        d += 0.0011 * np.sin(z / 0.0045 + 0.4 * np.sin(np.radians(th) * 3)) * np.clip((1.935 - z) / 0.03, 0, 1) * (0.5 + field)
+        # pores and knots
+        d += 0.0003 * rng.normal(0.0, 1.0, d.shape)
+    return d
+
+
+def head_point(th, z):
+    """The undisplaced ring point at angle th (deg) and height z, its outward normal in the ring's
+    plane, and its interpolated profile (the rings interpolated linearly in z)."""
+    zs = [r[0] for r in HEAD_RINGS]
+    if z <= zs[0]:
+        prof = HEAD_RINGS[0]
+    elif z >= zs[-1]:
+        prof = HEAD_RINGS[-1]
+    else:
+        i = max(k for k in range(len(zs)) if zs[k] <= z)
+        i = min(i, len(zs) - 2)
+        t = (z - zs[i]) / (zs[i + 1] - zs[i])
+        prof = tuple(a + (b - a) * t for a, b in zip(HEAD_RINGS[i], HEAD_RINGS[i + 1]))
+    _z, W, F, B, y0, _hw = prof
+    r = math.radians(th)
+    W = W * (1.0 + HEAD_LEFT_K * math.sin(r) * min(1.0, max(0.0, (z - 2.0) / 0.1)))
+    D = F if math.cos(r) > 0 else B
+    p = Vector((W * math.sin(r), y0 - D * math.cos(r), z))
+    n = Vector((math.sin(r) / W, -math.cos(r) / D, 0.0)).normalized()
+    return p, n
+
+
+#: the head's u (half of it, from the front out) at these angles: the seam's strip gets ~5x the
+#: back's texels (its lips and teeth), the face ~2x
+HEAD_U_AT = ((0.0, 0.0), (11.0, 0.20), (70.0, 0.62), (180.0, 1.0))
+#: and its v at these heights: the neck under the jaw and the crown get less
+HEAD_V_AT = ((1.858, 0.0), (1.930, 0.10), (2.166, 0.90), (2.214, 1.0))
+
+
+def _pw(x, pts):
+    for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
+        if x <= x1:
+            return y0 + (y1 - y0) * (x - x0) / (x1 - x0)
+    return pts[-1][1]
+
+
+def head_u(th):
+    """The head's u (0..1 round from the back, the front at 0.5), piecewise linear (HEAD_U_AT)."""
+    h = _pw(abs(th), HEAD_U_AT)
+    return 0.5 + 0.5 * math.copysign(h, th) if th != -180.0 else 0.0
+
+
+def head_v(z):
+    return _pw(z, HEAD_V_AT)
+
+
+def build_head():
+    """The head mesh (eater rest frame, weighted to head / neck_01, open at the neck): its object and
+    the per-vertex (angle, z) it was built from, for the light bake."""
+    b = ck.Builder()
+    cols = HEAD_COLS
+    nc = len(cols)
+    ids, thz = [], []
+    for z, _W, _F, _B, _y0, hw in HEAD_RINGS:
+        row = []
+        dz = head_disp([c for c in cols], [z] * nc)
+        for j, th in enumerate(cols):
+            p, n = head_point(th, z)
+            row.append(b.vert(p + n * float(dz[j]), {'head': hw, 'neck_01': 1.0 - hw}))
+            thz.append((th, z))
+        ids.append(row)
+    crown = b.vert(HEAD_CROWN, {'head': 1.0})
+    thz.append((0.0, HEAD_CROWN.z))
+    us = [head_u(c) for c in cols] + [1.0]
+    for i in range(len(HEAD_RINGS) - 1):
+        v0, v1 = head_v(HEAD_RINGS[i][0]), head_v(HEAD_RINGS[i + 1][0])
+        for j in range(nc):
+            j1 = (j + 1) % nc
+            u0, u1 = us[j], us[j + 1]
+            b.face([ids[i][j], ids[i][j1], ids[i + 1][j1], ids[i + 1][j]],
+                   [b.uv(HEAD_RECT, u0, v0), b.uv(HEAD_RECT, u1, v0), b.uv(HEAD_RECT, u1, v1), b.uv(HEAD_RECT, u0, v1)])
+    top = ids[-1]
+    vt = head_v(HEAD_RINGS[-1][0])
+    for j in range(nc):
+        j1 = (j + 1) % nc
+        b.face([top[j], top[j1], crown], [b.uv(HEAD_RECT, us[j], vt), b.uv(HEAD_RECT, us[j + 1], vt), b.uv(HEAD_RECT, (us[j] + us[j + 1]) / 2, 1.0)])
+    ob = b.to_object('eater_head')
+    print(f'[{NAME}] head: {len(b.co)} vertices, {ck.tri_count(ob)} triangles')
+    return ob, thz
+
+
+def bake_head_light(ob, thz):
+    """`_ps1baked` for the head: the seam's own cold light on its floor and lips (brightest down the
+    face, gone at the chin and the crown), and the body's thin cold rim on the skull's top and outline."""
+    me = ob.data
+    at = me.attributes.get('_ps1baked') or me.attributes.new('_ps1baked', 'FLOAT_VECTOR', 'POINT')
+    for i, v in enumerate(me.vertices):
+        th, z = thz[i]
+        n = v.normal
+        a = abs(th)
+        along = min(1.0, max(0.0, (z - 1.93) / 0.03)) * min(1.0, max(0.0, (2.205 - z) / 0.03))
+        # strongest where the slit gapes (mid-face), a broken thread toward the ends
+        gape = math.exp(-0.5 * ((z - 2.062) / 0.05) ** 2)
+        seam = along * (0.35 + 0.65 * gape) * (0.75 if a < 0.5 else 0.22 if a < 5 else 0.04 if a < 12 else 0.0)
+        up = max(0.0, n.z)
+        side = max(0.0, abs(n.x) - 0.55) / 0.45
+        backn = max(0.0, n.y)
+        rim = 0.5 * up * up + 0.3 * side * side * (0.35 + 0.65 * backn) + 0.06 * backn
+        at.data[i].vector = (seam * 1.05 + rim * 0.42, seam * 1.35 + rim * 0.62, seam * 1.45 + rim * 0.58)
+
+
+def noise3(P, freq, seed):
+    """Smooth value noise (0..1) at points P (..., 3) in metres, `freq` cells a metre: the body's and
+    the head's mottling from one pattern in space, so it runs on over the UV islands' seams."""
+    import numpy as np
+    q = np.asarray(P, np.float64) * freq
+    i = np.floor(q).astype(np.int64)
+    f = q - i
+    f = f * f * (3.0 - 2.0 * f)
+
+    def h(ix, iy, iz):
+        n = (ix * 73856093) ^ (iy * 19349663) ^ (iz * 83492791) ^ (seed * 2654435761)
+        n = (n ^ (n >> 13)) * 1274126177
+        return ((n ^ (n >> 16)) & 0xFFFF) / 65535.0
+    out = 0.0
+    for dx in (0, 1):
+        for dy in (0, 1):
+            for dz in (0, 1):
+                w = (f[..., 0] if dx else 1 - f[..., 0]) * (f[..., 1] if dy else 1 - f[..., 1]) * (f[..., 2] if dz else 1 - f[..., 2])
+                out = out + w * h(i[..., 0] + dx, i[..., 1] + dy, i[..., 2] + dz)
+    return out
+
+
+def skin_tone(P, lum):
+    """The eater's skin colour at points P (..., 3) for a relief luminance `lum` (0..1, ~0.33 mean):
+    bruise-grey, mottled with nicotine-yellow and a bruised violet (noise3 at two scales), its
+    recesses (low lum) sinking to a cold near-black, its crests paling."""
+    import numpy as np
+    m1 = noise3(P, 14.0, 11)
+    m2 = noise3(P, 37.0, 12)
+    m3 = noise3(P, 95.0, 13)
+    mot = np.clip(0.55 * m1 + 0.30 * m2 + 0.15 * m3, 0, 1)[..., None]
+    grey = np.array([0.37, 0.36, 0.355], np.float32)
+    bruise = np.array([0.33, 0.29, 0.35], np.float32)
+    nicotine = np.array([0.47, 0.42, 0.29], np.float32)
+    k1 = np.clip((mot - 0.55) / 0.2, 0, 1) * 0.7       # nicotine where the pattern is high
+    k2 = np.clip((0.45 - mot) / 0.2, 0, 1) * 0.7       # bruise where it is low
+    base = grey * (1 - k1 - k2 * (1 - k1)) + nicotine * k1 + bruise * k2 * (1 - k1)
+    lum = np.asarray(lum, np.float32)[..., None]
+    deep = np.array([0.035, 0.035, 0.045], np.float32)
+    dk = np.clip((0.26 - lum) / 0.22, 0, 1) ** 1.1  # the recesses to a cold near-black
+    col = base * (0.25 + 1.6 * lum)
+    col = col * (1 - dk) + deep * dk
+    return col.astype(np.float32)
+
+
+def field_noise(h, w, rng, passes=6):
+    """A smooth random field (0..1) over an h x w grid, wrapped round (the head's u closes on itself)."""
+    import numpy as np
+    f = rng.normal(0.0, 1.0, (h, w))
+    for _k in range(passes):
+        f = (np.roll(f, 1, 0) + np.roll(f, -1, 0) + np.roll(f, 1, 1) + np.roll(f, -1, 1) + 2 * f) / 6
+    return np.clip(0.5 + f / (f.std() * 3 + 1e-9), 0, 1)
+
+
+def paint_head(hi, seed=5):
+    """Paint the head's region of the 512 source `hi` (y up) from the sculpt (head_disp, fine)."""
+    import numpy as np
+    x0, y0, x1, y1 = (c * 2 for c in HEAD_RECT)
+    w, h = x1 - x0, y1 - y0
+    # texel -> (angle, z): the inverse of build_head's UVs (Builder.uv's half-texel inset, 256 atlas)
+    ax0, ay0, ax1, ay1 = HEAD_RECT
+    px = (np.arange(w) + 0.5) / 2.0 + ax0
+    py = (np.arange(h) + 0.5) / 2.0 + ay0
+    uu = np.clip((px - ax0 - 0.5) / (ax1 - ax0 - 1.0), 0, 1)
+    vv = np.clip((py - ay0 - 0.5) / (ay1 - ay0 - 1.0), 0, 1)
+    cu = [head_u(c) for c in HEAD_COLS] + [1.0]
+    ct = list(HEAD_COLS) + [180.0]
+    th = np.interp(uu, cu, ct)
+    rz = [head_v(r[0]) for r in HEAD_RINGS] + [1.0]
+    zz = [r[0] for r in HEAD_RINGS] + [HEAD_CROWN.z]
+    z = np.interp(vv, rz, zz)
+    TH, Z = np.meshgrid(th, z)
+    D = head_disp(TH, Z, fine=True, seed=seed)
+    # the 3D point of each texel (for the shared mottling)
+    P = np.zeros((h, w, 3))
+    for iy in range(h):
+        for ix in range(0, w, 4):
+            p, n = head_point(float(TH[iy, ix]), float(Z[iy, ix]))
+            P[iy, ix:ix + 4] = (p + n * float(D[iy, ix]))[:]
+
+    def blur(a, s):
+        k = int(3 * s) + 1
+        x = np.arange(-k, k + 1)
+        g = np.exp(-0.5 * (x / s) ** 2)
+        g /= g.sum()
+        out = np.apply_along_axis(lambda r: np.convolve(np.concatenate([r[-k:], r, r[:k]]), g, 'valid'), 1, a)
+        pad = np.concatenate([out[:1].repeat(k, 0), out, out[-1:].repeat(k, 0)], 0)
+        return np.apply_along_axis(lambda c: np.convolve(c, g, 'valid'), 0, pad)
+    cav = D - blur(D, 2.5)                      # fine: creases dark, crests pale
+    big = D - blur(D, 12.0)                     # broad: the orbits, cheeks and seam in shadow
+    dz = np.gradient(D, axis=0)                 # a little light from above on the relief
+    lum = SKIN_LIFT + cav * 110.0 + big * 12.0 + dz * 160.0
+    a = np.abs(TH)
+    # the throat under the jaw and the neck sink into shadow; the skull's top a little paler
+    lum = lum * (0.78 + 0.22 * np.clip((Z - 1.90) / 0.08, 0, 1)) + 0.03 * np.clip((Z - 2.15) / 0.05, 0, 1)
+    # the sockets under the skin: bruised dark, deepest in their middle
+    sock = sum(_g(TH - sgn * 27, 10) * _g(Z - zc, 0.014) for sgn, zc in ((1, 2.073), (-1, 2.083)))
+    lum = lum * (1.0 - 0.8 * np.clip(sock, 0, 1) ** 0.8)
+    col = skin_tone(P, np.clip(lum, 0, 1))
+    rng = np.random.default_rng(seed)
+    # veins: dark violet threads wandering over the temples, the skull and down the neck
+    veins = np.zeros((h, w), np.float32)
+    for k in range(14):
+        x = rng.uniform(0, w)
+        y = rng.uniform(h * 0.05, h * 0.95)
+        ang = rng.uniform(0, 2 * math.pi)
+        for _s in range(int(rng.uniform(40, 120))):
+            ang += rng.normal(0, 0.35)
+            x = (x + math.cos(ang)) % w
+            y = y + math.sin(ang)
+            if not (0 <= y < h):
+                break
+            veins[int(y), int(x)] = max(veins[int(y), int(x)], 0.8)
+            if rng.random() < 0.03:
+                ang += rng.choice((-1, 1)) * 0.9
+    veins = np.clip(blur(veins, 0.7) * 2.2, 0, 1)
+    face = (a < 70) & (Z > 1.95) & (Z < 2.12)
+    veins = veins * np.where(face, 0.35, 1.0)
+    col = col * (1.0 - 0.45 * veins[..., None]) + np.array([0.12, 0.08, 0.16], np.float32) * 0.45 * veins[..., None]
+    # the seam is a mouth: a wet raw throat down the face (MOUTH_W wide at its gape), a thread of
+    # the cold light deep in it, its lips dark and wet
+    along = np.clip((Z - 1.93) / 0.02, 0, 1) * np.clip((2.205 - Z) / 0.02, 0, 1)
+    gape = _g(Z - 2.062, 0.05)
+    mw = mouth_w(Z)
+    mouth = (np.clip((mw - a) / 1.2, 0, 1) * along)[..., None]
+    lip = (np.clip((mw + 2.8 - a) / 1.6, 0, 1) * (1 - mouth[..., 0]) * along)[..., None]
+    col = col * (1 - lip * 0.8) + np.array([0.10, 0.045, 0.05], np.float32) * lip * 0.8
+    fl = field_noise(h, w, rng, 3)
+    raw = np.array([0.20, 0.06, 0.06], np.float32) * (0.45 + 0.9 * fl[..., None]) * (0.4 + 0.6 * np.clip(a / np.maximum(mw, 0.5), 0, 1))[..., None]
+    col = col * (1 - mouth) + raw * mouth
+    floor = (np.clip((0.35 + 0.45 * gape - a) / 0.5, 0, 1) * along)[..., None]
+    beads = np.clip(0.55 + 0.45 * np.sin(Z / 0.0045 + 3.0 * field_noise(h, w, rng)) + 0.6 * gape, 0.15, 1.0)[..., None]
+    lightc = np.array([0.62, 0.76, 0.80], np.float32) * beads + np.array([0.06, 0.07, 0.08], np.float32) * (1 - beads)
+    col = col * (1 - floor) + lightc * floor
+    # fangs out of both lips across the mouth, uneven, hooked down, interlocking: the light between them
+    trng = np.random.default_rng(seed + 31)
+    zt = 1.962
+    side = 1.0
+    while zt < 2.150:
+        zt += float(trng.uniform(0.010, 0.016))
+        g = float(math.exp(-0.5 * ((zt - 2.062) / 0.05) ** 2))
+        root = float(mouth_w(zt)) + 0.6                                  # the lip's edge (deg from the seam)
+        tip = root - float(trng.uniform(1.0, 1.55)) * root               # across, most past the middle
+        half = float(trng.uniform(0.0022, 0.0032)) * (0.55 + 0.45 * g)  # half its width at the root (m)
+        hook = float(trng.uniform(0.003, 0.007))                         # its tip this far down
+        sa = side * TH
+        u = np.clip((root - sa) / max(root - tip, 1e-3), 0, 1)           # 0 root .. 1 tip
+        inside = (sa <= root + 0.3) & (sa >= tip) & (Z > zt - hook - 0.004) & (Z < zt + 0.004)
+        wz = half * (1.0 - u) ** 0.7 + 0.0002
+        tooth = (inside & (np.abs(Z - zt + hook * u ** 1.6) < wz)).astype(np.float32)[..., None]
+        shade = (0.45 + 0.55 * u)[..., None]                             # its root in the gum's dark
+        tc = np.array([0.66, 0.60, 0.44], np.float32) * shade
+        col = col * (1 - tooth) + tc * tooth
+        side = -side if trng.random() < 0.8 else side
+    # the wet: a glint on the crests of the creases and the knots (the material has no specular)
+    glint = np.clip((cav * 80.0 - 0.09) / 0.10, 0, 1) * (rng.random((h, w)) < 0.55)
+    glint = glint * (1.0 - 0.6 * lip[..., 0]) + 0.5 * mouth[..., 0] * (rng.random((h, w)) < 0.18)
+    col = col + np.array([0.17, 0.18, 0.17], np.float32) * glint[..., None] * 0.5
+    # the crown's fan meets at one point: its last rows evened out round the ring
+    top = np.clip((Z - HEAD_RINGS[-1][0]) / (HEAD_CROWN.z - HEAD_RINGS[-1][0]), 0, 1)[..., None] ** 0.7
+    col = col * (1 - top) + col.mean(axis=1, keepdims=True) * top
+    grain = rng.normal(0.0, 1.0, (h, w)).astype(np.float32)[..., None]
+    col = np.clip(col * (1.0 + 0.035 * grain), 0, 1)
+    hi[y0:y1, x0:x1] = col
+    return hi
 
 
 # ---------------------------------------------------------------------------
@@ -521,9 +916,9 @@ def unfold_arms(ao, t):
 # the ending (2.7): the head that peels open, the rings of teeth, the light inside
 # ---------------------------------------------------------------------------
 #
-# The hood's front (the face's place, the seam down its middle) is cut out of the body into its
+# The face (the seam down its middle) is cut out of the body into its
 # own mesh `peel`, split down the seam into two halves on hinge bones head_peel_l / head_peel_r
-# (vertical hinges at the hood's cheeks: the halves open outward like doors, then curl back).
+# (vertical hinges at the cheeks: the halves open outward like doors, then curl back).
 # Under it, the mesh `maw` (built here, in the eater's frame): four inner petals of wet pale
 # membrane (head_peel_inner_0..3: top, the figure's left, bottom, right; hinged on the rim of
 # the opening, they fold out and back over it), the throat behind them running back into the
@@ -540,9 +935,8 @@ M_GUM = (64, 0, 128, 32)       # wet dark gum
 M_FLESH = (0, 32, 128, 96)     # the inner petals: pale grey membrane, veins, wet
 M_THROAT = (0, 96, 128, 128)   # the throat: dark at the rim to pale down its depth (v runs back)
 
-PEEL_Y = -0.055                # hood faces in front of this (and in PEEL_Z) are the peel
 PEEL_Z = (1.968, 2.168)
-PEEL_HINGE_X = 0.056           # the outer halves' hinges, at the hood's cheeks
+PEEL_HINGE_X = 0.056           # the outer halves' hinges, at the cheeks
 PEEL_HINGE_Y = -0.05
 MAW_C = Vector((0.0, -0.06, 2.066))   # the opening's centre (the throat's axis runs back +Y from it)
 THROAT = [(-0.034, 0.92), (0.0, 0.74), (0.03, 0.5)]   # (y, scale of the rim) rings behind the rim
@@ -580,7 +974,8 @@ def ring_bones():
 
 def split_peel(body):
     """
-    Cut the hood's front out of the body into the object `peel`, split down x = 0 into the two
+    Cut the face (head faces within PEEL_ANG of the front, in PEEL_Z) out of the body into the
+    object `peel`, split down x = 0 (the seam's floor) into the two
     halves (weighted wholly to head_peel_l / head_peel_r). Returns (peel, hole): the hole's rim
     in the body as a list of points round MAW_C.
     """
@@ -593,7 +988,9 @@ def split_peel(body):
 
     def in_peel(f):
         c = f.calc_center_median()
-        return all(v[dl].get(head_g, 0.0) >= 0.9 for v in f.verts) and c.y < PEEL_Y and PEEL_Z[0] < c.z < PEEL_Z[1]
+        if not (PEEL_Z[0] < c.z < PEEL_Z[1]) or c.y >= 0.0:
+            return False
+        return all(v[dl].get(head_g, 0.0) >= 0.9 for v in f.verts) and abs(math.degrees(math.atan2(c.x, -c.y))) < PEEL_ANG
     sel = [f for f in bm.faces if in_peel(f)]
     geom = list({e for f in sel for e in f.edges}) + list({v for f in sel for v in f.verts}) + sel
     bmesh.ops.bisect_plane(bm, geom=geom, plane_co=(0, 0, 0), plane_no=(1, 0, 0), dist=1e-6)
@@ -638,7 +1035,7 @@ def split_peel(body):
     for e in bm.edges:
         if len(e.link_faces) == 1:
             for v in e.verts:
-                if v.co.y < PEEL_Y + 0.03 and PEEL_Z[0] - 0.03 < v.co.z < PEEL_Z[1] + 0.03 and abs(v.co.x) < 0.09:
+                if v.co.y < 0.0 and PEEL_Z[0] - 0.03 < v.co.z < PEEL_Z[1] + 0.03 and abs(v.co.x) < 0.09:
                     rim.append(v.co.copy())
     bm.free()
     uniq = []
@@ -712,7 +1109,7 @@ def build_maw(rim):
             a = j / N * 2 * math.pi
             p = rim_at(rim, a)
             q = C + (p - C) * scale
-            q.y = y if y is not None else p.y + 0.004
+            q.y = max(y, p.y + 0.008) if y is not None else p.y + 0.004   # never ahead of the rim (the face's sides are sunk)
             out.append(q)
         return out
     # the throat: from just inside the hole's rim back into the head
@@ -785,6 +1182,91 @@ def build_maw(rim):
         g.face([cen, i1, i0], [(0.5, 0.5), uv1, uv0])
     glow = g.to_object('maw_glow')
     return maw, glow
+
+
+MAW_CLEAR = 0.016   # the closed bud this far under the face's skin at least (its faces span the hollows)
+
+
+def fit_maw_under(maw, glow, peel, body, rim):
+    """
+    The sculpted face is sunk (orbits, cheeks, the seam): press the closed bud of inner petals and
+    the throat (but its lip on the rim) in under it, every vertex at least MAW_CLEAR inside the
+    peel along its line from the throat's
+    axis, and check that nothing else of the maw (the throat, the gums and teeth swept round their
+    full turn as the game spins the rings, the glow disc) breaks the closed head's skin (the
+    throat's lip, which is the hole's own rim, excepted).
+    """
+    from mathutils.bvhtree import BVHTree
+    import bmesh
+    bm = bmesh.new()
+    for ob in (peel, body):
+        tmp = bmesh.new()
+        tmp.from_mesh(ob.data)
+        hg = ob.vertex_groups.get('head')
+        dl = tmp.verts.layers.deform.active
+        keep = [f for f in tmp.faces if ob is peel or (hg is not None and dl is not None and all(v[dl].get(hg.index, 0.0) >= 0.5 for v in f.verts))]
+        drop = [f for f in tmp.faces if f not in set(keep)]
+        bmesh.ops.delete(tmp, geom=drop, context='FACES')
+        me = bpy.data.meshes.new('_skin')
+        tmp.to_mesh(me)
+        bm.from_mesh(me)
+        bpy.data.meshes.remove(me)
+        tmp.free()
+    bvh = BVHTree.FromBMesh(bm)
+    bm.free()
+
+    def skin_at(q):
+        c = Vector((0.0, -0.004, q.z))
+        d = q - c
+        if d.length < 1e-6:
+            return None, c, d
+        hit, _n, _i, dist = bvh.ray_cast(c, d.normalized(), 1.0)
+        return (dist if hit is not None else None), c, d
+    inner = {maw.vertex_groups[f'head_peel_inner_{k}'].index for k in range(4)}
+    hg = maw.vertex_groups['head'].index
+    moved = 0
+    for v in maw.data.vertices:
+        bud = any(g.group in inner and g.weight > 0.5 for g in v.groups)
+        throat = any(g.group == hg and g.weight > 0.5 for g in v.groups)
+        off = min((v.co - r).length for r in rim)
+        if not (bud or throat) or off < 0.001:
+            continue
+        clear = min(MAW_CLEAR, 0.9 * off)     # the lip next to the rim only as far in as it is from it
+        dist, c, d = skin_at(v.co)
+        if dist is not None and d.length > dist - clear:
+            v.co = c + d.normalized() * (dist - clear)
+            moved += 1
+    maw.data.update()
+    # every face (its corners, edge middles and centre; the rings at every turn)
+    worst, bad = 0.0, 0
+    rings = {maw.vertex_groups[f'teeth_ring_{k}'].index: k for k in range(len(RINGS))}
+    for ob in (maw, glow):
+        vs = ob.data.vertices
+        for poly in ob.data.polygons:
+            v0 = vs[poly.vertices[0]]
+            k = next((rings[g.group] for g in v0.groups if g.group in rings and g.weight > 0.5), None)
+            cs = [vs[i].co for i in poly.vertices]
+            pts = [cs[0] * (1 - u - w) + cs[i] * u + cs[i + 1] * w
+                   for i in range(1, len(cs) - 1) for u in (0.0, 0.2, 0.4, 0.6, 0.8, 1.0)
+                   for w in (0.0, 0.2, 0.4, 0.6, 0.8, 1.0) if u + w <= 1.0001]
+            turns = range(24) if k is not None else (0,)
+            for t, p0 in ((t, p0) for t in turns for p0 in pts):
+                q = p0.copy()
+                if k is not None:
+                    a = t / 24 * 2 * math.pi
+                    r = q - Vector((0.0, q.y, MAW_C.z))
+                    q = Vector((r.x * math.cos(a) - (r.z) * math.sin(a), q.y, MAW_C.z + r.x * math.sin(a) + r.z * math.cos(a)))
+                if k is None and min((q - r).length for r in rim) < 0.002:
+                    continue
+                dist, c, d = skin_at(q)
+                if dist is not None and d.length > dist:
+                    bad += 1
+                    worst = max(worst, d.length - dist)
+                    if bad <= 12:
+                        grp = max(v0.groups, key=lambda g: g.weight).group if v0.groups else -1
+                        print(f'[{NAME}]   through: {ob.name} group {ob.vertex_groups[grp].name if grp >= 0 else None} at {tuple(round(x, 3) for x in q)} by {(d.length - dist) * 1000:.1f} mm')
+    print(f'[{NAME}] the maw under the face: {moved} bud and throat vertices pressed in; {bad} maw points through the skin (worst {worst * 1000:.1f} mm)')
+    assert bad == 0, (bad, worst)
 
 
 def orient_faces(ob, toward):
@@ -1925,9 +2407,8 @@ def main():
     sc.unit_settings.system = 'METRIC'
     sc.unit_settings.scale_length = 1.0
 
-    b = BareHead()
+    b = ck.Builder()
     sf.build_body(b)
-    n_seam = seam(b)
     body = b.to_object('SK_SoulEater', sharp_angle=55)
     # the Halcyon rig: a part of its own, so a scene can show the thing without it (P.1)
     bs = ck.Builder()
@@ -1944,42 +2425,47 @@ def main():
         sf.bake_screen_light(o, zc_f, front)
     for o in (body, suit, scr_f, scr_b):
         warp_mesh(o)
-    # the figure's coat, sleeves, trousers and boots go: the hood (bare skin now) and the hands stay
-    keep_head_hands(body)
+    # the figure's coat, sleeves, trousers, boots and hood go: the hands stay
+    keep_hands(body)
     remap_suit_uvs(suit)
     decimate_suit(suit)
+    # the head: sculpted (build_head)
+    head, head_thz = build_head()
 
     # the generated body: fitted to the bones, cut at the neck and the wrists, lit and painted
     fit = load_fit()
     ai_low, ai_high, front_view = build_ai_body(fit)
-    fixed = ck.tri_count(body) + ck.tri_count(suit) + 4 + MAW_TRIS
+    fixed = ck.tri_count(body) + ck.tri_count(head) + ck.tri_count(suit) + 4 + MAW_TRIS
     finish_ai_body(ai_low, ai_high, pk.TRI_BUDGET - fixed - 12)
-    ck.bake_ao_vertex_colors(ai_low, others=(body,), samples=48, distance=0.3, strength=0.8, lift=0.12)
+    ck.bake_ao_vertex_colors(ai_low, others=(body, head), samples=48, distance=0.3, strength=0.9, lift=0.08)
     ck.multiply_vertex_colors(ai_low, lambda co, n: 0.62 + 0.38 * min(1.0, max(0.0, co.z / 1.2)) ** 0.5)
     bake_creature_light(ai_low)
+    ck.bake_ao_vertex_colors(head, others=(ai_low,), samples=48, distance=0.12, strength=0.8, lift=0.12)
+    bake_head_light(head, head_thz)
     sample = mf.concept_projection(os.path.join(AI_DIR, fit['concept']), front_view)
-    body_rgb, body_mask = mf.bake_projection(ai_low, ai_high, sample, tuple(c * 2 for c in AI_RECT), 512,
-                                             back_dark=fit.get('back_dark', 0.45))
+    body_rgb, body_mask, body_pos = mf.bake_projection(ai_low, ai_high, sample, tuple(c * 2 for c in AI_RECT), 512,
+                                                       back_dark=fit.get('back_dark', 0.45), positions=True)
     print(f'[{NAME}] generated body painted: {body_mask[:256].mean():.2f} of its texels from the concept')
     bpy.data.objects.remove(ai_high, do_unlink=True)
     tex_path = os.path.join(ROOT, 'art/textures/T_SoulEater_D.png')
-    img = paint_eater(tex_path, os.path.join(ROOT, 'art/textures/hires/T_SoulEater_D.png'), body_rgb, body_mask)
+    img = paint_eater(tex_path, os.path.join(ROOT, 'art/textures/hires/T_SoulEater_D.png'), body_rgb, body_mask, body_pos)
     mat = ck.make_material('M_SoulEater', img)
-    for o in (body, suit, ai_low):
+    for o in (body, suit, ai_low, head):
         o.data.materials.clear()
         o.data.materials.append(mat)
     for o, nm in ((scr_f, 'M_Screen_Front'), (scr_b, 'M_Screen_Back')):
         o.data.materials.append(pk.screen_material(nm))
     for o in bpy.context.view_layer.objects:
-        o.select_set(o in (body, ai_low))
+        o.select_set(o in (body, ai_low, head))
     bpy.context.view_layer.objects.active = body
     bpy.ops.object.join()
 
-    # the ending's head: the hood's front cut free (peel), the maw under it, the glow in it
+    # the ending's head: the face cut free (peel), the maw under it, the glow in it
     peel, rim = split_peel(body)
     peel.data.materials.clear()
     peel.data.materials.append(peel_material(mat))
     maw, glow = build_maw(rim)
+    fit_maw_under(maw, glow, peel, body, rim)
     to_front = lambda c: (MAW_C + Vector((0, -0.15, 0))) - c  # noqa: E731
     orient_faces(maw, to_front)
     orient_faces(glow, to_front)
@@ -2035,7 +2521,7 @@ def main():
     hb = max((body.matrix_world @ v.co).z for v in body.data.vertices)
     parts = {o.name: ck.tri_count(o) for o in meshes}
     tris = sum(parts.values())
-    print(f'[{NAME}] height {hb:.3f} m, seam {n_seam} points; triangles: {parts}, total {tris}')
+    print(f'[{NAME}] height {hb:.3f} m; triangles: {parts}, total {tris}')
     assert tris < 3000, tris
 
     objs = [ao] + meshes

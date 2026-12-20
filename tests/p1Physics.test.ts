@@ -142,7 +142,7 @@ describe('P.1 physics: bodies through frames and under the ceiling', () => {
   });
 
   it('the things stand under her room\'s ceiling (2.45 m) at their scales', () => {
-    const h = 2.18; // SK_SoulEater's height (art/build_soul_eater.py)
+    const h = 2.214; // SK_SoulEater's height (art/build_soul_eater.py)
     expect(h * tv('eaterScale')).toBeLessThan(2.45);
     expect(h * tv('peerScale')).toBeLessThan(2.45);
   });
