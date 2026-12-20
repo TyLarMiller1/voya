@@ -234,6 +234,7 @@ describe('export-unreal scenes (ENG r4 #1): every scene key reaches a column', (
         paths: { w: { model: 'model.citizen.a', points: [[0, 0.15, 0], [0, 0.15, -10]], speed: 1.2, start: 3 } },
         beats: { tl: [{ t: 0.5, id: 'a', duration: 2, note: 'n' }, { t: 3, id: 'b' }] },
         dust: { beam: { centre: [1, 1.2, -2], half: [0.5, 0.6, 0.25], share: 1, note: 'n' } },
+        acting: { lines: { l1: { dad: 'shout' } }, cues: { bang: { dad: 'terror' } }, note: 'n' },
         stealth: {
           flag: 'armed',
           restart: 'default',
@@ -280,6 +281,7 @@ describe('export-unreal scenes (ENG r4 #1): every scene key reaches a column', (
       paths: k.path,
       beats: k.beat,
       dust: k.dustVolume,
+      acting: k.acting,
       scareTargets: k.scareTarget,
       'scareTargets.glass': k.scareGlass,
       stealth: k.stealth,
@@ -410,6 +412,13 @@ describe('export-unreal scenes (ENG r4 #1): every scene key reaches a column', (
         // glass centre: the mark nudged 0.01 m along -x -> [0.99, 0, -2]; normal -x -> UE -Y
         HasGlass: true, GlassMark: 'm', GlassCenter: { X: 200, Y: 99, Z: 0 }, GlassNormal: { X: 0, Y: -1, Z: 0 }, GlassWidthCm: 64, GlassHeightCm: 70, GlassInsetCm: 1, Note: 'n',
       },
+    ]);
+  });
+
+  it('acting arrives as DT_Acting rows, one per cast member, by line and by cue', () => {
+    expect(tables.DT_Acting).toEqual([
+      { Name: 's__l1__dad', Scene: 's', Kind: 'line', Key: 'l1', Cast: 'dad', Expression: 'shout', Note: 'n' },
+      { Name: 's__bang__dad', Scene: 's', Kind: 'cue', Key: 'bang', Cast: 'dad', Expression: 'terror', Note: 'n' },
     ]);
   });
 

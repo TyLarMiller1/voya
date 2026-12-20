@@ -5683,10 +5683,15 @@ async function prologueCandleCarryAndInserts(browser) {
     s.tv.updateMatrixWorld(true);
     const v = new cam.position.constructor();
     s.tv.getWorldPosition(v);
+    const eye = new cam.position.constructor();
+    cam.getWorldPosition(eye);
+    const dist = v.distanceTo(eye);
     v.project(cam);
-    return { pitch: c ? +c.pitch.toFixed(3) : null, yaw: c ? +c.yaw.toFixed(3) : null, ndc: [+v.x.toFixed(2), +v.y.toFixed(2)] };
+    return { pitch: c ? +c.pitch.toFixed(3) : null, yaw: c ? +c.yaw.toFixed(3) : null, ndc: [+v.x.toFixed(2), +v.y.toFixed(2)], dist: +dist.toFixed(2) };
   });
-  check('P.1 closet-now (ART r6 #8): the set carried low and a little right (carry pitch < 0, yaw < 0; its base in the lower half, right of centre)', carry.pitch < 0 && carry.yaw < 0 && carry.ndc[1] < -0.3 && carry.ndc[0] > 0, JSON.stringify(carry));
+  // the owner's playtest: the set is hugged to her chest (A_LeahYoungArms_HoldTV), never held out: its base below the
+  // frame's bottom edge (the top and glass fill the bottom of the view), near the centre, a little right, close to her eye
+  check('P.1 closet-now: the set hugged to her chest (its base under the bottom of the view, within 0.25 of the centre and a little right: carry yaw < 0; under 0.5 m from her eye)', carry.yaw < 0 && carry.ndc[1] < -0.9 && Math.abs(carry.ndc[0]) < 0.25 && carry.dist < 0.5, JSON.stringify(carry));
   // round 7: the box starts just behind the closet's low rail (z -7.78), which she ducks under
   await page.evaluate(() => window.__game.player.teleport([0, 0, -7.85], 180));
   const fired = await until(page, () => window.__game.cutscenes.playing === 'p1_closet', null, WAIT);
@@ -7704,8 +7709,8 @@ async function characterKits(browser) {
     'model.june': { parts: ['screen_front', 'screen_back'], takes: ['A_June_Idle', 'A_June_Wave', 'A_June_Talk', 'A_June_Talk2'] },
     'model.okoye': { parts: ['screen_front', 'screen_back', 'opt_rig'], takes: ['A_Okoye_Idle', 'A_Okoye_Shout'] },
     'model.okoye_young': { parts: ['screen_front'], takes: ['A_OkoyeYoung_Idle', 'A_OkoyeYoung_Kneel'] },
-    'model.father': { parts: ['screen_front'], takes: ['A_Father_Idle', 'A_Father_Brace'] },
-    'model.mother': { parts: [], takes: ['A_Mother_Idle', 'A_Mother_HoldTV', 'A_Mother_Kneel', 'A_Mother_KneelOffer', 'A_Mother_Dread'] },
+    'model.father': { parts: ['screen_front'], takes: ['A_Father_Idle', 'A_Father_Brace', 'A_Father_Order'] },
+    'model.mother': { parts: [], takes: ['A_Mother_Idle', 'A_Mother_HoldTV', 'A_Mother_Kneel', 'A_Mother_KneelOffer', 'A_Mother_Dread', 'A_Mother_Fret'] },
     'model.leah_young': { parts: [], takes: ['A_LeahYoung_Idle', 'A_LeahYoung_HoldTV', 'A_LeahYoung_Huddle', 'A_LeahYoung_HuddleLook'] },
     'model.citizen.a': { parts: ['screen_front', 'screen_back'], takes: ['A_Citizen_Idle', 'A_Citizen_Walk'] },
     'model.citizen.b': { parts: ['screen_front', 'screen_back'], takes: ['A_Citizen_Idle', 'A_Citizen_Walk'] },

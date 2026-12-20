@@ -80,6 +80,26 @@ struct DISTORTEDLIGHTDATA_API FDLTuningLayersItem
 	float GainStart = 0.f;
 };
 
+/** DT_Acting: see docs/UNREAL_HANDOFF.md ("Content data -> DataTables"). */
+USTRUCT(BlueprintType)
+struct DISTORTEDLIGHTDATA_API FDLActingRow : public FTableRowBase
+{
+	GENERATED_BODY()
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "DistortedLight")
+	FString Scene;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "DistortedLight")
+	FString Kind;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "DistortedLight")
+	FString Key;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "DistortedLight")
+	FString Cast;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "DistortedLight")
+	FString Expression;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "DistortedLight")
+	FString Note;
+};
+
 /** DT_Actions: see docs/UNREAL_HANDOFF.md ("Content data -> DataTables"). */
 USTRUCT(BlueprintType)
 struct DISTORTEDLIGHTDATA_API FDLActionsRow : public FTableRowBase

@@ -14,7 +14,9 @@ the runtime's static), its mains cord hanging cut, the plug taped up.
 Takes: A_Father_Idle (6 s, a held, shallow breath: frightened stillness),
 A_Father_Brace (4 s loop: knees bent, hunched over the set, both hands on its sides,
 his head turned toward the door) and A_Father_Strap (4 s loop: braced over the set, head
-down, cinching the right belt with two yanks, then pressing the tape down across its top).
+down, cinching the right belt with two yanks, then pressing the tape down across its top),
+A_Father_Order (2.6 s one shot: "Closet. Now.", two jabs of the right arm at her on the words,
+then the knees bend and the head snaps back to the door).
 
 Mother (1.65 m): a long plum knit cardigan over a cream t-shirt, grey lounge trousers,
 felt slippers, Leah's dark-brown hair loose to the shoulders. The portable TV she
@@ -24,7 +26,9 @@ Takes: A_Mother_Idle (6 s), A_Mother_HoldTV (4 s loop: both hands in front at th
 waist holding the small set, elbows in, shoulders up), A_Mother_Kneel (6 s loop: down
 on her left knee, leaning in to close the closet door, the right hand forward at
 door height), A_Mother_KneelOffer (6 s loop: the same kneel facing Leah, both hands
-forward at chest height offering her the set; P.1's hand-over).
+forward at chest height offering her the set; P.1's hand-over), A_Mother_Fret (6 s loop:
+empty-handed, the left forearm across her stomach, the right knuckles at her lips, rocking).
+Faces: T_<Name>_{Sad,Fear,Terror,...}_D (NIGHT_FACES below; faceExpressions.ts FACE_PAINTED).
 
 The jaw is left unkeyed (the game drives it).
 """
@@ -84,6 +88,15 @@ else:
     HAIR = dict(style='long', thick=1.2, part=12, span=90, length=1.405)
 
 J = B.joints(HEAD)
+#: P.1's extra painted faces (peoplekit.FACE_EXPRESSIONS keys; faceExpressions.ts FACE_PAINTED):
+#: terror (the eyes wide open, the whites showing, brows high and drawn, the lips parted and
+#: stretched), cry (brows knit up in the middle, lids heavy, red rims, the mouth pulled down,
+#: the chin bunched) and shout (brows down and knit hard, the mouth open and wide)
+NIGHT_FACES = {
+    'terror': dict(brow_in=0.0052, brow_out=0.0026, knit=0.7, worry=1.0, open=1.34, low=-0.0016, curve=-0.8, wide=1.14, part=1.5),
+    'cry': dict(brow_in=0.0052, brow_out=-0.0018, knit=1.0, worry=1.0, open=0.74, droop=0.0016, curve=-2.1, wide=1.06, part=0.6, rims=1.0, chin=1.0),
+    'shout': dict(brow_in=-0.0014, brow_out=0.0006, knit=1.4, worry=0.0, open=1.12, low=0.0004, curve=-0.7, wide=1.18, part=1.7),
+}
 A_POSE = 30.0
 ARM_IN = 3.0
 RIG = {}
@@ -347,8 +360,13 @@ def paint(path):
     pk.paint_ears_lids(Q, '#94664f' if not FATHER else '#86644f', '#806052', '#21140e')
     Q.posterize(64)
     img = Q.save(path, f'T_{NAME}_D')
+    # the night's acting (P.1: the faces act every line, src/scenes/flat/acting.ts): the people
+    # kit's sad/smile/fear plus three painted here (NIGHT_FACES), registered for this build only
+    pk.FACE_EXPRESSIONS.update(NIGHT_FACES)
     if NAME == 'Mother':
-        pk.save_expressions(Q, NAME, path)   # T_Mother_{Sad,Smile,Fear}_D (faceExpressions.ts)
+        pk.save_expressions(Q, NAME, path, exprs=('sad', 'smile', 'fear', 'terror', 'cry'))   # T_Mother_{Sad,Smile,Fear,Terror,Cry}_D
+    else:
+        pk.save_expressions(Q, NAME, path, exprs=('sad', 'fear', 'terror', 'shout'))   # T_Father_{Sad,Fear,Terror,Shout}_D
     return img
 
 
@@ -550,6 +568,102 @@ def kneel_offer(t):
     ]
     return rots, {'pelvis': (0.0, -0.03, -(B.knee_z + 0.03))}, pk.lids(BLINK, t * 0.8)
 
+
+
+ORDER_S = 2.6
+
+
+def order(t):
+    """
+    A_Father_Order (2.6 s, one shot, the last frame held; P.1 "Closet. Now."): turned from the
+    door to her, he drives the words at her. Timed to the line from its first frame: a breath
+    drawn in (0-0.1 s), the first jab on "Closet." (peak 0.2 s: the chest and head thrown
+    forward, the right arm flung out straight at her, past the set on his chest, the fingers to
+    the hall behind her), the arm checked back a little, the second, harder jab on "Now." (peak
+    0.8 s), held, pointing, while it lands; then (1.5-2.4 s) the arm comes down, the knees bend
+    and his head snaps back round to the door: braced again, ready. Over A_Father_Idle's pose.
+    """
+    rots, locs, lid = idle(t)
+    locs = dict(locs)
+    jab = max(nk.bump(0.04, 0.18, 0.24, 0.5, t), 1.25 * nk.bump(0.66, 0.8, 0.88, 1.2, t))
+    arm = nk.ramp(0.02, 0.16, t) * (1.0 - 0.22 * nk.bump(0.36, 0.55, 0.6, 0.72, t)) * (1.0 - nk.ramp(1.5, 2.25, t))
+    draw = nk.bump(0.0, 0.08, 0.1, 0.2, t)
+    ready = nk.ramp(1.45, 2.4, t)
+    rots = list(rots) + [
+        # the knees give into the ready brace at the end
+        ('thigh_l', (1, 0, 0), -12.0 * ready), ('thigh_r', (1, 0, 0), -9.0 * ready),
+        ('calf_l', (1, 0, 0), 22.0 * ready), ('calf_r', (1, 0, 0), 17.0 * ready),
+        ('foot_l', (1, 0, 0), -10.0 * ready), ('foot_r', (1, 0, 0), -8.0 * ready),
+        # the breath drawn up, then the chest thrown at her on each word
+        ('spine_02', (1, 0, 0), 7.0 * jab - 3.0 * draw + 3.0 * ready),
+        ('spine_03', (1, 0, 0), 5.0 * jab - 2.0 * draw + 2.0 * ready),
+        ('spine_03', (0, 0, 1), 7.0 * arm),                 # the right shoulder comes forward with the arm
+        ('clavicle_r', (0, 1, 0), 5.0 * arm + 3.0 * draw), ('clavicle_l', (0, 1, 0), -3.0 * draw - 2.0 * ready),
+        # (the right arm: order_post's reach, straight at her)
+        # the left fist clenched at his side, the elbow a little out
+        ('upperarm_l', (0, 1, 0), -6.0 * arm), ('lowerarm_l', (1, 0, 0), -18.0 * arm),
+        # the head jutted at her on the words, then snapped back round to the door
+        ('neck_01', (1, 0, 0), 7.0 * jab), ('head', (1, 0, 0), -6.0 * jab + 4.0 * draw),
+        ('head', (0, 0, 1), -24.0 * nk.ramp(1.6, 2.0, t)),
+    ]
+    px, py, pz = locs.get('pelvis', (0.0, 0.0, 0.0))
+    locs['pelvis'] = (px, py - 0.02 * jab, pz - 0.022 * ready)
+    return rots, locs, lid
+
+
+def order_post(ao, t):
+    """A_Father_Order's right arm: the wrist carried from where the idle has it out to a point at
+    arm's length in front of him, a little to his right and at shoulder height (at her, past her
+    to the hall), the elbow out and down; a jab pushes it further on each word."""
+    arm = nk.ramp(0.02, 0.16, t) * (1.0 - 0.22 * nk.bump(0.36, 0.55, 0.6, 0.72, t)) * (1.0 - nk.ramp(1.5, 2.25, t))
+    if arm < 1e-3:
+        return
+    jab = max(nk.bump(0.04, 0.18, 0.24, 0.5, t), 1.25 * nk.bump(0.66, 0.8, 0.88, 1.2, t))
+    bpy.context.view_layer.update()
+    rest = ao.pose.bones['hand_r'].head.copy()
+    point = Vector((-SH.x - 0.12, -0.50 - 0.06 * jab, SH.z - 0.04))
+    nk.place_arm(ao, 'r', rest.lerp(point, arm), (-0.7, 0.2, -0.7))
+    nk.hand(ao, 'r', nk.vmix((0, 0, -1), (-0.15, -1, 0.05), arm), palm=(0, 0, -1), k=arm)
+
+
+FRET_S = 6.0
+
+
+def fret(t):
+    """
+    A_Mother_Fret (6 s loop; P.1 after the hand-over, at the arch and wherever she waits with
+    empty hands): holding herself together. The left forearm clamped across her stomach, the
+    right hand up at her mouth, the knuckles at her lips; the shoulders up round her neck; a
+    small rock on her feet (forward on the breath in); a quick, shallow, shaking breath; the
+    head down and turning: at the door, a glance to Leah, back to the door. The runtime turns
+    her head further to whoever speaks (acting.ts).
+    """
+    br = 0.5 - 0.5 * math.cos(2 * math.pi * t / 1.5)
+    rock = math.sin(2 * math.pi * t / 3.0)
+    trem = 0.6 * math.sin(2 * math.pi * t * 6.0) + 0.4 * math.sin(2 * math.pi * t * 9.0 + 1.1)
+    door = nk.bump(0.2, 0.9, 2.6, 3.0, t)
+    her = nk.bump(3.1, 3.45, 4.6, 5.2, t)
+    rots = [
+        ('pelvis', (1, 0, 0), 1.6 * rock),
+        ('spine_01', (1, 0, 0), 2.0 + 0.8 * rock),
+        ('spine_02', (1, 0, 0), 5.0 - 1.4 * br),
+        ('spine_03', (1, 0, 0), 5.0 - 1.0 * br),
+        ('clavicle_l', (0, 1, 0), -6.0 - 1.6 * br), ('clavicle_r', (0, 1, 0), 6.0 + 1.6 * br),
+        ('clavicle_l', (0, 0, 1), -5.0), ('clavicle_r', (0, 0, 1), 5.0),
+        # the left forearm across her stomach, the hand at her right side
+        ('upperarm_l', (0, 1, 0), A_POSE + ARM_IN + 5.0), ('upperarm_l', (1, 0, 0), -18.0),
+        ('lowerarm_l', (1, 0, 0), -92.0), ('lowerarm_l', (0, 0, 1), -58.0),
+        ('hand_l', (0, 0, 1), -18.0), ('hand_l', (1, 0, 0), 0.6 * trem),
+        # the right hand up at her mouth (A_Mother_Dread's), shaking
+        ('upperarm_r', (0, 1, 0), -A_POSE - ARM_IN - 4.0), ('upperarm_r', (1, 0, 0), -54.0),
+        ('upperarm_r', (0, 0, 1), 30.0),
+        ('lowerarm_r', (1, 0, 0), -110.0 + 0.8 * trem), ('lowerarm_r', (0, 0, 1), 40.0),
+        ('hand_r', (1, 0, 0), 18.0 + 0.6 * trem), ('hand_r', (0, 0, 1), 12.0),
+        ('neck_01', (1, 0, 0), 6.0 - 2.0 * door), ('neck_01', (0, 0, 1), 6.0 * door - 5.0 * her),
+        ('head', (0, 0, 1), 16.0 * door - 14.0 * her + 0.3 * trem),
+        ('head', (1, 0, 0), 4.0 - 3.0 * door + 6.0 * her),
+    ]
+    return rots, {'pelvis': (0.0, 0.006 * rock, 0.002 * br)}, pk.lids(BLINK, t * 1.3)
 
 
 # ---------------------------------------------------------------------------
@@ -892,11 +1006,13 @@ def main():
     # fear; the mother's grief at the closet (saying goodbye to her daughter)
     ex = lambda fn, name, k=1.0: pk.with_expression(fn, HEAD, name, k)  # noqa: E731
     if FATHER:
-        takes = [pk.Take('Brace', 4.0, ex(brace, 'frightened'), plant=False), pk.Take('Strap', 4.0, ex(strap, 'frightened', 0.8), plant=False)]
+        takes = [pk.Take('Brace', 4.0, ex(brace, 'frightened'), plant=False), pk.Take('Strap', 4.0, ex(strap, 'frightened', 0.8), plant=False),
+                 lambda ao: nk.one_shot(ao, 'A_Father_Order', ORDER_S, ex(order, 'frightened', 1.2), order_post)]
     else:
         takes = [pk.Take('HoldTV', 4.0, ex(hold_tv, 'frightened'), plant=False), pk.Take('Kneel', 6.0, ex(kneel, 'grief'), step=2, plant=False),
                  pk.Take('KneelOffer', 6.0, ex(kneel_offer, 'grief'), step=2, plant=False),
-                 pk.Take('Dread', 6.0, ex(dread, 'frightened'), plant=False)]
+                 pk.Take('Dread', 6.0, ex(dread, 'frightened'), plant=False),
+                 pk.Take('Fret', FRET_S, ex(fret, 'grief', 0.9), plant=True)]
     takes += night_takes(ex)
     ao, _, actions = pk.finish(NAME, f'SK_{NAME}.glb', meshes, HEAD, J, A_POSE, ex(idle, 'frightened', 0.8), 6.0, height=H, takes=takes)
     # the .blend before the previews: it never carries the preview studio, so a no-previews rebuild writes the same file
@@ -904,7 +1020,8 @@ def main():
     pk.previews(NAME, H, FLAGS, HEAD, ao, actions)
     if 'no-previews' not in FLAGS or 'night-previews' in FLAGS:
         by = {x.name: x for x in actions}
-        for take, times, center, dist in NIGHT_PREVIEWS:
+        acting = [('Order', (0.0, 0.2, 0.8, 1.4, 2.6), (0, 0, 1.2), 3.2)] if FATHER else [('Fret', (0.0, 1.5, 4.0), (0, 0, 1.1), 3.0)]
+        for take, times, center, dist in NIGHT_PREVIEWS + acting:
             nk.preview(ao, by[f'A_{NAME}_{take}'], times, os.path.join(KV.get('previews', os.path.join(ROOT, 'art/previews')), f'SK_{NAME}_{take}'), center, dist)
 
 

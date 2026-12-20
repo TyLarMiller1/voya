@@ -804,6 +804,15 @@ export interface SceneDef {
    */
   dust?: Record<string, DustVolumeDef>;
   /**
+   * The cast's faces by line and cue (P.1: src/scenes/flat/acting.ts): `lines` by dialogue line
+   * id (of this scene), `cues` by a beat the scene's code acts out (its module comment names
+   * them); each maps a cast id (the speaker name the scene registers: `father`, `mother`,
+   * `youngleah`) to the expression they wear from then on (faceExpressions.ts names: neutral,
+   * sad, smile, fear, rolled, terror, cry, shout). Exported as DT_Acting (Unreal: a facial pose
+   * and FaceTexture per row, keyed on the line's or the cue's Sequencer event).
+   */
+  acting?: ActingDef;
+  /**
    * The shapes the scare library acts on in this scene, by target name (scares.json `target`): the
    * glass a reflection shows in (centre on a mark, its outward normal, its size), the pane a slam
    * hits (a mesh name in the scene's graph), the mark the posed figure stands on, the point its
@@ -1226,6 +1235,13 @@ export interface ScareTargetDef {
   figure?: string;
   /** reflection: the glass (centre on mark `at`, nudged `inset` m along `normal` toward the viewer). */
   glass?: { at: string; normal: Vec3Tuple; width: number; height: number; inset?: number };
+  note?: string;
+}
+
+/** The cast's faces in a scene (scenes.json `acting`). */
+export interface ActingDef {
+  lines?: Record<string, Record<string, string>>;
+  cues?: Record<string, Record<string, string>>;
   note?: string;
 }
 

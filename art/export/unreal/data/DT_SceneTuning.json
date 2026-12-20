@@ -672,6 +672,102 @@
     "Note": "...the flare's light raised to this height, up the thing's chest and face over his head"
   },
   {
+    "Name": "p1__actFace",
+    "Scene": "p1",
+    "Key": "actFace",
+    "Value": 1,
+    "Unit": "ratio",
+    "Note": "the family's faces (flat/acting.ts): how much of each expression's brow and mouth pose is laid over the take"
+  },
+  {
+    "Name": "p1__actFaceIn",
+    "Scene": "p1",
+    "Key": "actFaceIn",
+    "Value": 0.25,
+    "Unit": "s",
+    "Note": "...eased in over this (the painted face and the lids change at once)"
+  },
+  {
+    "Name": "p1__actShoulders",
+    "Scene": "p1",
+    "Key": "actShoulders",
+    "Value": 7,
+    "Unit": "deg",
+    "Note": "fear in the body: the shoulders drawn up this far at full fear (a startle snaps them higher)"
+  },
+  {
+    "Name": "p1__actShake",
+    "Scene": "p1",
+    "Key": "actShake",
+    "Value": 3,
+    "Unit": "deg",
+    "Note": "...and the hands shake this much at full fear"
+  },
+  {
+    "Name": "p1__actLookMax",
+    "Scene": "p1",
+    "Key": "actLookMax",
+    "Value": 65,
+    "Unit": "deg",
+    "Note": "their heads turn to whoever speaks, or to the door on a sound from it, at most this far off the body's facing"
+  },
+  {
+    "Name": "p1__actFlinch",
+    "Scene": "p1",
+    "Key": "actFlinch",
+    "Value": 9,
+    "Unit": "deg",
+    "Note": "a startle at strength 1: the chest curls this far, the head ducks, the shoulders snap up, a blink and a gasp"
+  },
+  {
+    "Name": "p1__actRattle",
+    "Scene": "p1",
+    "Key": "actRattle",
+    "Value": 0.45,
+    "Unit": "ratio",
+    "Note": "the chain tried softly (and each siege step, smaller): the startle's strength"
+  },
+  {
+    "Name": "p1__actTry",
+    "Scene": "p1",
+    "Key": "actTry",
+    "Value": 0.8,
+    "Unit": "ratio",
+    "Note": "the door tried: the startle's strength"
+  },
+  {
+    "Name": "p1__actJolt",
+    "Scene": "p1",
+    "Key": "actJolt",
+    "Value": 1,
+    "Unit": "ratio",
+    "Note": "the door forced in on its chain, the barricade knocked: the startle's strength"
+  },
+  {
+    "Name": "p1__actBlow",
+    "Scene": "p1",
+    "Key": "actBlow",
+    "Value": 0.7,
+    "Unit": "ratio",
+    "Note": "the run: a blow on the front door (the father braced against it)"
+  },
+  {
+    "Name": "p1__actKnock",
+    "Scene": "p1",
+    "Key": "actKnock",
+    "Value": 1,
+    "Unit": "ratio",
+    "Note": "the taking: the blows on her bedroom door"
+  },
+  {
+    "Name": "p1__actDoorLook",
+    "Scene": "p1",
+    "Key": "actDoorLook",
+    "Value": 2.2,
+    "Unit": "s",
+    "Note": "after a sound from the front door their heads stay on it this long, then come back to Leah"
+  },
+  {
     "Name": "p1__peerScale",
     "Scene": "p1",
     "Key": "peerScale",
@@ -1387,7 +1483,7 @@
     "Name": "p1__holdCarryPitch",
     "Scene": "p1",
     "Key": "holdCarryPitch",
-    "Value": 3,
+    "Value": 7,
     "Unit": "deg",
     "Note": "the set hugged to her chest (A_LeahYoungArms_HoldTV: both forearms round it, like a teddy bear), turned about her eye so its top, its glass and her hands round its sides fill the bottom of the frame, the battery lamp in view (ViewArms carry; owner's P.1 playtest: never held out)"
   },

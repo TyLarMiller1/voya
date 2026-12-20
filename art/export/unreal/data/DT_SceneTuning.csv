@@ -83,6 +83,18 @@ p1__gutterStagger,p1,gutterStagger,0.35,s,the candles go this far apart
 p1__gutterLight,p1,gutterLight,0.6,s,a candle's real light falls to nothing over this
 p1__flareLook,p1,flareLook,0.7,s,"the screens' return: the thing holds him, tall behind him in the flare, this long before the haul begins (the one clear look)"
 p1__flareRimY,p1,flareRimY,175,cm,"...the flare's light raised to this height, up the thing's chest and face over his head"
+p1__actFace,p1,actFace,1,ratio,the family's faces (flat/acting.ts): how much of each expression's brow and mouth pose is laid over the take
+p1__actFaceIn,p1,actFaceIn,0.25,s,...eased in over this (the painted face and the lids change at once)
+p1__actShoulders,p1,actShoulders,7,deg,fear in the body: the shoulders drawn up this far at full fear (a startle snaps them higher)
+p1__actShake,p1,actShake,3,deg,...and the hands shake this much at full fear
+p1__actLookMax,p1,actLookMax,65,deg,"their heads turn to whoever speaks, or to the door on a sound from it, at most this far off the body's facing"
+p1__actFlinch,p1,actFlinch,9,deg,"a startle at strength 1: the chest curls this far, the head ducks, the shoulders snap up, a blink and a gasp"
+p1__actRattle,p1,actRattle,0.45,ratio,"the chain tried softly (and each siege step, smaller): the startle's strength"
+p1__actTry,p1,actTry,0.8,ratio,the door tried: the startle's strength
+p1__actJolt,p1,actJolt,1,ratio,"the door forced in on its chain, the barricade knocked: the startle's strength"
+p1__actBlow,p1,actBlow,0.7,ratio,the run: a blow on the front door (the father braced against it)
+p1__actKnock,p1,actKnock,1,ratio,the taking: the blows on her bedroom door
+p1__actDoorLook,p1,actDoorLook,2.2,s,"after a sound from the front door their heads stay on it this long, then come back to Leah"
 p1__peerScale,p1,peerScale,1.05,ratio,the climax: the thing at the closet this much taller than its model (A_SoulEater_DoorPeer is authored for it)
 p1__peerDrain,p1,peerDrain,2.4,s,"the climax: HOLD STILL: moving (the move keys, the stick, crouch) empties her set in this long"
 p1__peerLow,p1,peerLow,0.6,ratio,...and it falters from here (the battery lamp warns)
@@ -172,7 +184,7 @@ p1__glanceIn,p1,glanceIn,0.45,s,the opening: a parent turns their head to Leah w
 p1__glanceHold,p1,glanceHold,1.8,s,the glance held on her
 p1__glanceOut,p1,glanceOut,0.9,s,and back to what they were doing
 p1__glanceMaxYaw,p1,glanceMaxYaw,60,deg,the most the head (and a third of it the neck) turns off the body
-p1__holdCarryPitch,p1,holdCarryPitch,3,deg,"the set hugged to her chest (A_LeahYoungArms_HoldTV: both forearms round it, like a teddy bear), turned about her eye so its top, its glass and her hands round its sides fill the bottom of the frame, the battery lamp in view (ViewArms carry; owner's P.1 playtest: never held out)"
+p1__holdCarryPitch,p1,holdCarryPitch,7,deg,"the set hugged to her chest (A_LeahYoungArms_HoldTV: both forearms round it, like a teddy bear), turned about her eye so its top, its glass and her hands round its sides fill the bottom of the frame, the battery lamp in view (ViewArms carry; owner's P.1 playtest: never held out)"
 p1__holdCarryYaw,p1,holdCarryYaw,-4,deg,and turned a little right: the set just off the frame's centre
 p1__holdCarryUp,p1,holdCarryUp,4,cm,the whole carry (arms and set) raised a little: her hands round the set's sides and her sleeves in the frame (ART r10 #1)
 p1__holdCarryAhead,p1,holdCarryAhead,2,cm,"and no further ahead than her chest: the set close, never at arm's length"

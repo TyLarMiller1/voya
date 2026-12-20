@@ -223,8 +223,8 @@ without touching the silhouette first:
 ```
 <blender python> art/build_okoye.py                # SK_Okoye        A_Okoye_Idle
 <blender python> art/build_okoye.py -- young       # SK_OkoyeYoung   A_OkoyeYoung_Idle, A_OkoyeYoung_Kneel
-<blender python> art/build_parents.py -- father    # SK_Father       A_Father_Idle, A_Father_Brace, A_Father_Strap
-<blender python> art/build_parents.py -- mother    # SK_Mother       A_Mother_Idle, A_Mother_HoldTV, A_Mother_Kneel, A_Mother_KneelOffer, A_Mother_Dread (P.1 stairwell: hand to her mouth)
+<blender python> art/build_parents.py -- father    # SK_Father       A_Father_Idle, A_Father_Brace, A_Father_Strap, A_Father_Order (P.1 "Closet. Now.")
+<blender python> art/build_parents.py -- mother    # SK_Mother       A_Mother_Idle, A_Mother_HoldTV, A_Mother_Kneel, A_Mother_KneelOffer, A_Mother_Dread (P.1 stairwell: hand to her mouth), A_Mother_Fret (P.1 after the hand-over)
 <blender python> art/build_leah_home.py            # SK_LeahHome     A_LeahHome_Idle, A_LeahHome_HoldSelf, A_LeahHome_SitCouch (1.5/1.6 openings; reuses build_leah.py's head and texture painter)
 <blender python> art/build_leah_young.py           # SK_LeahYoung    A_LeahYoung_Idle, A_LeahYoung_HoldTV, A_LeahYoung_Huddle, A_LeahYoung_HuddleLook
 <blender python> art/build_fp_arms.py -- rig=adult  # SK_LeahArms     A_LeahArms_Idle, _TurnLock, _PullChain, _TouchFrame, _TakeSuit, _PhoneRead, _TakeScreen, _GripPhone, _GripSuit, _GripCarry, _GripPlates, _GripJug (sockets SOCKET_Suit, SOCKET_Screen, SOCKET_Plates, SOCKET_Jug)

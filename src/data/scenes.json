@@ -725,6 +725,18 @@
         "gutterLight": { "value": 0.6, "unit": "s", "note": "a candle's real light falls to nothing over this" },
         "flareLook": { "value": 0.7, "unit": "s", "note": "the screens' return: the thing holds him, tall behind him in the flare, this long before the haul begins (the one clear look)" },
         "flareRimY": { "value": 1.75, "unit": "m", "note": "...the flare's light raised to this height, up the thing's chest and face over his head" },
+        "actFace": { "value": 1, "unit": "ratio", "note": "the family's faces (flat/acting.ts): how much of each expression's brow and mouth pose is laid over the take" },
+        "actFaceIn": { "value": 0.25, "unit": "s", "note": "...eased in over this (the painted face and the lids change at once)" },
+        "actShoulders": { "value": 7, "unit": "deg", "note": "fear in the body: the shoulders drawn up this far at full fear (a startle snaps them higher)" },
+        "actShake": { "value": 3, "unit": "deg", "note": "...and the hands shake this much at full fear" },
+        "actLookMax": { "value": 65, "unit": "deg", "note": "their heads turn to whoever speaks, or to the door on a sound from it, at most this far off the body's facing" },
+        "actFlinch": { "value": 9, "unit": "deg", "note": "a startle at strength 1: the chest curls this far, the head ducks, the shoulders snap up, a blink and a gasp" },
+        "actRattle": { "value": 0.45, "unit": "ratio", "note": "the chain tried softly (and each siege step, smaller): the startle's strength" },
+        "actTry": { "value": 0.8, "unit": "ratio", "note": "the door tried: the startle's strength" },
+        "actJolt": { "value": 1, "unit": "ratio", "note": "the door forced in on its chain, the barricade knocked: the startle's strength" },
+        "actBlow": { "value": 0.7, "unit": "ratio", "note": "the run: a blow on the front door (the father braced against it)" },
+        "actKnock": { "value": 1, "unit": "ratio", "note": "the taking: the blows on her bedroom door" },
+        "actDoorLook": { "value": 2.2, "unit": "s", "note": "after a sound from the front door their heads stay on it this long, then come back to Leah" },
         "peerScale": { "value": 1.05, "unit": "ratio", "note": "the climax: the thing at the closet this much taller than its model (A_SoulEater_DoorPeer is authored for it)" },
         "peerDrain": { "value": 2.4, "unit": "s", "note": "the climax: HOLD STILL: moving (the move keys, the stick, crouch) empties her set in this long" },
         "peerLow": { "value": 0.6, "unit": "ratio", "note": "...and it falters from here (the battery lamp warns)" },
@@ -814,7 +826,7 @@
         "glanceHold": { "value": 1.8, "unit": "s", "note": "the glance held on her" },
         "glanceOut": { "value": 0.9, "unit": "s", "note": "and back to what they were doing" },
         "glanceMaxYaw": { "value": 60, "unit": "deg", "note": "the most the head (and a third of it the neck) turns off the body" },
-        "holdCarryPitch": { "value": 3, "unit": "deg", "note": "the set hugged to her chest (A_LeahYoungArms_HoldTV: both forearms round it, like a teddy bear), turned about her eye so its top, its glass and her hands round its sides fill the bottom of the frame, the battery lamp in view (ViewArms carry; owner's P.1 playtest: never held out)" },
+        "holdCarryPitch": { "value": 7, "unit": "deg", "note": "the set hugged to her chest (A_LeahYoungArms_HoldTV: both forearms round it, like a teddy bear), turned about her eye so its top, its glass and her hands round its sides fill the bottom of the frame, the battery lamp in view (ViewArms carry; owner's P.1 playtest: never held out)" },
         "holdCarryYaw": { "value": -4, "unit": "deg", "note": "and turned a little right: the set just off the frame's centre" },
         "holdCarryUp": { "value": 0.04, "unit": "m", "note": "the whole carry (arms and set) raised a little: her hands round the set's sides and her sleeves in the frame (ART r10 #1)" },
         "holdCarryAhead": { "value": 0.02, "unit": "m", "note": "and no further ahead than her chest: the set close, never at arm's length" },
@@ -854,6 +866,33 @@
         "rimRange": { "value": 1.8, "unit": "m", "note": "...and its reach" },
         "seizeFov": { "value": 0.9, "unit": "ratio", "note": "the screens' return: Leah's field of view x this, a flinch in" },
         "slipperRim": { "value": 0.5, "unit": "ratio", "note": "cutscene p1_after: a little cold light along the slipper's edge (the aux light)" }
+      },
+      "acting": {
+        "note": "P.1's faces (src/scenes/flat/acting.ts): by line, and by the cues the scene code acts out (open: the first frame; rattle, stairs, try, fingers: the siege at the front door; closet_now: the father turns to her; blow: the run; closet: the cutscene; hold, knock, burst: the taking; after: young Leah alone in the closet). Each face stays until the next row changes it.",
+        "lines": {
+          "p1_010_father": { "father": "shout", "mother": "fear" },
+          "p1_020_mother": { "mother": "fear", "father": "fear" },
+          "p1_030_father": { "father": "shout", "mother": "sad" },
+          "p1_040_mother": { "mother": "cry", "father": "fear" },
+          "p1_050_youngleah": { "mother": "sad" },
+          "p1_060_mother": { "mother": "sad" },
+          "p1_070_father": { "father": "shout", "mother": "terror" },
+          "p1_080_mother": { "mother": "cry" }
+        },
+        "cues": {
+          "open": { "father": "fear", "mother": "fear", "youngleah": "fear" },
+          "rattle": { "mother": "terror" },
+          "stairs": { "father": "fear", "mother": "terror" },
+          "try": { "father": "terror", "mother": "terror" },
+          "fingers": { "mother": "terror", "father": "terror" },
+          "closet_now": { "father": "terror" },
+          "blow": { "father": "terror" },
+          "closet": { "mother": "cry", "youngleah": "terror" },
+          "hold": { "mother": "terror", "father": "fear" },
+          "knock": { "mother": "terror", "father": "terror" },
+          "burst": { "mother": "terror", "father": "terror" },
+          "after": { "youngleah": "cry" }
+        }
       },
       "triggers": [
         {
