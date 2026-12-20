@@ -34,13 +34,13 @@
     "warm": {"match": "laughing|nudging|smiling", "exaggerationAdd": 0.1, "note": "Played warm: a little more lift."}
   },
   "lines": {
-    "p1_010_father": {"exaggeration": 0.75, "cfg": 0.45, "note": "tense, low, urgent: an order given while he straps the set on"},
+    "p1_010_father": {"exaggeration": 0.85, "cfg": 0.7, "temperature": 0.9, "say": "Lights off! Every one of them!", "tempoScale": 1.2, "seed": 2, "note": "frantic (owner: \"the dad should be a bit more frantic\"): rushed, breathless, barely holding it together; picked from 21 takes by rate, pitch range, identity, median under 230 Hz"},
     "p1_020_mother": {"exaggeration": 0.95, "cfg": 0.35, "note": "frightened, talking fast, holding on to the radio's promise"},
-    "p1_030_father": {"exaggeration": 0.75, "cfg": 0.4, "note": "bitter, scared under the scorn"},
+    "p1_030_father": {"exaggeration": 0.85, "cfg": 0.7, "temperature": 0.9, "say": "They're saying! Who's they?", "tempoScale": 1.3, "seed": 4, "note": "frantic, snapping at the radio's promise: rushed, strained; picked from 19 takes"},
     "p1_040_mother": {"exaggeration": 0.7, "cfg": 0.3, "note": "soothing her child, voice shaking: a goodbye she won't name"},
     "p1_050_youngleah": {"exaggeration": 0.7, "cfg": 0.35, "note": "a small scared complaint, nine years old"},
     "p1_060_mother": {"exaggeration": 0.65, "cfg": 0.35, "note": "forced calm, a lie told gently"},
-    "p1_070_father": {"exaggeration": 1.3, "cfg": 0.5, "say": "Closet! Now!", "note": "barked: something is on the stairs"},
+    "p1_070_father": {"exaggeration": 1.2, "cfg": 0.7, "temperature": 0.9, "say": "Closet! Now! ", "seed": 1, "note": "barked, panicked: something is on the stairs; a punchy shout, picked from 14 takes"},
     "p1_080_mother": {"exaggeration": 1.15, "cfg": 0.3, "note": "kneeling at the closet, crying, desperate love: her last words to her daughter"},
     "p2_010_okoye": {"exaggeration": 0.55, "cfg": 0.3, "note": "kneeling, gentle, coaxing a frozen child"},
     "p2_020_youngleah": {"exaggeration": 0.75, "cfg": 0.3, "note": "shell-shocked, trembling, proud and broken at once"},
