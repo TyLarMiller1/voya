@@ -6536,6 +6536,222 @@
     "Note": "the barrier's crash and the fence's tearing"
   },
   {
+    "Name": "2_7__chaseHesitate",
+    "Scene": "2_7",
+    "Key": "chaseHesitate",
+    "Value": 0,
+    "Unit": "ratio",
+    "Note": "lost her (its sight cut by a wall, or her burst): it stops dead for losBuy s, its head tipped over, listening (menaceRollStill, sfx.2_7.click), then searches on"
+  },
+  {
+    "Name": "2_7__eaterLight",
+    "Scene": "2_7",
+    "Key": "eaterLight",
+    "Value": 1.8,
+    "Unit": "ratio",
+    "Note": "its own light (the beacon light, carried in front of its chest from the reveal's pop to the grab): the cold of its panel's static on its arms and on the wet street round it"
+  },
+  {
+    "Name": "2_7__eaterLightReach",
+    "Scene": "2_7",
+    "Key": "eaterLightReach",
+    "Value": 800,
+    "Unit": "cm",
+    "Note": "that light's range"
+  },
+  {
+    "Name": "2_7__eaterGlow",
+    "Scene": "2_7",
+    "Key": "eaterGlow",
+    "Value": 0.5,
+    "Unit": "ratio",
+    "Note": "its panel's baked light on its own body (setFigureGlow), crawling with the static"
+  },
+  {
+    "Name": "2_7__eaterPool",
+    "Scene": "2_7",
+    "Key": "eaterPool",
+    "Value": 0.12,
+    "Unit": "ratio",
+    "Note": "the static's spill on the road under it (a bleed decal of coarse static cells)"
+  },
+  {
+    "Name": "2_7__eaterStreak",
+    "Scene": "2_7",
+    "Key": "eaterStreak",
+    "Value": 0.2,
+    "Unit": "ratio",
+    "Note": "the wet road's streak of its light toward the eye that sees it"
+  },
+  {
+    "Name": "2_7__mawGape",
+    "Scene": "2_7",
+    "Key": "mawGape",
+    "Value": 1.6,
+    "Unit": "ratio",
+    "Note": "the throat's pale static light at the seam fully split (scaled by how far it is split)"
+  },
+  {
+    "Name": "2_7__menaceTeethSpin",
+    "Scene": "2_7",
+    "Key": "menaceTeethSpin",
+    "Value": 90,
+    "Unit": "deg",
+    "Note": "its teeth rings turning in the split seam (deg/s at the widest)"
+  },
+  {
+    "Name": "2_7__clickVolume",
+    "Scene": "2_7",
+    "Key": "clickVolume",
+    "Value": 0.9,
+    "Unit": "ratio",
+    "Note": "the rattle in its throat (sfx.2_7.click) while it stands listening"
+  },
+  {
+    "Name": "2_7__menaceNeck",
+    "Scene": "2_7",
+    "Key": "menaceNeck",
+    "Value": 0.55,
+    "Unit": "ratio",
+    "Note": "its neck drawn out by this share of its length (the head bone pushed up the neck): a head on a stalk"
+  },
+  {
+    "Name": "2_7__menaceNeckBend",
+    "Scene": "2_7",
+    "Key": "menaceNeckBend",
+    "Value": -28,
+    "Unit": "deg",
+    "Note": "the neck bent at its root (negative: forward): the head carried out ahead of its chest like a heron's, the face still turned onto her"
+  },
+  {
+    "Name": "2_7__menaceHunch",
+    "Scene": "2_7",
+    "Key": "menaceHunch",
+    "Value": -16,
+    "Unit": "deg",
+    "Note": "the back hunched over its upper spine (negative: forward), whatever take it plays"
+  },
+  {
+    "Name": "2_7__menaceElbow",
+    "Scene": "2_7",
+    "Key": "menaceElbow",
+    "Value": -20,
+    "Unit": "deg",
+    "Note": "the elbows bent past straight, the wrong way"
+  },
+  {
+    "Name": "2_7__menaceArm",
+    "Scene": "2_7",
+    "Key": "menaceArm",
+    "Value": 0.28,
+    "Unit": "ratio",
+    "Note": "its forearms and hands pushed this share further down their bones: standing, the hands hang by its shins"
+  },
+  {
+    "Name": "2_7__menaceFinger",
+    "Scene": "2_7",
+    "Key": "menaceFinger",
+    "Value": 1.7,
+    "Unit": "ratio",
+    "Note": "its fingers this long (and thinner by its root): claws"
+  },
+  {
+    "Name": "2_7__menaceScale",
+    "Scene": "2_7",
+    "Key": "menaceScale",
+    "Value": 1.12,
+    "Unit": "ratio",
+    "Note": "a size up while it hunts (about 2.45 m; its stride divided by it: no skating); the ending's takes are at 1"
+  },
+  {
+    "Name": "2_7__menaceRollRun",
+    "Scene": "2_7",
+    "Key": "menaceRollRun",
+    "Value": 28,
+    "Unit": "deg",
+    "Note": "its head rolled over this far as it runs, the face still on her"
+  },
+  {
+    "Name": "2_7__menaceTwitchDeg",
+    "Scene": "2_7",
+    "Key": "menaceTwitchDeg",
+    "Value": 34,
+    "Unit": "deg",
+    "Note": "a twitch: the head snapped this much further, one side then the other"
+  },
+  {
+    "Name": "2_7__menaceTwitchEvery",
+    "Scene": "2_7",
+    "Key": "menaceTwitchEvery",
+    "Value": 1.1,
+    "Unit": "s",
+    "Note": "the mean time between two twitches (uneven)"
+  },
+  {
+    "Name": "2_7__menaceTwitchBack",
+    "Scene": "2_7",
+    "Key": "menaceTwitchBack",
+    "Value": 0.35,
+    "Unit": "s",
+    "Note": "a twitch eases back over this"
+  },
+  {
+    "Name": "2_7__menaceRollStill",
+    "Scene": "2_7",
+    "Key": "menaceRollStill",
+    "Value": 105,
+    "Unit": "deg",
+    "Note": "stopped, having lost her: its head tipped right over on its side, listening"
+  },
+  {
+    "Name": "2_7__menaceStillIn",
+    "Scene": "2_7",
+    "Key": "menaceStillIn",
+    "Value": 0.5,
+    "Unit": "s",
+    "Note": "the tip eased in over this"
+  },
+  {
+    "Name": "2_7__menaceGapeFar",
+    "Scene": "2_7",
+    "Key": "menaceGapeFar",
+    "Value": 1400,
+    "Unit": "cm",
+    "Note": "its seam starts to split this far from her ..."
+  },
+  {
+    "Name": "2_7__menaceGapeNear",
+    "Scene": "2_7",
+    "Key": "menaceGapeNear",
+    "Value": 300,
+    "Unit": "cm",
+    "Note": "... and is split to menaceGapeMax this near"
+  },
+  {
+    "Name": "2_7__menaceGapeMin",
+    "Scene": "2_7",
+    "Key": "menaceGapeMin",
+    "Value": 0.18,
+    "Unit": "ratio",
+    "Note": "split this much at any distance (a slit of its throat's light down the face)"
+  },
+  {
+    "Name": "2_7__menaceGapeMax",
+    "Scene": "2_7",
+    "Key": "menaceGapeMax",
+    "Value": 0.6,
+    "Unit": "ratio",
+    "Note": "split this much close behind her (the shriek opens it all the way)"
+  },
+  {
+    "Name": "2_7__menaceClickEvery",
+    "Scene": "2_7",
+    "Key": "menaceClickEvery",
+    "Value": 1.4,
+    "Unit": "s",
+    "Note": "while it stands listening, a click every this long (uneven)"
+  },
+  {
     "Name": "end__black",
     "Scene": "end",
     "Key": "black",

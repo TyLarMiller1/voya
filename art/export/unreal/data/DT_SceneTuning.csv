@@ -816,6 +816,33 @@ p2__closetOpenTime,p2,closetOpenTime,1.3,s,over this
 2_7__toppleSeconds,2_7,toppleSeconds,0.55,s,the barrier's fall
 2_7__fenceSeconds,2_7,fenceSeconds,0.7,s,the torn fence panel (chase_fence_torn) ripped down into the lot as it goes through
 2_7__breakVolume,2_7,breakVolume,1,ratio,the barrier's crash and the fence's tearing
+2_7__chaseHesitate,2_7,chaseHesitate,0,ratio,"lost her (its sight cut by a wall, or her burst): it stops dead for losBuy s, its head tipped over, listening (menaceRollStill, sfx.2_7.click), then searches on"
+2_7__eaterLight,2_7,eaterLight,1.8,ratio,"its own light (the beacon light, carried in front of its chest from the reveal's pop to the grab): the cold of its panel's static on its arms and on the wet street round it"
+2_7__eaterLightReach,2_7,eaterLightReach,800,cm,that light's range
+2_7__eaterGlow,2_7,eaterGlow,0.5,ratio,"its panel's baked light on its own body (setFigureGlow), crawling with the static"
+2_7__eaterPool,2_7,eaterPool,0.12,ratio,the static's spill on the road under it (a bleed decal of coarse static cells)
+2_7__eaterStreak,2_7,eaterStreak,0.2,ratio,the wet road's streak of its light toward the eye that sees it
+2_7__mawGape,2_7,mawGape,1.6,ratio,the throat's pale static light at the seam fully split (scaled by how far it is split)
+2_7__menaceTeethSpin,2_7,menaceTeethSpin,90,deg,its teeth rings turning in the split seam (deg/s at the widest)
+2_7__clickVolume,2_7,clickVolume,0.9,ratio,the rattle in its throat (sfx.2_7.click) while it stands listening
+2_7__menaceNeck,2_7,menaceNeck,0.55,ratio,its neck drawn out by this share of its length (the head bone pushed up the neck): a head on a stalk
+2_7__menaceNeckBend,2_7,menaceNeckBend,-28,deg,"the neck bent at its root (negative: forward): the head carried out ahead of its chest like a heron's, the face still turned onto her"
+2_7__menaceHunch,2_7,menaceHunch,-16,deg,"the back hunched over its upper spine (negative: forward), whatever take it plays"
+2_7__menaceElbow,2_7,menaceElbow,-20,deg,"the elbows bent past straight, the wrong way"
+2_7__menaceArm,2_7,menaceArm,0.28,ratio,"its forearms and hands pushed this share further down their bones: standing, the hands hang by its shins"
+2_7__menaceFinger,2_7,menaceFinger,1.7,ratio,its fingers this long (and thinner by its root): claws
+2_7__menaceScale,2_7,menaceScale,1.12,ratio,a size up while it hunts (about 2.45 m; its stride divided by it: no skating); the ending's takes are at 1
+2_7__menaceRollRun,2_7,menaceRollRun,28,deg,"its head rolled over this far as it runs, the face still on her"
+2_7__menaceTwitchDeg,2_7,menaceTwitchDeg,34,deg,"a twitch: the head snapped this much further, one side then the other"
+2_7__menaceTwitchEvery,2_7,menaceTwitchEvery,1.1,s,the mean time between two twitches (uneven)
+2_7__menaceTwitchBack,2_7,menaceTwitchBack,0.35,s,a twitch eases back over this
+2_7__menaceRollStill,2_7,menaceRollStill,105,deg,"stopped, having lost her: its head tipped right over on its side, listening"
+2_7__menaceStillIn,2_7,menaceStillIn,0.5,s,the tip eased in over this
+2_7__menaceGapeFar,2_7,menaceGapeFar,1400,cm,its seam starts to split this far from her ...
+2_7__menaceGapeNear,2_7,menaceGapeNear,300,cm,... and is split to menaceGapeMax this near
+2_7__menaceGapeMin,2_7,menaceGapeMin,0.18,ratio,split this much at any distance (a slit of its throat's light down the face)
+2_7__menaceGapeMax,2_7,menaceGapeMax,0.6,ratio,split this much close behind her (the shriek opens it all the way)
+2_7__menaceClickEvery,2_7,menaceClickEvery,1.4,s,"while it stands listening, a click every this long (uneven)"
 end__black,end,black,0.6,s,"black before the end screen (the hard cut): after the hush about half a second of true silence (every bus and the reverb return at 0), the breath between 2.7's scream and the drop"
 end__hush,end,hush,0.12,s,"how fast the last scene's tails (reverb, breath, a ringing one-shot) are taken to silence as the black starts"
 end__musicVolume,end,musicVolume,0.9,ratio,"music.end.metal on the music bus: the drop that hits with the end card after the black (Phase 8, the owner: a hardcore metal drop into the thanks); about S -18 LUFS at the output, under 2.7's hit and scream"

@@ -4541,6 +4541,25 @@
     "PeakDb": 0
   },
   {
+    "Name": "sfx.2_7.click",
+    "Src": "",
+    "Wave": "SW_Sfx_2_7_Click",
+    "Cue": "S_Sfx_2_7_Click",
+    "Bus": "sfx",
+    "SoundClass": "SC_SFX",
+    "Loop": false,
+    "HasVary": true,
+    "VaryPitch": 0.07,
+    "VaryGainDb": 1.5,
+    "CaptionId": "sfx.2_7.click",
+    "PlaceholderKind": "synth",
+    "PlaceholderSynth": "eaterClick",
+    "PlaceholderParams": "",
+    "LufsM": 0,
+    "LufsS": 0,
+    "PeakDb": 0
+  },
+  {
     "Name": "music.end.metal",
     "Src": "",
     "Wave": "SW_Music_End_Metal",
