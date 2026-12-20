@@ -1320,6 +1320,14 @@
     "CooldownSeconds": 0
   },
   {
+    "Name": "sfx.2_7.click",
+    "Text": "[Clicking in its throat]",
+    "Seconds": 1.6,
+    "Priority": "threat",
+    "OncePerScene": false,
+    "CooldownSeconds": 0
+  },
+  {
     "Name": "sfx.2_7.beat",
     "Text": "[Her heart pounding]",
     "Seconds": 2,

@@ -50,6 +50,10 @@ import { addPulse, addTick, Biquad, Drift, fadeEnds, levelSoft, ModeBank, OnePol
  *    buzz. 1.3 s.
  *  - heartBeat: one beat of her heart heard from inside (lub-dub, low), played faster and louder
  *    as it closes (theChase.ts `heartNear` / `heartFar`).
+ *  - eaterClick: the rattle in its throat as it stands listening, its head over on its side
+ *    (menaceLogic `clickDue`): a run of hard dry clicks, quickening then catching, each knocked
+ *    through a hollow throat (rung modes 0.7-2.9 kHz) over a low wet knock, a breath of air
+ *    between. 1.1 s.
  *
  * Unreal: the rendered WAVs (`npm run audio:placeholders`) are the SoundWave sources.
  */
@@ -77,6 +81,7 @@ export const CHASE_FOLEY_LEVELS = {
   fenceBurst: [-15, 'M', -5],
   lampPop: [-17, 'M', -6],
   heartBeat: [-21, 'M', -9],
+  eaterClick: [-21, 'M', -8],
 } as const satisfies Record<string, ChaseFoleyLevel>;
 
 export type ChaseFoleyName = keyof typeof CHASE_FOLEY_LEVELS;
@@ -91,7 +96,7 @@ export const METAL_LOOP_SEC = (8 * 4 * 60) / METAL_BPM;
 
 const SEEDS: Record<ChaseFoleyName, number> = { yankHit: 0x2701, wetTear: 0x2702, riseWhine: 0x2703, heartSlow: 0x2704, eaterHum: 0x2705, soulStatic: 0x2706, endHit: 0x2707, leahScream: 0x2708, metalDrop: 0x2709,
   eaterStep: 0x270a, eaterBreath: 0x270b, eaterShriek: 0x270c, clawSwipe: 0x270d, clawMetal: 0x270e, clawBrick: 0x270f,
-  barrierCrash: 0x2710, fenceBurst: 0x2711, lampPop: 0x2712, heartBeat: 0x2713 };
+  barrierCrash: 0x2710, fenceBurst: 0x2711, lampPop: 0x2712, heartBeat: 0x2713, eaterClick: 0x2714 };
 
 /** Render a chase synth by name (mono, `sr` Hz), or null for a name that is not one. */
 export function synthChase(name: string, sr: number): Float32Array<ArrayBuffer> | null {
@@ -598,7 +603,35 @@ const heartBeat: Render = (sr, r) => {
   return fadeEnds(out, sr, 0.002, 0.1) as Float32Array<ArrayBuffer>;
 };
 
+const eaterClick: Render = (sr, r) => {
+  const out = new Float32Array(len(sr, 1.1));
+  const N = out.length;
+  const exc = new Float32Array(N);
+  const knock = new Float32Array(N);
+  // a run of clicks: quickening, then catching on itself and stopping
+  const n = 7 + Math.floor(r() * 5);
+  let t = 0.02;
+  for (let k = 0; k < n; k++) {
+    const a = 0.55 + 0.45 * r();
+    addTick(exc, sr, r, t, 0.00025, a);
+    addPulse(knock, sr, t, 0.003, 0.5 * a);
+    const u = k / n;
+    t += 0.035 + 0.11 * Math.abs(u - 0.55) + 0.025 * r();
+    // a double click now and then (the throat catching)
+    if (r() < 0.3) addTick(exc, sr, r, t - 0.012, 0.0002, 0.5 * a);
+  }
+  const throat = new ModeBank([[720, 0.012, 1], [1340, 0.008, 0.8], [2050, 0.006, 0.55], [2900, 0.004, 0.35]], sr);
+  const body = new ModeBank([[140, 0.03, 1], [260, 0.02, 0.5]], sr);
+  const air = new Biquad('bandpass', sr, 1600, 0.9);
+  for (let i = 0; i < N; i++) {
+    const tt = i / sr;
+    const breath = Math.sin(Math.PI * Math.min(1, tt / 1.05)) * 0.012;
+    out[i] = throat.run(exc[i]) * 1.4 + softClip(body.run(knock[i]) * 1.2, 1.2) + air.run(r() * 2 - 1) * breath;
+  }
+  return fadeEnds(out, sr, 0.001, 0.1) as Float32Array<ArrayBuffer>;
+};
+
 const RENDER: Record<ChaseFoleyName, Render> = {
   yankHit, wetTear, riseWhine, heartSlow, eaterHum, soulStatic, endHit, leahScream, metalDrop,
-  eaterStep, eaterBreath, eaterShriek, clawSwipe, clawMetal, clawBrick, barrierCrash, fenceBurst, lampPop, heartBeat,
+  eaterStep, eaterBreath, eaterShriek, clawSwipe, clawMetal, clawBrick, barrierCrash, fenceBurst, lampPop, heartBeat, eaterClick,
 };
