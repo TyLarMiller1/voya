@@ -18,7 +18,7 @@ import { LUNGE_DEFAULTS, LUNGE_DONE, LUNGE_START, LungeBody, leapSpeed, lungeBlo
  *    follows the path on at `chaseSearch` until it sees her again. The dampener burned (`burst`)
  *    makes her invisible to it for `seconds`: it loses her, slows the same way and cannot catch
  *    her. Close behind her and seeing her (within `chaseLungeRange`) it lunges: a body with
- *    momentum (LungeBody, lungeLogic.ts) thrown past her side into what is beside her or onto
+ *    momentum (LungeBody, lungeLogic.ts) thrown past her side into what is ahead of her or onto
  *    the wet road, down and scrabbling, then up and on from where it lies; no catch mid-lunge.
  *    Within `catchDistance` (and not bursting) she is caught; past `scriptedAt` m along the
  *    path the catch is the scene's (`scripted`); at the path's end without a scripted point she
@@ -385,6 +385,8 @@ export class ChaseMind {
   herV = 0;
   /** Her acceleration along the path (m/s^2, eased). */
   herA = 0;
+  /** Her speed as a leap leads her (m/s): her speed plus what she is gaining (set each step, before the aim). */
+  lead = 0;
   /** Its speed this frame (m/s, along the path). */
   speed = 0;
   /** It has lost her (no sight for chaseSightLose s, or she is burning the dampener). */
@@ -406,7 +408,7 @@ export class ChaseMind {
   surge = 0;
   /** Out of a lunge: its speed builds from a standstill (m/s now; Infinity: no limit). */
   rampV = Infinity;
-  private readonly aimOut: LungeAim = { cause: 'skid', side: 1, wide: 0 };
+  private readonly aimOut: LungeAim = { cause: 'skid', side: 1, wide: 0, past: -1 };
 
   /**
    * Start (or restart) with her at `herS`: it is `startGap` m behind her along the path; with
@@ -417,6 +419,7 @@ export class ChaseMind {
     this.herS = herS;
     this.herV = 0;
     this.herA = 0;
+    this.lead = 0;
     this.s = Math.max(0, herS - startGap);
     this.w = this.y = 0;
     this.gap = herS - this.s;
@@ -462,6 +465,7 @@ export class ChaseMind {
     // and where it is going: speeding up (out of a stop, a vault), the leap leads her by what she is gaining
     this.herA += ((this.herV - v0) / dt - this.herA) * Math.min(1, dt / 0.15);
     const lead = this.herV + Math.min(HER_LEAD_MAX, Math.max(0, this.herA) * HER_LEAD_TIME);
+    this.lead = lead;
     this.herS = herS;
     if (R.scriptedAt >= 0 && herS >= R.scriptedAt) {
       this.body.reset();
@@ -497,6 +501,7 @@ export class ChaseMind {
       && leapSpeed(gap0, lead, R.T as LungeTuning) <= (R.T.chaseLungeSpeed ?? LUNGE_DEFAULTS.chaseLungeSpeed) * LEAP_SHORT) {
       this.lunges++;
       const a = this.aimOut;
+      a.past = -1;
       if (aimer) aimer.aim(this.s, this.w, herS, herW, this.lunges, a);
       else {
         a.cause = this.lunges % 2 ? 'skid' : 'tear';

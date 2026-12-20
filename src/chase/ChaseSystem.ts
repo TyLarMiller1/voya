@@ -7,7 +7,7 @@ import type { AudioHandle } from '../audio/AudioSystem';
 import type { ChaseDef } from '../data/schema';
 import { ThreatPresence } from '../scenes/shared/ThreatPresence';
 import { CHASE_DEFAULTS, ChaseMind, ChasePath, chaseTuning, type ChasePhase, type ChaseRules, type ChaseTuning, type LungeAimer } from './chaseLogic';
-import { BODY_RADIUS, LUNGE_DOWN, LUNGE_RISE, LUNGE_SLAM, LUNGE_START, LUNGE_STRIKE, lungeBlocks, type LungeAim, type LungeWorld } from './lungeLogic';
+import { BODY_RADIUS, GATHER_VEER, LAND_FORWARD_KEEP, LUNGE_DOWN, LUNGE_RISE, LUNGE_SLAM, LUNGE_START, LUNGE_STRIKE, lungeBlocks, type LungeAim, type LungeWorld } from './lungeLogic';
 import { TRAVERSE_AUDIO, Traversal } from './Traversal';
 
 /** Sounds and music the chase plays (assets.json; captions in subtitles.json). */
@@ -38,12 +38,28 @@ const STEP_OFF_GAP = 1.5;
 /** The lunge's body against the set: rays at these heights over the road (m: its knees and its chest). */
 const SWEEP_LOW = 0.45;
 const SWEEP_HIGH = 1.05;
-/** The probe for what is beside her: a ray at this height (m) across the path from where she will be. */
+/** The probes for what is ahead of her (and the room at her sides): rays at this height (m), her hip. */
 const PROBE_HEIGHT = 0.8;
-/** A slam is aimed this far (m) into the solid's face (its body's half-width taken off), so the sweep meets it at the end of the arc. */
-const PROBE_PAST = 0.15;
+/**
+ * The crash's probe (aim()): rays off her running line at these angles (deg, + left; nearest her
+ * heading first) from where she will be when it comes down; a solid AIM_AHEAD_MIN..`chaseLungeReach`
+ * m on is a candidate, aimed AIM_INTO m into its face, its line never nearer hers than AIM_WIDE_MIN.
+ * Taken only if the first face on its own line (from where it springs) is met, in the air or
+ * sliding the rest on the wet road, AIM_AHEAD_MIN..AIM_SEEN_MAX m ahead of her at that moment and
+ * within AIM_VIEW_TAN of her line (never glancing off a hoarding beside her, out of her view).
+ */
+const AIM_FAN_DEG = [0, 6, -6, 12, -12, 18, -18, 22, -22];
+const AIM_AHEAD_MIN = 2;
+const AIM_INTO = 0.3;
+const AIM_WIDE_MIN = 0.6;
+const AIM_SEEN_MAX = 4.5;
+/** A skid or a tear goes past her on a side with at least this much open ground (m) if it can. */
+const AIM_SIDE_ROOM = 2.2;
+/** Its real impact (the first face on its own line from where it springs) must be ahead of her within this angle of her line (tan 30 deg: inside her view, and her look kicked toward it). */
+const AIM_VIEW_TAN = Math.tan((30 * Math.PI) / 180);
 
 const _her = new THREE.Vector3();
+const _p = new THREE.Vector3();
 const _a = new THREE.Vector3();
 const _b = new THREE.Vector3();
 const _n = new THREE.Vector3();
@@ -81,12 +97,12 @@ export function surfaceOf(box: { name?: string; seeThrough?: boolean } | null): 
  * a full charge at once for `seconds` of invisibility (`chase:lost { reason: 'burst' }`): it slows
  * the same way and cannot catch her. Close behind her and seeing her (within `chaseLungeRange`)
  * it lunges (`chase:lunge { cause, side }`): a body with momentum (LungeBody, lungeLogic.ts) that
- * gathers, leaps past her shoulder and comes down off its line: into a solid beside her (the
+ * gathers, leaps past her shoulder and comes down off its line: into a solid ahead of her, in her view (the
  * sweep: two rays at knee and chest height across its body's width, `SWEEP_LOW`/`SWEEP_HIGH`,
  * never through anything; `chase:slam { x, y, z, speed, surface }`, the surface read off the box
  * hit: `surfaceOf`), or skidding on the wet road, or snagging her coat on the way past (the cause
- * chosen at the spring by `aim()`: a probe left and right of where it will land, within
- * `chaseLungeReach`); the strike (`chase:miss { cause, side, x, y, z }`: her shot of adrenaline,
+ * chosen at the gather by `aim()`: a fan of rays along her running line from where she will be,
+ * a solid 2-4 m ahead of her within ~22 deg of her heading is what it crashes into, in her view); the strike (`chase:miss { cause, side, x, y, z }`: her shot of adrenaline,
  * `chaseAdrenaline` of a full stamina at once), down on the road scrabbling (`chase:down`), up
  * (`chase:rise`), then on from where its body lies, its speed building from a standstill; no
  * catch while its body is down; at most `chaseLungeMax` a run, `chaseLungeCooldown` from getting
@@ -487,7 +503,7 @@ export class ChaseSystem implements System {
     const change = this.mind.step(dt, herS, clear, this.R, herW, this.collision ? this.world : null, this.aimer);
     this.place(ctx, dt, clear);
     this.presence?.update(ctx, this.t);
-    // the near miss: the gather, the strike beside her (her shot of adrenaline), the slam, down, up
+    // the near miss: the gather, the strike (her shot of adrenaline), the slam, down, up
     const le = this.mind.lungeEvents;
     if (le) this.lungeEvents(ctx, le);
     if (change === 'lost') {
@@ -651,43 +667,121 @@ export class ChaseSystem implements System {
   }
 
   /**
-   * LungeAimer.aim: what it will miss her on. Across the path from where she will be when it comes
-   * down (her speed over the leap's time, `chaseLungePast` on), a ray each way at her hip: a solid
-   * within `chaseLungeReach` (the nearer side) is what it is thrown into (`slam`, aimed to meet
-   * the face at the end of its arc, PROBE_PAST into it: ahead of her, in her view, never beside
-   * her); open road both ways, it skids past her (the odd lunges, to her left) or tears at her
-   * coat (the even, to her right).
+   * LungeAimer.aim: what it will miss her on. A fan of rays at her hip (AIM_FAN_DEG) from where she
+   * will be when it comes down (her lead speed over the gather and the leap), along her running
+   * line: of the solids that qualify (above), the one it would hit furthest ahead of her, nearest
+   * her line, is what it is thrown into (`slam`, the aim's `past` and `wide`): it crashes ahead of
+   * her, near the middle of her view. Nothing qualifying: it skids past her (the odd lunges, to her
+   * left) or tears at her coat (the even, to her right), on the other side if that one is tighter
+   * than AIM_SIDE_ROOM (`room()`).
    */
-  private aim(_es: number, _ew: number, hs: number, hw: number, n: number, out: LungeAim): void {
+  private aim(es: number, _ew: number, hs: number, hw: number, n: number, out: LungeAim): void {
     const T = this.T;
     const col = this.collision;
-    const ahead = hs + Math.max(0, this.mind.herV) * T.chaseLungeAir + T.chaseLungePast;
+    const path = this.path;
     out.wide = T.chaseLungeWide;
     out.side = n % 2 ? 1 : -1;
     out.cause = n % 2 ? 'skid' : 'tear';
-    if (!col || !this.path) return;
-    this.frame(Math.min(ahead, this.path.length), hw, _a);
-    this.path.tangentAt(Math.min(ahead, this.path.length), _n);
-    let dl = Infinity;
-    let dr = Infinity;
-    for (let k = 0; k < 2; k++) {
-      const sg = k ? -1 : 1;
+    out.past = -1;
+    if (!col || !path) return;
+    const v = Math.max(0, this.mind.lead);
+    const A = Math.max(0.1, T.chaseLungeAir);
+    const sO = Math.min(hs + v * (T.chaseLungeGather + A), path.length);
+    this.frame(sO, hw, _a);
+    path.tangentAt(sO, _n);
+    // where it springs from (it comes on through the gather at about her speed)
+    const sSpring = es + v * T.chaseLungeGather;
+    // the best crash: the one furthest ahead of her (the longest she sees it lie there), then the
+    // nearest the middle of her view
+    let bestA = -1;
+    let bestScore = -Infinity;
+    for (let i = 0; i < AIM_FAN_DEG.length; i++) {
+      const th = (AIM_FAN_DEG[i] * Math.PI) / 180;
+      const c = Math.cos(th);
+      const sn = Math.sin(th);
+      // along her line (the tangent) turned th toward +w (left)
+      _dir.set(_n.x * c + _n.z * sn, 0, _n.z * c - _n.x * sn);
       _tan.set(_a.x, _a.y + PROBE_HEIGHT, _a.z);
-      _dir.set(_n.z * sg, 0, -_n.x * sg);
-      const hit = col.raycast(_tan, _dir, T.chaseLungeReach, false);
-      if (hit && !hit.box.soft) {
-        if (k) dr = hit.dist;
-        else dl = hit.dist;
+      const hit = col.raycast(_tan, _dir, T.chaseLungeReach / c, false);
+      if (!hit || hit.box.soft) continue;
+      const along = hit.dist * c;
+      if (along < AIM_AHEAD_MIN || along > T.chaseLungeReach) continue;
+      // the target: just into the face, on the path frame
+      const d = hit.dist + AIM_INTO;
+      _b.set(_a.x + _dir.x * d, _a.y, _a.z + _dir.z * d);
+      const sT = path.project(_b.x, _b.z, sO, 8);
+      path.pointAt(sT, _p);
+      path.tangentAt(sT, _tan);
+      const wT = (_b.x - _p.x) * _tan.z - (_b.z - _p.z) * _tan.x;
+      const dw = wT - hw;
+      const side = dw > 0 ? 1 : dw < 0 ? -1 : th >= 0 ? 1 : -1;
+      const wide = Math.max(AIM_WIDE_MIN, Math.abs(dw));
+      // its own line, from where it springs (veered to that side) to the target: the first face on
+      // it is where it really hits; where will she be then? It must be ahead of her and in her view
+      this.frame(sSpring, _ew + side * GATHER_VEER, _p);
+      const tx = _a.x + _dir.x * d - _p.x;
+      const tz = _a.z + _dir.z * d - _p.z;
+      const L = Math.hypot(tx, tz);
+      if (L < 0.5) continue;
+      _b.set(tx / L, 0, tz / L);
+      let first = L;
+      for (let k = 0; k < 2; k++) {
+        _tan.set(_p.x, _p.y + (k ? SWEEP_HIGH : SWEEP_LOW), _p.z);
+        const h = col.raycast(_tan, _b, L + BODY_RADIUS, false);
+        if (h && !h.box.soft && h.dist < first) first = h.dist;
       }
-    }
-    const d = Math.min(dl, dr);
-    if (d <= T.chaseLungeReach) {
+      // when it gets there: in the air (at most `chaseLungeSpeed`), or, a leap short of it, sliding
+      // the rest on the wet road (LAND_FORWARD_KEEP of its speed, `chaseLungeGrip` x g off it)
+      const D = Math.max(0, first - BODY_RADIUS);
+      const vAir = Math.min(T.chaseLungeSpeed, L / A);
+      let tI: number;
+      if (D <= vAir * A) tI = D / Math.max(0.1, vAir);
+      else {
+        const v0 = vAir * LAND_FORWARD_KEEP;
+        const dec = Math.max(0.1, T.chaseLungeGrip * 9.81);
+        const q = v0 * v0 - 2 * dec * (D - vAir * A);
+        if (q <= 0) continue;
+        tI = A + (v0 - Math.sqrt(q)) / dec;
+      }
+      const ix = _p.x + _b.x * D;
+      const iz = _p.z + _b.z * D;
+      const herAt = hs + v * (T.chaseLungeGather + tI);
+      const sI = path.project(ix, iz, herAt, 8);
+      path.pointAt(sI, _tan);
+      path.tangentAt(sI, _p);
+      const wI = (ix - _tan.x) * _p.z - (iz - _tan.z) * _p.x;
+      const aI = sI - herAt;
+      if (aI < AIM_AHEAD_MIN || aI > AIM_SEEN_MAX || Math.abs(wI - hw) > aI * AIM_VIEW_TAN) continue;
+      const score = aI - Math.abs(wI - hw) * 0.5;
+      if (score <= bestScore) continue;
+      bestScore = score;
+      bestA = aI;
       out.cause = 'slam';
-      out.side = dl <= dr ? 1 : -1;
-      // just into its face at the end of the arc: it meets it ahead of her (in her view), not beside her
-      out.wide = d - BODY_RADIUS + PROBE_PAST;
-      return;
+      out.side = side;
+      out.wide = wide;
+      out.past = Math.max(0, sT - sO);
     }
+    if (bestA >= 0) return;
+    // nothing to crash into ahead: it skids or tears past her on the side with room (so it never
+    // glances off a hoarding beside her, unseen): the odd/even side unless that side is the tighter
+    const want = out.side;
+    const here = Math.min(this.room(hs, hw, want), this.room(sO, hw, want));
+    if (here < AIM_SIDE_ROOM) {
+      const other = Math.min(this.room(hs, hw, -want), this.room(sO, hw, -want));
+      if (other > here) out.side = -want;
+    }
+  }
+
+  /** Open ground (m, up to AIM_SIDE_ROOM) from her line at `s` toward `sign` (+1 left), at her hip. */
+  private room(s: number, w: number, sign: number): number {
+    const col = this.collision!;
+    const path = this.path!;
+    this.frame(s, w, _p);
+    path.tangentAt(s, _tan);
+    _b.set(_tan.z * sign, 0, -_tan.x * sign);
+    _p.y += PROBE_HEIGHT;
+    const h = col.raycast(_p, _b, AIM_SIDE_ROOM, false);
+    return h && !h.box.soft ? h.dist : AIM_SIDE_ROOM;
   }
 
   private onScripted(): void {

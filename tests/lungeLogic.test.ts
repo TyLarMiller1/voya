@@ -53,6 +53,31 @@ function run(world: LungeWorld | null, cause: 'slam' | 'skid' | 'tear', side = 1
 const has = (ev: number[], bit: number) => ev.some((e) => e & bit);
 
 describe('LungeBody: the lunge as a body', () => {
+  it("a crash aimed ahead (the aim's past) meets a solid across her line ahead of her, never passing through it", () => {
+    // a face across the path 6 m on from where she starts (a car or a barrier on her line ahead)
+    const faceS = 3 + 6 - BODY_RADIUS;
+    const ahead: LungeWorld = {
+      sweep(s0, _w0, s1) {
+        if (s1 <= faceS || s1 <= s0) return -1;
+        return s0 >= faceS ? 0 : (faceS - s0) / (s1 - s0);
+      },
+    };
+    const b = new LungeBody();
+    let her = 3;
+    b.start(0, 0, 4, { cause: 'slam', side: 1, wide: 0.8, past: 3.5 });
+    let slammedAhead = -1;
+    let maxS = -Infinity;
+    for (let t = 0; t < 8 && b.active; t += 1 / 60) {
+      her += 4 / 60;
+      b.step(1 / 60, her, 0, 4, T, ahead);
+      maxS = Math.max(maxS, b.s);
+      if (b.events & LUNGE_SLAM && slammedAhead < 0) slammedAhead = b.s - her;
+    }
+    expect(b.slammed).toBe(true);
+    expect(maxS).toBeLessThanOrEqual(faceS + 1e-6);
+    // it hits ahead of her (in her view), not beside her
+    expect(slammedAhead).toBeGreaterThan(1.5);
+  });
   it('a leap is a ballistic arc: it rises ~g A^2/8 and lands past her shoulder', () => {
     const r = run(null, 'skid');
     const A = T.chaseLungeAir;

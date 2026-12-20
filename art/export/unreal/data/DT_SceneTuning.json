@@ -6291,9 +6291,9 @@
     "Name": "2_7__chaseLungeReach",
     "Scene": "2_7",
     "Key": "chaseLungeReach",
-    "Value": 260,
+    "Value": 700,
     "Unit": "cm",
-    "Note": "a solid this close to her side at the strike is what it crashes into (a car, a post, the fence, a wall)"
+    "Note": "the probe for something to crash into runs this far ahead of where she will be, within ~22 deg of her running line (a car, a post, the fence, a wall); taken only if it would hit it 2-4.5 m ahead of her, within 30 deg of her line: in her view"
   },
   {
     "Name": "2_7__chaseLungeAccel",
@@ -6582,6 +6582,14 @@
     "Value": 1.5,
     "Unit": "ratio",
     "Note": "as it lands or hits, its chest panel's light on itself and the road flares by this share, dying over 1.4 s: it is seen where it fell"
+  },
+  {
+    "Name": "2_7__lungeDownGlow",
+    "Scene": "2_7",
+    "Key": "lungeDownGlow",
+    "Value": 1.2,
+    "Unit": "ratio",
+    "Note": "while it lies on the road after a lunge (and half of it getting up), its panel's light on itself and what it hit is up by this share, its light moved round to the side she sees: never a black shape in the dark"
   },
   {
     "Name": "2_7__missKickDeg",

@@ -15,9 +15,10 @@
  *    `chaseLungeSpeed` m/s: a ballistic arc (g), its horizontal velocity carried whole. Nothing
  *    steers it once it is off the ground. So the miss happens beside and ahead of her, in her
  *    view: she sees what it struck.
- *  - The cause, chosen at the spring from what is beside her (ChaseSystem's probe of the set):
- *     'slam': a solid within `chaseLungeReach` m of her side (a car, a lamp post, the fence, a
- *             barrier, a wall) or between them: the leap carries it into that thing. The sweep
+ *  - The cause, chosen at the gather from what is ahead of her (ChaseSystem's probe of the set):
+ *     'slam': a solid 2 to `chaseLungeReach` m ahead of where she will be, within ~22 deg of her
+ *             running line (a car, a lamp post, the fence, a barrier, a wall): the leap is aimed
+ *             into it (the aim's `past` and `wide`) and carries it into that thing, in her view. The sweep
  *             (LungeWorld.sweep: its body's width at knee and chest height, never through a
  *             solid) stops it at the face; it rebounds `chaseLungeRebound` of its speed and drops
  *             at its foot.
@@ -94,7 +95,7 @@ export const LUNGE_DEFAULTS: LungeTuning = {
   chaseLungeDown: 0.8,
   chaseLungeRise: 0.55,
   chaseLungeRejoin: 1.6,
-  chaseLungeReach: 2.6,
+  chaseLungeReach: 7,
   chaseLungeAccel: 5,
   chaseLungeFlee: 3,
 };
@@ -131,6 +132,11 @@ export interface LungeAim {
   side: number;
   /** How far to her side it comes down (m, >= 0). */
   wide: number;
+  /**
+   * How far past where she will be it comes down (m along the path); absent or < 0: `chaseLungePast`.
+   * A crash aimed at a solid ahead of her sets it (ChaseSystem's `aim()`), so it meets the solid in her view.
+   */
+  past?: number;
 }
 
 /**
@@ -144,6 +150,8 @@ export class LungeBody {
   cause: LungeCause = 'skid';
   side = 1;
   wide = 0;
+  /** The leap's aim past her (m along the path); < 0: `chaseLungePast`. */
+  past = -1;
   s = 0;
   w = 0;
   y = 0;
@@ -190,6 +198,7 @@ export class LungeBody {
     this.cause = aim.cause;
     this.side = aim.side >= 0 ? 1 : -1;
     this.wide = Math.max(0, aim.wide);
+    this.past = aim.past !== undefined && aim.past >= 0 ? aim.past : -1;
     this.s = s;
     this.w = w;
     this.vs = Math.max(0, speed);
@@ -307,7 +316,7 @@ export class LungeBody {
   /** The spring: velocity for an arc that comes down `past` beyond her shoulder, `wide` to her side. */
   private spring(herS: number, herW: number, herV: number, T: LungeTuning): void {
     const A = Math.max(0.1, T.chaseLungeAir);
-    const sL = herS + Math.max(0, herV) * A + T.chaseLungePast;
+    const sL = herS + Math.max(0, herV) * A + (this.past >= 0 ? this.past : T.chaseLungePast);
     const wL = herW + this.side * this.wide;
     // never slower than it came, never faster than it can throw itself
     const vs = Math.min(T.chaseLungeSpeed, Math.max(this.vs, (sL - this.s) / A));
