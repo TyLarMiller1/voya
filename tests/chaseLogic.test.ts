@@ -12,6 +12,7 @@ import {
   windowBreath,
   type ChaseRules,
 } from '../src/chase/chaseLogic';
+import { LUNGE_DONE, LUNGE_DOWN, LUNGE_START, LUNGE_STRIKE } from '../src/chase/lungeLogic';
 import type { TraversalDef, Vec3Tuple } from '../src/data/schema';
 
 const P = { x: 0, y: 0, z: 0 };
@@ -180,65 +181,93 @@ describe('ChaseMind', () => {
 });
 
 describe('ChaseMind: the near misses and the surge', () => {
-  const lungeR = () => rules({ length: 1000, T: { ...CHASE_DEFAULTS, chaseLungeRange: 4, chaseLungeMax: 2, chaseLungeCooldown: 3 } });
+  const lungeR = () => rules({ length: 1000, startGap: 2, base: 4.4, max: 4.6, T: { ...CHASE_DEFAULTS, chaseLungeRange: 4, chaseLungeMax: 2, chaseLungeCooldown: 3 } });
 
-  it('close behind her it lunges, stops chaseLungeMiss short of her, strikes (miss) and stumbles', () => {
+  it('close behind her running from it, it springs past her, comes down and lies; never a catch while it is down', () => {
     const R = lungeR();
     const m = new ChaseMind();
     m.start(30, 3.9);
-    const ev: string[] = [];
-    let minGap = Infinity;
-    // she stands: through the lunge and its stumble it never closes inside the miss
-    for (let t = 0; t < 1.2; t += 1 / 60) {
-      m.step(1 / 60, 30, true, R);
-      if (m.lungeEvent) ev.push(m.lungeEvent);
-      if (m.lungeT >= 0) minGap = Math.min(minGap, m.gap);
-      if (m.catchTest(Math.abs(m.gap), R)) break;
+    const phases = new Set<string>();
+    let her = 30;
+    let caught = false;
+    let struck = false;
+    let downAt = -1;
+    // she runs at 3.8 m/s; it springs, lands past her shoulder (no solids: the wet road) and skids
+    for (let t = 0; t < 6; t += 1 / 60) {
+      her += 3.8 / 60;
+      m.step(1 / 60, her, true, R);
+      phases.add(m.body.phase);
+      if (m.lungeEvents & LUNGE_STRIKE) struck = true;
+      if (m.lungeEvents & LUNGE_DOWN) downAt = t;
+      if (m.body.active && m.catchTest(Math.abs(m.gap), R)) caught = true;
     }
-    expect(ev).toEqual(['lunge', 'miss']);
-    expect(minGap).toBeGreaterThanOrEqual(CHASE_DEFAULTS.chaseLungeMiss - 1e-6);
-    expect(m.phase).toBe('running');
+    expect(struck).toBe(true);
+    expect([...phases]).toEqual(expect.arrayContaining(['gather', 'air', 'slide', 'down', 'rise']));
+    expect(downAt).toBeGreaterThan(0);
+    expect(caught).toBe(false);
     expect(m.lunges).toBe(1);
+    // it threw itself to her side: off the line
+    expect(m.body.side * m.w).toBeGreaterThanOrEqual(0);
   });
 
-  it('a lunge surges faster than its max, and the stumble after it is her window', () => {
+  it('it never springs at her standing still (it walks up and takes her)', () => {
     const R = lungeR();
     const m = new ChaseMind();
     m.start(30, 3.9);
-    m.step(1 / 60, 30, true, R);
-    expect(m.lunging(R)).toBe(true);
-    expect(m.speed).toBeGreaterThanOrEqual(CHASE_DEFAULTS.chaseLungeSpeed - 1e-6);
-    for (let t = 0; t < CHASE_DEFAULTS.chaseLungeStrike + 0.05; t += 1 / 60) m.step(1 / 60, 30 + t * 4, true, R);
-    expect(m.recovering(R)).toBe(true);
-    expect(m.speed).toBeLessThan(R.max * CHASE_DEFAULTS.chaseLungeStumble + 1e-6);
+    for (let t = 0; t < 1; t += 1 / 60) {
+      m.step(1 / 60, 30, true, R);
+      expect(m.body.active).toBe(false);
+    }
   });
 
-  it('at most chaseLungeMax a run, chaseLungeCooldown apart; a lost sight calls one off', () => {
+  it('out of a lunge its speed builds from a standstill (no instant rubber band)', () => {
+    const R = lungeR();
+    const m = new ChaseMind();
+    m.start(30, 3.9);
+    let her = 30;
+    let done = -1;
+    for (let t = 0; t < 8 && done < 0; t += 1 / 60) {
+      her += 3.8 / 60;
+      m.step(1 / 60, her, true, R);
+      if (m.lungeEvents & LUNGE_DONE) done = t;
+    }
+    expect(done).toBeGreaterThan(0);
+    m.step(1 / 60, her, true, R);
+    expect(m.speed).toBeLessThan(1);
+  });
+
+  it('at most chaseLungeMax a run, chaseLungeCooldown apart from getting up; a lost sight calls none', () => {
     const R = lungeR();
     const m = new ChaseMind();
     m.start(30, 3.9);
     let lunges = 0;
-    let lastAt = -10;
+    let her = 30;
+    let upAt = -10;
     let minApart = Infinity;
-    for (let t = 0; t < 20; t += 1 / 60) {
-      // she keeps 3-4 m ahead of it, so it is always in range
-      const her = m.s + 3.6;
+    for (let t = 0; t < 30; t += 1 / 60) {
+      // she runs at 3.8 m/s and never pulls more than 3.6 m ahead of it, so it is always in range
+      her = Math.min(her + 3.8 / 60, m.s + 3.6);
       m.step(1 / 60, her, true, R);
-      if (m.lungeEvent === 'lunge') {
+      if (m.lungeEvents & LUNGE_START) {
         lunges++;
-        minApart = Math.min(minApart, t - lastAt);
-        lastAt = t;
+        minApart = Math.min(minApart, t - upAt);
       }
+      if (m.lungeEvents & LUNGE_DONE) upAt = t;
     }
     expect(lunges).toBe(2);
     expect(minApart).toBeGreaterThanOrEqual(3 - 1e-6);
     const b = new ChaseMind();
     b.start(30, 3.9);
-    b.step(1 / 60, 30, true, R);
-    expect(b.lungeT).toBeGreaterThanOrEqual(0);
-    for (let t = 0; t < 0.4; t += 1 / 60) b.step(1 / 60, 30, false, R);
+    for (let t = 0; t < 0.4; t += 1 / 60) b.step(1 / 60, 30 + t * 4, false, R);
     expect(b.lost).toBe(true);
-    expect(b.lungeT).toBe(-1);
+    const before = b.lunges;
+    let started = 0;
+    for (let t = 0; t < 1.5; t += 1 / 60) {
+      b.step(1 / 60, b.s + 3, false, R);
+      if (b.lungeEvents & LUNGE_START) started++;
+    }
+    expect(started).toBe(0);
+    expect(b.lunges).toBe(before);
   });
 
   it('the surge: out of the dark at max while far behind her, then the rubber band', () => {

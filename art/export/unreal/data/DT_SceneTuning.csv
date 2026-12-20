@@ -783,15 +783,24 @@ p2__closetOpenTime,p2,closetOpenTime,1.3,s,over this
 2_7__screamVolume,2_7,screamVolume,1,ratio,"sfx.2_7.scream, her scream on that cut, cut dead by the black"
 2_7__hitJolt,2_7,hitJolt,0.5,ratio,"the static jolt on the picture at the cut, gone in 0.5 s (a third with REDUCE FLASHING)"
 2_7__jawOpen,2_7,jawOpen,1,ratio,"her jaw in the side close-up: wide open, screaming"
-2_7__chaseLungeRange,2_7,chaseLungeRange,550,cm,the near miss: this close behind her along the path (seeing her) it lunges at her
-2_7__chaseLungeSpeed,2_7,chaseLungeSpeed,900,cm/s,the lunge's surge: from chaseLungeRange behind a running Leah its claws come down ~3 m from her back
-2_7__chaseLungeMiss,2_7,chaseLungeMiss,135,cm,its feet stop this far short of her: the claws come up short (over catchDistance 1.0)
-2_7__chaseLungeStrike,2_7,chaseLungeStrike,0.32,s,the wind-up to the strike (A_SoulEater_Swipe strikes at 0.32 s)
-2_7__chaseLungeRecover,2_7,chaseLungeRecover,0.9,s,the stumble after the miss: her window
-2_7__chaseLungeStumble,2_7,chaseLungeStumble,0.35,ratio,its speed in the stumble
+2_7__chaseLungeRange,2_7,chaseLungeRange,450,cm,"the near miss: this close behind her along the path, seeing her and her running from it (chaseLungeFlee), it lunges: a body (src/chase/lungeLogic.ts)"
+2_7__chaseLungeGather,2_7,chaseLungeGather,0.16,s,the lunge: down into its haunches before the spring (A_SoulEater_Pounce's gather)
+2_7__chaseLungeAir,2_7,chaseLungeAir,0.7,s,the leap's time in the air (a ballistic arc: ~0.6 m up); nothing steers it once it is off the ground
+2_7__chaseLungeSpeed,2_7,chaseLungeSpeed,1400,cm/s,"the most it can throw itself at; it springs only when that reaches past where she will be (it always comes down ahead of her, in her view)"
+2_7__chaseLungePast,2_7,chaseLungePast,220,cm,"the leap comes down this far ahead of her (it overshoots her, into her view)"
+2_7__chaseLungeWide,2_7,chaseLungeWide,110,cm,... and this far to her side on open road (beside a solid it aims into it)
+2_7__chaseLungeGrip,2_7,chaseLungeGrip,0.9,ratio,the wet road's grip on a sliding body: its speed falls by this x g a second
+2_7__chaseLungeSpin,2_7,chaseLungeSpin,150,deg,"a skid turns it broadside this fast (deg/s, at most ~80 deg)"
+2_7__chaseLungeRebound,2_7,chaseLungeRebound,0.22,ratio,a slam throws it back off the solid at this share of its speed
+2_7__chaseLungeDown,2_7,chaseLungeDown,0.8,s,it lies clawing at the road this long after a skid (after a slam by how hard it hit: a quarter to 1.4 times)
+2_7__chaseLungeRise,2_7,chaseLungeRise,0.55,s,"up onto all fours, turned back to her (A_SoulEater_Rise)"
+2_7__chaseLungeRejoin,2_7,chaseLungeRejoin,160,cm/s,"thrown off the line, it eases back onto the path this fast as it runs on"
+2_7__chaseLungeReach,2_7,chaseLungeReach,700,cm,"the probe for something to crash into runs this far ahead of where she will be, within ~22 deg of her running line (a car, a post, the fence, a wall); taken only if it would hit it 2-4.5 m ahead of her, within 30 deg of her line: in her view"
+2_7__chaseLungeAccel,2_7,chaseLungeAccel,500,cm/s,up from a lunge its speed builds this fast (m/s each second): no instant rubber band out of a fall
+2_7__chaseLungeFlee,2_7,chaseLungeFlee,300,cm/s,"it only springs at her running from it faster than this; standing, it walks up and takes her"
 2_7__chaseLungeMax,2_7,chaseLungeMax,3,count,"two or three 'it nearly had me' moments a run, never more"
-2_7__chaseLungeCooldown,2_7,chaseLungeCooldown,4,s,at least this long between two lunges
-2_7__chaseAdrenaline,2_7,chaseAdrenaline,0.4,ratio,the miss's shot of adrenaline: this share of her stamina back at once
+2_7__chaseLungeCooldown,2_7,chaseLungeCooldown,4,s,at least this long from getting up from one lunge to the next
+2_7__chaseAdrenaline,2_7,chaseAdrenaline,0.5,ratio,the miss's shot of adrenaline: this share of her stamina back at once
 2_7__chaseSurge,2_7,chaseSurge,2.5,s,the reveal: out of the dark at max speed for this long ...
 2_7__chaseSurgeGap,2_7,chaseSurgeGap,600,cm,... while further than this behind her
 2_7__revealFlicker,2_7,revealFlicker,1.9,s,"the reveal: it stands in the lamp's pool; the lamp starts to stutter this long after the entry ('Go, go, go...' at 1.4 s)"
@@ -813,10 +822,18 @@ p2__closetOpenTime,p2,closetOpenTime,1.3,s,over this
 2_7__lampKill,2_7,lampKill,360,cm,"a street lamp on its way dies as it passes this close (lamp_4_6 .. lamp_harlow_33, the stoop's bulb)"
 2_7__lampDie,2_7,lampDie,0.8,s,the stutter before it is dead (a fade under REDUCE FLASHING)
 2_7__lampVolume,2_7,lampVolume,0.8,ratio,sfx.2_7.lamp at the lamp's head
-2_7__swipeVolume,2_7,swipeVolume,0.9,ratio,sfx.2_7.swipe as it lunges
-2_7__scrapeVolume,2_7,scrapeVolume,1,ratio,the miss: claws on metal or brick beside her
-2_7__missJolt,2_7,missJolt,0.45,ratio,"the miss: a flash of static on the picture, gone in 0.35 s (a third under REDUCE FLASHING)"
-2_7__missKickDeg,2_7,missKickDeg,5,deg,"the miss: her look thrown this far and back (a jolt, never a lock)"
+2_7__swipeVolume,2_7,swipeVolume,0.9,ratio,sfx.2_7.swipe as it springs (the air torn)
+2_7__scrapeVolume,2_7,scrapeVolume,1,ratio,"a slam: what it hit (claws on metal, brick, or the fence's crash)"
+2_7__slamVolume,2_7,slamVolume,1,ratio,"sfx.2_7.slam, its body crashing into what is beside her (by impact speed)"
+2_7__skidVolume,2_7,skidVolume,0.9,ratio,"sfx.2_7.skid, its claws skidding on the wet road as it lands past her"
+2_7__ripVolume,2_7,ripVolume,1,ratio,"sfx.2_7.rip, her coat snagged and torn free"
+2_7__scrabbleVolume,2_7,scrabbleVolume,0.45,ratio,"its claws scratching at the road while it lies (sfx.2_7.step, quick and uneven)"
+2_7__tearHold,2_7,tearHold,0.3,s,the coat snag: her stride checked this long ...
+2_7__tearSlow,2_7,tearSlow,0.55,ratio,"... to this share of her speed, then she is free"
+2_7__missJolt,2_7,missJolt,0.12,ratio,"the miss: a flicker of static on the picture, gone in 0.35 s (a third under REDUCE FLASHING); light, so the miss itself stays in view"
+2_7__lungeFlare,2_7,lungeFlare,1.5,ratio,"as it lands or hits, its seam's light on itself and the road flares by this share, dying over 1.4 s: it is seen where it fell"
+2_7__lungeDownGlow,2_7,lungeDownGlow,1.2,ratio,"while it lies on the road after a lunge (and half of it getting up), its seam's light on itself and what it hit is up by this share, its light moved round to the side she sees: never a black shape in the dark"
+2_7__missKickDeg,2_7,missKickDeg,14,deg,"the miss: her look thrown this far toward where it lands, and given back (a jolt, never a lock; half under REDUCE FLASHING)"
 2_7__heartFar,2_7,heartFar,1600,cm,her heartbeat starts this close to it ...
 2_7__heartNear,2_7,heartNear,300,cm,... and is at its fastest and loudest this close
 2_7__heartRateLow,2_7,heartRateLow,1.7,Hz,beats a second far off
@@ -827,12 +844,12 @@ p2__closetOpenTime,p2,closetOpenTime,1.3,s,over this
 2_7__fenceSeconds,2_7,fenceSeconds,0.7,s,the torn fence panel (chase_fence_torn) ripped down into the lot as it goes through
 2_7__breakVolume,2_7,breakVolume,1,ratio,the barrier's crash and the fence's tearing
 2_7__chaseHesitate,2_7,chaseHesitate,0,ratio,"lost her (its sight cut by a wall, or her burst): it stops dead for losBuy s, its head tipped over, listening (menaceRollStill, sfx.2_7.click), then searches on"
-2_7__eaterLight,2_7,eaterLight,1.8,ratio,"its own light (the beacon light, carried in front of its chest from the reveal's pop to the grab): the cold of its panel's static on its arms and on the wet street round it"
+2_7__eaterLight,2_7,eaterLight,1.8,ratio,"its own light (the beacon light, carried in front of its head from the reveal's pop to the grab): the pale cold blue out of the seam in its head, on its arms and on the wet street round it (it wears no suit)"
 2_7__eaterLightReach,2_7,eaterLightReach,800,cm,that light's range
-2_7__eaterGlow,2_7,eaterGlow,0.5,ratio,"its panel's baked light on its own body (setFigureGlow), crawling with the static"
-2_7__eaterPool,2_7,eaterPool,0.12,ratio,the static's spill on the road under it (a bleed decal of coarse static cells)
+2_7__eaterGlow,2_7,eaterGlow,0.5,ratio,"its baked inner light on its own body (setFigureGlow), breathing with its seam"
+2_7__eaterPool,2_7,eaterPool,0.12,ratio,its seam's light on the road under its head (a soft radial pool)
 2_7__eaterStreak,2_7,eaterStreak,0.2,ratio,the wet road's streak of its light toward the eye that sees it
-2_7__mawGape,2_7,mawGape,1.6,ratio,the throat's pale static light at the seam fully split (scaled by how far it is split)
+2_7__mawGape,2_7,mawGape,1.6,ratio,"the throat's pale light at the seam fully split (scaled by how far it is split, never under 0.3 of it: the crack always faintly alight)"
 2_7__menaceTeethSpin,2_7,menaceTeethSpin,90,deg,its teeth rings turning in the split seam (deg/s at the widest)
 2_7__clickVolume,2_7,clickVolume,0.9,ratio,the rattle in its throat (sfx.2_7.click) while it stands listening
 2_7__menaceNeck,2_7,menaceNeck,0.55,ratio,its neck drawn out by this share of its length (the head bone pushed up the neck): a head on a stalk

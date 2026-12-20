@@ -34,10 +34,23 @@ export interface GameEvents {
   'chase:lost': { reason: 'sight' | 'burst' };
   /** The eater has her in sight again. */
   'chase:regained': Record<string, never>;
-  /** The eater lunges at her (the near miss's wind-up: the swipe starts). */
-  'chase:lunge': Record<string, never>;
-  /** Its swipe struck and missed her: her shot of adrenaline is given (the scene's jolt, scrape and static follow). */
-  'chase:miss': Record<string, never>;
+  /** The eater lunges at her (the near miss: it gathers itself to spring); `cause` what it will miss her on (lungeLogic.ts), `side` +1 her left. */
+  'chase:lunge': { cause: 'slam' | 'skid' | 'tear'; side: number };
+  /**
+   * Its claws came down beside her and missed (it hit a solid first, or landed past her): her shot
+   * of adrenaline is given; the scene plays her side (the look thrown toward it, the stumble on,
+   * a tear at her coat for `tear`). `x y z` its chest there (world m).
+   */
+  'chase:miss': { cause: 'slam' | 'skid' | 'tear'; side: number; x: number; y: number; z: number };
+  /**
+   * Its body hit a solid on the lunge (the leap or the skid): `x y z` the point of impact (world m),
+   * `speed` its speed into it (m/s), `surface` what it struck (by the collider's name: metal, wire,
+   * brick).
+   */
+  'chase:slam': { x: number; y: number; z: number; speed: number; surface: 'metal' | 'wire' | 'brick' };
+  /** It lies on the road after the miss (scrabbling), and it gets up (`chase:rise`). */
+  'chase:down': Record<string, never>;
+  'chase:rise': Record<string, never>;
   /** The eater caught her (not scripted): the fade and the restart follow. */
   'chase:caught': Record<string, never>;
   /** She reached the chase's scripted catch point: the scene takes the eater over. */

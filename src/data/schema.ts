@@ -36,6 +36,7 @@ export type AudioSynthName =
   // chaseFoley.ts (CHASE_FOLEY_LEVELS: 2.7)
   | 'yankHit' | 'wetTear' | 'riseWhine' | 'heartSlow' | 'eaterHum' | 'soulStatic' | 'endHit' | 'leahScream' | 'metalDrop'
   | 'eaterStep' | 'eaterBreath' | 'eaterShriek' | 'clawSwipe' | 'clawMetal' | 'clawBrick' | 'barrierCrash' | 'fenceBurst' | 'lampPop' | 'heartBeat' | 'eaterClick'
+  | 'bodySlam' | 'clawSkid' | 'coatRip'
   // takingFoley.ts (TAKING_LEVELS: P.1's set piece)
   | 'motherScream' | 'fatherCry' | 'struggle' | 'nails' | 'dragBody' | 'doorSlam' | 'bodyFall' | 'hushBreath'
   | 'wetStep' | 'doorTry' | 'barricadeScrape' | 'doorBlow' | 'candleGutter' | 'chainRattle' | 'roomDoorBlow' | 'doorBurst' | 'staticBurst';

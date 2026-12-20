@@ -5,7 +5,7 @@ import type { GameContext } from '../core/Game';
 import type { AudioHandle } from '../audio/AudioSystem';
 import type { CutsceneEvent, SetPlacement } from '../data/schema';
 import { createPS1Material } from '../rendering/ps1Material';
-import { createGlowMaterial, createStaticMaterial, setFigureGlow, setGlowStep } from '../assets/placeholderModels';
+import { createGlowMaterial, createStaticMaterial, setFigureGlow } from '../assets/placeholderModels';
 import { talk } from '../assets/modelAnimation';
 import { bakeEmitters, glowQuads } from '../rendering/lighting';
 import { bakePropMesh, propColliders } from '../core/props';
@@ -28,6 +28,7 @@ import { ChasePath } from '../chase/chaseLogic';
 import { ScreenBreath } from '../chase/screenBreath';
 import { DAMPENER_ASSETS, STEALTH_ASSETS } from '../stealth/StealthSystem';
 import { SCARE_ASSETS } from '../scares/ScareSystem';
+import { bareEater } from './shared/eaterBare';
 
 /**
  * 2.7 The Chase (script.md 2.7). Night, rain: Leah runs from Depot Nine's streets home the long
@@ -46,7 +47,7 @@ import { SCARE_ASSETS } from '../scares/ScareSystem';
  * THE REVEAL (a fresh entry at spawn `default`; a checkpoint restore skips it): she comes out
  * facing north up her street; it stands under the streetlamp up the block (mark
  * `chase_eater_reveal`, the beacon hung there as a sodium key, `chase_reveal_light`), too still,
- * its chest panel's static in the rain. "Go, go, go..." and `revealFlicker` s in (or as soon as
+ * bare (no suit, no screen on it: its true form), the seam down its head faintly alight. "Go, go, go..." and `revealFlicker` s in (or as soon as
  * she is within `revealNear` m) the lamp stutters (`lampLevel`: surges and drops, eased to a
  * plain fade under REDUCE FLASHING) and at `revealPop` it blows (sfx.2_7.lamp, "[A streetlamp
  * blows]"): in the dark it is already on all fours coming at her (`chase.start({ fromS, surge })`:
@@ -67,20 +68,33 @@ import { SCARE_ASSETS } from '../scares/ScareSystem';
  * throat's pale static light by how far it is open, `mawGape`, the teeth rings turning in it).
  * Lost her (a wall between them, or her burst; `chaseHesitate` 0), it stops dead for `losBuy`
  * s, its head tipped right over on its side (`menaceRollStill`), clicking in its throat
- * (sfx.2_7.click), then searches on; seeing her again it shrieks. Its light: the beacon light is
- * its own from the reveal's pop to the grab (carryLight): the cold of its chest panel's static,
- * low in front of it (EATER_LIGHT_LOW), lighting it from under and the wet street round it, and
- * crawling with the static (STATIC_HZ; steady under REDUCE FLASHING); its panel's baked light on
- * its body (`eaterGlow`); the static's spill on the road under it (a `bleed` decal, `eaterPool`)
- * and the wet road's streak of it toward the eye (`eaterStreak`): never a flat black shape.
+ * (sfx.2_7.click), then searches on; seeing her again it shrieks. It wears no suit (the owner:
+ * "the eaters don't have the TVs on them"; shared/eaterBare.ts takes the model's chest rig off).
+ * Its light is its seam's: the beacon light is its own from the reveal's pop to the grab
+ * (carryLight): pale cold blue out of the crack in its head (the `head` bone, EATER_LIGHT_OUT in
+ * front of it), lighting its long arms and the wet street round it, breathing slowly
+ * (SEAM_HZ, an uneven swell; shallower under REDUCE FLASHING), never a 15 Hz static crawl; the
+ * throat's light (`maw_glow`) never quite out (SEAM_FLOOR); its baked inner light on its body
+ * (`eaterGlow`); its light's pool on the road under its head (`eaterPool`) and the wet road's
+ * streak of it toward the eye (`eaterStreak`): never a flat black shape.
  * Wet footfalls on its own contacts (sfx.2_7.step, a hand lighter than a foot), its breath
  * (sfx.2_7.breath, a loop at its head), a shriek when it sees her again (`chase:regained`,
- * `shriekCooldown`). Near misses (chaseLogic's lunge): close behind her and seeing her, it lunges
- * (`chaseLungeSpeed`), A_SoulEater_Swipe and the claw's whistle (sfx.2_7.swipe), the strike stops
- * `chaseLungeMiss` m short (`chase:miss`): her look kicked (`missKickDeg`, given back), a flash of
- * static (`missJolt`, a third under REDUCE FLASHING), claws on metal or brick at her side, a shot
- * of adrenaline (`chaseAdrenaline` stamina), and it stumbles (`chaseLungeStumble`,
- * `chaseLungeRecover`): at most `chaseLungeMax` a run, `chaseLungeCooldown` s apart; not jump
+ * `shriekCooldown`). Near misses (the owner: "when the eater jumps at you your escape isn't
+ * obvious. Kinda seems like hes got you and all of a sudden your free"): the lunge is a body
+ * (lungeLogic.ts, run by ChaseMind, placed by ChaseSystem against the set's colliders): close
+ * behind her as she runs it gathers and springs (A_SoulEater_Pounce, the air torn: sfx.2_7.swipe),
+ * aimed past her shoulder, and comes down beside and ahead of her where she can see it: into a
+ * car, a post, the fence or a wall beside her (`chase:slam`: sfx.2_7.slam by how hard it hit and
+ * the surface's own sound, metal, wire or brick; slumped against it, rolled SLAM_ROLL), or
+ * skidding broadside on the wet road (sfx.2_7.skid, rolled SKID_ROLL), or snagging her coat on
+ * the way past (sfx.2_7.rip: her look yanked back, her stride checked `tearHold` s at
+ * `tearSlow`). On the strike (`chase:miss`) her look is thrown toward where it lands
+ * (`missKickDeg`, given back over KICK_OUT), a flash of static (`missJolt`, a third under REDUCE
+ * FLASHING, the kick halved), a shot of adrenaline (`chaseAdrenaline`); then it lies clawing at
+ * the road (A_SoulEater_Scrabble, its claws scratching: sfx.2_7.step at `scrabbleVolume`), gets
+ * up (A_SoulEater_Rise) shrieking, and comes on from where it lies, from a standstill: the time
+ * it lost is her gap. At most `chaseLungeMax` a run, `chaseLungeCooldown` s apart; never jump
+ * scares.
  * scares. It breaks the street: every streetlamp in DYING_LAMPS within `lampKill` m of it
  * stutters and dies (`lampDie` s; the lens's own material and its pool's glow quads, levels only,
  * the stoop's bulb by intensity) with a pop; the cordon's end barrier (row `chase_cordon_4`,
@@ -287,22 +301,46 @@ const SODIUM = '#ffb25a';
 const BEACON_TINT = '#5a7cff';
 /** The miss's static flash and the look's kick (s). */
 const MISS_FLASH = 0.35;
-const KICK_IN = 0.05;
-const KICK_OUT = 0.16;
-/** Its own light (the cordon's beacon light carried on it from the reveal to the grab): the cold of its chest panel's static. */
-const EATER_LIGHT_TINT = '#b4c6e8';
-/** That light stands this far out in front of it (m) and this low (m over its feet): the panel's light falling on the wet road, lighting it from under. */
-const EATER_LIGHT_OUT = 0.5;
-const EATER_LIGHT_LOW = 0.9;
-/** The static's spill on the wet road round it (a `bleed` decal: the static's coarse cells) and the streak of its reflection toward the eye. */
-const POOL_TINT = '#8ea6cc';
+const KICK_IN = 0.09;
+const KICK_OUT = 0.45;
+/** Its seam's light flares as it hits the road or a solid (its light on itself and the road round it), dying over this long (s). */
+const FLARE_SECONDS = 1.4;
+/** The look's kick goes this share of the way to where it struck (at most `missKickDeg`). */
+const KICK_SHARE = 0.7;
+/** Its glow while it lies (0..1) comes up and goes at these rates (1/s): never a black shape on the road. */
+const DOWN_GLOW_IN = 6;
+const DOWN_GLOW_OUT = 1.5;
+/** Down, its light moves toward the eye that sees it (m out, m up), lighting the side of it she sees and what it hit. */
+const DOWN_LIGHT_OUT = 0.8;
+const DOWN_LIGHT_UP = 0.7;
+
+/** Its body rolled over on its shoulder (rad) as it skids, and slumped against what it hit. */
+const SKID_ROLL = 0.3;
+const SLAM_ROLL = 0.5;
+/** Its claws on the road while it lies scrabbling: a scratch every SCRABBLE_GAP..+SCRABBLE_JITTER s. */
+const SCRABBLE_GAP = 0.07;
+const SCRABBLE_JITTER = 0.09;
+/** Its inner light (the baked figure glow) as it looms over her in the ending, before the peel lights it. */
+const LOOM_GLOW = 0.35;
+/** Its own light (the cordon's beacon light carried on it from the reveal to the grab): the pale cold blue of its seam. */
+const EATER_LIGHT_TINT = '#a8c4ff';
+/** That light stands this far out in front of its head (m) and this far above the head bone (m): the seam's light spilling forward and down. */
+const EATER_LIGHT_OUT = 0.45;
+const EATER_LIGHT_UP = 0.05;
+/** How far that light's place turns toward the eye (a share of its heading added to the way to the eye): its seen side stays lit. */
+const EATER_LIGHT_EYE = 0.8;
+/** Its seam's light on the wet road under its head (a soft radial pool) and the streak of its reflection toward the eye. */
+const POOL_TINT = '#86a6e0';
 const POOL_SIZE = 3.4;
 const STREAK_TINT = '#a8bce0';
 const STREAK_LEN = 2.6;
 const STREAK_WIDE = 0.7;
-/** The static's crawl (Hz) on its light, its pool and its glow (twice a second under REDUCE FLASHING). */
-const STATIC_HZ = 15;
-const CALM_HZ = 2;
+/** Its seam's light breathes: two slow swells (Hz) summed, unevenly; SEAM_DEPTH of it (SEAM_CALM under REDUCE FLASHING). Its throat's light never quite out (SEAM_FLOOR of `mawGape`). */
+const SEAM_HZ = 0.55;
+const SEAM_HZ2 = 1.37;
+const SEAM_DEPTH = 0.3;
+const SEAM_CALM = 0.1;
+const SEAM_FLOOR = 0.3;
 const GRAB_SCARE = '2_7_yank';
 const ENDING = '2_7_ending';
 const LOCK = '2_7:down';
@@ -353,6 +391,7 @@ export default class TheChase extends BaseScene {
     'sfx.2_7.yank', 'sfx.2_7.tear', 'sfx.2_7.whine', 'sfx.2_7.heart', 'sfx.2_7.hum', 'sfx.2_7.drain', 'sfx.2_7.hit', 'sfx.2_7.scream', 'sfx.cine.tone',
     'sfx.2_7.step', 'sfx.2_7.breath', 'sfx.2_7.shriek', 'sfx.2_7.swipe', 'sfx.2_7.scrape.metal', 'sfx.2_7.scrape.brick',
     'sfx.2_7.barrier', 'sfx.2_7.fence', 'sfx.2_7.lamp', 'sfx.2_7.beat', 'sfx.2_7.click',
+    'sfx.2_7.slam', 'sfx.2_7.skid', 'sfx.2_7.rip',
     ...CHASE_ASSETS, ...STEALTH_ASSETS, ...DAMPENER_ASSETS, ...SCARE_ASSETS,
   ];
 
@@ -396,13 +435,12 @@ export default class TheChase extends BaseScene {
   private breathLoop: AudioHandle | null = null;
   /** Its own light (the beacon light, on it from the reveal's pop to the grab), its pool and its reflection on the road, the static's step. */
   private lightOnEater = false;
-  private chest: THREE.Object3D | null = null;
+  private head: THREE.Object3D | null = null;
   private pool: THREE.Mesh | null = null;
   private poolMat: THREE.MeshLambertMaterial | null = null;
   private streak: THREE.Mesh | null = null;
   private streakMat: THREE.MeshLambertMaterial | null = null;
-  private staticK = 1;
-  private staticStep = 0;
+  private seamK = 1;
   private lastClick = -100;
   // the reveal: s since the entry (-1: none), the lamp blown, the shriek to come (s, -1 none), the last shriek's time
   private revealT = -1;
@@ -426,6 +464,14 @@ export default class TheChase extends BaseScene {
   private kickDoneYaw = 0;
   private kickDonePitch = 0;
   private misses = 0;
+  // the lunge's body: its roll on the road (rad), the next scratch of its claws (s), her coat held (s left)
+  private lungeRoll = 0;
+  private scratchIn = 0;
+  private tearT = -1;
+  private flare = 0;
+  /** Its glow while it lies on the road (0..1), and its light's lift over its base from the flare and that glow. */
+  private downGlow = 0;
+  private bodyLift = 0;
   // her heart
   private heartPhase = 0;
   private lastDt = 1 / 60;
@@ -783,8 +829,9 @@ export default class TheChase extends BaseScene {
       if (o.name.startsWith('teeth_ring_')) this.teeth.push(o);
       if (o.name === 'teeth_ring_1') this.mawAt = o;
       if (m.isMesh && m.name === 'maw_glow') this.mawScreen = this.liveScreen(m, undefined, 0, MAW_TINT);
-      if (m.isMesh && (m.name === 'screen_front' || m.name === 'screen_back')) this.liveScreen(m, undefined, 0.7, '#b8c6d4');
     });
+    // its true form: no suit, no screens on it (its light is its seam's, carryLight)
+    bareEater(this.eater);
     this.teeth.sort((a, b) => (a.name < b.name ? -1 : 1));
     setFigureGlow(this.eater, 0);
     this.eaterTakes = new Takes(this.eater);
@@ -794,9 +841,9 @@ export default class TheChase extends BaseScene {
     const menace = { ...MENACE_DEFAULTS };
     for (const k of Object.keys(MENACE_DEFAULTS) as (keyof MenaceTuning)[]) menace[k] = this.n[menaceKey(k)];
     this.gait.menaceTuning = menace;
-    this.chest = this.eater.getObjectByName('spine_03') ?? null;
-    // its static's light on the road round it and the wet road's streak of it toward the eye
-    this.poolMat = this.own(createGlowMaterial(POOL_TINT, 1, false, 'bleed', 1, { fogFloor: 0.25 }));
+    this.head = this.eater.getObjectByName('head') ?? null;
+    // its seam's light on the road under it and the wet road's streak of it toward the eye
+    this.poolMat = this.own(createGlowMaterial(POOL_TINT, 1, false, 'radial', 1, { fogFloor: 0.25 }));
     const pg = new THREE.PlaneGeometry(POOL_SIZE, POOL_SIZE);
     pg.rotateX(-Math.PI / 2);
     this.pool = new THREE.Mesh(pg, this.poolMat);
@@ -1006,6 +1053,10 @@ export default class TheChase extends BaseScene {
     this.lastShriek = -100;
     this.missT = this.kickT = -1;
     this.misses = 0;
+    this.lungeRoll = 0;
+    this.tearT = -1;
+    this.flare = 0;
+    this.downGlow = this.bodyLift = 0;
     this.heartPhase = 0.8;
     this.stoopT = -1;
     this.stoopBase = this.lightDef('stoop').intensity;
@@ -1069,13 +1120,23 @@ export default class TheChase extends BaseScene {
 
     this.on('chase:scripted', () => this.final(ctx));
     // the near miss: the swipe as it lunges; the jolt, the scrape and the static as it misses
+    // the lunge (a body: lungeLogic.ts): the air torn as it springs; it crashes into what is beside
+    // her, or skids on the wet road, or rips her coat on the way past; down on the road clawing,
+    // then up shrieking
     this.on('chase:lunge', () => {
       if (this.phase !== 'run') return;
-      this.gait?.swipe();
+      this.gait?.jerk();
       _v.copy(ctx.chase.eaterChest);
       this.track(ctx.audio.play('sfx.2_7.swipe', { position: _v, volume: this.n.swipeVolume, refDistance: 3 }), 0.05);
     });
-    this.on('chase:miss', () => this.miss(ctx));
+    this.on('chase:miss', (e) => this.miss(ctx, e.cause, e.x, e.z));
+    this.on('chase:slam', (e) => this.slam(ctx, e.x, e.y, e.z, e.speed, e.surface));
+    this.on('chase:down', () => {
+      this.scratchIn = 0;
+    });
+    this.on('chase:rise', () => {
+      if (this.phase === 'run' && this.shriekIn < 0) this.shriekIn = 0.1;
+    });
     // it sees her again: it shrieks (not too often)
     this.on('chase:regained', () => {
       if (this.phase === 'run' && this.shriekIn < 0) this.shriekIn = 0.2;
@@ -1133,8 +1194,8 @@ export default class TheChase extends BaseScene {
   }
 
   /**
-   * The beacon light on the eater from here to the grab: its chest panel's cold static light,
-   * out in front of its chest (beforeRender), lighting its own long arms and the wet street round
+   * The beacon light on the eater from here to the grab: its seam's pale cold light,
+   * out of the crack in its head (beforeRender), lighting its own long arms and the wet street round
    * it as it comes (the cordon keeps its lamps' glow and their pool; four lights: no fifth).
    */
   private carryLight(): void {
@@ -1179,24 +1240,56 @@ export default class TheChase extends BaseScene {
     this.track(ctx.audio.play('sfx.2_7.shriek', { position: _v, volume: this.n.shriekVolume, refDistance: 6 }), 0.05);
   }
 
-  /** The miss: the strike came up short. Her look thrown, a flash of static, claws on what is beside her (metal, then brick). */
-  private miss(ctx: GameContext): void {
+  /**
+   * The miss (its claws come down where she was not): her look thrown toward where it lands
+   * (`missKickDeg`, given back), a flash of static, and what she hears of it: the claws skidding
+   * on the wet road, or her coat ripping as it snags and tears free (her look yanked back and
+   * down, her stride checked `tearHold` s at `tearSlow`). A slam's own crash is slam().
+   */
+  private miss(ctx: GameContext, cause: 'slam' | 'skid' | 'tear', x: number, z: number): void {
     if (this.phase !== 'run') return;
     this.misses++;
     this.gait?.jerk();
     this.missT = 0;
-    const side = this.misses % 2 ? 1 : -1;
+    this.flare = 1;
     if (this.kickT < 0) {
       this.kickT = 0;
       this.kickDoneYaw = this.kickDonePitch = 0;
     }
-    this.kickYaw = THREE.MathUtils.degToRad(this.n.missKickDeg) * side;
-    this.kickPitch = THREE.MathUtils.degToRad(this.n.missKickDeg) * 0.35;
+    // her look thrown toward where it struck (its chest at the strike): KICK_SHARE of the way to
+    // it, at most `missKickDeg` (a tear's yank 1.6 times that), and down toward its body on the road
+    const kick = THREE.MathUtils.degToRad(this.n.missKickDeg);
     const p = ctx.player;
-    const yaw = p.yaw;
-    _v.set(p.position.x + Math.cos(yaw) * 0.9 * side, p.position.y + 1.25, p.position.z - Math.sin(yaw) * 0.9 * side);
-    const id = this.misses % 2 ? 'sfx.2_7.scrape.metal' : 'sfx.2_7.scrape.brick';
-    this.track(ctx.audio.play(id, { position: _v, volume: this.n.scrapeVolume, refDistance: 2 }), 0.05);
+    const to = Math.atan2(-(x - p.position.x), -(z - p.position.z));
+    let d = to - p.yaw;
+    d -= Math.PI * 2 * Math.floor((d + Math.PI) / (Math.PI * 2));
+    const lim = cause === 'tear' ? kick * 1.6 : kick;
+    this.kickYaw = Math.max(-lim, Math.min(lim, d * KICK_SHARE));
+    this.kickPitch = -kick * (cause === 'tear' ? 0.6 : 0.3);
+    if (cause === 'slam') return;
+    _v.copy(ctx.chase.eaterPos);
+    _v.y += 0.3;
+    this.track(ctx.audio.play('sfx.2_7.skid', { position: _v, volume: this.n.skidVolume, refDistance: 3 }), 0.05);
+    if (cause === 'tear') {
+      // snagged as it went past: yanked toward it (above), then the coat gives
+      this.tearT = this.n.tearHold;
+      _v.set(p.position.x - Math.sin(p.yaw) * 0.3, p.position.y + 1.1, p.position.z - Math.cos(p.yaw) * 0.3);
+      this.track(ctx.audio.play('sfx.2_7.rip', { position: _v, volume: this.n.ripVolume, refDistance: 1.5 }), 0.05);
+    }
+  }
+
+  /** It crashed into something beside her: the impact (heavier the faster it hit), what it hit by its surface, a jolt of static near her. */
+  private slam(ctx: GameContext, x: number, y: number, z: number, speed: number, surface: 'metal' | 'wire' | 'brick'): void {
+    if (this.phase !== 'run') return;
+    const k = Math.min(1, Math.max(0.35, speed / 7));
+    _v.set(x, y, z);
+    this.track(ctx.audio.play('sfx.2_7.slam', { position: _v, volume: this.n.slamVolume * k, refDistance: 3 }), 0.05);
+    const id = surface === 'metal' ? 'sfx.2_7.scrape.metal' : surface === 'wire' ? 'sfx.2_7.fence' : 'sfx.2_7.scrape.brick';
+    this.track(ctx.audio.play(id, { position: _v, volume: this.n.scrapeVolume * (surface === 'wire' ? 0.6 : 1) * k, refDistance: 2.5 }), 0.05);
+    this.missT = 0;
+    this.lungeRoll = 0;
+    // its seam's light flares on the hit: its light on itself and the face it hit
+    this.flare = 1;
   }
 
   /** Over the wall with it still behind her: the burst's key, if she has the dampener (once a save). */
@@ -1269,6 +1362,8 @@ export default class TheChase extends BaseScene {
     // its body is the ending's now: the gait lets go of the mixer, the loom takes it at once
     this.gait?.release();
     this.beaconHome();
+    // no panel on its chest to light it: over her, against the sky, its inner light keeps its body read
+    setFigureGlow(this.eater, LOOM_GLOW);
     if (this.pool) this.pool.visible = false;
     if (this.streak) this.streak.visible = false;
     this.breathLoop?.stop(0.2);
@@ -1398,21 +1493,17 @@ export default class TheChase extends BaseScene {
       this.fogK = Math.min(1, this.fogK + dt / Math.max(0.05, this.n.fogLift));
       this.applyFog();
     }
-    // its static's crawl: re-rolled STATIC_HZ times a second (CALM_HZ and shallower under REDUCE FLASHING)
-    const step = Math.floor(this.t * (calm ? CALM_HZ : STATIC_HZ));
-    if (step !== this.staticStep) {
-      this.staticStep = step;
-      const h = Math.sin(step * 12.9898) * 43758.5453;
-      const r = h - Math.floor(h);
-      this.staticK = calm ? 0.88 + 0.12 * r : 0.62 + 0.5 * r;
-      if (this.poolMat) setGlowStep(this.poolMat, step % 64);
+    // its seam's light breathing: two slow swells, unevenly (shallower under REDUCE FLASHING)
+    {
+      const w = 0.6 * Math.sin(this.t * Math.PI * 2 * SEAM_HZ) + 0.4 * Math.sin(this.t * Math.PI * 2 * SEAM_HZ2 + 1.3);
+      this.seamK = 1 + (calm ? SEAM_CALM : SEAM_DEPTH) * w;
     }
     // the cordon's beacons turning (steady under REDUCE FLASHING)
     const b = calm ? 0.8 : 0.55 + 0.45 * Math.max(0, Math.sin(this.t * Math.PI * 2 * this.n.beaconRate));
     // (in the side shot the light is her face's fill: steady; in the reveal the lamp's sodium on it)
     if (this.beacon) {
       if (this.phase === 'reveal') this.beacon.intensity = this.n.revealLight * (this.revealLamp ? this.revealLamp.level : 1);
-      else if (this.lightOnEater) this.beacon.intensity = this.eater.visible ? this.beaconBase * this.staticK : 0;
+      else if (this.lightOnEater) this.beacon.intensity = this.eater.visible ? this.beaconBase * this.seamK * (1 + this.bodyLift) : 0;
       else this.beacon.intensity = this.side ? this.beaconBase : this.beaconBase * b;
     }
     this.beaconMat.emissiveIntensity = BEACON_GLOW * b;
@@ -1621,12 +1712,19 @@ export default class TheChase extends BaseScene {
     // reveal's lamp, clicking, until the lamp blows), how near her eye is
     ctx.player.camera.getWorldPosition(_eye);
     g.sense(this.phase === 'reveal' || (moving && c.lost), Math.hypot(_eye.x - fx, _eye.z - fz));
-    g.step(dt, this.gaitSpeed);
+    // its lunge's body: the pounce, the scrabble on the road, the rise (the takes on the body's clock)
+    const B = c.lunge;
+    const T = c.tuning;
+    const lunging = moving && B.active;
+    g.lunge(lunging ? B.phase : 'none', B.t, T.chaseLungeGather, T.chaseLungeAir, T.chaseLungeRise);
+    g.step(dt, lunging ? 0 : this.gaitSpeed);
     if (moving) {
       let d = c.eaterYaw - this.eaterYaw;
       d = ((((d + 180) % 360) + 360) % 360) - 180;
-      this.eaterYaw += d * (1 - Math.exp(-dt * 9));
+      // thrown about in a lunge, its turn is the body's (a skid spins it fast); running, eased
+      this.eaterYaw += d * (1 - Math.exp(-dt * (lunging ? 30 : 9)));
     }
+    this.updateLunge(dt, ctx, lunging);
     // its footfalls on its own gait: heavy, wet, irregular (each contact of the take, a hand lighter)
     if (g.state.falls > 0) {
       _v.copy(this.eater.position);
@@ -1644,17 +1742,46 @@ export default class TheChase extends BaseScene {
     }
     // the seam's pale light, as wide as it is split (held ajar as it closes, all of it in the shriek), the teeth turning in it
     const open = g.opening;
-    if (this.mawScreen) this.screenGain(this.mawScreen, this.n.mawGape * open * (0.7 + 0.3 * this.staticK));
+    if (this.mawScreen) this.screenGain(this.mawScreen, this.n.mawGape * Math.max(SEAM_FLOOR, open) * (0.7 + 0.3 * this.seamK));
     const spin = THREE.MathUtils.degToRad(this.n.menaceTeethSpin) * open * dt;
     for (let i = 0; i < this.teeth.length; i++) this.teeth[i].rotateY(spin * (1 + i * 0.45) * (i % 2 ? -1 : 1));
-    // its panel's light on its own body (the baked figure glow), crawling with the static
-    setFigureGlow(this.eater, this.n.eaterGlow * this.staticK);
+    // its inner light on its own body (the baked figure glow), breathing with its seam
+    setFigureGlow(this.eater, this.n.eaterGlow * this.seamK * (1 + this.bodyLift));
     // standing still having lost her: a rattle in its throat
     if (g.menace.clickDue && this.t - this.lastClick > 0.6) {
       this.lastClick = this.t;
       _v.copy(this.eater.position);
       _v.y += 1.9;
       this.track(ctx.audio.play('sfx.2_7.click', { position: _v, volume: this.n.clickVolume, refDistance: 3 }), 0.05);
+    }
+  }
+
+  /** The lunge's body on the road: rolled onto its shoulder as it skids, slumped where it hit, its claws scratching while it lies; her coat's hold on her. */
+  private updateLunge(dt: number, ctx: GameContext, lunging: boolean): void {
+    const B = ctx.chase.lunge;
+    if (this.flare > 0) this.flare = Math.max(0, this.flare - dt / FLARE_SECONDS);
+    const ground = lunging && (B.phase === 'slide' || B.phase === 'slam' || B.phase === 'down');
+    // lying there, its seam keeps glowing on it (in the air over her and getting up, half): the flare's surge eased under REDUCE FLASHING
+    const wantGlow = ground ? 1 : lunging && (B.phase === 'rise' || B.phase === 'air') ? 0.5 : 0;
+    this.downGlow += (wantGlow - this.downGlow) * (1 - Math.exp(-dt * (wantGlow > this.downGlow ? DOWN_GLOW_IN : DOWN_GLOW_OUT)));
+    const calm = !!ctx.settings.get('reduceFlashing');
+    this.bodyLift = this.n.lungeFlare * this.flare * (calm ? 0.4 : 1) + this.n.lungeDownGlow * this.downGlow;
+    const want = ground ? (B.slammed ? -SLAM_ROLL : SKID_ROLL) * B.side : 0;
+    this.lungeRoll += (want - this.lungeRoll) * (1 - Math.exp(-dt * (ground ? 10 : 6)));
+    if (ground) {
+      this.scratchIn -= dt;
+      if (this.scratchIn <= 0) {
+        this.scratchIn = SCRABBLE_GAP + Math.random() * SCRABBLE_JITTER;
+        _v.copy(this.eater.position);
+        _v.y += 0.1;
+        this.track(ctx.audio.play('sfx.2_7.step', { position: _v, volume: this.n.scrabbleVolume * (0.6 + 0.4 * Math.random()), refDistance: 3 }), 0.05);
+      }
+    }
+    // her coat caught: her stride checked, then free
+    if (this.tearT >= 0) {
+      this.tearT -= dt;
+      ctx.input.moveScale = this.tearT > 0 && this.phase === 'run' ? this.n.tearSlow : 1;
+      if (this.tearT <= 0) this.tearT = -1;
     }
   }
 
@@ -1776,7 +1903,7 @@ export default class TheChase extends BaseScene {
       const rate = THREE.MathUtils.degToRad(this.n.teethSpin) * k;
       for (let i = 0; i < this.teeth.length; i++) this.teeth[i].rotateY(rate * dt * (1 + i * 0.45) * (i % 2 ? -1 : 1));
       if (this.mawScreen) this.screenGain(this.mawScreen, 0.9 * k, dt);
-      setFigureGlow(this.eater, 0.6 * k);
+      setFigureGlow(this.eater, Math.max(LOOM_GLOW, 0.6 * k));
       if (this.stoop) {
         // deep in the throat, behind the teeth: it lights what is in front of the maw (her), not the
         // rim and the teeth's faces (lit from the front they washed out to a pale oval)
@@ -1869,6 +1996,7 @@ export default class TheChase extends BaseScene {
     const g = this.gait;
     if (g?.active && this.eater.visible) {
       if (this.phase !== 'reveal') this.eater.rotation.y = THREE.MathUtils.degToRad(this.eaterYaw);
+      this.eater.rotation.z = this.phase === 'run' ? this.lungeRoll : 0;
       ctx.player.camera.getWorldPosition(_eye);
       g.pose(_eye, this.lastDt);
       this.placeOwnLight(ctx);
@@ -1893,26 +2021,57 @@ export default class TheChase extends BaseScene {
   }
 
   /**
-   * Its own light, out in front of its chest (lower on all fours: the chest bone's height), its
-   * static's spill on the road under it and the wet road's streak of it toward the eye. After the
-   * pose; allocation-free.
+   * Its own light, out of the seam in its head (in front of the head bone, at its height: lower
+   * on all fours), its pool on the road under its head and the wet road's streak of it toward the
+   * eye. After the pose; allocation-free.
    */
   private placeOwnLight(ctx: GameContext): void {
     const on = this.lightOnEater && this.eater.visible;
     const e = this.eater.position;
     const yaw = this.eater.rotation.y;
     if (on && this.beacon) {
-      if (this.chest) this.chest.getWorldPosition(_v);
-      else _v.set(e.x, e.y + 1.4, e.z);
-      this.beacon.position.set(_v.x + Math.sin(yaw) * EATER_LIGHT_OUT, e.y + EATER_LIGHT_LOW, _v.z + Math.cos(yaw) * EATER_LIGHT_OUT);
+      if (this.head) this.head.getWorldPosition(_v);
+      else _v.set(e.x, e.y + 2, e.z);
+      // out of its seam, turned part way to the eye that sees it (so flying past her or turned away
+      // the side of it she sees is still lit: never a flat black shape)
+      ctx.activeCamera.getWorldPosition(_eye);
+      let ox = Math.sin(yaw);
+      let oz = Math.cos(yaw);
+      {
+        const ex = _eye.x - _v.x;
+        const ez = _eye.z - _v.z;
+        const el = Math.hypot(ex, ez) || 1;
+        ox += (ex / el) * EATER_LIGHT_EYE;
+        oz += (ez / el) * EATER_LIGHT_EYE;
+        const ol = Math.hypot(ox, oz) || 1;
+        ox /= ol;
+        oz /= ol;
+      }
+      let lx = _v.x + ox * EATER_LIGHT_OUT;
+      let ly = _v.y + EATER_LIGHT_UP;
+      let lz = _v.z + oz * EATER_LIGHT_OUT;
+      // down on the road: toward the eye that sees it, so the side of it she sees is lit (and the face it hit behind it)
+      const dg = this.downGlow;
+      if (dg > 0.001) {
+        ctx.activeCamera.getWorldPosition(_eye);
+        const ex = _eye.x - e.x;
+        const ez = _eye.z - e.z;
+        const el = Math.hypot(ex, ez) || 1;
+        lx += (e.x + (ex / el) * DOWN_LIGHT_OUT - lx) * dg;
+        ly += (e.y + DOWN_LIGHT_UP - ly) * dg;
+        lz += (e.z + (ez / el) * DOWN_LIGHT_OUT - lz) * dg;
+      }
+      this.beacon.position.set(lx, ly, lz);
     }
-    const k = this.staticK;
-    // its static's spill and reflection: from the reveal (under the lamp) to the grab
+    const k = this.seamK;
+    // its light's pool (under its head) and reflection: from the reveal (under the lamp) to the grab
     const glow = this.eater.visible && (this.lightOnEater || this.phase === 'reveal');
     if (this.pool && this.poolMat) {
       this.pool.visible = glow;
       if (glow) {
-        this.pool.position.set(e.x + Math.sin(yaw) * 0.6, e.y + 0.03, e.z + Math.cos(yaw) * 0.6);
+        const hx = this.head ? _v.x : e.x;
+        const hz = this.head ? _v.z : e.z;
+        this.pool.position.set(hx + Math.sin(yaw) * 0.6, e.y + 0.03, hz + Math.cos(yaw) * 0.6);
         this.poolMat.opacity = this.n.eaterPool * k;
       }
     }
@@ -1953,7 +2112,8 @@ const TUNING: [string, number][] = [
   ['revealFlicker', 1.9], ['revealPop', 2.7], ['revealLight', 2.4], ['revealLightReach', 7], ['revealShriek', 0.45], ['revealNear', 4],
   ['shriekCooldown', 9], ['shriekVolume', 1], ['gaitStand', 0.4], ['gaitGallopFrom', 3.4], ['gaitGallopTo', 2.9], ['gaitBlend', 0.22],
   ['stepVolume', 1.1], ['breathVolume', 0.7], ['headTrack', 16], ['headMaxDeg', 70], ['lampKill', 3.6], ['lampDie', 0.8], ['lampVolume', 0.8],
-  ['swipeVolume', 0.9], ['scrapeVolume', 1], ['missJolt', 0.45], ['missKickDeg', 5], ['heartFar', 16], ['heartNear', 3], ['heartRateLow', 1.7],
+  ['swipeVolume', 0.9], ['scrapeVolume', 1], ['missJolt', 0.12], ['missKickDeg', 14], ['lungeFlare', 1.5], ['lungeDownGlow', 1.2],
+  ['slamVolume', 1], ['skidVolume', 0.9], ['ripVolume', 1], ['scrabbleVolume', 0.45], ['tearHold', 0.3], ['tearSlow', 0.55], ['heartFar', 16], ['heartNear', 3], ['heartRateLow', 1.7],
   ['heartRateHigh', 2.9], ['heartVolume', 0.9], ['barrierReach', 1.7], ['toppleSeconds', 0.55], ['fenceSeconds', 0.7], ['breakVolume', 1],
   ['eaterLight', 1.8], ['eaterLightReach', 8], ['eaterGlow', 0.5], ['eaterPool', 0.12], ['eaterStreak', 0.2], ['mawGape', 1.6],
   ['menaceTeethSpin', 90], ['clickVolume', 0.9],

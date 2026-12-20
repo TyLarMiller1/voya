@@ -16,6 +16,7 @@ import { DAMPENER_ASSETS, STEALTH_ASSETS } from '../stealth/StealthSystem';
 import { CHASE_ASSETS } from '../chase/ChaseSystem';
 import { ScreenBreath } from '../chase/screenBreath';
 import { Takes } from './flat/cast';
+import { bareEater } from './shared/eaterBare';
 
 /**
  * Test room for every system, dressed as a flooded tenement basement.
@@ -602,6 +603,7 @@ export default class TestRoom extends BaseScene {
     // the eater (SK_SoulEater), shown while the chase runs; ChaseSystem places and turns it
     const ch = this.addModel('model.soul_eater', [0, 0, 0], 0, { name: 'test_chaser' });
     ch.visible = false;
+    bareEater(ch);
     ch.traverse((o) => { if ((o as THREE.Mesh).isMesh) o.frustumCulled = false; });
     this.chaser = ch;
     this.chaserTakes = new Takes(ch);
@@ -1017,6 +1019,7 @@ export default class TestRoom extends BaseScene {
     setFigureGlow(this.glassFigure, 0.6);
     // the unfold demo's eater (SK_SoulEater): hidden until the scare puts it behind her
     this.eater = this.addModel('model.soul_eater', [0, 0, 0], 0, { name: 'test_eater' });
+    bareEater(this.eater);
     this.eater.visible = false;
     // bounds taken in the folded pose would cull the risen body: never culled (2.6 does the same)
     this.eater.traverse((o) => { if ((o as THREE.Mesh).isMesh) o.frustumCulled = false; });

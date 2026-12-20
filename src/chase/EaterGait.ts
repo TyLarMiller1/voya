@@ -1,5 +1,6 @@
 import * as THREE from 'three';
-import { EATER_GAIT, GAIT_DEFAULTS, GaitState, type GaitTuning } from './gaitLogic';
+import { EATER_GAIT, GAIT_DEFAULTS, GaitState, LUNGE_TAKES, type GaitTuning } from './gaitLogic';
+import type { LungePhase } from './lungeLogic';
 import { GAPE_AT, MENACE_DEFAULTS, MenaceState, type MenaceTuning } from './menaceLogic';
 
 /** The eater's takes (art/build_soul_eater.py). */
@@ -9,7 +10,13 @@ export const EATER_TAKES = {
   gallop: 'A_SoulEater_Gallop',
   swipe: 'A_SoulEater_Swipe',
   shriek: 'A_SoulEater_Shriek',
+  pounce: 'A_SoulEater_Pounce',
+  scrabble: 'A_SoulEater_Scrabble',
+  rise: 'A_SoulEater_Rise',
 } as const;
+
+/** The lunge takes' cross-fade (s): quick, a body thrown about. */
+const LUNGE_BLEND = 0.06;
 
 const _q = new THREE.Quaternion();
 const _qp = new THREE.Quaternion();
@@ -46,11 +53,14 @@ interface Rest {
  * both come out right.
  *
  * `sense(lost, dist)` then `step(dt, speed)` each frame before the mixer's update; `pose()` after it (the head);
- * `swipe()` / `shriek()` lay the one-shots over it; `release()` hands the mixer back (the Takes
+ * `swipe()` / `shriek()` lay the one-shots over it; `lunge(phase, t, ...)` hands the body to the
+ * lunge's takes (A_SoulEater_Pounce over the gather and the leap, A_SoulEater_Scrabble on the road,
+ * A_SoulEater_Rise), cross-faded in LUNGE_BLEND s, the locomotion under them weighted down; `release()` hands the mixer back (the Takes
  * play the ending's takes from there). Allocation-free per frame.
  *
  * Unreal: the eater's AnimBP (a locomotion blend space by speed with play rate = speed / stride,
- * the swipe and shriek montages in slots, the head a Look At node on `head`), see gaitLogic.ts.
+ * the swipe and shriek montages in slots, the lunge a state machine (Pounce, Scrabble, Rise) off
+ * the lunge task's phase, the head a Look At node on `head`), see gaitLogic.ts.
  */
 export class EaterGait {
   readonly state = new GaitState();
@@ -60,6 +70,21 @@ export class EaterGait {
   private gallop: THREE.AnimationAction | null = null;
   private swipeA: THREE.AnimationAction | null = null;
   private shriekA: THREE.AnimationAction | null = null;
+  private pounceA: THREE.AnimationAction | null = null;
+  private scrabbleA: THREE.AnimationAction | null = null;
+  private riseA: THREE.AnimationAction | null = null;
+  /** The lunge's takes: their eased weights and times, and what the body is doing (lunge()). */
+  private wPounce = 0;
+  private wScrabble = 0;
+  private wRise = 0;
+  private tPounce = 0;
+  private tScrabble = 0;
+  private tRise = 0;
+  private lPhase: LungePhase = 'none';
+  private lT = 0;
+  private lGather = 0.16;
+  private lAir = 0.65;
+  private lRise = 0.55;
   private head: THREE.Object3D | null = null;
   /** The head's forward in its own frame (its bind pose's facing, the model's +Z). */
   private readonly headFwd = new THREE.Vector3(0, 0, 1);
@@ -101,6 +126,9 @@ export class EaterGait {
     this.gallop = find(EATER_TAKES.gallop);
     this.swipeA = find(EATER_TAKES.swipe);
     this.shriekA = find(EATER_TAKES.shriek);
+    this.pounceA = find(EATER_TAKES.pounce);
+    this.scrabbleA = find(EATER_TAKES.scrabble);
+    this.riseA = find(EATER_TAKES.rise);
     this.head = root.getObjectByName('head') ?? null;
     const rest = (b: THREE.Object3D): Rest => ({ bone: b, pos: b.position.clone(), scale: b.scale.clone(), quat: b.quaternion.clone() });
     if (this.head) this.neck = rest(this.head);
@@ -137,7 +165,7 @@ export class EaterGait {
     this.root.scale.setScalar(sc);
     const T = this.tuning;
     this.stepTuning = { standBelow: T.standBelow / sc, gallopFrom: T.gallopFrom / sc, gallopTo: T.gallopTo / sc, blend: T.blend };
-    const acts = [this.idle, this.run, this.gallop, this.swipeA, this.shriekA];
+    const acts = [this.idle, this.run, this.gallop, this.swipeA, this.shriekA, this.pounceA, this.scrabbleA, this.riseA];
     for (let i = 0; i < acts.length; i++) {
       const a = acts[i];
       if (!a) continue;
@@ -148,6 +176,8 @@ export class EaterGait {
       a.setEffectiveWeight(0);
       a.play();
     }
+    this.wPounce = this.wScrabble = this.wRise = 0;
+    this.lPhase = 'none';
     this.active = true;
     this.apply(0);
   }
@@ -159,7 +189,7 @@ export class EaterGait {
     this.fresh = false;
     this.restBones();
     this.root.scale.setScalar(1);
-    const acts = [this.idle, this.run, this.gallop, this.swipeA, this.shriekA];
+    const acts = [this.idle, this.run, this.gallop, this.swipeA, this.shriekA, this.pounceA, this.scrabbleA, this.riseA];
     for (let i = 0; i < acts.length; i++) {
       const a = acts[i];
       if (!a) continue;
@@ -195,35 +225,91 @@ export class EaterGait {
     this.state.shriek();
   }
 
+  /**
+   * What its lunge's body is doing this frame (ChaseMind's LungeBody: its phase, seconds into it,
+   * and the gather, air and rise lengths, s): the pounce over the gather and the leap, the
+   * scrabble on the road (slid, slammed, down), the rise. Call before step().
+   */
+  lunge(phase: LungePhase, t: number, gather: number, air: number, rise: number): void {
+    this.lPhase = phase;
+    this.lT = t;
+    this.lGather = gather > 0 ? gather : 0.16;
+    this.lAir = air > 0 ? air : 0.65;
+    this.lRise = rise > 0 ? rise : 0.55;
+  }
+
+  /** The lunge's takes carry most of the body (its footfalls are its own then: none). */
+  get lunging(): boolean {
+    return this.wPounce + this.wScrabble + this.wRise > 0.5;
+  }
+
   /** Advance the gait at ground speed `speed` (m/s) and set the actions' times and weights (call before the mixer's update). */
   step(dt: number, speed: number): void {
     if (!this.active) return;
     // a size up: its stride is longer by its scale, so the phase follows speed / scale (no skating)
     const sc = this.menaceTuning.scale > 0 ? this.menaceTuning.scale : 1;
     this.state.step(dt, speed / sc, this.stepTuning);
+    this.stepLunge(dt);
+    if (this.lunging) this.state.falls = 0;
     this.menace.step(dt, speed, this.lost, this.dist, this.menaceTuning);
     this.restBones();
     this.fresh = true;
     this.apply(dt);
   }
 
+  /** The lunge takes' weights eased toward the body's phase, and their times on its clock. */
+  private stepLunge(dt: number): void {
+    const L = LUNGE_TAKES;
+    const p = this.lPhase;
+    const air = p === 'gather' || p === 'air';
+    const ground = p === 'slide' || p === 'slam' || p === 'down';
+    const rise = p === 'rise';
+    if (p === 'gather') this.tPounce = Math.min(1, this.lT / this.lGather) * L.pounceGather;
+    else if (p === 'air') this.tPounce = L.pounceGather + Math.min(1, this.lT / this.lAir) * (L.pounceSeconds - L.pounceGather);
+    // clawing at the road: faster while it still slides
+    if (ground) this.tScrabble = (this.tScrabble + dt * (p === 'slide' ? 1.5 : 1)) % L.scrabbleSeconds;
+    if (rise) this.tRise = Math.min(1, this.lT / this.lRise) * L.riseSeconds;
+    const k = dt > 0 ? 1 - Math.exp(-dt / LUNGE_BLEND) : 0;
+    this.wPounce += ((air ? 1 : 0) - this.wPounce) * k;
+    this.wScrabble += ((ground ? 1 : 0) - this.wScrabble) * k;
+    this.wRise += ((rise ? 1 : 0) - this.wRise) * k;
+    // a lunge's first frame: the pounce at once (it gathers from where it runs, no fade from nothing)
+    if (air && this.wPounce < 0.5 && this.wScrabble + this.wRise < 0.05) this.wPounce = Math.max(this.wPounce, 0.5);
+  }
+
   private apply(dt: number): void {
     const g = this.state;
+    let lw = this.pounceA || this.scrabbleA || this.riseA ? this.wPounce + this.wScrabble + this.wRise : 0;
+    if (lw > 1) lw = 1;
+    const loco = 1 - lw;
+    const norm = lw > 0 ? lw / (this.wPounce + this.wScrabble + this.wRise) : 0;
+    if (this.pounceA) {
+      this.pounceA.time = Math.min(this.tPounce, LUNGE_TAKES.pounceSeconds - 0.001);
+      this.pounceA.setEffectiveWeight(this.wPounce * norm);
+    }
+    if (this.scrabbleA) {
+      this.scrabbleA.time = this.tScrabble;
+      this.scrabbleA.setEffectiveWeight(this.wScrabble * norm);
+    }
+    if (this.riseA) {
+      this.riseA.time = Math.min(this.tRise, LUNGE_TAKES.riseSeconds - 0.001);
+      this.riseA.setEffectiveWeight(this.wRise * norm);
+    }
     if (this.idle) {
       this.idle.time = (this.idle.time + dt) % Math.max(0.01, this.idle.getClip().duration);
-      this.idle.setEffectiveWeight(g.wIdle);
+      this.idle.setEffectiveWeight(g.wIdle * loco);
     }
     if (this.run) {
       this.run.time = g.runTime;
-      this.run.setEffectiveWeight(g.wRun);
+      this.run.setEffectiveWeight(g.wRun * loco);
     }
     if (this.gallop) {
       this.gallop.time = g.gallopTime;
-      this.gallop.setEffectiveWeight(g.wGallop);
+      this.gallop.setEffectiveWeight(g.wGallop * loco);
     }
     if (this.swipeA) {
       this.swipeA.time = g.swipeT >= 0 ? Math.min(g.swipeT, EATER_GAIT.swipeSeconds - 0.001) : 0;
-      this.swipeA.setEffectiveWeight(g.wSwipe);
+      this.swipeA.setEffectiveWeight(g.wSwipe * loco);
     }
     if (this.shriekA) {
       // shrieking: the take; else held at its open pose by the gape (the seam ajar on its light)

@@ -15,8 +15,8 @@
  *    ankle tracks at export: `runFalls`, `gallopFalls`), counted as the phase crosses them, from
  *    whichever gait carries more than half the weight; the scene plays a step on each.
  *  - The swipe (`A_SoulEater_Swipe`, one shot, `swipeSeconds`): laid over the locomotion at full
- *    weight, eased in and out; its strike at `swipeStrike` s lines up with ChaseMind's
- *    `chaseLungeStrike` (the miss).
+ *    weight, eased in and out; its strike at `swipeStrike` s (no longer used by 2.7's lunge,
+ *    which is a body of its own: EaterGait.lunge and the LUNGE_TAKES).
  *  - The shriek (`A_SoulEater_Shriek`, `shriekSeconds`): only the head's petal bones are keyed,
  *    so it plays over anything (the seam splits mid-stride and closes).
  *
@@ -44,6 +44,9 @@ export const EATER_GAIT = {
   gallopFalls: [0.0, 0.09, 0.43, 0.55] as readonly number[],
   gallopFallWeight: [1, 1, 0.7, 0.7] as readonly number[],
 };
+
+/** The lunge takes' lengths (s; art/build_soul_eater.py POUNCE_GATHER, POUNCE_SECONDS, SCRABBLE_SECONDS, RISE_SECONDS): cut to LungeBody's default clock. */
+export const LUNGE_TAKES = { pounceGather: 0.16, pounceSeconds: 0.86, scrabbleSeconds: 0.48, riseSeconds: 0.55 };
 
 /** The design numbers (scenes.json tuning, read by the scene). */
 export interface GaitTuning {
