@@ -108,7 +108,7 @@ export function surfaceOf(box: { name?: string; seeThrough?: boolean } | null): 
  * catch while its body is down; at most `chaseLungeMax` a run, `chaseLungeCooldown` from getting
  * up to the next: the scene plays the pounce, the crash, the skid, the tear. A start with `surge` (2.7's reveal) comes at `max` for `chaseSurge` s while further than
  * `chaseSurgeGap` behind her. Within `catchDistance` she is caught (`chase:caught`): her
- * feet held, the static surges ("[Static roars. It has her]"), `chaseCaughtHold` s later the
+ * feet held, the static surges ("[A shriek. Static roars]"), `chaseCaughtHold` s later the
  * picture fades to black over `chaseFadeOut` and she restarts at the last save if it is this
  * scene's (save.restore through scenes.request, as stealth's spotted does), else at the chase's
  * `restart` spawn. Past `scriptedAt` m along the path the catch is the scene's: `chase:scripted`,

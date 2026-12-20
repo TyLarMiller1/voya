@@ -2,6 +2,7 @@ import './hud.css';
 import type { Settings } from '../core/Settings';
 import type { CaptionPriority, SubtitleConfig, UiText } from '../data/schema';
 import { loadPixelFont } from './pixelFont';
+import { HushState, type HushMode } from './hushLogic';
 import { CaptionStack, type SubEntry, type SubKind } from './captionStack';
 import { controlKeys, type ControlSource } from './keyLabel';
 
@@ -229,6 +230,8 @@ export class Hud {
   private msgFrom = '';
   /** A framed close-up owns the frame (setFramed): the objective line steps aside. */
   private framed = false;
+  /** The dread hush (setHush; rules in hushLogic.ts): owners holding it, and what it hides. */
+  private hush = new HushState();
   /** Subtitles and captions on screen and what gives way when the band is full (see CaptionStack). */
   private subs = new CaptionStack<HTMLElement>((e) => {
     e.payload.remove();
@@ -733,6 +736,7 @@ export class Hud {
    * call timer freeze with the game instead of running out behind the menu.
    */
   update(dt: number): void {
+    if (this.hush.update(dt)) this.applyHush();
     this.subs.update(dt);
     if (this.promptDirty) this.placePrompt();
     if (this.cardLeft >= 0) {
@@ -991,6 +995,8 @@ export class Hud {
     const text = def.text ? `<div class="ht">${formatLine(def.text)}</div>` : '';
     this.hintEl.innerHTML = keys + text;
     this.hintEl.classList.toggle('pad', pad);
+    // an essential hint (one she needs to live through the moment) stays up through a dread hush
+    this.hintEl.classList.toggle('essential', !!def.essential);
   }
 
   /**
@@ -1262,6 +1268,46 @@ export class Hud {
   setFramed(on: boolean): void {
     this.framed = !!on;
     this.root.classList.toggle('framed', this.framed);
+  }
+
+  /**
+   * The dread hush (hushLogic.ts): while any owner holds it (`mode` 'full', the default) the
+   * objective line and every hint not marked `essential` in ui.json fade out over HUSH_FADE s
+   * (hud.css `#hud.hush`: an opacity fade, kept under REDUCE FLASHING and reduced motion) and
+   * at most one sound caption is up (CaptionStack.setSingle); 'total' fades the essential hints
+   * too (a moment she cannot act in); 'captions' holds only the one-caption rule. The objective stays set: when the last owner lets go it fades back if
+   * the OBJECTIVE ON SCREEN setting has it up. The interaction prompt, the skip hint, the
+   * phone panel and the dampener meter stay (she acts on them). `after`: see HushState.set.
+   * Driven by HushDirector (scares, lunges, the chase) and by scenes (`BaseScene.hushHud`);
+   * cleared on scene exit (clearHush).
+   */
+  setHush(owner: string, on: boolean, opts: { mode?: HushMode; after?: number } = {}): void {
+    if (this.hush.set(owner, on, opts)) this.applyHush();
+  }
+
+  /** Let go of every hush (scene exit, QUIT TO TITLE). */
+  clearHush(): void {
+    if (this.hush.clear()) this.applyHush();
+  }
+
+  /** True while the full hush holds the objective line and hints off; `hushOwners` names who (tests and tools). */
+  get hushed(): boolean {
+    return this.hush.full;
+  }
+
+  /** True while the total hush holds every hint off, essential ones too (tests and tools). */
+  get hushedAll(): boolean {
+    return this.hush.total;
+  }
+
+  get hushOwners(): string[] {
+    return this.hush.owners;
+  }
+
+  private applyHush(): void {
+    this.root.classList.toggle('hush', this.hush.full);
+    this.root.classList.toggle('hush-all', this.hush.total);
+    this.subs.setSingle(this.hush.captions);
   }
 
   /** True while a framed close-up holds the objective line off (setFramed). */

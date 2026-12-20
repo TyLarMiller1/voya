@@ -87,7 +87,7 @@ let LOCKED_OSD_SECONDS = 1.8;
  * lock and her hands run over all three on their own, top down from the one she touched, each a
  * quicker take (A_LeahArms_* started RECHECK_FROM s in), RECHECK_STEP s apart, softer and a
  * little higher (RECHECK_VOL, RECHECK_RATE) than the first round's deliberate tries, under one
- * caption ("[Bolt, lock, chain. Still locked.]", sfx.apt.locks.recheck). Her compulsion, not
+ * caption ("[Bolt, lock, chain: clunk, rattle, rattle]", sfx.apt.locks.recheck). Her compulsion, not
  * the player's chore. RECHECK_SETTLE: the beat after the last touch before the objective moves.
  */
 let RECHECK_FROM = 0.3;
@@ -557,7 +557,7 @@ export default class StayBright extends BaseScene {
   /**
    * Round two: one press re-checks all three, from the one she touched, in quick
    * clipped takes (RECHECK_FROM s in, RECHECK_STEP apart), each lock's own sound softer and a
-   * little higher, under one caption ("[Bolt, lock, chain. Still locked.]"). The compulsion
+   * little higher, under one caption ("[Bolt, lock, chain: clunk, rattle, rattle]"). The compulsion
    * reads in the rhythm, not in three more chores.
    */
   private async recheck(ctx: GameContext, first: Lock): Promise<void> {

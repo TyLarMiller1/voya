@@ -90,7 +90,7 @@
       "priority": "info"
     },
     "sfx.p1.stairwell": {
-      "text": "[Something on the stairwell. Slow and wet.]",
+      "text": "[Slow, wet footsteps on the stairs]",
       "seconds": 4,
       "priority": "threat"
     },
@@ -106,17 +106,17 @@
       "priority": "ambience"
     },
     "sfx.p1.tv.dead": {
-      "text": "[The TV dies]",
+      "text": "[The TV's hiss cuts out]",
       "seconds": 2.5,
       "priority": "info"
     },
     "sfx.p1.flicker": {
-      "text": "[Every TV stutters at once]",
+      "text": "[Every set's static stutters]",
       "seconds": 2.5,
       "priority": "threat"
     },
     "sfx.p1.silence": {
-      "text": "[His static cuts out. Silence.]",
+      "text": "[His static cuts out. Silence]",
       "seconds": 3.5,
       "priority": "threat"
     },
@@ -138,22 +138,22 @@
       "priority": "threat"
     },
     "sfx.p1.father.cry": {
-      "text": "[Her father cries out. It is cut off.]",
+      "text": "[Her father cries out, cut short]",
       "seconds": 2.5,
       "priority": "threat"
     },
     "sfx.p1.struggle": {
-      "text": "[A struggle in the hall]",
+      "text": "[Thuds and scuffling in the hall]",
       "seconds": 3,
       "priority": "threat"
     },
     "sfx.p1.nails": {
-      "text": "[Fingernails drag down the door frame]",
+      "text": "[Nails scrape down wood]",
       "seconds": 2,
       "priority": "threat"
     },
     "sfx.p1.drag": {
-      "text": "[Something is dragged away over the boards]",
+      "text": "[Dragging over the floorboards]",
       "seconds": 3,
       "priority": "threat"
     },
@@ -163,53 +163,53 @@
       "priority": "threat"
     },
     "sfx.p1.fall": {
-      "text": "[She falls]",
+      "text": "[A heavy thud]",
       "seconds": 2,
       "priority": "threat"
     },
     "sfx.p1.breath": {
-      "text": "[Leah breathes through her fingers]",
+      "text": "[Leah's muffled breathing]",
       "seconds": 3,
       "oncePerScene": true,
       "priority": "info"
     },
     "sfx.p1.step": {
-      "text": "[Slow, wet footsteps]",
+      "text": "[Slow, wet footsteps on the stairs]",
       "seconds": 3,
       "priority": "threat"
     },
     "sfx.p1.door_try": {
-      "text": "[The front door is tried. The chain catches.]",
+      "text": "[The door handle jiggles. A chain clanks]",
       "seconds": 3.5,
       "priority": "threat"
     },
     "sfx.p1.scrape": {
-      "text": "[The barricade scrapes over the boards]",
+      "text": "[Furniture scrapes over the boards]",
       "seconds": 2.5,
       "priority": "threat"
     },
     "sfx.p1.blow": {
-      "text": "[Something pounds on the front door]",
+      "text": "[Pounding on the front door]",
       "seconds": 2.5,
       "priority": "threat"
     },
     "sfx.p1.room_blow": {
-      "text": "[Something slams against her bedroom door]",
+      "text": "[A heavy blow on her door]",
       "seconds": 2.5,
       "priority": "threat"
     },
     "sfx.p1.burst": {
-      "text": "[BANG: the door bursts in]",
+      "text": "[BANG. Wood splinters]",
       "seconds": 2.5,
       "priority": "threat"
     },
     "sfx.p1.static_burst": {
-      "text": "[Static roars]",
+      "text": "[A roar of static]",
       "seconds": 2,
       "priority": "threat"
     },
     "sfx.p1.chain": {
-      "text": "[The front door rattles on its chain]",
+      "text": "[A door chain rattles]",
       "seconds": 2,
       "priority": "threat"
     },
@@ -219,22 +219,22 @@
       "priority": "threat"
     },
     "sfx.p1.gutter": {
-      "text": "[A candle gutters out]",
+      "text": "[A candle hisses out]",
       "seconds": 2,
       "priority": "info"
     },
     "sfx.p1.leaf": {
-      "text": "[The closet door creaks open]",
+      "text": "[The closet door creaks]",
       "seconds": 2.5,
       "priority": "threat"
     },
     "sfx.p1.crt_knob": {
-      "text": "[She turns the set up. The static swells.]",
+      "text": "[A knob clicks. The static swells]",
       "seconds": 2.5,
       "priority": "info"
     },
     "sfx.p1.barricade": {
-      "text": "[The barricade creaks. It holds.]",
+      "text": "[The barricade creaks]",
       "seconds": 2.5,
       "priority": "info"
     },
@@ -245,7 +245,7 @@
       "priority": "info"
     },
     "sfx.p2.door": {
-      "text": "[The closet door opens]",
+      "text": "[The closet door creaks]",
       "seconds": 2,
       "priority": "info"
     },
@@ -266,7 +266,7 @@
     "sfx.1_4.june_screen": { "text": "[June's screen hisses louder as you get close]", "seconds": 4, "oncePerScene": true, "priority": "info" },
     "sfx.1_4.plates": { "text": "[Plates clink]", "seconds": 2, "priority": "info" },
     "sfx.1_4.squash": { "text": "[The squash bottle thunks down]", "seconds": 2, "priority": "info" },
-    "sfx.1_4.fridge": { "text": "[The fridge door unsticks]", "seconds": 2, "priority": "info" },
+    "sfx.1_4.fridge": { "text": "[The fridge door pops open]", "seconds": 2, "priority": "info" },
     "sfx.1_4.door": { "text": "[The back door opens]", "seconds": 2, "priority": "info" },
     "sfx.1_4.front_door": { "text": "[The front door shuts]", "seconds": 2, "priority": "info" },
     "sfx.1_4.count": { "text": "[Leah counts under her breath]", "seconds": 3, "priority": "info" },
@@ -274,26 +274,26 @@
     "sfx.apt.fridge": { "text": "[The fridge hums]", "seconds": 2.5, "priority": "ambience", "oncePerScene": true },
     "amb.apt.tv.bed": { "text": "[The broadcast drones on]", "seconds": 3, "priority": "ambience" },
     "sfx.apt.floor.creak": { "text": "[A floorboard creaks]", "seconds": 1.6, "cooldown": 75, "priority": "ambience" },
-    "sfx.apt.lock.bolt": { "text": "[The deadbolt holds]", "seconds": 1.6 },
+    "sfx.apt.lock.bolt": { "text": "[The deadbolt clunks]", "seconds": 1.6 },
     "sfx.apt.lock.knob": { "text": "[The lock rattles. Locked.]", "seconds": 1.6 },
     "sfx.apt.lock.chain": { "text": "[The chain rattles in its track]", "seconds": 1.6 },
-    "sfx.apt.lock.unlock": { "text": "[Locks turn back]", "seconds": 1.6 },
+    "sfx.apt.lock.unlock": { "text": "[Locks click back]", "seconds": 1.6 },
     "sfx.apt.door.open": { "text": "[The door creaks open]", "seconds": 2 },
     "sfx.apt.suit.take": { "text": "[Suit straps buckle]", "seconds": 1.8 },
-    "sfx.apt.tv.blip": { "text": "[MUTE. The TV falls silent]", "seconds": 1.4 },
+    "sfx.apt.tv.blip": { "text": "[A beep. The TV goes quiet]", "seconds": 1.4 },
     "sfx.apt.tv.power": { "text": "[Click. POWER LOCKED]", "seconds": 1.1, "priority": "info" },
     "sfx.1_3.sirens": { "text": "[Curfew sirens wail across the city]", "seconds": 3.5, "oncePerScene": true, "priority": "info" },
-    "sfx.1_3.windows": { "text": "[Windows go dark along the street]", "seconds": 3, "oncePerScene": true, "priority": "ambience" },
+    "sfx.1_3.windows": { "text": "[Blinds clatter down along the street]", "seconds": 3, "oncePerScene": true, "priority": "ambience" },
     "sfx.1_3.keys": { "text": "[Her key turns in the lock]", "seconds": 2, "priority": "info" },
     "sfx.1_3.door_open": { "text": "[The street door opens]", "seconds": 2, "priority": "info" },
     "sfx.1_3.alley_static": { "text": "[Static down the alley, a little off-key]", "seconds": 3, "oncePerScene": true, "priority": "threat" },
     "sfx.1_3.nothing":{ "text": "[Sirens, far off]", "seconds": 3, "oncePerScene": true, "priority": "info" },
     "sfx.1_3.figure_near": { "text": "[Its static, close. Off-key]", "seconds": 2.5, "priority": "threat" },
     "sfx.1_3.harlow_static": { "text": "[Static, back up the street. Off-key]", "seconds": 3, "oncePerScene": true, "priority": "threat" },
-    "sfx.1_3.suit_shift": { "text": "[Her suit's static climbs. Nothing there]", "seconds": 3, "oncePerScene": true, "priority": "info" },
+    "sfx.1_3.suit_shift": { "text": "[Her suit's static climbs]", "seconds": 3, "oncePerScene": true, "priority": "info" },
     "sfx.1_3.far_door": { "text": "[A door slams, somewhere down the block]", "seconds": 2.6, "oncePerScene": true, "priority": "ambience" },
-    "sfx.apt.locks.recheck": { "text": "[Bolt, lock, chain. Still locked.]", "seconds": 2.4 },
-    "sfx.apt.kettle.on": { "text": "[Click. The kettle starts to heat]", "seconds": 1.8 },
+    "sfx.apt.locks.recheck": { "text": "[Bolt, lock, chain: clunk, rattle, rattle]", "seconds": 2.4 },
+    "sfx.apt.kettle.on": { "text": "[Click. The kettle starts to hiss]", "seconds": 1.8 },
     "sfx.apt.kettle.boil": { "text": "[The kettle boils. Click.]", "seconds": 2.2 },
     "sfx.apt.tea.pour": { "text": "[Tea pours into the mug]", "seconds": 2 },
     "amb.apt.suit.standby": { "text": "[The suit hisses on its charger]", "seconds": 2.5, "priority": "ambience", "oncePerScene": true },
@@ -301,20 +301,20 @@
     "sfx.shop.bell": { "text": "[The shop bell jangles]", "seconds": 2, "priority": "info" },
     "sfx.shop.counter_bell": { "text": "[Ding]", "seconds": 1.5, "priority": "info" },
     "sfx.shop.slide": { "text": "[Plastic scrapes across the counter]", "seconds": 2, "priority": "info" },
-    "sfx.shop.radio_off": { "text": "[Okoye clicks the radio off]", "seconds": 2.5, "priority": "info" },
+    "sfx.shop.radio_off": { "text": "[Click. The radio cuts off]", "seconds": 2.5, "priority": "info" },
     "sfx.tuning.static": { "text": "[Static hisses from the scope]", "seconds": 2.5, "priority": "info" },
     "sfx.tuning.lock": { "text": "[The hum steadies]", "seconds": 2.5, "priority": "info" },
     "sfx.suit.warn": { "text": "[Static crackles on the bench]", "seconds": 1.6, "priority": "info" },
-    "sfx.suit.burst": { "text": "[The suit's screen bursts into static]", "seconds": 2.5, "priority": "threat" },
+    "sfx.suit.burst": { "text": "[A burst of static from the suit]", "seconds": 2.5, "priority": "threat" },
     "sfx.apt.knock": { "text": "[Three slow knocks at the door]", "seconds": 4, "priority": "threat" },
-    "sfx.apt.plug.yank": { "text": "[She yanks the plug out of the wall]", "seconds": 2.2, "priority": "info" },
+    "sfx.apt.plug.yank": { "text": "[A plug rips from the socket]", "seconds": 2.2, "priority": "info" },
     "sfx.apt.suit.wake": { "text": "[Her suit crackles on its hook]", "seconds": 2, "priority": "threat" },
-    "sfx.apt.suit.burst": { "text": "[Her suit switches itself on]", "seconds": 2.5, "priority": "threat" },
+    "sfx.apt.suit.burst": { "text": "[Her suit crackles on, loud]", "seconds": 2.5, "priority": "threat" },
     "sfx.apt.suit.static": { "text": "[Static fills the room]", "seconds": 3, "priority": "threat" },
-    "sfx.apt.suit.dead": { "text": "[The static dies]", "seconds": 2.2, "priority": "info" },
+    "sfx.apt.suit.dead": { "text": "[The static cuts out]", "seconds": 2.2, "priority": "info" },
     "sfx.apt.landing.buzz": { "text": "[The hallway light buzzes]", "seconds": 2.5, "priority": "ambience", "oncePerScene": true },
     "sfx.apt.neighbours": { "text": "[Static through the walls]", "seconds": 3, "priority": "threat", "oncePerScene": true },
-    "amb.apt.dawn.birds": { "text": "[Birds. First light]", "seconds": 3, "priority": "ambience", "oncePerScene": true },
+    "amb.apt.dawn.birds": { "text": "[Birds at dawn]", "seconds": 3, "priority": "ambience", "oncePerScene": true },
     "amb.apt.night.sirens": { "text": "[Sirens, far off]", "seconds": 3, "priority": "ambience", "oncePerScene": true },
     "sfx.phone.buzz": { "text": "[Leah's phone buzzes]", "seconds": 2, "priority": "info" },
     "amb.street.wind": {"text": "[Wind in the overhead wires]", "seconds": 3, "oncePerScene": true, "priority": "ambience"},
@@ -325,61 +325,61 @@
     "sfx.door.shut": {"text": "[The street door shuts behind her]", "seconds": 2.5, "priority": "info"},
     "sfx.static.citizen": {"text": "[A passing suit hisses]", "seconds": 2.5, "oncePerScene": true, "priority": "ambience"},
     "sfx.suit.on": {"text": "[Her suit's screen hisses on]", "seconds": 2.5, "priority": "info"},
-    "sfx.suit.off": {"text": "[Her suit's screen dies]", "seconds": 2, "priority": "info"},
+    "sfx.suit.off": {"text": "[Her suit's hiss cuts out]", "seconds": 2, "priority": "info"},
     "sfx.scare.cutout": {"text": "[The static cuts out. Silence]", "seconds": 2.5, "priority": "threat"},
     "sfx.scare.arc": {"text": "[The light buzzes and stutters]", "seconds": 2.5, "priority": "info"},
     "sfx.fuse.switch": {"text": "[A switch clunks over]", "seconds": 2, "priority": "info"},
-    "sfx.scare.slam": {"text": "[Something slams into the window]", "seconds": 2.5, "priority": "threat"},
+    "sfx.scare.slam": {"text": "[A hard slam on the glass]", "seconds": 2.5, "priority": "threat"},
     "sfx.scare.steps": {"text": "[Footsteps behind]", "seconds": 3, "priority": "threat"},
     "sfx.scare.steps.stop": {"text": "[The footsteps stop]", "seconds": 2.5, "priority": "threat"},
     "sfx.2_2.suit.static": {"text": "[Static hisses from the water]", "seconds": 3, "oncePerScene": true, "priority": "info"},
-    "sfx.2_2.frame": {"text": "[Peter's screen stutters and freezes]", "seconds": 2, "priority": "threat"},
+    "sfx.2_2.frame": {"text": "[Peter's static stutters and stops]", "seconds": 2, "priority": "threat"},
     "sfx.2_2.module": {"text": "[The module clicks free]", "seconds": 2, "priority": "info"},
     "amb.2_3.rec.steps": {"text": "[On the recording: footsteps]", "seconds": 3, "oncePerScene": true, "priority": "info"},
     "amb.2_3.rec.breath": {"text": "[On the recording: breathing]", "seconds": 3, "oncePerScene": true, "priority": "info"},
     "amb.2_3.rec.hum": {"text": "[Under the static: a low, wet hum, getting closer]", "seconds": 4, "oncePerScene": true, "priority": "threat"},
-    "sfx.2_3.rec.cut": {"text": "[The hum swells. The recording cuts]", "seconds": 3, "priority": "threat"},
+    "sfx.2_3.rec.cut": {"text": "[The hum swells. A click, then silence]", "seconds": 3, "priority": "threat"},
     "amb.2_3.replay": {"text": "[The static plays again]", "seconds": 3, "oncePerScene": true, "priority": "info"},
-    "sfx.2_3.hum.spike": {"text": "[Okoye turns up the gain. The hum spikes, loud through the speakers]", "seconds": 3, "priority": "threat"},
+    "sfx.2_3.hum.spike": {"text": "[The hum spikes, loud through the speakers]", "seconds": 3, "priority": "threat"},
     "sfx.2_5.steps": {"text": "[Footsteps outside, on the landing]", "seconds": 3, "priority": "threat"},
-    "sfx.2_5.tin": {"text": "[Something set down outside the door]", "seconds": 3, "priority": "threat"},
+    "sfx.2_5.tin": {"text": "[A soft clink outside the door]", "seconds": 3, "priority": "threat"},
     "sfx.2_3.pencil": {"text": "[A pencil scratches on paper]", "seconds": 2, "priority": "ambience"},
     "sfx.stealth.guard.radio": {"text": "[A guard's radio murmurs]", "seconds": 2.5, "oncePerScene": true, "priority": "ambience"},
-    "sfx.stealth.guard.stop": {"text": "[A guard stops. Its static rises]", "seconds": 2.5, "cooldown": 6, "priority": "threat"},
-    "sfx.stealth.guard.calm": {"text": "[The guard walks on]", "seconds": 2, "cooldown": 6, "priority": "info"},
+    "sfx.stealth.guard.stop": {"text": "[A guard's steps stop. Its static rises]", "seconds": 2.5, "cooldown": 6, "priority": "threat"},
+    "sfx.stealth.guard.calm": {"text": "[The guard's steps move on]", "seconds": 2, "cooldown": 6, "priority": "info"},
     "sfx.stealth.scanner.hum": {"text": "[A scanner gate hums]", "seconds": 2.5, "oncePerScene": true, "priority": "ambience"},
     "sfx.stealth.scanner.chirp": {"text": "[The scanner chirps]", "seconds": 2, "cooldown": 4, "priority": "threat"},
-    "sfx.stealth.spotted": {"text": "[Static roars. She has been seen]", "seconds": 2.5, "priority": "threat"},
+    "sfx.stealth.spotted": {"text": "[A guard's static screams]", "seconds": 2.5, "priority": "threat"},
     "sfx.dampener.hum": {"text": "[The dampener hums, low]", "seconds": 2, "cooldown": 30, "priority": "info"},
     "sfx.dampener.die": {"text": "[The dampener whines and dies]", "seconds": 2.5, "priority": "info"},
-    "sfx.chase.caught": {"text": "[Static roars. It has her]", "seconds": 2.5, "priority": "threat"},
-    "sfx.chase.burst": {"text": "[The dampener shrieks. Her signal goes dark]", "seconds": 2.5, "priority": "info"},
+    "sfx.chase.caught": {"text": "[A shriek. Static roars]", "seconds": 2.5, "priority": "threat"},
+    "sfx.chase.burst": {"text": "[The dampener shrieks]", "seconds": 2.5, "priority": "info"},
     "amb.2_6.hiss.rows": {"text": "[Static hisses from every row, in time]", "seconds": 3, "oncePerScene": true, "priority": "ambience"},
-    "sfx.2_6.badge": {"text": "[The reader beeps. The lock lets go]", "seconds": 2.5, "priority": "info"},
+    "sfx.2_6.badge": {"text": "[A beep. The lock clicks]", "seconds": 2.5, "priority": "info"},
     "sfx.2_6.door.shut": {"text": "[The door shuts behind her]", "seconds": 2, "priority": "info"},
     "sfx.2_6.locker": {"text": "[A locker door creaks open]", "seconds": 2, "priority": "info"},
     "sfx.2_6.shutter": {"text": "[Her phone's camera clicks]", "seconds": 1.6, "cooldown": 1, "priority": "info"},
     "sfx.2_6.ring": {"text": "[A phone rings. Peter's ringtone]", "seconds": 3.2, "priority": "threat"},
-    "sfx.2_6.silence": {"text": "[Every suit goes silent at once]", "seconds": 2.2, "priority": "threat"},
-    "sfx.2_6.unfold": {"text": "[Something unfolds behind her]", "seconds": 2.4, "priority": "threat"},
-    "sfx.2_7.yank": {"text": "[Something tears her off her feet]", "seconds": 2.2, "priority": "threat"},
+    "sfx.2_6.silence": {"text": "[Every suit's static cuts out]", "seconds": 2.2, "priority": "threat"},
+    "sfx.2_6.unfold": {"text": "[Wet cracking, right behind her]", "seconds": 2.4, "priority": "threat"},
+    "sfx.2_7.yank": {"text": "[A heavy thud, a splash, a gasp]", "seconds": 2.2, "priority": "threat"},
     "sfx.2_7.tear": {"text": "[Wet tearing]", "seconds": 2.0, "priority": "threat"},
     "sfx.2_7.whine": {"text": "[A rising whine]", "seconds": 2.0, "priority": "threat"},
-    "sfx.2_7.heart": {"text": "[Heartbeat slowing]", "seconds": 1.5, "priority": "info"},
+    "sfx.2_7.heart": {"text": "[Heartbeat slowing]", "seconds": 1.5, "priority": "threat"},
     "sfx.2_7.hum": {"text": "[A low hum over her]", "seconds": 2.5, "oncePerScene": true, "priority": "info"},
-    "sfx.2_7.drain": {"text": "[Muffled static]", "seconds": 3.0, "oncePerScene": true, "priority": "info"},
-    "sfx.2_7.hit": {"text": "[A deafening crack]", "seconds": 1.2, "priority": "threat"},
-    "sfx.2_7.scream": {"text": "[Leah screams]", "seconds": 2.6, "priority": "threat"},
-    "sfx.2_7.step": {"text": "[Something running on all fours]", "seconds": 2.5, "oncePerScene": true, "priority": "threat"},
+    "sfx.2_7.drain": {"text": "[Muffled static]", "seconds": 3.0, "oncePerScene": true, "priority": "threat"},
+    "sfx.2_7.hit": {"text": "[A deafening crack. Leah screams]", "seconds": 2.6, "priority": "threat"},
+    "sfx.2_7.scream": {"text": "[A deafening crack. Leah screams]", "seconds": 2.6, "priority": "threat"},
+    "sfx.2_7.step": {"text": "[Clawed footfalls, fast]", "seconds": 2.5, "oncePerScene": true, "priority": "threat"},
     "sfx.2_7.shriek": {"text": "[An inhuman shriek]", "seconds": 2.0, "priority": "threat"},
     "sfx.2_7.scrape.metal": {"text": "[Claws screech on metal]", "seconds": 1.6, "priority": "threat"},
     "sfx.2_7.scrape.brick": {"text": "[Claws rake the brick]", "seconds": 1.6, "priority": "threat"},
-    "sfx.2_7.slam": {"text": "[It crashes into it]", "seconds": 1.6, "priority": "threat"},
+    "sfx.2_7.slam": {"text": "[A heavy crash]", "seconds": 1.6, "priority": "threat"},
     "sfx.2_7.skid": {"text": "[Claws skid on the wet road]", "seconds": 1.6, "priority": "threat"},
-    "sfx.2_7.rip": {"text": "[Her coat tears]", "seconds": 1.4, "priority": "threat"},
-    "sfx.2_7.barrier": {"text": "[A barrier crashes over]", "seconds": 1.8, "priority": "info"},
-    "sfx.2_7.fence": {"text": "[The fence tears loose]", "seconds": 1.8, "priority": "info"},
-    "sfx.2_7.lamp": {"text": "[A streetlamp blows]", "seconds": 1.6, "priority": "info"},
+    "sfx.2_7.rip": {"text": "[Cloth rips]", "seconds": 1.4, "priority": "threat"},
+    "sfx.2_7.barrier": {"text": "[Metal clatters to the road]", "seconds": 1.8, "priority": "threat"},
+    "sfx.2_7.fence": {"text": "[Chain-link screeches and tears]", "seconds": 1.8, "priority": "threat"},
+    "sfx.2_7.lamp": {"text": "[A lamp pops]", "seconds": 1.6, "priority": "info"},
     "sfx.2_7.click": {"text": "[Clicking in its throat]", "seconds": 1.6, "priority": "threat"},
     "sfx.2_7.beat": {"text": "[Her heart pounding]", "seconds": 2.0, "oncePerScene": true, "priority": "ambience"}
   }

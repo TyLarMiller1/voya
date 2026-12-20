@@ -45,11 +45,32 @@ export interface PushResult<T> {
  *   threat caption takes it down (a bed is mood; it never sits beside a sound that happened).
  * - The same caption text already on screen is not shown twice: its time is
  *   extended instead (on game time, so a pause never lets it repeat).
+ * - `single` (a dread hush: hushLogic.ts): one sound caption at a time, whatever else is up.
+ *   The most important wins; of equals the newest replaces the older (the latest sound is the
+ *   one heard); a lesser one is refused. Turning it on trims the band to its strongest caption.
  */
 export class CaptionStack<T> {
   readonly entries: SubEntry<T>[] = [];
 
+  /** One sound caption at a time (a dread hush): see the class comment. */
+  private single_ = false;
+
   constructor(private onRemove: (e: SubEntry<T>) => void) {}
+
+  get single(): boolean {
+    return this.single_;
+  }
+
+  /** Turn the one-caption rule on or off; on, the band keeps only its strongest sound caption (the newest of equals). */
+  setSingle(on: boolean): void {
+    this.single_ = on;
+    if (!on) return;
+    while (this.sfx > 1) {
+      const v = this.weakestSfx();
+      if (!v) break;
+      this.remove(v);
+    }
+  }
 
   get lines(): number {
     let n = 0;
@@ -81,7 +102,7 @@ export class CaptionStack<T> {
       }
       // ...and gives way at once to a sound that happened
       else this.removeWhere((e) => e.kind === 'ambience');
-      const cap = this.lines ? MAX_SFX_WITH_LINE : MAX_SFX_CAPTIONS;
+      const cap = this.lines || this.single_ ? MAX_SFX_WITH_LINE : MAX_SFX_CAPTIONS;
       if (this.sfx >= cap) {
         const victim = this.weakestSfx();
         // never push off something more important than the newcomer

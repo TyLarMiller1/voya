@@ -9228,7 +9228,7 @@ async function promptClearAndHintAgain(browser) {
     g.hud.clearSubtitles();
     g.hud.setPrompt('Push', 'E');
     g.hud.showCaption("MOTHER: They're saying on the radio it works. The noise. They don't like the noise.", 6, { dialogue: true });
-    g.hud.showCaption('[She turns the set up. The static swells.]', 6, { priority: 'info' });
+    g.hud.showCaption('[A knob clicks. The static swells]', 6, { priority: 'info' });
   });
   await frames(page, 4);
   const geo = await page.evaluate(() => {
@@ -9329,8 +9329,8 @@ async function prologueHeldSetAndSilence(browser) {
   check('P.1: carrying the set, both hands are in the frame (under its corners)', hands.rig && inFrame(hands.l) && inFrame(hands.r), JSON.stringify(hands));
   await shot(page, 'p1-held-set.png');
   await page.evaluate(() => window.__game.scenes.current.holdBeat({ t: 0, id: 'blackout', duration: 1.5 }, undefined));
-  const capUp = await until(page, () => [...document.querySelectorAll('#subtitles .sfx')].some((e) => /Silence\./.test(e.textContent)), null, 5000);
-  check('P.1: the silence beat has its own caption ([His static cuts out. Silence.])', capUp);
+  const capUp = await until(page, () => [...document.querySelectorAll('#subtitles .sfx')].some((e) => /cuts out\. Silence/.test(e.textContent)), null, 5000);
+  check('P.1: the silence beat has its own caption ([His static cuts out. Silence])', capUp);
   check('no console errors (P.1 held set / silence)', page.errors.length === 0, page.errors.join('\n'));
   await page.close();
 }
@@ -11153,7 +11153,7 @@ async function petersRoute(browser) {
   await page.keyboard.press('KeyE');
   const cine = await until(page, () => window.__game.cutscenes.playing && window.__game.state === 'cutscene');
   const frozen = await until(page, () => {
-    if (document.body.innerText.includes("[Peter's screen stutters and freezes]")) window.__frame.caption = true;
+    if (document.body.innerText.includes("[Peter's static stutters and stops]")) window.__frame.caption = true;
     return window.__frame.end !== null;
   }, null, WAIT);
   const frame = await page.evaluate(() => ({ ...window.__frame, at: window.__game.scenes.current.frameAt }));
@@ -11216,7 +11216,7 @@ async function theRecording(browser) {
     JSON.stringify({ room, asked, prompt, live, framed, solved, layersUp, layers }));
   // Okoye boosts the gain: the hum spikes loud, captioned, before Peter's voice (dread, no sting)
   const spiked = await until(page, () => {
-    if (document.body.innerText.includes('[Okoye turns up the gain. The hum spikes, loud through the speakers]')) window.__spikeCap = true;
+    if (document.body.innerText.includes('[The hum spikes, loud through the speakers]')) window.__spikeCap = true;
     return window.__game.scenes.current.spikeAt >= 0 && !!window.__spikeCap;
   }, null, WAIT);
   const spike = await page.evaluate(() => ({ at: window.__game.scenes.current.spikeAt, t: window.__game.scenes.current.t, line: window.__game.dialogue.currentLine, layers: window.__game.scenes.current.layers.length }));
@@ -11257,7 +11257,7 @@ async function theLure(browser) {
   // after the call: steps on the landing, the light under the door cut by feet, something set down; then the door
   const steps = await until(page, () => {
     if (document.body.innerText.includes('[Footsteps outside, on the landing]')) window.__stepsCap = true;
-    if (document.body.innerText.includes('[Something set down outside the door]')) window.__tinCap = true;
+    if (document.body.innerText.includes('[A soft clink outside the door]')) window.__tinCap = true;
     return window.__game.scenes.current.beat === 'door';
   }, null, WAIT * 3);
   const left = await page.evaluate(() => ({ flag: window.__game.flags.get('2_5_tin_left'), obj: window.__game.objectives.current, steps: !!window.__stepsCap, tin: !!window.__tinCap }));
@@ -11856,7 +11856,7 @@ async function depotNine(browser) {
   const c0 = await caps();
   check('2.6 opening: the badge on the reader, the door shut behind her; the watch armed, the dampener hers (suit off), "Reach the shipping office", checkpoint 2_6_entry saved',
     inside && !!entry && entry.watch === true && entry.active && entry.save === '2_6:2_6_entry' && entry.obj === '2_6_office' && entry.has && !entry.suit && entry.screens
-      && c0.includes('[The reader beeps. The lock lets go]') && c0.includes('[The door shuts behind her]'), JSON.stringify({ entry, c0 }));
+      && c0.includes('[A beep. The lock clicks]') && c0.includes('[The door shuts behind her]'), JSON.stringify({ entry, c0 }));
   check('2.6 opening: the dampener taught once as the door shuts (hint "dampener" with its bound key)', !!entry && entry.hint, JSON.stringify(entry));
   // first sight of the rows (she faces them from the door): the whisper
   const whisper = inside && (await until(page, () => window.__game.flags.get('2_6_sync_heard') === true && window.__game.dialogue.currentLine === '2_6_010_leah', null, WAIT));
@@ -12073,7 +12073,7 @@ async function depotNine(browser) {
   check("2.6 ending: Peter's ringtone from the bay (\"Follow the ringing\", then \"Pick up the phone\"); the pickup stops it and silences every suit (screens dark, the watch off, the guards gone); the eater unfolds behind her with the sting once; black, then the next scene",
     ring && !!end && end.near && end.pp && end.quiet && end.silence.screens === false && end.silence.watch === false && !end.silence.active && end.silence.guards.every((v) => v === false) && !end.silence.ringing
       && end.shown && end.hit && end.eaterFrame.vis === true && end.eaterFrame.culled === 0 && end.eaterFrame.headInView && end.eaterFrame.fade < 0.5 && end.next && end.after.stings === 1 && end.bayBudget.calls < 150 && end.bayBudget.tris < 50000
-      && c2.includes("[A phone rings. Peter's ringtone]") && c2.includes('[Every suit goes silent at once]'), JSON.stringify({ end, c2 }));
+      && c2.includes("[A phone rings. Peter's ringtone]") && c2.includes("[Every suit's static cuts out]"), JSON.stringify({ end, c2 }));
   check('2.6: near the ringing phone the panel reads INCOMING LEAH; it goes down at the pickup', !!end && end.panel && end.panelName === 'LEAH' && end.silence.panel === null, JSON.stringify(end && { panel: end.panel, panelName: end.panelName, after: end.silence.panel }));
   check("2.6: picked up crouched with her back to the bay's east wall, the eater stands in clear floor (a floor under it, nothing between, no wall within 0.3 m of its body) and in view",
     !!end && end.shown && end.eaterFrame.clear.ground && end.eaterFrame.clear.between && end.eaterFrame.clear.ringHit === 0 && end.eaterFrame.at[0] < 37.6 && end.eaterFrame.headInView, JSON.stringify(end && end.eaterFrame));
@@ -12160,7 +12160,7 @@ async function theChase(browser) {
     if (missed) await shot(page, 'chase-2_7-near-miss.png');
     const downUp = missed && (await until(page, () => window.__game.chase.lunge.phase === 'none', null, WAIT * 2));
     const miss = going ? await page.evaluate(() => { const g = window.__game, s = g.scenes.current; return { ...window.__pred, stoop: +(s.stoop ? s.stoop.intensity : -1).toFixed(2) }; }) : null;
-    const LUNGE_CAPTIONS = ['[Claws screech on metal]', '[Claws rake the brick]', '[It crashes into it]', '[Claws skid on the wet road]', '[Her coat tears]'];
+    const LUNGE_CAPTIONS = ['[Claws screech on metal]', '[Claws rake the brick]', '[A heavy crash]', '[Claws skid on the wet road]', '[Cloth rips]'];
     check('2.7: a near miss is a body: chase:lunge, the leap (gather, air) and down on the road (slide or slam, down, rise), chase:miss with a flash of static, her stamina kicked up, its landing captioned; never a jump scare',
       missed && downUp && !!miss && miss.lunge >= 1 && miss.staticMax > 0 && miss.stamina[0] >= 0.5 && ['gather', 'air', 'down', 'rise'].every((p) => miss.phases.includes(p))
         && miss.captions.some((c) => LUNGE_CAPTIONS.includes(c)),
@@ -12179,7 +12179,7 @@ async function theChase(browser) {
     if (broke) await shot(page, 'chase-2_7-broken.png');
     const pieces = going ? await page.evaluate(() => { const s = window.__game.scenes.current; const w = window.__pred; w.run = false; const f = (pc) => pc && { done: pc.done, rx: +pc.pivot.rotation.x.toFixed(2), rz: +pc.pivot.rotation.z.toFixed(2), colliders: pc.colliders.length }; return { fence: f(s.fence), barrier: f(s.barrier), captions: w.captions }; }) : null;
     check('2.7: it bursts the torn fence flat and knocks the cordon barrier over, both landing with their colliders, captioned',
-      broke && !!pieces && pieces.fence.colliders > 0 && pieces.barrier.colliders > 0 && pieces.captions.includes('[The fence tears loose]') && pieces.captions.includes('[A barrier crashes over]'),
+      broke && !!pieces && pieces.fence.colliders > 0 && pieces.barrier.colliders > 0 && pieces.captions.includes('[Chain-link screeches and tears]') && pieces.captions.includes('[Metal clatters to the road]'),
       JSON.stringify(pieces));
     check('no console errors (2.7 predator)', page.errors.length === 0, page.errors.join('\n'));
     await page.close();
@@ -12366,7 +12366,7 @@ async function theChase(browser) {
   const end = await page.evaluate(() => window.__end ?? null);
   check('2.7: the scripted catch: Okoye\'s "Leah! Run!", the yank (scare 2_7_yank, a jump grab), the ending cutscene with her controls locked',
     inCut && !!during && !!end && end.shout && !!end.scare && end.scare.id === '2_7_yank' && end.scare.jump && end.cut === '2_7_ending' && during.played && end.lockedIn === true, JSON.stringify({ ph, during, end: end && { scare: end.scare, cut: end.cut, lockedIn: end.lockedIn, shout: end.shout } }));
-  check('2.7: the ending is captioned (the yank, the tearing, the whine, the heartbeat) and draws under budget', !!end && ['[Something tears her off her feet]', '[Wet tearing]', '[Heartbeat slowing]'].every((c) => end.captions.includes(c)) && end.maxCalls > 0 && end.maxCalls < 150 && end.maxTris < 50000,
+  check('2.7: the ending is captioned (the yank, the tearing, the whine, the heartbeat) and draws under budget', !!end && ['[A heavy thud, a splash, a gasp]', '[Wet tearing]', '[Heartbeat slowing]'].every((c) => end.captions.includes(c)) && end.maxCalls > 0 && end.maxCalls < 150 && end.maxTris < 50000,
     JSON.stringify(end && { captions: end.captions, calls: end.maxCalls, tris: end.maxTris }));
   check('2.7: the ending cuts to black and reaches "end": THANKS FOR PLAYING THE DEMO', ended && card, JSON.stringify({ side, ended, card }));
   check('no console errors (2.7 ending)', page.errors.length === 0, page.errors.join('\n'));
@@ -12377,7 +12377,7 @@ async function theChase(browser) {
  * The chase system (ctx.chase, src/chase) and its traversal, in the test room's demo (scenes.json
  * test_room `chase` / `traversal`: the loop 40 m east, through the boarded door at the corridor's
  * end): the door takes her there with the dampener; past test_chase_go the eater comes on behind
- * her; standing still she is caught ("[Static roars. It has her]", her feet held), the picture fades
+ * her; standing still she is caught ("[A shriek. Static roars]", her feet held), the picture fades
  * and the loop restarts at spawn `chase`; running keeps the gap and runs her into the barrier,
  * vaulted on the run; round the corner the eater loses sight of her and hesitates; Q burns the
  * dampener (a third of the charge at once): it loses her, slows, cannot catch her; Interact on the
@@ -12440,10 +12440,10 @@ async function chaseBasics(browser) {
   const held = caught
     ? await page.evaluate(() => {
         const g = window.__game;
-        return { locked: g.input.lockOwners?.includes?.('chase:caught') ?? null, caption: g.hud.captionsShown.some((c) => c.text === '[Static roars. It has her]'), d: +g.chase.distance.toFixed(2), log: window.__chaseLog.slice() };
+        return { locked: g.input.lockOwners?.includes?.('chase:caught') ?? null, caption: g.hud.captionsShown.some((c) => c.text === '[A shriek. Static roars]'), d: +g.chase.distance.toFixed(2), log: window.__chaseLog.slice() };
       })
     : null;
-  check('chase: a player who stops is caught (min speed > 0): her feet held, "[Static roars. It has her]", chase:caught', caught && !!held && held.locked !== false && held.caption && held.d <= 1.05 && held.log.includes('chase:caught') && held.log.includes('chase:end:caught'), JSON.stringify(held));
+  check('chase: a player who stops is caught (min speed > 0): her feet held, "[A shriek. Static roars]", chase:caught', caught && !!held && held.locked !== false && held.caption && held.d <= 1.05 && held.log.includes('chase:caught') && held.log.includes('chase:end:caught'), JSON.stringify(held));
   const back = caught && (await until(page, () => { const g = window.__game; return window.__chaseEnters >= 2 && g.state === 'playing' && g.fade.level < 0.05 && g.chase.phase === 'idle'; }));
   const restarted = back
     ? await page.evaluate(() => {
@@ -12691,10 +12691,10 @@ async function stealthBasics(browser) {
   const caught = ok
     ? await page.evaluate(() => {
         const g = window.__game;
-        return { locked: g.input.lockOwners?.includes?.('stealth:spotted') ?? null, caption: g.hud.captionsShown.some((c) => c.text === '[Static roars. She has been seen]'), static: +g.renderer.staticShare('stealth:spotted').toFixed(3) };
+        return { locked: g.input.lockOwners?.includes?.('stealth:spotted') ?? null, caption: g.hud.captionsShown.some((c) => c.text === "[A guard's static screams]"), static: +g.renderer.staticShare('stealth:spotted').toFixed(3) };
       })
     : null;
-  check('stealth: running at the guard in the light is spotted ("[Static roars. She has been seen]", her feet held, the static surges)', spotted && !!caught && caught.caption && caught.locked !== false, JSON.stringify(caught));
+  check("stealth: running at the guard in the light is spotted ('[A guard's static screams]', her feet held, the static surges)", spotted && !!caught && caught.caption && caught.locked !== false, JSON.stringify(caught));
   const restarted = ok && (await until(page, () => window.__stealthEnters >= 1 && window.__game.scenes.current?.id === 'test_room' && window.__game.state === 'playing' && !window.__game.stealth.spotted && window.__game.fade.level < 0.05));
   if (ok) enters = await page.evaluate(() => window.__stealthEnters);
   const after = ok
@@ -12956,7 +12956,7 @@ async function scareLibrary(browser) {
       })
     : null;
   if (slamUp) await shot(page, 'scare-window-slam.png');
-  const slamCap = ok && (await caps()).includes('[Something slams into the window]');
+  const slamCap = ok && (await caps()).includes('[A hard slam on the glass]');
   const slamGone = ok && (await until(page, () => !window.__game.scares.isRunning('test_slam')));
   const slamEnd = ok ? await page.evaluate(() => ({ fig: window.__game.scenes.current.slamFigure.visible, z: window.__game.scenes.current.windowPane.position.z })) : null;
   check('scare windowSlam: the figure is at the glass, the pane shudders, captioned, a jump (sting); then gone and the pane at rest', slamUp && slam.sting && slamCap && slamGone && !slamEnd.fig && Math.abs(slamEnd.z - 3.995) < 1e-6, JSON.stringify({ slamUp, slam, slamCap, slamEnd }));

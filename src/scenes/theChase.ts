@@ -49,8 +49,8 @@ import { bareEater } from './shared/eaterBare';
  * `chase_eater_reveal`, the beacon hung there as a sodium key, `chase_reveal_light`), too still,
  * bare (no suit, no screen on it: its true form), the seam down its head faintly alight. "Go, go, go..." and `revealFlicker` s in (or as soon as
  * she is within `revealNear` m) the lamp stutters (`lampLevel`: surges and drops, eased to a
- * plain fade under REDUCE FLASHING) and at `revealPop` it blows (sfx.2_7.lamp, "[A streetlamp
- * blows]"): in the dark it is already on all fours coming at her (`chase.start({ fromS, surge })`:
+ * plain fade under REDUCE FLASHING) and at `revealPop` it blows (sfx.2_7.lamp, "[A lamp
+ * pops]"): in the dark it is already on all fours coming at her (`chase.start({ fromS, surge })`:
  * from the mark's place on the path, `chaseSurge` s at full speed while it is more than
  * `chaseSurgeGap` m off) and it shrieks (`revealShriek` s on: sfx.2_7.shriek, the seam's pale
  * light flaring while its head petals part, A_SoulEater_Shriek).
@@ -1047,6 +1047,8 @@ export default class TheChase extends BaseScene {
     // from the start (not a checkpoint): it stands in the lamp at her street's mouth, she looking back at it
     const reveal = (spawnId ?? 'default') === 'default';
     this.phase = reveal ? 'reveal' : 'run';
+    // the reveal owns the frame: the objective steps away until the surge has passed (updateReveal)
+    if (reveal) this.hushHud(true, 'reveal');
     this.revealT = reveal ? 0 : -1;
     this.revealPopped = false;
     this.shriekIn = -1;
@@ -1305,6 +1307,8 @@ export default class TheChase extends BaseScene {
     if (this.phase !== 'run') return;
     this.phase = 'final';
     this.phaseT = 0;
+    // the shout, the grab and the ending: the HUD does not come back
+    this.hushHud(true, 'final', 0, 'total');
     this.floodTarget = 1;
     // the street opens to the light: what the lifted fog shows is drawn (each batch's cull far, once)
     const br = this.batchRec;
@@ -1577,6 +1581,7 @@ export default class TheChase extends BaseScene {
       this.phase = 'run';
       this.phaseT = 0;
       this.startChase(ctx, true);
+      this.hushHud(false, 'reveal', this.n.revealHushTail);
     }
   }
 
@@ -2109,7 +2114,7 @@ const TUNING: [string, number][] = [
   ['humVolume', 0.55], ['mawLight', 3.4], ['mawReach', 4], ['teethSpin', 220], ['drainBeds', 0.25], ['drainFade', 3],
   ['wispRise', 1.4], ['wispCount', 7], ['blackHush', 0.05], ['hitVolume', 1], ['screamVolume', 1], ['hitJolt', 0.5], ['jawOpen', 1], ['sideRain', 0.3], ['sideFill', 2.2], ['sideFillReach', 3], ['fogLiftNear', 14], ['fogLiftFar', 40], ['fogLift', 1.4],
   ['shoutFov', 52], ['shoutFovRate', 2.5], ['shoutLook', 1.6], ['shoutLookRate', 3.5],
-  ['revealFlicker', 1.9], ['revealPop', 2.7], ['revealLight', 2.4], ['revealLightReach', 7], ['revealShriek', 0.45], ['revealNear', 4],
+  ['revealFlicker', 1.9], ['revealPop', 2.7], ['revealLight', 2.4], ['revealLightReach', 7], ['revealShriek', 0.45], ['revealNear', 4], ['revealHushTail', 2.5],
   ['shriekCooldown', 9], ['shriekVolume', 1], ['gaitStand', 0.4], ['gaitGallopFrom', 3.4], ['gaitGallopTo', 2.9], ['gaitBlend', 0.22],
   ['stepVolume', 1.1], ['breathVolume', 0.7], ['headTrack', 16], ['headMaxDeg', 70], ['lampKill', 3.6], ['lampDie', 0.8], ['lampVolume', 0.8],
   ['swipeVolume', 0.9], ['scrapeVolume', 1], ['missJolt', 0.12], ['missKickDeg', 14], ['lungeFlare', 1.5], ['lungeDownGlow', 1.2],

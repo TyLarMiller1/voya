@@ -2078,6 +2078,8 @@ export default class P1Scene extends FlatScene {
   private async holdStill(): Promise<void> {
     const ctx = this.ctx;
     this.phase = 'hold';
+    // the bust-in, the taking and the peer: the HUD steps away (only the essential "Don't move." may show)
+    this.hushHud(true, 'taking');
     ctx.input.lock('p1:closet', { move: true, look: false });
     // Her body where the hold is composed, before the cutscene's closing "first" glide starts (this
     // emit fires ahead of it at the same t): the glide lands on the live eye pose, so it lands on
@@ -2483,6 +2485,7 @@ export default class P1Scene extends FlatScene {
     const ctx = this.ctx;
     const p = ctx.player;
     this.phase = 'hold';
+    this.hushHud(true, 'taking');
     ctx.flags.set('p1_closet_now', true);
     ctx.input.lock('p1:closet', { move: true, look: false });
     p.tuning.eyeStand = this.tune.seatedEye;

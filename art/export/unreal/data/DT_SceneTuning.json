@@ -6544,6 +6544,14 @@
     "Note": "the lamp blows: dark, and the chase starts (its shriek revealShriek s later)"
   },
   {
+    "Name": "2_7__revealHushTail",
+    "Scene": "2_7",
+    "Key": "revealHushTail",
+    "Value": 2.5,
+    "Unit": "s",
+    "Note": "the HUD's dread hush held this long after the lamp blows (the surge at her), then the objective fades back"
+  },
+  {
     "Name": "2_7__revealLight",
     "Scene": "2_7",
     "Key": "revealLight",
