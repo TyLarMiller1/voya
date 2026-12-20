@@ -5418,14 +5418,14 @@ async function prologueCrackFraming(browser) {
   });
   await until(page, () => window.__game.scenes.current.figure.visible === true && window.__game.scenes.current.pullLeft > 0, null, WAIT * 2);
   const y0 = await page.evaluate(() => window.__game.player.yaw);
-  // 60 % into the rise (scenes.json p1 beat eater_rises; the pull lasts its duration)
+  // 60 % into the screens' return (scenes.json p1 beat screens_back; the pull lasts its duration)
   const riseAt = await page.evaluate(() => {
-    const b = window.__game.data.scenes.scenes.p1.beats.hold_still.find((x) => x.id === 'eater_rises');
+    const b = window.__game.data.scenes.scenes.p1.beats.hold_still.find((x) => x.id === 'screens_back');
     return b.t + b.duration * 0.6;
   });
   await until(page, (t) => window.__game.scenes.current.holdTime > t, riseAt, WAIT);
   const y1 = await page.evaluate(() => ({ yaw: +window.__game.player.yaw.toFixed(3), pitch: +window.__game.player.pitch.toFixed(3) }));
-  check('P.1 hold (FEEL r8 #6): while the thing unfolds behind her father, a look left alone eases back to the crack', Math.abs(y1.yaw - Math.PI) < Math.abs(y0 - Math.PI) * 0.4 && y1.pitch > -0.2, JSON.stringify({ y0: +y0.toFixed(3), y1 }));
+  check('P.1 hold (FEEL r8 #6): as the screens come back on what has been done, a look left alone eases back to the crack', Math.abs(y1.yaw - Math.PI) < Math.abs(y0 - Math.PI) * 0.4 && y1.pitch > -0.2, JSON.stringify({ y0: +y0.toFixed(3), y1 }));
   await page.evaluate(() => {
     window.__game.player.yaw = Math.PI + 0.4;
   });

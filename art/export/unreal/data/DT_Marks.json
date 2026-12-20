@@ -160,8 +160,8 @@
     "Scene": "p1",
     "Mark": "mother_closet",
     "Location": {
-      "X": 706,
-      "Y": -20,
+      "X": 697,
+      "Y": 5,
       "Z": 0
     },
     "Yaw": 0,
@@ -179,15 +179,15 @@
       "Y": 0,
       "Z": 0
     },
-    "Note": ""
+    "Note": "the closet cutscene: she kneels at the doors (A_Mother_Kneel), clear of the left leaf's swing (its sweep against her body: tests/p1Physics.test.ts); her left hand rides its edge as she shuts it (shared/armReach.ts)"
   },
   {
     "Name": "p1__father_guard",
     "Scene": "p1",
     "Mark": "father_guard",
     "Location": {
-      "X": 535,
-      "Y": -20,
+      "X": 484,
+      "Y": -2,
       "Z": 0
     },
     "Yaw": 0,
@@ -205,7 +205,85 @@
       "Y": 0,
       "Z": 0
     },
-    "Note": ""
+    "Note": "the hold: his back to Leah's shut door, his chest set to the closet (the door is burst in through him: mark father_seized)"
+  },
+  {
+    "Name": "p1__father_seized",
+    "Scene": "p1",
+    "Mark": "father_seized",
+    "Location": {
+      "X": 550,
+      "Y": -6,
+      "Z": 0
+    },
+    "Yaw": 0,
+    "MeshYaw": -90,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "model.father",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": "the burst: where he is thrown, clear of the door's swing, the first thing on him behind (tuning seizeGap)"
+  },
+  {
+    "Name": "p1__door_splinters",
+    "Scene": "p1",
+    "Mark": "door_splinters",
+    "Location": {
+      "X": 460,
+      "Y": -40,
+      "Z": 0
+    },
+    "Yaw": 180,
+    "MeshYaw": 90,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "model.flat.door_splinters",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": "the burst: the latch jamb's foot, room side: the torn jamb chunk, the hanging sliver, slivers on the boards (SM_Flat_DoorSplinters, shown at beat burst)"
+  },
+  {
+    "Name": "p1__door_step",
+    "Scene": "p1",
+    "Mark": "door_step",
+    "Location": {
+      "X": 430,
+      "Y": 0,
+      "Z": 10
+    },
+    "Yaw": 180,
+    "MeshYaw": 90,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": "the hold: the wet step right outside her door (beat at_door)"
   },
   {
     "Name": "p1__hold_backlight",
@@ -823,6 +901,32 @@
       "Z": 0
     },
     "Model": "model.flat.door",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": ""
+  },
+  {
+    "Name": "p2__door_splinters",
+    "Scene": "p2",
+    "Mark": "door_splinters",
+    "Location": {
+      "X": 460,
+      "Y": -40,
+      "Z": 0
+    },
+    "Yaw": 180,
+    "MeshYaw": 90,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "",
     "HasGaze": false,
     "GazeLocation": {
       "X": 0,

@@ -39,6 +39,17 @@ import { addPulse, addTick, Biquad, Drift, fadeEnds, levelSoft, ModeBank, OnePol
  *  - chainRattle: the front door shaken against its chain from outside, quietly, between the
  *    lines: the slab knocking in its frame, the chain's links clinking on the keeper. 1.6 s.
  *
+ * The bust-in (P.1's taking, the owner's playtest: "they should bust through the door ... everything
+ * goes black in the room and all you hear is a bang. Static and scream."):
+ *  - roomDoorBlow: a blow on Leah's bedroom door from the hall (the inner door the father holds
+ *    shut with his back): the hollow slab's boom, the latch jumping in its keeper, the frame's
+ *    knock and the plaster round it. 1.2 s.
+ *  - doorBurst: the door burst in: one huge blow, the jamb splitting (a tearing crack of wood
+ *    fibre), the slab thrown back into the wall a beat later, the knob and slivers raining on the
+ *    boards. The bang the room hears in the black. 2.0 s.
+ *  - staticBurst: her own set's static thrown up loud in her arms as they come in: a roar of
+ *    hiss and crackle stuttering at the picture's 15 Hz, sinking back to its hiss. 1.6 s.
+ *
  * Unreal: the rendered WAVs (`npm run audio:placeholders`) are the SoundWave sources.
  */
 
@@ -60,6 +71,9 @@ export const TAKING_LEVELS = {
   doorBlow: [-13, 'M', -4],
   candleGutter: [-33, 'M', -16],
   chainRattle: [-21, 'M', -8],
+  roomDoorBlow: [-14, 'M', -4],
+  doorBurst: [-10, 'M', -2],
+  staticBurst: [-15, 'M', -5],
 } as const satisfies Record<string, TakingLevel>;
 
 export type TakingName = keyof typeof TAKING_LEVELS;
@@ -71,6 +85,7 @@ export const BREATH_LOOP_SEC = 8.7;
 const SEEDS: Record<TakingName, number> = {
   motherScream: 0x1801, fatherCry: 0x1802, struggle: 0x1803, nails: 0x1804, dragBody: 0x1805, doorSlam: 0x1806, bodyFall: 0x1807, hushBreath: 0x1808,
   wetStep: 0x1809, doorTry: 0x180a, barricadeScrape: 0x180b, doorBlow: 0x180c, candleGutter: 0x180d, chainRattle: 0x180e,
+  roomDoorBlow: 0x180f, doorBurst: 0x1810, staticBurst: 0x1811,
 };
 
 /** Render a taking synth by name (mono, `sr` Hz), or null for a name that is not one. */
@@ -474,4 +489,87 @@ const chainRattle: Render = (sr, r) => {
   return fadeEnds(out, sr, 0.001, 0.3) as Float32Array<ArrayBuffer>;
 };
 
-const RENDER: Record<TakingName, Render> = { motherScream, fatherCry, struggle, nails, dragBody, doorSlam, bodyFall, hushBreath, wetStep, doorTry, barricadeScrape, doorBlow, candleGutter, chainRattle };
+const roomDoorBlow: Render = (sr, r) => {
+  const N = len(sr, 1.2);
+  const out = new Float32Array(N);
+  const exc = new Float32Array(N);
+  addPulse(exc, sr, 0.012, 0.012, 3.0);
+  addTick(exc, sr, r, 0.013, 0.002, 0.7);
+  // the latch jumping in its keeper, twice
+  addPulse(exc, sr, 0.026, 0.0015, 0.5);
+  addPulse(exc, sr, 0.061, 0.0012, 0.3);
+  const slab = new ModeBank([[82, 0.11, 1], [139, 0.08, 0.75], [236, 0.05, 0.5], [470, 0.02, 0.3], [990, 0.01, 0.2]], sr);
+  const latch = new ModeBank([[2100, 0.03, 1], [3350, 0.02, 0.6]], sr);
+  const frame = boardHits(sr, r, N, [[0.016, 0.9]]);
+  const air = new Biquad('lowpass', sr, 600, 0.7);
+  const dust = new Biquad('bandpass', sr, 3200, 0.8);
+  for (let i = 0; i < N; i++) {
+    const t = i / sr;
+    const n = r() * 2 - 1;
+    const wa = t < 0.012 ? 0 : Math.exp(-(t - 0.012) / 0.05);
+    // plaster grit trickling after it
+    const wd = t > 0.05 ? Math.exp(-(t - 0.05) / 0.25) * (r() < 0.02 ? 1 : 0.08) : 0;
+    out[i] = slab.run(exc[i]) * 1.4 + latch.run(exc[i]) * 0.12 + frame[i] * 0.5 + air.run(n) * wa * 0.55 + dust.run(n) * wd * 0.2;
+  }
+  return fadeEnds(out, sr, 0.0005, 0.25) as Float32Array<ArrayBuffer>;
+};
+
+const doorBurst: Render = (sr, r) => {
+  const N = len(sr, 2.0);
+  const out = new Float32Array(N);
+  // the blow
+  const exc = new Float32Array(N);
+  addPulse(exc, sr, 0.01, 0.018, 4.0);
+  addTick(exc, sr, r, 0.011, 0.003, 1.2);
+  // the slab thrown back into the wall
+  addPulse(exc, sr, 0.135, 0.01, 2.6);
+  addTick(exc, sr, r, 0.136, 0.002, 0.8);
+  const slab = new ModeBank([[52, 0.2, 1], [88, 0.14, 0.85], [141, 0.09, 0.6], [300, 0.04, 0.35], [690, 0.015, 0.25], [1500, 0.008, 0.15]], sr);
+  const wall = new ModeBank([[38, 0.25, 1], [71, 0.15, 0.5]], sr);
+  // the knob and the slivers on the boards
+  const bits: [number, number][] = [];
+  let tb = 0.22;
+  while (tb < 1.4) {
+    bits.push([tb, 0.15 + 0.5 * r() * Math.exp(-(tb - 0.22) / 0.4)]);
+    tb += 0.025 + 0.11 * r();
+  }
+  const rain = boardHits(sr, r, N, bits);
+  const knobExc = new Float32Array(N);
+  addPulse(knobExc, sr, 0.31, 0.001, 0.9);
+  addPulse(knobExc, sr, 0.47, 0.001, 0.5);
+  addPulse(knobExc, sr, 0.56, 0.001, 0.25);
+  const knob = new ModeBank([[1650, 0.08, 1], [2900, 0.05, 0.6], [4700, 0.03, 0.4]], sr);
+  // the jamb tearing: wood fibre giving in a stick-slip crackle, bright and broad
+  const tear = new Biquad('bandpass', sr, 2400, 0.6);
+  const tearLow = new Biquad('bandpass', sr, 700, 0.9);
+  const air = new Biquad('lowpass', sr, 420, 0.7);
+  for (let i = 0; i < N; i++) {
+    const t = i / sr;
+    const n = r() * 2 - 1;
+    const wa = t < 0.01 ? 0 : Math.exp(-(t - 0.01) / 0.09);
+    const wt = t > 0.008 && t < 0.2 ? smooth(0.008, 0.02, t) * (1 - smooth(0.12, 0.2, t)) * (r() < 0.18 ? 1 : 0.15) : 0;
+    const e = exc[i];
+    out[i] = slab.run(e) * 1.5 + wall.run(e) * 0.9 + air.run(n) * wa * 0.8 + tear.run(n) * wt * 0.9 + tearLow.run(n) * wt * 0.6 + rain[i] * 0.45 + knob.run(knobExc[i]) * 0.12;
+  }
+  return fadeEnds(out, sr, 0.0005, 0.3) as Float32Array<ArrayBuffer>;
+};
+
+const staticBurst: Render = (sr, r) => {
+  const N = len(sr, 1.6);
+  const out = new Float32Array(N);
+  const hiss = new Biquad('highpass', sr, 900, 0.7);
+  const body = new Biquad('bandpass', sr, 2600, 0.5);
+  const buzz = new Biquad('bandpass', sr, 180, 2);
+  for (let i = 0; i < N; i++) {
+    const t = i / sr;
+    const n = r() * 2 - 1;
+    // up at once, then sinking back: the picture's 15 Hz tearing in it, harder early
+    const env = smooth(0, 0.015, t) * (0.25 + 0.75 * Math.exp(-t / 0.45)) * (1 - smooth(1.3, 1.6, t));
+    const tearHz = Math.floor(t * 15) % 3 === 0 ? 1.0 : 0.62;
+    const crack = r() < 0.006 ? (r() * 2 - 1) * 3 : 0;
+    out[i] = softClip((hiss.run(n) * 0.8 + body.run(n) * 0.6 + buzz.run(n) * 0.25 * Math.sin(2 * Math.PI * 60 * t)) * env * tearHz + crack * env, 1.5);
+  }
+  return fadeEnds(out, sr, 0.002, 0.1) as Float32Array<ArrayBuffer>;
+};
+
+const RENDER: Record<TakingName, Render> = { motherScream, fatherCry, struggle, nails, dragBody, doorSlam, bodyFall, hushBreath, wetStep, doorTry, barricadeScrape, doorBlow, candleGutter, chainRattle, roomDoorBlow, doorBurst, staticBurst };

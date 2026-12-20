@@ -7,7 +7,7 @@
     "Beat": "door_crack",
     "Time": 0.3,
     "Duration": 2,
-    "Note": "The closet doors, not latched, ease back to their crack as the glide into her eyes begins (tuning crackDeg / crackDegRight over the duration): a strip of lit hall, her father on guard in it, her mother nearer with the other small set in her arms, watching the closet. A soft creak at the door (uncaptioned)."
+    "Note": "The closet doors, not latched, ease back to their crack as the glide into her eyes begins (tuning crackDeg / crackDegRight over the duration): her room in the strip: her father across it with his back to her shut door (mark father_guard), his chest set to her, her mother nearer with the other small set in her arms, watching the closet; under the door the hall's candlelight in a thin line (tuning gapUnder). A soft creak at the door (uncaptioned)."
   },
   {
     "Name": "p1__hold_still__door_gives",
@@ -27,23 +27,43 @@
     "Beat": "floorboard",
     "Time": 2.2,
     "Duration": 0,
-    "Note": "A floorboard down the hall (sounds.floorboard, captioned); her mother twists round to look (A_Mother_LookBack)."
+    "Note": "A board in the hall right outside her door (sounds.floorboard, captioned): her mother twists round to look (A_Mother_LookBack); her father sets his back to the door (A_Father_Brace)."
+  },
+  {
+    "Name": "p1__hold_still__at_door",
+    "Scene": "p1",
+    "Timeline": "hold_still",
+    "Order": 3,
+    "Beat": "at_door",
+    "Time": 2.7,
+    "Duration": 1.2,
+    "Note": "A wet step at her door (sounds.peer_step at mark door_step), and the line of light under it breaks: something stands right outside (tuning gapStand)."
   },
   {
     "Name": "p1__hold_still__crt_dies",
     "Scene": "p1",
     "Timeline": "hold_still",
-    "Order": 3,
+    "Order": 4,
     "Beat": "crt_dies",
     "Time": 3,
     "Duration": 0,
     "Note": "The first screen to go: the living room's set, out of sight (sounds.crt_dies; its hiss stops)."
   },
   {
+    "Name": "p1__hold_still__knock",
+    "Scene": "p1",
+    "Timeline": "hold_still",
+    "Order": 5,
+    "Beat": "knock",
+    "Time": 3.5,
+    "Duration": 0,
+    "Note": "A blow on her door from the hall (sounds.room_blow, captioned): the slab jumps in its frame against his back (tuning knockJolt), he is jolted forward a step (knockShove) and sets himself again; the line of light under it jumps."
+  },
+  {
     "Name": "p1__hold_still__set_bends",
     "Scene": "p1",
     "Timeline": "hold_still",
-    "Order": 4,
+    "Order": 6,
     "Beat": "set_bends",
     "Time": 3.8,
     "Duration": 1.2,
@@ -53,17 +73,27 @@
     "Name": "p1__hold_still__screen_bends",
     "Scene": "p1",
     "Timeline": "hold_still",
-    "Order": 5,
+    "Order": 7,
     "Beat": "screen_bends",
     "Time": 4.2,
     "Duration": 1.2,
     "Note": "The father's TV screen warps with it (the script's direction; sfx.p1.warp at his chest, 0 to tuning warpVol over the duration)."
   },
   {
+    "Name": "p1__hold_still__knock_2",
+    "Scene": "p1",
+    "Timeline": "hold_still",
+    "Order": 8,
+    "Beat": "knock_2",
+    "Time": 4.6,
+    "Duration": 0,
+    "Note": "A harder blow: the slab bows in its frame (tuning knockJolt2), his set flickers, he is shoved forward and digs in."
+  },
+  {
     "Name": "p1__hold_still__flicker",
     "Scene": "p1",
     "Timeline": "hold_still",
-    "Order": 6,
+    "Order": 9,
     "Beat": "flicker",
     "Time": 4.8,
     "Duration": 0.9,
@@ -73,49 +103,59 @@
     "Name": "p1__hold_still__blackout",
     "Scene": "p1",
     "Timeline": "hold_still",
-    "Order": 7,
+    "Order": 10,
     "Beat": "blackout",
     "Time": 5.7,
-    "Duration": 1.2,
-    "Note": "Both their screens cut out together: each collapses to a line, a dot, black (flat/screenDeath.ts; REDUCE FLASHING: it sinks, no spike); the father's static stops (sounds.father_dies) and everything cuts to silence, the room tone down to air (tuning silenceAir), her own set black for the duration. Caption sfx.p1.silence. The dark comes in: the candle behind them sinks to tuning darkFloor over darkIn, the hall candle goes out. Only Leah's set spills cold through the crack (tuning spillSoft). Her breath comes up behind her fingers (tuning breath)."
+    "Duration": 1.8,
+    "Note": "Both their screens cut out together: each collapses to a line, a dot, black (flat/screenDeath.ts; REDUCE FLASHING: it sinks, no spike); the father's static stops (sounds.father_dies) and everything cuts to silence, the room tone down to air (tuning silenceAir). Caption sfx.p1.silence. Everything in the room goes black: the line under the door, the candle behind them, the crack's rim and her own set's spill (tuning darkFloor over darkIn, the eye's exposure to black: blackout); her breath comes up behind her fingers (tuning breath)."
   },
   {
-    "Name": "p1__hold_still__eater_rises",
+    "Name": "p1__hold_still__burst",
     "Scene": "p1",
     "Timeline": "hold_still",
-    "Order": 8,
-    "Beat": "eater_rises",
-    "Time": 6.6,
-    "Duration": 2.4,
-    "Note": "Something tall moves behind him (the script): it unfolds out of the dark of the hall (SK_SoulEater, A_SoulEater_Unfold, tuning seizeGap behind his hips), barely seen, the faintest pale light on its face (tuning rimLight x glimpse); its hum comes in under the silence (sounds.eater_hum over the duration). A look left alone is drawn back to the crack."
+    "Order": 11,
+    "Beat": "burst",
+    "Time": 6.3,
+    "Duration": 0,
+    "Note": "In the black, a BANG: her door burst in (sounds.burst, captioned): the jamb split at the latch, the slab thrown back against the wall sagging off its top hinge (tuning burstDeg, burstLean), slivers on the boards (SM_Flat_DoorSplinters at mark door_splinters), her father thrown forward onto mark father_seized with the first thing on him (A_Father_Seized, A_SoulEater_Seize, tuning seizeGap behind his hips), the second behind her mother (tuning grabBehind). Nothing of it seen: the picture stays black."
   },
   {
-    "Name": "p1__hold_still__eater_returns",
+    "Name": "p1__hold_still__static",
     "Scene": "p1",
     "Timeline": "hold_still",
-    "Order": 9,
-    "Beat": "eater_returns",
-    "Time": 8.2,
-    "Duration": 1.4,
-    "Note": "A second shape in Leah's doorway behind her mother (tuning grabBehind behind her), a darker dark against the hall; the hum thickens."
+    "Order": 12,
+    "Beat": "static",
+    "Time": 6.55,
+    "Duration": 0.9,
+    "Note": "Her own set's static roars up in her arms (sounds.static_burst, captioned): snow over the black picture (tuning blackStatic, a third under REDUCE FLASHING), falling back over the duration."
+  },
+  {
+    "Name": "p1__hold_still__scream",
+    "Scene": "p1",
+    "Timeline": "hold_still",
+    "Order": 13,
+    "Beat": "scream",
+    "Time": 6.85,
+    "Duration": 0,
+    "Note": "Her mother screams Leah's name (sounds.scream at her head, tuning screamOcclusion: the loudest thing in the scene, never a sting) as her ankle is taken from under her and she goes down full length toward the closet (A_Mother_Taken, A_SoulEater_DragLow, the hand kept on her ankle), the set thrown from her arms to mark set_rest; still black."
   },
   {
     "Name": "p1__hold_still__screens_back",
     "Scene": "p1",
     "Timeline": "hold_still",
-    "Order": 10,
+    "Order": 14,
     "Beat": "screens_back",
-    "Time": 9.6,
+    "Time": 7.5,
     "Duration": 1.6,
-    "Note": "The screens stutter back on, harder than they ever were (tuning flareLight on their lights, a static tear over the picture, tuning flareStatic; REDUCE FLASHING: steady), and in their light the things already have them: his arms pinned from behind and hauled up the hall (A_SoulEater_Seize, A_Father_Seized, paths.father_dragged at tuning dragAccel), her ankle taken so she goes down full length toward the closet (A_Mother_Taken, A_SoulEater_DragLow, the hand kept on her ankle), the set thrown from her arms to mark set_rest. Her mother screams Leah's name once (sounds.scream at her head, tuning screamOcclusion: the loudest thing in the scene, never a sting); he cries out (sounds.father_cry, sounds.struggle). Leah's eye flinches in (tuning seizeFov)."
+    "Note": "The screens stutter back on, harder than they ever were (tuning flareLight on their lights, a static tear over the picture, tuning flareStatic; REDUCE FLASHING: steady), and in their light it has already happened: her door hanging off its hinge against the wall, the jamb split, slivers on the boards; her father pinned from behind in the burst doorway, held for one clear look (tuning flareLook) and then hauled out up the hall (paths.father_dragged at tuning dragAccel); her mother down full length, the second thing on her ankle. He cries out (sounds.father_cry, sounds.struggle). Leah's eye flinches in (tuning seizeFov)."
   },
   {
     "Name": "p1__hold_still__mother_dragged",
     "Scene": "p1",
     "Timeline": "hold_still",
-    "Order": 11,
+    "Order": 15,
     "Beat": "mother_dragged",
-    "Time": 10.5,
+    "Time": 8.3,
     "Duration": 0,
     "Note": "Hauled back by the ankle toward the dark along paths.mother_dragged, clawing at the boards (A_Mother_Dragged; sounds.drag with her, sounds.nails at her hands). One slipper stays where she fell (SM_Slipper at her left foot)."
   },
@@ -123,19 +163,19 @@
     "Name": "p1__hold_still__snatched",
     "Scene": "p1",
     "Timeline": "hold_still",
-    "Order": 12,
+    "Order": 16,
     "Beat": "snatched",
-    "Time": 11.2,
+    "Time": 9,
     "Duration": 2,
-    "Note": "The screens cut out again, and in the dark they are gone: the drag goes on up the hall, unseen, her parents' door shouldered wide (tuning parentsWide). A look left alone is drawn back to the crack."
+    "Note": "The screens cut out again, and in the dark they are gone: the drag goes on up the hall, unseen, out through her broken doorway, her parents' door shouldered wide (tuning parentsWide). A look left alone is drawn back to the crack."
   },
   {
     "Name": "p1__hold_still__father_cries",
     "Scene": "p1",
     "Timeline": "hold_still",
-    "Order": 13,
+    "Order": 17,
     "Beat": "father_cries",
-    "Time": 12,
+    "Time": 9.8,
     "Duration": 0,
     "Note": "He cries out once more, further off, in the dark (sounds.father_cry, rate 0.9, lower)."
   },
@@ -143,9 +183,9 @@
     "Name": "p1__hold_still__slam",
     "Scene": "p1",
     "Timeline": "hold_still",
-    "Order": 14,
+    "Order": 18,
     "Beat": "slam",
-    "Time": 12.4,
+    "Time": 10.2,
     "Duration": 0.2,
     "Note": "Her parents' door slams on it all (swung shut over the duration; sounds.slam): the drag and the hum cut with it. Behind it the struggle goes on, muffled (sounds.behind_door, fully occluded). Leah's set's spill through the crack is the only light (tuning spill)."
   },
@@ -153,9 +193,9 @@
     "Name": "p1__hold_still__nothing",
     "Scene": "p1",
     "Timeline": "hold_still",
-    "Order": 15,
+    "Order": 19,
     "Beat": "nothing",
-    "Time": 13.2,
+    "Time": 11,
     "Duration": 0,
     "Note": "The sounds behind the door stop. Then nothing."
   },
@@ -163,9 +203,9 @@
     "Name": "p1__hold_still__gone",
     "Scene": "p1",
     "Timeline": "hold_still",
-    "Order": 16,
+    "Order": 20,
     "Beat": "gone",
-    "Time": 13.4,
+    "Time": 11.2,
     "Duration": 0,
     "Note": "Only Leah's TV hisses in her arms, and her breath (tuning breathLook)."
   },
@@ -173,9 +213,9 @@
     "Name": "p1__hold_still__peer",
     "Scene": "p1",
     "Timeline": "hold_still",
-    "Order": 17,
+    "Order": 21,
     "Beat": "peer",
-    "Time": 14,
+    "Time": 11.8,
     "Duration": 0,
     "Note": "The climax: a checkpoint here (p1_peer, spawn closet), then the beats.peer timeline: it comes to the closet."
   },

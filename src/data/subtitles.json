@@ -193,6 +193,21 @@
       "seconds": 2.5,
       "priority": "threat"
     },
+    "sfx.p1.room_blow": {
+      "text": "[Something slams against her bedroom door]",
+      "seconds": 2.5,
+      "priority": "threat"
+    },
+    "sfx.p1.burst": {
+      "text": "[BANG: the door bursts in]",
+      "seconds": 2.5,
+      "priority": "threat"
+    },
+    "sfx.p1.static_burst": {
+      "text": "[Static roars]",
+      "seconds": 2,
+      "priority": "threat"
+    },
     "sfx.p1.chain": {
       "text": "[The front door rattles on its chain]",
       "seconds": 2,

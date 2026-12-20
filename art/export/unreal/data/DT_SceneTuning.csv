@@ -32,7 +32,16 @@ p1__doorFrontOpen,p1,doorFrontOpen,0,deg,the front door (mark door_front): shut 
 p1__closetLeftOpen,p1,closetLeftOpen,82,deg,"the closet's left leaf (mark door_closet_l), open for her (and as the closet cutscene starts)"
 p1__closetRightOpen,p1,closetRightOpen,78,deg,"the closet's right leaf (mark door_closet_r), open"
 p1__holdParentsOpen,p1,holdParentsOpen,40,deg,"the hold: the parents' door left ajar behind the father, the candle in that room the light he is seen against"
-p1__holdLeahOpen,p1,holdLeahOpen,106,deg,"the hold: Leah's own door thrown wide, clear of where her mother stands (mark mother_watch)"
+p1__holdLeahOpen,p1,holdLeahOpen,0,deg,"the hold: Leah's own door shut, her father's back against it (mark father_guard): they come through it (beat burst)"
+p1__burstDeg,p1,burstDeg,128,deg,beat burst: her door thrown back this far toward the wall by the hinge (clear of the toys and the bed; the swing's arc against the cast: tests/p1Physics.test.ts)
+p1__burstLean,p1,burstLean,4,deg,and hanging off its torn top hinge: the slab tipped out of true this much about its own foot (the foot stays on the boards)
+p1__knockJolt,p1,knockJolt,2.5,deg,beat knock: the slab jumps open this far against his back and slams back (the latch holds)
+p1__knockJolt2,p1,knockJolt2,5,deg,beat knock_2: the harder blow
+p1__knockShove,p1,knockShove,7,cm,a blow shoves her father forward this far off the door before he sets himself again
+p1__gapUnder,p1,gapUnder,0.55,ratio,the hold: the hall's candlelight in the line under her shut door (glow opacity)
+p1__gapStand,p1,gapStand,0.3,ratio,beat at_door: the line under the door broken by what stands there: this share of it left
+p1__blackStatic,p1,blackStatic,0.5,ratio,beat static: her set's snow over the black picture (renderer static; a third under REDUCE FLASHING)
+p1__closeReachIn,p1,closeReachIn,0.35,s,the closet cutscene: her mother's left hand goes to the leaf's edge over this long before she swings it shut (and lets go over it after)
 p1__openingPace,p1,openingPace,0.7,ratio,her pace while the opening has her free in the living room (Input.moveScale): a frightened child's shuffle
 p1__youngWalk,p1,youngWalk,100,cm/s,young Leah's walk
 p1__youngRun,p1,youngRun,240,cm/s,young Leah's run (it costs the set's battery runFactor times faster)
@@ -163,10 +172,10 @@ p1__glanceIn,p1,glanceIn,0.45,s,the opening: a parent turns their head to Leah w
 p1__glanceHold,p1,glanceHold,1.8,s,the glance held on her
 p1__glanceOut,p1,glanceOut,0.9,s,and back to what they were doing
 p1__glanceMaxYaw,p1,glanceMaxYaw,60,deg,the most the head (and a third of it the neck) turns off the body
-p1__holdCarryPitch,p1,holdCarryPitch,-10,deg,"the set in her arms, turned down about her eye: its glass in the lower quarter of the frame, the battery lamp still in view (ViewArms carry; ART r7 #7)"
-p1__holdCarryYaw,p1,holdCarryYaw,-8,deg,and turned a little right: the set off the frame's centre
-p1__holdCarryUp,p1,holdCarryUp,2.5,cm,the whole carry (arms and set) raised: her hands under the set's bottom corners and her sleeves in the frame (ART r10 #1)
-p1__holdCarryAhead,p1,holdCarryAhead,7,cm,"and held out ahead of her: the set a little smaller in the frame, the arms reaching for it"
+p1__holdCarryPitch,p1,holdCarryPitch,3,deg,"the set hugged to her chest (A_LeahYoungArms_HoldTV: both forearms round it, like a teddy bear), turned about her eye so its top, its glass and her hands round its sides fill the bottom of the frame, the battery lamp in view (ViewArms carry; owner's P.1 playtest: never held out)"
+p1__holdCarryYaw,p1,holdCarryYaw,-4,deg,and turned a little right: the set just off the frame's centre
+p1__holdCarryUp,p1,holdCarryUp,4,cm,the whole carry (arms and set) raised a little: her hands round the set's sides and her sleeves in the frame (ART r10 #1)
+p1__holdCarryAhead,p1,holdCarryAhead,2,cm,"and no further ahead than her chest: the set close, never at arm's length"
 p1__walkTvRange,p1,walkTvRange,190,cm,the walk: the set's light in her arms reaches this far (a pool round her; the hall beyond is left to its candles and the dark; ART r7 #7)
 p1__walkTvAhead,p1,walkTvAhead,50,cm,"the walk: that light this far ahead of her eye (camera space, low)"
 p1__holdBathOpen,p1,holdBathOpen,80,deg,the hold: the bathroom door open
@@ -179,7 +188,7 @@ p1__seizeGap,p1,seizeGap,38,cm,the thing that takes her father stands this far b
 p1__parentsWide,p1,parentsWide,88,deg,her parents' door shouldered open as he is dragged through it
 p1__parentsWideOver,p1,parentsWideOver,0.9,s,over this long
 p1__dragAccel,p1,dragAccel,6,ratio,the father's drag gathers way at this (m/s2): snatched
-p1__grabBehind,p1,grabBehind,60,cm,the second thing rises this far behind her mother (A_SoulEater_DragLow's reach to her ankle)
+p1__grabBehind,p1,grabBehind,60,cm,the second thing comes in this far behind her mother (A_SoulEater_DragLow's reach to her ankle)
 p1__grabFrom,p1,grabFrom,0.24,s,into A_Mother_Taken: its hand closes on her ankle from here
 p1__grabOver,p1,grabOver,0.18,s,over this long (the hold-on's weight 0 to 1)
 p1__fallTurn,p1,fallTurn,0.3,s,she turns to mark fall_aim over this long as she tears round
@@ -198,7 +207,7 @@ p1__breath,p1,breath,0.3,ratio,"Leah's breath behind her fingers (sfx.p1.breath,
 p1__breathLook,p1,breathLook,0.55,ratio,and once they are gone
 p1__afterTvKey,p1,afterTvKey,0.75,ratio,cutscene p1_after's last shot: her set's light on her face behind the crack (x its power)
 p1__afterSpill,p1,afterSpill,0.3,ratio,cutscene p1_after: the spill through the crack seen from outside the closet (lower: the leaves' faces are close to it)
-p1__eaterScale,p1,eaterScale,1.18,ratio,the thing that takes her father stands this much taller than its model (over a man's head against the doorway)
+p1__eaterScale,p1,eaterScale,1,ratio,"the things that take her parents at their model's height (2.18 m: over a man's head, under her room's 2.45 m ceiling; they stoop through the 2.05 m doorway unseen, in the black)"
 p1__rimLight,p1,rimLight,0.55,ratio,the things' own pale light at the first one's face (the aux light once her father's set is dead): its power
 p1__rimRange,p1,rimRange,180,cm,...and its reach
 p1__seizeFov,p1,seizeFov,0.9,ratio,"the screens' return: Leah's field of view x this, a flinch in"
@@ -214,7 +223,8 @@ p2__motes,p2,motes,36,count,dust motes in the light: the bedroom window's beam i
 p2__moteDrift,p2,moteDrift,3.5,cm/s,"their drift (they rise and sink and wander, never fall)"
 p2__titleBirds,p2,titleBirds,0.016,ratio,the title sequence: the birds far off and thin (volume)
 p2__titleSiren,p2,titleSiren,0.014,ratio,and a siren a long way away
-p2__doorLeahOpen,p2,doorLeahOpen,100,deg,Leah's door (mark door_leah) stands open this far
+p2__doorLeahOpen,p2,doorLeahOpen,128,deg,"Leah's door (mark door_leah) as P.1's burst left it: thrown past open off its top hinge (doorLeahLean), the latch jamb split (mark door_splinters)"
+p2__doorLeahLean,p2,doorLeahLean,4,deg,Leah's door hangs off its torn top hinge this far (P.1 tuning burstLean)
 p2__doorParentsOpen,p2,doorParentsOpen,168,deg,"the parents' door (mark door_parents), swung open into the hall and back against its wall: the way the thing went"
 p2__doorBathOpen,p2,doorBathOpen,34,deg,"the bathroom door (mark door_bath), ajar: the tap drips behind it"
 p2__doorFrontOpen,p2,doorFrontOpen,22,deg,"the front door (mark door_front), ajar on the landing: the barricade pushed in"

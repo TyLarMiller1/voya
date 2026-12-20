@@ -288,6 +288,30 @@
     "CooldownSeconds": 0
   },
   {
+    "Name": "sfx.p1.room_blow",
+    "Text": "[Something slams against her bedroom door]",
+    "Seconds": 2.5,
+    "Priority": "threat",
+    "OncePerScene": false,
+    "CooldownSeconds": 0
+  },
+  {
+    "Name": "sfx.p1.burst",
+    "Text": "[BANG: the door bursts in]",
+    "Seconds": 2.5,
+    "Priority": "threat",
+    "OncePerScene": false,
+    "CooldownSeconds": 0
+  },
+  {
+    "Name": "sfx.p1.static_burst",
+    "Text": "[Static roars]",
+    "Seconds": 2,
+    "Priority": "threat",
+    "OncePerScene": false,
+    "CooldownSeconds": 0
+  },
+  {
     "Name": "sfx.p1.chain",
     "Text": "[The front door rattles on its chain]",
     "Seconds": 2,

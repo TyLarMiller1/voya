@@ -87,10 +87,13 @@ describe('P.1 the taking: sounds', () => {
     const hinge = -7.6;
     const mark = (n: string): number[] => p1.marks![n].pos;
     expect(Math.abs(mark('mother_watch')[2] - hinge)).toBeLessThanOrEqual(1.7);
-    expect(Math.abs(mark('father_guard')[2] - hinge)).toBeLessThanOrEqual(2.4);
-    // each drag starts where its parent stands
+    // her father holds her shut door with his back (the owner: they bust through the door), and
+    // is thrown into the room by the burst, nearer the crack
+    expect(Math.abs(mark('father_guard')[2] - mark('door_leah')[2])).toBeLessThanOrEqual(0.3);
+    expect(Math.abs(mark('father_seized')[2] - hinge)).toBeLessThanOrEqual(2.4);
+    // each drag starts where its parent is (her mother where she stood; him where the burst threw him)
     expect(p1.paths!.mother_dragged.points[0][2]).toBeCloseTo(mark('mother_watch')[2], 5);
-    expect(p1.paths!.father_dragged.points[0][2]).toBeCloseTo(mark('father_guard')[2], 5);
+    expect(p1.paths!.father_dragged.points[0][2]).toBeCloseTo(mark('father_seized')[2], 5);
     // nothing on the hold's or the climax's clock waits more than ~2.5 s for the next beat (from
     // the end of whatever is still playing out: a beat's duration)
     for (const tl of [p1.beats!.hold_still, p1.beats!.peer]) {

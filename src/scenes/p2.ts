@@ -92,7 +92,7 @@ export default class P2Scene extends FlatScene {
   readonly assets = [
     ...FlatScene.KIT, ...this.setAssets('flat', 'flat_p2'),
     'model.prop.chair', 'model.prop.chair_cardigan', 'model.okoye_young', 'model.leah_young', 'model.prop.portable_tv', 'ui.logo',
-    'model.flat.crt_dead', 'model.flat.arch_blanket', 'sfx.p1.tv', 'sfx.p2.steps', 'sfx.p2.door', 'amb.p2.birds', 'amb.cine.bed', 'sfx.cine.tone',
+    'model.flat.crt_dead', 'model.flat.arch_blanket', 'model.flat.door_splinters', 'sfx.p1.tv', 'sfx.p2.steps', 'sfx.p2.door', 'amb.p2.birds', 'amb.cine.bed', 'sfx.cine.tone',
     'sfx.siren.distant', 'sfx.drip',
   ];
 
@@ -175,6 +175,14 @@ export default class P2Scene extends FlatScene {
     // the parents' open door, and the living-room set pulled off its cabinet onto the boards, its
     // cord out of the wall (sets.json flat_p2)
     this.placeSet('flat_p2');
+    // her door as P.1's burst left it: thrown past open (tuning doorLeahOpen), hanging off its torn
+    // top hinge (doorLeahLean, the slab tipped about its own line), the latch jamb split
+    // (SM_Flat_DoorSplinters at mark door_splinters)
+    const leah = this.doors.leah;
+    leah.pivot.rotation.order = 'YXZ';
+    leah.pivot.rotation.x = THREE.MathUtils.degToRad(this.tuningValue('doorLeahLean', 4));
+    const sp = this.mark('door_splinters');
+    this.addModel('model.flat.door_splinters', sp.pos, sp.yaw);
     // the night's blackout, still dragged aside to the arch's jamb where her mother left it (P.1)
     this.addArchBlanket('arch_blanket', 1);
     // the candles, burnt to nothing (the barricade stub went with the coffee table it stood on)

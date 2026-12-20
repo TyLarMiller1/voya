@@ -260,14 +260,59 @@
     "Id": "floorboard",
     "Sound": "sfx.p1.creak",
     "Location": {
-      "X": 320,
-      "Y": 10,
+      "X": 410,
+      "Y": 5,
       "Z": 10
+    },
+    "Volume": 0.7,
+    "RefDistanceCm": 150,
+    "Loop": false,
+    "Note": "beat floorboard: a board in the hall, right outside her door"
+  },
+  {
+    "Name": "p1__room_blow",
+    "Scene": "p1",
+    "Id": "room_blow",
+    "Sound": "sfx.p1.room_blow",
+    "Location": {
+      "X": 455,
+      "Y": 0,
+      "Z": 115
+    },
+    "Volume": 1.7,
+    "RefDistanceCm": 300,
+    "Loop": false,
+    "Note": "beats knock / knock_2: a blow on her bedroom door from the hall"
+  },
+  {
+    "Name": "p1__burst",
+    "Scene": "p1",
+    "Id": "burst",
+    "Sound": "sfx.p1.burst",
+    "Location": {
+      "X": 465,
+      "Y": -20,
+      "Z": 100
+    },
+    "Volume": 0.85,
+    "RefDistanceCm": 400,
+    "Loop": false,
+    "Note": "beat burst: the door burst in, the one thing heard in the black (a few dB under the scream that follows: the scream is the loudest)"
+  },
+  {
+    "Name": "p1__static_burst",
+    "Scene": "p1",
+    "Id": "static_burst",
+    "Sound": "sfx.p1.static_burst",
+    "Location": {
+      "X": 775,
+      "Y": 0,
+      "Z": 50
     },
     "Volume": 0.6,
     "RefDistanceCm": 150,
     "Loop": false,
-    "Note": "beat floorboard: a board in the hall"
+    "Note": "beat static: her own set's static roaring up in her arms"
   },
   {
     "Name": "p1__scream",

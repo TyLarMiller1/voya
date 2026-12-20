@@ -5,8 +5,11 @@ p1__mother,p1,mother,"(X=-102,Y=-50,Z=0)",21.5493,-68.4507,True,"(X=55,Y=12,Z=0)
 p1__young_leah,p1,young_leah,"(X=800,Y=0,Z=0)",180,90,False,"(X=0,Y=0,Z=0)",model.leah_young,False,"(X=0,Y=0,Z=0)",
 p1__mother_kneel,p1,mother_kneel,"(X=-56,Y=4,Z=0)",180,90,False,"(X=0,Y=0,Z=0)",model.mother,False,"(X=0,Y=0,Z=0)",
 p1__mother_aside,p1,mother_aside,"(X=-122,Y=-88,Z=0)",112,22,False,"(X=0,Y=0,Z=0)",model.mother,False,"(X=0,Y=0,Z=0)",
-p1__mother_closet,p1,mother_closet,"(X=706,Y=-20,Z=0)",0,-90,False,"(X=0,Y=0,Z=0)",model.mother,False,"(X=0,Y=0,Z=0)",
-p1__father_guard,p1,father_guard,"(X=535,Y=-20,Z=0)",0,-90,False,"(X=0,Y=0,Z=0)",model.father,False,"(X=0,Y=0,Z=0)",
+p1__mother_closet,p1,mother_closet,"(X=697,Y=5,Z=0)",0,-90,False,"(X=0,Y=0,Z=0)",model.mother,False,"(X=0,Y=0,Z=0)","the closet cutscene: she kneels at the doors (A_Mother_Kneel), clear of the left leaf's swing (its sweep against her body: tests/p1Physics.test.ts); her left hand rides its edge as she shuts it (shared/armReach.ts)"
+p1__father_guard,p1,father_guard,"(X=484,Y=-2,Z=0)",0,-90,False,"(X=0,Y=0,Z=0)",model.father,False,"(X=0,Y=0,Z=0)","the hold: his back to Leah's shut door, his chest set to the closet (the door is burst in through him: mark father_seized)"
+p1__father_seized,p1,father_seized,"(X=550,Y=-6,Z=0)",0,-90,False,"(X=0,Y=0,Z=0)",model.father,False,"(X=0,Y=0,Z=0)","the burst: where he is thrown, clear of the door's swing, the first thing on him behind (tuning seizeGap)"
+p1__door_splinters,p1,door_splinters,"(X=460,Y=-40,Z=0)",180,90,False,"(X=0,Y=0,Z=0)",model.flat.door_splinters,False,"(X=0,Y=0,Z=0)","the burst: the latch jamb's foot, room side: the torn jamb chunk, the hanging sliver, slivers on the boards (SM_Flat_DoorSplinters, shown at beat burst)"
+p1__door_step,p1,door_step,"(X=430,Y=0,Z=10)",180,90,False,"(X=0,Y=0,Z=0)",,False,"(X=0,Y=0,Z=0)",the hold: the wet step right outside her door (beat at_door)
 p1__hold_backlight,p1,hold_backlight,"(X=210,Y=-125,Z=175)",180,90,False,"(X=0,Y=0,Z=0)",,False,"(X=0,Y=0,Z=0)",
 p1__arch_blanket,p1,arch_blanket,"(X=95,Y=0,Z=0)",180,90,False,"(X=0,Y=0,Z=0)",,False,"(X=0,Y=0,Z=0)",
 p1__mother_arch,p1,mother_arch,"(X=42,Y=-62,Z=0)",38.3952,-51.6048,True,"(X=95,Y=-20,Z=0)",model.mother,False,"(X=0,Y=0,Z=0)",
@@ -31,6 +34,7 @@ p2__okoye_young,p2,okoye_young,"(X=702,Y=-30,Z=0)",0,-90,False,"(X=0,Y=0,Z=0)",m
 p2__okoye_face,p2,okoye_face,"(X=722,Y=-30,Z=100)",180,90,False,"(X=0,Y=0,Z=0)",,False,"(X=0,Y=0,Z=0)",
 p2__bookcase_toppled,p2,bookcase_toppled,"(X=-220,Y=105,Z=30)",-100.3,169.7,False,"(X=0,Y=0,Z=0)",model.flat.bookcase,False,"(X=0,Y=0,Z=0)",
 p2__door_leah,p2,door_leah,"(X=460,Y=0,Z=0)",0,-90,False,"(X=0,Y=0,Z=0)",model.flat.door,False,"(X=0,Y=0,Z=0)",
+p2__door_splinters,p2,door_splinters,"(X=460,Y=-40,Z=0)",180,90,False,"(X=0,Y=0,Z=0)",,False,"(X=0,Y=0,Z=0)",
 p2__door_parents,p2,door_parents,"(X=225,Y=-50,Z=0)",90,0,False,"(X=0,Y=0,Z=0)",model.flat.door,False,"(X=0,Y=0,Z=0)",
 p2__door_bath,p2,door_bath,"(X=355,Y=50,Z=0)",-90,180,False,"(X=0,Y=0,Z=0)",model.flat.door,False,"(X=0,Y=0,Z=0)",
 p2__door_front,p2,door_front,"(X=-200,Y=200,Z=0)",-90,180,False,"(X=0,Y=0,Z=0)",model.flat.front_door,False,"(X=0,Y=0,Z=0)",

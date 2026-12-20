@@ -16,7 +16,10 @@ p1__leaf,p1,leaf,sfx.p1.leaf,"(X=735,Y=-20,Z=100)",0.7,120,False,the closet: the
 p1__gutter,p1,gutter,sfx.p1.gutter,"(X=-29,Y=-165,Z=85)",0.9,150,False,the run: a candle guttering out behind her (placed at each candle as it goes)
 p1__stairwell_near,p1,stairwell_near,sfx.p1.stairwell,"(X=-200,Y=240,Z=100)",2.6,220,False,"the stairwell again, at the door (occluded 0.25)"
 p1__door_crack,p1,door_crack,sfx.p1.creak,"(X=760,Y=-40,Z=100)",0.35,100,False,beat door_crack: the closet door eases back to its crack
-p1__floorboard,p1,floorboard,sfx.p1.creak,"(X=320,Y=10,Z=10)",0.6,150,False,beat floorboard: a board in the hall
+p1__floorboard,p1,floorboard,sfx.p1.creak,"(X=410,Y=5,Z=10)",0.7,150,False,"beat floorboard: a board in the hall, right outside her door"
+p1__room_blow,p1,room_blow,sfx.p1.room_blow,"(X=455,Y=0,Z=115)",1.7,300,False,beats knock / knock_2: a blow on her bedroom door from the hall
+p1__burst,p1,burst,sfx.p1.burst,"(X=465,Y=-20,Z=100)",0.85,400,False,"beat burst: the door burst in, the one thing heard in the black (a few dB under the scream that follows: the scream is the loudest)"
+p1__static_burst,p1,static_burst,sfx.p1.static_burst,"(X=775,Y=0,Z=50)",0.6,150,False,beat static: her own set's static roaring up in her arms
 p1__scream,p1,scream,sfx.p1.scream,"(X=450,Y=0,Z=40)",2.4,600,False,"beat scream: her mother screams her name as she is dragged out (moved to her head; tuning screamOcclusion): the loudest thing in the scene, never a sting"
 p1__set_hiss,p1,set_hiss,sfx.p1.tv,"(X=520,Y=12,Z=100)",0.03,100,True,the hold: the set in her mother's arms
 p1__crt_dies,p1,crt_dies,sfx.p1.tv.dead,"(X=-160,Y=-250,Z=75)",1.2,400,False,"beat crt_dies: the living room's set, out of sight up the hall"

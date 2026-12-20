@@ -35,6 +35,9 @@ sfx.p1.step,"[Slow, wet footsteps]",3,threat,False,0
 sfx.p1.door_try,[The front door is tried. The chain catches.],3.5,threat,False,0
 sfx.p1.scrape,[The barricade scrapes over the boards],2.5,threat,False,0
 sfx.p1.blow,[Something pounds on the front door],2.5,threat,False,0
+sfx.p1.room_blow,[Something slams against her bedroom door],2.5,threat,False,0
+sfx.p1.burst,[BANG: the door bursts in],2.5,threat,False,0
+sfx.p1.static_burst,[Static roars],2,threat,False,0
 sfx.p1.chain,[The front door rattles on its chain],2,threat,False,0
 sfx.p1.eater_breath,"[Slow, wet breathing, close]",3,threat,False,0
 sfx.p1.gutter,[A candle gutters out],2,info,False,0

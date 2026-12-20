@@ -267,9 +267,81 @@
     "Name": "p1__holdLeahOpen",
     "Scene": "p1",
     "Key": "holdLeahOpen",
-    "Value": 106,
+    "Value": 0,
     "Unit": "deg",
-    "Note": "the hold: Leah's own door thrown wide, clear of where her mother stands (mark mother_watch)"
+    "Note": "the hold: Leah's own door shut, her father's back against it (mark father_guard): they come through it (beat burst)"
+  },
+  {
+    "Name": "p1__burstDeg",
+    "Scene": "p1",
+    "Key": "burstDeg",
+    "Value": 128,
+    "Unit": "deg",
+    "Note": "beat burst: her door thrown back this far toward the wall by the hinge (clear of the toys and the bed; the swing's arc against the cast: tests/p1Physics.test.ts)"
+  },
+  {
+    "Name": "p1__burstLean",
+    "Scene": "p1",
+    "Key": "burstLean",
+    "Value": 4,
+    "Unit": "deg",
+    "Note": "and hanging off its torn top hinge: the slab tipped out of true this much about its own foot (the foot stays on the boards)"
+  },
+  {
+    "Name": "p1__knockJolt",
+    "Scene": "p1",
+    "Key": "knockJolt",
+    "Value": 2.5,
+    "Unit": "deg",
+    "Note": "beat knock: the slab jumps open this far against his back and slams back (the latch holds)"
+  },
+  {
+    "Name": "p1__knockJolt2",
+    "Scene": "p1",
+    "Key": "knockJolt2",
+    "Value": 5,
+    "Unit": "deg",
+    "Note": "beat knock_2: the harder blow"
+  },
+  {
+    "Name": "p1__knockShove",
+    "Scene": "p1",
+    "Key": "knockShove",
+    "Value": 7,
+    "Unit": "cm",
+    "Note": "a blow shoves her father forward this far off the door before he sets himself again"
+  },
+  {
+    "Name": "p1__gapUnder",
+    "Scene": "p1",
+    "Key": "gapUnder",
+    "Value": 0.55,
+    "Unit": "ratio",
+    "Note": "the hold: the hall's candlelight in the line under her shut door (glow opacity)"
+  },
+  {
+    "Name": "p1__gapStand",
+    "Scene": "p1",
+    "Key": "gapStand",
+    "Value": 0.3,
+    "Unit": "ratio",
+    "Note": "beat at_door: the line under the door broken by what stands there: this share of it left"
+  },
+  {
+    "Name": "p1__blackStatic",
+    "Scene": "p1",
+    "Key": "blackStatic",
+    "Value": 0.5,
+    "Unit": "ratio",
+    "Note": "beat static: her set's snow over the black picture (renderer static; a third under REDUCE FLASHING)"
+  },
+  {
+    "Name": "p1__closeReachIn",
+    "Scene": "p1",
+    "Key": "closeReachIn",
+    "Value": 0.35,
+    "Unit": "s",
+    "Note": "the closet cutscene: her mother's left hand goes to the leaf's edge over this long before she swings it shut (and lets go over it after)"
   },
   {
     "Name": "p1__openingPace",
@@ -1315,33 +1387,33 @@
     "Name": "p1__holdCarryPitch",
     "Scene": "p1",
     "Key": "holdCarryPitch",
-    "Value": -10,
+    "Value": 3,
     "Unit": "deg",
-    "Note": "the set in her arms, turned down about her eye: its glass in the lower quarter of the frame, the battery lamp still in view (ViewArms carry; ART r7 #7)"
+    "Note": "the set hugged to her chest (A_LeahYoungArms_HoldTV: both forearms round it, like a teddy bear), turned about her eye so its top, its glass and her hands round its sides fill the bottom of the frame, the battery lamp in view (ViewArms carry; owner's P.1 playtest: never held out)"
   },
   {
     "Name": "p1__holdCarryYaw",
     "Scene": "p1",
     "Key": "holdCarryYaw",
-    "Value": -8,
+    "Value": -4,
     "Unit": "deg",
-    "Note": "and turned a little right: the set off the frame's centre"
+    "Note": "and turned a little right: the set just off the frame's centre"
   },
   {
     "Name": "p1__holdCarryUp",
     "Scene": "p1",
     "Key": "holdCarryUp",
-    "Value": 2.5,
+    "Value": 4,
     "Unit": "cm",
-    "Note": "the whole carry (arms and set) raised: her hands under the set's bottom corners and her sleeves in the frame (ART r10 #1)"
+    "Note": "the whole carry (arms and set) raised a little: her hands round the set's sides and her sleeves in the frame (ART r10 #1)"
   },
   {
     "Name": "p1__holdCarryAhead",
     "Scene": "p1",
     "Key": "holdCarryAhead",
-    "Value": 7,
+    "Value": 2,
     "Unit": "cm",
-    "Note": "and held out ahead of her: the set a little smaller in the frame, the arms reaching for it"
+    "Note": "and no further ahead than her chest: the set close, never at arm's length"
   },
   {
     "Name": "p1__walkTvRange",
@@ -1445,7 +1517,7 @@
     "Key": "grabBehind",
     "Value": 60,
     "Unit": "cm",
-    "Note": "the second thing rises this far behind her mother (A_SoulEater_DragLow's reach to her ankle)"
+    "Note": "the second thing comes in this far behind her mother (A_SoulEater_DragLow's reach to her ankle)"
   },
   {
     "Name": "p1__grabFrom",
@@ -1595,9 +1667,9 @@
     "Name": "p1__eaterScale",
     "Scene": "p1",
     "Key": "eaterScale",
-    "Value": 1.18,
+    "Value": 1,
     "Unit": "ratio",
-    "Note": "the thing that takes her father stands this much taller than its model (over a man's head against the doorway)"
+    "Note": "the things that take her parents at their model's height (2.18 m: over a man's head, under her room's 2.45 m ceiling; they stoop through the 2.05 m doorway unseen, in the black)"
   },
   {
     "Name": "p1__rimLight",
@@ -1723,9 +1795,17 @@
     "Name": "p2__doorLeahOpen",
     "Scene": "p2",
     "Key": "doorLeahOpen",
-    "Value": 100,
+    "Value": 128,
     "Unit": "deg",
-    "Note": "Leah's door (mark door_leah) stands open this far"
+    "Note": "Leah's door (mark door_leah) as P.1's burst left it: thrown past open off its top hinge (doorLeahLean), the latch jamb split (mark door_splinters)"
+  },
+  {
+    "Name": "p2__doorLeahLean",
+    "Scene": "p2",
+    "Key": "doorLeahLean",
+    "Value": 4,
+    "Unit": "deg",
+    "Note": "Leah's door hangs off its torn top hinge this far (P.1 tuning burstLean)"
   },
   {
     "Name": "p2__doorParentsOpen",

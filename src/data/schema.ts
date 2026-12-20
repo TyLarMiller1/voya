@@ -38,7 +38,7 @@ export type AudioSynthName =
   | 'eaterStep' | 'eaterBreath' | 'eaterShriek' | 'clawSwipe' | 'clawMetal' | 'clawBrick' | 'barrierCrash' | 'fenceBurst' | 'lampPop' | 'heartBeat' | 'eaterClick'
   // takingFoley.ts (TAKING_LEVELS: P.1's set piece)
   | 'motherScream' | 'fatherCry' | 'struggle' | 'nails' | 'dragBody' | 'doorSlam' | 'bodyFall' | 'hushBreath'
-  | 'wetStep' | 'doorTry' | 'barricadeScrape' | 'doorBlow' | 'candleGutter' | 'chainRattle';
+  | 'wetStep' | 'doorTry' | 'barricadeScrape' | 'doorBlow' | 'candleGutter' | 'chainRattle' | 'roomDoorBlow' | 'doorBurst' | 'staticBurst';
 /**
  * Per-play variation of a one-shot (AudioSystem.play): each play picks a playback rate
  * within 1 +- `rate` (pitch and speed; skipped when the caller passes its own rate) and a

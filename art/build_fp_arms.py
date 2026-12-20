@@ -43,8 +43,10 @@ Takes (30 fps, `A_<Name>_<Take>`; the idle first):
          loops, the hand poses for a layered blend in Unreal),
          A_LeahArms_Yanked (2.7: both hands fly up splayed, claw at air, thrown wide, fall away; 1.2 s once).
   young: A_LeahYoungArms_Idle (arms down), A_LeahYoungArms_HoldTV (4 s loop: the small TV hugged
-         in both arms, held out a little so she can see its screen; quick, shallow breaths, a
-         clutch that tightens; the walk sway is the runtime's, on the footstep phase).
+         to her chest like a teddy bear, both forearms wrapped round it, hands on its sides, its
+         top tipped away so she sees its screen (HUG_AT, HUG_TILT); never held out; quick,
+         shallow breaths, a clutch that tightens; the walk sway is the runtime's, on the
+         footstep phase).
 
 Sockets (glTF only: empties parented to hand_r, the held prop's pivot frame in the grip;
 Unreal: a socket of the same name on hand_r of the skeleton, transform printed by the build):
@@ -1265,25 +1267,35 @@ def adult_takes():
     return takes
 
 
+# the hug's set (A_LeahYoungArms_HoldTV): base centre in the eye frame and how far its top tips away
+HUG_AT = (0.0, 0.169, -0.292)
+HUG_TILT = 0.6
+
+
 def young_takes():
     D, DL = DOWN, DOWN_L
     takes = [Take('Idle', 4.0, r=[(0, D), (2, D.moved((0, 0.004, 0.006))), (4, D)], l=[(0, DL), (2, DL.moved((0, 0.004, 0.006))), (4, DL)], loop=True)]
-    # the TV: base centre, screen toward her eye, tilted back so she looks down into it
-    # (ART r5 #3: held about 10 % of the frame lower than it was, so it sits in the lower third
-    # and the room shows over it; tilted back a little more, she looks down into the glass)
-    tilt = 0.52
+    # The set hugged to her chest "like a teddy bear" (the script; Phase 8, the owner: she held it
+    # out in front of her): its face against her, the bottom of the face a hand's width off her
+    # breastbone, its top tipped away from her (TILT) so she looks down into the glass from above,
+    # the top edge level with her chin. Her forearms come up its sides from elbows tucked in at her
+    # ribs and her hands wrap over its back corners, fingers hooked round the back plate.
+    # Eye frame (x right, forward, up), metres; the set's base centre (SOCKET_Hold) at HUG_AT.
+    tilt = HUG_TILT
     up = (0, math.sin(tilt), math.cos(tilt))
     front = (0, -math.cos(tilt), math.sin(tilt))
-    tv = lambda dz, dp=0.0: Frame((0, 0.285 + dp * 0.3, -0.205 + dz), front, (up[0], up[1] + dp, up[2]))  # noqa: E731
-    # her arms round its sides from her side, hands at the back corners, fingers curled round the back
-    g_r = H((0.142, -0.03, 0.085), (-0.15, 0.62, -0.77), (0.8, -0.2, 0.55), pole=(1, -0.6, 0.6), curl=(0.6, 0.65, 0.72, 0.8), thumb=(0.45, 0.9, 0.4))
+    tv = lambda dz, dp=0.0: Frame((0, HUG_AT[1] + dp * 0.3, HUG_AT[2] + dz), front, (up[0], up[1] + dp, up[2]))  # noqa: E731
+    # in the set's frame (x its side = her right, y up, z its front = toward her): the wrist at its
+    # side behind the middle, the fingers round the back corner toward the middle of the back plate,
+    # the back of the hand out; the elbow down, out and back at her ribs
+    g_r = H((0.128, 0.105, -0.040), (-0.55, 0.12, -0.83), (0.83, 0.05, -0.55), pole=(0.75, -0.75, 0.9), curl=(0.75, 0.8, 0.86, 0.92), thumb=(0.35, 0.25, 0.25))
     g_l = g_r.mirrored().moved((0.03, 0, 0))   # the case is off-centre: its left side is nearer the base's centre
-    squeeze = lambda h, k: h.moved((-0.003 * k * (1 if h.pos.x > 0 else -1), 0, 0), curl=tuple(c + 0.15 * k for c in h.curl))  # noqa: E731
-    # 4 s: two quick, shallow breaths; on the second her grip tightens and the set comes in a little
-    obj = [(0.0, tv(0.0)), (1.0, tv(0.006, 0.004)), (2.0, tv(0.0)), (2.9, tv(0.008, -0.01)), (4.0, tv(0.0))]
+    squeeze = lambda h, k: h.moved((-0.004 * k * (1 if h.pos.x > 0 else -1), 0, 0), curl=tuple(c + 0.08 * k for c in h.curl))  # noqa: E731
+    # 4 s: two quick, shallow breaths; on the second her arms tighten and the set comes in to her
+    obj = [(0.0, tv(0.0)), (1.0, tv(0.004, 0.004)), (2.0, tv(0.0)), (2.9, tv(0.006, -0.008)), (4.0, tv(0.0))]
     r = [(0.0, ('obj', g_r)), (2.0, ('obj', g_r)), (2.9, ('obj', squeeze(g_r, 1))), (4.0, ('obj', g_r))]
     l = [(0.0, ('obj', g_l)), (2.0, ('obj', g_l)), (2.9, ('obj', squeeze(g_l, 1))), (4.0, ('obj', g_l))]
-    takes.append(Take('HoldTV', 4.0, obj=obj, r=r, l=l, clav=[(0, (4, 6)), (1.0, (4, 8)), (2.0, (4, 6)), (2.9, (5, 9)), (4.0, (4, 6))],
+    takes.append(Take('HoldTV', 4.0, obj=obj, r=r, l=l, clav=[(0, (6, 2)), (1.0, (6, 4)), (2.0, (6, 2)), (2.9, (8, 4)), (4.0, (6, 2))],
                       loop=True, socket=('SOCKET_Hold', 0.0)))
     return takes
 

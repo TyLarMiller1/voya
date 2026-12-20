@@ -72,6 +72,9 @@ sfx.p1.step,,SW_Sfx_P1_Step,S_Sfx_P1_Step,sfx,SC_SFX,False,True,0.05,1.5,sfx.p1.
 sfx.p1.door_try,,SW_Sfx_P1_Door_Try,S_Sfx_P1_Door_Try,sfx,SC_SFX,False,False,0,0,sfx.p1.door_try,synth,doorTry,,0,0,0
 sfx.p1.scrape,,SW_Sfx_P1_Scrape,S_Sfx_P1_Scrape,sfx,SC_SFX,False,True,0.05,1,sfx.p1.scrape,synth,barricadeScrape,,0,0,0
 sfx.p1.blow,,SW_Sfx_P1_Blow,S_Sfx_P1_Blow,sfx,SC_SFX,False,True,0.05,1.5,sfx.p1.blow,synth,doorBlow,,0,0,0
+sfx.p1.burst,,SW_Sfx_P1_Burst,S_Sfx_P1_Burst,sfx,SC_SFX,False,False,0,0,sfx.p1.burst,synth,doorBurst,,0,0,0
+sfx.p1.room_blow,,SW_Sfx_P1_Room_Blow,S_Sfx_P1_Room_Blow,sfx,SC_SFX,False,True,0.05,1.5,sfx.p1.room_blow,synth,roomDoorBlow,,0,0,0
+sfx.p1.static_burst,,SW_Sfx_P1_Static_Burst,S_Sfx_P1_Static_Burst,sfx,SC_SFX,False,False,0,0,sfx.p1.static_burst,synth,staticBurst,,0,0,0
 sfx.p1.gutter,,SW_Sfx_P1_Gutter,S_Sfx_P1_Gutter,sfx,SC_SFX,False,True,0.08,2,sfx.p1.gutter,synth,candleGutter,,0,0,0
 sfx.p1.chain,,SW_Sfx_P1_Chain,S_Sfx_P1_Chain,sfx,SC_SFX,False,True,0.06,1.5,sfx.p1.chain,synth,chainRattle,,0,0,0
 sfx.p1.eater_breath,,SW_Sfx_P1_Eater_Breath,S_Sfx_P1_Eater_Breath,sfx,SC_SFX,True,False,0,0,sfx.p1.eater_breath,synth,eaterBreath,,0,0,0

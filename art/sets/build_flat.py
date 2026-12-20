@@ -41,6 +41,8 @@ Props (base centre, front -Y = the game's +Z at rotY 0):
   the night, dark dead glass catching the window, its cord pulled out of the wall),
   SM_Flat_Chest (the parents' tallboy) and SM_Flat_Mattress / SM_Flat_MattressDown (their
   mattress on its end against the front door; slid down flat by morning): the barricade
+  SM_Flat_DoorSplinters (P.1: what Leah's door leaves at its latch side when it is burst in:
+  the torn jamb chunk with its strike plate, a sliver hanging off the jamb, slivers on the boards)
 
 Each: UCX_<name>_NN collision boxes hugging what is seen, baked AO (and the shells'
 grime) in the Col vertex colour. Writes public/assets/models/sets/flat/<SM>.glb,
@@ -1004,6 +1006,53 @@ def door(mat, coll, name, w, h, region, knob_side=1, chain=False):
     ob = m.to_object(name, mat, coll)
     socket('SOCKET_Hinge', (-knob_side * w / 2, 0, 0), ob, coll)
     cols = pk.ucx(name, [((0, 0, h / 2), (w, t, h))], coll)
+    return ob, cols, []
+
+
+def door_splinters(mat, coll):
+    """
+    SM_Flat_DoorSplinters (P.1: Leah's bedroom door burst in from the hall): what the burst leaves
+    at the latch side. Pivot at the foot of the latch jamb's room face (the scene's mark
+    door_splinters, placed at rotY 0), the room toward +Y (Blender; the game's -Z), the opening
+    toward +X along the threshold. A chunk of the jamb torn out with the strike plate still screwed to it; a long
+    sliver of the jamb's edge hanging off it at the latch, split at its foot; and the floor
+    inside the door strewn with slivers of painted wood, raw pale where they split.
+    """
+    import random
+    rnd = random.Random(0xD00B)
+    m = pk.PMesh(atlas=N, density=128)
+    rot = lambda yaw, tilt=0.0, roll=0.0: (Matrix.Rotation(yaw, 3, 'Z') @ Matrix.Rotation(tilt, 3, 'X') @ Matrix.Rotation(roll, 3, 'Y'))  # noqa: E731
+    # the hanging sliver: torn from the jamb edge at latch height, still held by its top nails,
+    # swung out into the room and split at its foot into two tongues
+    top = 1.32
+    ln = 0.52
+    tilt = math.radians(17)
+    R = rot(math.radians(-6), -tilt, math.radians(4))
+    c = Vector((0.025, 0.0, top)) + R @ Vector((0, 0, -ln / 2))
+    m.box(c, (0.034, 0.016, ln), {'+x': P_WOOD, '-x': P_PAINT, '+y': P_WOOD, '-y': P_PAINT, '+z': P_WOOD, '-z': P_WOOD}, rot=R)
+    foot = Vector((0.025, 0.0, top)) + R @ Vector((0, 0, -ln))
+    for k, (dx, l2, a) in enumerate(((-0.009, 0.11, -0.12), (0.01, 0.075, 0.16))):
+        R2 = R @ Matrix.Rotation(a, 3, 'Y')
+        m.box(foot + R2 @ Vector((dx, 0, -l2 / 2)), (0.012, 0.01, l2), P_WOOD, rot=R2)
+    # the jamb chunk with the strike plate, thrown onto the boards
+    cy = 0.46
+    Rj = rot(math.radians(27))
+    m.box((0.22, cy, 0.018), (0.29, 0.045, 0.036), {'+x': P_WOOD, '-x': P_WOOD, '+y': P_PAINT, '-y': P_WOOD, '+z': P_PAINT, '-z': P_WOOD}, rot=Rj)
+    m.box(Vector((0.22, cy, 0.0375)) + Rj @ Vector((0.02, 0.0, 0)), (0.11, 0.024, 0.003), P_BRASS, rot=Rj, by_size=False)
+    # the slivers: thin, long, splayed out from the latch side into the room (most within 0.9 m)
+    for i in range(17):
+        L = 0.05 + rnd.random() ** 1.6 * 0.33
+        w = 0.008 + rnd.random() * 0.02
+        t = 0.005 + rnd.random() * 0.007
+        d = 0.08 + rnd.random() ** 0.8 * 0.85
+        a = math.radians(-20 + rnd.random() * 95)
+        x = 0.06 + math.sin(a) * d * 0.7
+        y = 0.05 + math.cos(a) * d
+        Rs = rot(rnd.random() * math.pi, 0.0, (rnd.random() - 0.5) * 0.3)
+        reg = P_PAINT if i % 3 else P_WOOD
+        m.box((x, y, t / 2 + 0.001), (w, L, t), {'+z': reg, '-z': P_WOOD, '+x': P_WOOD, '-x': P_WOOD, '+y': P_WOOD, '-y': P_WOOD}, rot=Rs, seed=i)
+    ob = m.to_object('SM_Flat_DoorSplinters', mat, coll)
+    cols = pk.ucx('SM_Flat_DoorSplinters', [((0.22, cy, 0.018), (0.29, 0.045, 0.036), Rj)], coll)
     return ob, cols, []
 
 
@@ -2221,7 +2270,7 @@ def main():
     built.append((ob, cols, emits, [], 'bedroom'))
     for fn in (bookcase, sofa, armchair, coffee_table, dining_table, dinner, radio, kitchen, fridge, calendar, wall_phone, photos,
                tv_cabinet, chest_tv, rug, curtains, arch_blanket, coat_hooks, drawings, kid_bed, kid_desk, toys,
-               kid_wall, kid_floor, chest):
+               kid_wall, kid_floor, chest, door_splinters):
         ob, cols, emits = fn(m_props, coll)
         built.append((ob, cols, emits, [], 'prop'))
     ob, cols, emits, socks = crt(m_props, coll)
