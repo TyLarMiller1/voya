@@ -82,6 +82,9 @@ export const CHASE_FOLEY_LEVELS = {
   lampPop: [-17, 'M', -6],
   heartBeat: [-21, 'M', -9],
   eaterClick: [-21, 'M', -8],
+  bodySlam: [-13, 'M', -4.5],
+  clawSkid: [-17, 'M', -6],
+  coatRip: [-18, 'M', -7],
 } as const satisfies Record<string, ChaseFoleyLevel>;
 
 export type ChaseFoleyName = keyof typeof CHASE_FOLEY_LEVELS;
@@ -96,7 +99,8 @@ export const METAL_LOOP_SEC = (8 * 4 * 60) / METAL_BPM;
 
 const SEEDS: Record<ChaseFoleyName, number> = { yankHit: 0x2701, wetTear: 0x2702, riseWhine: 0x2703, heartSlow: 0x2704, eaterHum: 0x2705, soulStatic: 0x2706, endHit: 0x2707, leahScream: 0x2708, metalDrop: 0x2709,
   eaterStep: 0x270a, eaterBreath: 0x270b, eaterShriek: 0x270c, clawSwipe: 0x270d, clawMetal: 0x270e, clawBrick: 0x270f,
-  barrierCrash: 0x2710, fenceBurst: 0x2711, lampPop: 0x2712, heartBeat: 0x2713, eaterClick: 0x2714 };
+  barrierCrash: 0x2710, fenceBurst: 0x2711, lampPop: 0x2712, heartBeat: 0x2713, eaterClick: 0x2714,
+  bodySlam: 0x2715, clawSkid: 0x2716, coatRip: 0x2717 };
 
 /** Render a chase synth by name (mono, `sr` Hz), or null for a name that is not one. */
 export function synthChase(name: string, sr: number): Float32Array<ArrayBuffer> | null {
@@ -631,7 +635,77 @@ const eaterClick: Render = (sr, r) => {
   return fadeEnds(out, sr, 0.001, 0.1) as Float32Array<ArrayBuffer>;
 };
 
+// ---- the lunge as a body (2.7's near misses): the crash, the skid, her coat ----
+
+/** A heavy body thrown into something: the hit (a low wallop with a crack of bone in it), the slump, a groan of what it hit. */
+const bodySlam: Render = (sr, r) => {
+  const out = new Float32Array(len(sr, 1.2));
+  const N = out.length;
+  const exc = new Float32Array(N);
+  addPulse(exc, sr, 0.004, 0.012, 3.2);
+  addTick(exc, sr, r, 0.006, 0.0015, 1.2);
+  // the slump: the body folding down at the foot of it, then a limb's knock
+  addPulse(exc, sr, 0.19, 0.02, 1.0);
+  addPulse(exc, sr, 0.33, 0.012, 0.5);
+  const body = new ModeBank([[42, 0.16, 1], [71, 0.12, 0.8], [118, 0.08, 0.55], [233, 0.04, 0.3], [410, 0.02, 0.18]], sr);
+  const crack = new Biquad('bandpass', sr, 1800, 0.9);
+  const groan = new ModeBank([[160, 0.5, 0.25], [337, 0.4, 0.2], [611, 0.3, 0.12]], sr);
+  for (let i = 0; i < N; i++) {
+    const t = i / sr;
+    const n = r() * 2 - 1;
+    const wc = t < 0.06 ? Math.exp(-t / 0.012) : 0;
+    out[i] = softClip(body.run(exc[i]) * 2.2, 1.5) + crack.run(n) * wc * 0.8 + groan.run(i < sr * 0.02 ? exc[i] : 0) * 0.6;
+  }
+  return fadeEnds(out, sr, 0.0005, 0.3) as Float32Array<ArrayBuffer>;
+};
+
+/** Its claws skidding on the wet road: nails dragged through grit and water, the body's slap and slither under it. */
+const clawSkid: Render = (sr, r) => {
+  const out = new Float32Array(len(sr, 1.3));
+  const N = out.length;
+  const exc = new Float32Array(N);
+  // four nails each stick-slipping on the tarmac, slowing as it slows
+  for (let k = 0; k < 4; k++) {
+    let t = 0.01 + 0.01 * k;
+    while (t < 0.95) {
+      addTick(exc, sr, r, t, 0.00015, 0.4 * (1 - t));
+      t += (1 / (420 + 160 * k + 120 * r())) * (1 + 2.2 * t);
+    }
+  }
+  addPulse(exc, sr, 0.0, 0.01, 1.6);
+  const grit = new Biquad('bandpass', sr, 2600, 1.1);
+  const hiss = new Biquad('bandpass', sr, 3400, 0.7);
+  const slap = new ModeBank([[60, 0.08, 1], [120, 0.05, 0.5]], sr);
+  for (let i = 0; i < N; i++) {
+    const t = i / sr;
+    const w = Math.min(1, t / 0.02) * (1 - smooth(0.7, 1.05, t));
+    out[i] = grit.run(exc[i]) * 1.6 + hiss.run(r() * 2 - 1) * w * 0.25 * (1 - 0.6 * t) + softClip(slap.run(i < sr * 0.03 ? exc[i] : 0) * 1.4, 1.2);
+  }
+  return fadeEnds(out, sr, 0.0005, 0.2) as Float32Array<ArrayBuffer>;
+};
+
+/** Her coat caught and torn: the cloth snatched taut, then a ripping run of fibres letting go. */
+const coatRip: Render = (sr, r) => {
+  const out = new Float32Array(len(sr, 0.6));
+  const N = out.length;
+  const exc = new Float32Array(N);
+  addPulse(exc, sr, 0.003, 0.006, 0.9);
+  // the tear: fibres snapping, dense then thinning
+  for (let t = 0.05; t < 0.36; t += 0.0015 + 0.004 * r() * (t / 0.36)) addTick(exc, sr, r, t, 0.0001, 0.6 + 0.4 * r());
+  const cloth = new Biquad('bandpass', sr, 1400, 0.7);
+  const fibre = new Biquad('highpass', sr, 2500, 0.7);
+  const snatch = new Biquad('bandpass', sr, 500, 1.0);
+  for (let i = 0; i < N; i++) {
+    const t = i / sr;
+    const n = r() * 2 - 1;
+    const w = smooth(0.04, 0.07, t) * (1 - smooth(0.3, 0.4, t));
+    out[i] = fibre.run(exc[i]) * 1.4 + cloth.run(n) * w * 0.5 + snatch.run(i < sr * 0.03 ? exc[i] : 0) * 0.9;
+  }
+  return fadeEnds(out, sr, 0.0005, 0.12) as Float32Array<ArrayBuffer>;
+};
+
 const RENDER: Record<ChaseFoleyName, Render> = {
   yankHit, wetTear, riseWhine, heartSlow, eaterHum, soulStatic, endHit, leahScream, metalDrop,
   eaterStep, eaterBreath, eaterShriek, clawSwipe, clawMetal, clawBrick, barrierCrash, fenceBurst, lampPop, heartBeat, eaterClick,
+  bodySlam, clawSkid, coatRip,
 };

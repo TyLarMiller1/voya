@@ -1312,6 +1312,30 @@
     "CooldownSeconds": 0
   },
   {
+    "Name": "sfx.2_7.slam",
+    "Text": "[It crashes into it]",
+    "Seconds": 1.6,
+    "Priority": "threat",
+    "OncePerScene": false,
+    "CooldownSeconds": 0
+  },
+  {
+    "Name": "sfx.2_7.skid",
+    "Text": "[Claws skid on the wet road]",
+    "Seconds": 1.6,
+    "Priority": "threat",
+    "OncePerScene": false,
+    "CooldownSeconds": 0
+  },
+  {
+    "Name": "sfx.2_7.rip",
+    "Text": "[Her coat tears]",
+    "Seconds": 1.4,
+    "Priority": "threat",
+    "OncePerScene": false,
+    "CooldownSeconds": 0
+  },
+  {
     "Name": "sfx.2_7.barrier",
     "Text": "[A barrier crashes over]",
     "Seconds": 1.8,

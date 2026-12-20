@@ -59,6 +59,8 @@ matches the ground: the numbers there, EATER_GAIT, are this script's report_chas
                       chaseLungeStrike), the follow-through and the recovery.
   A_SoulEater_Shriek  1.2 s one-shot keying only the head's petals (PEEL_BONES): the seam splits
                       and closes mid-stride, laid over the run or the gallop.
+  A_SoulEater_Pounce, A_SoulEater_Scrabble, A_SoulEater_Rise: 2.7's lunge as a body (the gather
+                      and leap, down clawing on the road, back up onto all fours); see their block.
 Motion capture credit (art/mocap/cmu/README.md): The data used in this project was obtained from
 mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.
 
@@ -1525,6 +1527,149 @@ def key_petals(ao, name, seconds, fn):
     return act
 
 
+# ---- the lunge as a body (2.7's near misses, src/chase/lungeLogic.ts): the pounce, the sprawl, the rise ----
+#
+#   A_SoulEater_Pounce   0.86 s one-shot: the gather (0..POUNCE_GATHER: down into its haunches on
+#                        all fours, the spine bunched) and the leap (the hind legs thrown out
+#                        straight behind, the spine stretched, both arms flung forward at head
+#                        height, claws open), the hands coming down to land at the end. The game
+#                        maps the gather and the air onto its own clock (`chaseLungeGather`,
+#                        `chaseLungeAir`); the arc and the height are the game's (root motion: none).
+#   A_SoulEater_Scrabble 0.48 s loop, in place: down on the road, low and splayed, every limb
+#                        clawing short fast strokes for grip (the slide, the slam's foot, `down`).
+#   A_SoulEater_Rise     0.55 s one-shot: from the Scrabble's first pose back up onto the
+#                        gallop's first pose (the game's `chaseLungeRise`).
+
+POUNCE_GATHER = 0.16           # = LUNGE_DEFAULTS.chaseLungeGather
+POUNCE_SECONDS = 0.86          # gather + air (chaseLungeAir 0.7)
+SCRABBLE_SECONDS = 0.48
+RISE_SECONDS = 0.55
+SPRAWL_DROP = 0.28             # the hips lower still than the gallop's on the road
+
+
+def _mix(a, b, k):
+    return Vector(nk.vmix(a, b, k))
+
+
+def pounce_k(t):
+    """(gather, stretch, land) weights at t."""
+    gather = nk.bump(0.0, 0.08, POUNCE_GATHER - 0.02, POUNCE_GATHER + 0.10, t)
+    stretch = nk.bump(POUNCE_GATHER - 0.04, POUNCE_GATHER + 0.12, 0.56, 0.76, t)
+    land = nk.ramp(0.56, POUNCE_SECONDS, t)
+    return gather, stretch, land
+
+
+def pounce_pose(t):
+    gather, stretch, land = pounce_k(t)
+    rots, locs = gallop_pose(0.0)
+    rots = list(rots) + [
+        # gathered: bunched over its hands; flying: laid out flat along the leap; landing: the chest dropping onto its hands
+        ('pelvis', (1, 0, 0), 8.0 * gather + 34.0 * stretch + 30.0 * land),
+        ('spine_01', (1, 0, 0), 12.0 * gather - 10.0 * stretch - 4.0 * land),
+        ('spine_02', (1, 0, 0), 10.0 * gather - 8.0 * stretch + 4.0 * land),
+        ('spine_03', (1, 0, 0), 6.0 * gather - 12.0 * stretch + 6.0 * land),
+    ]
+    locs = dict(locs)
+    x, y, z = locs['pelvis']
+    locs['pelvis'] = (x, y + 0.12 * gather - 0.10 * stretch, z - 0.16 * gather + 0.12 * stretch)
+    return rots, locs
+
+
+def pounce_post(ao, t):
+    gather, stretch, land = pounce_k(t)
+    rest_ank = Vector(next(tl for n, _p, _h, tl, _r in BONES if n == 'calf_l')).z
+    sy = _GALLOP_SHOULDER['y']
+    for side, sx in (('l', 1.0), ('r', -1.0)):
+        # hind legs: under it in the gather, flung out straight behind in the leap, tucked to land
+        a = Vector((sx * 0.16, HIND_Y - 0.12, rest_ank))
+        b = Vector((sx * 0.20, HIND_Y + 0.95, rest_ank + 0.30))
+        c = Vector((sx * 0.18, HIND_Y + 0.55, rest_ank + 0.22))
+        k1 = nk.ramp(POUNCE_GATHER - 0.04, POUNCE_GATHER + 0.14, t)
+        tgt = _mix(_mix(a, b, k1), c, land)
+        nk.place_leg(ao, side, tgt, (0.2 * sx, -1.0, 0.25))
+        nk.foot(ao, side, tuple(nk.vmix(Vector((0.0, -0.6, -0.6)), Vector((0.0, 0.3, -0.95)), k1 * (1.0 - land))))
+    for side, sx in (('l', 1.0), ('r', -1.0)):
+        # the arms: planted in the gather, flung forward at head height in the leap, claws first to land
+        a = Vector((sx * 0.30, sy + FORE_Y, WRIST_DOWN))
+        b = Vector((sx * 0.34, sy - 1.05, WRIST_DOWN + 0.30))
+        c = Vector((sx * 0.36, sy - 0.85, WRIST_DOWN - 0.05))
+        k1 = nk.ramp(POUNCE_GATHER - 0.02, POUNCE_GATHER + 0.16, t)
+        wrist = _mix(_mix(a, b, k1), c, land)
+        nk.place_arm(ao, side, wrist, (sx * 0.6, 0.6, 0.4))
+        open_hand = Vector((sx * 0.25, -1.0, 0.25))
+        down = Vector((sx * 0.1, -0.45, -0.9))
+        nk.hand(ao, side, tuple(_mix(_mix(down, open_hand, k1), down, land)))
+    lock_head(ao, cock=4.0)
+
+
+def scrabble_targets(u, k=1.0):
+    """The clawing limbs at phase u (k: the stroke's size): {(limb, side): (target, pole, dir)}."""
+    rest_ank = Vector(next(tl for n, _p, _h, tl, _r in BONES if n == 'calf_l')).z
+    sy = _GALLOP_SHOULDER['y']
+    out = {}
+    for side, sx, ph in (('l', 1.0, 0.0), ('r', -1.0, 0.5)):
+        w = 2 * math.pi * (u + ph)
+        out[('leg', side)] = (Vector((sx * (0.13 + 0.22 * k), HIND_Y + 0.10 * k + 0.22 * k * math.sin(w), rest_ank + 0.10 * k * max(0.0, math.cos(w)))),
+                              (0.6 * sx, -1.0, 0.1), (sx * 0.3 * k, -0.6, -0.6))
+        w2 = 2 * math.pi * (u + ph + 0.27)
+        out[('arm', side)] = (Vector((sx * (0.26 + 0.20 * k), sy + FORE_Y - 0.10 * k + 0.20 * k * math.sin(w2),
+                                      WRIST_DOWN - 0.08 * k + 0.12 * k * max(0.0, math.cos(w2)))),
+                              (sx * 0.8, 0.8, 0.1), (sx * (0.1 + 0.3 * k), -0.5, -0.85))
+    return out
+
+
+def scrabble_trunk(u, k):
+    rots, locs = gallop_pose(0.0)
+    jerk = 5.0 * math.sin(2 * math.pi * u * 2) * k
+    rots = list(rots) + [
+        ('pelvis', (1, 0, 0), 22.0 * k),
+        ('spine_01', (1, 0, 0), 8.0 * k),
+        ('spine_02', (1, 0, 0), 6.0 * k),
+        ('spine_03', (1, 0, 0), -6.0 * k + jerk),
+        ('spine_02', (0, 1, 0), 7.0 * k * math.sin(2 * math.pi * u)),
+        ('spine_03', (0, 0, 1), 9.0 * k * math.sin(2 * math.pi * (u + 0.2))),
+    ]
+    locs = dict(locs)
+    x, y, z = locs['pelvis']
+    locs['pelvis'] = (x, y, z - SPRAWL_DROP * k)
+    return rots, locs
+
+
+def scrabble_pose(t):
+    return scrabble_trunk((t / SCRABBLE_SECONDS) % 1.0, 1.0)
+
+
+def _scrabble_limbs(ao, u, k, gallop_k):
+    T = scrabble_targets(u, k)
+    for side in ('l', 'r'):
+        tgt, pole, d = T[('leg', side)]
+        nk.place_leg(ao, side, tgt, pole)
+        nk.foot(ao, side, d)
+    for side in ('l', 'r'):
+        tgt, pole, d = T[('arm', side)]
+        nk.place_arm(ao, side, tgt, pole)
+        nk.hand(ao, side, d)
+    lock_head(ao, cock=14.0 * k)
+
+
+def scrabble_post(ao, t):
+    _scrabble_limbs(ao, (t / SCRABBLE_SECONDS) % 1.0, 1.0, 0.0)
+
+
+def rise_pose(t):
+    k = 1.0 - nk.ease(min(1.0, t / RISE_SECONDS))
+    return scrabble_trunk(0.0, k)
+
+
+def rise_post(ao, t):
+    k = 1.0 - nk.ease(min(1.0, t / RISE_SECONDS))
+    if k < 1e-3:
+        gallop_post(ao, 0.0)
+        return
+    _scrabble_limbs(ao, 0.0, k, 1.0 - k)
+
+
+
 def report_chase(ao, run, gallop):
     """Build log: the authored ground speeds (scenes.json 2_7 tuning eaterRunSpeed / eaterGallopSpeed) and the feet's slide in stance."""
     R = run_data()
@@ -1625,6 +1770,11 @@ def main():
     peer_tilt = key_take(ao, 'A_SoulEater_DoorTilt', TILT_SECONDS, tilt_pose, post=tilt_post)
     peer_back = key_take(ao, 'A_SoulEater_DoorWithdraw', WITHDRAW_SECONDS, withdraw_pose, post=withdraw_post)
     takes += [peer, peer_tilt, peer_back]
+    # 2.7's lunge as a body (appended: the takes list and the names list end in step)
+    pounce = nk.one_shot(ao, 'A_SoulEater_Pounce', POUNCE_SECONDS, pounce_pose, post=pounce_post, skip=chase_skip)
+    scrabble = ck.key_idle(ao, 'A_SoulEater_Scrabble', SCRABBLE_SECONDS, 30, scrabble_pose, step=1, post=scrabble_post, skip=chase_skip)
+    rise = nk.one_shot(ao, 'A_SoulEater_Rise', RISE_SECONDS, rise_pose, post=rise_post, skip=chase_skip)
+    takes += [pounce, scrabble, rise]
     clear = ck.assert_hands_clear(ao, body, [scr_f, scr_b], takes)
     print(f'[{NAME}] hands clear of the screens: {clear}')
     report_loom(ao, loom, peel_take)
@@ -1645,7 +1795,8 @@ def main():
     ck.export_glb(os.path.join(ROOT, 'public/assets/models/SK_SoulEater.glb'), objs)
     names = ['A_SoulEater_Idle', 'A_SoulEater_Unfold', 'A_SoulEater_Loom', 'A_SoulEater_PeelOpen', 'A_SoulEater_Seize', 'A_SoulEater_DragLow',
              'A_SoulEater_Lift', 'A_SoulEater_LiftPeel', 'A_SoulEater_Run', 'A_SoulEater_Gallop', 'A_SoulEater_Swipe', 'A_SoulEater_Shriek',
-             'A_SoulEater_DoorPeer', 'A_SoulEater_DoorTilt', 'A_SoulEater_DoorWithdraw']
+             'A_SoulEater_DoorPeer', 'A_SoulEater_DoorTilt', 'A_SoulEater_DoorWithdraw',
+             'A_SoulEater_Pounce', 'A_SoulEater_Scrabble', 'A_SoulEater_Rise']
     fbx_takes = pk.export_fbx_takes(os.path.join(ROOT, 'art/export/unreal/SK_SoulEater.fbx'), objs, ao, takes)
     pk.assert_takes(os.path.join(ROOT, 'art/export/unreal/SK_SoulEater.fbx'), names)
     print(f'[{NAME}] FBX takes: {fbx_takes}')
@@ -1689,6 +1840,9 @@ def main():
         nk.preview(ao, run, (0.0, 0.2, 0.4, 0.6), os.path.join(pdir, 'SK_SoulEater_Run'), (0, -0.2, 1.1), 5.0)
         nk.preview(ao, gallop, (0.0, 0.15, 0.3, 0.45), os.path.join(pdir, 'SK_SoulEater_Gallop'), (0, -0.4, 0.7), 5.0)
         nk.preview(ao, swipe, (0.12, SWIPE_STRIKE, 0.5), os.path.join(pdir, 'SK_SoulEater_Swipe'), (0, -0.4, 1.1), 5.0)
+        nk.preview(ao, pounce, (0.1, 0.4, 0.78), os.path.join(pdir, 'SK_SoulEater_Pounce'), (0, -0.4, 0.8), 5.0)
+        nk.preview(ao, scrabble, (0.0, 0.24), os.path.join(pdir, 'SK_SoulEater_Scrabble'), (0, -0.4, 0.5), 5.0)
+        nk.preview(ao, rise, (0.25,), os.path.join(pdir, 'SK_SoulEater_Rise'), (0, -0.4, 0.6), 5.0)
         nk.preview(ao, shriek, (0.5,), os.path.join(pdir, 'SK_SoulEater_Shriek'), (0, -0.1, 1.9), 1.6, views=(('front', 0), ('threequarter', 35)))
         ao.animation_data.action = idle
         sc.frame_set(0)

@@ -1,4 +1,5 @@
 import type { TraversalDef, Vec3Tuple } from '../data/schema';
+import { LUNGE_DEFAULTS, LUNGE_DONE, LUNGE_START, LungeBody, leapSpeed, lungeBlocked, type LungeAim, type LungeTuning, type LungeWorld } from './lungeLogic.js';
 
 /**
  * The chase's rules, pure and allocation-free after construction (unit-tested in
@@ -16,7 +17,10 @@ import type { TraversalDef, Vec3Tuple } from '../data/schema';
  *    `losBuy` s of hesitation (it slows to `chaseHesitate` of its speed, searching), then it
  *    follows the path on at `chaseSearch` until it sees her again. The dampener burned (`burst`)
  *    makes her invisible to it for `seconds`: it loses her, slows the same way and cannot catch
- *    her. Within `catchDistance` (and not bursting) she is caught; past `scriptedAt` m along the
+ *    her. Close behind her and seeing her (within `chaseLungeRange`) it lunges: a body with
+ *    momentum (LungeBody, lungeLogic.ts) thrown past her side into what is beside her or onto
+ *    the wet road, down and scrabbling, then up and on from where it lies; no catch mid-lunge.
+ *    Within `catchDistance` (and not bursting) she is caught; past `scriptedAt` m along the
  *    path the catch is the scene's (`scripted`); at the path's end without a scripted point she
  *    has escaped.
  *  - Traversal (vault, squeeze): where she stands relative to an obstacle or a gap, the vault's
@@ -86,19 +90,12 @@ export const CHASE_DEFAULTS = {
   chaseBreathDepth: 0.35,
   /** One breath (s). */
   chaseBreathPeriod: 3.4,
-  // ---- the near misses (the lunge) ----
+  // ---- the near misses (the lunge: a body, lungeLogic.ts) ----
   /** It lunges once it is this close behind her along the path (m), seeing her (never lost, never in a burst); 0: never (a scene with near misses sets it). */
   chaseLungeRange: 0,
-  /** The lunge surges at this speed (m/s) ... */
-  chaseLungeSpeed: 9,
-  /** ... but its feet stop this far short of her along the path (m): the claws reach for her and come up short. */
-  chaseLungeMiss: 1.35,
-  /** The strike comes this long (s) after the lunge starts (the wind-up): the miss. */
-  chaseLungeStrike: 0.32,
-  /** After the miss it stumbles this long (s) at `chaseLungeStumble` of its speed: her window. */
-  chaseLungeRecover: 0.9,
-  chaseLungeStumble: 0.35,
-  /** At most this many lunges a run (a catch after them is a catch), and this long (s) between two. */
+  /** The body's numbers (lungeLogic.ts LUNGE_DEFAULTS: the gather, the arc, the grip, the slam, the scramble). */
+  ...LUNGE_DEFAULTS,
+  /** At most this many lunges a run (a catch after them is a catch), and this long (s) after it is up from one before another. */
   chaseLungeMax: 3,
   chaseLungeCooldown: 4,
   /** The shot of adrenaline a miss gives her: this share of a full stamina at once. */
@@ -144,11 +141,20 @@ export const CHASE_TUNING_UNITS: Record<keyof ChaseTuning, 'm' | 'mps' | 's' | '
   chaseBreathDepth: 'ratio',
   chaseBreathPeriod: 's',
   chaseLungeRange: 'm',
+  chaseLungeGather: 's',
+  chaseLungeAir: 's',
   chaseLungeSpeed: 'mps',
-  chaseLungeMiss: 'm',
-  chaseLungeStrike: 's',
-  chaseLungeRecover: 's',
-  chaseLungeStumble: 'ratio',
+  chaseLungePast: 'm',
+  chaseLungeWide: 'm',
+  chaseLungeGrip: 'ratio',
+  chaseLungeSpin: 'deg',
+  chaseLungeRebound: 'ratio',
+  chaseLungeDown: 's',
+  chaseLungeRise: 's',
+  chaseLungeRejoin: 'mps',
+  chaseLungeReach: 'm',
+  chaseLungeAccel: 'mps',
+  chaseLungeFlee: 'mps',
   chaseLungeMax: 'count',
   chaseLungeCooldown: 's',
   chaseAdrenaline: 'ratio',
@@ -341,21 +347,44 @@ export interface ChaseRules {
   /** Metres along the path from which the catch is the scene's (< 0: none). */
   scriptedAt: number;
   length: number;
+  /** Path stretches (pairs [a, b], m) where no lunge may start (lungeBlocks: the arcs over the wall and the heap). */
+  lungeBlocks?: readonly number[];
   T: Pick<ChaseTuning, 'chaseRubber' | 'chaseHesitate' | 'chaseSearch' | 'chaseSightLose' | 'chaseEndMargin'>
-    & Partial<Pick<ChaseTuning, 'chaseLungeRange' | 'chaseLungeSpeed' | 'chaseLungeMiss' | 'chaseLungeStrike' | 'chaseLungeRecover' | 'chaseLungeStumble' | 'chaseLungeMax' | 'chaseLungeCooldown' | 'chaseSurgeGap'>>;
+    & Partial<Pick<ChaseTuning, 'chaseLungeRange' | 'chaseLungeMax' | 'chaseLungeCooldown' | 'chaseSurgeGap'>>
+    & Partial<LungeTuning>;
 }
 
-/** What a lunge did this step ('' = nothing): it started (the wind-up), or it struck and missed. */
-export type LungeEvent = '' | 'lunge' | 'miss';
+/**
+ * What it will miss her on (ChaseSystem: a probe of the set beside her). Without one (the unit
+ * tests' open road) it skids past one side, then tears at her coat past the other.
+ */
+export interface LungeAimer {
+  /** Fill `out` for a lunge from (eaterS, eaterW) at her (herS, herW); `n` is the lunge's number this run (1..). */
+  aim(eaterS: number, eaterW: number, herS: number, herW: number, n: number, out: LungeAim): void;
+}
+
+/** A leap may need at most this share of its top speed: it springs only when it can come down past her (ahead of her, in her view: never short, beside or behind her). */
+export const LEAP_SHORT = 1;
+/** The leap aims at her speed plus what she is gaining (her acceleration x HER_LEAD_TIME s, at most HER_LEAD_MAX m/s): she is speeding up out of a stop or a vault, and it lands ahead of where she will be, not beside her. */
+export const HER_LEAD_TIME = 0.45;
+export const HER_LEAD_MAX = 2;
 
 /** The eater's progress and its knowledge of her: one per chase (ChaseSystem). */
 export class ChaseMind {
   phase: ChasePhase = 'idle';
   /** The eater's distance along the path (m). */
   s = 0;
+  /** Its offset across the path (m, + to the left of the way it runs): a lunge throws it off the line; it eases back on. */
+  w = 0;
+  /** Its height over the road (m): the lunge's arc. */
+  y = 0;
   /** Hers (m) and the gap between (m, + = it is behind her). */
   herS = 0;
   gap = 0;
+  /** Her speed along the path (m/s, eased). */
+  herV = 0;
+  /** Her acceleration along the path (m/s^2, eased). */
+  herA = 0;
   /** Its speed this frame (m/s, along the path). */
   speed = 0;
   /** It has lost her (no sight for chaseSightLose s, or she is burning the dampener). */
@@ -366,14 +395,18 @@ export class ChaseMind {
   burst = 0;
   /** Seconds the line between them has been blocked. */
   blockedT = 0;
-  /** The lunge (the near miss): seconds into it (-1: none), lunges made this run, seconds before another may start. */
-  lungeT = -1;
+  /** The lunge's body (lungeLogic.ts): active while it gathers, flies, slides or slams, lies and gets up. */
+  readonly body = new LungeBody();
+  /** Lunges made this run, seconds before another may start. */
   lunges = 0;
   lungeWait = 0;
-  /** What the lunge did in the last step. */
-  lungeEvent: LungeEvent = '';
+  /** What the lunge did in the last step (LUNGE_* bits of lungeLogic.ts). */
+  lungeEvents = 0;
   /** Seconds of the opening surge left (0: none). */
   surge = 0;
+  /** Out of a lunge: its speed builds from a standstill (m/s now; Infinity: no limit). */
+  rampV = Infinity;
+  private readonly aimOut: LungeAim = { cause: 'skid', side: 1, wide: 0 };
 
   /**
    * Start (or restart) with her at `herS`: it is `startGap` m behind her along the path; with
@@ -382,27 +415,30 @@ export class ChaseMind {
   start(herS: number, startGap: number, surge = 0): void {
     this.phase = 'running';
     this.herS = herS;
+    this.herV = 0;
+    this.herA = 0;
     this.s = Math.max(0, herS - startGap);
+    this.w = this.y = 0;
     this.gap = herS - this.s;
     this.speed = 0;
     this.lost = false;
     this.hesitate = this.burst = this.blockedT = 0;
-    this.lungeT = -1;
+    this.body.reset();
     this.lunges = 0;
     this.lungeWait = 0;
-    this.lungeEvent = '';
+    this.lungeEvents = 0;
+    this.rampV = Infinity;
     this.surge = surge > 0 ? surge : 0;
   }
 
-  /** In the lunge's wind-up (surging at her, before the strike). */
-  lunging(R: Pick<ChaseRules, 'T'>): boolean {
-    return this.lungeT >= 0 && this.lungeT < (R.T.chaseLungeStrike ?? 0);
+  /** In the air at her (the gather and the leap). */
+  lunging(): boolean {
+    return this.body.phase === 'gather' || this.body.phase === 'air';
   }
 
-  /** Stumbling after a miss. */
-  recovering(R: Pick<ChaseRules, 'T'>): boolean {
-    const st = R.T.chaseLungeStrike ?? 0;
-    return this.lungeT >= st && this.lungeT < st + (R.T.chaseLungeRecover ?? 0);
+  /** Down on the road after a miss (the slide, the slam, the scramble, getting up): her window. */
+  recovering(): boolean {
+    return this.body.grounded;
   }
 
   /** The dampener burned: invisible to it for `seconds`. */
@@ -412,14 +448,23 @@ export class ChaseMind {
   }
 
   /**
-   * One frame: her progress `herS`, the sight line clear this frame. Moves the eater along the path
-   * and reports a change (one per step; the scripted/escaped ends win).
+   * One frame: her progress `herS` (and her offset `herW` across the path), the sight line clear
+   * this frame; `world` the set's solids for a lunge's body, `aimer` its choice of what to miss
+   * her on. Moves the eater and reports a change (one per step; the scripted/escaped ends win).
    */
-  step(dt: number, herS: number, clear: boolean, R: ChaseRules): ChaseChange {
-    this.lungeEvent = '';
+  step(dt: number, herS: number, clear: boolean, R: ChaseRules, herW = 0, world: LungeWorld | null = null, aimer: LungeAimer | null = null): ChaseChange {
+    this.lungeEvents = 0;
     if (this.phase !== 'running' || !(dt > 0)) return '';
+    // her speed along the path, eased (where a leap aims)
+    const hv = (herS - this.herS) / dt;
+    const v0 = this.herV;
+    this.herV += ((Number.isFinite(hv) ? hv : 0) - this.herV) * Math.min(1, dt / 0.15);
+    // and where it is going: speeding up (out of a stop, a vault), the leap leads her by what she is gaining
+    this.herA += ((this.herV - v0) / dt - this.herA) * Math.min(1, dt / 0.15);
+    const lead = this.herV + Math.min(HER_LEAD_MAX, Math.max(0, this.herA) * HER_LEAD_TIME);
     this.herS = herS;
     if (R.scriptedAt >= 0 && herS >= R.scriptedAt) {
+      this.body.reset();
       this.phase = 'scripted';
       return 'scripted';
     }
@@ -440,7 +485,46 @@ export class ChaseMind {
       this.hesitate = 0;
       change = 'regained';
     }
-    const gap = herS - this.s;
+    if (this.lungeWait > 0) this.lungeWait = Math.max(0, this.lungeWait - dt);
+    const B = this.body;
+    // a gather is called off when it loses her; once it has sprung, the leap is the leap
+    if (B.phase === 'gather' && this.lost) B.reset();
+    const gap0 = herS - this.s;
+    const range = R.T.chaseLungeRange ?? 0;
+    let started = 0;
+    if (!B.active && range > 0 && !this.lost && this.burst <= 0 && this.lungeWait <= 0 && this.lunges < (R.T.chaseLungeMax ?? 0)
+      && gap0 > 0.5 && gap0 <= range && this.herV >= (R.T.chaseLungeFlee ?? LUNGE_DEFAULTS.chaseLungeFlee) && !lungeBlocked(R.lungeBlocks, this.s)
+      && leapSpeed(gap0, lead, R.T as LungeTuning) <= (R.T.chaseLungeSpeed ?? LUNGE_DEFAULTS.chaseLungeSpeed) * LEAP_SHORT) {
+      this.lunges++;
+      const a = this.aimOut;
+      if (aimer) aimer.aim(this.s, this.w, herS, herW, this.lunges, a);
+      else {
+        a.cause = this.lunges % 2 ? 'skid' : 'tear';
+        a.side = this.lunges % 2 ? 1 : -1;
+        a.wide = R.T.chaseLungeWide ?? LUNGE_DEFAULTS.chaseLungeWide;
+      }
+      B.start(this.s, this.w, Math.max(this.speed, R.min), a);
+      started = LUNGE_START;
+    }
+    if (B.active) {
+      const s0 = this.s;
+      B.step(dt, herS, herW, lead, R.T as LungeTuning, world);
+      this.lungeEvents = B.events | started;
+      if (B.events & LUNGE_DONE) {
+        // up from the fall: the next lunge waits from here, and it gets going from a standstill
+        this.lungeWait = R.T.chaseLungeCooldown ?? 0;
+        this.rampV = 0;
+      }
+      this.s = B.s < 0 ? 0 : B.s > R.length ? R.length : B.s;
+      this.w = B.w;
+      this.y = B.y;
+      this.speed = Math.abs(this.s - s0) / dt;
+      this.gap = herS - this.s;
+      if (this.hesitate > 0) this.hesitate = Math.max(0, this.hesitate - dt);
+      return change;
+    }
+    this.y = 0;
+    const gap = gap0;
     let v = chaseSpeed(gap, R.base, R.min, R.max, R.T.chaseRubber, R.startGap);
     if (this.burst > 0 || this.hesitate > 0) v *= R.T.chaseHesitate;
     else if (this.lost) v *= R.T.chaseSearch;
@@ -450,53 +534,29 @@ export class ChaseMind {
       this.surge = Math.max(0, this.surge - dt);
       if (!this.lost && this.burst <= 0 && gap > (R.T.chaseSurgeGap ?? 0)) v = Math.max(v, R.max);
     }
-    // the near miss: close behind her, seeing her, it lunges (a surge that stops short of her),
-    // strikes and misses, and stumbles; a lost sight or a burst calls it off
-    const strike = R.T.chaseLungeStrike ?? 0;
-    const recover = R.T.chaseLungeRecover ?? 0;
-    const range = R.T.chaseLungeRange ?? 0;
-    const miss = R.T.chaseLungeMiss ?? 0;
-    if (this.lungeWait > 0) this.lungeWait = Math.max(0, this.lungeWait - dt);
-    let cap = Infinity;
-    if (this.lungeT >= 0) {
-      if (this.lost) this.lungeT = -1;
-      else {
-        const was = this.lungeT;
-        this.lungeT += dt;
-        if (was < strike && this.lungeT >= strike) this.lungeEvent = 'miss';
-        if (this.lungeT < strike) {
-          v = Math.max(v, R.T.chaseLungeSpeed ?? v);
-          cap = herS - miss;
-        } else if (this.lungeT < strike + recover) {
-          // the stumble: slowed, and it does not come on inside its miss (her window)
-          v *= R.T.chaseLungeStumble ?? 1;
-          cap = herS - miss;
-        }
-        else this.lungeT = -1;
-      }
-    } else if (range > 0 && !this.lost && this.lungeWait <= 0 && this.lunges < (R.T.chaseLungeMax ?? 0) && gap > miss && gap <= range) {
-      this.lungeT = 0;
-      this.lunges++;
-      this.lungeWait = R.T.chaseLungeCooldown ?? 0;
-      this.lungeEvent = 'lunge';
-      v = Math.max(v, R.T.chaseLungeSpeed ?? v);
-      cap = herS - miss;
+    if (this.rampV < Infinity) {
+      this.rampV += (R.T.chaseLungeAccel ?? LUNGE_DEFAULTS.chaseLungeAccel) * dt;
+      if (this.rampV >= v) this.rampV = Infinity;
+      else v = this.rampV;
     }
-    let move = Math.min(v * dt, Math.abs(gap));
-    if (gap >= 0 && this.s + move > cap) move = Math.max(0, cap - this.s);
+    const move = Math.min(v * dt, Math.abs(gap));
     this.s += gap >= 0 ? move : -move;
     if (this.s < 0) this.s = 0;
     if (this.s > R.length) this.s = R.length;
+    // thrown off the line by a lunge: back onto it as it runs
+    if (this.w !== 0) {
+      const r = (R.T.chaseLungeRejoin ?? LUNGE_DEFAULTS.chaseLungeRejoin) * dt;
+      this.w = Math.abs(this.w) <= r ? 0 : this.w - Math.sign(this.w) * r;
+    }
     this.speed = dt > 0 ? move / dt : 0;
     this.gap = herS - this.s;
     return change;
   }
 
-  /** The catch test on the eater's new position: `d` m between them (horizontal). True once caught. */
+  /** The catch test on the eater's new position: `d` m between them (horizontal). True once caught. Never mid-lunge: the miss is a miss. */
   catchTest(d: number, R: Pick<ChaseRules, 'catchDistance'>): boolean {
-    if (this.phase !== 'running' || this.burst > 0) return false;
+    if (this.phase !== 'running' || this.burst > 0 || this.body.active) return false;
     if (d > R.catchDistance) return false;
-    this.lungeT = -1;
     this.phase = 'caught';
     return true;
   }

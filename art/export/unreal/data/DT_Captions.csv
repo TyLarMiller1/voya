@@ -163,6 +163,9 @@ sfx.2_7.step,[Something running on all fours],2.5,threat,True,0
 sfx.2_7.shriek,[An inhuman shriek],2,threat,False,0
 sfx.2_7.scrape.metal,[Claws screech on metal],1.6,threat,False,0
 sfx.2_7.scrape.brick,[Claws rake the brick],1.6,threat,False,0
+sfx.2_7.slam,[It crashes into it],1.6,threat,False,0
+sfx.2_7.skid,[Claws skid on the wet road],1.6,threat,False,0
+sfx.2_7.rip,[Her coat tears],1.4,threat,False,0
 sfx.2_7.barrier,[A barrier crashes over],1.8,info,False,0
 sfx.2_7.fence,[The fence tears loose],1.8,info,False,0
 sfx.2_7.lamp,[A streetlamp blows],1.6,info,False,0

@@ -12088,8 +12088,9 @@ async function depotNine(browser) {
  * her controls locked, the frame under budget) and reaches `end` and its card. The predator
  * (Phase 8): at a fresh entry it stands under the lamp at mark `chase_eater_reveal` (phase
  * `reveal`, chase idle); the lamp blows and it is coming on all fours (chase running, the reveal
- * lamp dead, the gallop's weight up, a shriek); standing in its way she gets a near miss
- * (`chase:lunge`, `chase:miss`: the static flash, her stamina up, a claw scrape captioned), the
+ * lamp dead, the gallop's weight up, a shriek); running from it a few metres ahead she gets a near
+ * miss (`chase:lunge`, the body's gather, leap, landing, down and rise, `chase:miss`: the static
+ * flash, her stamina up, its landing captioned), the
  * stoop's bulb dies as it passes; at the lot it bursts the torn fence flat and knocks the cordon's
  * barrier over (both land with their colliders laid).
  */
@@ -12126,15 +12127,39 @@ async function theChase(browser) {
     if (going) await shot(page, 'chase-2_7-reveal-coming.png');
     check('2.7: the lamp blows and it comes on all fours (chase running, the reveal lamp dead, the gallop up, a shriek)',
       !!after && after.phase === 'run' && after.lamp !== null && after.lamp < 0.05 && after.gallop > 0.5 && after.shriek > 0, JSON.stringify(after));
-    // standing in its way a few metres up her street: it lunges and misses; the stoop's bulb dies as it passes
+    // running from it down the path a few metres ahead of it (it only springs at her back as she
+    // runs; standing, it walks up and takes her): it gathers, leaps past her and comes down beside
+    // her (a crash, a skid or her coat torn), lies, gets up; the stoop's bulb dies as it passes
     // (this page's eater never takes her: the catch and its restore are part 2's)
-    if (going) await page.evaluate(() => { const g = window.__game; g.player.state.stamina = 0.2; });
+    if (going) await page.evaluate(() => {
+      const g = window.__game, s = g.scenes.current;
+      g.player.state.stamina = 0.2;
+      window.__pred.phases = [];
+      let last = -1;
+      const run = (now) => {
+        const w = window.__pred;
+        if (w.miss >= 1 && g.chase.lunge.phase === 'none') return;
+        const dt = last < 0 ? 0 : Math.min(0.1, (now - last) / 1000);
+        last = now;
+        const B = g.chase.lunge;
+        if (B.phase !== 'none' && !w.phases.includes(B.phase)) w.phases.push(B.phase);
+        // ahead of it at a run (3.4 m/s), never more than 3.8 m ahead before its lunge
+        const her = Math.min(g.chase.progress + 3.4 * dt, B.phase === 'none' ? g.chase.eaterProgress + 3.8 : Infinity);
+        s.path.pointAt(Math.max(her, g.chase.progress), g.player.position);
+        g.player.position.y += 0.02;
+        requestAnimationFrame(run);
+      };
+      requestAnimationFrame(run);
+    });
     const missed = going && (await until(page, () => window.__pred.miss >= 1, null, WAIT * 2));
     if (missed) await shot(page, 'chase-2_7-near-miss.png');
+    const downUp = missed && (await until(page, () => window.__game.chase.lunge.phase === 'none', null, WAIT * 2));
     const miss = going ? await page.evaluate(() => { const g = window.__game, s = g.scenes.current; return { ...window.__pred, stoop: +(s.stoop ? s.stoop.intensity : -1).toFixed(2) }; }) : null;
-    check('2.7: a near miss: chase:lunge then chase:miss, a flash of static, her stamina kicked up, the claws captioned; never a jump scare',
-      missed && !!miss && miss.lunge >= 1 && miss.staticMax > 0 && miss.stamina[0] >= 0.5 && miss.captions.some((c) => c === '[Claws screech on metal]' || c === '[Claws rake the brick]'),
-      JSON.stringify(miss && { lunge: miss.lunge, miss: miss.miss, staticMax: miss.staticMax, stamina: miss.stamina, captions: miss.captions }));
+    const LUNGE_CAPTIONS = ['[Claws screech on metal]', '[Claws rake the brick]', '[It crashes into it]', '[Claws skid on the wet road]', '[Her coat tears]'];
+    check('2.7: a near miss is a body: chase:lunge, the leap (gather, air) and down on the road (slide or slam, down, rise), chase:miss with a flash of static, her stamina kicked up, its landing captioned; never a jump scare',
+      missed && downUp && !!miss && miss.lunge >= 1 && miss.staticMax > 0 && miss.stamina[0] >= 0.5 && ['gather', 'air', 'down', 'rise'].every((p) => miss.phases.includes(p))
+        && miss.captions.some((c) => LUNGE_CAPTIONS.includes(c)),
+      JSON.stringify(miss && { lunge: miss.lunge, miss: miss.miss, phases: miss.phases, staticMax: miss.staticMax, stamina: miss.stamina, captions: miss.captions }));
     const stoopDead = going && (await until(page, () => (window.__game.scenes.current.stoop?.intensity ?? 1) < 0.01, null, WAIT * 2));
     check('2.7: the stoop\'s bulb dies as it passes', stoopDead, JSON.stringify(miss && miss.stoop));
     // the lot: her past the wall, it coming from the street: the fence bursts, the barrier topples

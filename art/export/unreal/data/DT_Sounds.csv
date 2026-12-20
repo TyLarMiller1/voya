@@ -234,6 +234,9 @@ sfx.2_7.shriek,,SW_Sfx_2_7_Shriek,S_Sfx_2_7_Shriek,sfx,SC_SFX,False,True,0.04,1,
 sfx.2_7.swipe,,SW_Sfx_2_7_Swipe,S_Sfx_2_7_Swipe,sfx,SC_SFX,False,True,0.06,1.5,,synth,clawSwipe,,0,0,0
 sfx.2_7.scrape.metal,,SW_Sfx_2_7_Scrape_Metal,S_Sfx_2_7_Scrape_Metal,sfx,SC_SFX,False,True,0.05,1,sfx.2_7.scrape.metal,synth,clawMetal,,0,0,0
 sfx.2_7.scrape.brick,,SW_Sfx_2_7_Scrape_Brick,S_Sfx_2_7_Scrape_Brick,sfx,SC_SFX,False,True,0.05,1,sfx.2_7.scrape.brick,synth,clawBrick,,0,0,0
+sfx.2_7.slam,,SW_Sfx_2_7_Slam,S_Sfx_2_7_Slam,sfx,SC_SFX,False,True,0.06,1,sfx.2_7.slam,synth,bodySlam,,0,0,0
+sfx.2_7.skid,,SW_Sfx_2_7_Skid,S_Sfx_2_7_Skid,sfx,SC_SFX,False,True,0.06,1,sfx.2_7.skid,synth,clawSkid,,0,0,0
+sfx.2_7.rip,,SW_Sfx_2_7_Rip,S_Sfx_2_7_Rip,sfx,SC_SFX,False,True,0.05,1,sfx.2_7.rip,synth,coatRip,,0,0,0
 sfx.2_7.barrier,,SW_Sfx_2_7_Barrier,S_Sfx_2_7_Barrier,sfx,SC_SFX,False,False,0,0,sfx.2_7.barrier,synth,barrierCrash,,0,0,0
 sfx.2_7.fence,,SW_Sfx_2_7_Fence,S_Sfx_2_7_Fence,sfx,SC_SFX,False,False,0,0,sfx.2_7.fence,synth,fenceBurst,,0,0,0
 sfx.2_7.lamp,,SW_Sfx_2_7_Lamp,S_Sfx_2_7_Lamp,sfx,SC_SFX,False,True,0.05,1,sfx.2_7.lamp,synth,lampPop,,0,0,0

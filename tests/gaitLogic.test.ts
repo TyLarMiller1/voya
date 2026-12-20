@@ -4,7 +4,7 @@
  * dying lamps.
  */
 import { describe, expect, it } from 'vitest';
-import { EATER_GAIT, GAIT_DEFAULTS, GaitState, crossed, heartGain, heartRate, lampLevel } from '../src/chase/gaitLogic';
+import { EATER_GAIT, GAIT_DEFAULTS, GaitState, LUNGE_TAKES, crossed, heartGain, heartRate, lampLevel } from '../src/chase/gaitLogic';
 import { CHASE_DEFAULTS } from '../src/chase/chaseLogic';
 
 describe('eater gait', () => {
@@ -78,8 +78,14 @@ describe('eater gait', () => {
     expect(hands).toBeGreaterThan(0);
   });
 
-  it('the swipe takes the body, strikes at the lunge strike, and gives it back', () => {
-    expect(EATER_GAIT.swipeStrike).toBeCloseTo(CHASE_DEFAULTS.chaseLungeStrike, 3);
+  it('the lunge takes are cut to the lunge body\'s clock (gather, air, rise)', () => {
+    expect(LUNGE_TAKES.pounceGather).toBeCloseTo(CHASE_DEFAULTS.chaseLungeGather, 3);
+    expect(LUNGE_TAKES.pounceSeconds - LUNGE_TAKES.pounceGather).toBeCloseTo(CHASE_DEFAULTS.chaseLungeAir, 3);
+    expect(LUNGE_TAKES.riseSeconds).toBeCloseTo(CHASE_DEFAULTS.chaseLungeRise, 3);
+  });
+
+  it('the swipe takes the body, strikes, and gives it back', () => {
+    expect(EATER_GAIT.swipeStrike).toBeLessThan(EATER_GAIT.swipeSeconds);
     const g = new GaitState();
     for (let i = 0; i < 60; i++) g.step(1 / 60, 4);
     g.swipe();

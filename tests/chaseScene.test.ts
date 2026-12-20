@@ -7,6 +7,7 @@ import * as THREE from 'three';
 import { CHASE_FOLEY_LEVELS, HUM_LOOP_SEC, METAL_LOOP_SEC, SOUL_LOOP_SEC, synthChase, type ChaseFoleyName } from '../src/audio/chaseFoley';
 import { kLoudness } from '../src/audio/dsp';
 import { ChaseMind, ChasePath, chaseTuning, type ChaseRules } from '../src/chase/chaseLogic';
+import { BODY_RADIUS, LUNGE_STRIKE, lungeBlocks, type LungeWorld } from '../src/chase/lungeLogic';
 import { DEFAULT_TUNING, staminaRegen } from '../src/player/PlayerController';
 import { EventBus } from '../src/core/EventBus';
 import type { GameEvents } from '../src/core/events';
@@ -181,8 +182,21 @@ describe('2.7 the race (her real speeds against the rubber band)', () => {
   const R: ChaseRules = {
     base: chase.speed.base, min: chase.speed.min, max: chase.speed.max, catchDistance: chase.catchDistance, startGap: chase.startGap,
     losBuy: chase.losBuy, scriptedAt: chase.scriptedAt ?? -1, length: path.length, T,
+    lungeBlocks: lungeBlocks(scene.paths![chase.path].points.map((q) => q[1]), scene.paths![chase.path].points.map((q) => path.project(q[0], q[2]))),
   };
   const proj = (p: readonly number[]) => path.project(p[0], p[2]);
+  /**
+   * The set on the line, for a lunge's body: the solids it cannot slide through (the lot wall and
+   * the scaffold's heap, where the path leaves the road), each a face across the path (the game's
+   * collision world does this with the real colliders).
+   */
+  const walls = scene.paths![chase.path].points.filter((q) => q[1] > 0.5).map((q) => proj(q) - 0.6);
+  const world1D: LungeWorld = {
+    sweep(s0, _w0, s1) {
+      for (const W of walls) if (s0 <= W - BODY_RADIUS && s1 > W - BODY_RADIUS) return (W - BODY_RADIUS - s0) / (s1 - s0);
+      return -1;
+    },
+  };
   const mk = (n: string) => scene.marks![n].pos;
   const fence = scene.traversal!.fence_torn;
   const sq = { a: proj(fence.pos) - fence.depth / 2, b: proj(fence.pos) + fence.depth / 2 };
@@ -226,6 +240,7 @@ describe('2.7 the race (her real speeds against the rubber band)', () => {
     let vaultT = -1;
     let vaultDur = 0;
     let minDist = Infinity;
+    let passBy = Infinity;
     let windedLoss = 0;
     /** Her distance from it at each miss (m). */
     const strikes: number[] = [];
@@ -301,26 +316,28 @@ describe('2.7 the race (her real speeds against the rubber band)', () => {
       }
       if (winded && st >= t.recoverAt) winded = false;
       const before = mind.gap;
-      const change = mind.step(dt, s, true, R);
+      const change = mind.step(dt, s, true, R, 0, world1D);
       // a miss: the shot of adrenaline (ChaseSystem)
-      if (mind.lungeEvent === 'miss') {
+      if (mind.lungeEvents & LUNGE_STRIKE) {
         path.pointAt(mind.s, fa);
         path.pointAt(s, fb);
-        strikes.push(Math.hypot(fa.x - fb.x, fa.z - fb.z));
+        strikes.push(Math.hypot(fa.x - fb.x, fa.z - fb.z, mind.w));
         st = Math.min(1, st + T.chaseAdrenaline);
         if (winded && st >= t.recoverAt) winded = false;
       }
       if (winded && !off && !stopped) windedLoss += Math.max(0, before - mind.gap);
-      if (change === 'scripted') return { result: 'through' as const, s, time, minDist, windedLoss, lunges: mind.lunges, strikes };
+      if (change === 'scripted') return { result: 'through' as const, s, time, minDist, passBy, windedLoss, lunges: mind.lunges, strikes };
       path.pointAt(mind.s, fa);
       path.pointAt(s, fb);
       // her feet: on the ground under the heap (the path arcs over it), else on the line
       if (inCrawl) fb.y = crawlIn[1];
-      const d = Math.hypot(fa.x - fb.x, fa.y - fb.y, fa.z - fb.z);
-      minDist = Math.min(minDist, d);
-      if (mind.catchTest(d, R)) return { result: 'caught' as const, s, time, minDist, windedLoss, lunges: mind.lunges, strikes };
+      const d = Math.hypot(fa.x - fb.x, fa.y - fb.y, fa.z - fb.z, mind.w);
+      // the closest it gets when it could take her (its body down or flying past her is never a catch)
+      if (!mind.body.active) minDist = Math.min(minDist, d);
+      else passBy = Math.min(passBy, d);
+      if (mind.catchTest(d, R)) return { result: 'caught' as const, s, time, minDist, passBy, windedLoss, lunges: mind.lunges, strikes };
     }
-    return { result: 'timeout' as const, s, time: maxT, minDist, windedLoss, lunges: mind.lunges, strikes };
+    return { result: 'timeout' as const, s, time: maxT, minDist, passBy, windedLoss, lunges: mind.lunges, strikes };
   }
 
   it('the obstacles are on the line, in order', () => {
@@ -334,8 +351,11 @@ describe('2.7 the race (her real speeds against the rubber band)', () => {
   it('a run on the line with 1.5 s hesitations at the fence, the wall and the scaffold gets through, lunged at, never caught', () => {
     const r = race({ hesitate: 1.5 });
     expect(r.result, JSON.stringify(r)).toBe('through');
-    // it reaches for her and comes up short (the lunge stops chaseLungeMiss short of her): never a catch
+    // it leaps for her and comes up short (a wall, the wet road, her coat): never a catch
     expect(r.minDist).toBeGreaterThan(R.catchDistance);
+    // it flies past her, close: never through her (its body's half-width and hers apart)
+    expect(r.passBy).toBeGreaterThan(0.6);
+    expect(r.passBy).toBeLessThan(2.5);
     // and it is tense: her winded spells lose her ground, and it lunges at her more than once
     expect(r.windedLoss).toBeGreaterThan(1);
     expect(r.lunges).toBeGreaterThanOrEqual(2);

@@ -1,12 +1,13 @@
 import * as THREE from 'three';
 import type { GameContext } from '../core/Game';
 import type { GameScene } from '../core/BaseScene';
-import type { CollisionWorld } from '../core/Collision';
+import type { BoxCollider, CollisionWorld } from '../core/Collision';
 import type { System } from '../core/types';
 import type { AudioHandle } from '../audio/AudioSystem';
 import type { ChaseDef } from '../data/schema';
 import { ThreatPresence } from '../scenes/shared/ThreatPresence';
-import { CHASE_DEFAULTS, ChaseMind, ChasePath, chaseTuning, type ChasePhase, type ChaseRules, type ChaseTuning } from './chaseLogic';
+import { CHASE_DEFAULTS, ChaseMind, ChasePath, chaseTuning, type ChasePhase, type ChaseRules, type ChaseTuning, type LungeAimer } from './chaseLogic';
+import { BODY_RADIUS, LUNGE_DOWN, LUNGE_RISE, LUNGE_SLAM, LUNGE_START, LUNGE_STRIKE, lungeBlocks, type LungeAim, type LungeWorld } from './lungeLogic';
 import { TRAVERSE_AUDIO, Traversal } from './Traversal';
 
 /** Sounds and music the chase plays (assets.json; captions in subtitles.json). */
@@ -34,10 +35,30 @@ const FACE_HER = 5;
 /** Within this gap (m along the path) it steps off the line toward her (`reach`). */
 const STEP_OFF_GAP = 1.5;
 
+/** The lunge's body against the set: rays at these heights over the road (m: its knees and its chest). */
+const SWEEP_LOW = 0.45;
+const SWEEP_HIGH = 1.05;
+/** The probe for what is beside her: a ray at this height (m) across the path from where she will be. */
+const PROBE_HEIGHT = 0.8;
+/** A slam is aimed this far (m) into the solid's face (its body's half-width taken off), so the sweep meets it at the end of the arc. */
+const PROBE_PAST = 0.15;
+
 const _her = new THREE.Vector3();
+const _a = new THREE.Vector3();
+const _b = new THREE.Vector3();
+const _n = new THREE.Vector3();
 const _dir = new THREE.Vector3();
 const _tan = new THREE.Vector3();
 const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
+
+/** What a lunge's body struck, by its collider's name (the set's rows): metal, wire (chain-link), else brick (walls, concrete). */
+export function surfaceOf(box: { name?: string; seeThrough?: boolean } | null): 'metal' | 'wire' | 'brick' {
+  if (!box) return 'brick';
+  const n = (box.name ?? '').toLowerCase();
+  if (box.seeThrough || /fence|chain|wire|mesh/.test(n)) return 'wire';
+  if (/car|van|bus|barrier|lamp|post|pole|rail|bollard|bin|skip|shutter|hoard|scaffold|sign|cone|box|kiosk|meter|hydrant|cabinet|door/.test(n)) return 'metal';
+  return 'brick';
+}
 
 /**
  * ChaseSystem (`ctx.chase`): an eater running Leah down along a spline, and (Traversal) the vault
@@ -59,11 +80,17 @@ const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
  * she has it: StealthSystem hands the key over while a chase with a `burst` runs) spends `cost` of
  * a full charge at once for `seconds` of invisibility (`chase:lost { reason: 'burst' }`): it slows
  * the same way and cannot catch her. Close behind her and seeing her (within `chaseLungeRange`)
- * it lunges (`chase:lunge`): a surge at `chaseLungeSpeed` that stops `chaseLungeMiss` short of
- * her, the strike `chaseLungeStrike` s on (`chase:miss`: her shot of adrenaline,
- * `chaseAdrenaline` of a full stamina at once), then a stumble of `chaseLungeRecover` s; at most
- * `chaseLungeMax` a run, `chaseLungeCooldown` apart: the scene plays the swipe, the jolt and the
- * scrape. A start with `surge` (2.7's reveal) comes at `max` for `chaseSurge` s while further than
+ * it lunges (`chase:lunge { cause, side }`): a body with momentum (LungeBody, lungeLogic.ts) that
+ * gathers, leaps past her shoulder and comes down off its line: into a solid beside her (the
+ * sweep: two rays at knee and chest height across its body's width, `SWEEP_LOW`/`SWEEP_HIGH`,
+ * never through anything; `chase:slam { x, y, z, speed, surface }`, the surface read off the box
+ * hit: `surfaceOf`), or skidding on the wet road, or snagging her coat on the way past (the cause
+ * chosen at the spring by `aim()`: a probe left and right of where it will land, within
+ * `chaseLungeReach`); the strike (`chase:miss { cause, side, x, y, z }`: her shot of adrenaline,
+ * `chaseAdrenaline` of a full stamina at once), down on the road scrabbling (`chase:down`), up
+ * (`chase:rise`), then on from where its body lies, its speed building from a standstill; no
+ * catch while its body is down; at most `chaseLungeMax` a run, `chaseLungeCooldown` from getting
+ * up to the next: the scene plays the pounce, the crash, the skid, the tear. A start with `surge` (2.7's reveal) comes at `max` for `chaseSurge` s while further than
  * `chaseSurgeGap` behind her. Within `catchDistance` she is caught (`chase:caught`): her
  * feet held, the static surges ("[Static roars. It has her]"), `chaseCaughtHold` s later the
  * picture fades to black over `chaseFadeOut` and she restarts at the last save if it is this
@@ -86,7 +113,7 @@ const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
  * `active` (running), `phase`, `gap`, `progress` (hers, m), `eaterProgress`, `length`, `lost`,
  * `bursting`, `distance`, `eaterPos` (its feet), `eaterChest`, `eaterSpeed`, `eaterYaw` (deg),
  * `claimsDampener`, `traversal` (vaulting / squeezing / vault(id)). Events: `chase:start`,
- * `chase:lost`, `chase:regained`, `chase:lunge`, `chase:miss`, `chase:caught`, `chase:scripted`, `chase:end`,
+ * `chase:lost`, `chase:regained`, `chase:lunge`, `chase:slam`, `chase:miss`, `chase:down`, `chase:rise`, `chase:caught`, `chase:scripted`, `chase:end`,
  * `traverse:vault`, `traverse:squeeze`.
  *
  * Unreal: a ChaseSubsystem (World Subsystem) reading DT_Chase / DT_Traversal / DT_SceneTuning; the
@@ -130,8 +157,16 @@ export class ChaseSystem implements System {
   private readonly evLost = { reason: 'sight' as 'sight' | 'burst' };
   private readonly evEnd = { result: 'stopped' as 'caught' | 'scripted' | 'escaped' | 'stopped' };
   private readonly evNone: Record<string, never> = {};
-  private readonly evLunge: Record<string, never> = {};
-  private readonly evMiss: Record<string, never> = {};
+  private readonly evLunge = { cause: 'skid' as 'slam' | 'skid' | 'tear', side: 1 };
+  private readonly evMiss = { cause: 'skid' as 'slam' | 'skid' | 'tear', side: 1, x: 0, y: 0, z: 0 };
+  private readonly evSlam = { x: 0, y: 0, z: 0, speed: 0, surface: 'brick' as 'metal' | 'wire' | 'brick' };
+  /** The last solid the lunge's sweep met, and where (world). */
+  private sweptBox: BoxCollider | null = null;
+  private readonly sweptAt = new THREE.Vector3();
+  /** The set's solids for the lunge's body, in the path's frame (allocation-free: scratch vectors). */
+  private readonly world: LungeWorld = { sweep: (s0, w0, s1, w1) => this.sweep(s0, w0, s1, w1) };
+  /** What it misses her on: a probe of the set beside where she will be. */
+  private readonly aimer: LungeAimer = { aim: (es, ew, hs, hw, n, out) => this.aim(es, ew, hs, hw, n, out) };
 
   init(ctx: GameContext): void {
     this.ctx = ctx;
@@ -195,12 +230,16 @@ export class ChaseSystem implements System {
   get claimsDampener(): boolean {
     return this.active && !!this.def?.burst && !!this.ctx.stealth?.hasDampener;
   }
-  /** Lunges made this run, and whether one is in its wind-up now. */
+  /** Lunges made this run, and whether its body is in one now (gathering, in the air, down or rising). */
   get lunges(): number {
     return this.mind.lunges;
   }
   get lunging(): boolean {
-    return this.mind.lunging(this.R);
+    return this.mind.lunging();
+  }
+  /** The lunge's body (read-only by convention): its phase, cause, side, height, heading and skid turn. */
+  get lunge(): ChaseMind['body'] {
+    return this.mind.body;
   }
   /** The scene's tuning as the chase reads it (for a scene's own helpers: ScreenBreath). */
   get tuning(): Readonly<ChaseTuning> {
@@ -353,6 +392,14 @@ export class ChaseSystem implements System {
     R.scriptedAt = def.scriptedAt ?? -1;
     R.length = this.path.length;
     R.T = this.T;
+    // no lunge where the path leaves the road (its arcs over the lot wall and the heap)
+    const ys: number[] = [];
+    const ss: number[] = [];
+    for (const q of pa.points) {
+      ys.push(q[1]);
+      ss.push(this.path.project(q[0], q[2]));
+    }
+    R.lungeBlocks = lungeBlocks(ys, ss);
     this.path.pointAt(0, this.feet);
   }
 
@@ -378,9 +425,11 @@ export class ChaseSystem implements System {
     this.mind.s = this.mind.herS = this.mind.gap = this.mind.speed = 0;
     this.mind.lost = false;
     this.mind.burst = this.mind.hesitate = this.mind.blockedT = 0;
-    this.mind.lungeT = -1;
+    this.mind.body.reset();
+    this.mind.w = this.mind.y = 0;
     this.mind.lunges = this.mind.lungeWait = this.mind.surge = 0;
-    this.mind.lungeEvent = '';
+    this.mind.lungeEvents = 0;
+    this.sweptBox = null;
     this.reach = 0;
     this.body = null;
     this.presence = null;
@@ -431,17 +480,16 @@ export class ChaseSystem implements System {
         clear = this.collision.raycast(_tan, _dir, Math.max(0, d - 0.15), true) === null;
       }
     }
-    const change = this.mind.step(dt, herS, clear, this.R);
+    // her offset across the path (+ left of the way it runs): where a lunge throws itself
+    path.pointAt(herS, _a);
+    path.tangentAt(herS, _n);
+    const herW = (p.position.x - _a.x) * _n.z - (p.position.z - _a.z) * _n.x;
+    const change = this.mind.step(dt, herS, clear, this.R, herW, this.collision ? this.world : null, this.aimer);
     this.place(ctx, dt, clear);
     this.presence?.update(ctx, this.t);
-    // the near miss: the lunge, then the strike that comes up short and her shot of adrenaline
-    const le = this.mind.lungeEvent;
-    if (le === 'lunge') ctx.events.emit('chase:lunge', this.evLunge);
-    else if (le === 'miss') {
-      const st = p.state;
-      st.stamina = Math.min(1, st.stamina + this.T.chaseAdrenaline);
-      ctx.events.emit('chase:miss', this.evMiss);
-    }
+    // the near miss: the gather, the strike beside her (her shot of adrenaline), the slam, down, up
+    const le = this.mind.lungeEvents;
+    if (le) this.lungeEvents(ctx, le);
     if (change === 'lost') {
       this.evLost.reason = this.mind.burst > 0 ? 'burst' : 'sight';
       ctx.events.emit('chase:lost', this.evLost);
@@ -460,8 +508,32 @@ export class ChaseSystem implements System {
   /** The eater on the path at its progress, facing along it (toward her when close); its model with it. */
   private place(ctx: GameContext, dt: number, clear = false): void {
     const path = this.path!;
-    path.pointAt(this.mind.s, this.feet);
+    const B = this.mind.body;
+    // off the line (a lunge's body, or easing back onto the path after one) and up in its arc
+    if (this.mind.w !== 0) this.frame(this.mind.s, this.mind.w, this.feet);
+    else path.pointAt(this.mind.s, this.feet);
+    this.feet.y += this.mind.y;
     const p = ctx.player.position;
+    if (B.active) {
+      // its body's own heading (the leap, the skid turned broadside, turning back to her as it rises)
+      this.reach = 0;
+      path.tangentAt(this.mind.s, _tan);
+      const ch = Math.cos(B.heading);
+      const sh = Math.sin(B.heading);
+      const hx = _tan.x * ch + _tan.z * sh;
+      const hz = _tan.z * ch - _tan.x * sh;
+      this.yaw = ((Math.atan2(hx, hz) + B.spin * B.side) * 180) / Math.PI;
+      const dx = p.x - this.feet.x;
+      const dz = p.z - this.feet.z;
+      this.dist = Math.sqrt(dx * dx + dz * dz);
+      this.chest.set(this.feet.x, this.feet.y + CHEST * (B.grounded ? 0.35 : 1), this.feet.z);
+      const b = this.body;
+      if (b) {
+        b.position.copy(this.feet);
+        b.rotation.y = (this.yaw * Math.PI) / 180;
+      }
+      return;
+    }
     let dx = p.x - this.feet.x;
     let dz = p.z - this.feet.z;
     let off = Math.sqrt(dx * dx + dz * dz);
@@ -496,6 +568,125 @@ export class ChaseSystem implements System {
     if (b) {
       b.position.copy(this.feet);
       b.rotation.y = (this.yaw * Math.PI) / 180;
+    }
+  }
+
+  /** The lunge's moments as events (several can fall in one frame: the slam is the strike). */
+  private lungeEvents(ctx: GameContext, le: number): void {
+    const B = this.mind.body;
+    if (le & LUNGE_START) {
+      this.evLunge.cause = B.cause;
+      this.evLunge.side = B.side;
+      ctx.events.emit('chase:lunge', this.evLunge);
+    }
+    if (le & LUNGE_SLAM) {
+      const e = this.evSlam;
+      if (this.sweptBox) {
+        e.x = this.sweptAt.x;
+        e.y = this.sweptAt.y;
+        e.z = this.sweptAt.z;
+      } else {
+        e.x = this.chest.x;
+        e.y = this.chest.y;
+        e.z = this.chest.z;
+      }
+      e.speed = B.impact;
+      e.surface = surfaceOf(this.sweptBox);
+      ctx.events.emit('chase:slam', e);
+    }
+    if (le & LUNGE_STRIKE) {
+      const st = ctx.player.state;
+      st.stamina = Math.min(1, st.stamina + this.T.chaseAdrenaline);
+      const m = this.evMiss;
+      m.cause = B.slammed ? 'slam' : B.cause === 'slam' ? 'skid' : B.cause;
+      m.side = B.side;
+      m.x = this.chest.x;
+      m.y = this.chest.y;
+      m.z = this.chest.z;
+      ctx.events.emit('chase:miss', m);
+    }
+    if (le & LUNGE_DOWN) ctx.events.emit('chase:down', this.evNone);
+    if (le & LUNGE_RISE) ctx.events.emit('chase:rise', this.evNone);
+  }
+
+  /** (s, w) of the path frame to the world (x, z; y the path's ground) into `out`. */
+  private frame(s: number, w: number, out: THREE.Vector3): THREE.Vector3 {
+    const path = this.path!;
+    path.pointAt(s, out);
+    path.tangentAt(s, _n);
+    out.x += _n.z * w;
+    out.z -= _n.x * w;
+    return out;
+  }
+
+  /**
+   * LungeWorld.sweep: its body from (s0, w0) to (s1, w1) against the set (every solid, chain-link
+   * too: a body is not a line of sight), rays at its knees and its chest; the share of the way it
+   * gets before a face (BODY_RADIUS short of it), or -1.
+   */
+  private sweep(s0: number, w0: number, s1: number, w1: number): number {
+    const col = this.collision;
+    if (!col) return -1;
+    this.frame(s0, w0, _a);
+    this.frame(s1, w1, _b);
+    const dx = _b.x - _a.x;
+    const dz = _b.z - _a.z;
+    const L = Math.sqrt(dx * dx + dz * dz);
+    if (L < 1e-5) return -1;
+    _dir.set(dx / L, 0, dz / L);
+    let best = Infinity;
+    let box: BoxCollider | null = null;
+    for (let k = 0; k < 2; k++) {
+      _tan.set(_a.x, _a.y + (k ? SWEEP_HIGH : SWEEP_LOW), _a.z);
+      const hit = col.raycast(_tan, _dir, L + BODY_RADIUS, false);
+      if (hit && hit.dist < best && !hit.box.soft) {
+        best = hit.dist;
+        box = hit.box;
+      }
+    }
+    if (!box || best > L + BODY_RADIUS) return -1;
+    this.sweptBox = box;
+    this.sweptAt.set(_a.x + _dir.x * best, _a.y + SWEEP_HIGH, _a.z + _dir.z * best);
+    return Math.max(0, Math.min(1, (best - BODY_RADIUS) / L));
+  }
+
+  /**
+   * LungeAimer.aim: what it will miss her on. Across the path from where she will be when it comes
+   * down (her speed over the leap's time, `chaseLungePast` on), a ray each way at her hip: a solid
+   * within `chaseLungeReach` (the nearer side) is what it is thrown into (`slam`, aimed to meet
+   * the face at the end of its arc, PROBE_PAST into it: ahead of her, in her view, never beside
+   * her); open road both ways, it skids past her (the odd lunges, to her left) or tears at her
+   * coat (the even, to her right).
+   */
+  private aim(_es: number, _ew: number, hs: number, hw: number, n: number, out: LungeAim): void {
+    const T = this.T;
+    const col = this.collision;
+    const ahead = hs + Math.max(0, this.mind.herV) * T.chaseLungeAir + T.chaseLungePast;
+    out.wide = T.chaseLungeWide;
+    out.side = n % 2 ? 1 : -1;
+    out.cause = n % 2 ? 'skid' : 'tear';
+    if (!col || !this.path) return;
+    this.frame(Math.min(ahead, this.path.length), hw, _a);
+    this.path.tangentAt(Math.min(ahead, this.path.length), _n);
+    let dl = Infinity;
+    let dr = Infinity;
+    for (let k = 0; k < 2; k++) {
+      const sg = k ? -1 : 1;
+      _tan.set(_a.x, _a.y + PROBE_HEIGHT, _a.z);
+      _dir.set(_n.z * sg, 0, -_n.x * sg);
+      const hit = col.raycast(_tan, _dir, T.chaseLungeReach, false);
+      if (hit && !hit.box.soft) {
+        if (k) dr = hit.dist;
+        else dl = hit.dist;
+      }
+    }
+    const d = Math.min(dl, dr);
+    if (d <= T.chaseLungeReach) {
+      out.cause = 'slam';
+      out.side = dl <= dr ? 1 : -1;
+      // just into its face at the end of the arc: it meets it ahead of her (in her view), not beside her
+      out.wide = d - BODY_RADIUS + PROBE_PAST;
+      return;
     }
   }
 
