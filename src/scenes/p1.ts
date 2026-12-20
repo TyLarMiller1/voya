@@ -19,6 +19,9 @@ import { reach } from './shared/armReach';
 import { createGlowMaterial } from '../assets/placeholderModels';
 import { EyeLids } from './shared/eyelids';
 import { talk } from '../assets/modelAnimation';
+import { CastActor, type ActingTuning } from './flat/acting';
+import { isActingFace, lineSpeaker } from './flat/actingLogic';
+import { faceAssetIds } from './shared/faceExpressions';
 import { SKIP_FADE_OUT } from '../cutscenes/CutsceneSystem';
 import type { BeatDef } from '../data/schema';
 import type { Action } from '../core/Input';
@@ -332,6 +335,10 @@ const KNEEL_LAST_STEP = 0.18;
 type Phase = 'opening' | 'walk' | 'closet' | 'hold' | 'end' | 'fail' | 'peerFail';
 
 const _v = new THREE.Vector3();
+/** Lines said to one of the others rather than to Leah (the speaker turns to them: setupActing). */
+/** A five-year-old's eye height crouched in the closet (m): where her mother looks at her there. */
+const CLOSET_EYE_Y = 0.65;
+const ACT_ADDRESS: Readonly<Record<string, string>> = { p1_020_mother: 'father', p1_030_father: 'mother', p1_010_father: 'mother' };
 const _q = new THREE.Quaternion();
 const _m = new THREE.Matrix4();
 const _s = new THREE.Vector3();
@@ -356,6 +363,8 @@ export default class P1Scene extends FlatScene {
     'sfx.p1.door', 'sfx.p1.handover', 'sfx.p1.mother.scream', 'sfx.p1.father.cry', 'sfx.p1.struggle', 'sfx.p1.nails', 'sfx.p1.drag',
     'sfx.p1.slam', 'sfx.p1.fall', 'sfx.p1.breath', 'sfx.p1.eater', 'sfx.brush.fabric',
     'sfx.p1.step', 'sfx.p1.door_try', 'sfx.p1.scrape', 'sfx.p1.blow', 'sfx.p1.gutter', 'sfx.p1.chain', 'sfx.p1.eater_breath', 'sfx.p1.leaf', 'amb.rain.distant', 'sfx.siren.distant', 'amb.cine.bed', 'sfx.cine.tone',
+    // the family's faces (flat/acting.ts: terror, cry, shout... painted per character)
+    ...faceAssetIds('mother', 'father', 'leah_young'),
   ];
 
   /**
@@ -440,6 +449,18 @@ export default class P1Scene extends FlatScene {
     gutterStagger: this.tuningValue('gutterStagger', 0.35),
     gutterLight: this.tuningValue('gutterLight', 0.6),
     flareLook: this.tuningValue('flareLook', 0.7),
+    actFace: this.tuningValue('actFace', 1),
+    actFaceIn: this.tuningValue('actFaceIn', 0.25),
+    actShoulders: this.tuningValue('actShoulders', 7),
+    actShake: this.tuningValue('actShake', 3),
+    actLookMax: this.tuningValue('actLookMax', 65),
+    actFlinch: this.tuningValue('actFlinch', 9),
+    actRattle: this.tuningValue('actRattle', 0.45),
+    actTry: this.tuningValue('actTry', 0.8),
+    actJolt: this.tuningValue('actJolt', 1),
+    actBlow: this.tuningValue('actBlow', 0.7),
+    actKnock: this.tuningValue('actKnock', 1),
+    actDoorLook: this.tuningValue('actDoorLook', 2.2),
     flareRimY: this.tuningValue('flareRimY', 1.75),
     peerScale: this.tuningValue('peerScale', 1.05),
     peerDrain: this.tuningValue('peerDrain', 2.4),
@@ -702,6 +723,18 @@ export default class P1Scene extends FlatScene {
   private eaterAHead: THREE.Object3D | null = null;
   /** Her mother's eyelids (the close-up's blink) and the bones her held breath and tremble ride on there. */
   private motherLids: EyeLids | null = null;
+  private fatherLids: EyeLids | null = null;
+  private leahLids: EyeLids | null = null;
+  /** The family's acting layers (setupActing), by cast id (father, mother, youngleah). */
+  private actors: Record<string, CastActor> = {};
+  /** Where each one looks (actLookAt): a cast id, 'leah', 'door' or '' (the take's own); `left` s to hold it (-1: until told). */
+  private actLook: Record<string, { to: string; tau: number; left: number }> = {};
+  /** The cast's head bones by cast id (look targets). */
+  private get actHead(): Record<string, THREE.Object3D | null> {
+    return this.actHeads ??= { father: findNode(this.father.obj, 'head'), mother: findNode(this.mother.obj, 'head'), youngleah: findNode(this.huddle.obj, 'head') };
+  }
+  private actHeads: Record<string, THREE.Object3D | null> | null = null;
+  private actList: { key: string; actor: CastActor; look: { to: string; tau: number; left: number } }[] = [];
   private motherChest: THREE.Object3D | null = null;
   private motherNeck: THREE.Object3D | null = null;
   /** Its breath, close, while it stands at the doors (sounds.peer_breath, at its head). */
@@ -745,6 +778,10 @@ export default class P1Scene extends FlatScene {
   private tvInHands = false;
   private motherStep: { t: number; from: THREE.Vector3; fromYaw: number; toYaw: number } | null = null;
   /** The mother walking to a mark (aside after the hand-over; to the arch): `late` turns her only in the second half; `then` on arrival. */
+  /** Her walk to the arch has begun (motherToArch): the step aside's timer, if still pending, stands down. */
+  private motherToArchStarted = false;
+  /** Where a child crouched in the closet has her eyes: the closet's look target for 'leah' (the camera there is a cutscene's or her own, crouched lower still). */
+  private readonly closetEye = new THREE.Object3D();
   private motherMove: { t: number; dur: number; from: THREE.Vector3; to: THREE.Vector3; fromYaw: number; toYaw: number; late: boolean; then: (() => void) | null } | null = null;
   /** First-person hold: a group following the player camera; `slot` is where the set sits. */
   private view = new THREE.Group();
@@ -1350,6 +1387,7 @@ export default class P1Scene extends FlatScene {
     this.on('dialogue:lineEnd', (e) => {
       if (e.id === 'p1_040_mother') this.startHandover();
     });
+    this.setupActing();
     // a set that died on an earlier visit is a fresh one now (the flag guards the closet trigger)
     ctx.flags.set('p1_tv_dead', false);
     const ct = this.def.triggers?.find((tr) => tr.id === 'p1_closet');
@@ -1415,6 +1453,7 @@ export default class P1Scene extends FlatScene {
     this.phase = 'opening';
     const gen = ++this.openingGen;
     this.climbing = null;
+    this.motherToArchStarted = false;
     // each step stands down once the scene has gone or the opening was skipped
     const live = (ok: boolean): boolean => ok && this.alive && gen === this.openingGen;
     this.tvToMother();
@@ -1461,6 +1500,7 @@ export default class P1Scene extends FlatScene {
     const tr = this.playSound('door_try', { occlusion: true });
     tr.setPosition(_v.set(fm[0], fm[1], fm[2]));
     tr.setOcclusion(this.tune.tryOcclusion, 0);
+    this.actStartle(this.tune.actTry, 'try');
     // her eyes go to the door (the look-at with no idle wait: a look of the player's still wins)
     this.gazeOn = this.frontLook;
     this.gazeHead = null;
@@ -1494,6 +1534,8 @@ export default class P1Scene extends FlatScene {
     if (!live(await this.wait(Math.max(0, this.tune.flicker - this.tune.siegeDarkIn - this.tune.siegeDarkHold * 0.5)))) return;
     // the father turns from the door to her
     this.turnFatherToHer(this.tune.fatherTurn);
+    this.actCue('closet_now');
+    this.actLookAt('father', 'leah', 0.2, -1);
     this.father.takes.play('A_Father_Idle', 0.6);
     if (!live(await this.wait(this.tune.turnToLine))) return;
     void ctx.dialogue.play('p1_closet_now');
@@ -1542,6 +1584,7 @@ export default class P1Scene extends FlatScene {
     this.frontKickT = 0;
     this.frontKickDeg = this.tune.rattleDeg;
     this.playSound('chain').setPosition(this.frontTry);
+    this.actStartle(this.tune.actRattle, 'rattle');
     if (look) this.glanceAt(this.fatherGlance, this.frontLook.position);
   }
 
@@ -1567,6 +1610,7 @@ export default class P1Scene extends FlatScene {
 
   /** Eater B's fingers come round the front door's edge through the gap (fingersW eases in: updateAnimations). */
   private fingersThrough(): void {
+    this.actCue('fingers');
     const e = this.eaterB;
     e.obj.scale.setScalar(this.tune.fingersScale);
     // on the landing, facing the door (-x), its left hand toward the latch side; holdOn puts its knuckles on the edge
@@ -1820,10 +1864,12 @@ export default class P1Scene extends FlatScene {
     // her hands stay out a beat after the set has gone, then she gets up, and steps back and
     // aside, turning to the door: the father and the barricade hold the frame from here
     void this.wait(0.7).then((ok) => {
-      if (ok && this.phase === 'opening') this.mother.takes.play('A_Mother_Idle', this.tune.rise);
+      // up, with nothing in her hands now: holding herself together (A_Mother_Fret)
+      if (ok && this.phase === 'opening') this.mother.takes.play(this.hasTake('model.mother', 'A_Mother_Fret') ? 'A_Mother_Fret' : 'A_Mother_Idle', this.tune.rise);
     });
     void this.wait(this.tune.asideAt).then((ok) => {
-      if (!ok || this.phase !== 'opening') return;
+      // never over her walk to the arch: once the try has sent her there, the step aside is passed
+      if (!ok || this.phase !== 'opening' || this.motherToArchStarted) return;
       const m = this.mother.obj;
       this.motherMove = { t: 0, dur: this.tune.asideDur, from: m.position.clone(), to: this.motherAsideAt, fromYaw: m.rotation.y, toYaw: this.motherAsideYaw, late: true, then: null };
     });
@@ -1832,6 +1878,7 @@ export default class P1Scene extends FlatScene {
   /** The stairwell: her mother crosses to the arch and drags the curtain aside (ARCH_*). */
   private motherToArch(): void {
     const m = this.mother.obj;
+    this.motherToArchStarted = true;
     this.motherStep = null;
     this.motherMove = {
       t: 0, dur: this.tune.archWalk, from: m.position.clone(), to: this.motherArchAt, fromYaw: m.rotation.y, toYaw: this.motherArchYaw, late: false,
@@ -1850,6 +1897,8 @@ export default class P1Scene extends FlatScene {
   private siegeStep(at: readonly number[], k: number, first: boolean): void {
     const base = this.soundAt('siege_step').volume ?? 1;
     const s = this.playSound('siege_step', { occlusion: true, noCaption: !first, volume: base * (this.tune.siegeFar + (1 - this.tune.siegeFar) * k) });
+    // every step nearer: their heads go to the door and stay there, a smaller start each time
+    this.actStartle(this.tune.actRattle * (first ? 0.8 : 0.35), first ? 'stairs' : undefined);
     s.setPosition(_v.set(at[0], at[1], at[2]));
     s.setOcclusion(this.tune.siegeOcclusion * (1 - 0.4 * k), 0);
   }
@@ -1865,6 +1914,7 @@ export default class P1Scene extends FlatScene {
     this.barricadeTo += push;
     this.chairShake = this.tune.barricadeShake;
     if (scrape) this.playSound('scrape');
+    this.actStartle(this.tune.actJolt * (scrape ? 1 : 0.8));
   }
 
   /** Every screen in the flat stutters at once for `dur` s (sound: sfx.p1.flicker at `volume`). */
@@ -1914,6 +1964,8 @@ export default class P1Scene extends FlatScene {
       this.mother.obj.position.copy(this.motherCloset);
       this.mother.obj.rotation.set(0, Math.PI, 0);
       this.mother.takes.play('A_Mother_Kneel', 0);
+      this.actCue('closet');
+      this.actLookAt('mother', 'leah', 0.4, -1);
       // her right hand near the shut right leaf from the first frame; the left goes to the open
       // leaf's edge just before she swings it (closet_close)
       this.reachW = 0;
@@ -1968,6 +2020,8 @@ export default class P1Scene extends FlatScene {
     } else if (name === 'p1.hold_still') {
       void this.holdStill();
     } else if (name === 'p1.after_setup') {
+      this.actCue('after');
+      this.actors.youngleah?.setSob(1);
       // cutscene p1_after: her body in the closet for its last shot, her hand over her mouth
       this.huddle.obj.rotation.set(0, 0, 0);
       this.huddle.takes.play('A_LeahYoung_Hush', 0);
@@ -2107,6 +2161,7 @@ export default class P1Scene extends FlatScene {
    * crt light moved to it); her father on guard. The things are hidden.
    */
   private stageTaking(): void {
+    this.actCue('hold');
     const m = this.mother.obj;
     this.motherLeave = -1;
     m.visible = true;
@@ -2671,6 +2726,7 @@ export default class P1Scene extends FlatScene {
         break;
       case 'knock':
       case 'knock_2':
+        this.actStartle(this.tune.actKnock * (b.id === 'knock' ? 0.85 : 1), 'knock');
         this.blowOnDoor(b.id === 'knock' ? this.tune.knockJolt : this.tune.knockJolt2, b.id === 'knock' ? 1 : 1.5, calm);
         break;
       case 'crt_dies':
@@ -2724,6 +2780,7 @@ export default class P1Scene extends FlatScene {
         this.breath.setVolume(this.tune.breath, 2.0);
         break;
       case 'burst':
+        this.actCue('burst');
         this.burstIn();
         // the bang turns her head to it: a look left alone is drawn back to the crack in the
         // black, so the screens come back on what it did with her eyes on it
@@ -3228,9 +3285,123 @@ export default class P1Scene extends FlatScene {
     g.start(_v.x, _v.y, _v.z);
   }
 
+  /**
+   * The family acts (flat/acting.ts, owner: "they look and move like puppets"): a CastActor
+   * over each of their takes; faces by line and by cue from scenes.json p1 `acting` (cue names:
+   * open, rattle, stairs, try, fingers, closet_now, blow, closet, hold, knock, burst, after);
+   * heads to whoever speaks and to the door on every sound from it; startles on the rattles, the
+   * try, the jolts, the blows and the knocks (tuning act*); the father drives "Closet. Now." home
+   * with A_Father_Order, the mother waits with empty hands in A_Mother_Fret.
+   */
+  private setupActing(): void {
+    const ce = this.spawnPos('closet');
+    this.closetEye.position.set(ce[0], CLOSET_EYE_Y, ce[2]);
+    const ctx = this.ctx;
+    const deg = THREE.MathUtils.degToRad;
+    const tune: ActingTuning = {
+      face: this.tune.actFace,
+      faceIn: this.tune.actFaceIn,
+      shoulders: deg(this.tune.actShoulders),
+      shake: deg(this.tune.actShake),
+      lookMax: deg(this.tune.actLookMax),
+      flinch: deg(this.tune.actFlinch),
+    };
+    this.fatherLids = EyeLids.for(this.father.obj);
+    this.leahLids = EyeLids.for(this.huddle.obj);
+    this.actors = {
+      father: new CastActor(this.father.obj, 'father', ctx.assets, this.fatherLids, tune, 1.3),
+      mother: new CastActor(this.mother.obj, 'mother', ctx.assets, this.motherLids, tune, 2.7),
+      youngleah: new CastActor(this.huddle.obj, 'leah_young', ctx.assets, this.leahLids, tune, 4.1),
+    };
+    this.actList = [];
+    for (const k of Object.keys(this.actors)) {
+      this.actLook[k] = { to: 'leah', tau: 0.5, left: -1 };
+      this.actList.push({ key: k, actor: this.actors[k], look: this.actLook[k] });
+    }
+    this.on('dialogue:line', (e) => {
+      const who = lineSpeaker(e.id);
+      const a = this.actors[who];
+      if (a) a.speaking = true;
+      this.actFaces(this.def.acting?.lines?.[e.id]);
+      if (e.id === 'p1_070_father' && this.hasTake('model.father', 'A_Father_Order')) this.father.takes.play('A_Father_Order', 0.2, 0, true);
+      if (this.phase !== 'opening' && this.phase !== 'walk' && this.phase !== 'closet') return;
+      // the one speaking talks to the one they answer (ACT_ADDRESS), else to Leah; the others turn to them
+      const to = ACT_ADDRESS[e.id] ?? 'leah';
+      for (const k of Object.keys(this.actors)) {
+        if (k === who) this.actLookAt(k, to, 0.45, -1);
+        else this.actLookAt(k, who === 'youngleah' ? 'leah' : who, 0.3, -1);
+      }
+    });
+    this.on('dialogue:lineEnd', (e) => {
+      const a = this.actors[lineSpeaker(e.id)];
+      if (a) a.speaking = false;
+    });
+    this.actCue('open');
+  }
+
+  /** Faces from one `acting` row (cast id -> expression). */
+  private actFaces(row: Record<string, string> | undefined): void {
+    if (!row) return;
+    for (const [k, e] of Object.entries(row)) if (isActingFace(e)) this.actors[k]?.setFace(e);
+  }
+
+  /** A cue of scenes.json p1 `acting.cues`: the faces it names. */
+  private actCue(name: string): void {
+    this.actFaces(this.def.acting?.cues?.[name]);
+  }
+
+  /** Cast member `k` looks at `to` (a cast id, 'leah' = her eyes, 'door' = the front door, '' = the take's own) over `tau` s, for `hold` s (-1 = until told). */
+  private actLookAt(k: string, to: string, tau: number, hold: number): void {
+    const l = this.actLook[k];
+    if (!l) return;
+    l.to = to;
+    l.tau = tau;
+    l.left = hold;
+  }
+
+  /** A sound from the front door: both parents start (`k`) and turn to it for tuning actDoorLook s. */
+  private actStartle(k: number, cue?: string): void {
+    if (cue) this.actCue(cue);
+    for (const id of ['father', 'mother']) {
+      const a = this.actors[id];
+      if (!a) continue;
+      a.flinch(k * (id === 'father' ? 0.75 : 1));
+      if (this.phase === 'opening' || this.phase === 'walk') this.actLookAt(id, 'door', 0.12, this.tune.actDoorLook);
+    }
+  }
+
+  /** The actors' look targets resolved, then their layers laid over the takes (after the lip flap). */
+  private actApply(dt: number): void {
+    const cam = this.ctx.activeCamera;
+    for (let i = 0; i < this.actList.length; i++) {
+      const a = this.actList[i].actor;
+      const l = this.actList[i].look;
+      if (l.left >= 0) {
+        l.left -= dt;
+        if (l.left < 0) l.to = this.phase === 'opening' || this.phase === 'walk' ? 'leah' : '';
+      }
+      // the taking poses their bodies itself (poseTaking): only the face and the startle there
+      const free = this.phase === 'opening' || this.phase === 'walk' || this.phase === 'closet';
+      a.dartK = free ? 1 : 0.4;
+      let target: THREE.Object3D | null = null;
+      if (!free || l.to === '') target = null;
+      else if (l.to === 'door') target = this.frontLook;
+      else if (l.to === 'leah') target = this.phase === 'closet' ? this.closetEye : cam; // a child's eyes crouched in the closet
+      else target = this.actHead[l.to] ?? null;
+      if (target && target !== a.obj) {
+        target.getWorldPosition(_v);
+        a.lookAt(_v.x, _v.y, _v.z, l.tau);
+      } else a.lookOff();
+      a.apply(dt);
+    }
+  }
+
   updateAnimations(dt: number): void {
     super.updateAnimations(dt);
     this.motherLids?.apply(dt);
+    this.fatherLids?.apply(dt);
+    this.leahLids?.apply(dt);
+    this.actApply(dt);
     // the closet: her mother kneeling at the doors, close to the lens: a held, shaking breath
     // through her chest and a tremble in her neck she cannot keep down (over the take)
     if (this.phase === 'closet' && this.motherChest && this.motherNeck) {
@@ -3251,6 +3422,8 @@ export default class P1Scene extends FlatScene {
     // the glimpse: over the take, the seam of its head splits and the rings show, for a moment
     if (this.mawK > 0.001) for (let i = 0; i < this.mawBones.length; i++) this.mawBones[i].quaternion.slerp(this.mawOpen[i], this.mawK);
     if (this.fingersOn) this.poseFingers(dt);
+    // last: the acting layer notes what every layer above left on its bones (CastActor.commit)
+    for (let i = 0; i < this.actList.length; i++) this.actList[i].actor.commit();
   }
 
   /**
@@ -3733,6 +3906,7 @@ export default class P1Scene extends FlatScene {
         if (this.blowIn <= 0) {
           // a blow on the front door behind her: the door on its chain, the barricade creeping in, every screen stutters
           this.playSound('blow').setPosition(this.frontTry);
+          this.actCue('blow');
           this.jolt(this.tune.frontJoltHard, Math.max(0, Math.min(this.tune.blowCreep, this.tune.blowCreepMax - this.barricadeTo)), false);
           this.flickerAll(this.tune.blowFlicker, 0.5, true);
           if (this.father.obj.visible) {

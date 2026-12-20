@@ -592,6 +592,10 @@ export const SCENE_COLUMNS = {
   'dust.half': 'DT_DustVolumes.BoxExtent',
   'dust.share': 'DT_DustVolumes.Share',
   'dust.note': 'DT_DustVolumes.Note',
+  acting: 'DT_Acting.Scene',
+  'acting.lines': 'DT_Acting.Kind / DT_Acting.Key / DT_Acting.Cast / DT_Acting.Expression',
+  'acting.cues': 'DT_Acting.Kind / DT_Acting.Key / DT_Acting.Cast / DT_Acting.Expression',
+  'acting.note': 'DT_Acting.Note',
   stealth: 'DT_Scenes.HasStealth',
   'stealth.flag': 'DT_Scenes.StealthFlag',
   'stealth.restart': 'DT_Scenes.StealthRestart',
@@ -1363,6 +1367,7 @@ export function sceneTables(scenes) {
   const paths = [];
   const beats = [];
   const dust = [];
+  const acting = [];
   const scareTargets = [];
   const stealthWatchers = [];
   const dampeners = [];
@@ -1528,6 +1533,14 @@ export function sceneTables(scenes) {
     }
     // the scene's design numbers, in Unreal units
     for (const [key, v] of Object.entries(s.tuning ?? {})) tuning.push(sceneTuningRow(id, key, v));
+    // the cast's faces by line and cue (P.1, src/scenes/flat/acting.ts): one row per cast member
+    for (const kind of ['lines', 'cues']) {
+      for (const [key, faces] of Object.entries(s.acting?.[kind] ?? {})) {
+        for (const [castId, expr] of Object.entries(faces)) {
+          acting.push({ Name: `${id}__${key}__${castId}`, Scene: id, Kind: kind === 'lines' ? 'line' : 'cue', Key: key, Cast: castId, Expression: expr, Note: s.acting?.note ?? '' });
+        }
+      }
+    }
     // dust in the light (P.2): a Niagara box emitter per volume, its share of the motes
     for (const [did, d] of Object.entries(s.dust ?? {})) {
       dust.push({ Name: `${id}__${did}`, Scene: id, Id: did, Location: toUELocation(d.centre), BoxExtent: toUEExtent(d.half.map((h) => h * 2)), Share: d.share, Note: d.note ?? '' });
@@ -1592,7 +1605,7 @@ export function sceneTables(scenes) {
       });
     }
   }
-  return { DT_Scenes: sceneRows, DT_Spawns: spawns, DT_Triggers: triggers, DT_Interactables: interactables, DT_LightZones: lightZones, DT_Marks: marks, DT_Paths: paths, DT_Beats: beats, DT_Lights: lights, DT_BakeEmitters: bake, DT_SoundEmitters: sounds, DT_Glows: glows, DT_SceneTuning: tuning, DT_DustVolumes: dust, DT_ScareTargets: scareTargets, DT_StealthWatchers: stealthWatchers, DT_Dampener: dampeners, DT_Chase: chases, DT_Traversal: traversal, DT_CharacterLights: characterLights, DT_Cast: cast };
+  return { DT_Scenes: sceneRows, DT_Spawns: spawns, DT_Triggers: triggers, DT_Interactables: interactables, DT_LightZones: lightZones, DT_Marks: marks, DT_Paths: paths, DT_Beats: beats, DT_Lights: lights, DT_BakeEmitters: bake, DT_SoundEmitters: sounds, DT_Glows: glows, DT_SceneTuning: tuning, DT_DustVolumes: dust, DT_Acting: acting, DT_ScareTargets: scareTargets, DT_StealthWatchers: stealthWatchers, DT_Dampener: dampeners, DT_Chase: chases, DT_Traversal: traversal, DT_CharacterLights: characterLights, DT_Cast: cast };
 }
 
 const ZERO = { X: 0, Y: 0, Z: 0 };

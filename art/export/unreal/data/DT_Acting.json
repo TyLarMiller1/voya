@@ -1,0 +1,308 @@
+[
+  {
+    "Name": "p1__p1_010_father__father",
+    "Scene": "p1",
+    "Kind": "line",
+    "Key": "p1_010_father",
+    "Cast": "father",
+    "Expression": "shout",
+    "Note": "P.1's faces (src/scenes/flat/acting.ts): by line, and by the cues the scene code acts out (open: the first frame; rattle, stairs, try, fingers: the siege at the front door; closet_now: the father turns to her; blow: the run; closet: the cutscene; hold, knock, burst: the taking; after: young Leah alone in the closet). Each face stays until the next row changes it."
+  },
+  {
+    "Name": "p1__p1_010_father__mother",
+    "Scene": "p1",
+    "Kind": "line",
+    "Key": "p1_010_father",
+    "Cast": "mother",
+    "Expression": "fear",
+    "Note": "P.1's faces (src/scenes/flat/acting.ts): by line, and by the cues the scene code acts out (open: the first frame; rattle, stairs, try, fingers: the siege at the front door; closet_now: the father turns to her; blow: the run; closet: the cutscene; hold, knock, burst: the taking; after: young Leah alone in the closet). Each face stays until the next row changes it."
+  },
+  {
+    "Name": "p1__p1_020_mother__mother",
+    "Scene": "p1",
+    "Kind": "line",
+    "Key": "p1_020_mother",
+    "Cast": "mother",
+    "Expression": "fear",
+    "Note": "P.1's faces (src/scenes/flat/acting.ts): by line, and by the cues the scene code acts out (open: the first frame; rattle, stairs, try, fingers: the siege at the front door; closet_now: the father turns to her; blow: the run; closet: the cutscene; hold, knock, burst: the taking; after: young Leah alone in the closet). Each face stays until the next row changes it."
+  },
+  {
+    "Name": "p1__p1_020_mother__father",
+    "Scene": "p1",
+    "Kind": "line",
+    "Key": "p1_020_mother",
+    "Cast": "father",
+    "Expression": "fear",
+    "Note": "P.1's faces (src/scenes/flat/acting.ts): by line, and by the cues the scene code acts out (open: the first frame; rattle, stairs, try, fingers: the siege at the front door; closet_now: the father turns to her; blow: the run; closet: the cutscene; hold, knock, burst: the taking; after: young Leah alone in the closet). Each face stays until the next row changes it."
+  },
+  {
+    "Name": "p1__p1_030_father__father",
+    "Scene": "p1",
+    "Kind": "line",
+    "Key": "p1_030_father",
+    "Cast": "father",
+    "Expression": "shout",
+    "Note": "P.1's faces (src/scenes/flat/acting.ts): by line, and by the cues the scene code acts out (open: the first frame; rattle, stairs, try, fingers: the siege at the front door; closet_now: the father turns to her; blow: the run; closet: the cutscene; hold, knock, burst: the taking; after: young Leah alone in the closet). Each face stays until the next row changes it."
+  },
+  {
+    "Name": "p1__p1_030_father__mother",
+    "Scene": "p1",
+    "Kind": "line",
+    "Key": "p1_030_father",
+    "Cast": "mother",
+    "Expression": "sad",
+    "Note": "P.1's faces (src/scenes/flat/acting.ts): by line, and by the cues the scene code acts out (open: the first frame; rattle, stairs, try, fingers: the siege at the front door; closet_now: the father turns to her; blow: the run; closet: the cutscene; hold, knock, burst: the taking; after: young Leah alone in the closet). Each face stays until the next row changes it."
+  },
+  {
+    "Name": "p1__p1_040_mother__mother",
+    "Scene": "p1",
+    "Kind": "line",
+    "Key": "p1_040_mother",
+    "Cast": "mother",
+    "Expression": "cry",
+    "Note": "P.1's faces (src/scenes/flat/acting.ts): by line, and by the cues the scene code acts out (open: the first frame; rattle, stairs, try, fingers: the siege at the front door; closet_now: the father turns to her; blow: the run; closet: the cutscene; hold, knock, burst: the taking; after: young Leah alone in the closet). Each face stays until the next row changes it."
+  },
+  {
+    "Name": "p1__p1_040_mother__father",
+    "Scene": "p1",
+    "Kind": "line",
+    "Key": "p1_040_mother",
+    "Cast": "father",
+    "Expression": "fear",
+    "Note": "P.1's faces (src/scenes/flat/acting.ts): by line, and by the cues the scene code acts out (open: the first frame; rattle, stairs, try, fingers: the siege at the front door; closet_now: the father turns to her; blow: the run; closet: the cutscene; hold, knock, burst: the taking; after: young Leah alone in the closet). Each face stays until the next row changes it."
+  },
+  {
+    "Name": "p1__p1_050_youngleah__mother",
+    "Scene": "p1",
+    "Kind": "line",
+    "Key": "p1_050_youngleah",
+    "Cast": "mother",
+    "Expression": "sad",
+    "Note": "P.1's faces (src/scenes/flat/acting.ts): by line, and by the cues the scene code acts out (open: the first frame; rattle, stairs, try, fingers: the siege at the front door; closet_now: the father turns to her; blow: the run; closet: the cutscene; hold, knock, burst: the taking; after: young Leah alone in the closet). Each face stays until the next row changes it."
+  },
+  {
+    "Name": "p1__p1_060_mother__mother",
+    "Scene": "p1",
+    "Kind": "line",
+    "Key": "p1_060_mother",
+    "Cast": "mother",
+    "Expression": "sad",
+    "Note": "P.1's faces (src/scenes/flat/acting.ts): by line, and by the cues the scene code acts out (open: the first frame; rattle, stairs, try, fingers: the siege at the front door; closet_now: the father turns to her; blow: the run; closet: the cutscene; hold, knock, burst: the taking; after: young Leah alone in the closet). Each face stays until the next row changes it."
+  },
+  {
+    "Name": "p1__p1_070_father__father",
+    "Scene": "p1",
+    "Kind": "line",
+    "Key": "p1_070_father",
+    "Cast": "father",
+    "Expression": "shout",
+    "Note": "P.1's faces (src/scenes/flat/acting.ts): by line, and by the cues the scene code acts out (open: the first frame; rattle, stairs, try, fingers: the siege at the front door; closet_now: the father turns to her; blow: the run; closet: the cutscene; hold, knock, burst: the taking; after: young Leah alone in the closet). Each face stays until the next row changes it."
+  },
+  {
+    "Name": "p1__p1_070_father__mother",
+    "Scene": "p1",
+    "Kind": "line",
+    "Key": "p1_070_father",
+    "Cast": "mother",
+    "Expression": "terror",
+    "Note": "P.1's faces (src/scenes/flat/acting.ts): by line, and by the cues the scene code acts out (open: the first frame; rattle, stairs, try, fingers: the siege at the front door; closet_now: the father turns to her; blow: the run; closet: the cutscene; hold, knock, burst: the taking; after: young Leah alone in the closet). Each face stays until the next row changes it."
+  },
+  {
+    "Name": "p1__p1_080_mother__mother",
+    "Scene": "p1",
+    "Kind": "line",
+    "Key": "p1_080_mother",
+    "Cast": "mother",
+    "Expression": "cry",
+    "Note": "P.1's faces (src/scenes/flat/acting.ts): by line, and by the cues the scene code acts out (open: the first frame; rattle, stairs, try, fingers: the siege at the front door; closet_now: the father turns to her; blow: the run; closet: the cutscene; hold, knock, burst: the taking; after: young Leah alone in the closet). Each face stays until the next row changes it."
+  },
+  {
+    "Name": "p1__open__father",
+    "Scene": "p1",
+    "Kind": "cue",
+    "Key": "open",
+    "Cast": "father",
+    "Expression": "fear",
+    "Note": "P.1's faces (src/scenes/flat/acting.ts): by line, and by the cues the scene code acts out (open: the first frame; rattle, stairs, try, fingers: the siege at the front door; closet_now: the father turns to her; blow: the run; closet: the cutscene; hold, knock, burst: the taking; after: young Leah alone in the closet). Each face stays until the next row changes it."
+  },
+  {
+    "Name": "p1__open__mother",
+    "Scene": "p1",
+    "Kind": "cue",
+    "Key": "open",
+    "Cast": "mother",
+    "Expression": "fear",
+    "Note": "P.1's faces (src/scenes/flat/acting.ts): by line, and by the cues the scene code acts out (open: the first frame; rattle, stairs, try, fingers: the siege at the front door; closet_now: the father turns to her; blow: the run; closet: the cutscene; hold, knock, burst: the taking; after: young Leah alone in the closet). Each face stays until the next row changes it."
+  },
+  {
+    "Name": "p1__open__youngleah",
+    "Scene": "p1",
+    "Kind": "cue",
+    "Key": "open",
+    "Cast": "youngleah",
+    "Expression": "fear",
+    "Note": "P.1's faces (src/scenes/flat/acting.ts): by line, and by the cues the scene code acts out (open: the first frame; rattle, stairs, try, fingers: the siege at the front door; closet_now: the father turns to her; blow: the run; closet: the cutscene; hold, knock, burst: the taking; after: young Leah alone in the closet). Each face stays until the next row changes it."
+  },
+  {
+    "Name": "p1__rattle__mother",
+    "Scene": "p1",
+    "Kind": "cue",
+    "Key": "rattle",
+    "Cast": "mother",
+    "Expression": "terror",
+    "Note": "P.1's faces (src/scenes/flat/acting.ts): by line, and by the cues the scene code acts out (open: the first frame; rattle, stairs, try, fingers: the siege at the front door; closet_now: the father turns to her; blow: the run; closet: the cutscene; hold, knock, burst: the taking; after: young Leah alone in the closet). Each face stays until the next row changes it."
+  },
+  {
+    "Name": "p1__stairs__father",
+    "Scene": "p1",
+    "Kind": "cue",
+    "Key": "stairs",
+    "Cast": "father",
+    "Expression": "fear",
+    "Note": "P.1's faces (src/scenes/flat/acting.ts): by line, and by the cues the scene code acts out (open: the first frame; rattle, stairs, try, fingers: the siege at the front door; closet_now: the father turns to her; blow: the run; closet: the cutscene; hold, knock, burst: the taking; after: young Leah alone in the closet). Each face stays until the next row changes it."
+  },
+  {
+    "Name": "p1__stairs__mother",
+    "Scene": "p1",
+    "Kind": "cue",
+    "Key": "stairs",
+    "Cast": "mother",
+    "Expression": "terror",
+    "Note": "P.1's faces (src/scenes/flat/acting.ts): by line, and by the cues the scene code acts out (open: the first frame; rattle, stairs, try, fingers: the siege at the front door; closet_now: the father turns to her; blow: the run; closet: the cutscene; hold, knock, burst: the taking; after: young Leah alone in the closet). Each face stays until the next row changes it."
+  },
+  {
+    "Name": "p1__try__father",
+    "Scene": "p1",
+    "Kind": "cue",
+    "Key": "try",
+    "Cast": "father",
+    "Expression": "terror",
+    "Note": "P.1's faces (src/scenes/flat/acting.ts): by line, and by the cues the scene code acts out (open: the first frame; rattle, stairs, try, fingers: the siege at the front door; closet_now: the father turns to her; blow: the run; closet: the cutscene; hold, knock, burst: the taking; after: young Leah alone in the closet). Each face stays until the next row changes it."
+  },
+  {
+    "Name": "p1__try__mother",
+    "Scene": "p1",
+    "Kind": "cue",
+    "Key": "try",
+    "Cast": "mother",
+    "Expression": "terror",
+    "Note": "P.1's faces (src/scenes/flat/acting.ts): by line, and by the cues the scene code acts out (open: the first frame; rattle, stairs, try, fingers: the siege at the front door; closet_now: the father turns to her; blow: the run; closet: the cutscene; hold, knock, burst: the taking; after: young Leah alone in the closet). Each face stays until the next row changes it."
+  },
+  {
+    "Name": "p1__fingers__mother",
+    "Scene": "p1",
+    "Kind": "cue",
+    "Key": "fingers",
+    "Cast": "mother",
+    "Expression": "terror",
+    "Note": "P.1's faces (src/scenes/flat/acting.ts): by line, and by the cues the scene code acts out (open: the first frame; rattle, stairs, try, fingers: the siege at the front door; closet_now: the father turns to her; blow: the run; closet: the cutscene; hold, knock, burst: the taking; after: young Leah alone in the closet). Each face stays until the next row changes it."
+  },
+  {
+    "Name": "p1__fingers__father",
+    "Scene": "p1",
+    "Kind": "cue",
+    "Key": "fingers",
+    "Cast": "father",
+    "Expression": "terror",
+    "Note": "P.1's faces (src/scenes/flat/acting.ts): by line, and by the cues the scene code acts out (open: the first frame; rattle, stairs, try, fingers: the siege at the front door; closet_now: the father turns to her; blow: the run; closet: the cutscene; hold, knock, burst: the taking; after: young Leah alone in the closet). Each face stays until the next row changes it."
+  },
+  {
+    "Name": "p1__closet_now__father",
+    "Scene": "p1",
+    "Kind": "cue",
+    "Key": "closet_now",
+    "Cast": "father",
+    "Expression": "terror",
+    "Note": "P.1's faces (src/scenes/flat/acting.ts): by line, and by the cues the scene code acts out (open: the first frame; rattle, stairs, try, fingers: the siege at the front door; closet_now: the father turns to her; blow: the run; closet: the cutscene; hold, knock, burst: the taking; after: young Leah alone in the closet). Each face stays until the next row changes it."
+  },
+  {
+    "Name": "p1__blow__father",
+    "Scene": "p1",
+    "Kind": "cue",
+    "Key": "blow",
+    "Cast": "father",
+    "Expression": "terror",
+    "Note": "P.1's faces (src/scenes/flat/acting.ts): by line, and by the cues the scene code acts out (open: the first frame; rattle, stairs, try, fingers: the siege at the front door; closet_now: the father turns to her; blow: the run; closet: the cutscene; hold, knock, burst: the taking; after: young Leah alone in the closet). Each face stays until the next row changes it."
+  },
+  {
+    "Name": "p1__closet__mother",
+    "Scene": "p1",
+    "Kind": "cue",
+    "Key": "closet",
+    "Cast": "mother",
+    "Expression": "cry",
+    "Note": "P.1's faces (src/scenes/flat/acting.ts): by line, and by the cues the scene code acts out (open: the first frame; rattle, stairs, try, fingers: the siege at the front door; closet_now: the father turns to her; blow: the run; closet: the cutscene; hold, knock, burst: the taking; after: young Leah alone in the closet). Each face stays until the next row changes it."
+  },
+  {
+    "Name": "p1__closet__youngleah",
+    "Scene": "p1",
+    "Kind": "cue",
+    "Key": "closet",
+    "Cast": "youngleah",
+    "Expression": "terror",
+    "Note": "P.1's faces (src/scenes/flat/acting.ts): by line, and by the cues the scene code acts out (open: the first frame; rattle, stairs, try, fingers: the siege at the front door; closet_now: the father turns to her; blow: the run; closet: the cutscene; hold, knock, burst: the taking; after: young Leah alone in the closet). Each face stays until the next row changes it."
+  },
+  {
+    "Name": "p1__hold__mother",
+    "Scene": "p1",
+    "Kind": "cue",
+    "Key": "hold",
+    "Cast": "mother",
+    "Expression": "terror",
+    "Note": "P.1's faces (src/scenes/flat/acting.ts): by line, and by the cues the scene code acts out (open: the first frame; rattle, stairs, try, fingers: the siege at the front door; closet_now: the father turns to her; blow: the run; closet: the cutscene; hold, knock, burst: the taking; after: young Leah alone in the closet). Each face stays until the next row changes it."
+  },
+  {
+    "Name": "p1__hold__father",
+    "Scene": "p1",
+    "Kind": "cue",
+    "Key": "hold",
+    "Cast": "father",
+    "Expression": "fear",
+    "Note": "P.1's faces (src/scenes/flat/acting.ts): by line, and by the cues the scene code acts out (open: the first frame; rattle, stairs, try, fingers: the siege at the front door; closet_now: the father turns to her; blow: the run; closet: the cutscene; hold, knock, burst: the taking; after: young Leah alone in the closet). Each face stays until the next row changes it."
+  },
+  {
+    "Name": "p1__knock__mother",
+    "Scene": "p1",
+    "Kind": "cue",
+    "Key": "knock",
+    "Cast": "mother",
+    "Expression": "terror",
+    "Note": "P.1's faces (src/scenes/flat/acting.ts): by line, and by the cues the scene code acts out (open: the first frame; rattle, stairs, try, fingers: the siege at the front door; closet_now: the father turns to her; blow: the run; closet: the cutscene; hold, knock, burst: the taking; after: young Leah alone in the closet). Each face stays until the next row changes it."
+  },
+  {
+    "Name": "p1__knock__father",
+    "Scene": "p1",
+    "Kind": "cue",
+    "Key": "knock",
+    "Cast": "father",
+    "Expression": "terror",
+    "Note": "P.1's faces (src/scenes/flat/acting.ts): by line, and by the cues the scene code acts out (open: the first frame; rattle, stairs, try, fingers: the siege at the front door; closet_now: the father turns to her; blow: the run; closet: the cutscene; hold, knock, burst: the taking; after: young Leah alone in the closet). Each face stays until the next row changes it."
+  },
+  {
+    "Name": "p1__burst__mother",
+    "Scene": "p1",
+    "Kind": "cue",
+    "Key": "burst",
+    "Cast": "mother",
+    "Expression": "terror",
+    "Note": "P.1's faces (src/scenes/flat/acting.ts): by line, and by the cues the scene code acts out (open: the first frame; rattle, stairs, try, fingers: the siege at the front door; closet_now: the father turns to her; blow: the run; closet: the cutscene; hold, knock, burst: the taking; after: young Leah alone in the closet). Each face stays until the next row changes it."
+  },
+  {
+    "Name": "p1__burst__father",
+    "Scene": "p1",
+    "Kind": "cue",
+    "Key": "burst",
+    "Cast": "father",
+    "Expression": "terror",
+    "Note": "P.1's faces (src/scenes/flat/acting.ts): by line, and by the cues the scene code acts out (open: the first frame; rattle, stairs, try, fingers: the siege at the front door; closet_now: the father turns to her; blow: the run; closet: the cutscene; hold, knock, burst: the taking; after: young Leah alone in the closet). Each face stays until the next row changes it."
+  },
+  {
+    "Name": "p1__after__youngleah",
+    "Scene": "p1",
+    "Kind": "cue",
+    "Key": "after",
+    "Cast": "youngleah",
+    "Expression": "cry",
+    "Note": "P.1's faces (src/scenes/flat/acting.ts): by line, and by the cues the scene code acts out (open: the first frame; rattle, stairs, try, fingers: the siege at the front door; closet_now: the father turns to her; blow: the run; closet: the cutscene; hold, knock, burst: the taking; after: young Leah alone in the closet). Each face stays until the next row changes it."
+  }
+]

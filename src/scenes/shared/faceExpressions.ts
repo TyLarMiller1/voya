@@ -7,9 +7,11 @@ import { clonePS1 } from '../../rendering/ps1Material';
  * FACE_EXPRESSIONS / save_expressions: the brows, lids, mouth corners, forehead and cheeks
  * moved, everything else identical), shipped as public/assets/textures/faces/T_<Name>_<Expr>_D.png
  * and listed in assets.json as `tex.face.<key>.<expr>`; the neutral face is the character's own
- * atlas (T_<Name>_D, the GLB's). Characters: leah, peter, okoye, okoye_young, dana, mother.
- * sad, smile and fear are painted for every one of them; `rolled` (the eyes rolled back, the
- * whites under a heavy lid: 2.7's soul pull) only for Leah (`FACE_ONLY`).
+ * atlas (T_<Name>_D, the GLB's). Characters: leah, peter, okoye, okoye_young, dana, mother,
+ * father, leah_young. sad, smile and fear are painted for most of them; `FACE_PAINTED` lists
+ * the sets that differ: `rolled` (the eyes rolled back, the whites under a heavy lid: 2.7's
+ * soul pull) only for Leah; P.1's family has `terror`, `cry` (the mother, young Leah) and
+ * `shout` (the father), and the father and young Leah no smile.
  *
  * Use (scene code):
  *   readonly assets = [..., ...faceAssetIds('leah', 'peter')];   // preload the variants
@@ -36,19 +38,30 @@ import { clonePS1 } from '../../rendering/ps1Material';
  * LidsOverride float the EyeLids map describes (src/scenes/shared/eyelids.ts).
  */
 
-export const FACE_EXPRESSIONS = ['neutral', 'sad', 'smile', 'fear', 'rolled'] as const;
+export const FACE_EXPRESSIONS = ['neutral', 'sad', 'smile', 'fear', 'rolled', 'terror', 'cry', 'shout'] as const;
 export type FaceExpression = (typeof FACE_EXPRESSIONS)[number];
 
 /** The eyelid opening each expression asks for (EyeLids.hold: 1 = the character's rest opening). */
-export const FACE_LIDS: Readonly<Record<FaceExpression, number>> = { neutral: 1, sad: 0.82, smile: 0.9, fear: 1.2, rolled: 0.9 };
+export const FACE_LIDS: Readonly<Record<FaceExpression, number>> = { neutral: 1, sad: 0.82, smile: 0.9, fear: 1.2, rolled: 0.9, terror: 1.2, cry: 0.7, shout: 1.1 };
 
-/** Expressions painted for some characters only (asset id keys); the rest are painted for all. */
-export const FACE_ONLY: Readonly<Partial<Record<FaceExpression, readonly string[]>>> = { rolled: ['leah'] };
+/** The variants every character has painted (asset id keys), unless FACE_PAINTED lists its own. */
+const FACE_DEFAULT: readonly FaceExpression[] = ['sad', 'smile', 'fear'];
+
+/**
+ * Characters whose painted set differs from FACE_DEFAULT: Leah's `rolled` (2.7's soul pull);
+ * P.1's family (art/build_parents.py, art/build_leah_young.py NIGHT_FACES: `terror`, `cry`,
+ * `shout`, driven by src/scenes/flat/acting.ts).
+ */
+export const FACE_PAINTED: Readonly<Record<string, readonly FaceExpression[]>> = {
+  leah: ['sad', 'smile', 'fear', 'rolled'],
+  mother: ['sad', 'smile', 'fear', 'terror', 'cry'],
+  father: ['sad', 'fear', 'terror', 'shout'],
+  leah_young: ['sad', 'fear', 'terror', 'cry'],
+};
 
 /** Whether character `key` has a variant painted for `expr` (neutral: always). */
 export function hasFaceVariant(key: string, expr: FaceExpression): boolean {
-  const only = FACE_ONLY[expr];
-  return !only || only.includes(key);
+  return expr === 'neutral' || (FACE_PAINTED[key] ?? FACE_DEFAULT).includes(expr);
 }
 
 /** Atlas name (T_<Name>_D) -> the character's key in the asset ids. */
@@ -59,6 +72,8 @@ const FACE_KEYS: Readonly<Record<string, string>> = {
   OkoyeYoung: 'okoye_young',
   Dana: 'dana',
   Mother: 'mother',
+  Father: 'father',
+  LeahYoung: 'leah_young',
 };
 
 /** Characters that have expression variants (asset id keys). */
@@ -204,7 +219,7 @@ export class FaceExpressions {
   private attachLoaded(): void {
     for (let i = 0; i < FACE_EXPRESSIONS.length; i++) {
       const e = FACE_EXPRESSIONS[i];
-      if (e !== 'neutral') this.texture(e);
+      if (e !== 'neutral' && hasFaceVariant(this.key, e)) this.texture(e);
     }
   }
 }

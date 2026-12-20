@@ -65,6 +65,11 @@ HAIR = dict(style='long', thick=1.5, part=12, span=100, length=1.425, card_w=0.0
             cards=[[(34, 1.640, 0.004), (52, 1.622, 0.006), (68, 1.594, 0.007), (80, 1.558, 0.008), (86, 1.522, 0.009)],
                    [(-30, 1.641, 0.004), (-50, 1.624, 0.006), (-66, 1.596, 0.007), (-78, 1.560, 0.008), (-84, 1.525, 0.009)]])
 J = B.joints(HEAD)
+#: P.1's extra painted faces (as art/build_parents.py's NIGHT_FACES: terror, cry)
+NIGHT_FACES = {
+    'terror': dict(brow_in=0.0052, brow_out=0.0026, knit=0.7, worry=1.0, open=1.34, low=-0.0016, curve=-0.8, wide=1.14, part=1.5),
+    'cry': dict(brow_in=0.0052, brow_out=-0.0018, knit=1.0, worry=1.0, open=0.74, droop=0.0016, curve=-2.1, wide=1.06, part=0.6, rims=1.0, chin=1.0),
+}
 A_POSE = 30.0
 ARM_IN = 2.0
 
@@ -184,7 +189,12 @@ def paint(path):
     pk.paint_hair_shell(Q, '#3a2819', skin=skin, part=12, clumps=9, edge=0.08)
     pk.paint_ears_lids(Q, '#a07a68', '#94705e', '#21140e')
     Q.posterize(64)
-    return Q.save(path, f'T_{NAME}_D')
+    img = Q.save(path, f'T_{NAME}_D')
+    # the night's acting (P.1, src/scenes/flat/acting.ts): her faces at the crack and in the
+    # closet, T_LeahYoung_{Sad,Fear,Terror,Cry}_D (faceExpressions.ts FACE_PAINTED)
+    pk.FACE_EXPRESSIONS.update(NIGHT_FACES)
+    pk.save_expressions(Q, NAME, path, exprs=('sad', 'fear', 'terror', 'cry'))
+    return img
 
 
 BLINK = pk.blink_fn((0.9, 3.4, 4.1), HEAD.lid_open, 6.0)

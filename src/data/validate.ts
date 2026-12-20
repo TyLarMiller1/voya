@@ -28,6 +28,7 @@ import { AFTER_HANDOVER_EVENTS } from './schema.js';
 import { SETTING_ROWS } from '../menus/settingRows.js';
 import { CHOICE_LABEL_MAX, MAX_CHOICES, MIN_CHOICES } from '../dialogue/choiceLogic.js';
 import { STEALTH_TUNING_UNITS } from '../stealth/stealthLogic.js';
+import { isActingFace, ACTING_FACES } from '../scenes/flat/actingLogic.js';
 import { CHASE_TUNING_UNITS, ChasePath } from '../chase/chaseLogic.js';
 
 
@@ -120,7 +121,7 @@ export const KNOWN_KEYS = {
   waitFor: ['trigger', 'event', 'flag', 'timeout'],
   choice: ['id', 'text', 'setFlags', 'goto', 'sequence', 'if', 'default'],
   scenes: ['startScene', 'titleBackdrop', 'order', 'scenes'],
-  scene: ['title', 'module', 'environment', 'suit', 'spawns', 'objective', 'fadeIn', 'fadeOut', 'triggers', 'interactables', 'lightZones', 'titleView', 'tvBattery', 'marks', 'paths', 'beats', 'roomTone', 'reverb', 'armsRig', 'lights', 'bake', 'sounds', 'glows', 'tuning', 'dust', 'characterLights', 'cast', 'scareTargets', 'stealth', 'chase', 'traversal'],
+  scene: ['title', 'module', 'environment', 'suit', 'spawns', 'objective', 'fadeIn', 'fadeOut', 'triggers', 'interactables', 'lightZones', 'titleView', 'tvBattery', 'marks', 'paths', 'beats', 'roomTone', 'reverb', 'armsRig', 'lights', 'bake', 'sounds', 'glows', 'tuning', 'dust', 'characterLights', 'cast', 'scareTargets', 'stealth', 'chase', 'traversal', 'acting'],
   chase: ['path', 'speed', 'catchDistance', 'startGap', 'losBuy', 'burst', 'scriptedAt', 'restart', 'model', 'note'],
   chaseSpeed: ['base', 'max', 'min'],
   chaseBurst: ['seconds', 'cost'],
@@ -138,6 +139,7 @@ export const KNOWN_KEYS = {
   path: ['model', 'points', 'speed', 'start'],
   beat: ['t', 'id', 'duration', 'note'],
   dustVolume: ['centre', 'half', 'share', 'note'],
+  acting: ['lines', 'cues', 'note'],
   scareTarget: ['at', 'offset', 'pane', 'figure', 'glass', 'note'],
   scareGlass: ['at', 'normal', 'width', 'height', 'inset'],
   characterLight: ['fill', 'dir', 'wrap', 'body', 'faceFrom', 'faceFull', 'screen', 'note'],
@@ -899,6 +901,41 @@ function checkCast(id: string, s: ScenesData['scenes'][string], d: GameData, err
   }
 }
 
+/** A scene's `acting`: faces by line (a line of this scene) and by cue, per cast id. */
+function checkActing(id: string, s: ScenesData['scenes'][string], d: GameData, err: (m: string) => void): void {
+  const a = s.acting;
+  if (a === undefined) return;
+  const w = `scene ${id} acting`;
+  if (!a || typeof a !== 'object' || Array.isArray(a)) {
+    err(`${w}: must be { lines?, cues?, note? }`);
+    return;
+  }
+  unknownKeys(a, KNOWN_KEYS.acting, w, err);
+  const lineScene = new Map<string, string>();
+  for (const seq of Object.values(d.dialogue.sequences)) for (const l of seq.lines) lineScene.set(l.id, seq.scene ?? '');
+  const faces = (where: string, m: unknown): void => {
+    if (!m || typeof m !== 'object' || Array.isArray(m)) {
+      err(`${where}: must be { cast id: expression }`);
+      return;
+    }
+    for (const [cast, e] of Object.entries(m as Record<string, unknown>)) {
+      if (!SLOT.test(cast)) err(`${where}: cast id "${cast}" must be a name`);
+      if (!isActingFace(e)) err(`${where}.${cast}: "${String(e)}" is not an expression (${ACTING_FACES.join(', ')})`);
+    }
+  };
+  for (const [key, m] of Object.entries(a.lines ?? {})) {
+    const sc = lineScene.get(key);
+    if (sc === undefined) err(`${w} lines: no dialogue line "${key}"`);
+    else if (sc !== id) err(`${w} lines: "${key}" is a line of scene ${sc}`);
+    faces(`${w} lines.${key}`, m);
+  }
+  for (const [key, m] of Object.entries(a.cues ?? {})) {
+    if (!SLOT.test(key)) err(`${w} cues: "${key}" must be a name`);
+    faces(`${w} cues.${key}`, m);
+  }
+  if (a.note !== undefined && typeof a.note !== 'string') err(`${w}: "note" must be text`);
+}
+
 /** A scene's marks, walker paths and beat timelines. */
 function checkLayout(id: string, s: ScenesData['scenes'][string], d: GameData, err: (m: string) => void): void {
   checkSceneTuning(id, s, err);
@@ -932,6 +969,7 @@ function checkLayout(id: string, s: ScenesData['scenes'][string], d: GameData, e
     if (typeof d.share !== 'number' || !(d.share > 0 && d.share <= 1)) err(`${w}: share must be a number in (0, 1]`);
   }
   checkCast(id, s, d, err);
+  checkActing(id, s, d, err);
   checkScareTargets(id, s, d, err);
   checkStealth(id, s, d, err);
   checkChase(id, s, d, err);
