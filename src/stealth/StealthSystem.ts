@@ -183,8 +183,8 @@ export class Watcher {
  * crouched or standing still; and always leaks stealthLeak (a sighting under it never builds: dark
  * + crouched + in cover is near-invisible), plus stealthDrain out of view. States: unaware ->
  * suspicious at stealthSuspicious (a guard stops, turns to where it last saw her, its suit's static
- * rises, "[A guard stops. Its static rises]"; a scanner chirps) -> back to unaware after
- * stealthSearch s calm, or alerted at 1: she is spotted ("[Static roars. She has been seen]", a
+ * rises, "[A guard's steps stop. Its static rises]"; a scanner chirps) -> back to unaware after
+ * stealthSearch s calm, or alerted at 1: she is spotted ("[A guard's static screams]", a
  * static spike, her feet held), stealthSpottedHold s later the picture fades to black over
  * stealthFadeOut and she restarts at the last save if it is this scene's (save.restore, like the
  * chase), else at the scene's `restart` spawn. Watchers watch only while the state is `playing`

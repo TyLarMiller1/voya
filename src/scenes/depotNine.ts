@@ -683,6 +683,8 @@ export default class DepotNine extends BaseScene {
     this.holdDampener(ctx, true);
     ctx.input.lock('2_6:end', { move: true, look: false });
     ctx.objectives.clear();
+    // the silence and the unfold: no hint, one caption at a time (the scare holds its own hush too)
+    this.hushHud(true, 'unfold', 0, 'total');
     // the ring stops; his phone is in her hand
     this.ringing = false;
     this.ring?.stop({ fade: 0 });

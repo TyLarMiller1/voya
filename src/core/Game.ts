@@ -22,6 +22,7 @@ import { AudioSystem } from '../audio/AudioSystem';
 import { ViewArms } from '../player/ViewArms';
 import { PlayerController } from '../player/PlayerController';
 import { Hud } from '../ui/Hud';
+import { wireHush } from '../ui/hushDirector';
 import { DialogueSystem } from '../dialogue/DialogueSystem';
 import { InteractionSystem } from '../interaction/InteractionSystem';
 import { ObjectiveSystem } from '../objectives/ObjectiveSystem';
@@ -304,6 +305,9 @@ export class Game {
     // stops both channels in onSceneExit); a text message on the phone stays (clearSubtitles).
     // Its post state (static, grade, ...) is reset by SceneManager.resetSceneState
     // (renderer.resetPost); the player's PS1 strength and brightness are re-applied here.
+    // the dread hush (objective and non-essential hints faded, one caption at a time) in scares,
+    // lunges and the chase; scene exit lets go of it (ui/hushDirector.ts)
+    wireHush(events, hud);
     events.on('scene:exit', () => {
       hud.clearSubtitles();
       hud.setCaptionLow(false);

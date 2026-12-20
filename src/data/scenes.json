@@ -8909,6 +8909,7 @@
         "chaseSurgeGap": {"value": 6, "unit": "m", "note": "... while further than this behind her"},
         "revealFlicker": {"value": 1.9, "unit": "s", "note": "the reveal: it stands in the lamp's pool; the lamp starts to stutter this long after the entry ('Go, go, go...' at 1.4 s)"},
         "revealPop": {"value": 2.7, "unit": "s", "note": "the lamp blows: dark, and the chase starts (its shriek revealShriek s later)"},
+        "revealHushTail": {"value": 2.5, "unit": "s", "note": "the HUD's dread hush held this long after the lamp blows (the surge at her), then the objective fades back"},
         "revealLight": {"value": 2.4, "unit": "ratio", "note": "the sodium key on it under the lamp (the beacon light hung at mark chase_reveal_light)"},
         "revealLightReach": {"value": 7, "unit": "m", "note": "that light's range"},
         "revealShriek": {"value": 0.45, "unit": "s", "note": "the pop to its shriek, already coming on all fours"},

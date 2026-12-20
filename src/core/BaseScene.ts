@@ -12,6 +12,7 @@ import { DialogueSystem } from '../dialogue/DialogueSystem';
 import type { DialogueData, DialogueLine } from '../data/schema';
 import type { GameEvents } from './events';
 import type { AudioHandle, PlayOptions } from '../audio/AudioSystem';
+import type { HushMode } from '../ui/hushLogic';
 import { PropBatches, bakePropMesh, mirrorGeometryY, propColliders, type PlacePropOptions, type PropParts } from './props';
 
 export type { PlacePropOptions, PropParts } from './props';
@@ -198,6 +199,20 @@ export abstract class BaseScene implements GameScene {
     }
     this.scopedOffs.push(off);
     return off;
+  }
+
+  /**
+   * The dread hush for one of this scene's beats (Hud.setHush, owner `scene:<id>:<beat>`): the
+   * objective line and non-essential hints fade out and one sound caption shows at a time until
+   * `hushHud(false, beat, after?)` (held `after` s more) or the scene exits (Game clears it).
+   * Scares, lunges and the chase hush themselves (ui/hushDirector.ts); use this only for a
+   * scene's own set piece (P.1's hold and peer, 2.6's silence, 2.7's reveal and ending).
+   * `mode` 'total' fades the essential hints too (a moment she cannot act in: see hushLogic.ts).
+   *   this.hushHud(true, 'reveal'); ... this.hushHud(false, 'reveal', 2.5);
+   */
+  protected hushHud(on: boolean, beat = 'beat', after = 0, mode: HushMode = 'full'): void {
+    if (!this.alive) return;
+    this.ctx.hud.setHush(`scene:${this.id}:${beat}`, on, { after, mode });
   }
 
   /**

@@ -1982,6 +1982,30 @@ html:not(.pixel-font) #hud {
 #hud.skip-on:not(.cine) #objective .ocol {
   top: calc(var(--u) * 34);
 }
+/*
+ * The dread hush (Hud.setHush, hushLogic.ts): in a scare's worst moments the objective line and
+ * every hint not marked essential fade out, and fade back after. The fade is on `filter:
+ * opacity()`, a property of its own, so it never fights the line's stepped show/hide on
+ * `opacity` or its flicker-in; a plain smooth fade (no flicker), so REDUCE FLASHING and reduced
+ * motion keep it. HUSH_FADE (0.4 s) in hushLogic.ts.
+ */
+#objective .o,
+#objective .hint {
+  transition-property: opacity, filter;
+  transition-duration: 1.2s, 0.4s;
+  transition-timing-function: steps(6), ease-out;
+}
+#objective .o.show,
+#objective .hint.show {
+  transition-property: opacity, filter;
+  transition-duration: 0s, 0.4s;
+  transition-timing-function: linear, ease-out;
+}
+#hud.hush #objective .o,
+#hud.hush #objective .hint:not(.essential),
+#hud.hush-all #objective .hint {
+  filter: opacity(0);
+}
 /* a framed close-up owns the frame (Hud.setFramed: 1.2's bench): the objective line and its hint step aside */
 #hud.framed #objective {
   visibility: hidden;

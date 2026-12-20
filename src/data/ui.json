@@ -327,10 +327,12 @@
     },
     "hold_still": {
       "text": "Don't move.",
+      "essential": true,
       "seconds": 4
     },
     "battery": {
       "text": "Stand still to save the battery.",
+      "essential": true,
       "seconds": 7
     },
     "crouch": {
@@ -338,6 +340,7 @@
         { "actions": ["crouch"], "label": "CROUCH", "pad": "{button}" }
       ],
       "text": "Get down. Crawl in.",
+      "essential": true,
       "seconds": 7
     },
     "run": {
@@ -345,6 +348,7 @@
         { "actions": ["run"], "label": "SPRINT", "pad": "{button}" }
       ],
       "text": "Hold while moving. She tires.",
+      "essential": true,
       "seconds": 7
     },
     "june_count": { "text": "Turn your back on June and count.", "seconds": 7 },
@@ -391,14 +395,17 @@
         { "actions": ["suit"], "label": "BURN DAMPENER", "pad": "{button}" }
       ],
       "text": "It can't see you while it shrieks.",
+      "essential": true,
       "seconds": 6
     },
     "chase_gap": {
       "text": "The fence is cut under the lamp. Squeeze through.",
+      "essential": true,
       "seconds": 6
     },
     "chase_vault": {
       "text": "Run at the low wall to climb over it.",
+      "essential": true,
       "seconds": 6
     }
   }

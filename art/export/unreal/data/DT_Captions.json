@@ -129,7 +129,7 @@
   },
   {
     "Name": "sfx.p1.stairwell",
-    "Text": "[Something on the stairwell. Slow and wet.]",
+    "Text": "[Slow, wet footsteps on the stairs]",
     "Seconds": 4,
     "Priority": "threat",
     "OncePerScene": false,
@@ -153,7 +153,7 @@
   },
   {
     "Name": "sfx.p1.tv.dead",
-    "Text": "[The TV dies]",
+    "Text": "[The TV's hiss cuts out]",
     "Seconds": 2.5,
     "Priority": "info",
     "OncePerScene": false,
@@ -161,7 +161,7 @@
   },
   {
     "Name": "sfx.p1.flicker",
-    "Text": "[Every TV stutters at once]",
+    "Text": "[Every set's static stutters]",
     "Seconds": 2.5,
     "Priority": "threat",
     "OncePerScene": false,
@@ -169,7 +169,7 @@
   },
   {
     "Name": "sfx.p1.silence",
-    "Text": "[His static cuts out. Silence.]",
+    "Text": "[His static cuts out. Silence]",
     "Seconds": 3.5,
     "Priority": "threat",
     "OncePerScene": false,
@@ -201,7 +201,7 @@
   },
   {
     "Name": "sfx.p1.father.cry",
-    "Text": "[Her father cries out. It is cut off.]",
+    "Text": "[Her father cries out, cut short]",
     "Seconds": 2.5,
     "Priority": "threat",
     "OncePerScene": false,
@@ -209,7 +209,7 @@
   },
   {
     "Name": "sfx.p1.struggle",
-    "Text": "[A struggle in the hall]",
+    "Text": "[Thuds and scuffling in the hall]",
     "Seconds": 3,
     "Priority": "threat",
     "OncePerScene": false,
@@ -217,7 +217,7 @@
   },
   {
     "Name": "sfx.p1.nails",
-    "Text": "[Fingernails drag down the door frame]",
+    "Text": "[Nails scrape down wood]",
     "Seconds": 2,
     "Priority": "threat",
     "OncePerScene": false,
@@ -225,7 +225,7 @@
   },
   {
     "Name": "sfx.p1.drag",
-    "Text": "[Something is dragged away over the boards]",
+    "Text": "[Dragging over the floorboards]",
     "Seconds": 3,
     "Priority": "threat",
     "OncePerScene": false,
@@ -241,7 +241,7 @@
   },
   {
     "Name": "sfx.p1.fall",
-    "Text": "[She falls]",
+    "Text": "[A heavy thud]",
     "Seconds": 2,
     "Priority": "threat",
     "OncePerScene": false,
@@ -249,7 +249,7 @@
   },
   {
     "Name": "sfx.p1.breath",
-    "Text": "[Leah breathes through her fingers]",
+    "Text": "[Leah's muffled breathing]",
     "Seconds": 3,
     "Priority": "info",
     "OncePerScene": true,
@@ -257,7 +257,7 @@
   },
   {
     "Name": "sfx.p1.step",
-    "Text": "[Slow, wet footsteps]",
+    "Text": "[Slow, wet footsteps on the stairs]",
     "Seconds": 3,
     "Priority": "threat",
     "OncePerScene": false,
@@ -265,7 +265,7 @@
   },
   {
     "Name": "sfx.p1.door_try",
-    "Text": "[The front door is tried. The chain catches.]",
+    "Text": "[The door handle jiggles. A chain clanks]",
     "Seconds": 3.5,
     "Priority": "threat",
     "OncePerScene": false,
@@ -273,7 +273,7 @@
   },
   {
     "Name": "sfx.p1.scrape",
-    "Text": "[The barricade scrapes over the boards]",
+    "Text": "[Furniture scrapes over the boards]",
     "Seconds": 2.5,
     "Priority": "threat",
     "OncePerScene": false,
@@ -281,7 +281,7 @@
   },
   {
     "Name": "sfx.p1.blow",
-    "Text": "[Something pounds on the front door]",
+    "Text": "[Pounding on the front door]",
     "Seconds": 2.5,
     "Priority": "threat",
     "OncePerScene": false,
@@ -289,7 +289,7 @@
   },
   {
     "Name": "sfx.p1.room_blow",
-    "Text": "[Something slams against her bedroom door]",
+    "Text": "[A heavy blow on her door]",
     "Seconds": 2.5,
     "Priority": "threat",
     "OncePerScene": false,
@@ -297,7 +297,7 @@
   },
   {
     "Name": "sfx.p1.burst",
-    "Text": "[BANG: the door bursts in]",
+    "Text": "[BANG. Wood splinters]",
     "Seconds": 2.5,
     "Priority": "threat",
     "OncePerScene": false,
@@ -305,7 +305,7 @@
   },
   {
     "Name": "sfx.p1.static_burst",
-    "Text": "[Static roars]",
+    "Text": "[A roar of static]",
     "Seconds": 2,
     "Priority": "threat",
     "OncePerScene": false,
@@ -313,7 +313,7 @@
   },
   {
     "Name": "sfx.p1.chain",
-    "Text": "[The front door rattles on its chain]",
+    "Text": "[A door chain rattles]",
     "Seconds": 2,
     "Priority": "threat",
     "OncePerScene": false,
@@ -329,7 +329,7 @@
   },
   {
     "Name": "sfx.p1.gutter",
-    "Text": "[A candle gutters out]",
+    "Text": "[A candle hisses out]",
     "Seconds": 2,
     "Priority": "info",
     "OncePerScene": false,
@@ -337,7 +337,7 @@
   },
   {
     "Name": "sfx.p1.leaf",
-    "Text": "[The closet door creaks open]",
+    "Text": "[The closet door creaks]",
     "Seconds": 2.5,
     "Priority": "threat",
     "OncePerScene": false,
@@ -345,7 +345,7 @@
   },
   {
     "Name": "sfx.p1.crt_knob",
-    "Text": "[She turns the set up. The static swells.]",
+    "Text": "[A knob clicks. The static swells]",
     "Seconds": 2.5,
     "Priority": "info",
     "OncePerScene": false,
@@ -353,7 +353,7 @@
   },
   {
     "Name": "sfx.p1.barricade",
-    "Text": "[The barricade creaks. It holds.]",
+    "Text": "[The barricade creaks]",
     "Seconds": 2.5,
     "Priority": "info",
     "OncePerScene": false,
@@ -369,7 +369,7 @@
   },
   {
     "Name": "sfx.p2.door",
-    "Text": "[The closet door opens]",
+    "Text": "[The closet door creaks]",
     "Seconds": 2,
     "Priority": "info",
     "OncePerScene": false,
@@ -473,7 +473,7 @@
   },
   {
     "Name": "sfx.1_4.fridge",
-    "Text": "[The fridge door unsticks]",
+    "Text": "[The fridge door pops open]",
     "Seconds": 2,
     "Priority": "info",
     "OncePerScene": false,
@@ -537,7 +537,7 @@
   },
   {
     "Name": "sfx.apt.lock.bolt",
-    "Text": "[The deadbolt holds]",
+    "Text": "[The deadbolt clunks]",
     "Seconds": 1.6,
     "Priority": "info",
     "OncePerScene": false,
@@ -561,7 +561,7 @@
   },
   {
     "Name": "sfx.apt.lock.unlock",
-    "Text": "[Locks turn back]",
+    "Text": "[Locks click back]",
     "Seconds": 1.6,
     "Priority": "info",
     "OncePerScene": false,
@@ -585,7 +585,7 @@
   },
   {
     "Name": "sfx.apt.tv.blip",
-    "Text": "[MUTE. The TV falls silent]",
+    "Text": "[A beep. The TV goes quiet]",
     "Seconds": 1.4,
     "Priority": "info",
     "OncePerScene": false,
@@ -609,7 +609,7 @@
   },
   {
     "Name": "sfx.1_3.windows",
-    "Text": "[Windows go dark along the street]",
+    "Text": "[Blinds clatter down along the street]",
     "Seconds": 3,
     "Priority": "ambience",
     "OncePerScene": true,
@@ -665,7 +665,7 @@
   },
   {
     "Name": "sfx.1_3.suit_shift",
-    "Text": "[Her suit's static climbs. Nothing there]",
+    "Text": "[Her suit's static climbs]",
     "Seconds": 3,
     "Priority": "info",
     "OncePerScene": true,
@@ -681,7 +681,7 @@
   },
   {
     "Name": "sfx.apt.locks.recheck",
-    "Text": "[Bolt, lock, chain. Still locked.]",
+    "Text": "[Bolt, lock, chain: clunk, rattle, rattle]",
     "Seconds": 2.4,
     "Priority": "info",
     "OncePerScene": false,
@@ -689,7 +689,7 @@
   },
   {
     "Name": "sfx.apt.kettle.on",
-    "Text": "[Click. The kettle starts to heat]",
+    "Text": "[Click. The kettle starts to hiss]",
     "Seconds": 1.8,
     "Priority": "info",
     "OncePerScene": false,
@@ -753,7 +753,7 @@
   },
   {
     "Name": "sfx.shop.radio_off",
-    "Text": "[Okoye clicks the radio off]",
+    "Text": "[Click. The radio cuts off]",
     "Seconds": 2.5,
     "Priority": "info",
     "OncePerScene": false,
@@ -785,7 +785,7 @@
   },
   {
     "Name": "sfx.suit.burst",
-    "Text": "[The suit's screen bursts into static]",
+    "Text": "[A burst of static from the suit]",
     "Seconds": 2.5,
     "Priority": "threat",
     "OncePerScene": false,
@@ -801,7 +801,7 @@
   },
   {
     "Name": "sfx.apt.plug.yank",
-    "Text": "[She yanks the plug out of the wall]",
+    "Text": "[A plug rips from the socket]",
     "Seconds": 2.2,
     "Priority": "info",
     "OncePerScene": false,
@@ -817,7 +817,7 @@
   },
   {
     "Name": "sfx.apt.suit.burst",
-    "Text": "[Her suit switches itself on]",
+    "Text": "[Her suit crackles on, loud]",
     "Seconds": 2.5,
     "Priority": "threat",
     "OncePerScene": false,
@@ -833,7 +833,7 @@
   },
   {
     "Name": "sfx.apt.suit.dead",
-    "Text": "[The static dies]",
+    "Text": "[The static cuts out]",
     "Seconds": 2.2,
     "Priority": "info",
     "OncePerScene": false,
@@ -857,7 +857,7 @@
   },
   {
     "Name": "amb.apt.dawn.birds",
-    "Text": "[Birds. First light]",
+    "Text": "[Birds at dawn]",
     "Seconds": 3,
     "Priority": "ambience",
     "OncePerScene": true,
@@ -945,7 +945,7 @@
   },
   {
     "Name": "sfx.suit.off",
-    "Text": "[Her suit's screen dies]",
+    "Text": "[Her suit's hiss cuts out]",
     "Seconds": 2,
     "Priority": "info",
     "OncePerScene": false,
@@ -977,7 +977,7 @@
   },
   {
     "Name": "sfx.scare.slam",
-    "Text": "[Something slams into the window]",
+    "Text": "[A hard slam on the glass]",
     "Seconds": 2.5,
     "Priority": "threat",
     "OncePerScene": false,
@@ -1009,7 +1009,7 @@
   },
   {
     "Name": "sfx.2_2.frame",
-    "Text": "[Peter's screen stutters and freezes]",
+    "Text": "[Peter's static stutters and stops]",
     "Seconds": 2,
     "Priority": "threat",
     "OncePerScene": false,
@@ -1049,7 +1049,7 @@
   },
   {
     "Name": "sfx.2_3.rec.cut",
-    "Text": "[The hum swells. The recording cuts]",
+    "Text": "[The hum swells. A click, then silence]",
     "Seconds": 3,
     "Priority": "threat",
     "OncePerScene": false,
@@ -1065,7 +1065,7 @@
   },
   {
     "Name": "sfx.2_3.hum.spike",
-    "Text": "[Okoye turns up the gain. The hum spikes, loud through the speakers]",
+    "Text": "[The hum spikes, loud through the speakers]",
     "Seconds": 3,
     "Priority": "threat",
     "OncePerScene": false,
@@ -1081,7 +1081,7 @@
   },
   {
     "Name": "sfx.2_5.tin",
-    "Text": "[Something set down outside the door]",
+    "Text": "[A soft clink outside the door]",
     "Seconds": 3,
     "Priority": "threat",
     "OncePerScene": false,
@@ -1105,7 +1105,7 @@
   },
   {
     "Name": "sfx.stealth.guard.stop",
-    "Text": "[A guard stops. Its static rises]",
+    "Text": "[A guard's steps stop. Its static rises]",
     "Seconds": 2.5,
     "Priority": "threat",
     "OncePerScene": false,
@@ -1113,7 +1113,7 @@
   },
   {
     "Name": "sfx.stealth.guard.calm",
-    "Text": "[The guard walks on]",
+    "Text": "[The guard's steps move on]",
     "Seconds": 2,
     "Priority": "info",
     "OncePerScene": false,
@@ -1137,7 +1137,7 @@
   },
   {
     "Name": "sfx.stealth.spotted",
-    "Text": "[Static roars. She has been seen]",
+    "Text": "[A guard's static screams]",
     "Seconds": 2.5,
     "Priority": "threat",
     "OncePerScene": false,
@@ -1161,7 +1161,7 @@
   },
   {
     "Name": "sfx.chase.caught",
-    "Text": "[Static roars. It has her]",
+    "Text": "[A shriek. Static roars]",
     "Seconds": 2.5,
     "Priority": "threat",
     "OncePerScene": false,
@@ -1169,7 +1169,7 @@
   },
   {
     "Name": "sfx.chase.burst",
-    "Text": "[The dampener shrieks. Her signal goes dark]",
+    "Text": "[The dampener shrieks]",
     "Seconds": 2.5,
     "Priority": "info",
     "OncePerScene": false,
@@ -1185,7 +1185,7 @@
   },
   {
     "Name": "sfx.2_6.badge",
-    "Text": "[The reader beeps. The lock lets go]",
+    "Text": "[A beep. The lock clicks]",
     "Seconds": 2.5,
     "Priority": "info",
     "OncePerScene": false,
@@ -1225,7 +1225,7 @@
   },
   {
     "Name": "sfx.2_6.silence",
-    "Text": "[Every suit goes silent at once]",
+    "Text": "[Every suit's static cuts out]",
     "Seconds": 2.2,
     "Priority": "threat",
     "OncePerScene": false,
@@ -1233,7 +1233,7 @@
   },
   {
     "Name": "sfx.2_6.unfold",
-    "Text": "[Something unfolds behind her]",
+    "Text": "[Wet cracking, right behind her]",
     "Seconds": 2.4,
     "Priority": "threat",
     "OncePerScene": false,
@@ -1241,7 +1241,7 @@
   },
   {
     "Name": "sfx.2_7.yank",
-    "Text": "[Something tears her off her feet]",
+    "Text": "[A heavy thud, a splash, a gasp]",
     "Seconds": 2.2,
     "Priority": "threat",
     "OncePerScene": false,
@@ -1267,7 +1267,7 @@
     "Name": "sfx.2_7.heart",
     "Text": "[Heartbeat slowing]",
     "Seconds": 1.5,
-    "Priority": "info",
+    "Priority": "threat",
     "OncePerScene": false,
     "CooldownSeconds": 0
   },
@@ -1283,21 +1283,21 @@
     "Name": "sfx.2_7.drain",
     "Text": "[Muffled static]",
     "Seconds": 3,
-    "Priority": "info",
+    "Priority": "threat",
     "OncePerScene": true,
     "CooldownSeconds": 0
   },
   {
     "Name": "sfx.2_7.hit",
-    "Text": "[A deafening crack]",
-    "Seconds": 1.2,
+    "Text": "[A deafening crack. Leah screams]",
+    "Seconds": 2.6,
     "Priority": "threat",
     "OncePerScene": false,
     "CooldownSeconds": 0
   },
   {
     "Name": "sfx.2_7.scream",
-    "Text": "[Leah screams]",
+    "Text": "[A deafening crack. Leah screams]",
     "Seconds": 2.6,
     "Priority": "threat",
     "OncePerScene": false,
@@ -1305,7 +1305,7 @@
   },
   {
     "Name": "sfx.2_7.step",
-    "Text": "[Something running on all fours]",
+    "Text": "[Clawed footfalls, fast]",
     "Seconds": 2.5,
     "Priority": "threat",
     "OncePerScene": true,
@@ -1337,7 +1337,7 @@
   },
   {
     "Name": "sfx.2_7.slam",
-    "Text": "[It crashes into it]",
+    "Text": "[A heavy crash]",
     "Seconds": 1.6,
     "Priority": "threat",
     "OncePerScene": false,
@@ -1353,7 +1353,7 @@
   },
   {
     "Name": "sfx.2_7.rip",
-    "Text": "[Her coat tears]",
+    "Text": "[Cloth rips]",
     "Seconds": 1.4,
     "Priority": "threat",
     "OncePerScene": false,
@@ -1361,23 +1361,23 @@
   },
   {
     "Name": "sfx.2_7.barrier",
-    "Text": "[A barrier crashes over]",
+    "Text": "[Metal clatters to the road]",
     "Seconds": 1.8,
-    "Priority": "info",
+    "Priority": "threat",
     "OncePerScene": false,
     "CooldownSeconds": 0
   },
   {
     "Name": "sfx.2_7.fence",
-    "Text": "[The fence tears loose]",
+    "Text": "[Chain-link screeches and tears]",
     "Seconds": 1.8,
-    "Priority": "info",
+    "Priority": "threat",
     "OncePerScene": false,
     "CooldownSeconds": 0
   },
   {
     "Name": "sfx.2_7.lamp",
-    "Text": "[A streetlamp blows]",
+    "Text": "[A lamp pops]",
     "Seconds": 1.6,
     "Priority": "info",
     "OncePerScene": false,

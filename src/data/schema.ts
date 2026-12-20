@@ -1485,6 +1485,11 @@ export interface UiHint {
   text?: string;
   /** Seconds on screen (game time: frozen while paused). */
   seconds: number;
+  /**
+   * She needs it to live through the moment (the crawl, the vault, HOLD STILL): it stays up
+   * through a dread hush (Hud.setHush), which fades every other hint and the objective line.
+   */
+  essential?: boolean;
 }
 
 /**

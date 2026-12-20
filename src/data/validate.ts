@@ -1632,7 +1632,8 @@ function checkUi(ui: UiText | undefined, err: (m: string) => void): void {
     for (const [id, h] of Object.entries(hints)) {
       const where = `ui hints.${id}`;
       if (!/^[a-z][a-z0-9_]*$/.test(id)) err(`${where}: ids are lower-case letters, digits and _ (it names the flag hint_${id})`);
-      unknownKeys(h, ['keys', 'text', 'seconds'], where, err);
+      unknownKeys(h, ['keys', 'text', 'seconds', 'essential'], where, err);
+      if (h.essential !== undefined && typeof h.essential !== 'boolean') err(`${where}.essential: true or false (stays up through a dread hush)`);
       if (!(typeof h.seconds === 'number' && h.seconds > 0 && h.seconds <= 30)) err(`${where}.seconds: seconds on screen, more than 0 and at most 30`);
       if (h.text !== undefined) str(h.text, `${where}.text`, []);
       if (h.keys !== undefined && !Array.isArray(h.keys)) err(`${where}.keys: must be a list of controls entries (the strip's format)`);
