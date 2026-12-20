@@ -6581,7 +6581,7 @@
     "Key": "lungeFlare",
     "Value": 1.5,
     "Unit": "ratio",
-    "Note": "as it lands or hits, its chest panel's light on itself and the road flares by this share, dying over 1.4 s: it is seen where it fell"
+    "Note": "as it lands or hits, its seam's light on itself and the road flares by this share, dying over 1.4 s: it is seen where it fell"
   },
   {
     "Name": "2_7__lungeDownGlow",
@@ -6589,7 +6589,7 @@
     "Key": "lungeDownGlow",
     "Value": 1.2,
     "Unit": "ratio",
-    "Note": "while it lies on the road after a lunge (and half of it getting up), its panel's light on itself and what it hit is up by this share, its light moved round to the side she sees: never a black shape in the dark"
+    "Note": "while it lies on the road after a lunge (and half of it getting up), its seam's light on itself and what it hit is up by this share, its light moved round to the side she sees: never a black shape in the dark"
   },
   {
     "Name": "2_7__missKickDeg",
@@ -6685,7 +6685,7 @@
     "Key": "eaterLight",
     "Value": 1.8,
     "Unit": "ratio",
-    "Note": "its own light (the beacon light, carried in front of its chest from the reveal's pop to the grab): the cold of its panel's static on its arms and on the wet street round it"
+    "Note": "its own light (the beacon light, carried in front of its head from the reveal's pop to the grab): the pale cold blue out of the seam in its head, on its arms and on the wet street round it (it wears no suit)"
   },
   {
     "Name": "2_7__eaterLightReach",
@@ -6701,7 +6701,7 @@
     "Key": "eaterGlow",
     "Value": 0.5,
     "Unit": "ratio",
-    "Note": "its panel's baked light on its own body (setFigureGlow), crawling with the static"
+    "Note": "its baked inner light on its own body (setFigureGlow), breathing with its seam"
   },
   {
     "Name": "2_7__eaterPool",
@@ -6709,7 +6709,7 @@
     "Key": "eaterPool",
     "Value": 0.12,
     "Unit": "ratio",
-    "Note": "the static's spill on the road under it (a bleed decal of coarse static cells)"
+    "Note": "its seam's light on the road under its head (a soft radial pool)"
   },
   {
     "Name": "2_7__eaterStreak",
@@ -6725,7 +6725,7 @@
     "Key": "mawGape",
     "Value": 1.6,
     "Unit": "ratio",
-    "Note": "the throat's pale static light at the seam fully split (scaled by how far it is split)"
+    "Note": "the throat's pale light at the seam fully split (scaled by how far it is split, never under 0.3 of it: the crack always faintly alight)"
   },
   {
     "Name": "2_7__menaceTeethSpin",

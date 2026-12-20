@@ -21,6 +21,7 @@ import { DAMPENER_ASSETS, DAMPENER_HOLD, STEALTH_ASSETS } from '../stealth/Steal
 import { SCARE_ASSETS } from '../scares/ScareSystem';
 import { DEPOT_RING_SEC, DEPOT_RING_TUNE } from '../audio/depotFoley';
 import { inSight, quadUVs, swingTurn, syncPulse } from './depot/depotLogic';
+import { bareEater } from './shared/eaterBare';
 
 /**
  * 2.6 Depot Nine (script.md 2.6). Night, Halcyon Depot 9, a suit-charging warehouse: the demo's
@@ -392,6 +393,8 @@ export default class DepotNine extends BaseScene {
 
     // the eater: hidden until the scare puts it behind her
     this.eater = this.addModel('model.soul_eater', [0, 0, 0], 0);
+    // its true form: no suit, no screens on it (shared/eaterBare.ts)
+    bareEater(this.eater);
     this.eater.visible = false;
     // its bounds are taken once, in whatever pose it is first tested in (folded on the floor):
     // never culled, or the risen body is culled out of the frame it fills (it is only ever shown in front of her)
