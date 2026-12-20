@@ -20,10 +20,10 @@ const dialogue = dialogueJson as unknown as DialogueData;
 const cast = JSON.parse(readFileSync(join(ROOT, 'tools/voices/voices.json'), 'utf8')) as {
   model: { repo: string; revision: string; licence: string };
   level: { lufs: number; ceilingDb: number };
-  speakers: Record<string, { voice: string; speed?: number; pitch?: number }>;
-  styles: Record<string, { match: string; blend?: string; blendShare?: number }>;
-  lines: Record<string, { voice?: string }>;
-  pronounce: Record<string, Record<string, string>>;
+  verify: { asr: string; revision: string; tries: number };
+  speakers: Record<string, { ref: string; exaggeration?: number; cfg?: number; pitch?: number; tempo?: number }>;
+  styles: Record<string, { match: string; ref?: string; exaggeration?: number }>;
+  lines: Record<string, { ref?: string; say?: string; exaggeration?: number; cfg?: number }>;
 };
 
 const all: DialogueLine[] = Object.values(dialogue.sequences).flatMap((s) => s.lines);
@@ -34,35 +34,52 @@ const voiced = new Set(files.map((f) => f.replace(/\.[^.]+$/, '')));
 const hash = (text: string): string => createHash('sha256').update(text, 'utf8').digest('hex').slice(0, 16);
 
 describe('the voice cast (tools/voices/voices.json)', () => {
-  it('casts every speaker who has a spoken line, with a Kokoro voice id, a sane speed and pitch', () => {
+  const refOk = (ref: string): boolean => existsSync(join(ROOT, 'tools/voices/ref', `${ref}.flac`));
+  const sane = (id: string, v: { exaggeration?: number; cfg?: number; pitch?: number; tempo?: number }): void => {
+    expect(v.exaggeration ?? 0.5, id).toBeGreaterThanOrEqual(0.25);
+    expect(v.exaggeration ?? 0.5, id).toBeLessThanOrEqual(2);
+    expect(v.cfg ?? 0.5, id).toBeGreaterThanOrEqual(0);
+    expect(v.cfg ?? 0.5, id).toBeLessThanOrEqual(1);
+    expect(Math.abs(v.pitch ?? 0), id).toBeLessThanOrEqual(6);
+    expect(v.tempo ?? 1, id).toBeGreaterThanOrEqual(0.7);
+    expect(v.tempo ?? 1, id).toBeLessThanOrEqual(1.3);
+  };
+
+  it('casts every speaker who has a spoken line, with a reference clip on disk and sane emotion settings', () => {
     const speakers = [...new Set(spoken.map(speakerOf))].sort();
     expect(speakers.filter((s) => !cast.speakers[s])).toEqual([]);
     for (const [id, v] of Object.entries(cast.speakers)) {
-      expect(v.voice, id).toMatch(/^[ab][fm]_[a-z]+$/);
-      expect(v.speed ?? 1, id).toBeGreaterThanOrEqual(0.7);
-      expect(v.speed ?? 1, id).toBeLessThanOrEqual(1.3);
-      expect(Math.abs(v.pitch ?? 0), id).toBeLessThanOrEqual(6);
+      expect(refOk(v.ref), `${id}: tools/voices/ref/${v.ref}.flac`).toBe(true);
+      sane(id, v);
     }
   });
 
-  it('gives the speakers distinct voices: no two share a voice at the same pitch', () => {
+  it('gives the speakers distinct voices: no two share a reference clip at the same pitch', () => {
     const seen = new Map<string, string>();
     for (const [id, v] of Object.entries(cast.speakers)) {
-      const key = `${v.voice}@${v.pitch ?? 0}`;
+      const key = `${v.ref}@${v.pitch ?? 0}`;
       expect(seen.get(key), `${id} sounds like ${seen.get(key)}`).toBeUndefined();
       seen.set(key, id);
     }
   });
 
-  it('styles are valid patterns, per-line overrides name spoken lines, and the model and level are stated', () => {
+  it('styles are valid patterns, per-line notes name spoken lines and keep their words, and the model and level are stated', () => {
     for (const st of Object.values(cast.styles)) {
       expect(() => new RegExp(st.match, 'i')).not.toThrow();
-      if (st.blend) expect(st.blend).toMatch(/^[ab][fm]_[a-z]+$/);
+      if (st.ref) expect(refOk(st.ref), st.ref).toBe(true);
     }
-    const ids = new Set(spoken.map((l) => l.id));
-    expect(Object.keys(cast.lines).filter((id) => !ids.has(id))).toEqual([]);
+    const byId = new Map(spoken.map((l) => [l.id, l]));
+    expect(Object.keys(cast.lines).filter((id) => !byId.has(id))).toEqual([]);
+    // `say` steers the delivery with punctuation only: the same words as the script's line
+    const words = (t: string): string => t.toLowerCase().replace(/[’‘]/g, "'").replace(/[^a-z0-9' ]+/g, ' ').split(/\s+/).map((w) => w.replace(/^'+|'+$/g, '')).filter(Boolean).join(' ');
+    for (const [id, o] of Object.entries(cast.lines)) {
+      sane(id, o);
+      if (o.ref) expect(refOk(o.ref), id).toBe(true);
+      if (o.say) expect(words(o.say), id).toBe(words(byId.get(id)!.text));
+    }
     expect(cast.model.revision).toMatch(/^[0-9a-f]{40}$/);
-    expect(cast.model.licence).toMatch(/Apache-2\.0/);
+    expect(cast.verify.revision).toMatch(/^[0-9a-f]{40}$/);
+    expect(cast.model.licence).toMatch(/\bMIT\b/);
     // the file level puts a line at the dialogue anchor through the default voice bus and master (0.8)
     expect(cast.level.lufs + 20 * Math.log10(0.8)).toBeCloseTo(-17, 0);
     expect(cast.level.ceilingDb).toBeLessThanOrEqual(-1);
@@ -87,7 +104,7 @@ describe('the generated voice files', () => {
   });
 
   it('every file was made from the words its line has now (list.json; rerun tools/voices/generate.py after a script change)', () => {
-    const list = JSON.parse(readFileSync(LIST, 'utf8')) as { lines: { id: string; text: string; speaker: string; voice: string; lufs: number; peakDb: number; seconds: number }[] };
+    const list = JSON.parse(readFileSync(LIST, 'utf8')) as { lines: { id: string; text: string; speaker: string; ref: string; style: string; lufs: number; peakDb: number; seconds: number; wordErrors: number }[] };
     const rows = new Map(list.lines.map((r) => [r.id, r]));
     const stale: string[] = [];
     for (const l of spoken) {
@@ -96,7 +113,9 @@ describe('the generated voice files', () => {
     }
     expect(stale).toEqual([]);
     for (const r of list.lines) {
-      expect(r.voice, r.id).toBe(cast.lines[r.id]?.voice ?? cast.speakers[r.speaker].voice);
+      expect(r.ref, r.id).toBe(cast.lines[r.id]?.ref ?? (r.style ? cast.styles[r.style]?.ref : undefined) ?? cast.speakers[r.speaker].ref);
+      // Whisper heard every word of the line in the take (tools/voices/generate.py retries other seeds)
+      expect(r.wordErrors, `${r.id}: a word missing, wrong or added in the take`).toBe(0);
       expect(r.lufs, r.id).toBeGreaterThan(cast.level.lufs - 6);
       expect(r.lufs, r.id).toBeLessThan(cast.level.lufs + 3);
       expect(r.peakDb, r.id).toBeLessThanOrEqual(cast.level.ceilingDb + 0.1);

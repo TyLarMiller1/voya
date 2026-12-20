@@ -1,8 +1,15 @@
-# The voice generator (tools/voices/generate.py). Python 3.10-3.12.
-kokoro==0.9.4
-misaki[en]==0.9.4
-torch==2.15.0
-numpy==2.5.5
-scipy==1.18.1
+# The voice generator (tools/voices/generate.py) and its checks (measure.py, refs.py). Python 3.11.
+# torch comes from PyPI (the CUDA build; it runs on the CPU without a GPU).
+chatterbox-tts==0.1.7
+torch==2.6.0
+torchaudio==2.6.0
+transformers==5.2.0
+numpy==1.26.4
+setuptools==80.10.2  # resemble-perth (the model's watermarker) still imports pkg_resources
+faster-whisper==1.2.1
+ctranslate2==4.9.4
+librosa==0.11.0
+scipy==1.17.1
 soundfile==0.14.0
 pyloudnorm==0.2.0
+huggingface-hub==1.33.0

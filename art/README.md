@@ -668,33 +668,60 @@ the same LUFS (see the loudness table in CLAUDE.md, Audio).
 
 ## Voices (generated)
 
-Every spoken line of `src/data/dialogue.json` is voiced by an open-source text-to-speech model
-run offline: Kokoro-82M (Apache-2.0; the audio may ship in the game). They stand in for the
-recorded performances, replacing the placeholder murmur. The cast is data:
-`tools/voices/voices.json` (speaker -> voice id, speed, pitch in semitones; `styles` matched on a
-line's `direction`, e.g. whispers; `lines` for one line; `pronounce` for names; the level target).
+Every spoken line of `src/data/dialogue.json` is voiced by an open-source, emotive text-to-speech
+model run offline: **Chatterbox TTS** (Resemble AI, `ResembleAI/chatterbox` at the revision pinned in
+`tools/voices/voices.json`, package `chatterbox-tts` 0.1.7; MIT licence for code and weights, so
+the audio may ship in a commercial game; every take carries Resemble's inaudible Perth watermark).
+It replaced Kokoro-82M in Phase 8 (the owner: "the AI voices have no emotion"): Chatterbox clones a
+character from a short reference clip and takes an emotion intensity per line. They stand in for
+recorded performances. The cast is data, `tools/voices/voices.json`:
+
+- `speakers`: each character's reference clip (`tools/voices/ref/<ref>.flac`) and resting emotion:
+  `exaggeration` (0.25 flat .. 2 theatrical; 0.5 neutral), `cfg` (guidance: lower is slower and
+  freer), `temperature`, `pitch` (semitones, resampled with the pace given back: young Leah), `tempo`,
+  `gainDb`, `seed`.
+- `styles`: matched on a line's `direction` (whispered lines are cloned from Leah's whispered clip).
+- `lines`: one line's performance note (the father's barked "Closet. Now.", the mother's goodbye),
+  any speaker key, and `say`: the same words with other punctuation to steer the delivery (the
+  generator and `tests/voiceFiles.test.ts` refuse a `say` whose words differ from the script).
+
+The reference clips are each character's old Kokoro takes (so everyone keeps the voice they had),
+joined to about 12 s by `tools/voices/refs.py` from the commit that still had them.
 
 ```
-python3.12 -m venv .venv-voices && .venv-voices/bin/pip install -r tools/voices/requirements.txt
-.venv-voices/bin/python tools/voices/generate.py            # every missing or stale line
-.venv-voices/bin/python tools/voices/generate.py --list     # the plan: line, voice, settings, words
-.venv-voices/bin/python tools/voices/generate.py --check    # exit 1 on a missing or stale line
-.venv-voices/bin/python tools/voices/generate.py --speaker okoye --force
+python3.11 -m venv .venv-voices && .venv-voices/bin/pip install -r tools/voices/requirements.txt
+.venv-voices/bin/python tools/voices/generate.py              # every missing or stale line
+.venv-voices/bin/python tools/voices/generate.py --list       # the plan: line, clip, emotion, words
+.venv-voices/bin/python tools/voices/generate.py --check      # exit 1 on a missing or stale line
+.venv-voices/bin/python tools/voices/generate.py --prefix p1_ --force   # one scene again
+.venv-voices/bin/python tools/voices/measure.py --prefix p1_  # the delivery in numbers, new vs Kokoro
 ```
 
-It needs `ffmpeg` on the PATH and, the first time, the model's weights (~330 MB) from
-huggingface.co at the revision pinned in voices.json (or `--model-dir` with `config.json`,
-`kokoro-v1_0.pth` and `voices/*.pt` already on disk). Per line it writes
-`public/assets/audio/voice/<line id>.ogg` (mono Vorbis, ~50 kbps; the build picks it up by
-name), `art/audio/voice/<line id>.wav` (48 kHz 16-bit mono, the Unreal source: `SW_<line id>`,
-planned by `tools/unreal-import/dl_plan.py` when present) and a row in
-`art/audio/voice/list.json` (voice, settings, length, LUFS, peak, a hash of the words).
-`tests/voiceFiles.test.ts` fails when a spoken line has no file, a file has no line, or a line's
-words changed since its file was made. The WAVs (~34 MB) are gitignored, like the placeholder
-WAVs: the Ogg files and list.json are committed, and a run of the generator makes any missing
-WAV again. Files are levelled to -15 LUFS integrated under a -3 dBFS look-ahead limiter: the dialogue anchor
+It needs `ffmpeg` on the PATH and, the first time, Chatterbox's weights (~3 GB) and Whisper
+medium.en (~1.5 GB, MIT) from huggingface.co at the pinned revisions. On a 4-core CPU a line takes
+about six seconds per second of speech (`threads` in voices.json, `VOICES_THREADS` to override; a
+different thread count can change a take). The model samples, so a take is fixed by its seed.
+Generative speech can drop, repeat or invent words: every take is transcribed by Whisper and
+compared with the script word for word (names folded through `verify.aliases`); a take with any
+word error is made again with the next seed (up to `verify.tries`), and list.json keeps what was
+heard and the errors; `tests/voiceFiles.test.ts` fails on a shipped take with a word error. A line
+with an authored `duration` is played faster (ffmpeg atempo, at most `fit.maxSpeedUp`) when it would
+overrun it. Per line it writes `public/assets/audio/voice/<line id>.ogg` (mono Vorbis, ~50 kbps; the
+build picks it up by name), `art/audio/voice/<line id>.wav` (48 kHz 16-bit mono, the Unreal source:
+`SW_<line id>`, planned by `tools/unreal-import/dl_plan.py` when present) and a row in
+`art/audio/voice/list.json` (clip, emotion, seed, tries, tempo, what Whisper heard, word errors,
+length, LUFS, peak, a hash of the words). `tests/voiceFiles.test.ts` also fails when a spoken line
+has no file, a file has no line, or a line's words changed since its file was made. The WAVs are
+gitignored, like the placeholder WAVs: the Ogg files and list.json are committed, and a run of the
+generator makes any missing WAV again (a different take unless the seed and threads match). Files
+are levelled to -15 LUFS integrated under a -3 dBFS look-ahead limiter: the dialogue anchor
 (-17 LUFS) at the output through the default voice bus and master. A line said quietly keeps its
 `volume` in dialogue.json. A recorded line replaces a generated one by taking its file names.
+
+`measure.py` puts the delivery into numbers, since nobody on the pipeline can listen: pitch median
+and range (semitones, 10th-90th percentile), loudness movement, words per second, a speech-emotion
+recogniser's verdict (superb/wav2vec2-base-superb-er, Apache-2.0; rough) and the identity: the voice
+encoder's cosine similarity of the take to the character's clip.
 
 ## Web build
 
