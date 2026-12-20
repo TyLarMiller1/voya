@@ -336,6 +336,8 @@ type Phase = 'opening' | 'walk' | 'closet' | 'hold' | 'end' | 'fail' | 'peerFail
 
 const _v = new THREE.Vector3();
 /** Lines said to one of the others rather than to Leah (the speaker turns to them: setupActing). */
+/** A five-year-old's eye height crouched in the closet (m): where her mother looks at her there. */
+const CLOSET_EYE_Y = 0.65;
 const ACT_ADDRESS: Readonly<Record<string, string>> = { p1_020_mother: 'father', p1_030_father: 'mother', p1_010_father: 'mother' };
 const _q = new THREE.Quaternion();
 const _m = new THREE.Matrix4();
@@ -778,6 +780,8 @@ export default class P1Scene extends FlatScene {
   /** The mother walking to a mark (aside after the hand-over; to the arch): `late` turns her only in the second half; `then` on arrival. */
   /** Her walk to the arch has begun (motherToArch): the step aside's timer, if still pending, stands down. */
   private motherToArchStarted = false;
+  /** Where a child crouched in the closet has her eyes: the closet's look target for 'leah' (the camera there is a cutscene's or her own, crouched lower still). */
+  private readonly closetEye = new THREE.Object3D();
   private motherMove: { t: number; dur: number; from: THREE.Vector3; to: THREE.Vector3; fromYaw: number; toYaw: number; late: boolean; then: (() => void) | null } | null = null;
   /** First-person hold: a group following the player camera; `slot` is where the set sits. */
   private view = new THREE.Group();
@@ -3290,6 +3294,8 @@ export default class P1Scene extends FlatScene {
    * with A_Father_Order, the mother waits with empty hands in A_Mother_Fret.
    */
   private setupActing(): void {
+    const ce = this.spawnPos('closet');
+    this.closetEye.position.set(ce[0], CLOSET_EYE_Y, ce[2]);
     const ctx = this.ctx;
     const deg = THREE.MathUtils.degToRad;
     const tune: ActingTuning = {
@@ -3380,7 +3386,7 @@ export default class P1Scene extends FlatScene {
       let target: THREE.Object3D | null = null;
       if (!free || l.to === '') target = null;
       else if (l.to === 'door') target = this.frontLook;
-      else if (l.to === 'leah') target = this.phase === 'closet' ? this.ctx.player.camera : cam; // her eyes, not the huddled body's bowed head
+      else if (l.to === 'leah') target = this.phase === 'closet' ? this.closetEye : cam; // a child's eyes crouched in the closet
       else target = this.actHead[l.to] ?? null;
       if (target && target !== a.obj) {
         target.getWorldPosition(_v);
@@ -3416,6 +3422,8 @@ export default class P1Scene extends FlatScene {
     // the glimpse: over the take, the seam of its head splits and the rings show, for a moment
     if (this.mawK > 0.001) for (let i = 0; i < this.mawBones.length; i++) this.mawBones[i].quaternion.slerp(this.mawOpen[i], this.mawK);
     if (this.fingersOn) this.poseFingers(dt);
+    // last: the acting layer notes what every layer above left on its bones (CastActor.commit)
+    for (let i = 0; i < this.actList.length; i++) this.actList[i].actor.commit();
   }
 
   /**

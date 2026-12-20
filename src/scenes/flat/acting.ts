@@ -241,12 +241,20 @@ export class CastActor {
       this.nextBlink = (this.expr === 'terror' ? 3.5 : this.expr === 'cry' ? 1.6 : 2.6) * (0.6 + 0.8 * hash01(this.seed + 11, t));
       if (this.lids?.holding) this.lids.blink();
     }
+    o.updateMatrixWorld(true);
+  }
+
+  /**
+   * Call once a frame after every layer over the takes (this one and the scene's own: a glance,
+   * a reach, a tremble): what the bones hold now is what the next apply() takes as untouched by
+   * the mixer, so no layer over a held channel ever accumulates frame on frame.
+   */
+  commit(): void {
     for (let i = 0; i < this.tracked.length; i++) {
       const k = this.tracked[i];
       k.wrotePos.copy(k.bone.position);
       k.wroteQuat.copy(k.bone.quaternion);
     }
-    o.updateMatrixWorld(true);
   }
 
   /** Turn bone `bone` by `angle` about the character's own axis `axis` (model frame), in its parent's frame. */
