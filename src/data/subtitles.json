@@ -193,6 +193,16 @@
       "seconds": 2.5,
       "priority": "threat"
     },
+    "sfx.p1.chain": {
+      "text": "[The front door rattles on its chain]",
+      "seconds": 2,
+      "priority": "threat"
+    },
+    "sfx.p1.eater_breath": {
+      "text": "[Slow, wet breathing, close]",
+      "seconds": 3,
+      "priority": "threat"
+    },
     "sfx.p1.gutter": {
       "text": "[A candle gutters out]",
       "seconds": 2,

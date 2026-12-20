@@ -13,30 +13,31 @@ p1__hold_still__screens_back,p1,hold_still,10,screens_back,9.6,1.6,"The screens 
 p1__hold_still__mother_dragged,p1,hold_still,11,mother_dragged,10.5,0,"Hauled back by the ankle toward the dark along paths.mother_dragged, clawing at the boards (A_Mother_Dragged; sounds.drag with her, sounds.nails at her hands). One slipper stays where she fell (SM_Slipper at her left foot)."
 p1__hold_still__snatched,p1,hold_still,12,snatched,11.2,2,"The screens cut out again, and in the dark they are gone: the drag goes on up the hall, unseen, her parents' door shouldered wide (tuning parentsWide). A look left alone is drawn back to the crack."
 p1__hold_still__father_cries,p1,hold_still,13,father_cries,12,0,"He cries out once more, further off, in the dark (sounds.father_cry, rate 0.9, lower)."
-p1__hold_still__slam,p1,hold_still,14,slam,13,0.2,"Her parents' door slams on it all (swung shut over the duration; sounds.slam): the drag and the hum cut with it. Behind it the struggle goes on, muffled (sounds.behind_door, fully occluded). Leah's set's spill through the crack is the only light (tuning spill)."
-p1__hold_still__nothing,p1,hold_still,15,nothing,14.6,0,The sounds behind the door stop. Then nothing.
-p1__hold_still__gone,p1,hold_still,16,gone,14.8,0,"Only Leah's TV hisses in her arms, and her breath (tuning breathLook)."
-p1__hold_still__peer,p1,hold_still,17,peer,16.2,0,"The climax: a checkpoint here (p1_peer, spawn closet), then the beats.peer timeline: it comes to the closet."
+p1__hold_still__slam,p1,hold_still,14,slam,12.4,0.2,"Her parents' door slams on it all (swung shut over the duration; sounds.slam): the drag and the hum cut with it. Behind it the struggle goes on, muffled (sounds.behind_door, fully occluded). Leah's set's spill through the crack is the only light (tuning spill)."
+p1__hold_still__nothing,p1,hold_still,15,nothing,13.2,0,The sounds behind the door stop. Then nothing.
+p1__hold_still__gone,p1,hold_still,16,gone,13.4,0,"Only Leah's TV hisses in her arms, and her breath (tuning breathLook)."
+p1__hold_still__peer,p1,hold_still,17,peer,14,0,"The climax: a checkpoint here (p1_peer, spawn closet), then the beats.peer timeline: it comes to the closet."
 p1__peer__hush,p1,peer,0,hush,0,0,In the silence she holds her breath (tuning breathHeld). Checkpoint p1_peer: a set that dies from here restarts here.
-p1__peer__step_1,p1,peer,1,step_1,1,0,"A wet step in the hall (sounds.peer_step at paths.peer_steps' first point, quieter: tuning siegeFar)."
-p1__peer__step_2,p1,peer,2,step_2,2.2,0,Nearer.
-p1__peer__step_3,p1,peer,3,step_3,3.4,0,In her doorway.
-p1__peer__step_4,p1,peer,4,step_4,4.5,0,In her room.
-p1__peer__step_5,p1,peer,5,step_5,5.5,0,At the closet.
-p1__peer__stand,p1,peer,6,stand,5.6,7,"It stands at the doors (mark peer_stand, tuning peerScale; A_SoulEater_DoorPeer): the strip of the crack goes dark with its body, her set's spill on its coat. Its hum (tuning peerHum). HOLD STILL from here: moving drains her set (tuning peerDrain)."
-p1__peer__grip,p1,peer,7,grip,7.6,0,"Its long fingers curl round the left leaf's edge (the take's reach), the leaf creaks under them; a look left alone is drawn up to them (tuning peerFingerPitch)."
-p1__peer__open,p1,peer,8,open,8.4,2.6,"The leaf eases open to tuning peerOpenDeg (sounds.leaf), the hand holding it."
-p1__peer__roll,p1,peer,9,roll,9,3.4,"It stoops: its blank head comes down to the gap, the seam toward her eye. Her set flickers and its picture rolls (tuning peerRoll, peerRollRate), the static bending (sfx.p1.warp at her lap); the look drawn to the head (tuning peerHeadPitch)."
-p1__peer__tilt,p1,peer,10,tilt,13.4,4,"It holds there, and tilts its head (A_SoulEater_DoorTilt)."
-p1__peer__loud,p1,peer,11,loud,15.2,0,"Held still, her set comes back loud: the roll gone, the hiss up (tuning peerLoud), the static's light full on its face (peerLoudKey). Loud means safe."
-p1__peer__withdraw,p1,peer,12,withdraw,16.6,3.2,"It lets go (A_SoulEater_DoorWithdraw): the head rights, the fingers uncurl and slide off the edge, it rises. HOLD STILL ends."
-p1__peer__back,p1,peer,13,back,19.4,1.4,"It backs away from the doors (mark peer_away), out of the crack's view, and is gone; its hum goes."
-p1__peer__step_away_1,p1,peer,14,step_away_1,20,0,Its steps going away (paths.peer_steps backwards).
-p1__peer__step_away_2,p1,peer,15,step_away_2,21.2,0,Further.
-p1__peer__step_away_3,p1,peer,16,step_away_3,22.4,0,In the hall.
-p1__peer__front_door,p1,peer,17,front_door,23.8,0,"Far off, the barricade scrapes at the front door (sounds.scrape, occluded). Then nothing."
-p1__peer__exhale,p1,peer,18,exhale,24.6,0,"Her breath comes back, shaking (tuning breathLook). Only her TV, hissing."
-p1__peer__after,p1,peer,19,after,26.4,0,"Cutscene p1_after: the slipper on the boards with the closet's crack flickering beyond it; then the crack from outside, her eye in it, her hand over her mouth; cut to black; the hiss is handed over to P.2."
+p1__peer__step_1,p1,peer,1,step_1,0.3,0,"A wet step in the hall (sounds.peer_step at paths.peer_steps' first point, quieter: tuning siegeFar)."
+p1__peer__step_2,p1,peer,2,step_2,0.9,0,Nearer.
+p1__peer__step_3,p1,peer,3,step_3,1.5,0,In her doorway.
+p1__peer__step_4,p1,peer,4,step_4,2.1,0,In her room.
+p1__peer__step_5,p1,peer,5,step_5,2.6,0,At the closet.
+p1__peer__stand,p1,peer,6,stand,2.7,7,"It stands at the doors (mark peer_stand, tuning peerScale; A_SoulEater_DoorPeer): the strip of the crack goes dark with its body, her set's spill on its coat. Its hum (tuning peerHum). HOLD STILL from here: moving drains her set (tuning peerDrain)."
+p1__peer__grip,p1,peer,7,grip,4.5,0,"Its long fingers curl round the left leaf's edge (the take's reach), the leaf creaks under them; a look left alone is drawn up to them (tuning peerFingerPitch)."
+p1__peer__open,p1,peer,8,open,5.3,2.6,"The leaf eases open to tuning peerOpenDeg (sounds.leaf), the hand holding it."
+p1__peer__roll,p1,peer,9,roll,5.9,3.4,"It stoops: its blank head comes down to the gap, the seam toward her eye. Her set flickers and its picture rolls (tuning peerRoll, peerRollRate), the static bending (sfx.p1.warp at her lap); the look drawn to the head (tuning peerHeadPitch)."
+p1__peer__glimpse,p1,peer,10,glimpse,8.7,0.6,"Its head at the gap, her set surges (tuning glimpseLight, glimpseStatic) and for a moment the seam of its head splits: the petals part, the teeth rings inside (A_SoulEater_Shriek's widest frame over the take), then shut. Its breath catches. No sting."
+p1__peer__tilt,p1,peer,11,tilt,10.3,4,"It holds there, and tilts its head (A_SoulEater_DoorTilt)."
+p1__peer__loud,p1,peer,12,loud,12.1,0,"Held still, her set comes back loud: the roll gone, the hiss up (tuning peerLoud), the static's light full on its face (peerLoudKey). Loud means safe."
+p1__peer__withdraw,p1,peer,13,withdraw,13.5,3.2,"It lets go (A_SoulEater_DoorWithdraw): the head rights, the fingers uncurl and slide off the edge, it rises. HOLD STILL ends."
+p1__peer__back,p1,peer,14,back,16.3,1.4,"It backs away from the doors (mark peer_away), out of the crack's view, and is gone; its hum goes."
+p1__peer__step_away_1,p1,peer,15,step_away_1,16.9,0,Its steps going away (paths.peer_steps backwards).
+p1__peer__step_away_2,p1,peer,16,step_away_2,17.7,0,Further.
+p1__peer__step_away_3,p1,peer,17,step_away_3,18.5,0,In the hall.
+p1__peer__front_door,p1,peer,18,front_door,19.5,0,"Far off, the barricade scrapes at the front door (sounds.scrape, occluded). Then nothing."
+p1__peer__exhale,p1,peer,19,exhale,20.1,0,"Her breath comes back, shaking (tuning breathLook). Only her TV, hissing."
+p1__peer__after,p1,peer,20,after,21.7,0,"Cutscene p1_after: the slipper on the boards with the closet's crack flickering beyond it; then the crack from outside, her eye in it, her hand over her mouth; cut to black; the hiss is handed over to P.2."
 1_7__escalation__flicker,1_7,escalation,0,flicker,0,0,"the landing bulb starts to flicker: under the door, its buzz behind it"
 1_7__escalation__bleed,1_7,escalation,1,bleed,12,16,"the neighbours' suit screens come up through the walls, one by one"
 1_7__escalation__hush,1_7,escalation,2,hush,34,2.6,every static source cuts to silence (the silence before)

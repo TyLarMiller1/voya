@@ -2343,9 +2343,9 @@
     "Auto": false
   },
   {
-    "Name": "p1_closet_0300_sound",
+    "Name": "p1_closet_0270_sound",
     "Cutscene": "p1_closet",
-    "Time": 3,
+    "Time": 2.7,
     "Do": "sound",
     "Mode": "",
     "Id": "",
@@ -2416,7 +2416,7 @@
   {
     "Name": "p1_closet_single",
     "Cutscene": "p1_closet",
-    "Time": 3.6,
+    "Time": 3.3,
     "Do": "camera",
     "Mode": "third",
     "Id": "",
@@ -2429,7 +2429,7 @@
     "Image": "",
     "Color": "",
     "Value": 0,
-    "Duration": 3.4,
+    "Duration": 2,
     "Ease": "inOut",
     "HasFrom": true,
     "From": {
@@ -2485,9 +2485,80 @@
     "Auto": false
   },
   {
-    "Name": "p1_closet_0700_emit",
+    "Name": "p1_closet_0485_emit",
     "Cutscene": "p1_closet",
-    "Time": 7,
+    "Time": 4.85,
+    "Do": "emit",
+    "Mode": "",
+    "Id": "",
+    "Asset": "",
+    "Action": "",
+    "Param": "",
+    "Key": "",
+    "Event": "p1.mother_blink",
+    "Text": "",
+    "Image": "",
+    "Color": "",
+    "Value": 0,
+    "Duration": 0,
+    "Ease": "",
+    "HasFrom": false,
+    "From": {
+      "Location": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "Rotation": {
+        "Pitch": 0,
+        "Yaw": 0,
+        "Roll": 0
+      },
+      "LookAt": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "FovH": 0,
+      "FovV": 0
+    },
+    "HasTo": false,
+    "To": {
+      "Location": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "Rotation": {
+        "Pitch": 0,
+        "Yaw": 0,
+        "Roll": 0
+      },
+      "LookAt": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "FovH": 0,
+      "FovV": 0
+    },
+    "Location": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Pose": "",
+    "Spawn": "",
+    "FadeOut": -1,
+    "FadeIn": -1,
+    "Payload": "",
+    "On": false,
+    "Auto": false
+  },
+  {
+    "Name": "p1_closet_0530_emit",
+    "Cutscene": "p1_closet",
+    "Time": 5.3,
     "Do": "emit",
     "Mode": "",
     "Id": "",
@@ -2558,7 +2629,7 @@
   {
     "Name": "p1_closet_crack",
     "Cutscene": "p1_closet",
-    "Time": 7,
+    "Time": 5.3,
     "Do": "camera",
     "Mode": "third",
     "Id": "",
@@ -2627,9 +2698,9 @@
     "Auto": false
   },
   {
-    "Name": "p1_closet_0830_sound",
+    "Name": "p1_closet_0660_sound",
     "Cutscene": "p1_closet",
-    "Time": 8.3,
+    "Time": 6.6,
     "Do": "sound",
     "Mode": "",
     "Id": "",
@@ -2698,9 +2769,9 @@
     "Auto": false
   },
   {
-    "Name": "p1_closet_0840_objective",
+    "Name": "p1_closet_0670_objective",
     "Cutscene": "p1_closet",
-    "Time": 8.4,
+    "Time": 6.7,
     "Do": "objective",
     "Mode": "",
     "Id": "p1_still",
@@ -2769,9 +2840,9 @@
     "Auto": false
   },
   {
-    "Name": "p1_closet_0840_flag",
+    "Name": "p1_closet_0670_flag",
     "Cutscene": "p1_closet",
-    "Time": 8.4,
+    "Time": 6.7,
     "Do": "flag",
     "Mode": "",
     "Id": "",
@@ -2840,9 +2911,9 @@
     "Auto": false
   },
   {
-    "Name": "p1_closet_0840_emit",
+    "Name": "p1_closet_0670_emit",
     "Cutscene": "p1_closet",
-    "Time": 8.4,
+    "Time": 6.7,
     "Do": "emit",
     "Mode": "",
     "Id": "",
@@ -2911,9 +2982,9 @@
     "Auto": false
   },
   {
-    "Name": "p1_closet_0840_camera",
+    "Name": "p1_closet_0670_camera",
     "Cutscene": "p1_closet",
-    "Time": 8.4,
+    "Time": 6.7,
     "Do": "camera",
     "Mode": "first",
     "Id": "",
@@ -2982,9 +3053,9 @@
     "Auto": false
   },
   {
-    "Name": "p1_closet_0840_music",
+    "Name": "p1_closet_0670_music",
     "Cutscene": "p1_closet",
-    "Time": 8.4,
+    "Time": 6.7,
     "Do": "music",
     "Mode": "",
     "Id": "",
@@ -3053,9 +3124,9 @@
     "Auto": false
   },
   {
-    "Name": "p1_closet_0840_post",
+    "Name": "p1_closet_0670_post",
     "Cutscene": "p1_closet",
-    "Time": 8.4,
+    "Time": 6.7,
     "Do": "post",
     "Mode": "",
     "Id": "",

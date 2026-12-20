@@ -1355,11 +1355,11 @@
       "Y": -172,
       "Z": 100
     },
-    "RadiusCm": 230,
+    "RadiusCm": 190,
     "Color": {
-      "R": 0.24,
-      "G": 0.1,
-      "B": 0.03
+      "R": 0.07,
+      "G": 0.03,
+      "B": 0.008
     },
     "Wrap": 0.35,
     "HasDirection": false,
@@ -1368,8 +1368,8 @@
       "Y": 0,
       "Z": 0
     },
-    "Falloff": 1.8,
-    "Note": ""
+    "Falloff": 2,
+    "Note": "P.1 rebuild: a candle pool, never a room light (the walls past ~1.5 m fall to blue-black)"
   },
   {
     "Name": "flat__night__kitchen",
@@ -1383,11 +1383,11 @@
       "Y": -250,
       "Z": 102
     },
-    "RadiusCm": 140,
+    "RadiusCm": 110,
     "Color": {
-      "R": 1.4,
-      "G": 0.64,
-      "B": 0.18
+      "R": 1.1,
+      "G": 0.5,
+      "B": 0.14
     },
     "Wrap": 0.2,
     "HasDirection": false,
@@ -1396,7 +1396,7 @@
       "Y": 0,
       "Z": 0
     },
-    "Falloff": 1.6,
+    "Falloff": 1.9,
     "Note": "the kitchen candle against the splashback"
   },
   {
@@ -1411,11 +1411,11 @@
       "Y": -250,
       "Z": 72
     },
-    "RadiusCm": 280,
+    "RadiusCm": 170,
     "Color": {
-      "R": 0.24,
-      "G": 0.36,
-      "B": 0.52
+      "R": 0.15,
+      "G": 0.23,
+      "B": 0.34
     },
     "Wrap": 0.4,
     "HasDirection": true,
@@ -1424,8 +1424,8 @@
       "Y": 1,
       "Z": 0
     },
-    "Falloff": 1.5,
-    "Note": "the CRT on the west wall: a cold wash in front of the screen"
+    "Falloff": 1.8,
+    "Note": "the CRT on the west wall: a cold wash in front of the screen (P.1 rebuild: tight; the far walls stay dark)"
   },
   {
     "Name": "flat__night__hall_stub",
@@ -1467,11 +1467,11 @@
       "Y": -8,
       "Z": 56
     },
-    "RadiusCm": 210,
+    "RadiusCm": 170,
     "Color": {
-      "R": 1.7,
-      "G": 0.74,
-      "B": 0.18
+      "R": 1.5,
+      "G": 0.62,
+      "B": 0.15
     },
     "Wrap": 0.25,
     "HasDirection": false,
@@ -1480,7 +1480,7 @@
       "Y": 0,
       "Z": 0
     },
-    "Falloff": 2,
+    "Falloff": 2.3,
     "Note": "the opening's key: the stub on the coffee table dragged out between Leah and her mother; a low warm pool on the table, the boards, the barricade's front, falling off into the dark by ~2 m"
   },
   {

@@ -1978,6 +1978,10 @@ html:not(.pixel-font) #hud {
 #hud.cine :is(#objective, #prompt) {
   visibility: hidden;
 }
+/* the skip hint up outside a cutscene (P.1's taking): the objective column steps down under it, never under it on top */
+#hud.skip-on:not(.cine) #objective .ocol {
+  top: calc(var(--u) * 34);
+}
 /* a framed close-up owns the frame (Hud.setFramed: 1.2's bench): the objective line and its hint step aside */
 #hud.framed #objective {
   visibility: hidden;

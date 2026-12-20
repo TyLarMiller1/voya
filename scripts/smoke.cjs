@@ -5365,12 +5365,14 @@ async function prologueCrackFraming(browser) {
   await page.keyboard.press('KeyC');
   await page.keyboard.down('KeyW');
   const cs = await until(page, () => window.__game.cutscenes.playing === 'p1_closet');
-  // her eyes stay on the closet's back through the cutscene (a stick or a mouse left there)
+  // her eyes stay on the closet's back through the cutscene (a stick or a mouse left there), until just before
+  // the glide back into her eyes (the "first" event's time, read from the data: 6.7 since the rebuild, 8.4 before)
   await page.evaluate(() => {
+    const first = window.__game.data.cutscenes.cutscenes.p1_closet.events.find((e) => e.do === 'camera' && e.mode === 'first').t;
     const f = () => {
       const g = window.__game;
       if (g.cutscenes.playing !== 'p1_closet') return;
-      if (g.cutscenes.time < 8.3) {
+      if (g.cutscenes.time < first - 0.1) {
         g.player.yaw = 0;
         g.player.pitch = -0.1;
       }

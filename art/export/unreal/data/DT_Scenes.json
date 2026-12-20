@@ -77,7 +77,7 @@
     "FogEndCm": 1050,
     "Background": "#020304",
     "AmbientColor": "#2a3442",
-    "AmbientIntensity": 0.16,
+    "AmbientIntensity": 0.08,
     "SuitOn": false,
     "SuitStrength": 0,
     "SuitFlicker": 0,

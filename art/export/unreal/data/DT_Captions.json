@@ -288,6 +288,22 @@
     "CooldownSeconds": 0
   },
   {
+    "Name": "sfx.p1.chain",
+    "Text": "[The front door rattles on its chain]",
+    "Seconds": 2,
+    "Priority": "threat",
+    "OncePerScene": false,
+    "CooldownSeconds": 0
+  },
+  {
+    "Name": "sfx.p1.eater_breath",
+    "Text": "[Slow, wet breathing, close]",
+    "Seconds": 3,
+    "Priority": "threat",
+    "OncePerScene": false,
+    "CooldownSeconds": 0
+  },
+  {
     "Name": "sfx.p1.gutter",
     "Text": "[A candle gutters out]",
     "Seconds": 2,

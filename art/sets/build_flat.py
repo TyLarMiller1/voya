@@ -1772,8 +1772,8 @@ def paint_closet(path):
     leaf(C_DOOR_IN_L, '#a39a80', 7, True)
     leaf(C_DOOR_IN_R, '#a39a80', 56, True)
     # inside the left leaf, at a sitting nine-year-old's height (0.4-1.0 m): stickers she was not
-    # allowed to put anywhere else: gold stars gone ochre, a cat's face half peeled to its white
-    # backing, a rainbow; a pencil heart, an L
+    # allowed to put anywhere else: gold stars gone ochre, the pale scar of one peeled off, a
+    # rainbow; a pencil heart, an L
     # (texels here are 0.94 cm across and 1.6 cm up the leaf: the marks are drawn squat so
     # they land square)
     L = C_DOOR_IN_L
@@ -1782,13 +1782,10 @@ def paint_closet(path):
             put(L, x + d, y, '#c8a030')
         for d in (-1, 1):
             put(L, x, y + d, '#c8a030')
-    blk(L, 15, 40, 24, 46, '#c8783a')
-    put(L, 15, 46, '#c8783a')
-    put(L, 23, 46, '#c8783a')
-    put(L, 17, 43, '#1a1414')
-    put(L, 21, 43, '#1a1414')
-    blk(L, 18, 41, 21, 42, '#5a2a1a')
-    blk(L, 20, 40, 24, 42, '#e4e0d4')
+    # (the half-peeled cat's face that was here read, a hand's width from her eye at the crack,
+    # as a big orange cartoon over the whole climax: Phase 8 P.1 rebuild. Only the pale ghost of
+    # its backing paper is left, a torn-off corner of tape)
+    blk(L, 18, 41, 22, 44, '#b4ac94', 0.5)
     put(L, 21, 42, '#8a8270')
     for k, col in enumerate(('#a04a3a', '#b08a3a', '#5a7a4a', '#4a5a7a')):
         stroke(L, [(38, 22 + k), (42, 25 + k), (48, 26 + k), (54, 25 + k), (58, 22 + k)], col, 1)

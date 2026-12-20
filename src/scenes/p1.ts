@@ -14,6 +14,8 @@ import { hasSeen, markSeen } from './flat/seen';
 import { Glance } from './flat/glance';
 import { ScreenDeath } from './flat/screenDeath';
 import { RootPath, Tumble, holdOn, lerpYaw, yawTo } from './flat/taking';
+import { DoorGap } from './flat/doorGap';
+import { EyeLids } from './shared/eyelids';
 import { talk } from '../assets/modelAnimation';
 import { SKIP_FADE_OUT } from '../cutscenes/CutsceneSystem';
 import type { BeatDef } from '../data/schema';
@@ -26,7 +28,21 @@ import type { ArmsCarry } from '../player/ViewArms';
  * years before the story. First person; the tutorial of moving, looking, hiding and
  * keeping a small TV on.
  *
+ * The owner's rebuild (the first cut was "not scary at all": a cosy, evenly lit opening, the
+ * horror told by captions, the taking small and far down a dark hall, dead air, a flat black
+ * shape at the closet): dread from the first frame, the siege shown and not captioned, the taking
+ * at arm's length outside the crack, fragments of the thing at the climax, "Closet. Now." about
+ * 25 s in. The picture is darker for the whole scene (tuning exposure, openLift, the flat's night
+ * fill and bake washes cut back: candle pools against near-black).
+ *
  * Beats (game time; the numbers are the scene's own pacing, the words are dialogue.json):
+ *  0. Before a word is spoken the siege is at the door: a thin cold light from the landing
+ *     breathes round the front door (flat/doorGap.ts, tuning gapLevel: never steady, a sweep
+ *     along its edges as if someone moves out there), and twice between the family's lines the
+ *     door is shaken softly on its chain (pressure(): tuning rattleAt / rattleAgain, sounds.chain,
+ *     the door eased in rattleDeg and back, the gap's light flaring; the second time her father
+ *     looks round at it). The barricade leaves the latch half of the door in sight above the chest
+ *     (sets.json flat_p1 barricade rows).
  *  1. Opening, out of black (fadeIn 0: the scene fades itself in over tuning fadeIn s). Leah
  *     stands by the hall arch. Candlelight: the key is one low candle on the coffee
  *     table dragged to the barricade (sets.json flat candles.barricade, the 'aux' light, the
@@ -65,19 +81,28 @@ import type { ArmsCarry } from '../player/ViewArms';
  *     she rises (A_Mother_Idle), then steps back and aside (motherMove to mark mother_aside)
  *     so the father strapping his set over the barricade candle (A_Father_Strap, mark father)
  *     holds the frame.
- *  2. The siege. "A long silence outside": the rain drops out and the sirens sink (tuning sirenHush;
- *     they go on under the whole scene, cut only with the black at its end), the room tone with them.
- *     Then slow wet steps climb the stairwell behind the front door, one by one, each nearer and
- *     less muffled (paths.siege_steps, sounds.siege_step, tuning siege*), and stop at their door;
- *     the father braces on the barricade (A_Father_Brace). A silence (siegeLanding). The door is
- *     tried (sounds.door_try: the handle, the chain biting twice): on each bite the front door
- *     kicks in against its chain and swings back (frontJolt*, updateSiege), the barricade (the
+ *  2. The siege. Slow wet steps start up the stairwell under the last lines ("It's loud.":
+ *     climb(), tuning hushToStairwell), one by one, each nearer and less muffled (paths.siege_steps,
+ *     sounds.siege_step, tuning siege*), the gap's light dimming as whatever it is comes to stand at
+ *     the door; on "Loud means safe." the long silence outside begins: the rain drops out and the
+ *     sirens sink (tuning sirenHush; they go on under the whole scene, cut only with the black at
+ *     its end), the room tone with them. The father braces facing the door (A_Father_Brace). A
+ *     silence (siegeLanding). The door is tried (sounds.door_try: the handle, the chain biting
+ *     twice) and her look is drawn to it (tryLook): the first push forces it open on its chain and
+ *     it stays there (tryOpen, then tryOpenHard on the second), the barricade candle is knocked
+ *     out and her father's chest set becomes the light on the door (knockCandle, fatherKey*), and
+ *     through the gap at the chain come long fingers, curling round the door's edge onto their
+ *     side (fingersThrough: eater B outside on the landing in A_SoulEater_DoorPeer's reach, its
+ *     knuckles kept on the latch edge by holdOn, the body behind the door and the wall; tuning
+ *     fingers*, her view narrowing onto them, fingersFov); the door shudders on the chain under
+ *     them. In the near-black that follows they are gone and the door falls back (fingersGone).
+ *     On each bite the barricade (the
  *     sets.json flat_p1 rows tagged barricade, baked as one batch, and the chair) is knocked into
  *     the room (barricadeJolt*) and scrapes (sounds.scrape); her mother goes to the arch (mark
  *     mother_arch, archGo after the try) and drags the curtain aside to the jamb (tuning arch*).
  *     Every TV in the flat flickers at once and the room nearly goes black (siegeDark*: the
  *     candles crushed small, the lights and the fill under a tenth, for a breath; REDUCE
- *     FLASHING: in four times slower). The father turns: "Closet. Now." Objective p1_closet,
+ *     FLASHING: in four times slower). The father turns: "Closet. Now." (about 25 s in), objective p1_closet,
  *     flag p1_closet_now, a checkpoint save (spawn closet_now). The move is free.
  *  3. The run: the front door takes blows behind her (sounds.blow, blow*: every one kicks the door
  *     on its chain, creeps the barricade in, stutters every screen; her father throws his weight
@@ -99,8 +124,10 @@ import type { ArmsCarry } from '../player/ViewArms';
  *     stands down if the phase moved on).
  *  4. The trigger p1_closet plays cutscene p1_closet, three shots from inside the closet: Leah's
  *     point of view (her body hidden, the set placed where she holds it) up at her mother
- *     kneeling in the doorway, framed by the door leaves; a single on her face for "I love you";
- *     the leaf closing across her face from Leah's eyes, then a glide into them (sitting, eye
+ *     kneeling in the doorway, framed by the door leaves; a short single on her face for "I love
+ *     you" (2 s: the line ends, she shuts her eyes a moment on it, p1.mother_blink / EyeLids, and
+ *     the cut; her held breath and a tremble in her neck over the take, tuning motherBreathHz /
+ *     motherTremble); the leaf closing across her face from Leah's eyes, then a glide into them (sitting, eye
  *     0.72 m). Her key is Leah's set, from below, cold, flickering with the static (tuning tvKey);
  *     it follows the closing leaf down (tvKeyShut). On that line her mouth barely moves and
  *     trembles (MOUTH_*, over BaseScene's lip flap). With the door shut she gets up and goes, a
@@ -111,10 +138,11 @@ import type { ArmsCarry } from '../player/ViewArms';
  *     the crack (yaw pi, pitch 0) before the cutscene's "first" glide begins, so the glide lands
  *     on the composed crack view whatever the eyes held before. It is played through her eyes;
  *     only the ending is a cutscene (p1_after). HOLD TO SKIP is offered throughout (flat/holdSkip.ts).
- *     Blocking: her father on guard in the hall outside her door (mark father_guard), his chest
- *     set toward her; her mother in Leah's room between the door and the closet (mark
- *     mother_watch), facing the closet, the flat's other small set in her arms. Behind them the
- *     candle in her parents' room is the light they are seen against (mark hold_backlight).
+ *     Blocking (the rebuild: close, never down a dark hall): her father in Leah's room inside her
+ *     door (mark father_guard, ~2 m from the crack), his chest set toward her; her mother right
+ *     outside the closet (mark mother_watch, ~1.6 m), facing it, the flat's other small set in
+ *     her arms. Behind them the candle in her parents' room is the light they are seen against
+ *     (mark hold_backlight); what takes them rises out of her doorway behind them.
  *     The front door gives far off up the hall as it starts (beat door_gives).
  *     a) The screens go (about 6 s in all): the living room's set out of sight (sound only),
  *        then the set in her mother's arms and his chest set bend together, every TV left
@@ -137,14 +165,18 @@ import type { ArmsCarry } from '../player/ViewArms';
  *        further off, her parents' door slamming, the struggle behind it, then nothing. Leah's
  *        TV, her breath. The taking is ~17 s (it was ~46 s: the owner found the long,
  *        fully lit drag slow and the movement comic rather than intense).
- *     d) Then it comes for her (beat peer: the timeline beats.peer, ~26 s; peer()). A checkpoint
+ *     d) Then it comes for her (beat peer: the timeline beats.peer, ~22 s; peer()). A checkpoint
  *        (flag p1_peer, checkpoint p1_peer, spawn closet) is written as it starts. She holds her
  *        breath (breathHeld). Slow wet steps up the hall to her room (paths.peer_steps). The
  *        crack goes dark: it stands at the doors (mark peer_stand, peerScale, A_SoulEater_DoorPeer),
  *        her set's spill low on its coat (peerSpill*). Its long fingers curl round the left leaf's
  *        edge (its middle knuckle kept on a point of the leaf, peerGrip*, holdOn) and ease it
  *        open (peerOpenDeg, sounds.leaf); its blank head comes down to the gap, her set
- *        flickers and its picture rolls (peerRoll*), it tilts its head (A_SoulEater_DoorTilt).
+ *        flickers and its picture rolls (peerRoll*); for a moment her set surges and in its
+ *        light the seam of its head splits, the petals parting on the teeth rings inside (beat
+ *        glimpse: A_SoulEater_Shriek's widest frame laid over the take, sampleMaw; tuning
+ *        glimpse*), then shut; it tilts its head (A_SoulEater_DoorTilt). Its breath, close and
+ *        wet, at its head the whole time it stands there (sounds.peer_breath).
  *        HOLD STILL, from the moment it stands there until it lets go: a push on the move keys
  *        or the crouch (Input.moveIntent, which reads through the lock) rustles her pyjamas,
  *        raises its hum and drains a battery of the set's own (peerDrain; the hint hold_still
@@ -248,6 +280,12 @@ const SOFT_LINE = 'p1_080_mother';
  * demo's four jump scares are 1.3, 1.7, 2.6 and 2.7). The last beat, `after`, plays cutscene
  * p1_after, whose emits cut to black (p1.after_black) and go on to P.2 (p1.to_p2).
  */
+/** The landing's light round the front door (flat/doorGap.ts): a cold, sick stairwell fluorescent. */
+const GAP_LIGHT = '#c4d4c0';
+/** Her father's chest set as the light by the front door once the barricade candle is out. */
+const FATHER_KEY = '#b8cce0';
+/** A_SoulEater_DoorPeer's time where the arm is out at its reach (the hand 0.6 m in front of it): the fingers at the front door. */
+const FINGERS_FROM = 3.5;
 /** Her set's hiss, handed over to P.2 (flat/bridge.ts). */
 const HISS_BRIDGE = 'flat.hiss';
 /** The opening's look-at: the face sits this far (m) over the head bone; the look eases in over this many seconds. */
@@ -301,7 +339,7 @@ export default class P1Scene extends FlatScene {
     'sfx.p1.stairwell', 'sfx.p1.scream', 'sfx.p1.tv', 'sfx.p1.tv.dead', 'sfx.p1.flicker', 'sfx.p1.warp', 'sfx.p1.creak', 'sfx.p1.silence',
     'sfx.p1.door', 'sfx.p1.handover', 'sfx.p1.mother.scream', 'sfx.p1.father.cry', 'sfx.p1.struggle', 'sfx.p1.nails', 'sfx.p1.drag',
     'sfx.p1.slam', 'sfx.p1.fall', 'sfx.p1.breath', 'sfx.p1.eater', 'sfx.brush.fabric',
-    'sfx.p1.step', 'sfx.p1.door_try', 'sfx.p1.scrape', 'sfx.p1.blow', 'sfx.p1.gutter', 'sfx.p1.leaf', 'amb.rain.distant', 'sfx.siren.distant', 'amb.cine.bed', 'sfx.cine.tone',
+    'sfx.p1.step', 'sfx.p1.door_try', 'sfx.p1.scrape', 'sfx.p1.blow', 'sfx.p1.gutter', 'sfx.p1.chain', 'sfx.p1.eater_breath', 'sfx.p1.leaf', 'amb.rain.distant', 'sfx.siren.distant', 'amb.cine.bed', 'sfx.cine.tone',
   ];
 
   /**
@@ -326,6 +364,7 @@ export default class P1Scene extends FlatScene {
   private readonly setRest = this.mark('set_rest');
   private readonly crackSpill = this.markV('crack_spill');
   private readonly frontTry = this.markV('front_try');
+  private readonly frontDoorAt = this.markV('door_front');
   private readonly peerStand = this.markV('peer_stand');
   private readonly peerAway = this.markV('peer_away');
   /**
@@ -392,6 +431,11 @@ export default class P1Scene extends FlatScene {
     peerRollRate: this.tuningValue('peerRollRate', 1.3),
     peerLoud: this.tuningValue('peerLoud', 3.0),
     peerLoudKey: this.tuningValue('peerLoudKey', 1.8),
+    glimpseLight: this.tuningValue('glimpseLight', 1.4),
+    peerRim: this.tuningValue('peerRim', 0.4),
+    motherBreathHz: this.tuningValue('motherBreathHz', 0.55),
+    motherTremble: this.tuningValue('motherTremble', 0.006),
+    glimpseStatic: this.tuningValue('glimpseStatic', 0.12),
     peerOpenDeg: this.tuningValue('peerOpenDeg', 40),
     peerGripOut: this.tuningValue('peerGripOut', 0.015),
     peerGripIn: this.tuningValue('peerGripIn', 0.035),
@@ -503,6 +547,23 @@ export default class P1Scene extends FlatScene {
     seizeFov: this.tuningValue('seizeFov', 0.9),
     slipperRim: this.tuningValue('slipperRim', 0.5),
     holdLeahOpen: this.tuningValue('holdLeahOpen', 106),
+    // ---- the rebuild (Phase 8, the owner: "not scary at all"): the siege shown, not captioned
+    openLift: this.tuningValue('openLift', 0.35),
+    exposure: this.tuningValue('exposure', 1.1),
+    gapLevel: this.tuningValue('gapLevel', 0.9),
+    rattleAt: this.tuningValue('rattleAt', 5.2),
+    rattleAgain: this.tuningValue('rattleAgain', 11.5),
+    rattleDeg: this.tuningValue('rattleDeg', 1.4),
+    tryOpen: this.tuningValue('tryOpen', 5),
+    tryOpenHard: this.tuningValue('tryOpenHard', 8.5),
+    fingersAt: this.tuningValue('fingersAt', 0.35),
+    fingersIn: this.tuningValue('fingersIn', 0.7),
+    fingersY: this.tuningValue('fingersY', 1.5),
+    fingersFov: this.tuningValue('fingersFov', 36),
+    fingersScale: this.tuningValue('fingersScale', 1.35),
+    fatherKey: this.tuningValue('fatherKey', 1.6),
+    fatherKeyRange: this.tuningValue('fatherKeyRange', 2.6),
+    tryLook: this.tuningValue('tryLook', 3.0),
   };
   /**
    * The set's carry in her arms (ViewArms `carry`): turned about her eye, low and a little right,
@@ -574,6 +635,23 @@ export default class P1Scene extends FlatScene {
   peerTime = -1;
   /** Its picture rolling near the thing (0..1, eased to rollTo), and coming back loud (0..1, eased to loudTo). */
   private rollK = 0;
+  /**
+   * The glimpse (peer beat glimpse): eater A's head petals and teeth rings (PEEL_BONES), their
+   * widest pose of A_SoulEater_Shriek sampled once at load, and how far they are opened over the
+   * take now (mawK 0..1; mawT the seconds into the glimpse, -1: none).
+   */
+  private mawBones: THREE.Object3D[] = [];
+  private mawOpen: THREE.Quaternion[] = [];
+  private mawK = 0;
+  private mawT = -1;
+  private mawDur = 0;
+  private eaterAHead: THREE.Object3D | null = null;
+  /** Her mother's eyelids (the close-up's blink) and the bones her held breath and tremble ride on there. */
+  private motherLids: EyeLids | null = null;
+  private motherChest: THREE.Object3D | null = null;
+  private motherNeck: THREE.Object3D | null = null;
+  /** Its breath, close, while it stands at the doors (sounds.peer_breath, at its head). */
+  private peerBreath: AudioHandle | null = null;
   private rollTo = 0;
   private loudK = 0;
   private loudTo = 0;
@@ -713,6 +791,8 @@ export default class P1Scene extends FlatScene {
   private motherLeave = -1;
   /** The opening's run: a skip bumps it, so the opening's pending steps stand down. */
   private openingGen = 0;
+  /** The stairwell climb under the opening's last lines (climb), once started. */
+  private climbing: Promise<boolean> | null = null;
   /** Hold-to-skip for the opening, offered once it has been seen (flat/seen.ts). */
   private skipper!: HoldToSkip;
   /** The opening's answer to a push on the move keys: offset now (m, eased back), where she stands, seconds since the last rustle. */
@@ -774,6 +854,21 @@ export default class P1Scene extends FlatScene {
   private walkM = 0;
   /** Seconds she has stood pressed against the clothes on her rail (the crouch hint comes back after railStuckFor). */
   private railT = 0;
+  /** The landing's light round the front door (flat/doorGap.ts) and the door forced in on its chain (deg now, and where it eases to). */
+  private gap!: DoorGap;
+  private frontHeld = 0;
+  private frontHeldTo = 0;
+  /** A point on the front door's latch edge, round onto its room face, where the fingers are kept (a child of the slab). */
+  private readonly frontEdge = new THREE.Object3D();
+  /** Where her look is drawn at the try (the gap at the chain; world). */
+  private readonly frontLook = new THREE.Object3D();
+  /** The fingers round the front door's edge (eater B, outside on the landing): the grip's weight now and where it eases to. */
+  private fingersW = 0;
+  private fingersTo = 0;
+  private fingersOn = false;
+  private eaterBKnuckle: THREE.Object3D | null = null;
+  /** The barricade candle is out (knocked over at the try): her father's chest set is the light by the door. */
+  private candleOut = false;
   /** The kitchen chair upturned on the barricade (it judders when she pushes the barricade), its rest yaw, and seconds left of the judder. */
   private barricadeChair: THREE.Object3D | null = null;
   private chairShake = 0;
@@ -876,7 +971,15 @@ export default class P1Scene extends FlatScene {
     this.eaterA = this.addEater(this.deadGlass, 4);
     this.eaterB = this.addEater(this.deadGlass, 5);
     this.eaterAChest = findNode(this.eaterA.obj, 'spine_03');
+    this.eaterAHead = findNode(this.eaterA.obj, 'head');
+    this.sampleMaw();
     this.eaterBHand = findNode(this.eaterB.obj, 'hand_r');
+    this.eaterBKnuckle = findNode(this.eaterB.obj, 'middle_01_l');
+    // the landing's light round the front door (flat/doorGap.ts), in the frame: the jamb's room
+    // face, the hinge and latch sides of the opening, the head, and the barricade's top on the
+    // latch side (the chest, sets.json flat_p1 barricade_chest: the lines show above it)
+    const fd = this.mark('door_front').pos;
+    this.gap = new DoorGap(this.scene, { x: fd[0] - 0.05, hingeZ: fd[2] - 0.45, latchZ: fd[2] + 0.45, head: 2.03, low: 1.12 }, GAP_LIGHT, (m) => this.own(m));
     // her parents are posed far from where their roots stand (hauled, lying full length): never culled by their rest bounds
     for (const who of [this.father.obj, this.mother.obj]) {
       who.traverse((o) => {
@@ -885,6 +988,9 @@ export default class P1Scene extends FlatScene {
     }
     this.fatherPelvis = findNode(this.father.obj, 'pelvis');
     this.motherHead = findNode(this.mother.obj, 'head');
+    this.motherLids = EyeLids.for(this.mother.obj);
+    this.motherChest = findNode(this.mother.obj, 'spine_02');
+    this.motherNeck = findNode(this.mother.obj, 'neck_01');
     this.motherFootL = findNode(this.mother.obj, 'foot_l');
     this.motherFootR = findNode(this.mother.obj, 'foot_r');
     this.motherHandL = findNode(this.mother.obj, 'hand_l');
@@ -945,6 +1051,42 @@ export default class P1Scene extends FlatScene {
    * `screen_*`) are not worn here, so nothing boxy stands off its outline; the head's knot is gone
    * at the source (art/build_soul_eater.py).
    */
+  /**
+   * The glimpse's open pose: for eater A's petal and teeth bones, the frame of A_SoulEater_Shriek
+   * where the seam is widest (the summed turn from its first frame), read once from the clip's
+   * own tracks. Nothing found (a placeholder model): no glimpse, nothing breaks.
+   */
+  private sampleMaw(): void {
+    const clips = (this.eaterA.obj.userData.animations as THREE.AnimationClip[] | undefined) ?? [];
+    const clip = clips.find((c) => c.name === 'A_SoulEater_Shriek');
+    if (!clip) return;
+    const tracks: { bone: THREE.Object3D; interp: THREE.Interpolant }[] = [];
+    for (const t of clip.tracks) {
+      const dot = t.name.lastIndexOf('.');
+      const bone = t.name.slice(0, dot);
+      if (t.name.slice(dot + 1) !== 'quaternion' || !/^(head_peel|teeth_ring)/.test(bone)) continue;
+      const node = findNode(this.eaterA.obj, bone);
+      if (node) tracks.push({ bone: node, interp: new THREE.QuaternionLinearInterpolant(t.times, t.values, 4, new Float32Array(4)) });
+    }
+    if (tracks.length === 0) return;
+    const q0 = tracks.map((k) => new THREE.Quaternion().fromArray(k.interp.evaluate(0) as unknown as number[]));
+    const q = new THREE.Quaternion();
+    let best = 0;
+    let bestT = 0;
+    for (let t = 0; t <= clip.duration; t += 1 / 30) {
+      let sum = 0;
+      for (let i = 0; i < tracks.length; i++) sum += q.fromArray(tracks[i].interp.evaluate(t) as unknown as number[]).angleTo(q0[i]);
+      if (sum > best) {
+        best = sum;
+        bestT = t;
+      }
+    }
+    for (const k of tracks) {
+      this.mawBones.push(k.bone);
+      this.mawOpen.push(new THREE.Quaternion().fromArray(k.interp.evaluate(bestT) as unknown as number[]));
+    }
+  }
+
   private addEater(glass: THREE.Material, seed: number): { obj: THREE.Object3D; takes: Takes } {
     const gm = this.fatherGuard;
     const e = this.addCast('model.soul_eater', [gm.x, gm.y, gm.z], 180, null, undefined, seed);
@@ -1106,6 +1248,10 @@ export default class P1Scene extends FlatScene {
       this.view.visible = false;
     });
     this.on('dialogue:line', (e) => {
+      // "Loud is good. Loud means safe.": as she says it, the long silence outside begins
+      if (e.id === 'p1_060_mother' && this.phase === 'opening') this.hush();
+      // "It's loud.": the steps start up the stairwell under the last lines (climb)
+      if (e.id === 'p1_050_youngleah' && this.phase === 'opening' && !this.climbing) this.climbing = this.climb(this.openingGen);
       if (e.id === 'p1_040_mother') {
         this.kneelToHer();
         // "Leah, baby": her eyes go to her mother's face at once, from any heading (the look-at
@@ -1141,6 +1287,18 @@ export default class P1Scene extends FlatScene {
     this.leafEdge.position.set(leaf.width / 2 + this.tune.peerGripOut, 1, -this.tune.peerGripIn);
     leaf.model.add(this.leafEdge);
     this.peerKnuckle = findNode(this.eaterA.obj, 'middle_01_l');
+    // the siege: a point on the front door's latch edge, just round onto its room face (its +z),
+    // chain high, where the fingers through the gap are kept; and where her look is drawn
+    const fdoor = this.doors.front;
+    this.frontEdge.position.set(fdoor.width / 2 - 0.035, this.tune.fingersY, 0.035);
+    fdoor.model.add(this.frontEdge);
+    fdoor.model.updateMatrixWorld(true);
+    this.frontEdge.getWorldPosition(this.frontLook.position);
+    this.frontLook.position.y = this.tune.fingersY - 0.12;
+    this.scene.add(this.frontLook);
+    this.gap.level = this.tune.gapLevel;
+    ctx.renderer.setLiftScale(this.tune.openLift);
+    ctx.renderer.exposure = this.tune.exposure;
     this.peerLook.pitchMax = THREE.MathUtils.degToRad(this.tune.peerLookUp);
     if (ctx.flags.get('p1_peer') === true) void this.resumePeer();
     else if (ctx.flags.get('p1_closet_now') === true) void this.resume();
@@ -1166,6 +1324,7 @@ export default class P1Scene extends FlatScene {
     const ctx = this.ctx;
     this.phase = 'opening';
     const gen = ++this.openingGen;
+    this.climbing = null;
     // each step stands down once the scene has gone or the opening was skipped
     const live = (ok: boolean): boolean => ok && this.alive && gen === this.openingGen;
     this.tvToMother();
@@ -1180,57 +1339,69 @@ export default class P1Scene extends FlatScene {
     void ctx.fade.to(0, this.tune.fadeIn);
     // a replay may skip the opening (seen once in this browser: flat/seen.ts)
     if (hasSeen('p1.opening')) this.skipper.start();
-    if (!live(await this.wait(this.tune.fadeIn - 0.6))) return;
+    // the siege is already at the door before anyone speaks: the landing's light round it,
+    // never steady (flat/doorGap.ts), and twice between the lines the chain is tried, softly
+    // (pressure(): the door eases in on it and back, the light in the gap flares)
+    void this.pressure(gen);
+    if (!live(await this.wait(Math.max(0, this.tune.fadeIn - 0.6)))) return;
     // the move and the look are hers (the curtained arch, the barricade and the furniture keep
     // her in the living room). The hint saying so (MOVE and LOOK only: running costs the set's
     // battery; ui.json hints.move) comes a beat after the move is hers, in the calm before
     // anything happens, and goes once she has walked about a metre and looked round (or after
     // its seconds); never over the dread (updateMoveHint)
     if (!this.motherStep && !this.handover) this.holdHer(false);
-    // a progression sequence: cut short, the beat goes on all the same (never stranded)
+    // a progression sequence: cut short, the beat goes on all the same (never stranded).
+    // "Loud means safe" starts the long silence outside (onLine: the hush)
     await ctx.dialogue.play('p1_opening');
     if (!live(true)) return;
     this.openingTalkDone = true;
     // cut short before "Leah, baby" ended: the kneel and the hand-over still happen
     this.kneelToHer();
     this.startHandover();
-    if (!live(await this.wait(this.tune.handoverToHush))) return;
-    // a long silence outside: the dread begins, and no teaching hint sits over it
-    this.dread = true;
-    if (ctx.hud.hintShown === 'move') ctx.hud.hideHint();
-    this.rain?.setVolume(0, 3.0);
-    this.sirensDown(2.2);
-    ctx.audio.setRoomTone(0.25, 2.6);
-    if (!live(await this.wait(this.tune.hushToStairwell))) return;
-    // THE SIEGE. Up the stairwell, behind the front door: slow wet steps, one by one, nearer
-    // (paths.siege_steps, each a little louder), and they stop at their door
-    const steps = this.def.paths?.siege_steps?.points ?? [];
-    for (let i = 0; i < steps.length; i++) {
-      this.siegeStep(steps[i], steps.length > 1 ? i / (steps.length - 1) : 1, i === 0);
-      if (!live(await this.wait(this.tune.siegeStepGap))) return;
-    }
-    // the landing: nothing. Whatever it is stands outside their door
+    this.hush();
+    // the climb began under the last lines ("It's loud.": dialogue:line); cut short, it starts now
+    if (!this.climbing) this.climbing = this.climb(gen);
+    if (!live(await this.climbing)) return;
+    // the landing: nothing. Whatever it is stands outside their door; he braces, facing it
     this.father.takes.play(this.hasTake('model.father', 'A_Father_Brace') ? 'A_Father_Brace' : 'A_Father_Idle', 0.5);
+    this.turnFatherTo(this.frontLook.position.x, this.frontLook.position.z, 0.6);
     if (!live(await this.wait(this.tune.siegeLanding))) return;
     // the door is tried: the handle turns, the chain bites, the barricade jolts and scrapes
     const fm = this.mark('front_try').pos;
     const tr = this.playSound('door_try', { occlusion: true });
     tr.setPosition(_v.set(fm[0], fm[1], fm[2]));
     tr.setOcclusion(this.tune.tryOcclusion, 0);
+    // her eyes go to the door (the look-at with no idle wait: a look of the player's still wins)
+    this.gazeOn = this.frontLook;
+    this.gazeHead = null;
+    this.gazeWait = Math.max(this.gazeWait, this.tune.gazeIdle + GAZE_EASE_IN);
+    this.handoverPullLeft = this.tune.tryLook;
     if (!live(await this.wait(this.tune.archGo))) return;
     // her mother goes to the arch and drags the blackout aside: the way to the closet
     this.motherToArch();
     if (!live(await this.wait(Math.max(0, this.tune.tryChain1 - this.tune.archGo)))) return;
+    // in to the chain: the door stays forced open on it, the barricade shoved, the candle on it
+    // knocked out: her father's chest set is the light by the door now, cold on the gap
+    this.frontHeldTo = this.tune.tryOpen;
     this.jolt(this.tune.frontJolt, this.tune.barricadeJolt, false);
-    if (!live(await this.wait(Math.max(0, this.tune.tryChain2 - this.tune.tryChain1)))) return;
+    this.knockCandle();
+    if (!live(await this.wait(this.tune.fingersAt))) return;
+    // and through the gap, at the chain, fingers: long, too many joints, curling round the
+    // edge onto their side of the door (eater B outside on the landing, A_SoulEater_DoorPeer's
+    // reach, its knuckles kept on the edge: posePeer's holdOn, off the floor too)
+    this.fingersThrough();
+    if (!live(await this.wait(Math.max(0, this.tune.tryChain2 - this.tune.tryChain1 - this.tune.fingersAt)))) return;
+    this.frontHeldTo = this.tune.tryOpenHard;
     this.jolt(this.tune.frontJoltHard, this.tune.barricadeJoltHard, true);
     if (!live(await this.wait(Math.max(0, this.tune.tryToFlicker - this.tune.tryChain2)))) return;
     // every screen in the flat stutters at once and the room nearly goes black (siegeDark*):
-    // the candles crushed small, the sets' light gone with them, for a breath
+    // in the dark the fingers are gone and the door falls back on the barricade
     this.flickerAll(this.tune.flicker);
     this.siegeDarkT = 0;
     this.siegeExposure = ctx.renderer.exposure;
-    if (!live(await this.wait(this.tune.flicker))) return;
+    if (!live(await this.wait(this.tune.siegeDarkIn + this.tune.siegeDarkHold * 0.5))) return;
+    this.fingersGone();
+    if (!live(await this.wait(Math.max(0, this.tune.flicker - this.tune.siegeDarkIn - this.tune.siegeDarkHold * 0.5)))) return;
     // the father turns from the door to her
     this.turnFatherToHer(this.tune.fatherTurn);
     this.father.takes.play('A_Father_Idle', 0.6);
@@ -1241,6 +1412,100 @@ export default class P1Scene extends FlatScene {
     markSeen('p1.opening');
     this.toWalk();
     ctx.save.write({ scene: this.id, spawn: 'closet_now', checkpoint: 'p1_closet_now' });
+  }
+
+  /**
+   * The siege before a word of it is spoken (the opening's first ~18 s): twice, between the
+   * lines, the chain is tried softly (a rattle; the door eases in a degree or so and back; the
+   * light in the gap flares with it), the second time her father looks round at it. Stands down
+   * once the long silence outside has begun.
+   */
+  private async pressure(gen: number): Promise<void> {
+    const live = (ok: boolean): boolean => ok && this.alive && gen === this.openingGen && !this.dread;
+    if (!live(await this.wait(this.tune.rattleAt))) return;
+    this.rattle(false);
+    if (!live(await this.wait(Math.max(0.5, this.tune.rattleAgain - this.tune.rattleAt)))) return;
+    this.rattle(true);
+  }
+
+  /**
+   * THE SIEGE. Up the stairwell, behind the front door: slow wet steps, one by one, nearer
+   * (paths.siege_steps, each a little louder), under the opening's last lines ("It's loud."
+   * starts it), and they stop at their door: the light in the gap round it dims as whatever it
+   * is comes to stand in front of it. Resolves false if the opening stood down.
+   */
+  private async climb(gen: number): Promise<boolean> {
+    const live = (ok: boolean): boolean => ok && this.alive && gen === this.openingGen;
+    if (!live(await this.wait(this.tune.hushToStairwell))) return false;
+    const steps = this.def.paths?.siege_steps?.points ?? [];
+    for (let i = 0; i < steps.length; i++) {
+      const k = steps.length > 1 ? i / (steps.length - 1) : 1;
+      this.siegeStep(steps[i], k, i === 0);
+      this.gap.stand = k * k;
+      if (!live(await this.wait(this.tune.siegeStepGap * (1 + 0.25 * k)))) return false;
+    }
+    return true;
+  }
+
+  /** A soft try of the chain: the door eased in on it and back, the chain's rattle, the gap's light flaring. */
+  private rattle(look: boolean): void {
+    this.frontKickT = 0;
+    this.frontKickDeg = this.tune.rattleDeg;
+    this.playSound('chain').setPosition(this.frontTry);
+    if (look) this.glanceAt(this.fatherGlance, this.frontLook.position);
+  }
+
+  /** "Loud means safe": the long silence outside begins (the rain drops out, the sirens sink, the room tone with them). */
+  private hush(): void {
+    if (this.dread) return;
+    this.dread = true;
+    if (this.ctx.hud.hintShown === 'move') this.ctx.hud.hideHint();
+    this.rain?.setVolume(0, 2.0);
+    this.sirensDown(1.8);
+    this.ctx.audio.setRoomTone(0.25, 2.0);
+  }
+
+  /** The try's first push knocks the candle stub on the coffee table out: his chest set keys the door from here. */
+  private knockCandle(): void {
+    if (this.candleOut) return;
+    this.candleOut = true;
+    this.snuff('barricade');
+    this.playSound('gutter', { noCaption: true }).setPosition(_v.set(this.candleDefs.barricade.pos[0], this.candleDefs.barricade.pos[1] + 0.1, this.candleDefs.barricade.pos[2]));
+    this.auxLight.color.set(FATHER_KEY);
+    this.auxLight.distance = this.tune.fatherKeyRange;
+  }
+
+  /** Eater B's fingers come round the front door's edge through the gap (fingersW eases in: updateAnimations). */
+  private fingersThrough(): void {
+    const e = this.eaterB;
+    e.obj.scale.setScalar(this.tune.fingersScale);
+    // on the landing, facing the door (-x), its left hand toward the latch side; holdOn puts its knuckles on the edge
+    e.obj.position.set(this.frontDoorAt.x + 0.9, 0, this.frontDoorAt.z + 0.1);
+    e.obj.rotation.set(0, -Math.PI / 2, 0);
+    e.obj.visible = true;
+    // from its reach (3.5 s in: the arm out, the hand at the leaf's height); held there, the root
+    // lifted with it (holdOn withY): behind the door and the wall nothing but the hand shows
+    e.takes.play('A_SoulEater_DoorPeer', 0, FINGERS_FROM, true);
+    this.fingersOn = true;
+    this.fingersW = 0;
+    this.fingersTo = 1;
+    // her eyes narrow onto them (a slow push; given back in the dark)
+    this.ctx.player.fovTarget = this.tune.fingersFov;
+    this.ctx.player.fovRate = 2.2;
+    this.playSound('leaf', { noCaption: true, volume: (this.soundAt('leaf').volume ?? 1) * 0.6 }).setPosition(this.frontTry);
+  }
+
+  /** In the dark, the fingers are gone and the door falls back shut on the barricade. */
+  private fingersGone(): void {
+    this.fingersOn = false;
+    this.fingersW = this.fingersTo = 0;
+    this.eaterB.obj.visible = false;
+    this.eaterB.obj.position.y = 0;
+    this.eaterB.obj.scale.setScalar(1);
+    this.ctx.player.fovTarget = null;
+    this.frontHeldTo = 0;
+    this.frontKickT = -1;
+    this.playSound('blow', { noCaption: true, volume: (this.soundAt('blow').volume ?? 1) * 0.7 }).setPosition(this.frontTry);
   }
 
   /**
@@ -1275,6 +1540,13 @@ export default class P1Scene extends FlatScene {
     } else this.fatherTurn = { t: 0, dur, from: this.father.obj.rotation.y, to };
   }
 
+  /** The father turns to face the world point (x, z) over `dur` s. */
+  private turnFatherTo(x: number, z: number, dur: number): void {
+    const f = this.father.obj.position;
+    const to = unwrapNear(Math.atan2(x - f.x, z - f.z), this.father.obj.rotation.y);
+    this.fatherTurn = { t: 0, dur: Math.max(0.05, dur), from: this.father.obj.rotation.y, to };
+  }
+
   /**
    * A replay skips the opening (hold Interact, HoldToSkip): like a cutscene skip, a fade to
    * black, the opening's end state while black (the set in her arms, her mother aside, the
@@ -1302,6 +1574,7 @@ export default class P1Scene extends FlatScene {
     this.mother.takes.play('A_Mother_Idle', 0);
     this.turnFatherToHer(0);
     this.father.takes.play('A_Father_Idle', 0);
+    this.dread = true;
     this.rain?.setVolume(0, 0.2);
     this.sirensDown(0.2);
     ctx.audio.setRoomTone(0.25, 0.2);
@@ -1336,14 +1609,24 @@ export default class P1Scene extends FlatScene {
     this.barricadeOff = this.barricadeTo = this.tune.barricadeJolt + this.tune.barricadeJoltHard;
     this.barricade.position.x = -this.barricadeOff;
     this.frontKickT = -1;
+    this.frontHeld = this.frontHeldTo = 0;
     this.setDoor(this.doors.front, this.frontRest);
+    this.fingersOn = false;
+    this.fingersW = this.fingersTo = 0;
+    this.eaterB.obj.visible = false;
+    this.eaterB.obj.position.y = 0;
+    this.eaterB.obj.scale.setScalar(1);
+    this.ctx.player.fovTarget = null;
+    this.gap.stand = 1;
+    this.gap.openDeg = 0;
+    this.knockCandle();
     this.siegeDarkT = -1;
     this.roomK = 1;
     this.candleDim = 1;
     if (this.siegeExposure > 0) this.ctx.renderer.exposure = this.siegeExposure;
     this.siegeExposure = -1;
     for (let i = 0; i < this.roomAmbients.length; i++) this.roomAmbients[i].intensity = this.roomAmbientBase[i];
-    this.ctx.renderer.setLiftScale(1);
+    this.ctx.renderer.setLiftScale(this.tune.openLift);
   }
 
   private toWalk(): void {
@@ -1577,6 +1860,9 @@ export default class P1Scene extends FlatScene {
         this.mother.takes.play('A_Mother_Idle', 1.0);
         this.motherLeave = 0;
       });
+    } else if (name === 'p1.mother_blink') {
+      // the line said, she shuts her eyes a moment on it (the close-up's held beat)
+      this.motherLids?.blink();
     } else if (name === 'p1.hold_still') {
       void this.holdStill();
     } else if (name === 'p1.after_setup') {
@@ -1789,6 +2075,10 @@ export default class P1Scene extends FlatScene {
     this.setWarpSfx?.stop(fade);
     this.rollSfx?.stop(fade);
     this.rollSfx = null;
+    this.peerBreath?.stop(fade);
+    this.peerBreath = null;
+    this.mawT = -1;
+    this.ctx.renderer.setStatic('p1.glimpse', 0);
     this.ctx.renderer.setStatic('p1.flare', 0);
     this.ctx.renderer.setStatic('p1.roll', 0);
     this.flare = -1;
@@ -1895,11 +2185,15 @@ export default class P1Scene extends FlatScene {
         this.peerGrip = false;
         this.peerBack = null;
         this.humOn(this.eaterAChest, 2.0, this.tune.peerHum);
+        // and its breath, close: slow, wet, through the gap
+        this.peerBreath?.stop(0.1);
+        this.peerBreath = this.playSound('peer_breath', { volume: 0 });
+        this.peerBreath.setVolume(this.soundAt('peer_breath').volume ?? 1, 2.5);
         // its own pale light, faint, on its front (the aux light rides at its chest)
         this.auxLight.color.set('#b4cadc');
         this.auxLight.distance = this.tune.rimRange;
         this.rim = 0;
-        this.rimTo = this.tune.rimLight * this.tune.glimpse;
+        this.rimTo = this.tune.rimLight * this.tune.glimpse * this.tune.peerRim;
         this.rimOnEater = true;
         // her set's spill through the gap, low: it lights the thing from under
         this.crtLight.position.set(this.crackSpill.x, this.tune.peerSpillY, this.crackSpill.z);
@@ -1928,6 +2222,13 @@ export default class P1Scene extends FlatScene {
         this.eaterHum?.setVolume(this.tune.peerHum * 1.25, dur);
         this.pullTo(CRACK_LOOK.yaw, this.tune.peerHeadPitch, dur + 1.5);
         break;
+      case 'glimpse':
+        // its head at the gap, her set surges (a tear of static, its light up its face), and for a
+        // moment the seam of the head splits: the petals part, the rings inside. Then shut. No sting
+        this.mawT = 0;
+        this.mawDur = Math.max(0.1, dur);
+        this.peerBreath?.setVolume((this.soundAt('peer_breath').volume ?? 1) * 1.6, 0.15);
+        break;
       case 'tilt':
         // it holds there, and tilts its head
         this.eaterA.takes.play('A_SoulEater_DoorTilt', 0.9, 0, true);
@@ -1953,6 +2254,8 @@ export default class P1Scene extends FlatScene {
       }
       case 'back':
         this.peerBack = { t: 0, dur: Math.max(0.2, dur), from: this.eaterA.obj.position.clone(), to: this.peerAway.clone() };
+        this.peerBreath?.stop(dur);
+        this.peerBreath = null;
         this.eaterHum?.setVolume(this.tune.peerHum * 0.5, dur);
         break;
       case 'step_away_1':
@@ -2181,6 +2484,19 @@ export default class P1Scene extends FlatScene {
     this.rollK += (this.rollTo - this.rollK) * (1 - Math.exp(-2.2 * dt));
     this.loudK += (this.loudTo - this.loudK) * (1 - Math.exp(-(this.loudTo > this.loudK ? 3 : 1.2) * dt));
     ctx.renderer.setStatic('p1.roll', this.rollK * (calm ? 0.02 : 0.07));
+    if (this.mawT >= 0) {
+      this.mawT += dt;
+      const up = 0.1;
+      const down = 0.3;
+      const t = this.mawT;
+      this.mawK = t < up ? t / up : t < up + this.mawDur ? 1 : Math.max(0, 1 - (t - up - this.mawDur) / down);
+      if (t > up + this.mawDur + down) this.mawT = -1;
+      ctx.renderer.setStatic('p1.glimpse', this.mawK * (calm ? this.tune.glimpseStatic / 3 : this.tune.glimpseStatic));
+    } else if (this.mawK > 0) {
+      this.mawK = 0;
+      ctx.renderer.setStatic('p1.glimpse', 0);
+    }
+    if (this.peerBreath && this.eaterAHead) this.peerBreath.setPosition(this.eaterAHead.getWorldPosition(_v));
     if (this.phase === 'peerFail') this.peerGlow = Math.max(0, this.peerGlow - dt / Math.max(0.1, this.tune.peerFailGlow));
   }
 
@@ -2190,7 +2506,7 @@ export default class P1Scene extends FlatScene {
     const rate = this.tune.peerRollRate * (calm ? 0.5 : 1);
     const depth = this.tune.peerRoll * (calm ? 0.5 : 1);
     const band = 0.5 + 0.5 * Math.sin(t * Math.PI * 2 * rate);
-    return (1 - depth * this.rollK * band * band) * (1 + (this.tune.peerLoudKey - 1) * this.loudK);
+    return (1 - depth * this.rollK * band * band) * (1 + (this.tune.peerLoudKey - 1) * this.loudK) * (1 + this.tune.glimpseLight * this.mawK);
   }
 
   /** The last beat: the ending's two shots (cutscenes.json p1_after), then the black. */
@@ -2680,6 +2996,12 @@ export default class P1Scene extends FlatScene {
     pp.z = this.nudgeBase.z + this.nudge.z;
   }
 
+  /** A parent's held glance at a world point (the door), in the opening only. */
+  private glanceAt(g: Glance | null, at: THREE.Vector3): void {
+    if (!g || this.phase !== 'opening') return;
+    g.start(at.x, at.y, at.z);
+  }
+
   /** A parent's held glance at Leah's face (flat/glance.ts), in the opening only. */
   private glanceAtHer(g: Glance | null): void {
     if (!g || this.phase !== 'opening') return;
@@ -2690,11 +3012,42 @@ export default class P1Scene extends FlatScene {
 
   updateAnimations(dt: number): void {
     super.updateAnimations(dt);
+    this.motherLids?.apply(dt);
+    // the closet: her mother kneeling at the doors, close to the lens: a held, shaking breath
+    // through her chest and a tremble in her neck she cannot keep down (over the take)
+    if (this.phase === 'closet' && this.motherChest && this.motherNeck) {
+      const t = this.time;
+      const calm = this.ctx.settings.get('reduceFlashing');
+      this.motherChest.rotateX(0.022 * Math.sin(t * Math.PI * 2 * this.tune.motherBreathHz) + 0.004 * Math.sin(t * 37));
+      this.motherNeck.rotateZ((calm ? 0.5 : 1) * this.tune.motherTremble * (Math.sin(t * 53) * 0.6 + Math.sin(t * 31 + 1.3) * 0.4));
+      this.motherNeck.rotateX((calm ? 0.5 : 1) * this.tune.motherTremble * 0.7 * Math.sin(t * 43 + 0.4));
+    }
     // over the takes: a parent's glance turns the posed head
     this.fatherGlance?.apply(dt);
     this.motherGlance?.apply(dt);
     if (this.phase === 'hold' || this.phase === 'end' || this.phase === 'peerFail') this.poseTaking();
     if (this.peerOn) this.posePeer(dt);
+    // the glimpse: over the take, the seam of its head splits and the rings show, for a moment
+    if (this.mawK > 0.001) for (let i = 0; i < this.mawBones.length; i++) this.mawBones[i].quaternion.slerp(this.mawOpen[i], this.mawK);
+    if (this.fingersOn) this.poseFingers(dt);
+  }
+
+  /**
+   * The fingers round the front door's edge (the siege's try), after the take is sampled: eater B
+   * stands on the landing where fingersThrough put it, and is shifted (off the floor too: only its
+   * hand is in sight, through the gap) so its knuckles sit on the latch edge's room face
+   * (frontEdge), the grip easing in over tuning fingersIn. Allocation-free.
+   */
+  private poseFingers(dt: number): void {
+    if (!this.eaterBKnuckle) return;
+    this.fingersW += (this.fingersTo - this.fingersW) * Math.min(1, dt / Math.max(0.05, this.tune.fingersIn) * 3);
+    const e = this.eaterB.obj;
+    e.position.set(this.frontDoorAt.x + 0.9, 0, this.frontDoorAt.z + 0.1);
+    e.updateMatrixWorld(true);
+    this.doors.front.pivot.updateMatrixWorld(true);
+    // eased from a hand's width outside the gap to the edge: they come through it
+    holdOn(e, this.eaterBKnuckle, this.frontEdge, 1, true);
+    e.position.x += (1 - this.fingersW) * 0.16;
   }
 
   /** The opening's look-at turns to `obj` (a cast member: its head bone, else its body at 1.55 m). */
@@ -2713,14 +3066,17 @@ export default class P1Scene extends FlatScene {
     const o = this.gazeOn;
     if (!o) return;
     o.updateMatrixWorld(true);
+    // a face is looked at a little below it (gazeLift: the subtitles clear); the door's gap, square on
+    const door = o === this.frontLook;
     if (this.gazeHead) this.gazeHead.getWorldPosition(_to);
+    else if (door) _to.copy(o.position);
     else _to.set(o.position.x, 1.55, o.position.z);
-    _to.y += GAZE_FACE_UP;
+    if (!door) _to.y += GAZE_FACE_UP;
     p.camera.getWorldPosition(_v);
     const dx = _to.x - _v.x;
     const dz = _to.z - _v.z;
     const yaw = unwrapNear(Math.atan2(-dx, -dz), p.yaw);
-    const pitch = Math.atan2(_to.y - _v.y, Math.hypot(dx, dz)) - THREE.MathUtils.degToRad(this.tune.gazeLift);
+    const pitch = Math.atan2(_to.y - _v.y, Math.hypot(dx, dz)) - (door ? 0 : THREE.MathUtils.degToRad(this.tune.gazeLift));
     p.yaw += (yaw - p.yaw) * k;
     p.pitch += (pitch - p.pitch) * k;
     this.gazeYaw = p.yaw;
@@ -3034,7 +3390,21 @@ export default class P1Scene extends FlatScene {
     // the candles' light gutters with their flames
     const gut = 0.86 + (calm ? 0.25 : 1) * (0.08 * Math.sin(t * 9.3) * Math.sin(t * 3.7) + (calm ? 0 : 0.06 * Math.sin(t * 23.1)));
     // the opening: the barricade candle (it gutters, it does not flicker with the screens)
-    if (this.phase === 'opening' || this.phase === 'walk') this.auxLight.intensity = (this.phase === 'opening' ? this.auxPower * gut : 1.0) * this.roomK;
+    if (this.phase === 'opening' && this.candleOut) {
+      // the candle out, his chest set is the light by the door: cold, flickering with the screens, at his chest toward the door
+      const f = this.father.obj;
+      this.auxLight.intensity = this.tune.fatherKey * fk * (0.85 + 0.6 * (k - 0.82)) * this.roomK;
+      this.auxLight.position.set(f.position.x + Math.sin(f.rotation.y) * 0.45, 1.3, f.position.z + Math.cos(f.rotation.y) * 0.45);
+      // braced at the door, he holds his chest up to the gap: its light on the fingers round the edge
+      if (this.fingersOn) {
+        this.frontEdge.getWorldPosition(_v);
+        const w = this.fingersW;
+        const ap = this.auxLight.position;
+        ap.x += (_v.x - 0.4 - ap.x) * w;
+        ap.y += (_v.y - 0.1 - ap.y) * w;
+        ap.z += (_v.z - 0.25 - ap.z) * w;
+      }
+    } else if (this.phase === 'opening' || this.phase === 'walk') this.auxLight.intensity = (this.phase === 'opening' ? this.auxPower * gut : 1.0) * this.roomK;
     // the taking: the roots, the screens, his chest set's light and then the spill through the crack
     if (taking) this.updateTaking(dt, t, calm, fk, k, b * fk * held * pk * (0.85 + 0.6 * (k - 0.82)) + glow);
     // the candle in her parents' room is seen through their door: it goes as the door slams
@@ -3058,17 +3428,26 @@ export default class P1Scene extends FlatScene {
    * but the gutter queue's entries (once each).
    */
   private updateSiege(dt: number, ctx: GameContext, calm: boolean): void {
+    // the door forced in and held on its chain (frontHeld: eased, fast in, slower back), and a kick on top
+    if (this.frontHeld !== this.frontHeldTo) {
+      this.frontHeld += (this.frontHeldTo - this.frontHeld) * (1 - Math.exp(-(this.frontHeldTo > this.frontHeld ? 30 : 9) * dt));
+      if (Math.abs(this.frontHeldTo - this.frontHeld) < 0.01) this.frontHeld = this.frontHeldTo;
+    }
+    let kick = 0;
     if (this.frontKickT >= 0) {
       this.frontKickT += dt;
       const u = this.frontKickT;
       // in hard against the chain, then back and a rattle on it
       const k = u < 0.07 ? u / 0.07 : Math.exp(-(u - 0.07) * 7) * Math.cos((u - 0.07) * 26);
-      this.setDoor(this.doors.front, this.frontRest + this.frontKickDeg * Math.max(-0.15, k));
-      if (u > 0.9) {
-        this.frontKickT = -1;
-        this.setDoor(this.doors.front, this.frontRest);
-      }
+      kick = this.frontKickDeg * Math.max(-0.15, k);
+      if (u > 0.9) this.frontKickT = -1;
     }
+    // with the fingers on its edge the slab shudders against the chain
+    const sh = this.fingersOn && !calm ? 0.35 * Math.sin(this.time * 41) * this.fingersW : 0;
+    const deg = this.frontRest + this.frontHeld + kick + sh;
+    if (deg !== this.doors.front.deg) this.setDoor(this.doors.front, deg);
+    this.gap.openDeg = this.doors.front.deg - this.frontRest;
+    this.gap.update(dt, this.time, calm);
     if (this.barricadeOff !== this.barricadeTo) {
       this.barricadeOff += (this.barricadeTo - this.barricadeOff) * (1 - Math.exp(-22 * dt));
       if (Math.abs(this.barricadeTo - this.barricadeOff) < 1e-4) this.barricadeOff = this.barricadeTo;
@@ -3096,7 +3475,7 @@ export default class P1Scene extends FlatScene {
         if (this.siegeDarkT < 0) this.siegeExposure = -1;
       }
       for (let i = 0; i < this.roomAmbients.length; i++) this.roomAmbients[i].intensity = this.roomAmbientBase[i] * (0.3 + 0.7 * k);
-      ctx.renderer.setLiftScale(0.3 + 0.7 * k);
+      ctx.renderer.setLiftScale(this.tune.openLift * (0.3 + 0.7 * k));
     }
     if (this.phase === 'walk') {
       if (this.blowIn >= 0) {

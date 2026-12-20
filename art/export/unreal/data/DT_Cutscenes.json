@@ -10,7 +10,7 @@
   },
   {
     "Name": "p1_closet",
-    "Duration": 11,
+    "Duration": 9.4,
     "LockInput": true,
     "Skippable": true,
     "Actors": [

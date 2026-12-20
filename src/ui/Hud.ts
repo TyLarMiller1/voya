@@ -869,11 +869,15 @@ export class Hud {
   setSkipHint(key: string | null, progress = 0): void {
     if (key === null) {
       this.skipEl.classList.remove('show');
+      this.root.classList.remove('skip-on');
       return;
     }
     if (this.skipKey.textContent !== key) this.skipKey.textContent = key;
     this.skipBar.style.transform = `scaleX(${Math.max(0, Math.min(1, progress))})`;
     this.skipEl.classList.add('show');
+    // out of a cutscene (P.1's taking: HOLD TO SKIP while "Hold still." is up) the objective
+    // column steps down under it, so the two never sit on each other (hud.css .skip-on)
+    this.root.classList.add('skip-on');
   }
 
   /**

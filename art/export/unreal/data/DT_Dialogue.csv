@@ -7,11 +7,11 @@ test_050_peter,test_call,0,line,peter,PETER,Leah? It's me. Just testing the line
 test_060_leah,test_call,1,line,leah,LEAH,There's one of them down here. In the corridor.,,live,S_test_060_leah,,0,0,1,,,,0,,,0
 test_070_peter,test_call,2,line,peter,PETER,Then don't look at it. Come back up.,,live,S_test_070_peter,,0.6,0,1,,,,0,,,0
 p1_010_father,p1_opening,0,line,father,FATHER,Lights off. Every one of them.,,live,S_p1_010_father,,0,0,1,,,,0,,,0
-p1_020_mother,p1_opening,1,line,mother,MOTHER,They're saying on the radio it works. The noise. They don't like the noise.,,live,S_p1_020_mother,,0.9,0,1,,,,0,,,0
-p1_030_father,p1_opening,2,line,father,FATHER,"""They're saying."" Who's they?",,live,S_p1_030_father,,0.6,0,1,,,,0,,,0
-p1_040_mother,p1_opening,3,line,mother,MOTHER,"Leah, baby. Hold this against you. Like a teddy bear. Don't let it turn off, okay?",handing Leah the small TV,live,S_p1_040_mother,,1.4,0,1,,,,0,,,0
-p1_050_youngleah,p1_opening,4,line,youngleah,YOUNG LEAH,It's loud.,,live,S_p1_050_youngleah,,0.9,0,1,,,,0,,,0
-p1_060_mother,p1_opening,5,line,mother,MOTHER,Loud is good. Loud means safe.,,live,S_p1_060_mother,,0.7,0,1,,,,0,,,0
+p1_020_mother,p1_opening,1,line,mother,MOTHER,They're saying on the radio it works. The noise. They don't like the noise.,,live,S_p1_020_mother,,0.45,0,1,,,,0,,,0
+p1_030_father,p1_opening,2,line,father,FATHER,"""They're saying."" Who's they?",,live,S_p1_030_father,,0.35,0,1,,,,0,,,0
+p1_040_mother,p1_opening,3,line,mother,MOTHER,"Leah, baby. Hold this against you. Like a teddy bear. Don't let it turn off, okay?",handing Leah the small TV,live,S_p1_040_mother,,0.5,0,1,,,,0,,,0
+p1_050_youngleah,p1_opening,4,line,youngleah,YOUNG LEAH,It's loud.,,live,S_p1_050_youngleah,,0.5,0,1,,,,0,,,0
+p1_060_mother,p1_opening,5,line,mother,MOTHER,Loud is good. Loud means safe.,,live,S_p1_060_mother,,0.4,0,1,,,,0,,,0
 p1_070_father,p1_closet_now,0,line,father,FATHER,Closet. Now.,,live,S_p1_070_father,,0,0,1,,,,0,,,0
 p1_080_mother,p1_closet_lines,0,line,mother,MOTHER,"Whatever you hear, you stay. You keep it on. I love you. I love you so much.",,live,S_p1_080_mother,,0,0,1,,,,0,,,0
 p2_010_okoye,p2_lines,0,line,okoye,MR. OKOYE,"Hey. Hey, little one. You're okay. The sun's up.",,live,S_p2_010_okoye,,0,0,1,,,,0,,,0

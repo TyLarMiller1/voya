@@ -36,6 +36,8 @@ import { addPulse, addTick, Biquad, Drift, fadeEnds, levelSoft, ModeBank, OnePol
  *  - doorBlow: a blow on the front door: the slab's boom, the chain rattling on its keeper,
  *    the barricade knocking behind it. 1.5 s.
  *  - candleGutter: a candle going out by itself: the flame fluttering, a soft puff. 0.8 s.
+ *  - chainRattle: the front door shaken against its chain from outside, quietly, between the
+ *    lines: the slab knocking in its frame, the chain's links clinking on the keeper. 1.6 s.
  *
  * Unreal: the rendered WAVs (`npm run audio:placeholders`) are the SoundWave sources.
  */
@@ -57,6 +59,7 @@ export const TAKING_LEVELS = {
   barricadeScrape: [-17, 'M', -6],
   doorBlow: [-13, 'M', -4],
   candleGutter: [-33, 'M', -16],
+  chainRattle: [-21, 'M', -8],
 } as const satisfies Record<string, TakingLevel>;
 
 export type TakingName = keyof typeof TAKING_LEVELS;
@@ -67,7 +70,7 @@ export const BREATH_LOOP_SEC = 8.7;
 
 const SEEDS: Record<TakingName, number> = {
   motherScream: 0x1801, fatherCry: 0x1802, struggle: 0x1803, nails: 0x1804, dragBody: 0x1805, doorSlam: 0x1806, bodyFall: 0x1807, hushBreath: 0x1808,
-  wetStep: 0x1809, doorTry: 0x180a, barricadeScrape: 0x180b, doorBlow: 0x180c, candleGutter: 0x180d,
+  wetStep: 0x1809, doorTry: 0x180a, barricadeScrape: 0x180b, doorBlow: 0x180c, candleGutter: 0x180d, chainRattle: 0x180e,
 };
 
 /** Render a taking synth by name (mono, `sr` Hz), or null for a name that is not one. */
@@ -449,4 +452,26 @@ const candleGutter: Render = (sr, r) => {
   return fadeEnds(out, sr, 0.002, 0.1) as Float32Array<ArrayBuffer>;
 };
 
-const RENDER: Record<TakingName, Render> = { motherScream, fatherCry, struggle, nails, dragBody, doorSlam, bodyFall, hushBreath, wetStep, doorTry, barricadeScrape, doorBlow, candleGutter };
+const chainRattle: Render = (sr, r) => {
+  const N = len(sr, 1.6);
+  const out = new Float32Array(N);
+  // three or four shakes: each knocks the slab in its frame and throws the chain
+  const knockAt: [number, number][] = [];
+  const chainExc = new Float32Array(N);
+  const slabExc = new Float32Array(N);
+  let t = 0.03;
+  for (let k = 0; k < 4; k++) {
+    const a = k === 1 ? 1.0 : 0.55 + 0.3 * r();
+    knockAt.push([t, a]);
+    addPulse(slabExc, sr, t, 0.008, a);
+    chainClank(chainExc, sr, r, t + 0.004, 0.7 * a, 0.22 + 0.1 * r());
+    t += 0.17 + 0.12 * r();
+  }
+  const frame = boardHits(sr, r, N, knockAt);
+  const slab = new ModeBank([[74, 0.09, 1], [131, 0.06, 0.6], [260, 0.03, 0.3]], sr);
+  const chain = new ModeBank([[1850, 0.05, 1], [2700, 0.04, 0.7], [4300, 0.025, 0.5], [6100, 0.012, 0.3]], sr);
+  for (let i = 0; i < N; i++) out[i] = frame[i] * 0.45 + slab.run(slabExc[i]) * 0.9 + chain.run(chainExc[i]) * 0.55;
+  return fadeEnds(out, sr, 0.001, 0.3) as Float32Array<ArrayBuffer>;
+};
+
+const RENDER: Record<TakingName, Render> = { motherScream, fatherCry, struggle, nails, dragBody, doorSlam, bodyFall, hushBreath, wetStep, doorTry, barricadeScrape, doorBlow, candleGutter, chainRattle };

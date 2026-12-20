@@ -4,7 +4,23 @@ test_room__rainLevel,test_room,rainLevel,0.04,ratio,"the distant rain loop (volu
 test_room__tvStaticLevel,test_room,tvStaticLevel,0.035,ratio,the TV's static loop (volume): it sets the room's 2-7 kHz floor the figure's static climbs out of
 test_room__cineStaticDb,test_room,cineStaticDb,-9,dB,the figure's static under the score while a cutscene plays
 test_room__cineStaticGlide,test_room,cineStaticGlide,0.8,s,how long the figure's static takes to settle under (and come back from) a cutscene
-p1__fadeIn,p1,fadeIn,3.2,s,the opening comes out of black
+p1__fadeIn,p1,fadeIn,1.6,s,the opening comes out of black (fast: the siege is already at the door)
+p1__exposure,p1,exposure,1.1,ratio,the picture's exposure in P.1 (the renderer's default 1.7): candle pools against near-black
+p1__openLift,p1,openLift,0.35,ratio,the opening: the renderer's sky lift x this (candle pools against near-black; the parents' screens the only cool light)
+p1__gapLevel,p1,gapLevel,0.9,ratio,"the landing's light round the front door (flat/doorGap.ts), its opacity"
+p1__rattleAt,p1,rattleAt,2.7,s,"the opening: the chain tried softly from outside this long after the picture starts coming up (sounds.chain; after ""Lights off."")"
+p1__rattleAgain,p1,rattleAgain,8.9,s,...and again (her father looks round at it)
+p1__rattleDeg,p1,rattleDeg,1.4,deg,a rattle eases the front door in this far and back
+p1__tryOpen,p1,tryOpen,5,deg,the try: the door held open on its chain this far after the first push (the gap the fingers come through)
+p1__tryOpenHard,p1,tryOpenHard,8.5,deg,...and after the second
+p1__fingersAt,p1,fingersAt,0.35,s,the fingers come round the door's edge this long after the first push
+p1__fingersIn,p1,fingersIn,0.7,s,...curling in over about this long
+p1__fingersY,p1,fingersY,150,cm,their height on the door's edge (at the chain)
+p1__fingersFov,p1,fingersFov,36,deg,"...and her view narrows onto them (player.fovTarget, eased; given back when they are gone)"
+p1__fingersScale,p1,fingersScale,1.35,ratio,"...the thing on the landing this much over its model's size (only its hand shows: long, too many joints)"
+p1__fatherKey,p1,fatherKey,2.2,ratio,"once the barricade candle is knocked out, the father's chest set keys the door (light aux, x this)"
+p1__fatherKeyRange,p1,fatherKeyRange,260,cm,...its reach
+p1__tryLook,p1,tryLook,3,s,the try pulls her look to the door's gap for this long (a look of the player's still wins)
 p1__gazeLift,p1,gazeLift,18,deg,"the opening's look rests this far below a speaker's face (the face in the frame's upper half, the candle on the table still in the lower frame); the picture comes up on her mother's face"
 p1__gazeRate,p1,gazeRate,1.1,Hz,the opening's soft look-at: how fast her eyes drift to whoever speaks (1 - exp(-rate dt) a frame)
 p1__gazeIdle,p1,gazeIdle,1.6,s,the look-at waits this long after the player last looked or moved: the player always overrides it
@@ -30,11 +46,11 @@ p1__rise,p1,rise,1.6,s,her mother rises after the hand-over
 p1__asideAt,p1,asideAt,1.6,s,after the set leaves her hands her mother steps aside (mark mother_aside)
 p1__asideDur,p1,asideDur,1.8,s,the step aside
 p1__handoverToHush,p1,handoverToHush,1.2,s,from the hand-over to the long silence outside (rain and siren drop out)
-p1__hushToStairwell,p1,hushToStairwell,3.6,s,the silence before the wet steps on the stairwell
-p1__siegeStepGap,p1,siegeStepGap,1.3,s,"the siege: one wet step on the stairwell every this many seconds (one per point of paths.siege_steps), slowing a little toward the top"
+p1__hushToStairwell,p1,hushToStairwell,0.4,s,"from ""It's loud."" to the first wet step on the stairwell (the climb runs under the last lines)"
+p1__siegeStepGap,p1,siegeStepGap,0.75,s,"the siege: one wet step on the stairwell every this many seconds (one per point of paths.siege_steps), slowing a little toward the top"
 p1__siegeFar,p1,siegeFar,0.45,ratio,the first step's share of sounds.siege_step volume (it climbs to the whole of it at the landing)
 p1__siegeOcclusion,p1,siegeOcclusion,0.5,ratio,"the steps behind the front door, occluded this much"
-p1__siegeLanding,p1,siegeLanding,1.9,s,"after the last step on their landing: nothing, this long, then the door is tried"
+p1__siegeLanding,p1,siegeLanding,0.6,s,"after the last step on their landing: nothing, this long, then the door is tried"
 p1__tryOcclusion,p1,tryOcclusion,0.2,ratio,"the door tried (sounds.door_try), occluded this much (the handle is on her side of the door)"
 p1__tryChain1,p1,tryChain1,1.15,s,the try: the door pushed to the chain this far into sfx.p1.door_try (its first clank)
 p1__tryChain2,p1,tryChain2,2.3,s,"...and again, harder (its second clank)"
@@ -42,7 +58,7 @@ p1__frontJolt,p1,frontJolt,2.2,deg,the front door opened against its chain on th
 p1__frontJoltHard,p1,frontJoltHard,3.6,deg,"...and on the second, and on a blow in the run"
 p1__barricadeJolt,p1,barricadeJolt,2,cm,"the barricade (bookcase, mattress, tallboy) knocked in toward the room on the first push"
 p1__barricadeJoltHard,p1,barricadeJoltHard,4,cm,...on the second (it scrapes: sounds.scrape)
-p1__tryToFlicker,p1,tryToFlicker,3.1,s,from the try to every TV flickering at once and the room going almost black
+p1__tryToFlicker,p1,tryToFlicker,2.8,s,from the try to every TV flickering at once and the room going almost black
 p1__siegeDark,p1,siegeDark,0.06,ratio,"the room at its darkest under the flicker: every light, the fill and the sky lift x this"
 p1__siegeDarkIn,p1,siegeDarkIn,0.12,s,the dark comes in (REDUCE FLASHING: x4)
 p1__siegeDarkHold,p1,siegeDarkHold,0.75,s,held
@@ -65,6 +81,11 @@ p1__peerRustle,p1,peerRustle,0.6,s,a push while she must hold still: her pyjamas
 p1__peerRoll,p1,peerRoll,0.8,ratio,"its picture rolls near the thing: the deepest dip of the rolling bar (screen, light, hiss)"
 p1__peerRollRate,p1,peerRollRate,1.3,Hz,...the bar rolls through this often
 p1__peerLoud,p1,peerLoud,3,ratio,"held still, the set comes back loud: its hiss x this"
+p1__motherBreathHz,p1,motherBreathHz,0.55,Hz,"the closet: her mother's held, shaking breath (through her chest, over the take) while she kneels at the doors"
+p1__motherTremble,p1,motherTremble,0.006,ratio,...and the tremble in her neck (radians of turn; half under REDUCE FLASHING)
+p1__peerRim,p1,peerRim,0.4,ratio,"the climax: its own faint light on its front at the doors, x this of the taking's (fragments: the body near black, the fingers and the head in her set's light)"
+p1__glimpseLight,p1,glimpseLight,1.4,ratio,"the glimpse (peer beat glimpse): her set surges, its light x (1 + this) at the open, up the thing's face"
+p1__glimpseStatic,p1,glimpseStatic,0.12,ratio,...and a tear of static over the picture (a third under REDUCE FLASHING)
 p1__peerLoudKey,p1,peerLoudKey,1.8,ratio,...and its light x this
 p1__peerOpenDeg,p1,peerOpenDeg,55,deg,the fingers ease the left leaf open to this (from crackDeg)
 p1__peerGripOut,p1,peerGripOut,-3,cm,"the knuckles held this far past the leaf's free edge (negative: in from it, so the long fingers lie over the lit inner face)..."
@@ -72,7 +93,7 @@ p1__peerGripIn,p1,peerGripIn,3,cm,...and this far in front of its inner face (th
 p1__peerLookUp,p1,peerLookUp,34,deg,the climax: she may look this far up (the fingers are over her eye line)
 p1__peerFingerPitch,p1,peerFingerPitch,21,deg,a look left alone is drawn up to the fingers as they curl round the leaf
 p1__peerHeadPitch,p1,peerHeadPitch,6,deg,...and down to the head at the gap
-p1__peerSpill,p1,peerSpill,1.25,ratio,her set's spill through the crack at the climax (on its face from below): x its power
+p1__peerSpill,p1,peerSpill,0.95,ratio,her set's spill through the crack at the climax (on its face from below): x its power
 p1__peerSpillY,p1,peerSpillY,42,cm,...from this height
 p1__peerHum,p1,peerHum,0.42,ratio,its hum at the doors (sounds.eater_hum volume)
 p1__peerHumMoved,p1,peerHumMoved,0.35,ratio,...louder by this much as her set fails
@@ -83,10 +104,10 @@ p1__peerFailGlow,p1,peerFailGlow,1.4,s,"...in the screen's afterglow, fading ove
 p1__peerFailLean,p1,peerFailLean,32,cm,...as it leans in this far
 p1__peerRestoreFade,p1,peerRestoreFade,1.8,s,the closet checkpoint (p1_peer): the picture comes up over this
 p1__flicker,p1,flicker,0.9,s,the stairwell beat's flicker
-p1__fatherTurn,p1,fatherTurn,0.8,s,the father turns from the door to her
-p1__turnToLine,p1,turnToLine,0.5,s,"his turn to ""Closet. Now."""
+p1__fatherTurn,p1,fatherTurn,0.6,s,the father turns from the door to her
+p1__turnToLine,p1,turnToLine,0.3,s,"his turn to ""Closet. Now."""
 p1__lineToWalk,p1,lineToWalk,0.6,s,"the line's start to the walk (objective, checkpoint)"
-p1__archGo,p1,archGo,0.9,s,after the door is tried her mother runs for the arch curtain (the way to the closet)
+p1__archGo,p1,archGo,0.7,s,after the door is tried her mother runs for the arch curtain (the way to the closet)
 p1__archWalk,p1,archWalk,1.5,s,her walk to mark mother_arch
 p1__archDraw,p1,archDraw,0.9,s,she drags the curtain aside to the jamb
 p1__archSweep,p1,archSweep,1.2,ratio,the curtain's cloth sweep (sfx.brush.fabric volume)
@@ -110,7 +131,7 @@ p1__holdAmbient,p1,holdAmbient,0.25,ratio,"the hold: the room's ambient x this (
 p1__holdLift,p1,holdLift,0.5,ratio,"the hold: the renderer's sky lift x this, with the ambient (Phase 8: at its whole strength the fill lit the leaves' inner faces brighter than the strip of hall between them)"
 p1__rimWarm,p1,rimWarm,0.26,ratio,the hold: the warm rim of hall candlelight on each crack lip (opacity; 18 % of it once her parents' door has slammed on the candle)
 p1__lickCold,p1,lickCold,0.12,ratio,"the hold: her set's static licking up each leaf's inner edge (opacity, x the set's flicker)"
-p1__backlightPower,p1,backlightPower,2.8,ratio,"the hold: the candle in her parents' room, the light the thing is seen against (the table light moved to mark hold_backlight)"
+p1__backlightPower,p1,backlightPower,3.6,ratio,"the hold: the candle in her parents' room, the light the thing is seen against (the table light moved to mark hold_backlight)"
 p1__backlightRange,p1,backlightRange,500,cm,its reach
 p1__guardLight,p1,guardLight,1.05,ratio,the hold: his chest set's cold light on the hall walls
 p1__guardRange,p1,guardRange,300,cm,its reach
@@ -135,9 +156,9 @@ p1__barricadeShake,p1,barricadeShake,0.5,s,the examine p1_barricade: the upturne
 p1__handoverPull,p1,handoverPull,2.4,s,"on 'Leah, baby' her eyes are drawn to her mother's face (the soft look-at with no idle wait) for this long, from any heading; a look of the player's takes it back (ART r8 #6)"
 p1__crackPullRate,p1,crackPullRate,0.9,Hz,"the hold: while the thing rises, takes him, and through her mother's last look, a look left alone eases back to the crack at this rate (1 - exp(-rate dt) a frame); any look of the player's ends it"
 p1__crackPullPitch,p1,crackPullPitch,2,deg,the pitch that pull rests at (a hair up: the father's screen and the hall behind him mid-frame)
-p1__fillR,p1,fillR,0.006,ratio,"the night's bounce floor in the flat (linear red at full height, before the candles' bake; FlatScene.prelight): bruise blue, near black, so past a candle's ~2 m the room falls to blue-black"
-p1__fillG,p1,fillG,0.009,ratio,its green
-p1__fillB,p1,fillB,0.016,ratio,its blue
+p1__fillR,p1,fillR,0.0035,ratio,"the night's bounce floor in the flat (linear red at full height, before the candles' bake; FlatScene.prelight): bruise blue, near black, so past a candle's ~2 m the room falls to blue-black"
+p1__fillG,p1,fillG,0.0052,ratio,its green
+p1__fillB,p1,fillB,0.0105,ratio,its blue
 p1__glanceIn,p1,glanceIn,0.45,s,the opening: a parent turns their head to Leah when she turns the CRT up (her mother) or pushes the barricade (her father): turning in (flat/glance.ts; FEEL r10 #8)
 p1__glanceHold,p1,glanceHold,1.8,s,the glance held on her
 p1__glanceOut,p1,glanceOut,0.9,s,and back to what they were doing
@@ -158,7 +179,7 @@ p1__seizeGap,p1,seizeGap,38,cm,the thing that takes her father stands this far b
 p1__parentsWide,p1,parentsWide,88,deg,her parents' door shouldered open as he is dragged through it
 p1__parentsWideOver,p1,parentsWideOver,0.9,s,over this long
 p1__dragAccel,p1,dragAccel,6,ratio,the father's drag gathers way at this (m/s2): snatched
-p1__grabBehind,p1,grabBehind,79,cm,the second thing rises this far behind her mother (A_SoulEater_DragLow's reach to her ankle)
+p1__grabBehind,p1,grabBehind,60,cm,the second thing rises this far behind her mother (A_SoulEater_DragLow's reach to her ankle)
 p1__grabFrom,p1,grabFrom,0.24,s,into A_Mother_Taken: its hand closes on her ankle from here
 p1__grabOver,p1,grabOver,0.18,s,over this long (the hold-on's weight 0 to 1)
 p1__fallTurn,p1,fallTurn,0.3,s,she turns to mark fall_aim over this long as she tears round
@@ -171,7 +192,7 @@ p1__darkIn,p1,darkIn,1.6,s,over this long
 p1__darkFill,p1,darkFill,0.35,ratio,and the room's fill (the hold's ambient and the renderer's sky lift) keeps this share of itself at the darkest
 p1__glimpse,p1,glimpse,0.3,ratio,the thing rising in the dark is barely seen: its pale light at this share of tuning rimLight
 p1__flareLight,p1,flareLight,2.4,ratio,beat screens_back: their screens' lights at this x their usual power
-p1__flareStatic,p1,flareStatic,0.22,ratio,and the static tear over the picture (renderer static; REDUCE FLASHING: 0.05)
+p1__flareStatic,p1,flareStatic,0.13,ratio,and the static tear over the picture (renderer static; REDUCE FLASHING: 0.05)
 p1__eaterHum,p1,eaterHum,0.5,ratio,"the thing's hum once risen (sounds.eater_hum volume; up as the second comes, louder in the flare)"
 p1__breath,p1,breath,0.3,ratio,"Leah's breath behind her fingers (sfx.p1.breath, 2D) from the blackout on"
 p1__breathLook,p1,breathLook,0.55,ratio,and once they are gone

@@ -67,6 +67,52 @@ describe('P.1 the taking: sounds', () => {
     expect(at('roll')).toBeLessThan(at('loud'));
     expect(at('loud')).toBeLessThan(at('withdraw'));
     expect(data.cutscenes.cutscenes.p1_after.skippable).toBe(true);
+    // the glimpse of its head opening comes while it is down at the gap, between the roll and the tilt
+    expect(at('roll')).toBeLessThan(at('glimpse'));
+    expect(at('glimpse')).toBeLessThan(at('tilt'));
+  });
+
+  it('the rebuild: the siege shown, the taking close, no dead air', () => {
+    const p1 = data.scenes.scenes.p1;
+    const a = data.assets.assets as unknown as Record<string, { placeholder?: { kind?: string } }>;
+    const caps = data.subtitles.captions as unknown as Record<string, unknown>;
+    // the chain tried between the lines and its breath at the doors: sounds of their own, captioned
+    for (const id of ['sfx.p1.chain', 'sfx.p1.eater_breath']) {
+      expect(a[id]?.placeholder?.kind, id).toBe('synth');
+      expect(caps[id], id).toBeTruthy();
+    }
+    expect(p1.sounds?.chain?.sound).toBe('sfx.p1.chain');
+    expect(p1.sounds?.peer_breath?.sound).toBe('sfx.p1.eater_breath');
+    // the taking happens in her room, close to the crack (the closet's hinge line is z -7.6)
+    const hinge = -7.6;
+    const mark = (n: string): number[] => p1.marks![n].pos;
+    expect(Math.abs(mark('mother_watch')[2] - hinge)).toBeLessThanOrEqual(1.7);
+    expect(Math.abs(mark('father_guard')[2] - hinge)).toBeLessThanOrEqual(2.4);
+    // each drag starts where its parent stands
+    expect(p1.paths!.mother_dragged.points[0][2]).toBeCloseTo(mark('mother_watch')[2], 5);
+    expect(p1.paths!.father_dragged.points[0][2]).toBeCloseTo(mark('father_guard')[2], 5);
+    // nothing on the hold's or the climax's clock waits more than ~2.5 s for the next beat (from
+    // the end of whatever is still playing out: a beat's duration)
+    for (const tl of [p1.beats!.hold_still, p1.beats!.peer]) {
+      let busy = tl[0].t + (tl[0].duration ?? 0);
+      for (let i = 1; i < tl.length; i++) {
+        expect(tl[i].t - Math.max(busy, tl[i - 1].t), tl[i].id).toBeLessThanOrEqual(2.5);
+        busy = Math.max(busy, tl[i].t + (tl[i].duration ?? 0));
+      }
+    }
+    // the mother's close-up: her line, then a blink on it and the cut; not a held stare
+    const ev = data.cutscenes.cutscenes.p1_closet.events;
+    const single = ev.find((e) => (e as { name?: string }).name === 'single') as { t: number; duration: number };
+    const blink = ev.find((e) => (e as { event?: string }).event === 'p1.mother_blink') as { t: number } | undefined;
+    expect(single.duration).toBeLessThanOrEqual(2.2);
+    expect(blink && blink.t > single.t && blink.t < single.t + single.duration).toBe(true);
+    // the opening's chain rattles fall inside the family's talk, before the climb
+    const tv = (k: string): number => {
+      const v = p1.tuning![k] as number | { value: number };
+      return typeof v === 'number' ? v : v.value;
+    };
+    expect(tv('rattleAt')).toBeLessThan(tv('rattleAgain'));
+    expect(tv('fadeIn')).toBeLessThanOrEqual(2);
   });
 });
 

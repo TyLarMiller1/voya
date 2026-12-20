@@ -55,11 +55,11 @@
       "scene": "p1",
       "lines": [
         { "id": "p1_010_father", "speaker": "father", "text": "Lights off. Every one of them." },
-        { "id": "p1_020_mother", "speaker": "mother", "text": "They're saying on the radio it works. The noise. They don't like the noise.", "delay": 0.9 },
-        { "id": "p1_030_father", "speaker": "father", "text": "\"They're saying.\" Who's they?", "delay": 0.6 },
-        { "id": "p1_040_mother", "speaker": "mother", "text": "Leah, baby. Hold this against you. Like a teddy bear. Don't let it turn off, okay?", "direction": "handing Leah the small TV", "delay": 1.4 },
-        { "id": "p1_050_youngleah", "speaker": "youngleah", "text": "It's loud.", "delay": 0.9 },
-        { "id": "p1_060_mother", "speaker": "mother", "text": "Loud is good. Loud means safe.", "delay": 0.7 }
+        { "id": "p1_020_mother", "speaker": "mother", "text": "They're saying on the radio it works. The noise. They don't like the noise.", "delay": 0.45 },
+        { "id": "p1_030_father", "speaker": "father", "text": "\"They're saying.\" Who's they?", "delay": 0.35 },
+        { "id": "p1_040_mother", "speaker": "mother", "text": "Leah, baby. Hold this against you. Like a teddy bear. Don't let it turn off, okay?", "direction": "handing Leah the small TV", "delay": 0.5 },
+        { "id": "p1_050_youngleah", "speaker": "youngleah", "text": "It's loud.", "delay": 0.5 },
+        { "id": "p1_060_mother", "speaker": "mother", "text": "Loud is good. Loud means safe.", "delay": 0.4 }
       ]
     },
     "p1_closet_now": {

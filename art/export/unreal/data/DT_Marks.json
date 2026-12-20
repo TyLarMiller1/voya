@@ -30,12 +30,12 @@
     "Scene": "p1",
     "Mark": "father",
     "Location": {
-      "X": -156,
-      "Y": 52,
+      "X": -245,
+      "Y": 108,
       "Z": 0
     },
-    "Yaw": 30,
-    "MeshYaw": -60,
+    "Yaw": -18,
+    "MeshYaw": -108,
     "HasFace": false,
     "FaceLocation": {
       "X": 0,
@@ -49,7 +49,7 @@
       "Y": 0,
       "Z": 0
     },
-    "Note": ""
+    "Note": "the opening: hunched over the barricade beside the front door (its latch half and the gap in sight past his shoulder), three-quarters to Leah; at the try he turns to the door and his chest set lights it"
   },
   {
     "Name": "p1__mother",
@@ -186,8 +186,8 @@
     "Scene": "p1",
     "Mark": "father_guard",
     "Location": {
-      "X": 420,
-      "Y": -30,
+      "X": 535,
+      "Y": -20,
       "Z": 0
     },
     "Yaw": 0,
@@ -472,12 +472,12 @@
     "Scene": "p1",
     "Mark": "barricade_chair",
     "Location": {
-      "X": -202,
-      "Y": 88,
+      "X": -274,
+      "Y": 162,
       "Z": 155
     },
-    "Yaw": -96,
-    "MeshYaw": 174,
+    "Yaw": -92,
+    "MeshYaw": 178,
     "HasFace": false,
     "FaceLocation": {
       "X": 0,
@@ -498,8 +498,8 @@
     "Scene": "p1",
     "Mark": "mother_watch",
     "Location": {
-      "X": 500,
-      "Y": 22,
+      "X": 655,
+      "Y": 18,
       "Z": 0
     },
     "Yaw": 0,
@@ -524,8 +524,8 @@
     "Scene": "p1",
     "Mark": "mother_recoil",
     "Location": {
-      "X": 535,
-      "Y": 30,
+      "X": 630,
+      "Y": 42,
       "Z": 0
     },
     "Yaw": 180,
@@ -550,8 +550,8 @@
     "Scene": "p1",
     "Mark": "fall_aim",
     "Location": {
-      "X": 780,
-      "Y": -13,
+      "X": 660,
+      "Y": -120,
       "Z": 0
     },
     "Yaw": 180,
@@ -569,15 +569,15 @@
       "Y": 0,
       "Z": 0
     },
-    "Note": ""
+    "Note": "the taking: her mother falls this way, across the front of the closet (through the crack's view), as her ankle is taken"
   },
   {
     "Name": "p1__set_rest",
     "Scene": "p1",
     "Mark": "set_rest",
     "Location": {
-      "X": 546,
-      "Y": -30,
+      "X": 695,
+      "Y": 45,
       "Z": 9
     },
     "Yaw": 30,
@@ -680,8 +680,8 @@
     "Scene": "p1",
     "Mark": "slipper_rest",
     "Location": {
-      "X": 615,
-      "Y": 6,
+      "X": 645,
+      "Y": 20,
       "Z": 0
     },
     "Yaw": 140,

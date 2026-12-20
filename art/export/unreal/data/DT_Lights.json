@@ -180,15 +180,15 @@
     "Type": "point",
     "Color": "#ff9a4c",
     "Intensity": 1.4,
-    "IntensityUE": 1.5307,
+    "IntensityUE": 1.4276,
     "IntensityUnits": "Candelas",
-    "CalibrationDistanceCm": 125,
+    "CalibrationDistanceCm": 105,
     "Location": {
       "X": -38,
       "Y": -172,
       "Z": 108
     },
-    "AttenuationRadiusCm": 250,
+    "AttenuationRadiusCm": 210,
     "Decay": 1.6,
     "HasTarget": false,
     "TargetLocation": {
@@ -222,16 +222,16 @@
     "Variant": "",
     "Type": "point",
     "Color": "#a4c6e4",
-    "Intensity": 1.2,
-    "IntensityUE": 1.4113,
+    "Intensity": 1,
+    "IntensityUE": 1.0575,
     "IntensityUnits": "Candelas",
-    "CalibrationDistanceCm": 150,
+    "CalibrationDistanceCm": 115,
     "Location": {
       "X": -160,
       "Y": -230,
       "Z": 74
     },
-    "AttenuationRadiusCm": 300,
+    "AttenuationRadiusCm": 230,
     "Decay": 1.6,
     "HasTarget": false,
     "TargetLocation": {

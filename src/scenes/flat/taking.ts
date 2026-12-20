@@ -110,12 +110,14 @@ export class RootPath {
  * Shift `holder` over the floor (x, z) so its `hand` comes onto `held` (both world poses must be
  * current: call after the takes are sampled, with updateMatrixWorld done), by weight `w` 0..1.
  */
-export function holdOn(holder: THREE.Object3D, hand: THREE.Object3D, held: THREE.Object3D, w: number): void {
+export function holdOn(holder: THREE.Object3D, hand: THREE.Object3D, held: THREE.Object3D, w: number, withY = false): void {
   if (w <= 0) return;
   hand.getWorldPosition(_a);
   held.getWorldPosition(_b);
   holder.position.x += (_b.x - _a.x) * w;
   holder.position.z += (_b.z - _a.z) * w;
+  // (withY: off the floor too, for a holder whose body is out of sight: the fingers round the front door)
+  if (withY) holder.position.y += (_b.y - _a.y) * w;
 }
 
 export class Tumble {

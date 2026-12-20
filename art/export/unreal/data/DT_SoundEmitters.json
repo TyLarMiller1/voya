@@ -105,6 +105,21 @@
     "Note": "the siege: the front door tried, the handle, the chain biting twice (occluded tuning tryOcclusion)"
   },
   {
+    "Name": "p1__chain",
+    "Scene": "p1",
+    "Id": "chain",
+    "Sound": "sfx.p1.chain",
+    "Location": {
+      "X": -240,
+      "Y": 205,
+      "Z": 150
+    },
+    "Volume": 1.3,
+    "RefDistanceCm": 220,
+    "Loop": false,
+    "Note": "the opening: the front door shaken on its chain from outside between the family's lines (tuning rattleAt, rattleAgain)"
+  },
+  {
     "Name": "p1__scrape",
     "Scene": "p1",
     "Id": "scrape",
@@ -163,6 +178,21 @@
     "RefDistanceCm": 160,
     "Loop": false,
     "Note": "the closet: one wet step coming to the bedroom (placed at each point of paths.peer_steps; going away, the other way)"
+  },
+  {
+    "Name": "p1__peer_breath",
+    "Scene": "p1",
+    "Id": "peer_breath",
+    "Sound": "sfx.p1.eater_breath",
+    "Location": {
+      "X": 670,
+      "Y": -11,
+      "Z": 130
+    },
+    "Volume": 0.55,
+    "RefDistanceCm": 90,
+    "Loop": true,
+    "Note": "the climax: its breath, close, at its head (moved with it) while it stands at the doors"
   },
   {
     "Name": "p1__leaf",
@@ -305,8 +335,8 @@
     "Id": "father_dies",
     "Sound": "sfx.p1.tv.dead",
     "Location": {
-      "X": 435,
-      "Y": -30,
+      "X": 550,
+      "Y": -20,
       "Z": 130
     },
     "Volume": 0.9,

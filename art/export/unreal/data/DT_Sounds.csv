@@ -73,6 +73,8 @@ sfx.p1.door_try,,SW_Sfx_P1_Door_Try,S_Sfx_P1_Door_Try,sfx,SC_SFX,False,False,0,0
 sfx.p1.scrape,,SW_Sfx_P1_Scrape,S_Sfx_P1_Scrape,sfx,SC_SFX,False,True,0.05,1,sfx.p1.scrape,synth,barricadeScrape,,0,0,0
 sfx.p1.blow,,SW_Sfx_P1_Blow,S_Sfx_P1_Blow,sfx,SC_SFX,False,True,0.05,1.5,sfx.p1.blow,synth,doorBlow,,0,0,0
 sfx.p1.gutter,,SW_Sfx_P1_Gutter,S_Sfx_P1_Gutter,sfx,SC_SFX,False,True,0.08,2,sfx.p1.gutter,synth,candleGutter,,0,0,0
+sfx.p1.chain,,SW_Sfx_P1_Chain,S_Sfx_P1_Chain,sfx,SC_SFX,False,True,0.06,1.5,sfx.p1.chain,synth,chainRattle,,0,0,0
+sfx.p1.eater_breath,,SW_Sfx_P1_Eater_Breath,S_Sfx_P1_Eater_Breath,sfx,SC_SFX,True,False,0,0,sfx.p1.eater_breath,synth,eaterBreath,,0,0,0
 sfx.p1.leaf,,SW_Sfx_P1_Leaf,S_Sfx_P1_Leaf,sfx,SC_SFX,False,True,0.03,1,sfx.p1.leaf,synth,closetOpen,,0,0,0
 sfx.p1.eater,,SW_Sfx_P1_Eater,S_Sfx_P1_Eater,sfx,SC_SFX,True,False,0,0,,synth,eaterHum,,0,0,0
 sfx.p2.steps,,SW_Sfx_P2_Steps,S_Sfx_P2_Steps,sfx,SC_SFX,False,True,0.06,1.5,sfx.p2.steps,synth,stepWood,,-37.1,-45.9,-19.3

@@ -43,9 +43,137 @@
     "Name": "p1__fadeIn",
     "Scene": "p1",
     "Key": "fadeIn",
-    "Value": 3.2,
+    "Value": 1.6,
     "Unit": "s",
-    "Note": "the opening comes out of black"
+    "Note": "the opening comes out of black (fast: the siege is already at the door)"
+  },
+  {
+    "Name": "p1__exposure",
+    "Scene": "p1",
+    "Key": "exposure",
+    "Value": 1.1,
+    "Unit": "ratio",
+    "Note": "the picture's exposure in P.1 (the renderer's default 1.7): candle pools against near-black"
+  },
+  {
+    "Name": "p1__openLift",
+    "Scene": "p1",
+    "Key": "openLift",
+    "Value": 0.35,
+    "Unit": "ratio",
+    "Note": "the opening: the renderer's sky lift x this (candle pools against near-black; the parents' screens the only cool light)"
+  },
+  {
+    "Name": "p1__gapLevel",
+    "Scene": "p1",
+    "Key": "gapLevel",
+    "Value": 0.9,
+    "Unit": "ratio",
+    "Note": "the landing's light round the front door (flat/doorGap.ts), its opacity"
+  },
+  {
+    "Name": "p1__rattleAt",
+    "Scene": "p1",
+    "Key": "rattleAt",
+    "Value": 2.7,
+    "Unit": "s",
+    "Note": "the opening: the chain tried softly from outside this long after the picture starts coming up (sounds.chain; after \"Lights off.\")"
+  },
+  {
+    "Name": "p1__rattleAgain",
+    "Scene": "p1",
+    "Key": "rattleAgain",
+    "Value": 8.9,
+    "Unit": "s",
+    "Note": "...and again (her father looks round at it)"
+  },
+  {
+    "Name": "p1__rattleDeg",
+    "Scene": "p1",
+    "Key": "rattleDeg",
+    "Value": 1.4,
+    "Unit": "deg",
+    "Note": "a rattle eases the front door in this far and back"
+  },
+  {
+    "Name": "p1__tryOpen",
+    "Scene": "p1",
+    "Key": "tryOpen",
+    "Value": 5,
+    "Unit": "deg",
+    "Note": "the try: the door held open on its chain this far after the first push (the gap the fingers come through)"
+  },
+  {
+    "Name": "p1__tryOpenHard",
+    "Scene": "p1",
+    "Key": "tryOpenHard",
+    "Value": 8.5,
+    "Unit": "deg",
+    "Note": "...and after the second"
+  },
+  {
+    "Name": "p1__fingersAt",
+    "Scene": "p1",
+    "Key": "fingersAt",
+    "Value": 0.35,
+    "Unit": "s",
+    "Note": "the fingers come round the door's edge this long after the first push"
+  },
+  {
+    "Name": "p1__fingersIn",
+    "Scene": "p1",
+    "Key": "fingersIn",
+    "Value": 0.7,
+    "Unit": "s",
+    "Note": "...curling in over about this long"
+  },
+  {
+    "Name": "p1__fingersY",
+    "Scene": "p1",
+    "Key": "fingersY",
+    "Value": 150,
+    "Unit": "cm",
+    "Note": "their height on the door's edge (at the chain)"
+  },
+  {
+    "Name": "p1__fingersFov",
+    "Scene": "p1",
+    "Key": "fingersFov",
+    "Value": 36,
+    "Unit": "deg",
+    "Note": "...and her view narrows onto them (player.fovTarget, eased; given back when they are gone)"
+  },
+  {
+    "Name": "p1__fingersScale",
+    "Scene": "p1",
+    "Key": "fingersScale",
+    "Value": 1.35,
+    "Unit": "ratio",
+    "Note": "...the thing on the landing this much over its model's size (only its hand shows: long, too many joints)"
+  },
+  {
+    "Name": "p1__fatherKey",
+    "Scene": "p1",
+    "Key": "fatherKey",
+    "Value": 2.2,
+    "Unit": "ratio",
+    "Note": "once the barricade candle is knocked out, the father's chest set keys the door (light aux, x this)"
+  },
+  {
+    "Name": "p1__fatherKeyRange",
+    "Scene": "p1",
+    "Key": "fatherKeyRange",
+    "Value": 260,
+    "Unit": "cm",
+    "Note": "...its reach"
+  },
+  {
+    "Name": "p1__tryLook",
+    "Scene": "p1",
+    "Key": "tryLook",
+    "Value": 3,
+    "Unit": "s",
+    "Note": "the try pulls her look to the door's gap for this long (a look of the player's still wins)"
   },
   {
     "Name": "p1__gazeLift",
@@ -251,15 +379,15 @@
     "Name": "p1__hushToStairwell",
     "Scene": "p1",
     "Key": "hushToStairwell",
-    "Value": 3.6,
+    "Value": 0.4,
     "Unit": "s",
-    "Note": "the silence before the wet steps on the stairwell"
+    "Note": "from \"It's loud.\" to the first wet step on the stairwell (the climb runs under the last lines)"
   },
   {
     "Name": "p1__siegeStepGap",
     "Scene": "p1",
     "Key": "siegeStepGap",
-    "Value": 1.3,
+    "Value": 0.75,
     "Unit": "s",
     "Note": "the siege: one wet step on the stairwell every this many seconds (one per point of paths.siege_steps), slowing a little toward the top"
   },
@@ -283,7 +411,7 @@
     "Name": "p1__siegeLanding",
     "Scene": "p1",
     "Key": "siegeLanding",
-    "Value": 1.9,
+    "Value": 0.6,
     "Unit": "s",
     "Note": "after the last step on their landing: nothing, this long, then the door is tried"
   },
@@ -347,7 +475,7 @@
     "Name": "p1__tryToFlicker",
     "Scene": "p1",
     "Key": "tryToFlicker",
-    "Value": 3.1,
+    "Value": 2.8,
     "Unit": "s",
     "Note": "from the try to every TV flickering at once and the room going almost black"
   },
@@ -528,6 +656,46 @@
     "Note": "held still, the set comes back loud: its hiss x this"
   },
   {
+    "Name": "p1__motherBreathHz",
+    "Scene": "p1",
+    "Key": "motherBreathHz",
+    "Value": 0.55,
+    "Unit": "Hz",
+    "Note": "the closet: her mother's held, shaking breath (through her chest, over the take) while she kneels at the doors"
+  },
+  {
+    "Name": "p1__motherTremble",
+    "Scene": "p1",
+    "Key": "motherTremble",
+    "Value": 0.006,
+    "Unit": "ratio",
+    "Note": "...and the tremble in her neck (radians of turn; half under REDUCE FLASHING)"
+  },
+  {
+    "Name": "p1__peerRim",
+    "Scene": "p1",
+    "Key": "peerRim",
+    "Value": 0.4,
+    "Unit": "ratio",
+    "Note": "the climax: its own faint light on its front at the doors, x this of the taking's (fragments: the body near black, the fingers and the head in her set's light)"
+  },
+  {
+    "Name": "p1__glimpseLight",
+    "Scene": "p1",
+    "Key": "glimpseLight",
+    "Value": 1.4,
+    "Unit": "ratio",
+    "Note": "the glimpse (peer beat glimpse): her set surges, its light x (1 + this) at the open, up the thing's face"
+  },
+  {
+    "Name": "p1__glimpseStatic",
+    "Scene": "p1",
+    "Key": "glimpseStatic",
+    "Value": 0.12,
+    "Unit": "ratio",
+    "Note": "...and a tear of static over the picture (a third under REDUCE FLASHING)"
+  },
+  {
     "Name": "p1__peerLoudKey",
     "Scene": "p1",
     "Key": "peerLoudKey",
@@ -587,7 +755,7 @@
     "Name": "p1__peerSpill",
     "Scene": "p1",
     "Key": "peerSpill",
-    "Value": 1.25,
+    "Value": 0.95,
     "Unit": "ratio",
     "Note": "her set's spill through the crack at the climax (on its face from below): x its power"
   },
@@ -675,7 +843,7 @@
     "Name": "p1__fatherTurn",
     "Scene": "p1",
     "Key": "fatherTurn",
-    "Value": 0.8,
+    "Value": 0.6,
     "Unit": "s",
     "Note": "the father turns from the door to her"
   },
@@ -683,7 +851,7 @@
     "Name": "p1__turnToLine",
     "Scene": "p1",
     "Key": "turnToLine",
-    "Value": 0.5,
+    "Value": 0.3,
     "Unit": "s",
     "Note": "his turn to \"Closet. Now.\""
   },
@@ -699,7 +867,7 @@
     "Name": "p1__archGo",
     "Scene": "p1",
     "Key": "archGo",
-    "Value": 0.9,
+    "Value": 0.7,
     "Unit": "s",
     "Note": "after the door is tried her mother runs for the arch curtain (the way to the closet)"
   },
@@ -891,7 +1059,7 @@
     "Name": "p1__backlightPower",
     "Scene": "p1",
     "Key": "backlightPower",
-    "Value": 2.8,
+    "Value": 3.6,
     "Unit": "ratio",
     "Note": "the hold: the candle in her parents' room, the light the thing is seen against (the table light moved to mark hold_backlight)"
   },
@@ -1091,7 +1259,7 @@
     "Name": "p1__fillR",
     "Scene": "p1",
     "Key": "fillR",
-    "Value": 0.006,
+    "Value": 0.0035,
     "Unit": "ratio",
     "Note": "the night's bounce floor in the flat (linear red at full height, before the candles' bake; FlatScene.prelight): bruise blue, near black, so past a candle's ~2 m the room falls to blue-black"
   },
@@ -1099,7 +1267,7 @@
     "Name": "p1__fillG",
     "Scene": "p1",
     "Key": "fillG",
-    "Value": 0.009,
+    "Value": 0.0052,
     "Unit": "ratio",
     "Note": "its green"
   },
@@ -1107,7 +1275,7 @@
     "Name": "p1__fillB",
     "Scene": "p1",
     "Key": "fillB",
-    "Value": 0.016,
+    "Value": 0.0105,
     "Unit": "ratio",
     "Note": "its blue"
   },
@@ -1275,7 +1443,7 @@
     "Name": "p1__grabBehind",
     "Scene": "p1",
     "Key": "grabBehind",
-    "Value": 79,
+    "Value": 60,
     "Unit": "cm",
     "Note": "the second thing rises this far behind her mother (A_SoulEater_DragLow's reach to her ankle)"
   },
@@ -1379,7 +1547,7 @@
     "Name": "p1__flareStatic",
     "Scene": "p1",
     "Key": "flareStatic",
-    "Value": 0.22,
+    "Value": 0.13,
     "Unit": "ratio",
     "Note": "and the static tear over the picture (renderer static; REDUCE FLASHING: 0.05)"
   },
