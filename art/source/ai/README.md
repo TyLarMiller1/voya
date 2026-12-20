@@ -64,8 +64,8 @@ cut off.
 2. Skin the scan to a skeleton built from the landmark joints; pose it onto the eater's rest
    bones (linear blend per bone, thinned by `radial`). The rig is unchanged: same bones, same
    rest pose, same takes.
-3. Cut the scan's head and hands off (the authored hood head with its seam, peel and maw, and the
-   long-fingered hands stay), cap the holes, mirror to symmetry, decimate to what the triangle
+3. Cut the scan's head and hands off (the head is sculpted by the build script, with its seam,
+   peel and maw; the long-fingered hands stay), cap the holes, mirror to symmetry, decimate to what the triangle
    budget leaves (~1,800 triangles), unwrap.
 4. Bake colour: each texel of the body ray-casts back to the scan before decimation and takes the
    concept picture's colour at that point (front projection, the back and sides darkened), graded

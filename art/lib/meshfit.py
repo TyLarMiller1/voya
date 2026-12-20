@@ -374,12 +374,14 @@ def concept_projection(image_path, scan_front_bounds, flip_x=False):
 RAY_OUT = 0.03   # m: the ray's start outside the low face, toward its normal
 
 
-def bake_projection(low, high, sample, rect, size, back_dark=0.5, side_dark=0.25):
+def bake_projection(low, high, sample, rect, size, back_dark=0.5, side_dark=0.25, positions=False):
     """
     Bake `sample(raw point)` into a (size x size) float RGB image's rect (in pixels of `size`,
     y up) through low's UVs: each texel's point on `low` found on `high` (BVH nearest), the raw
     position there (high's `raw_co`, barycentric) projected; darkened by the raw surface normal
-    turning away from the picture's camera (raw -Y is toward it). Returns (pixels, mask).
+    turning away from the picture's camera (raw -Y is toward it). Returns (pixels, mask), and with
+    `positions` a third (size x size x 3) image: each texel's point on `low` (its own frame), so
+    a painter can lay seamless 3D patterns over the UV islands.
     """
     hm = high.data
     hraw = hm.attributes['raw_co']
@@ -391,6 +393,7 @@ def bake_projection(low, high, sample, rect, size, back_dark=0.5, side_dark=0.25
     bvh = BVHTree.FromPolygons(hverts, htris)
     out = np.zeros((size, size, 3), np.float32)
     mask = np.zeros((size, size), bool)
+    pos = np.zeros((size, size, 3), np.float32) if positions else None
     lm = low.data
     uv = lm.uv_layers.active.data
     x0, y0, x1, y1 = rect
@@ -436,7 +439,9 @@ def bake_projection(low, high, sample, rect, size, back_dark=0.5, side_dark=0.25
                     col = col * (1.0 - back_dark * away) * (1.0 - side_dark * side * side)
                     out[iy, ix] = col
                     mask[iy, ix] = True
-    return out, mask
+                    if pos is not None:
+                        pos[iy, ix] = (p.x, p.y, p.z)
+    return (out, mask, pos) if positions else (out, mask)
 
 
 def _bary(p, a, b, c):
