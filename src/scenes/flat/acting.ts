@@ -97,6 +97,12 @@ export class CastActor {
   dartK = 1;
   /** Speaking now (the lip flap owns the jaw): set by the scene from the dialogue events. */
   speaking = false;
+  /**
+   * Out of the eye's view (set by the scene each frame): the layer only eases its state on
+   * (face, fear, startle), poses nothing and commits nothing, so the bones show the take until
+   * it is seen again and nothing is left over (restoreBase sees the take's own pose).
+   */
+  unseen = false;
 
   constructor(
     readonly obj: THREE.Object3D,
@@ -165,6 +171,10 @@ export class CastActor {
     const o = this.obj;
     if (!o.visible) return;
     this.t += dt;
+    if (this.unseen) {
+      this.ease(dt);
+      return;
+    }
     // split in steps that read their inputs from fields: each stays small enough for V8 to
     // inline its helpers, so no double is boxed across a call (the allocation bound)
     this.restoreBase();
@@ -293,6 +303,7 @@ export class CastActor {
    * the mixer, so no layer over a held channel ever accumulates frame on frame.
    */
   commit(): void {
+    if (this.unseen) return;
     for (let i = 0; i < this.tracked.length; i++) {
       const k = this.tracked[i];
       k.wrotePos.copy(k.bone.position);

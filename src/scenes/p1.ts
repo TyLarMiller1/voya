@@ -335,6 +335,10 @@ const KNEEL_LAST_STEP = 0.18;
 type Phase = 'opening' | 'walk' | 'closet' | 'hold' | 'end' | 'fail' | 'peerFail';
 
 const _v = new THREE.Vector3();
+/** actApply's view test (the eye's frustum, an actor's body as a sphere). */
+const _actPV = new THREE.Matrix4();
+const _actFrustum = new THREE.Frustum();
+const _actSphere = new THREE.Sphere(new THREE.Vector3(), 1.3);
 /** Lines said to one of the others rather than to Leah (the speaker turns to them: setupActing). */
 /** A five-year-old's eye height crouched in the closet (m): where her mother looks at her there. */
 const CLOSET_EYE_Y = 0.65;
@@ -3373,6 +3377,10 @@ export default class P1Scene extends FlatScene {
   /** The actors' look targets resolved, then their layers laid over the takes (after the lip flap). */
   private actApply(dt: number): void {
     const cam = this.ctx.activeCamera;
+    // an actor out of the eye's view is not acted (its face and hands cannot be seen): the
+    // frustum of the pose last drawn, each actor a sphere round its body (one frame's lag at most)
+    _actPV.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse);
+    _actFrustum.setFromProjectionMatrix(_actPV);
     for (let i = 0; i < this.actList.length; i++) {
       const a = this.actList[i].actor;
       const l = this.actList[i].look;
@@ -3392,6 +3400,9 @@ export default class P1Scene extends FlatScene {
         target.getWorldPosition(_v);
         a.lookAt(_v.x, _v.y, _v.z, l.tau);
       } else a.lookOff();
+      a.obj.getWorldPosition(_actSphere.center);
+      _actSphere.center.y += 0.9;
+      a.unseen = !_actFrustum.intersectsSphere(_actSphere);
       a.apply(dt);
     }
   }
