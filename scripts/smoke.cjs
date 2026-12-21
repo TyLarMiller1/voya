@@ -4453,10 +4453,10 @@ async function stayBrightTvAndLockRecheck(browser) {
   await shot(page, '1_1-tv-power-locked-r6.png');
   check('1.1 the TV: "Try the power", the press clicks under "[Click. POWER LOCKED]", a big opaque OSD band on the set (>= 40x14 px of 320x240 from the prompt)',
     prompted && promptText === 'Try the power' && capUp && band.visible && band.opaque && band.w >= 40 && band.h >= 14, JSON.stringify({ prompted, promptText, capUp, ...band }));
-  const mute = await until(page, () => [...document.querySelectorAll('#subtitles .sfx')].some((e) => /MUTE/.test(e.textContent)) && window.__game.scenes.current.set.osdMute.visible);
+  const mute = await until(page, () => [...document.querySelectorAll('#subtitles .sfx')].some((e) => /TV goes quiet/.test(e.textContent)) && window.__game.scenes.current.set.osdMute.visible);
   const spoke = await until(page, () => window.__game.flags.get('1_1_tv_spoke') === true);
   const ack = await page.evaluate(() => ({ id: window.__game.objectives.current, text: window.__game.objectives.text ?? null }));
-  check('1.1 then MUTE on the set and in the caption; after "Good morning, Leah." the objective is still the routine\'s',
+  check('1.1 then MUTE on the set and "[A beep. The TV goes quiet]" in the caption; after "Good morning, Leah." the objective is still the routine\'s',
     mute && spoke && ack.id === '1_1_take_suit', JSON.stringify({ mute, spoke, ack }));
 
   // the locks: round one by hand, then one press for round two
@@ -4487,10 +4487,10 @@ async function stayBrightTvAndLockRecheck(browser) {
     });
     return { secs: +(s.t - t0).toFixed(2), doneFlag, rounds: s.rounds, touched: ['upper', 'lower', 'chain'].filter((k) => s.lockAnim[k] >= 0).length, caps: [...caps], takes: [...takes], objective: g.objectives.current };
   });
-  const lockCaps = run.caps.filter((c) => /deadbolt|rattles|chain|Still locked/i.test(c));
-  check('1.1 round two: one press re-checks all three in under 4.5 s of game time under one caption ("Still locked"), then "Leave for work"',
+  const lockCaps = run.caps.filter((c) => /deadbolt|rattles|chain|Bolt, lock/i.test(c));
+  check('1.1 round two: one press re-checks all three in under 4.5 s of game time under one caption ("[Bolt, lock, chain: …]"), then "Leave for work"',
     r1.objective === '1_1_check_again' && r1.once && !r1.done && run.doneFlag && run.rounds === 2 && run.touched === 3 && run.secs < 4.5 &&
-      lockCaps.length === 1 && /Still locked/.test(lockCaps[0]) && /leave/.test(run.objective), JSON.stringify({ r1, run }));
+      lockCaps.length === 1 && /Bolt, lock, chain/.test(lockCaps[0]) && /leave/.test(run.objective), JSON.stringify({ r1, run }));
   // the hardware: the deadbolt, the chain and the knob from the lock prompt's distance
   await aim(page, [1.3, 0, 1.55], [1.3, 1.3, 2.35]);
   await frames(page, 8);
@@ -6926,7 +6926,7 @@ async function assetReleaseAndPadPrompt(browser) {
  * window's light sits far outside, so the reveals, the frame and the slat ends only catch a
  * graze: no near-white pixel in the 320x240 pass over the window wall; the dust shows only in
  * the shaft); the brass is toned (its glint at most ~2.5x the leaf's own light, never the
- * brightest thing in the room); "[The TV falls silent]" is down before "Good morning, Leah."
+ * brightest thing in the room); "[A beep. The TV goes quiet]" is down before "Good morning, Leah."
  * starts; the leave cutscene frames the door's edge opening on the landing (hand on the
  * knob, then a step back as the leaf swings in), the leaf never sweeping into the lens.
  */
@@ -7128,10 +7128,10 @@ async function stayBrightWindowAndLeave(browser) {
   check('1.1 brass: a glint in the bake, toned (the chain under 0.4 baked red, about the door\'s own lit level, not emissive)', brass.chain > 0.12 && brass.chain < 0.4, JSON.stringify(brass));
   // the quiet scare: the cut's caption is down before the dead set speaks
   await page.evaluate(() => { const g = window.__game; g.flags.set('1_1_broadcast_over', true); g.triggers.run(g.scenes.current.def.interactables.find((i) => i.id === '1_1_tv').actions); });
-  const capUp = await until(page, () => [...document.querySelectorAll('#subtitles .sfx')].some((e) => /falls silent/i.test(e.textContent)));
+  const capUp = await until(page, () => [...document.querySelectorAll('#subtitles .sfx')].some((e) => /TV goes quiet/i.test(e.textContent)));
   const lineAt = await until(page, () => window.__game.dialogue.currentLine === '1_1_030_halcyon' || window.__game.flags.get('1_1_tv_spoke') === true, null, WAIT);
-  const overlap = await page.evaluate(() => [...document.querySelectorAll('#subtitles .sfx')].some((e) => /falls silent/i.test(e.textContent)));
-  check('1.1 "[The TV falls silent]" is gone before "Good morning, Leah." starts (never on screen together)', capUp && lineAt && !overlap, JSON.stringify({ capUp, lineAt, overlap }));
+  const overlap = await page.evaluate(() => [...document.querySelectorAll('#subtitles .sfx')].some((e) => /TV goes quiet/i.test(e.textContent)));
+  check('1.1 "[A beep. The TV goes quiet]" is gone before "Good morning, Leah." starts (never on screen together)', capUp && lineAt && !overlap, JSON.stringify({ capUp, lineAt, overlap }));
   await until(page, () => window.__game.flags.get('1_1_tv_spoke') === true);
   // the leave: the door's latch edge in frame, then the step back; the leaf never comes within 0.6 m of the lens
   await page.evaluate(() => { const g = window.__game; g.dialogue.stop(); g.player.teleport([1.45, 0, 1.6], Math.PI); void g.cutscenes.play('1_1_leave'); });

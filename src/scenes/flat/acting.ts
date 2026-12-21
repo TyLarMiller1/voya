@@ -89,6 +89,9 @@ export class CastActor {
   private sobNow = 0;
   private sobT = 0;
   private t = 0;
+  /** This frame's startle and sob (set by ease()). */
+  private fl = 0;
+  private sobK = 0;
   private nextBlink = 2;
   /** Darts while listening (0 = none, 1 = full). */
   dartK = 1;
@@ -162,6 +165,21 @@ export class CastActor {
     const o = this.obj;
     if (!o.visible) return;
     this.t += dt;
+    // split in steps that read their inputs from fields: each stays small enough for V8 to
+    // inline its helpers, so no double is boxed across a call (the allocation bound)
+    this.restoreBase();
+    this.ease(dt);
+    o.getWorldQuaternion(_mq);
+    this.poseBody();
+    this.poseHead(dt);
+    this.poseHands();
+    this.poseFace();
+    this.stepBlink(dt);
+    o.updateMatrixWorld(true);
+  }
+
+  /** A bone the take left alone goes back to its base before the layer is laid on again. */
+  private restoreBase(): void {
     for (let i = 0; i < this.tracked.length; i++) {
       const k = this.tracked[i];
       if (k.bone.position.equals(k.wrotePos)) k.bone.position.copy(k.basePos);
@@ -169,6 +187,10 @@ export class CastActor {
       if (k.bone.quaternion.equals(k.wroteQuat)) k.bone.quaternion.copy(k.baseQuat);
       else k.baseQuat.copy(k.bone.quaternion);
     }
+  }
+
+  /** The face, the fear, the sob and the startle eased on by `dt`. */
+  private ease(dt: number): void {
     const tune = this.tune;
     const p = FACE_POSES[this.expr];
     const tau = Math.max(0.02, tune.faceIn) / 3;
@@ -180,23 +202,32 @@ export class CastActor {
     this.fearNow = approach(this.fearNow, Math.max(this.fearTo, p.tense), 0.8, dt);
     this.sobNow = approach(this.sobNow, this.sobTo, 0.6, dt);
     if (this.sobNow > 0.01) this.sobT += dt;
-    const fl = this.startle.step(dt);
-    const fear = this.fearNow;
-    const t = this.t;
-    const sob = this.sobNow > 0.01 ? this.sobNow * sobAt(this.seed, this.sobT) : 0;
+    this.fl = this.startle.step(dt);
+    this.sobK = this.sobNow > 0.01 ? this.sobNow * sobAt(this.seed, this.sobT) : 0;
+  }
 
-    o.getWorldQuaternion(_mq);
+  /** The chest curled by fear, a startle and the sob's catches; the breath quick and shallow; the shoulders up. */
+  private poseBody(): void {
     const b = this.bones;
-    // the body: the chest curled by fear, a startle and the sob's catches; the breath quick and shallow
+    const tune = this.tune;
+    const fear = this.fearNow;
+    const fl = this.fl;
+    const sob = this.sobK;
     const breathHz = 0.3 + 0.55 * fear;
-    const breath = Math.sin(t * 2 * Math.PI * breathHz + this.seed) * (0.006 + 0.012 * fear);
+    const breath = Math.sin(this.t * 2 * Math.PI * breathHz + this.seed) * (0.006 + 0.012 * fear);
     this.turn(b.spine_02, AX_X, breath + 0.05 * fl + 0.03 * sob);
     this.turn(b.spine_03, AX_X, 0.025 * fear + tune.flinch * 0.6 * fl + 0.04 * sob);
-    // shoulders up round the neck
     const sh = tune.shoulders * (0.6 * fear + 1.4 * Math.max(0, fl)) + 0.05 * sob;
     this.turn(b.clavicle_l, AX_Z, sh);
     this.turn(b.clavicle_r, AX_Z, -sh);
-    // the head: the look, the darts, the startle's duck and turn from the sound
+  }
+
+  /** The head: the look, the darts, the startle's duck and turn from the sound. */
+  private poseHead(dt: number): void {
+    const b = this.bones;
+    const tune = this.tune;
+    const fear = this.fearNow;
+    const fl = this.fl;
     if (this.lookOn && b.head) {
       b.head.getWorldPosition(_hp);
       const dx = this.look.x - _hp.x;
@@ -211,37 +242,49 @@ export class CastActor {
     } else {
       this.lookW = approach(this.lookW, 0, 0.5, dt);
     }
-    dartAt(this.seed, t, fear, _dart);
+    dartAt(this.seed, this.t, fear, _dart);
     const dk = this.dartK * (0.4 + 0.6 * fear) * (1 - Math.min(1, Math.abs(fl) * 2));
     const yaw = this.lookYaw * this.lookW + _dart.yaw * dk - 0.25 * this.flinchSide * Math.max(0, fl);
-    const pitch = this.lookPitch * this.lookW + _dart.pitch * dk + 0.18 * fl * tune.flinch / 0.16 + 0.05 * sob;
+    const pitch = this.lookPitch * this.lookW + _dart.pitch * dk + 0.18 * fl * tune.flinch / 0.16 + 0.05 * this.sobK;
     this.turn(b.neck_01, AX_Y, yaw * 0.35);
     this.turn(b.neck_01, AX_X, pitch * 0.35);
     this.turn(b.head, AX_Y, yaw * 0.65);
     this.turn(b.head, AX_X, pitch * 0.65);
-    // the hands shake
-    const shake = tune.shake * (fear * fear + 0.6 * Math.max(0, fl) + 0.3 * sob);
-    if (shake > 0.0005) {
-      this.turn(b.hand_l, AX_X, shake * tremor(this.seed, t));
-      this.turn(b.hand_r, AX_X, shake * tremor(this.seed + 5, t));
-      this.turn(b.lowerarm_l, AX_Z, 0.4 * shake * tremor(this.seed + 9, t));
-      this.turn(b.lowerarm_r, AX_Z, 0.4 * shake * tremor(this.seed + 13, t));
-    }
-    // the face bones: brows and mouth corners (their left +x)
+  }
+
+  /** The hands shake with fear, a startle and the sob. */
+  private poseHands(): void {
+    const b = this.bones;
+    const t = this.t;
+    const shake = this.tune.shake * (this.fearNow * this.fearNow + 0.6 * Math.max(0, this.fl) + 0.3 * this.sobK);
+    if (shake <= 0.0005) return;
+    this.turn(b.hand_l, AX_X, shake * tremor(this.seed, t));
+    this.turn(b.hand_r, AX_X, shake * tremor(this.seed + 5, t));
+    this.turn(b.lowerarm_l, AX_Z, 0.4 * shake * tremor(this.seed + 9, t));
+    this.turn(b.lowerarm_r, AX_Z, 0.4 * shake * tremor(this.seed + 13, t));
+  }
+
+  /** The brows and mouth corners (their left +x), and the mouth at rest when not speaking. */
+  private poseFace(): void {
+    const b = this.bones;
+    const t = this.t;
+    const fear = this.fearNow;
+    const sob = this.sobK;
     const tr = fear > 0.6 ? 0.00025 * tremor(this.seed + 2, t) : 0;
     this.offset(b.brow_l, -this.browIn, this.browUp + tr);
     this.offset(b.brow_r, this.browIn, this.browUp + tr);
     this.offset(b.lip_corner_l, this.cornerOut, this.cornerUp + 0.5 * tr - 0.0012 * sob);
     this.offset(b.lip_corner_r, -this.cornerOut, this.cornerUp + 0.5 * tr - 0.0012 * sob);
-    // the mouth at rest: parted by the face, a gasp on a startle, the sob's catch
-    if (!this.speaking) talk(o, Math.min(1, this.jawRest + 0.45 * Math.max(0, fl) + 0.25 * sob + (fear > 0.8 ? 0.04 * tremor(this.seed + 4, t) : 0)));
-    // a blink of its own while the lids are held (a held stare is never dead)
+    // parted by the face, a gasp on a startle, the sob's catch
+    if (!this.speaking) talk(this.obj, Math.min(1, this.jawRest + 0.45 * Math.max(0, this.fl) + 0.25 * sob + (fear > 0.8 ? 0.04 * tremor(this.seed + 4, t) : 0)));
+  }
+
+  /** A blink of its own while the lids are held (a held stare is never dead). */
+  private stepBlink(dt: number): void {
     this.nextBlink -= dt;
-    if (this.nextBlink <= 0) {
-      this.nextBlink = (this.expr === 'terror' ? 3.5 : this.expr === 'cry' ? 1.6 : 2.6) * (0.6 + 0.8 * hash01(this.seed + 11, t));
-      if (this.lids?.holding) this.lids.blink();
-    }
-    o.updateMatrixWorld(true);
+    if (this.nextBlink > 0) return;
+    this.nextBlink = (this.expr === 'terror' ? 3.5 : this.expr === 'cry' ? 1.6 : 2.6) * (0.6 + 0.8 * hash01(this.seed + 11, this.t));
+    if (this.lids?.holding) this.lids.blink();
   }
 
   /**
