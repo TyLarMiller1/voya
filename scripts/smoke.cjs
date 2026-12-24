@@ -12250,14 +12250,16 @@ async function depotNine(browser) {
     const saved = await until(page, () => window.__game.save.load()?.checkpoint === '2_6_hall', null, WAIT);
     const r = await page.evaluate(() => { window.__gateDone = true; const g = window.__game; return { top: window.__gateTop, on: g.stealth.dampenerOn, suit: g.suit.isOn, spotted: g.stealth.spotted }; });
     await page.keyboard.press('KeyQ');
+    // the key is read on the game's next frame: wait for it (switching it off here first made the press switch it on again)
+    const off = await until(page, () => !window.__game.stealth.dampenerOn, null, WAIT);
     // back through it with the box off: the alarm, and she is at the hall checkpoint
-    await page.evaluate(() => { const g = window.__game; g.stealth.setDampener(false); window.__restarts = 0; g.player.teleport([17.0, 0, -2.15], 90); });
+    await page.evaluate(() => { const g = window.__game; window.__restarts = 0; g.player.teleport([17.0, 0, -2.15], 90); });
     await page.keyboard.down('KeyW');
     const alarm = await until(page, () => window.__game.stealth.spotted === 'scan_a' || window.__restarts > 0, null, WAIT);
     await page.keyboard.up('KeyW');
     const again = alarm && (await until(page, () => window.__restarts > 0 && !window.__game.stealth.spotted && window.__game.fade.level < 0.05, null, WAIT));
     const at = again ? await page.evaluate(() => window.__game.player.position.toArray().map((v) => +v.toFixed(2))) : null;
-    gate = { hint, on, through, saved, ...r, alarm, at };
+    gate = { hint, on, through, saved, off, ...r, alarm, at };
   }
   check('2.6: the dampener taught at the first gate; on, she walks through scanner_a and it reads nothing, checkpoint 2_6_hall past it; off, it is the alarm and she is back at the hall checkpoint',
     !!gate && gate.hint && gate.on && gate.through && gate.saved && gate.top === 0 && !gate.suit && !gate.spotted && gate.alarm && !!gate.at && Math.hypot(gate.at[0] - 17.15, gate.at[2] + 6.9) < 0.6, JSON.stringify(gate));
