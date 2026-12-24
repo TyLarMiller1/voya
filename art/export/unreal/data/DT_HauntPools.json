@@ -1,1 +1,8 @@
-[]
+[
+  {
+    "Name": "1_7_night",
+    "Scene": "1_7",
+    "Draw": 5,
+    "Note": "one while the neighbours' screens glow, four in the watch (nightHaunts.ts)"
+  }
+]

@@ -26,7 +26,7 @@ export type AudioSynthName =
   | 'mainsHum' | 'tubeBuzz' | 'rainDistant' | 'sirenDistant' | 'tvHiss' | 'tvHissFlat' | 'screenHiss' | 'radioStatic' | 'radioHiss'
   | 'tuningCarrier' | 'tvWarp' | 'endDrone' | 'windStreet' | 'windHouse' | 'wires' | 'trafficStreet' | 'trafficHouse' | 'trafficShop'
   | 'cityApt' | 'roomApt' | 'fridgeHum' | 'fridgeApt' | 'shopHum' | 'tvHum' | 'sizzle' | 'simmer' | 'clockTock' | 'suitWarn' | 'bottleDown'
-  | 'suitHum' | 'suitOn' | 'glassSlam' | 'stalkerStep' | 'arcBuzz' | 'knockSlow' | 'plugYank'
+  | 'suitHum' | 'suitOn' | 'glassSlam' | 'stalkerStep' | 'arcBuzz' | 'knockSlow' | 'knockOne' | 'knockTap' | 'plugYank'
   // nightFoley.ts (NIGHT_LEVELS: 1.5 / 1.6)
   | 'kettleBoil' | 'teaPour' | 'lineSteps' | 'lineAttack' | 'callEnded'
   // recordingFoley.ts (REC_LEVELS: 2.3)

@@ -10908,6 +10908,70 @@ async function longNightDeadLine(browser) {
 }
 
 /**
+ * 1.7's watch (watchLogic, nightWatch.ts): the bolt slides back by itself and Interact shuts it; a
+ * haunt is laid only out of her view and counts only once she looks at it; left alone the door goes
+ * ajar on its chain with the thing in the gap, then wide, then shuts and locks itself; knocking is
+ * answered with one knock more; the kettle ends it and the couch opens. Under budget throughout.
+ */
+async function longNightWatch(browser) {
+  const page = await newPage(browser, 'long-night-watch');
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=1_7&haunts=1_7_corner,1_7_photo_wall,1_7_suit_couch,1_7_street_nearer,1_7_chair`);
+  const ok = await inPlay(page, WAIT * 2);
+  await page.evaluate(() => {
+    const g = window.__game, s = g.scenes.current;
+    s.dialer.stop(); g.dialogue.stop();
+    s.stage = 'waiting'; s.peepEndT = s.t; g.flags.set('1_7_restless', false); g.flags.set('1_7_peeped', true); g.objectives.set('1_7_wait');
+    s.watch.start();
+  });
+  await look(page, 0.3, 0, 0.9, 0, 0);
+  const undone = await until(page, () => window.__game.flags.get('1_7_off_bolt') === true, null, WAIT * 2);
+  await look(page, 1.3, 0, 1.45, 180, -10);
+  const prompt = await until(page, () => window.__game.interaction.target?.id === '1_7_w_bolt', null, WAIT);
+  await shot(page, 'long-night-watch-bolt.png');
+  await page.keyboard.press('KeyE');
+  const shutAgain = await until(page, () => !window.__game.flags.get('1_7_off_bolt') && window.__game.scenes.current.watch.locks.secure, null, WAIT);
+  check('1.7 the watch: a bolt undoes itself behind her, Interact at the door does it up', ok && undone && prompt && shutAgain, JSON.stringify({ ok, undone, prompt, shutAgain }));
+
+  // knocks: two of hers, three back
+  await page.evaluate(() => { const w = window.__game.scenes.current.watch; w.watch.stop(); w.haunts.clear(); });
+  await look(page, 1.65, 0, 1.45, 180, -4);
+  const knock = await page.evaluate(() => { const s = window.__game.scenes.current; s.watch.use('knock'); s.watch.use('knock'); return s.t; });
+  const answered = await until(page, () => window.__game.haunts.noticed('1_7_knock_back'), null, WAIT);
+  check('1.7 the watch: she knocks on her own door and it is answered', answered, `asked at ${knock}`);
+
+  // a haunt: not while its place is in view, there once it is not, counted when she looks
+  await look(page, 0.9, 0, 1.3, 104, 0);
+  await page.evaluate(() => window.__game.scenes.current.watch.haunts.get('1_7_corner').lay());
+  await frames(page, 6);
+  const inView = await page.evaluate(() => window.__game.scenes.current.watch.haunts.get('1_7_corner').state);
+  await look(page, 0.9, 0, 1.3, -90, 0);
+  const laid = await until(page, () => window.__game.scenes.current.watch.haunts.get('1_7_corner').state === 'there', null, WAIT);
+  const early = await page.evaluate(() => window.__game.haunts.noticed('1_7_corner'));
+  await look(page, 0.9, 0, 1.3, 104, 0);
+  const seen = await until(page, () => window.__game.haunts.noticed('1_7_corner'), null, WAIT);
+  await shot(page, 'long-night-watch-corner.png');
+  check('1.7 haunts: never laid in view, laid behind her, noticed only when she looks', inView === 'waiting' && laid && !early && seen, JSON.stringify({ inView, laid, early, seen }));
+
+  // left alone, the door gets worse and then puts itself right
+  await look(page, 0.75, 0, 0.95, 208, -3);
+  await page.evaluate(() => { const w = window.__game.scenes.current.watch; w.watch.start([]); w.watch.phase = 'break'; w.breakIn(); });
+  const ajar = await until(page, () => window.__game.scenes.current.watch.locks.door === 'ajar', null, WAIT);
+  await frames(page, 30);
+  const draw = await page.evaluate(() => { const i = window.__game.renderer.info; return { calls: i.drawCalls, tris: i.triangles }; });
+  await shot(page, 'long-night-watch-ajar.png');
+  const wide = await until(page, () => window.__game.scenes.current.watch.locks.door === 'wide', null, WAIT * 4);
+  const righted = await until(page, () => window.__game.scenes.current.watch.locks.secure, null, WAIT * 6);
+  check('1.7 the watch: ignored, the door stands ajar on its chain, then wide, then shuts and locks itself (no fail state)', ajar && wide && righted, JSON.stringify({ ajar, wide, righted }));
+  check('1.7 the watch: the open door is under the draw budget', draw.calls < 150 && draw.tris < 50000, JSON.stringify(draw));
+
+  await page.evaluate(() => { const w = window.__game.scenes.current.watch; w.watch.start([]); w.watch.phase = 'relief'; });
+  const over = await until(page, () => window.__game.scenes.current.watch.over && window.__game.flags.get('1_7_watched') === true && window.__game.objectives.current === '1_7_rest', null, WAIT * 4);
+  check('1.7 the watch: the kettle clicks off, it is over and she may sit down', over);
+  check('no console errors (1.7 the watch)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+}
+
+/**
  * The phone panel's states in the night scenes: 1.8's ringing DANA (PhoneDialer.incoming) labels
  * its ANSWER hint with the device in use (the Phone key, then the pad's Y once a pad button is
  * pressed) and takes the hint down when the call connects; a dropped line (DialogueSystem.dropLine,
@@ -10981,7 +11045,7 @@ async function phonePanelStates(browser) {
  * landing bulb, scare 1_7_landing_flicker; the walls' glow), the hush (1_7_hush, staticCutout),
  * the knock, "Peter?", then "Look through the peephole"; Interact at the door puts the eye to the
  * fisheye view of the landing with the thing at its end, a blink (Interact) and it is gone, back
- * to the room ("Wait for morning"); the time cut rolls the decoder's clock on to 4:52; her suit
+ * to the room ("Keep the door locked till morning"); the time cut rolls the decoder's clock on to 4:52; her suit
  * comes on by itself and the plug kills it ~3 s later; dawn; at the sill the window slam (Jump 2,
  * 1_7_window_slam, flagged played) and the demo moves on to 1.8. Under budget at every stop.
  */
@@ -11018,8 +11082,10 @@ async function longNight(browser) {
   const scares = await page.evaluate(() => ({ flicker: window.__game.scares.played('1_7_landing_flicker'), hush: window.__game.scares.played('1_7_hush'), bulb: window.__game.scenes.current.bulb.isFlickering }));
   check('1.7 escalation: the bulb flickers (1_7_landing_flicker), the walls glow, the hush (1_7_hush), three knocks, "Peter?", then the peephole',
     bleed && knocked && scares.flicker && scares.hush && scares.bulb, JSON.stringify(scares));
-  // the peephole
+  // the peephole (with the corner haunt up behind her: it borrows the landing's figure, which must be back at the landing's end)
   await look(page, 1.65, 0, 1.85, 180, -3);
+  await page.evaluate(() => window.__game.scenes.current.watch.haunts.get('1_7_corner').lay());
+  const corner = await until(page, () => window.__game.scenes.current.watch.haunts.get('1_7_corner').state === 'there', null, WAIT);
   const focused = await until(page, () => window.__game.interaction.target?.id === '1_7_peephole');
   await page.keyboard.press('KeyE');
   const eye = await until(page, () => { const g = window.__game; const s = g.scenes.current; return s.peep.isActive && g.activeCamera === s.peep.camera && s.hallFigure.visible && g.fade.level < 0.05; });
@@ -11041,7 +11107,7 @@ async function longNight(browser) {
   await page.keyboard.press('KeyE');
   const gone = await until(page, () => !window.__game.scenes.current.hallFigure.visible);
   const back = await until(page, () => { const g = window.__game; return g.scenes.current.stage === 'waiting' && g.activeCamera === g.player.camera && g.objectives.current === '1_7_wait'; });
-  check('1.7 the peephole: Interact at the door, the fisheye view with the thing at the end of the landing; a blink and it is gone; back to "Wait for morning"', focused && eye && gone && back);
+  check('1.7 the peephole: Interact at the door, the fisheye view with the thing at the end of the landing; a blink and it is gone; back to the wait', corner && focused && eye && gone && back, JSON.stringify({ corner, focused, eye, gone, back }));
   // the night moves on: the time cut, then the suit
   const before = await page.evaluate(() => window.__game.scenes.current.clock.minutes);
   await page.evaluate(() => { window.__game.scenes.current.peepEndT = -1000; });
@@ -13439,7 +13505,7 @@ const RENAMED_CHECKS = {
       for (const page of [...openPages]) await page.close().catch(() => {});
     };
     const ONLY = process.env.SMOKE_ONLY ? process.env.SMOKE_ONLY.split(',').map((s) => s.trim()) : null;
-    const CHECKS = { testRoomAutostart, browserBasics, menusAndSubtitles, gamepadMenus, contextLoss, sceneFlow, allocationRate, testRoomViewGated, robustness, staleSaveAndFrameStats, saves, titleLoadAndHints, assetReleaseAndPadPrompt, chunkFailureAndSharedTextures, cityWindows, characterKits, characterSuitScreens, characterLightAndBreath, characterSmoothFaces, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, peterHomeStaging, peterHomeGreetings, peterHomeExchangeAndDoors, peterHomeTuningAndBackStepKey, peterHomeHallAndOpening, peterHomeBackStep, peterHomeGoals, setLayouts, setDressing, foleyPlaceholders, prologueP1, prologueP2, prologueFixes, prologueClosetToP2, walkToWork, walkToWorkFixes, walkToWorkEdges, walkToWorkSignLineAndWalkers, stayBrightWindowAndLeave, stayBrightSourceLighting, stayBrightTvAndLockRecheck, walkToWorkStillFigure, walkToWorkLookedAtLines, okoyeShop, okoyeBench, stayBright, stayBrightScare, cutscene, sceneFeelBroadcastAndDusk, fpArms, sceneDataStaging, prologueCrackAndSkip, prologueOpeningRoom, titleKeyArt, quitToTitle, quitConfirm, okoyeShopDusk, menuBackdropAndPlayTime, firstPersonHeldProps, prologueCandleCarryAndInserts, menuClockAndPauseObjective, heldPropsWarm, noCompileInCutscenes, nextScenePrefetch, stayBrightMarksAndDaylight, walkToWorkStoop, titleNoticeBenchAndEnd, prologueOpeningFraming, prologueCrackFraming, prologueOpeningGaze, pillarboxSurround, okoyeFaceKey, castFaceShading, apartmentDoorSeams, stayBrightObjectiveAfterBroadcast, streetCaptionsPaced, streetThreatCaptionsDrop, captionsClearOnSceneChange, validatorDebugOnly, closetRailVisible, controlsHintTiming, openingExamines, firstPersonHands, faceExpressions, peterHomeCountByHeading, peterHomeRound2AndCarry, peterHomeStarStickerAndCloth, peterHomeBackStepFaceFill, spawnLookAround, stayBrightNoPromptBeforeControl, interactFocusHysteresis, walkToWorkEnterShotClean, apartmentDressingForm, padGlyphFamilies, hudPlates, okoyeBurstFramed, promptClearAndHintAgain, ps1Materials, sceneTriangleBudget, benchRoute, cutsceneSkipHintAfterBlack, prologueHeldSetAndSilence, prologueClosetClimax, prologueDawnRise, stayBrightStareAndOneRecheck, walkToWorkSpawnAndHopscotch, longNight, morningAfter, nightTwoAmCall, nightLastCall, suitOverlay, scareLibrary, curfewWalk, nightCheckpointRestores, curfewDoorMirror, curfewDoorFromSteps, longNightRedialReachesKnock, curfewRouteWalk, phonePanelStates, walkableFloodFill, curfewCallNeverLost, longNightSlamAlways, nightDreadBeats, curfewHarlowLookBack, longNightDeadLine, curfewCallPaths, nightSkippedChores, longNightKnockAndGlass, curfewStoopRingsSettle, nightWindowFirstFigure, nightLastCallFreezeAnywhere, nightIdleChoreWaits, nightWindowFigureFramed, longNightSuitHookClear, longNightSlamFraming, curfewBarrierLit, nightPacing, theVisitChoices, fakeCallChoices, petersRoute, theRecording, theLure, stealthBasics, chaseBasics, depotNine, theChase, cellDrawAndLod, graphicsTiers };
+    const CHECKS = { testRoomAutostart, browserBasics, menusAndSubtitles, gamepadMenus, contextLoss, sceneFlow, allocationRate, testRoomViewGated, robustness, staleSaveAndFrameStats, saves, titleLoadAndHints, assetReleaseAndPadPrompt, chunkFailureAndSharedTextures, cityWindows, characterKits, characterSuitScreens, characterLightAndBreath, characterSmoothFaces, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, peterHomeStaging, peterHomeGreetings, peterHomeExchangeAndDoors, peterHomeTuningAndBackStepKey, peterHomeHallAndOpening, peterHomeBackStep, peterHomeGoals, setLayouts, setDressing, foleyPlaceholders, prologueP1, prologueP2, prologueFixes, prologueClosetToP2, walkToWork, walkToWorkFixes, walkToWorkEdges, walkToWorkSignLineAndWalkers, stayBrightWindowAndLeave, stayBrightSourceLighting, stayBrightTvAndLockRecheck, walkToWorkStillFigure, walkToWorkLookedAtLines, okoyeShop, okoyeBench, stayBright, stayBrightScare, cutscene, sceneFeelBroadcastAndDusk, fpArms, sceneDataStaging, prologueCrackAndSkip, prologueOpeningRoom, titleKeyArt, quitToTitle, quitConfirm, okoyeShopDusk, menuBackdropAndPlayTime, firstPersonHeldProps, prologueCandleCarryAndInserts, menuClockAndPauseObjective, heldPropsWarm, noCompileInCutscenes, nextScenePrefetch, stayBrightMarksAndDaylight, walkToWorkStoop, titleNoticeBenchAndEnd, prologueOpeningFraming, prologueCrackFraming, prologueOpeningGaze, pillarboxSurround, okoyeFaceKey, castFaceShading, apartmentDoorSeams, stayBrightObjectiveAfterBroadcast, streetCaptionsPaced, streetThreatCaptionsDrop, captionsClearOnSceneChange, validatorDebugOnly, closetRailVisible, controlsHintTiming, openingExamines, firstPersonHands, faceExpressions, peterHomeCountByHeading, peterHomeRound2AndCarry, peterHomeStarStickerAndCloth, peterHomeBackStepFaceFill, spawnLookAround, stayBrightNoPromptBeforeControl, interactFocusHysteresis, walkToWorkEnterShotClean, apartmentDressingForm, padGlyphFamilies, hudPlates, okoyeBurstFramed, promptClearAndHintAgain, ps1Materials, sceneTriangleBudget, benchRoute, cutsceneSkipHintAfterBlack, prologueHeldSetAndSilence, prologueClosetClimax, prologueDawnRise, stayBrightStareAndOneRecheck, walkToWorkSpawnAndHopscotch, longNight, morningAfter, nightTwoAmCall, nightLastCall, suitOverlay, scareLibrary, curfewWalk, nightCheckpointRestores, curfewDoorMirror, curfewDoorFromSteps, longNightRedialReachesKnock, curfewRouteWalk, phonePanelStates, walkableFloodFill, curfewCallNeverLost, longNightSlamAlways, nightDreadBeats, curfewHarlowLookBack, longNightDeadLine, longNightWatch, curfewCallPaths, nightSkippedChores, longNightKnockAndGlass, curfewStoopRingsSettle, nightWindowFirstFigure, nightLastCallFreezeAnywhere, nightIdleChoreWaits, nightWindowFigureFramed, longNightSuitHookClear, longNightSlamFraming, curfewBarrierLit, nightPacing, theVisitChoices, fakeCallChoices, petersRoute, theRecording, theLure, stealthBasics, chaseBasics, depotNine, theChase, cellDrawAndLod, graphicsTiers };
     try {
       if (ONLY) {
         for (const name of ONLY) {
@@ -13547,6 +13613,7 @@ const RENAMED_CHECKS = {
         () => nightDreadBeats(browser),
         () => curfewHarlowLookBack(browser),
         () => longNightDeadLine(browser),
+        () => longNightWatch(browser),
         () => curfewCallPaths(browser),
         () => nightSkippedChores(browser),
         () => longNightKnockAndGlass(browser),

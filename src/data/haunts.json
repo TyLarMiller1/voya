@@ -1,9 +1,23 @@
 {
   "version": 1,
-  "pools": {},
+  "pools": {
+    "1_7_night": { "scene": "1_7", "draw": 5, "note": "one while the neighbours' screens glow, four in the watch (nightHaunts.ts)" }
+  },
   "haunts": {
     "1_3_alley_man": { "scene": "1_3", "flag": "1_3_saw_figure", "note": "the still figure under the caged bulb off Harlow, looked at" },
     "2_1_her_face": { "scene": "2_1", "scare": "2_1_rep_face", "note": "her own face on the Rep's white screen for a frame" },
-    "2_2_his_last_frame": { "scene": "2_2", "scare": "2_2_frozen_frame", "note": "the tall shape behind Peter, frozen on his screen" }
+    "2_2_his_last_frame": { "scene": "2_2", "scare": "2_2_frozen_frame", "note": "the tall shape behind Peter, frozen on his screen" },
+    "1_7_photo_wall": { "scene": "1_7", "pool": "1_7_night", "note": "the parents' photo turned to the wall" },
+    "1_7_door_feet": { "scene": "1_7", "pool": "1_7_night", "note": "two feet standing in the light under the door" },
+    "1_7_peep_black": { "scene": "1_7", "pool": "1_7_night", "note": "the peephole black: a face against the other side of it" },
+    "1_7_wet_prints": { "scene": "1_7", "pool": "1_7_night", "note": "wet footprints from the door to right behind her" },
+    "1_7_street_nearer": { "scene": "1_7", "pool": "1_7_night", "note": "somebody in the street, nearer at every look" },
+    "1_7_phone_connected": { "scene": "1_7", "pool": "1_7_night", "note": "her phone already on a call to Peter, its clock running" },
+    "1_7_tv_her": { "scene": "1_7", "pool": "1_7_night", "note": "the set showing her from behind, and who is behind her" },
+    "1_7_suit_couch": { "scene": "1_7", "pool": "1_7_night", "note": "her suit off its hook, sitting on the couch" },
+    "1_7_chair": { "scene": "1_7", "pool": "1_7_night", "note": "the stool in the middle of the room" },
+    "1_7_corner": { "scene": "1_7", "pool": "1_7_night", "note": "somebody in the corner, face to the wall" },
+    "1_7_knock_back": { "scene": "1_7", "note": "she knocks on her own door from inside, and it is answered, once more than she knocked" },
+    "1_7_kettle": { "scene": "1_7", "note": "the kettle comes on by itself, and is only a kettle; the mug beside it is poured" }
   }
 }

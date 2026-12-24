@@ -1050,6 +1050,153 @@
     "ActionCount": 2
   },
   {
+    "Name": "1_7__1_7_w_bolt",
+    "Scene": "1_7",
+    "Id": "1_7_w_bolt",
+    "Mark": "apt_lock_upper",
+    "Location": {
+      "X": -235.3,
+      "Y": 130,
+      "Z": 142
+    },
+    "RadiusCm": 12,
+    "HeightCm": 0,
+    "Prompt": "Shut the bolt",
+    "Examine": "",
+    "Sound": "",
+    "Arms": "A_LeahArms_TurnLock",
+    "Condition": "{\"flag\":\"1_7_off_bolt\"}",
+    "Actions": "[{\"do\":\"emit\",\"event\":\"1_7.watch\",\"payload\":{\"what\":\"bolt\"}}]",
+    "ConditionRow": "1_7__1_7_w_bolt__Condition__0",
+    "ActionCount": 1
+  },
+  {
+    "Name": "1_7__1_7_w_latch",
+    "Scene": "1_7",
+    "Id": "1_7_w_latch",
+    "Mark": "apt_lock_lower",
+    "Location": {
+      "X": -235.7,
+      "Y": 130,
+      "Z": 105
+    },
+    "RadiusCm": 12,
+    "HeightCm": 0,
+    "Prompt": "Turn the lock",
+    "Examine": "",
+    "Sound": "",
+    "Arms": "A_LeahArms_TurnLock",
+    "Condition": "{\"flag\":\"1_7_off_latch\"}",
+    "Actions": "[{\"do\":\"emit\",\"event\":\"1_7.watch\",\"payload\":{\"what\":\"latch\"}}]",
+    "ConditionRow": "1_7__1_7_w_latch__Condition__0",
+    "ActionCount": 1
+  },
+  {
+    "Name": "1_7__1_7_w_chain",
+    "Scene": "1_7",
+    "Id": "1_7_w_chain",
+    "Mark": "apt_chain",
+    "Location": {
+      "X": -233.6,
+      "Y": 124,
+      "Z": 162
+    },
+    "RadiusCm": 12,
+    "HeightCm": 0,
+    "Prompt": "Put the chain on",
+    "Examine": "",
+    "Sound": "",
+    "Arms": "A_LeahArms_PullChain",
+    "Condition": "{\"flag\":\"1_7_off_chain\"}",
+    "Actions": "[{\"do\":\"emit\",\"event\":\"1_7.watch\",\"payload\":{\"what\":\"chain\"}}]",
+    "ConditionRow": "1_7__1_7_w_chain__Condition__0",
+    "ActionCount": 1
+  },
+  {
+    "Name": "1_7__1_7_w_push",
+    "Scene": "1_7",
+    "Id": "1_7_w_push",
+    "Mark": "apt_lock_lower",
+    "Location": {
+      "X": -195.7,
+      "Y": 145,
+      "Z": 115
+    },
+    "RadiusCm": 30,
+    "HeightCm": 0,
+    "Prompt": "Push it shut",
+    "Examine": "",
+    "Sound": "",
+    "Arms": "",
+    "Condition": "{\"flag\":\"1_7_door_open\"}",
+    "Actions": "[{\"do\":\"emit\",\"event\":\"1_7.watch\",\"payload\":{\"what\":\"push\"}}]",
+    "ConditionRow": "1_7__1_7_w_push__Condition__0",
+    "ActionCount": 1
+  },
+  {
+    "Name": "1_7__1_7_w_knock",
+    "Scene": "1_7",
+    "Id": "1_7_w_knock",
+    "Mark": "apt_peephole",
+    "Location": {
+      "X": -237,
+      "Y": 177,
+      "Z": 125
+    },
+    "RadiusCm": 16,
+    "HeightCm": 0,
+    "Prompt": "Knock",
+    "Examine": "",
+    "Sound": "",
+    "Arms": "",
+    "Condition": "{\"flag\":\"1_7_can_knock\"}",
+    "Actions": "[{\"do\":\"emit\",\"event\":\"1_7.watch\",\"payload\":{\"what\":\"knock\"}}]",
+    "ConditionRow": "1_7__1_7_w_knock__Condition__0",
+    "ActionCount": 1
+  },
+  {
+    "Name": "1_7__1_7_w_peep",
+    "Scene": "1_7",
+    "Id": "1_7_w_peep",
+    "Mark": "apt_peephole",
+    "Location": {
+      "X": -240,
+      "Y": 165,
+      "Z": 155
+    },
+    "RadiusCm": 12,
+    "HeightCm": 0,
+    "Prompt": "Look through the peephole",
+    "Examine": "",
+    "Sound": "",
+    "Arms": "",
+    "Condition": "{\"flag\":\"1_7_tapped\"}",
+    "Actions": "[{\"do\":\"emit\",\"event\":\"1_7.watch\",\"payload\":{\"what\":\"peep\"}}]",
+    "ConditionRow": "1_7__1_7_w_peep__Condition__0",
+    "ActionCount": 1
+  },
+  {
+    "Name": "1_7__1_7_w_photo",
+    "Scene": "1_7",
+    "Id": "1_7_w_photo",
+    "Mark": "apt_photo",
+    "Location": {
+      "X": -239.5,
+      "Y": 60,
+      "Z": 147
+    },
+    "RadiusCm": 14,
+    "HeightCm": 0,
+    "Prompt": "Turn it round",
+    "Examine": "",
+    "Sound": "",
+    "Arms": "A_LeahArms_TouchFrame",
+    "Condition": "{\"flag\":\"1_7_photo_turned\"}",
+    "Actions": "[{\"do\":\"emit\",\"event\":\"1_7.watch\",\"payload\":{\"what\":\"photo\"}}]",
+    "ConditionRow": "1_7__1_7_w_photo__Condition__0",
+    "ActionCount": 1
+  },
+  {
     "Name": "1_7__1_7_photo",
     "Scene": "1_7",
     "Id": "1_7_photo",
@@ -1065,7 +1212,7 @@
     "Examine": "",
     "Sound": "",
     "Arms": "A_LeahArms_TouchFrame",
-    "Condition": "{\"all\":[{\"flag\":\"1_7_restless\"},{\"not\":{\"flag\":\"1_7_photo_done\"}}]}",
+    "Condition": "{\"all\":[{\"flag\":\"1_7_restless\"},{\"not\":{\"flag\":\"1_7_photo_turned\"}},{\"not\":{\"flag\":\"1_7_photo_done\"}}]}",
     "Actions": "[{\"do\":\"flag\",\"key\":\"1_7_photo_done\",\"value\":true},{\"do\":\"emit\",\"event\":\"1_7.restless\",\"payload\":{\"what\":\"photo\"}}]",
     "ConditionRow": "1_7__1_7_photo__Condition__0",
     "ActionCount": 2
@@ -1149,7 +1296,7 @@
     "Examine": "",
     "Sound": "",
     "Arms": "",
-    "Condition": "{\"all\":[{\"flag\":\"1_7_peeped\"},{\"not\":{\"flag\":\"1_7_dozed\"}}]}",
+    "Condition": "{\"all\":[{\"flag\":\"1_7_watched\"},{\"not\":{\"flag\":\"1_7_dozed\"}}]}",
     "Actions": "[{\"do\":\"emit\",\"event\":\"1_7.sit\"}]",
     "ConditionRow": "1_7__1_7_sit__Condition__0",
     "ActionCount": 1

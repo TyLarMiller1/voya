@@ -111,7 +111,12 @@
   },
   {
     "Name": "1_7_wait",
-    "Text": "Wait for morning",
+    "Text": "Keep the door locked till morning",
+    "DisplaySeconds": 5
+  },
+  {
+    "Name": "1_7_rest",
+    "Text": "Sit down",
     "DisplaySeconds": 5
   },
   {

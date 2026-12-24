@@ -35,6 +35,7 @@ No score threshold and no repeated review rounds.
 - 1.7: the slam figure's hit frame; palms on glass, a print left behind (fixed in round 10: re-keyed take, glass smear; check it in playtest).
 - 1.7: at the suit burst, the full-screen static surge dominates and the suit looks small.
 - 1.7 / 1.5 / 1.6: pacing gaps (fixed in round 10; check it in playtest).
+- 1.7's watch: its new sounds (bolt, latch, taps, answers) are levelled by estimate, not measured at the output; the wet prints are quiet at a distance.
 - 1.8: the dawn reads as night (lifted in round 10; check it in playtest).
 - A sound pass on real speakers; every sound level so far is measured headless.
 

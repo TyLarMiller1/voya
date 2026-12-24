@@ -3935,6 +3935,23 @@
       "fadeIn": 0,
       "fadeOut": 0,
       "marks": {
+        "apt_stool": { "pos": [-2, 0, -1.5], "yaw": 23, "model": "model.apt.stool", "note": "the bench's stool where it belongs (sets.json apartment; a moving piece in 1.7: haunt chair)" },
+        "apt_feet": { "pos": [1.65, 0.008, 2.386], "note": "the light under the front door: two feet stand in it (haunt door_feet)" },
+        "apt_prints_from": { "pos": [1.6, 0, 2.1], "note": "where the wet footprints start, just inside the door (haunt wet_prints)" },
+        "apt_gap_figure": { "pos": [1.62, 0, 2.86], "yaw": 213, "model": "model.figure", "note": "the thing in the gap of the door on its chain, facing in" },
+        "apt_corner": { "pos": [-2.62, 0, 2.1], "yaw": -45, "model": "model.figure", "note": "face to the wall in the corner by the bathroom door (haunt corner)" },
+        "apt_black_figure": { "pos": [1.61, -0.26, 2.6], "yaw": 180, "model": "model.figure", "note": "its face against the peephole (haunt peep_black)" },
+        "apt_black_back": { "pos": [1.65, 0, 3.4], "yaw": 180, "model": "model.figure", "note": "where it stands when it has taken its face away" },
+        "apt_street_1": { "pos": [-1.3, -8, -16.2], "yaw": 0, "model": "model.figure", "note": "the far kerb (haunt street_nearer)" },
+        "apt_street_2": { "pos": [0.3, -8, -13.8], "yaw": 0, "model": "model.figure", "note": "the middle of the road" },
+        "apt_street_3": { "pos": [-0.6, -8, -12.2], "yaw": 0, "model": "model.figure", "note": "under her window" },
+        "apt_suit_couch": { "pos": [-0.66, 1.26, -0.1], "yaw": -90, "note": "her suit sitting on the couch, facing the set (haunt suit_couch; pivot at the hanger)" },
+        "apt_tv_cam": { "pos": [1.25, 1.95, 1.95], "note": "where the set sees her from (haunt tv_her)" },
+        "apt_chair_1": { "pos": [0.35, 0, 0.55], "yaw": 12, "model": "model.apt.stool", "note": "the stool in the middle of the room (haunt chair)" },
+        "apt_chair_2": { "pos": [0.85, 0, 1.2], "yaw": 40, "model": "model.apt.stool", "note": "and nearer the door" },
+        "apt_kettle": { "pos": [2.85, 1.0, -0.9], "note": "the kettle on the worktop (as 1.5)" },
+        "apt_kettle_led": { "pos": [2.769, 0.935, -0.9], "yaw": -90, "note": "its power light" },
+        "apt_mug": { "pos": [2.58, 0.9, -0.92], "yaw": 160, "model": "model.apt.tea_mug", "note": "the mug she did not pour" },
         "apt_door": {
           "pos": [2.09, 0, 2.44],
           "yaw": 180,
@@ -4021,6 +4038,33 @@
         }
       },
       "sounds": {
+        "watch_undo_bolt": { "sound": "sfx.1_7.undo.bolt", "pos": [1.3, 1.42, 2.36], "volume": 1, "refDistance": 1.4, "note": "the bolt going by itself: the sound she learns" },
+        "watch_undo_latch": { "sound": "sfx.1_7.undo.latch", "pos": [1.3, 1.05, 2.36], "volume": 1, "refDistance": 1.4, "note": "the lock turning by itself" },
+        "watch_undo_chain": { "sound": "sfx.1_7.undo.chain", "pos": [1.14, 1.62, 2.36], "volume": 1, "refDistance": 1.4, "note": "the chain dropping" },
+        "watch_fix_bolt": { "sound": "sfx.apt.lock.bolt", "pos": [1.3, 1.42, 2.36], "volume": 0.8, "refDistance": 1, "note": "she shoots the bolt" },
+        "watch_fix_latch": { "sound": "sfx.apt.lock.knob", "pos": [1.3, 1.05, 2.36], "volume": 0.8, "refDistance": 1, "note": "she turns the lock" },
+        "watch_fix_chain": { "sound": "sfx.apt.lock.chain", "pos": [1.14, 1.62, 2.36], "volume": 0.8, "refDistance": 1, "note": "she puts the chain on" },
+        "watch_door_creak": { "sound": "sfx.1_7.door.creak", "pos": [1.4, 1.2, 2.4], "volume": 0.9, "refDistance": 1.4, "note": "the door coming open" },
+        "watch_door_held": { "sound": "sfx.1_7.door.held", "pos": [1.65, 1.25, 2.52], "volume": 1, "refDistance": 1.4, "note": "she pushes; it pushes back" },
+        "watch_door_shut": { "sound": "sfx.1_7.door.shut", "pos": [1.65, 1.25, 2.52], "volume": 1, "refDistance": 1.4, "note": "the door shut" },
+        "watch_gap_static": { "sound": "sfx.1_7.gap", "pos": [1.6, 1.3, 2.75], "volume": 0.3, "refDistance": 1.2, "loop": true, "note": "its screen, in the gap" },
+        "watch_knock_own": { "sound": "sfx.1_7.knock.own", "pos": [1.8, 1.2, 2.4], "volume": 0.8, "refDistance": 1, "note": "her own knuckles" },
+        "watch_knock_back": { "sound": "sfx.1_7.knock.back", "pos": [1.65, 1.25, 2.52], "volume": 1.3, "refDistance": 1.5, "note": "the answer from the landing" },
+        "watch_knock_inside": { "sound": "sfx.1_7.knock.inside", "pos": [-2, 1.2, 2.45], "volume": 1.3, "refDistance": 1.5, "note": "the answer from the bathroom" },
+        "watch_tap": { "sound": "sfx.1_7.tap", "pos": [1.65, 1.5, 2.52], "volume": 1.4, "refDistance": 1.5, "note": "one knuckle on the peephole" },
+        "watch_prints": { "sound": "sfx.1_7.prints", "pos": [1.6, 0.05, 1.8], "volume": 0.9, "refDistance": 1.2, "note": "the last wet step, behind her" },
+        "watch_street_static": { "sound": "sfx.1_7.street", "pos": [-0.4, 1.2, -2.7], "volume": 0.12, "refDistance": 1.6, "loop": true, "note": "a screen hissing down in the street, through the glass" },
+        "watch_chair": { "sound": "sfx.1_7.chair", "pos": [0.35, 0.1, 0.55], "volume": 0.9, "refDistance": 1.2, "note": "the stool dragged across the boards" },
+        "watch_landing_creak": { "sound": "sfx.1_7.landing", "pos": [1.6, 0.1, 2.9], "volume": 0.9, "refDistance": 1.3, "note": "a weight on the landing's boards" },
+        "watch_corner": { "sound": "sfx.1_7.corner", "pos": [-2.4, 0.1, 1.9], "volume": 0.8, "refDistance": 1.3, "note": "a weight in the corner" },
+        "watch_phone_line": { "sound": "amb.phone.line", "pos": [0, 0, 0], "volume": 0.07, "refDistance": 1, "loop": true, "note": "the open line" },
+        "watch_phone_breath": { "sound": "sfx.1_7.breath", "pos": [0, 0, 0], "volume": 0.3, "refDistance": 1, "loop": true, "note": "somebody on it" },
+        "watch_phone_click": { "sound": "sfx.phone.pickup", "pos": [0, 0, 0], "volume": 0.4, "refDistance": 1, "note": "she hangs up" },
+        "watch_tv_cut": { "sound": "sfx.1_7.tv", "pos": [-2.526, 0.782, -0.1], "volume": 1, "refDistance": 1.2, "note": "the set changing its picture" },
+        "watch_suit_moved": { "sound": "sfx.apt.suit.take", "pos": [-0.6, 0.8, -0.1], "volume": 0.8, "refDistance": 1.2, "note": "cloth settling on the couch" },
+        "watch_power_dip": { "sound": "sfx.scare.arc", "pos": [1.6, 2.3, 0], "volume": 0.5, "refDistance": 2, "note": "the power going for a beat" },
+        "watch_kettle_on": { "sound": "sfx.apt.kettle.on", "pos": [2.85, 1.0, -0.9], "volume": 0.8, "refDistance": 1.1, "note": "the kettle's switch" },
+        "watch_kettle": { "sound": "sfx.apt.kettle.boil", "pos": [2.85, 1.0, -0.9], "volume": 0.55, "refDistance": 1.1, "note": "the kettle to its click" },
         "city": {
           "sound": "amb.apt.city",
           "pos": [-0.3, 1.4, -2.6],
@@ -4214,6 +4258,13 @@
         }
       ],
       "interactables": [
+        { "id": "1_7_w_bolt", "at": "apt_lock_upper", "offset": [0, 0, -0.04], "radius": 0.12, "prompt": "Shut the bolt", "arms": "A_LeahArms_TurnLock", "if": { "flag": "1_7_off_bolt" }, "actions": [{ "do": "emit", "event": "1_7.watch", "payload": { "what": "bolt" }} ]},
+        { "id": "1_7_w_latch", "at": "apt_lock_lower", "offset": [0, 0, -0.04], "radius": 0.12, "prompt": "Turn the lock", "arms": "A_LeahArms_TurnLock", "if": { "flag": "1_7_off_latch" }, "actions": [{ "do": "emit", "event": "1_7.watch", "payload": { "what": "latch" }} ]},
+        { "id": "1_7_w_chain", "at": "apt_chain", "offset": [0.1, 0, -0.04], "radius": 0.12, "prompt": "Put the chain on", "arms": "A_LeahArms_PullChain", "if": { "flag": "1_7_off_chain" }, "actions": [{ "do": "emit", "event": "1_7.watch", "payload": { "what": "chain" }} ]},
+        { "id": "1_7_w_push", "at": "apt_lock_lower", "offset": [0.15, 0.1, -0.44], "radius": 0.3, "prompt": "Push it shut", "if": { "flag": "1_7_door_open" }, "actions": [{ "do": "emit", "event": "1_7.watch", "payload": { "what": "push" }} ]},
+        { "id": "1_7_w_knock", "at": "apt_peephole", "offset": [0.12, -0.3, -0.03], "radius": 0.16, "prompt": "Knock", "if": { "flag": "1_7_can_knock" }, "actions": [{ "do": "emit", "event": "1_7.watch", "payload": { "what": "knock" }} ]},
+        { "id": "1_7_w_peep", "at": "apt_peephole", "offset": [0, 0, 0], "radius": 0.12, "prompt": "Look through the peephole", "if": { "flag": "1_7_tapped" }, "actions": [{ "do": "emit", "event": "1_7.watch", "payload": { "what": "peep" }} ]},
+        { "id": "1_7_w_photo", "at": "apt_photo", "offset": [0, -0.15, 0], "radius": 0.14, "prompt": "Turn it round", "arms": "A_LeahArms_TouchFrame", "if": { "flag": "1_7_photo_turned" }, "actions": [{ "do": "emit", "event": "1_7.watch", "payload": { "what": "photo" }} ]},
         {
           "id": "1_7_photo",
           "at": "apt_photo",
@@ -4221,7 +4272,8 @@
           "radius": 0.14,
           "prompt": "Straighten the photo",
           "arms": "A_LeahArms_TouchFrame",
-          "if": {"all": [{"flag": "1_7_restless"}, {"not": {"flag": "1_7_photo_done"}}]},
+          "if": {"all": [{"flag": "1_7_restless"}, { "not": { "flag": "1_7_photo_turned" } },
+              {"not": {"flag": "1_7_photo_done"}}]},
           "actions": [{"do": "flag", "key": "1_7_photo_done", "value": true}, {"do": "emit", "event": "1_7.restless", "payload": {"what": "photo"}}]
         },
         {
@@ -4282,7 +4334,7 @@
           "if": {
             "all": [
               {
-                "flag": "1_7_peeped"
+                "flag": "1_7_watched"
               },
               {
                 "not": {
@@ -4391,6 +4443,51 @@
         }
       },
       "tuning": {
+        "earlyHauntAt": { "value": 19, "unit": "s", "note": "the escalation's clock when the night's early haunt is laid, between the bleed and the hush" },
+        "restAfter": { "value": 25, "unit": "s", "note": "after the watch, the night moves on by itself this long after she may sit" },
+        "hauntSeenHold": { "value": 0.35, "unit": "s", "note": "a haunt counts as noticed after this long in her view" },
+        "watchTeachAfter": { "value": 3.2, "unit": "s", "note": "from the peephole to the first bolt, turning in front of her" },
+        "watchLull": { "value": 10, "unit": "s", "note": "quiet between two rounds of the watch" },
+        "watchLullStep": { "value": 1, "unit": "s", "note": "less of it every round" },
+        "watchLullMin": { "value": 6, "unit": "s", "note": "never less than this" },
+        "watchStareMax": { "value": 9, "unit": "s", "note": "a lock waits at most this long for her to look away from the door" },
+        "watchLureAfter": { "value": 1.8, "unit": "s", "note": "from a haunt laid by the door to the lock that calls her to it" },
+        "watchLayMax": { "value": 7, "unit": "s", "note": "a haunt waits at most this long for her to look elsewhere" },
+        "watchFindMax": { "value": 13, "unit": "s", "note": "and at most this long to be found before the night goes on" },
+        "watchReliefAfter": { "value": 5, "unit": "s", "note": "quiet after the break, before the kettle" },
+        "watchKettle": { "value": 13, "unit": "s", "note": "from the kettle's switch until she may sit" },
+        "watchKettleFrom": { "value": 5.6, "unit": "s", "note": "the boil starts this far in (its click is at 14.6)" },
+        "watchMax": { "value": 240, "unit": "s", "note": "the watch lasts at most this long" },
+        "watchBreakAfter": { "value": 0.7, "unit": "s", "note": "at the break: both locks, then the door this much later" },
+        "watchWorseAfter": { "value": 13, "unit": "s", "note": "an open lock left alone: the next thing goes" },
+        "watchChainAfter": { "value": 16, "unit": "s", "note": "the door left on its chain: the chain drops" },
+        "watchSelfShutAfter": { "value": 18, "unit": "s", "note": "the door left wide: it shuts and locks itself" },
+        "watchShoves": { "value": 2, "unit": "count", "note": "pushes to shut it while something holds it" },
+        "watchAjarDeg": { "value": 24, "unit": "deg", "note": "the door on its chain" },
+        "watchWideDeg": { "value": 34, "unit": "deg", "note": "the door off its chain (the gap stays narrower than she is)" },
+        "watchOpenRate": { "value": 2.2, "unit": "hz", "note": "how fast the door comes open (1/s of what is left)" },
+        "watchShutRate": { "value": 3.4, "unit": "ratio", "note": "how fast it is pushed to (rad/s)" },
+        "watchGapGlow": { "value": 0.5, "unit": "ratio", "note": "its screen's light on the thing in the gap" },
+        "photoAgainAfter": { "value": 4, "unit": "s", "note": "the photo turned back turns again this much later, unseen" },
+        "feetStay": { "value": 1.2, "unit": "s", "note": "the feet stay this long once she is at the door, looking" },
+        "streetFov": { "value": 27, "unit": "deg", "note": "her eyes narrow on the figure in the street" },
+        "printShine": { "value": 1.5, "unit": "ratio", "note": "the light in the wet footprints" },
+        "streetGlow": { "value": 1.6, "unit": "ratio", "note": "the street figure's own light" },
+        "phoneCallSeconds": { "value": 1114, "unit": "s", "note": "what the call's clock already shows" },
+        "phoneBreath": { "value": 0.35, "unit": "ratio", "note": "the breathing's volume on the line (twice as loud the second time)" },
+        "phoneAgainAfter": { "value": 3.2, "unit": "s", "note": "hung up, it is on again after this" },
+        "phoneLeave": { "value": 11, "unit": "s", "note": "left alone, the line closes after this" },
+        "tvHerFov": { "value": 34, "unit": "deg", "note": "her eyes narrow on the set's picture" },
+        "tvHerGain": { "value": 1.7, "unit": "ratio", "note": "the set's picture of her: its brightness" },
+        "tvHerBehind": { "value": 1.5, "unit": "m", "note": "how far behind her it stands in the picture" },
+        "tvHerFor": { "value": 9, "unit": "s", "note": "the picture stays this long once seen" },
+        "suitCouchLean": { "value": -8, "unit": "deg", "note": "the suit leaning back on the couch" },
+        "cornerGlow": { "value": 0.35, "unit": "ratio", "note": "the light on the figure in the corner" },
+        "cornerHold": { "value": 1.1, "unit": "s", "note": "she has this long to be sure of it before the lights dip" },
+        "blackFor": { "value": 2.6, "unit": "s", "note": "the peephole is black this long" },
+        "blackBack": { "value": 0.8, "unit": "s", "note": "it takes this long to draw its face away" },
+        "blackHold": { "value": 1.5, "unit": "s", "note": "and stands there this long" },
+        "blackGlow": { "value": 0.8, "unit": "ratio", "note": "its light, through the lens" },
         "clockStart": {
           "value": 11640,
           "unit": "s",
@@ -4547,9 +4644,9 @@
           "note": "the empty landing held before she steps back"
         },
         "dozeAfter": {
-          "value": 35,
+          "value": 300,
           "unit": "s",
-          "note": "the night moves on by itself this long after the peephole"
+          "note": "whatever happened, the night moves on this long after the peephole"
         },
         "timeCutBlack": {
           "value": 3.2,

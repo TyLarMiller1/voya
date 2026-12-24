@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { BaseScene } from '../core/BaseScene';
 import type { GameContext } from '../core/Game';
-import type { AudioHandle } from '../audio/AudioSystem';
+import type { AudioHandle, PlayOptions } from '../audio/AudioSystem';
 import type { GlowDef, LightDef } from '../data/schema';
 import { ApartmentSet, apartmentBake, apartmentLight, type AptBake } from '../sets/apartment';
 import { createPS1Material } from '../rendering/ps1Material';
@@ -13,6 +13,7 @@ import { Peephole } from './apartmentNight/peephole';
 import { ScreenBleed, staticBreath } from './apartmentNight/screenBleed';
 import { LandingBulb } from './apartmentNight/landingBulb';
 import { GlassSmear } from './apartmentNight/glassSmear';
+import { WatchStage } from './apartmentNight/nightWatch';
 import { SCARE_ASSETS } from '../scares/ScareSystem';
 import { SUIT_ASSETS } from '../suit/SuitOverlay';
 
@@ -49,8 +50,16 @@ import { SUIT_ASSETS } from '../suit/SuitOverlay';
  *     was first in the lens at all; the lens opens already turned `peepEndYaw` toward it, and the
  *     bulb drops into dark beats every 1-2 s while she looks), and
  *     when the lids open it is gone. She steps back.
- *  4. Wait for morning ("Sit down" on the couch, or the night moves on by itself after
- *     `dozeAfter`): a time cut (black, the decoder's LED clock rolling from 3-something to 4:52).
+ *  4. The watch (WatchStage, apartmentNight/nightWatch.ts; pure rules watchLogic.ts): "Keep the door
+ *     locked till morning". The locks undo themselves behind her, a sound at a time, and she does
+ *     them up; left alone the rest go, the door stands ajar on its chain with something in the
+ *     gap, then wide, then it shuts and locks itself (no fail state). Between the bolts the five
+ *     haunts this playthrough drew (haunts.json pool `1_7_night`, nightHaunts.ts; one of them comes
+ *     early, in the escalation), each laid only out of her view and counted only when she looks. Once
+ *     every lock goes at once. The door answers her knocks, one more than she gave. The kettle
+ *     clicks off, a mug set out for her: over, and "Sit down" opens. Sitting, or `restAfter` s, is
+ *     the time cut (black, the decoder's LED clock rolling from 3-something to 4:52); under its
+ *     black the room is put back as it was. No haunt after it: Jump 2 lands on relief.
  *  5. Her suit on its hook flicks on by itself (a warning crackle, then the burst): its static
  *     fills the room (the loop at the hook, the picture's static, its screen bright, the light it
  *     throws on the boards and the wall). She comes to from the time cut facing the hook, and on
@@ -117,6 +126,10 @@ export default class LongNight extends BaseScene {
     'sfx.apt.plug.yank', 'amb.apt.dawn.birds', ...SCARE_ASSETS, ...SUIT_ASSETS,
     'sfx.phone.ringback', 'sfx.phone.pickup', 'sfx.voice.murmur', 'sfx.footstep.wood',
     'tex.glass.smear',
+    // the watch (nightWatch.ts)
+    'model.leah.home', 'model.apt.tea_mug', 'tex.wet.print', 'amb.phone.line', 'sfx.p1.eater_breath', 'sfx.apt.kettle.on', 'sfx.apt.kettle.boil', 'sfx.1_7.tv',
+    'sfx.1_7.undo.bolt', 'sfx.1_7.undo.latch', 'sfx.1_7.undo.chain', 'sfx.1_7.door.creak', 'sfx.1_7.door.held', 'sfx.1_7.door.shut', 'sfx.1_7.gap',
+    'sfx.1_7.knock.own', 'sfx.1_7.knock.back', 'sfx.1_7.knock.inside', 'sfx.1_7.tap', 'sfx.1_7.prints', 'sfx.1_7.street', 'sfx.1_7.chair', 'sfx.1_7.landing', 'sfx.1_7.breath', 'sfx.1_7.corner', 'sfx.apt.suit.take',
     'sfx.apt.tv.power', 'sfx.apt.locks.recheck', 'sfx.apt.photo.touch', 'sfx.apt.lock.bolt', 'sfx.apt.lock.knob', 'sfx.apt.lock.chain',
   ];
 
@@ -167,6 +180,11 @@ export default class LongNight extends BaseScene {
   private suitScreenBase = 0.45;
   /** The charger's LED on the hook (emit_led): goes out with the plug. */
   private led: THREE.Object3D | null = null;
+  /** The watch between the peephole and the time cut: the locks, the haunts, the kettle. */
+  private watch!: WatchStage;
+  /** Seconds her eye has been at the black peephole (haunt peep_black, -1 not). */
+  private blackT = -1;
+  private earlyDue = true;
   /** The prop batches (the landing's light while the eye is at the peephole), with their own colours. */
   private batches: { mat: THREE.MeshLambertMaterial; base: THREE.Color; k: number }[] = [];
   private tinted = false;
@@ -288,6 +306,14 @@ export default class LongNight extends BaseScene {
     t('suitBurstSpill', 1.8); t('suitBurstSurge', 1.4); t('suitBurstStatic', 0.5);
     t('knockNearDb', -12); t('knockNearFrom', 3.5); t('knockNearFull', 1.5);
     t('smearAfter', 0.12); t('smearFadeIn', 0.25); t('slamGlow', 1.6);
+    t('earlyHauntAt', 19); t('restAfter', 25); t('hauntSeenHold', 0.35);
+    t('watchTeachAfter', 3.2); t('watchLull', 10); t('watchLullStep', 1); t('watchLullMin', 6); t('watchStareMax', 9); t('watchLureAfter', 1.8);
+    t('watchLayMax', 7); t('watchFindMax', 13); t('watchReliefAfter', 5); t('watchKettle', 13); t('watchKettleFrom', 5.6); t('watchMax', 240); t('watchBreakAfter', 0.7);
+    t('watchWorseAfter', 13); t('watchChainAfter', 16); t('watchSelfShutAfter', 18); t('watchShoves', 2);
+    t('watchAjarDeg', 24); t('watchWideDeg', 34); t('watchOpenRate', 2.2); t('watchShutRate', 3.4); t('watchGapGlow', 0.5);
+    t('photoAgainAfter', 4); t('feetStay', 1.2); t('streetGlow', 1.6); t('streetFov', 27); t('printShine', 1.5); t('phoneCallSeconds', 1114); t('phoneBreath', 0.35); t('phoneAgainAfter', 3.2); t('phoneLeave', 11);
+    t('tvHerGain', 1.7); t('tvHerFov', 34); t('tvHerBehind', 1.5); t('tvHerFor', 9); t('suitCouchLean', -8); t('cornerGlow', 0.35); t('cornerHold', 1.1);
+    t('blackFor', 2.6); t('blackBack', 0.8); t('blackHold', 1.5); t('blackGlow', 0.8);
     t('beatLookAssist', 1.6); t('beatLookRate', 2.2); t('beatLookDeg', 60);
 
     {
@@ -297,6 +323,8 @@ export default class LongNight extends BaseScene {
       this.suitHook[2] = h[2];
     }
     this.set = new ApartmentSet(this, ctx, 'night');
+    // the bench's stool is a moving piece here (haunt chair)
+    this.set.leaveOut = 'model.apt.stool';
     this.set.build();
     this.set.addGlows('dawn', ['blinds', 'window']);
     // the landing's bulb (sets.json apartment_landing): its emissive is the flicker's
@@ -344,6 +372,7 @@ export default class LongNight extends BaseScene {
     for (let i = 0; i < this.smear.meshes.length; i++) this.ownGeometry(this.smear.meshes[i], this.smear.meshes[i].geometry as THREE.BufferGeometry);
 
     this.dialer = new PhoneDialer(ctx);
+    this.buildWatch(ctx);
 
     // the suit's screen and the charger's LED
     this.set.suit.traverse((o) => {
@@ -353,6 +382,40 @@ export default class LongNight extends BaseScene {
     this.led = this.scene.getObjectByName('emit_led') ?? null;
     for (const c of this.scene.children) if ((c as THREE.AmbientLight).isAmbientLight) this.ambient = c as THREE.AmbientLight;
     this.readLight();
+  }
+
+  /** The watch's pieces: the bodies, the stool, the mug, and where everything happens (marks). */
+  private buildWatch(ctx: GameContext): void {
+    const st = this.mark('apt_stool');
+    const stool = this.addModel('model.apt.stool', st.pos, st.yaw, { collide: true, name: 'haunt_stool' });
+    const stoolBox = this.collision.boxes.find((b) => b.name === 'haunt_stool') ?? null;
+    const s1 = this.mark('apt_street_1');
+    const streetFigure = this.addModel('model.figure', s1.pos, s1.yaw);
+    streetFigure.visible = false;
+    const leah = this.addModel('model.leah.home', [0, 0, 0]);
+    leah.visible = false;
+    this.playIdle(streetFigure);
+    this.playIdle(leah);
+    const mg = this.mark('apt_mug');
+    const mug = this.addModel('model.apt.tea_mug', mg.pos, mg.yaw);
+    this.watch = new WatchStage({
+      ctx, scene: this.scene, world: this.collision, set: this.set, n: this.n, figure: this.hallFigure, streetFigure, leah, stool, stoolBox, mug,
+      at: {
+        door: this.mark('apt_door'), chain: this.mark('apt_chain'), photo: this.mark('apt_photo'), suit: this.mark('apt_suit'), tv: this.mark('apt_tv_screen'),
+        feet: this.mark('apt_feet'), prints: this.mark('apt_prints_from'), gap: this.mark('apt_gap_figure'), corner: this.mark('apt_corner'),
+        street1: s1, street2: this.mark('apt_street_2'), street3: this.mark('apt_street_3'), suitCouch: this.mark('apt_suit_couch'), tvCam: this.mark('apt_tv_cam'),
+        chair1: this.mark('apt_chair_1'), chair2: this.mark('apt_chair_2'), kettle: this.mark('apt_kettle'), kettleLed: this.mark('apt_kettle_led'), mug: mg,
+      },
+      sound: (name, opts) => this.watchSound(name, opts),
+      dip: () => {},
+      own: (m) => this.own(m),
+      turn: (x, y, z) => this.beatLook(ctx, x, y, z),
+    });
+  }
+
+  /** The watch's sounds (scenes.json `sounds` watch_*). */
+  private watchSound(name: string, opts?: PlayOptions): AudioHandle {
+    return this.playSound(`watch_${name}`, opts);
   }
 
   /** Night (as built) and dawn (1.8's environment, sets.json apartment window `dawn`) for the ramp. */
@@ -390,7 +453,7 @@ export default class LongNight extends BaseScene {
 
   /** The peephole's lens target: allocated in the load's warm-up, not when the eye goes to the door. */
   renderTargets(): readonly THREE.WebGLRenderTarget[] {
-    return this.peep ? [this.peep.target] : [];
+    return this.peep ? [this.peep.target, this.watch.haunts.tv.target] : [];
   }
 
   /** The phone's screen goes on the rig's phone_screen during play: warmed with the arms. */
@@ -434,6 +497,9 @@ export default class LongNight extends BaseScene {
     setFigureGlow(this.slamFigure, 0.55);
     this.prepareSlamFigure();
     this.leanT = this.fallT = this.joltT = -1;
+    this.blackT = -1;
+    this.earlyDue = true;
+    this.watch.enter();
     this.bulb = new LandingBulb(this.bulbMat, this.doorGlows());
     this.clock.minutes = this.n.clockStart / 60;
     this.batches = [];
@@ -523,6 +589,11 @@ export default class LongNight extends BaseScene {
         break;
       case '1_7.sit':
         if (this.stage === 'waiting') void this.doze(ctx);
+        break;
+      case '1_7.watch':
+        if (this.stage !== 'waiting' && payload?.what !== 'photo') break;
+        if (payload?.what === 'peep') void this.peepBlack(ctx);
+        else this.watch.use(String(payload?.what ?? ''));
         break;
       case '1_7.plug':
         if (this.stage === 'suit') void this.unplug(ctx);
@@ -717,6 +788,7 @@ export default class LongNight extends BaseScene {
   private async knock(ctx: GameContext): Promise<void> {
     this.stage = 'knock';
     ctx.flags.set('1_7_restless', false);
+    this.watch.haunts.release();
     this.dialer.stop();
     ctx.dialogue.stop('main');
     this.knockT = 0;
@@ -751,6 +823,12 @@ export default class LongNight extends BaseScene {
       this.hallFigure.visible = false;
     };
     this.peep.open(ctx, THREE.MathUtils.degToRad(this.n.peepEndYaw));
+    // the early haunt goes now, in the black: the one in the corner is this same figure
+    this.watch.haunts.clear();
+    const hf = this.mark('apt_hall_figure');
+    this.hallFigure.position.set(...hf.pos);
+    this.hallFigure.rotation.set(0, THREE.MathUtils.degToRad(hf.yaw), 0);
+    setFigureGlow(this.hallFigure, 0.12);
     this.hallFigure.visible = true;
     this.peepT = this.peepFoundT = 0;
     this.peepSeenT = -1;
@@ -784,6 +862,48 @@ export default class LongNight extends BaseScene {
     ctx.objectives.set('1_7_wait');
     this.stage = 'waiting';
     this.peepEndT = this.t;
+    // what the early haunt left goes with the black; the watch begins (nightWatch.ts)
+    this.watch.haunts.clear();
+    this.watch.start();
+    void ctx.fade.to(0, 0.45);
+  }
+
+  /**
+   * The haunt peep_black: a tap, and through the lens only black. Then it takes its face away from
+   * the glass, and stands there; the bulb goes out for a beat, and there is only the landing.
+   */
+  private async peepBlack(ctx: GameContext): Promise<void> {
+    if (this.peep.isActive || this.stage !== 'waiting') return;
+    this.watch.haunts.peep.look2();
+    ctx.input.lock('1_7:peephole', { move: true });
+    await ctx.fade.to(1, 0.22);
+    if (!this.alive) return;
+    this.peep.onShut = () => (this.hallFigure.visible = false);
+    this.peep.open(ctx, 0);
+    this.peepBlinked = true;
+    const m = this.mark('apt_black_figure');
+    this.hallFigure.position.set(...m.pos);
+    this.hallFigure.rotation.set(0, THREE.MathUtils.degToRad(m.yaw), 0);
+    setFigureGlow(this.hallFigure, this.n.blackGlow);
+    this.hallFigure.visible = true;
+    this.blackT = 0;
+    this.tint(true);
+    ctx.renderer.vignette = Math.max(ctx.renderer.vignette, 0.55);
+    ctx.renderer.chromaBleed = Math.max(ctx.renderer.chromaBleed, 0.35);
+    void ctx.fade.to(0, 0.3);
+    if (!(await this.wait(this.n.blackFor + this.n.blackBack + this.n.blackHold))) return;
+    this.peep.blink();
+    if (!(await this.wait(1.7))) return;
+    await ctx.fade.to(1, 0.25);
+    if (!this.alive) return;
+    this.blackT = -1;
+    this.peep.close(ctx);
+    this.tint(false);
+    this.hallFigure.visible = false;
+    ctx.renderer.vignette = 0;
+    ctx.renderer.chromaBleed = 0;
+    ctx.input.unlock('1_7:peephole');
+    this.watch.haunts.peep.end();
     void ctx.fade.to(0, 0.45);
   }
 
@@ -803,7 +923,11 @@ export default class LongNight extends BaseScene {
     this.stage = 'cut';
     ctx.flags.set('1_7_dozed', true);
     ctx.objectives.clear();
-    await this.timeCut(ctx, this.n.clockDoze / 60);
+    const cut = this.timeCut(ctx, this.n.clockDoze / 60);
+    if (!(await this.wait(this.n.timeCutFade + 0.1))) return;
+    // under the black the room is put back: the locks on, the suit on its hook
+    this.watch.reset();
+    await cut;
     if (!this.alive) return;
     // later: the bulb has given up flickering, the room is still; she is up by the couch
     this.bulb.flicker(false);
@@ -1118,8 +1242,29 @@ export default class LongNight extends BaseScene {
     if (c) this.ctx.hud.showCaption(c.text, c.seconds ?? 2.5, { priority: c.priority });
   }
 
+  /** The watch's frame (nightWatch.ts): the early haunt while the walls glow, then her job until she may sit. */
+  private updateWatch(dt: number, ctx: GameContext): void {
+    if (this.stage === 'escalation' && this.earlyDue && this.beatT >= this.n.earlyHauntAt) {
+      this.earlyDue = false;
+      this.watch.layEarly();
+    }
+    const busy = this.peep.isActive || this.dialer.busy || ctx.dialogue.currentOn('main') !== null || ctx.fade.level > 0.5 || this.stage === 'cut';
+    this.watch.update(dt, busy);
+    if (this.blackT >= 0) {
+      // it takes its face from the lens
+      this.blackT += dt;
+      const u = THREE.MathUtils.clamp((this.blackT - this.n.blackFor) / Math.max(0.1, this.n.blackBack), 0, 1);
+      const m = this.mark('apt_black_figure').pos;
+      const to = this.mark('apt_black_back').pos;
+      const k = u * u * (3 - 2 * u);
+      this.hallFigure.position.z = m[2] + (to[2] - m[2]) * k;
+      this.hallFigure.position.y = m[1] + (to[1] - m[1]) * k;
+    }
+  }
+
   update(dt: number, ctx: GameContext): void {
     this.t += dt;
+    this.updateWatch(dt, ctx);
     const calm = !!ctx.settings.get('reduceFlashing');
     const wasBusy = this.dialer.busy;
     this.dialer.update(dt);
@@ -1138,7 +1283,8 @@ export default class LongNight extends BaseScene {
     // reaches nothing: a dead click and NO SIGNAL on the panel (PhoneDialer.deadLine)
     const phonePressed = ctx.input.wasPressed('phone');
     const beforeHush = (this.stage === 'calls' || this.stage === 'escalation') && !this.hushed;
-    if (canCall && (phonePressed || this.callQueued)) {
+    if (phonePressed && this.watch.haunts.phone.open) this.watch.haunts.phone.hangUp();
+    else if (canCall && (phonePressed || this.callQueued)) {
       this.callQueued = false;
       void this.call(ctx);
     } else if (phonePressed && !wasBusy && !this.dialer.busy && ctx.state === 'playing') {
@@ -1237,7 +1383,7 @@ export default class LongNight extends BaseScene {
     if (this.peep.isActive) {
       this.peep.update(dt, ctx);
       this.peepT += dt;
-      if (!this.peepBlinked) {
+      if (!this.peepBlinked && this.stage === 'peephole') {
         this.peep.lookDir(_v);
         this.peep.lens.getWorldPosition(_w2);
         _w.copy(this.hallFigure.position).setY(this.hallFigure.position.y + 1.3).sub(_w2).normalize();
@@ -1249,8 +1395,9 @@ export default class LongNight extends BaseScene {
       }
     }
 
-    // waiting for morning: the night moves on by itself
-    if (this.stage === 'waiting' && this.t - this.peepEndT > this.n.dozeAfter) void this.doze(ctx);
+    // waiting for morning (the night moves on
+    // by itself `restAfter` s after the watch; `dozeAfter` s in whatever happened)
+    if (this.stage === 'waiting' && !this.peep.isActive && ((this.watch.over && this.watch.overT > this.n.restAfter) || this.t - this.peepEndT > this.n.dozeAfter)) void this.doze(ctx);
 
     // her suit playing on its hook
     this.spill.update(dt, calm);
@@ -1388,6 +1535,7 @@ export default class LongNight extends BaseScene {
 
   beforeRender(ctx: GameContext): void {
     this.peep.render(ctx, this.scene);
+    if (!this.peep.isActive) this.watch.haunts.tv.render();
   }
 
   exit(ctx: GameContext): void {
@@ -1402,6 +1550,7 @@ export default class LongNight extends BaseScene {
     this.dialer?.dispose();
     this.clock?.dispose();
     this.peep?.dispose();
+    this.watch?.dispose();
     this.bleed?.dispose();
     this.glassBleed?.dispose();
     this.spill?.dispose();

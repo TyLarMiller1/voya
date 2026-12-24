@@ -800,6 +800,142 @@
     "CooldownSeconds": 0
   },
   {
+    "Name": "sfx.1_7.undo.bolt",
+    "Text": "[A bolt slides back]",
+    "Seconds": 2.4,
+    "Priority": "threat",
+    "OncePerScene": false,
+    "CooldownSeconds": 0
+  },
+  {
+    "Name": "sfx.1_7.undo.latch",
+    "Text": "[A lock turns]",
+    "Seconds": 2.4,
+    "Priority": "threat",
+    "OncePerScene": false,
+    "CooldownSeconds": 0
+  },
+  {
+    "Name": "sfx.1_7.undo.chain",
+    "Text": "[The chain drops]",
+    "Seconds": 2.4,
+    "Priority": "threat",
+    "OncePerScene": false,
+    "CooldownSeconds": 0
+  },
+  {
+    "Name": "sfx.1_7.door.creak",
+    "Text": "[The door creaks open]",
+    "Seconds": 2.4,
+    "Priority": "threat",
+    "OncePerScene": false,
+    "CooldownSeconds": 0
+  },
+  {
+    "Name": "sfx.1_7.door.held",
+    "Text": "[A thud against the door]",
+    "Seconds": 2.4,
+    "Priority": "info",
+    "OncePerScene": false,
+    "CooldownSeconds": 0
+  },
+  {
+    "Name": "sfx.1_7.door.shut",
+    "Text": "[The door bangs shut]",
+    "Seconds": 2.4,
+    "Priority": "info",
+    "OncePerScene": false,
+    "CooldownSeconds": 0
+  },
+  {
+    "Name": "sfx.1_7.gap",
+    "Text": "[Static, right at the door]",
+    "Seconds": 2.4,
+    "Priority": "threat",
+    "OncePerScene": false,
+    "CooldownSeconds": 0
+  },
+  {
+    "Name": "sfx.1_7.knock.back",
+    "Text": "[Knocking, from the landing]",
+    "Seconds": 2.4,
+    "Priority": "threat",
+    "OncePerScene": false,
+    "CooldownSeconds": 0
+  },
+  {
+    "Name": "sfx.1_7.knock.inside",
+    "Text": "[Knocking, from the bathroom]",
+    "Seconds": 2.4,
+    "Priority": "threat",
+    "OncePerScene": false,
+    "CooldownSeconds": 0
+  },
+  {
+    "Name": "sfx.1_7.tv",
+    "Text": "[The TV clicks over]",
+    "Seconds": 2.4,
+    "Priority": "info",
+    "OncePerScene": false,
+    "CooldownSeconds": 0
+  },
+  {
+    "Name": "sfx.1_7.tap",
+    "Text": "[A tap at the door]",
+    "Seconds": 2.4,
+    "Priority": "info",
+    "OncePerScene": false,
+    "CooldownSeconds": 0
+  },
+  {
+    "Name": "sfx.1_7.prints",
+    "Text": "[Wet footsteps]",
+    "Seconds": 2.4,
+    "Priority": "info",
+    "OncePerScene": false,
+    "CooldownSeconds": 0
+  },
+  {
+    "Name": "sfx.1_7.street",
+    "Text": "[Static, down in the street]",
+    "Seconds": 2.4,
+    "Priority": "info",
+    "OncePerScene": false,
+    "CooldownSeconds": 0
+  },
+  {
+    "Name": "sfx.1_7.chair",
+    "Text": "[Wood scrapes on the floor]",
+    "Seconds": 2.4,
+    "Priority": "info",
+    "OncePerScene": false,
+    "CooldownSeconds": 0
+  },
+  {
+    "Name": "sfx.1_7.landing",
+    "Text": "[A board creaks on the landing]",
+    "Seconds": 2.4,
+    "Priority": "info",
+    "OncePerScene": false,
+    "CooldownSeconds": 0
+  },
+  {
+    "Name": "sfx.1_7.breath",
+    "Text": "[Breathing on the line]",
+    "Seconds": 2.4,
+    "Priority": "info",
+    "OncePerScene": false,
+    "CooldownSeconds": 0
+  },
+  {
+    "Name": "sfx.1_7.corner",
+    "Text": "[A board creaks in the room]",
+    "Seconds": 2.4,
+    "Priority": "info",
+    "OncePerScene": false,
+    "CooldownSeconds": 0
+  },
+  {
     "Name": "sfx.apt.plug.yank",
     "Text": "[A plug rips from the socket]",
     "Seconds": 2.2,

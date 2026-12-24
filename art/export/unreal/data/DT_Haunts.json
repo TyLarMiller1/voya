@@ -22,5 +22,101 @@
     "Flag": "",
     "Scare": "2_2_frozen_frame",
     "Note": "the tall shape behind Peter, frozen on his screen"
+  },
+  {
+    "Name": "1_7_photo_wall",
+    "Scene": "1_7",
+    "Pool": "1_7_night",
+    "Flag": "",
+    "Scare": "",
+    "Note": "the parents' photo turned to the wall"
+  },
+  {
+    "Name": "1_7_door_feet",
+    "Scene": "1_7",
+    "Pool": "1_7_night",
+    "Flag": "",
+    "Scare": "",
+    "Note": "two feet standing in the light under the door"
+  },
+  {
+    "Name": "1_7_peep_black",
+    "Scene": "1_7",
+    "Pool": "1_7_night",
+    "Flag": "",
+    "Scare": "",
+    "Note": "the peephole black: a face against the other side of it"
+  },
+  {
+    "Name": "1_7_wet_prints",
+    "Scene": "1_7",
+    "Pool": "1_7_night",
+    "Flag": "",
+    "Scare": "",
+    "Note": "wet footprints from the door to right behind her"
+  },
+  {
+    "Name": "1_7_street_nearer",
+    "Scene": "1_7",
+    "Pool": "1_7_night",
+    "Flag": "",
+    "Scare": "",
+    "Note": "somebody in the street, nearer at every look"
+  },
+  {
+    "Name": "1_7_phone_connected",
+    "Scene": "1_7",
+    "Pool": "1_7_night",
+    "Flag": "",
+    "Scare": "",
+    "Note": "her phone already on a call to Peter, its clock running"
+  },
+  {
+    "Name": "1_7_tv_her",
+    "Scene": "1_7",
+    "Pool": "1_7_night",
+    "Flag": "",
+    "Scare": "",
+    "Note": "the set showing her from behind, and who is behind her"
+  },
+  {
+    "Name": "1_7_suit_couch",
+    "Scene": "1_7",
+    "Pool": "1_7_night",
+    "Flag": "",
+    "Scare": "",
+    "Note": "her suit off its hook, sitting on the couch"
+  },
+  {
+    "Name": "1_7_chair",
+    "Scene": "1_7",
+    "Pool": "1_7_night",
+    "Flag": "",
+    "Scare": "",
+    "Note": "the stool in the middle of the room"
+  },
+  {
+    "Name": "1_7_corner",
+    "Scene": "1_7",
+    "Pool": "1_7_night",
+    "Flag": "",
+    "Scare": "",
+    "Note": "somebody in the corner, face to the wall"
+  },
+  {
+    "Name": "1_7_knock_back",
+    "Scene": "1_7",
+    "Pool": "",
+    "Flag": "",
+    "Scare": "",
+    "Note": "she knocks on her own door from inside, and it is answered, once more than she knocked"
+  },
+  {
+    "Name": "1_7_kettle",
+    "Scene": "1_7",
+    "Pool": "",
+    "Flag": "",
+    "Scare": "",
+    "Note": "the kettle comes on by itself, and is only a kettle; the mug beside it is poured"
   }
 ]

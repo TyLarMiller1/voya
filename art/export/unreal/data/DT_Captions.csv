@@ -99,6 +99,23 @@ sfx.tuning.lock,[The hum steadies],2.5,info,False,0
 sfx.suit.warn,[Static crackles on the bench],1.6,info,False,0
 sfx.suit.burst,[A burst of static from the suit],2.5,threat,False,0
 sfx.apt.knock,[Three slow knocks at the door],4,threat,False,0
+sfx.1_7.undo.bolt,[A bolt slides back],2.4,threat,False,0
+sfx.1_7.undo.latch,[A lock turns],2.4,threat,False,0
+sfx.1_7.undo.chain,[The chain drops],2.4,threat,False,0
+sfx.1_7.door.creak,[The door creaks open],2.4,threat,False,0
+sfx.1_7.door.held,[A thud against the door],2.4,info,False,0
+sfx.1_7.door.shut,[The door bangs shut],2.4,info,False,0
+sfx.1_7.gap,"[Static, right at the door]",2.4,threat,False,0
+sfx.1_7.knock.back,"[Knocking, from the landing]",2.4,threat,False,0
+sfx.1_7.knock.inside,"[Knocking, from the bathroom]",2.4,threat,False,0
+sfx.1_7.tv,[The TV clicks over],2.4,info,False,0
+sfx.1_7.tap,[A tap at the door],2.4,info,False,0
+sfx.1_7.prints,[Wet footsteps],2.4,info,False,0
+sfx.1_7.street,"[Static, down in the street]",2.4,info,False,0
+sfx.1_7.chair,[Wood scrapes on the floor],2.4,info,False,0
+sfx.1_7.landing,[A board creaks on the landing],2.4,info,False,0
+sfx.1_7.breath,[Breathing on the line],2.4,info,False,0
+sfx.1_7.corner,[A board creaks in the room],2.4,info,False,0
 sfx.apt.plug.yank,[A plug rips from the socket],2.2,info,False,0
 sfx.apt.suit.wake,[Her suit crackles on its hook],2,threat,False,0
 sfx.apt.suit.burst,"[Her suit crackles on, loud]",2.5,threat,False,0

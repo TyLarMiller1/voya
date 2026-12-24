@@ -285,6 +285,8 @@ export class ApartmentSet {
   readonly windowGlass = new THREE.Box3();
   /** The floor lamp's shade in world space (its `emit_shade` bounds; empty until build()): it hides what stands behind it (1.7's hook-in-view test). */
   readonly lampShade = new THREE.Box3();
+  /** A static row (its asset) the scene places itself as a moving piece (1.7's stool); set before build(). */
+  leaveOut: string | null = null;
   private ownMats: THREE.Material[] = [];
   private ownTex: THREE.Texture[] = [];
   private dust!: THREE.Mesh;
@@ -359,6 +361,7 @@ export class ApartmentSet {
     // the floor lamp's shade: off by day (the parchment's own dull colour), lit at night, still on at dawn
     const shadeMat = this.mat(createPS1Material({ color: '#000000', emissive: day ? '#3c342a' : this.mode === 'dawn' ? '#a08050' : '#d8a468', noSnap: true }));
     this.host.placeSet('apartment', {
+      filter: this.leaveOut ? (p) => p.asset !== this.leaveOut : undefined,
       emit: { lamp: lampMat, tv: this.tvMat, bulb: bulbMat, glass, hood: hoodMat, led: ledMat, shade: shadeMat },
       each: (p, parts) => {
         for (const [k, v] of parts.sockets) this.sockets.set(`${p.asset}:${k}`, v);
