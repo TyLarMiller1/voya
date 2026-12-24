@@ -59,7 +59,7 @@ function angDelta(a: number, b: number): number {
  * unfold (2.6's jump): something unfolds out of the dark directly behind her. On its start (the
  * frame it is called) the target's figure is put `behind` m behind her feet on her heading,
  * turned to face her, and shown (when a wall or a drop is there, the nearest heading round from
- * it with room, in UNFOLD_STEP_DEG steps: unfoldHeading; her turn then ends on it), and the scene's `onShow` starts its take (A_SoulEater_Unfold);
+ * it with room, in UNFOLD_STEP_DEG steps: unfoldHeading; her turn then ends on it), and the scene's `onShow` poses it (2.6: standing, A_SoulEater_Unfold's end);
  * her feet and look are held (owner `scare:<id>`) and her look is turned round to it over her
  * right shoulder in `turn` s (unfoldTurn: a startled turn), rising to its face (`face` m over its
  * feet). As it comes within `cone` degrees of the centre of her view, `sound` at its chest;

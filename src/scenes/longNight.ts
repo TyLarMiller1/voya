@@ -51,12 +51,13 @@ import { SUIT_ASSETS } from '../suit/SuitOverlay';
  *     bulb drops into dark beats every 1-2 s while she looks), and
  *     when the lids open it is gone. She steps back.
  *  4. The watch (WatchStage, apartmentNight/nightWatch.ts; pure rules watchLogic.ts): "Keep the door
- *     locked till morning". The locks undo themselves behind her, a sound at a time, and she does
- *     them up; left alone the rest go, the door stands ajar on its chain with something in the
- *     gap, then wide, then it shuts and locks itself (no fail state). Between the bolts the five
+ *     locked till morning". Never the same job twice: a bolt undoes itself behind her and she does it
+ *     up; the handle turns and she holds the door shut; the power goes and she finds the lamp in the
+ *     dark; the break. A lock left alone, the rest go, the door stands ajar on its chain with something in the
+ *     gap, then wide, then it shuts and locks itself (no fail state). Between the jobs the four
  *     haunts this playthrough drew (haunts.json pool `1_7_night`, nightHaunts.ts; one of them comes
- *     early, in the escalation), each laid only out of her view and counted only when she looks. Once
- *     every lock goes at once. The door answers her knocks, one more than she gave. The kettle
+ *     early, in the escalation), each laid only out of her view and counted only when she looks. The
+ *     door answers her knocks, one more than she gave. The kettle
  *     clicks off, a mug set out for her: over, and "Sit down" opens. Sitting, or `restAfter` s, is
  *     the time cut (black, the decoder's LED clock rolling from 3-something to 4:52); under its
  *     black the room is put back as it was. No haunt after it: Jump 2 lands on relief.
@@ -123,7 +124,7 @@ export default class LongNight extends BaseScene {
     'model.fixture.pendant', 'model.figure', 'model.arms.leah_home',
     'amb.apt.room', 'amb.apt.city', 'sfx.apt.fridge', 'amb.apt.tv.hum', 'amb.apt.night.sirens', 'sfx.apt.landing.buzz',
     'sfx.apt.knock', 'sfx.apt.neighbours', 'sfx.apt.suit.wake', 'sfx.apt.suit.burst', 'sfx.apt.suit.static', 'sfx.apt.suit.dead',
-    'sfx.apt.plug.yank', 'amb.apt.dawn.birds', ...SCARE_ASSETS, ...SUIT_ASSETS,
+    'sfx.apt.plug.yank', 'amb.apt.dawn.birds', 'sfx.static.suit', ...SCARE_ASSETS, ...SUIT_ASSETS,
     'sfx.phone.ringback', 'sfx.phone.pickup', 'sfx.voice.murmur', 'sfx.footstep.wood',
     'tex.glass.smear',
     // the watch (nightWatch.ts)
@@ -311,6 +312,7 @@ export default class LongNight extends BaseScene {
     t('watchLayMax', 7); t('watchFindMax', 13); t('watchReliefAfter', 5); t('watchKettle', 13); t('watchKettleFrom', 5.6); t('watchMax', 240); t('watchBreakAfter', 0.7);
     t('watchWorseAfter', 13); t('watchChainAfter', 16); t('watchSelfShutAfter', 18); t('watchShoves', 2);
     t('watchAjarDeg', 24); t('watchWideDeg', 34); t('watchOpenRate', 2.2); t('watchShutRate', 3.4); t('watchGapGlow', 0.5);
+    t('watchHoldFor', 6); t('watchHoldQuiet', 1.6); t('watchDarkLevel', 0.1); t('watchDarkSteps', 2.2); t('watchDarkMax', 28); t('watchLitFor', 1.1);
     t('photoAgainAfter', 4); t('feetStay', 1.2); t('streetGlow', 1.6); t('streetFov', 27); t('printShine', 1.5); t('phoneCallSeconds', 1114); t('phoneBreath', 0.35); t('phoneAgainAfter', 3.2); t('phoneLeave', 11);
     t('tvHerGain', 1.7); t('tvHerFov', 34); t('tvHerBehind', 1.5); t('tvHerFor', 9); t('suitCouchLean', -8); t('cornerGlow', 0.35); t('cornerHold', 1.1);
     t('blackFor', 2.6); t('blackBack', 0.8); t('blackHold', 1.5); t('blackGlow', 0.8);
@@ -409,6 +411,7 @@ export default class LongNight extends BaseScene {
       sound: (name, opts) => this.watchSound(name, opts),
       dip: () => {},
       own: (m) => this.own(m),
+      darkAt: [this.mark('apt_dark_1'), this.mark('apt_dark_2'), this.mark('apt_dark_3'), this.mark('apt_dark_4')],
       turn: (x, y, z) => this.beatLook(ctx, x, y, z),
     });
   }

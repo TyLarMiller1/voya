@@ -232,6 +232,14 @@
     "Note": "she knocks on her own door from inside, and it is answered, once more than she knocked"
   },
   {
+    "Name": "1_7_lights",
+    "Scene": "1_7",
+    "Pool": "",
+    "Flag": "",
+    "Scare": "",
+    "Note": "the power out, wet steps in the dark; the lamp comes on and someone is standing in its light"
+  },
+  {
     "Name": "1_7_kettle",
     "Scene": "1_7",
     "Pool": "",

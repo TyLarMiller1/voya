@@ -1305,6 +1305,21 @@
     "Note": "the door shut"
   },
   {
+    "Name": "1_7__watch_lamp_static",
+    "Scene": "1_7",
+    "Id": "watch_lamp_static",
+    "Sound": "sfx.static.suit",
+    "Location": {
+      "X": -135,
+      "Y": -175,
+      "Z": 130
+    },
+    "Volume": 0.4,
+    "RefDistanceCm": 120,
+    "Loop": true,
+    "Note": "its screen, in the lamp's light (moved to where it stands)"
+  },
+  {
     "Name": "1_7__watch_gap_static",
     "Scene": "1_7",
     "Id": "watch_gap_static",

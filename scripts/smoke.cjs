@@ -11148,6 +11148,30 @@ async function longNightWatch(browser) {
   check('1.7 the watch: ignored, the door stands ajar on its chain, then wide, then shuts and locks itself (no fail state)', ajar && wide && righted, JSON.stringify({ ajar, wide, righted }));
   check('1.7 the watch: the open door is under the draw budget', draw.calls < 150 && draw.tris < 50000, JSON.stringify(draw));
 
+  // the handle: Interact held at the door keeps it shut until it gives up, and gives her feet back
+  await page.evaluate(() => { const w = window.__game.scenes.current.watch; w.watch.start([]); w.watch.phase = 'handle'; w.handle(); });
+  await look(page, 1.4, 0, 1.55, 183, -20);
+  const holdPrompt = await until(page, () => window.__game.interaction.target?.id === '1_7_w_hold', null, WAIT);
+  await page.keyboard.down('KeyE');
+  const holding = await until(page, () => window.__game.input.lockOwners.includes('1_7:hold'), null, WAIT);
+  await shot(page, 'long-night-watch-hold.png');
+  const gaveUp = await until(page, () => window.__game.scenes.current.watch.locks.secure && !window.__game.flags.get('1_7_hold_on'), null, WAIT * 2);
+  await page.keyboard.up('KeyE');
+  const freed = await until(page, () => !window.__game.input.lockOwners.includes('1_7:hold'), null, WAIT);
+  check('1.7 the watch: she holds the door shut against the handle until it stops', holdPrompt && holding && gaveUp && freed, JSON.stringify({ holdPrompt, holding, gaveUp, freed }));
+
+  // the dark: the power goes, the lamp is found, the light comes back
+  await look(page, 0.75, 0, 0.95, 80, -8);
+  const bright = await page.evaluate(() => { const g = window.__game, w = g.scenes.current.watch; const e = g.renderer.exposure; w.watch.start([]); w.watch.phase = 'dark'; w.powerOut(); return e; });
+  const lampPrompt = await until(page, () => window.__game.interaction.target?.id === '1_7_w_lamp', null, WAIT);
+  const dimmed = await until(page, (e) => window.__game.renderer.exposure < e * 0.2, bright, WAIT);
+  await shot(page, 'long-night-watch-dark.png');
+  await page.keyboard.press('KeyE');
+  const someone = await until(page, () => window.__game.scenes.current.hallFigure.visible === true, null, WAIT);
+  await shot(page, 'long-night-watch-lamp.png');
+  const relit = await until(page, (e) => { const g = window.__game; return !g.scenes.current.hallFigure.visible && !g.flags.get('1_7_dark') && Math.abs(g.renderer.exposure - e) < 0.01 && g.haunts.noticed('1_7_lights'); }, bright, WAIT * 2);
+  check('1.7 the watch: the power goes, she finds the lamp, someone is in its light and then is not', lampPrompt && dimmed && someone && relit, JSON.stringify({ lampPrompt, dimmed, someone, relit }));
+
   await page.evaluate(() => { const w = window.__game.scenes.current.watch; w.watch.start([]); w.watch.phase = 'relief'; });
   const over = await until(page, () => window.__game.scenes.current.watch.over && window.__game.flags.get('1_7_watched') === true && window.__game.objectives.current === '1_7_rest', null, WAIT * 4);
   check('1.7 the watch: the kettle clicks off, it is over and she may sit down', over);

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DoorLocks, KNOCK_MAX, KNOCK_WAIT, KnockEcho, NightWatch, dipDark, powerDip, printTrail, DIP_SECONDS } from '../src/scenes/apartmentNight/watchLogic';
+import { DoorHold, DoorLocks, KNOCK_MAX, KNOCK_WAIT, KnockEcho, NightWatch, dipDark, powerDip, printTrail, DIP_SECONDS } from '../src/scenes/apartmentNight/watchLogic';
 import type { HauntZone, WatchHost, WatchView } from '../src/scenes/apartmentNight/watchLogic';
 import { EARLY_HAUNTS, planNight } from '../src/scenes/apartmentNight/nightHaunts';
 import scenes from '../src/data/scenes.json';
@@ -12,7 +12,7 @@ const watchTune = {
   teachAfter: n('watchTeachAfter'), lull: n('watchLull'), lullStep: n('watchLullStep'), lullMin: n('watchLullMin'), stareMax: n('watchStareMax'), lureAfter: n('watchLureAfter'),
   layMax: n('watchLayMax'), findMax: n('watchFindMax'), reliefAfter: n('watchReliefAfter'), kettle: n('watchKettle'), max: n('watchMax'),
 };
-const PLAN: { id: string; zone: HauntZone }[] = [{ id: 'a', zone: 'room' }, { id: 'b', zone: 'door' }, { id: 'c', zone: 'soon' }, { id: 'd', zone: 'door' }];
+const PLAN: { id: string; zone: HauntZone }[] = [{ id: 'a', zone: 'room' }, { id: 'b', zone: 'door' }, { id: 'c', zone: 'soon' }];
 
 /** Play a whole watch: `react` s to do up a lock (Infinity: never), haunts found after `find` s. */
 function play(react: number, find: number, view: Partial<WatchView> = {}) {
@@ -20,12 +20,17 @@ function play(react: number, find: number, view: Partial<WatchView> = {}) {
   const log: string[] = [];
   const state: Record<string, WatchView['haunt']> = {};
   let asked = '';
+  let dark = false;
+  let darkT = 0;
   let laidAt = 0;
   let t = 0;
   const host: WatchHost = {
     undo: (id) => { if (locks.undo(id)) log.push(`undo ${id}`); },
     lay: (h) => { asked = h; state[h] = 'there'; laidAt = t; log.push(`lay ${h}`); },
     release: () => {},
+    lure: () => log.push('lure'),
+    handle: () => { locks.undo('latch'); locks.undo('bolt'); log.push('handle'); },
+    powerOut: () => { dark = true; darkT = 0; log.push('dark'); },
     breakIn: () => { locks.open(); log.push('break'); },
     kettle: () => log.push('kettle'),
     done: () => log.push('done'),
@@ -36,6 +41,7 @@ function play(react: number, find: number, view: Partial<WatchView> = {}) {
   let worst = 0;
   for (; t < 400 && w.phase !== 'over'; t += 0.05) {
     if (asked && t - laidAt > find) state[asked] = 'done';
+    if (dark && (darkT += 0.05) > Math.min(find, n('watchDarkMax'))) dark = false;
     const e = locks.update(0.05);
     if (e) log.push(`door ${e}`);
     if (locks.door === 'wide') worst = 2;
@@ -47,18 +53,16 @@ function play(react: number, find: number, view: Partial<WatchView> = {}) {
       else if (!locks.on.latch) locks.fix('latch');
       else locks.fix('chain');
     }
-    w.update(0.05, { doorSeen: false, atDoor: !locks.secure && react < Infinity, busy: false, haunt: state[asked] ?? 'done', ...view });
+    w.update(0.05, { doorSeen: false, dark, busy: false, haunt: state[asked] ?? 'done', ...view });
   }
   return { log, t, phase: w.phase, locks, worst };
 }
 
 describe('1.7 the watch', () => {
-  it('done well: four haunts, the break, the kettle, about two minutes', () => {
+  it('done well: every job once (a bolt, the handle, the dark, the break), a haunt between them, about two minutes', () => {
     const r = play(3, 5);
     expect(r.phase).toBe('over');
-    expect(r.log.filter((l) => l.startsWith('lay'))).toEqual(['lay a', 'lay b', 'lay c', 'lay d']);
-    expect(r.log[0]).toBe('undo bolt');
-    expect(r.log.slice(-3)).toEqual(['break', 'kettle', 'done']);
+    expect(r.log).toEqual(['undo bolt', 'lay a', 'handle', 'lay b', 'lure', 'dark', 'lay c', 'break', 'kettle', 'done']);
     expect(r.t).toBeGreaterThan(75);
     expect(r.t).toBeLessThan(180);
     expect(r.worst).toBe(0);
@@ -91,6 +95,19 @@ describe('1.7 the watch', () => {
     expect(d.secure).toBe(false);
     expect(d.fix('bolt') && d.fix('latch')).toBe(true);
     expect(d.secure).toBe(true);
+  });
+});
+
+describe('the handle', () => {
+  it('shoved harder as it goes on; letting go loses nothing but time; then it stops', () => {
+    const h = new DoorHold(n('watchHoldFor'));
+    h.start();
+    let shoves = 0;
+    let t = 0;
+    for (; t < 30 && h.on; t += 0.05) if (h.update(0.05, t > 3) === 'shove') shoves++;
+    expect(t).toBeCloseTo(3 + n('watchHoldFor'), 0);
+    expect(shoves).toBeGreaterThan(5);
+    expect(h.update(1, true)).toBeNull();
   });
 });
 
@@ -152,7 +169,7 @@ describe('the dip, the prints, the draw', () => {
     expect(d(p.length - 1)).toBeGreaterThan(d(2));
     expect(printTrail([0, 0], [0.3, 0], 0.5, 0.36, 0.17, 16)).toEqual([]);
   });
-  it('whatever is drawn, one haunt can come early and the watch gets the other four', () => {
+  it('whatever is drawn, one haunt can come early and the watch gets the others', () => {
     const ids = Object.entries(haunts.haunts).filter(([, h]) => 'pool' in h && h.pool === '1_7_night').map(([id]) => id);
     const draw = haunts.pools['1_7_night'].draw;
     expect(ids).toHaveLength(10);

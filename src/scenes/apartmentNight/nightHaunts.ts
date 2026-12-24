@@ -856,7 +856,7 @@ class Corner extends Haunt {
 /** Haunts that may come early, while the neighbours' screens glow through the walls (the others need the watch). */
 export const EARLY_HAUNTS: readonly string[] = ['1_7_photo_wall', '1_7_wet_prints', '1_7_street_nearer', '1_7_tv_her', '1_7_suit_couch', '1_7_chair', '1_7_corner'];
 
-/** The night's draw split: the early one, and the watch's four with a door haunt and a room haunt by turns. */
+/** The night's draw split: the early one, and the watch's with a door haunt and a room haunt by turns. */
 export function planNight(drawn: readonly string[], zone: (id: string) => HauntZone): { early: string | null; watch: { id: string; zone: HauntZone }[] } {
   const early = drawn.find((id) => EARLY_HAUNTS.includes(id)) ?? null;
   const rest = drawn.filter((id) => id !== early).map((id) => ({ id, zone: zone(id) }));

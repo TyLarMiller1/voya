@@ -2492,6 +2492,34 @@
     "EqualsNumber": 0
   },
   {
+    "Name": "1_7__1_7_w_hold__Condition__0",
+    "OwnerTable": "DT_Interactables",
+    "Owner": "1_7__1_7_w_hold",
+    "Field": "Condition",
+    "Index": 0,
+    "Parent": -1,
+    "Op": "flag",
+    "Flag": "1_7_hold_on",
+    "HasEquals": false,
+    "EqualsIsNumber": false,
+    "EqualsBool": true,
+    "EqualsNumber": 0
+  },
+  {
+    "Name": "1_7__1_7_w_lamp__Condition__0",
+    "OwnerTable": "DT_Interactables",
+    "Owner": "1_7__1_7_w_lamp",
+    "Field": "Condition",
+    "Index": 0,
+    "Parent": -1,
+    "Op": "flag",
+    "Flag": "1_7_dark",
+    "HasEquals": false,
+    "EqualsIsNumber": false,
+    "EqualsBool": true,
+    "EqualsNumber": 0
+  },
+  {
     "Name": "1_7__1_7_w_photo__Condition__0",
     "OwnerTable": "DT_Interactables",
     "Owner": "1_7__1_7_w_photo",

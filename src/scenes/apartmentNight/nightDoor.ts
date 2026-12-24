@@ -73,6 +73,10 @@ export class NightDoor {
     this.pose();
   }
 
+  isOn(id: LockId): boolean {
+    return !this.off[id];
+  }
+
   lock(id: LockId, on: boolean): void {
     if (this.off[id] === !on) return;
     this.off[id] = !on;
@@ -87,6 +91,11 @@ export class NightDoor {
   /** A push that something on the other side holds: most of the way to, and back. */
   held(): void {
     this.heldT = 0;
+  }
+
+  /** Shoved from the other side while it is unlocked: a jump in its frame, `a` radians, and back. */
+  jolt(a: number): void {
+    if (this.target === 0 && this.swing < a) this.swing = a;
   }
 
   /** Is the leaf standing open at all? */
