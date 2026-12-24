@@ -771,8 +771,13 @@ html:not(.pixel-font) #hud {
   max-width: calc(var(--u) * 256);
   text-wrap: balance;
 }
+#menu .screen.end .noticed {
+  margin-top: calc(var(--u) * 6);
+  color: var(--bone);
+  white-space: nowrap;
+}
 #menu .screen.end .items {
-  margin-top: calc(var(--u) * 14);
+  margin-top: calc(var(--u) * 10);
   gap: var(--u);
 }
 #menu .screen.end .es-late.items {

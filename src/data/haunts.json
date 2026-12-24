@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "pools": {},
+  "haunts": {
+    "1_3_alley_man": { "scene": "1_3", "flag": "1_3_saw_figure", "note": "the still figure under the caged bulb off Harlow, looked at" },
+    "2_1_her_face": { "scene": "2_1", "scare": "2_1_rep_face", "note": "her own face on the Rep's white screen for a frame" },
+    "2_2_his_last_frame": { "scene": "2_2", "scare": "2_2_frozen_frame", "note": "the tall shape behind Peter, frozen on his screen" }
+  }
+}

@@ -1472,6 +1472,21 @@ export interface CutsceneDef {
 
 export interface CutscenesData { cutscenes: Record<string, CutsceneDef> }
 
+// ---------- haunts.json ----------
+/** One small wrong thing the player can notice (src/haunt/HauntDirector.ts). Never a jump scare. */
+export interface HauntDef {
+  scene: string;
+  /** Drawn from this pool (only `draw` of a pool's haunts show in one playthrough); absent = always there. */
+  pool?: string;
+  /** Noticed by itself when this story flag is set. */
+  flag?: string;
+  /** Noticed by itself when this scares.json instance has run to its end. */
+  scare?: string;
+  note?: string;
+}
+export interface HauntPoolDef { scene: string; draw: number; note?: string }
+export interface HauntsData { version: number; pools: Record<string, HauntPoolDef>; haunts: Record<string, HauntDef> }
+
 // ---------- links.json ----------
 export type LinksData = Record<string, { label: string; url: string }>;
 
@@ -1676,7 +1691,7 @@ export interface UiText {
    * the two fixed buttons. "Thanks for playing the demo" is hud.endThanks; the link buttons'
    * labels are links.json.
    */
-  end: { osd: string; tease: string; playAgain: string; mainMenu: string };
+  end: { osd: string; noticed: string; noticedAll: string; tease: string; playAgain: string; mainMenu: string };
   boot: {
     loading: string;
     brand: string;

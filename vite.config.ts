@@ -32,6 +32,7 @@ export function readGameData(): GameData {
     tuning: read('tuning'),
     sets: read('sets'),
     scares: read('scares'),
+    haunts: read('haunts'),
   };
 }
 

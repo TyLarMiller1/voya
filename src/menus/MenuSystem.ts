@@ -112,6 +112,8 @@ export interface StartOptions {
 /** The end screen's buttons: links.json entries with a url (others stay hidden), PLAY AGAIN, MAIN MENU. */
 export interface EndOptions {
   links: Record<string, { label: string; url: string }>;
+  /** What the player noticed (HauntDirector.tally). */
+  noticed: { noticed: number; total: number };
   onPlayAgain: () => void;
   onMainMenu: () => void;
 }
@@ -316,6 +318,8 @@ export class MenuSystem implements System {
    */
   showEnd(opts: EndOptions): void {
     const ui = this.ui.end;
+    const { noticed: n, total } = opts.noticed;
+    const noticed = fill(n >= total ? ui.noticedAll : ui.noticed, { n: String(n), total: String(total) });
     const links = Object.entries(opts.links).filter(([, l]) => l.url && /^(https?:\/\/|mailto:)/.test(l.url));
     const linkItems = links.map(([id, l]) => `<button type="button" class="link" data-action="link:${esc(id)}">${esc(l.label.toUpperCase())}</button>`).join('');
     this.open(
@@ -325,6 +329,7 @@ export class MenuSystem implements System {
          <div class="thanks es">${esc(this.ui.hud.endThanks)}</div>
          <div class="es es-logo">${this.logo()}</div>
          <div class="tease es es-late">${esc(ui.tease)}</div>
+         <div class="noticed es es-late">${esc(noticed)}</div>
          <div class="items menu es es-late">
            ${linkItems}
            <button type="button" data-action="again" data-default>${esc(ui.playAgain)}</button>

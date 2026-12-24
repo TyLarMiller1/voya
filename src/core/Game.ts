@@ -33,6 +33,7 @@ import { MenuSystem } from '../menus/MenuSystem';
 import { SaveSystem } from '../save/SaveSystem';
 import { SuitOverlay } from '../suit/SuitOverlay';
 import { ScareSystem } from '../scares/ScareSystem';
+import { HauntDirector } from '../haunt/HauntDirector';
 import type { GameData } from '../data/validate';
 import { sceneLoader, sceneModuleNames } from '../scenes';
 
@@ -47,6 +48,7 @@ import uiJson from '../data/ui.json';
 import tuningJson from '../data/tuning.json';
 import setsJson from '../data/sets.json';
 import scaresJson from '../data/scares.json';
+import hauntsJson from '../data/haunts.json';
 import type { LinksData } from '../data/schema';
 
 /**
@@ -106,6 +108,8 @@ export interface GameContext {
   chase: ChaseSystem;
   /** The scare library (src/scares/ScareSystem): scares.json instances, `ctx.scares.play(id)`, `target(name, t)`. */
   scares: ScareSystem;
+  /** Small wrong things drawn per playthrough, and what the player noticed (src/haunt/HauntDirector, haunts.json). */
+  haunts: HauntDirector;
   /** Leah's distortion suit seen from inside (src/suit/SuitOverlay): the static band, its hum, switchOn/Off. */
   suit: SuitOverlay;
   menus: MenuSystem;
@@ -171,6 +175,7 @@ export class Game {
       tuning: tuningJson,
       sets: setsJson,
       scares: scaresJson,
+      haunts: hauntsJson,
     } as unknown as GameContext['data'];
 
     const renderer = new PS1Renderer(canvas, settings.get('graphics'));
@@ -202,6 +207,7 @@ export class Game {
       stealth: new StealthSystem(),
       chase: new ChaseSystem(),
       scares: new ScareSystem(),
+      haunts: new HauntDirector(),
       suit: new SuitOverlay(),
       menus: new MenuSystem(),
       save: new SaveSystem(),
@@ -215,7 +221,7 @@ export class Game {
     // key bindings, run mode and pad sensitivity apply from the title screen on (idempotent)
     ctx.input.attachSettings(settings, events);
     ctx.scenes = new SceneManager(ctx);
-    ctx.systems = [ctx.triggers, ctx.interaction, ctx.dialogue, ctx.objectives, ctx.cutscenes, ctx.stealth, ctx.chase, ctx.scares, ctx.suit, ctx.menus, ctx.save];
+    ctx.systems = [ctx.triggers, ctx.interaction, ctx.dialogue, ctx.objectives, ctx.cutscenes, ctx.stealth, ctx.chase, ctx.scares, ctx.haunts, ctx.suit, ctx.menus, ctx.save];
     // a game:state handler's own setState is queued until every listener has heard this one
     ctx.setState = makeStateSetter(ctx, events);
     // the data validator is loaded only under DEV or ?debug (start()): the production bundle
@@ -510,6 +516,7 @@ export class Game {
     this.pause.toMenu();
     ctx.menus.showEnd({
       links: ctx.data.links,
+      noticed: ctx.haunts.tally(),
       onPlayAgain: () => void ctx.game.newGame(),
       onMainMenu: () => void ctx.game.toTitle(),
     });

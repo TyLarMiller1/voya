@@ -17,6 +17,7 @@ import audioLevels from '../art/audio/placeholders/list.json';
 import { SOUND_COLUMNS, soundTables } from '../tools/export-unreal/convert.mjs';
 import { SCARE_COLUMNS, SCARE_DEFAULTS as EXPORT_SCARE_DEFAULTS, scareTables } from '../tools/export-unreal/convert.mjs';
 import scares from '../src/data/scares.json';
+import haunts from '../src/data/haunts.json';
 import { SCARE_DEFAULTS } from '../src/scares/scareLogic';
 
 describe('export-unreal frame conversion (three.js Y-up m, -Z forward -> UE Z-up cm, X forward, left-handed)', () => {
@@ -71,7 +72,7 @@ describe('export-unreal frame conversion (three.js Y-up m, -Z forward -> UE Z-up
 });
 
 describe('export-unreal tables from src/data', () => {
-  const t = convertAll({ dialogue, subtitles, objectives, scenes, cutscenes, tuning, sets, assets, audioLevels, scares });
+  const t = convertAll({ dialogue, subtitles, objectives, scenes, cutscenes, tuning, sets, assets, audioLevels, scares, haunts });
 
   it('has one row per dialogue line, caption, objective, trigger and cutscene event, with unique row names', () => {
     const lineCount = Object.values(dialogue.sequences).reduce((n, s) => n + s.lines.length, 0);

@@ -16,6 +16,7 @@ import type {
   TuningBenchDef,
   ScareKind,
   ScaresData,
+  HauntsData,
   ScareDef,
   PostParam,
   TriggerAction,
@@ -60,6 +61,7 @@ export interface GameData {
   sets?: SetsData;
   /** The scare library's authored instances (src/data/scares.json); optional so older fixtures still validate. */
   scares?: ScaresData;
+  haunts?: HauntsData;
 }
 
 export interface ValidationReport {
@@ -212,6 +214,9 @@ export const KNOWN_KEYS = {
   caption: ['text', 'seconds', 'oncePerScene', 'cooldown', 'priority'],
   link: ['label', 'url'],
   scaresFile: ['version', 'scares'],
+  hauntsFile: ['version', 'pools', 'haunts'],
+  haunt: ['scene', 'pool', 'flag', 'scare', 'note'],
+  hauntPool: ['scene', 'draw', 'note'],
   scare: {
     staticCutout: ['kind', 'scene', 'jump', 'once', 'note', 'seconds', 'back', 'bedDb'],
     flicker: ['kind', 'scene', 'jump', 'once', 'note', 'target', 'pattern', 'rate', 'sound', 'volume', 'end'],
@@ -260,7 +265,7 @@ const UI_STRINGS: Record<string, Record<string, string[]>> = {
     padNote: PAD_FILL,
   },
   hud: { objective: [], lockHint: [], noSignalOsd: [], noSignal: [], noSignalBody: [], noSignalHint: [], faultOsd: [], fault: [], faultBody: [], faultHint: [], loadFailOsd: [], loadFail: [], loadFailBody: [], loadFailReload: [], phoneIncoming: [], phoneDialing: [], phoneConnected: [], phoneMissed: [], phoneNoAnswer: [], phoneEnded: [], phoneNoSignal: [], phoneMessage: [], phoneLower: [], tuneHint: [], tuneKeys: ['left', 'right'], tunePad: ['stick', 'lt', 'rt'], tuneKeys2: ['left', 'right', 'up', 'down'], tunePad2: ['stick', 'lt', 'rt'], skipHold: ['key'], phoneAnswer: [], phoneCallBack: [], choicePick: [], endThanks: [], dampener: [], dampenerFlat: [] },
-  end: { osd: [], tease: [], playAgain: [], mainMenu: [] },
+  end: { osd: [], noticed: ['n', 'total'], noticedAll: ['total'], tease: [], playAgain: [], mainMenu: [] },
   boot: { loading: [], brand: [], webglOsd: [], webglTitle: [], webglBody: [], webglHint: [], startOsd: [], startTitle: [], startBody: [], startHint: [] },
 };
 const UI_EXTRA: Record<string, string[]> = { settings: ['rows', 'values'], controls: ['sticks', 'pad', 'buttons', 'glyphs'] };
@@ -1318,6 +1323,7 @@ export function checkData(d: GameData, sceneModules: string[]): ValidationReport
 
   // ---------------------------------------------------------------- scares
   if (d.scares) checkScares(d.scares, d, err);
+  if (d.haunts) checkHaunts(d.haunts, d, err);
 
   // ------------------------------------------------------------ objectives
   unknownKeys(d.objectives, KNOWN_KEYS.objectives, 'objectives', err);
@@ -1484,6 +1490,25 @@ export function checkSuit(su: unknown, where: string, err: (m: string) => void):
 
 /** Light-style flicker patterns: letters a (dark) .. m (normal) .. z (double). */
 const FLICKER_PATTERN = /^[a-z]+$/;
+
+/** haunts.json: scenes, pools, flags and scares it names exist; a pool holds more than it draws. */
+export function checkHaunts(h: HauntsData, d: GameData, err: (m: string) => void): void {
+  unknownKeys(h, KNOWN_KEYS.hauntsFile, 'haunts', err);
+  for (const [id, p] of Object.entries(h.pools ?? {})) {
+    unknownKeys(p, KNOWN_KEYS.hauntPool, `haunt pool ${id}`, err);
+    if (!d.scenes.scenes[p.scene]) err(`haunt pool ${id}: unknown scene "${p.scene}"`);
+    const size = Object.values(h.haunts ?? {}).filter((x) => x.pool === id).length;
+    if (!Number.isInteger(p.draw) || p.draw < 1) err(`haunt pool ${id}: "draw" must be a whole number from 1`);
+    else if (p.draw >= size) err(`haunt pool ${id}: draws ${p.draw} of ${size}: every playthrough would be the same (add haunts or draw fewer)`);
+  }
+  for (const [id, x] of Object.entries(h.haunts ?? {})) {
+    unknownKeys(x, KNOWN_KEYS.haunt, `haunt ${id}`, err);
+    if (!d.scenes.scenes[x.scene]) err(`haunt ${id}: unknown scene "${x.scene}"`);
+    if (x.pool !== undefined && !h.pools[x.pool]) err(`haunt ${id}: unknown pool "${x.pool}"`);
+    else if (x.pool !== undefined && h.pools[x.pool].scene !== x.scene) err(`haunt ${id}: its pool "${x.pool}" belongs to scene "${h.pools[x.pool].scene}"`);
+    if (x.scare !== undefined && d.scares?.scares[x.scare]?.scene !== x.scene) err(`haunt ${id}: "${x.scare}" is not a scare of scene ${x.scene}`);
+  }
+}
 
 /**
  * scares.json: every instance has a known kind and scene, only its kind's keys, sane numbers,

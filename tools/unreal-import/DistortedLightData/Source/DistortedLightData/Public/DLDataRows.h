@@ -806,6 +806,32 @@ struct DISTORTEDLIGHTDATA_API FDLGlowsRow : public FTableRowBase
 	FString Note;
 };
 
+/** DT_HauntPools: see docs/UNREAL_HANDOFF.md ("Content data -> DataTables"). */
+USTRUCT(BlueprintType)
+struct DISTORTEDLIGHTDATA_API FDLHauntPoolsRow : public FTableRowBase
+{
+	GENERATED_BODY()
+
+};
+
+/** DT_Haunts: see docs/UNREAL_HANDOFF.md ("Content data -> DataTables"). */
+USTRUCT(BlueprintType)
+struct DISTORTEDLIGHTDATA_API FDLHauntsRow : public FTableRowBase
+{
+	GENERATED_BODY()
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "DistortedLight")
+	FString Scene;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "DistortedLight")
+	FString Pool;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "DistortedLight")
+	FString Flag;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "DistortedLight")
+	FString Scare;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "DistortedLight")
+	FString Note;
+};
+
 /** DT_Interactables: see docs/UNREAL_HANDOFF.md ("Content data -> DataTables"). */
 USTRUCT(BlueprintType)
 struct DISTORTEDLIGHTDATA_API FDLInteractablesRow : public FTableRowBase

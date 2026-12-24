@@ -1,0 +1,26 @@
+[
+  {
+    "Name": "1_3_alley_man",
+    "Scene": "1_3",
+    "Pool": "",
+    "Flag": "1_3_saw_figure",
+    "Scare": "",
+    "Note": "the still figure under the caged bulb off Harlow, looked at"
+  },
+  {
+    "Name": "2_1_her_face",
+    "Scene": "2_1",
+    "Pool": "",
+    "Flag": "",
+    "Scare": "2_1_rep_face",
+    "Note": "her own face on the Rep's white screen for a frame"
+  },
+  {
+    "Name": "2_2_his_last_frame",
+    "Scene": "2_2",
+    "Pool": "",
+    "Flag": "",
+    "Scare": "2_2_frozen_frame",
+    "Note": "the tall shape behind Peter, frozen on his screen"
+  }
+]

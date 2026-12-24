@@ -1980,6 +1980,24 @@ export function scareTables(scares) {
   return { DT_Scares: rows };
 }
 
+/** Every haunts.json key -> its column (tests/haunts.test.ts guards it). */
+export const HAUNT_COLUMNS = {
+  scene: 'DT_Haunts.Scene',
+  pool: 'DT_Haunts.Pool',
+  flag: 'DT_Haunts.Flag',
+  scare: 'DT_Haunts.Scare',
+  note: 'DT_Haunts.Note',
+  draw: 'DT_HauntPools.Draw',
+};
+
+/** DT_Haunts (one row per haunt) and DT_HauntPools (how many of a pool one playthrough shows). */
+export function hauntTables(haunts) {
+  return {
+    DT_Haunts: Object.entries(haunts.haunts).map(([id, h]) => ({ Name: id, Scene: h.scene, Pool: h.pool ?? '', Flag: h.flag ?? '', Scare: h.scare ?? '', Note: h.note ?? '' })),
+    DT_HauntPools: Object.entries(haunts.pools).map(([id, p]) => ({ Name: id, Scene: p.scene, Draw: p.draw, Note: p.note ?? '' })),
+  };
+}
+
 export function convertAll(data) {
   const out = {};
   // a table two sources feed (DT_Lights, DT_BakeEmitters: scenes' then sets') concatenates
@@ -1994,6 +2012,7 @@ export function convertAll(data) {
     data.assets ? soundTables(data.assets, data.subtitles, data.audioLevels) : {},
     actionTables(data.scenes, data.dialogue),
     data.scares ? scareTables(data.scares) : {},
+    data.haunts ? hauntTables(data.haunts) : {},
   ]) {
     for (const [name, rows] of Object.entries(part)) out[name] = out[name] ? [...out[name], ...rows] : rows;
   }
