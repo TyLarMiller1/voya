@@ -786,7 +786,7 @@
         "motherLeave": { "value": 2.2, "unit": "s", "note": "she rises and backs away from the closet door, her eyes on it (marks mother_closet to mother_watch)" },
         "crackDeg": { "value": 40, "unit": "deg", "note": "the hold: the left leaf eases back open to this" },
         "crackDegRight": { "value": 38, "unit": "deg", "note": "the hold: the right leaf eases open to this (a strip of hall and of her own room about a third of the frame: wide enough for two people and what takes them)" },
-        "holdTvKey": { "value": 0.21, "unit": "ratio", "note": "the hold: her set's light (x its power), low just inside the leaves, licking up their inner faces" },
+        "holdTvKey": { "value": 0.225, "unit": "ratio", "note": "the hold: her set's light (x its power), low just inside the leaves, licking up their inner faces" },
         "holdTvLightY": { "value": 0.25, "unit": "m", "note": "the hold: that light's height (her lap)" },
         "holdTvLightZ": { "value": -7.72, "unit": "m", "note": "the hold: that light's z (world: 12 cm inside the leaves' hinge line, z -7.6)" },
         "holdTvRange": { "value": 1.2, "unit": "m", "note": "the hold: that light's reach" },

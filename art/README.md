@@ -689,6 +689,18 @@ is committed). They are stand-ins for Unreal (`SW_<asset id>`) and a reference f
 sound designer: a real recording replaces one by setting the asset's `src`, levelled to
 the same LUFS (see the loudness table in CLAUDE.md, Audio).
 
+## Recorded sounds and music
+
+```
+npm run audio:placeholders -- --all      # the synths, for length and loudness (then: git checkout art/audio/placeholders/list.json)
+python tools/sfx/build.py [asset id ...] # recipes.py -> public/assets/audio/sfx/<asset id>.ogg, tools/sfx/sources.json
+python tools/sfx/music.py                # the four music loops
+```
+
+Needs numpy, scipy, pyloudnorm and ffmpeg; `$SFX_CACHE` keeps the downloaded clips. Every source is a CC0 1.0 recording of
+FSD50K (Freesound): no fee and no credit owed, but `sources.json` lists each one and who recorded it. For Unreal, import the
+.ogg files as Sound Waves (DT_Sounds names them); re-render WAVs from the scripts if 48 kHz WAV sources are wanted.
+
 ## Voices (generated)
 
 Every spoken line of `src/data/dialogue.json` is voiced by an open-source, emotive text-to-speech

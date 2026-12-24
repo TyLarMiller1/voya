@@ -14,6 +14,24 @@ Known issues that are not blockers. Fix them during playtesting or in Phase 8 (p
 
 No score threshold and no repeated review rounds.
 
+## Pre-release review (whole demo, before it goes to an audience)
+
+Fixed: the sounds and music (recordings, tools/sfx), P.1's crack brightness.
+
+Must do:
+- links.json: the store, Discord and updates urls are empty, so the end card has no link.
+- A real run on a mid-range laptop (`?bench`, mouse look, Edge and Firefox) and two or three first-time players watched in silence.
+
+Should do, in order:
+1. 2.7: standing still at the reveal is a catch in ~5.5 s; "Go, go, go…" plays again on every restart.
+2. The corner phone panel is a green LCD beside a 2017 smartphone and says the same thing.
+3. 2.2 by day is empty: no people, clues hard to read, no small wrong thing in it.
+4. 2.6: the manifests and the locker note read as text messages (want a paper look); the dampener is barely in frame; the spoken "twenty minutes of battery" against 9 s.
+5. 2.1: Dana and the Rep sit low, under the choice plate; no tablet; his suit's screen reads as a white box.
+6. 2.4: the suit's screen dies out of frame. 2.5b: the badge she is "holding" lies on the counter; the dampener shows before he brings it out.
+
+Owner's decision: the picture is 4:3 with wide black sides; 16:9 fits the Phase 8 look, but every framed shot has to be checked again.
+
 ## Phase 5 (Act 2): open items (2.2, 2.3, 2.5)
 
 - 2.3 is staged at the shop's bench; the script's back workshop room is not built.
