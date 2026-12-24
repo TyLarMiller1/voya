@@ -1,8 +1,17 @@
 {
   "version": 1,
-  "pools": {},
+  "pools": {
+    "1_3_street": { "scene": "1_3", "draw": 3, "note": "the walk home: three of six small wrong things along the route" }
+  },
   "haunts": {
     "1_3_alley_man": { "scene": "1_3", "flag": "1_3_saw_figure", "note": "the still figure under the caged bulb off Harlow, looked at" },
+    "1_3_follower": { "scene": "1_3", "note": "the same man behind her on the way home: he only moves when she is not looking" },
+    "1_3_windows": { "scene": "1_3", "pool": "1_3_street", "note": "the same man in every lit window at Harlow's foot; he has turned round when she looks again" },
+    "1_3_shop_tv": { "scene": "1_3", "pool": "1_3_street", "note": "a set left on outside the video shop: her own back, live, nearer each time" },
+    "1_3_parked_car": { "scene": "1_3", "pool": "1_3_street", "note": "a parked car's lights come on as she walks up to it; nobody in it" },
+    "1_3_city_hush": { "scene": "1_3", "pool": "1_3_street", "note": "every siren, the rain and her suit stop dead for a breath, then go on" },
+    "1_3_pacing_window": { "scene": "1_3", "pool": "1_3_street", "note": "one lit window across Harlow keeps ahead of her as she walks, the same man in it" },
+    "1_3_bus_riders": { "scene": "1_3", "pool": "1_3_street", "note": "riders with lit screens on the burned-out bus; they go out one by one as she comes" },
     "2_1_her_face": { "scene": "2_1", "scare": "2_1_rep_face", "note": "her own face on the Rep's white screen for a frame" },
     "2_2_his_last_frame": { "scene": "2_2", "scare": "2_2_frozen_frame", "note": "the tall shape behind Peter, frozen on his screen" }
   }

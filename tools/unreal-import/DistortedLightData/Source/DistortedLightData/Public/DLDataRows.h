@@ -812,6 +812,12 @@ struct DISTORTEDLIGHTDATA_API FDLHauntPoolsRow : public FTableRowBase
 {
 	GENERATED_BODY()
 
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "DistortedLight")
+	FString Scene;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "DistortedLight")
+	float Draw = 0.f;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "DistortedLight")
+	FString Note;
 };
 
 /** DT_Haunts: see docs/UNREAL_HANDOFF.md ("Content data -> DataTables"). */

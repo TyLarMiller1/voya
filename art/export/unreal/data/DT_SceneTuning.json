@@ -2664,6 +2664,174 @@
     "Note": "linear volume: the phone's buzz"
   },
   {
+    "Name": "1_3__followFar",
+    "Scene": "1_3",
+    "Key": "followFar",
+    "Value": 1100,
+    "Unit": "cm",
+    "Note": "the follower: how far behind her he starts"
+  },
+  {
+    "Name": "1_3__followMin",
+    "Scene": "1_3",
+    "Key": "followMin",
+    "Value": 125,
+    "Unit": "cm",
+    "Note": "and his closest: right behind her, never touching, never past her"
+  },
+  {
+    "Name": "1_3__followClose",
+    "Scene": "1_3",
+    "Key": "followClose",
+    "Value": 38,
+    "Unit": "s",
+    "Note": "seconds of not looking from the one to the other (curfew/followerLogic.ts followGap)"
+  },
+  {
+    "Name": "1_3__followCallGap",
+    "Scene": "1_3",
+    "Key": "followCallGap",
+    "Value": 600,
+    "Unit": "cm",
+    "Note": "he keeps at least this far while Peter is on the line"
+  },
+  {
+    "Name": "1_3__followGive",
+    "Scene": "1_3",
+    "Key": "followGive",
+    "Value": 0.45,
+    "Unit": "ratio",
+    "Note": "seconds given back per second she watches him (at most followGiveMax a look)"
+  },
+  {
+    "Name": "1_3__followGiveMax",
+    "Scene": "1_3",
+    "Key": "followGiveMax",
+    "Value": 4,
+    "Unit": "s",
+    "Note": "the most one look gives back"
+  },
+  {
+    "Name": "1_3__followStare",
+    "Scene": "1_3",
+    "Key": "followStare",
+    "Value": 5,
+    "Unit": "s",
+    "Note": "watching him this long, the lights stutter and go"
+  },
+  {
+    "Name": "1_3__followDarkStep",
+    "Scene": "1_3",
+    "Key": "followDarkStep",
+    "Value": 240,
+    "Unit": "cm",
+    "Note": "what he takes in the dark"
+  },
+  {
+    "Name": "1_3__followSpeed",
+    "Scene": "1_3",
+    "Key": "followSpeed",
+    "Value": 340,
+    "Unit": "cm/s",
+    "Note": "his walk while she does not look"
+  },
+  {
+    "Name": "1_3__followCatchUp",
+    "Scene": "1_3",
+    "Key": "followCatchUp",
+    "Value": 560,
+    "Unit": "cm/s",
+    "Note": "and when he has fallen followLag behind (she runs)"
+  },
+  {
+    "Name": "1_3__followLag",
+    "Scene": "1_3",
+    "Key": "followLag",
+    "Value": 1600,
+    "Unit": "cm",
+    "Note": "further behind than this he hurries"
+  },
+  {
+    "Name": "1_3__followJoinAfter",
+    "Scene": "1_3",
+    "Key": "followJoinAfter",
+    "Value": 2.5,
+    "Unit": "s",
+    "Note": "unwatched this long in the alley's mouth he starts after her (plus his way across the road)"
+  },
+  {
+    "Name": "1_3__followLotClose",
+    "Scene": "1_3",
+    "Key": "followLotClose",
+    "Value": 24,
+    "Unit": "s",
+    "Note": "from the vacant lot (a walk restored on Cutler): this far into followClose already"
+  },
+  {
+    "Name": "1_3__followQuietAt",
+    "Scene": "1_3",
+    "Key": "followQuietAt",
+    "Value": 195,
+    "Unit": "cm",
+    "Note": "unwatched and nearer than this his static falls silent"
+  },
+  {
+    "Name": "1_3__followStepVolume",
+    "Scene": "1_3",
+    "Key": "followStepVolume",
+    "Value": 0.85,
+    "Unit": "ratio",
+    "Note": "his footsteps"
+  },
+  {
+    "Name": "1_3__followGateRadius",
+    "Scene": "1_3",
+    "Key": "followGateRadius",
+    "Value": 200,
+    "Unit": "cm",
+    "Note": "he never stands within this of mark follow_gate"
+  },
+  {
+    "Name": "1_3__followStoopRadius",
+    "Scene": "1_3",
+    "Key": "followStoopRadius",
+    "Value": 160,
+    "Unit": "cm",
+    "Note": "nor of mark follow_stoop"
+  },
+  {
+    "Name": "1_3__followRim",
+    "Scene": "1_3",
+    "Key": "followRim",
+    "Value": 3.8,
+    "Unit": "ratio",
+    "Note": "the alley's bulb, borrowed as the light at his back (its intensity)"
+  },
+  {
+    "Name": "1_3__followRimRange",
+    "Scene": "1_3",
+    "Key": "followRimRange",
+    "Value": 420,
+    "Unit": "cm",
+    "Note": "and its reach"
+  },
+  {
+    "Name": "1_3__hushSeconds",
+    "Scene": "1_3",
+    "Key": "hushSeconds",
+    "Value": 2.6,
+    "Unit": "s",
+    "Note": "haunt 1_3_city_hush: how long the sirens, the rain and her suit stop"
+  },
+  {
+    "Name": "1_3__paceLead",
+    "Scene": "1_3",
+    "Key": "paceLead",
+    "Value": 1300,
+    "Unit": "cm",
+    "Note": "haunt 1_3_pacing_window: the lit window keeps this far ahead of her"
+  },
+  {
     "Name": "1_3__sirenRise",
     "Scene": "1_3",
     "Key": "sirenRise",

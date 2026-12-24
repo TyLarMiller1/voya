@@ -351,6 +351,2658 @@
     "Note": "the shaft itself in the room's dust, from the window's top to the pool (dust motes drift in it: p2.ts)"
   },
   {
+    "Name": "1_3__haunt_windows_back__night__0",
+    "OwnerKind": "scene",
+    "Owner": "1_3",
+    "Id": "haunt_windows_back",
+    "Variant": "night",
+    "Quad": 0,
+    "Color": "#ffe8d0",
+    "Opacity": 0.62,
+    "Falloff": "atlas",
+    "Location": {
+      "X": -3110,
+      "Y": 4660,
+      "Z": 510
+    },
+    "SizeCm": {
+      "X": 92,
+      "Y": 160
+    },
+    "Normal": {
+      "X": 1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Up": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Brightness": 1,
+    "Atlas": "tex.window.haunts",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 1
+    },
+    "AtlasCell": 0,
+    "FogFloor": 0.6,
+    "Note": "haunt 1_3_windows: every lit window at Harlow's foot, the same man's back (art/ui/build_curfew_haunts.py)"
+  },
+  {
+    "Name": "1_3__haunt_windows_back__night__1",
+    "OwnerKind": "scene",
+    "Owner": "1_3",
+    "Id": "haunt_windows_back",
+    "Variant": "night",
+    "Quad": 1,
+    "Color": "#ffe8d0",
+    "Opacity": 0.62,
+    "Falloff": "atlas",
+    "Location": {
+      "X": -3110,
+      "Y": 4940,
+      "Z": 510
+    },
+    "SizeCm": {
+      "X": 92,
+      "Y": 160
+    },
+    "Normal": {
+      "X": 1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Up": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Brightness": 1,
+    "Atlas": "tex.window.haunts",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 1
+    },
+    "AtlasCell": 0,
+    "FogFloor": 0.6,
+    "Note": "haunt 1_3_windows: every lit window at Harlow's foot, the same man's back (art/ui/build_curfew_haunts.py)"
+  },
+  {
+    "Name": "1_3__haunt_windows_back__night__2",
+    "OwnerKind": "scene",
+    "Owner": "1_3",
+    "Id": "haunt_windows_back",
+    "Variant": "night",
+    "Quad": 2,
+    "Color": "#ffe8d0",
+    "Opacity": 0.62,
+    "Falloff": "atlas",
+    "Location": {
+      "X": -3110,
+      "Y": 4660,
+      "Z": 810
+    },
+    "SizeCm": {
+      "X": 92,
+      "Y": 160
+    },
+    "Normal": {
+      "X": 1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Up": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Brightness": 1,
+    "Atlas": "tex.window.haunts",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 1
+    },
+    "AtlasCell": 0,
+    "FogFloor": 0.6,
+    "Note": "haunt 1_3_windows: every lit window at Harlow's foot, the same man's back (art/ui/build_curfew_haunts.py)"
+  },
+  {
+    "Name": "1_3__haunt_windows_back__night__3",
+    "OwnerKind": "scene",
+    "Owner": "1_3",
+    "Id": "haunt_windows_back",
+    "Variant": "night",
+    "Quad": 3,
+    "Color": "#ffe8d0",
+    "Opacity": 0.62,
+    "Falloff": "atlas",
+    "Location": {
+      "X": -3110,
+      "Y": 4940,
+      "Z": 810
+    },
+    "SizeCm": {
+      "X": 92,
+      "Y": 160
+    },
+    "Normal": {
+      "X": 1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Up": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Brightness": 1,
+    "Atlas": "tex.window.haunts",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 1
+    },
+    "AtlasCell": 0,
+    "FogFloor": 0.6,
+    "Note": "haunt 1_3_windows: every lit window at Harlow's foot, the same man's back (art/ui/build_curfew_haunts.py)"
+  },
+  {
+    "Name": "1_3__haunt_windows_back__night__4",
+    "OwnerKind": "scene",
+    "Owner": "1_3",
+    "Id": "haunt_windows_back",
+    "Variant": "night",
+    "Quad": 4,
+    "Color": "#ffe8d0",
+    "Opacity": 0.62,
+    "Falloff": "atlas",
+    "Location": {
+      "X": -3110,
+      "Y": 4660,
+      "Z": 1110
+    },
+    "SizeCm": {
+      "X": 92,
+      "Y": 160
+    },
+    "Normal": {
+      "X": 1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Up": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Brightness": 1,
+    "Atlas": "tex.window.haunts",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 1
+    },
+    "AtlasCell": 0,
+    "FogFloor": 0.6,
+    "Note": "haunt 1_3_windows: every lit window at Harlow's foot, the same man's back (art/ui/build_curfew_haunts.py)"
+  },
+  {
+    "Name": "1_3__haunt_windows_back__night__5",
+    "OwnerKind": "scene",
+    "Owner": "1_3",
+    "Id": "haunt_windows_back",
+    "Variant": "night",
+    "Quad": 5,
+    "Color": "#ffe8d0",
+    "Opacity": 0.62,
+    "Falloff": "atlas",
+    "Location": {
+      "X": -3110,
+      "Y": 4940,
+      "Z": 1110
+    },
+    "SizeCm": {
+      "X": 92,
+      "Y": 160
+    },
+    "Normal": {
+      "X": 1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Up": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Brightness": 1,
+    "Atlas": "tex.window.haunts",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 1
+    },
+    "AtlasCell": 0,
+    "FogFloor": 0.6,
+    "Note": "haunt 1_3_windows: every lit window at Harlow's foot, the same man's back (art/ui/build_curfew_haunts.py)"
+  },
+  {
+    "Name": "1_3__haunt_windows_back__night__6",
+    "OwnerKind": "scene",
+    "Owner": "1_3",
+    "Id": "haunt_windows_back",
+    "Variant": "night",
+    "Quad": 6,
+    "Color": "#ffe8d0",
+    "Opacity": 0.62,
+    "Falloff": "atlas",
+    "Location": {
+      "X": -3110,
+      "Y": 4660,
+      "Z": 1410
+    },
+    "SizeCm": {
+      "X": 92,
+      "Y": 160
+    },
+    "Normal": {
+      "X": 1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Up": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Brightness": 1,
+    "Atlas": "tex.window.haunts",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 1
+    },
+    "AtlasCell": 0,
+    "FogFloor": 0.6,
+    "Note": "haunt 1_3_windows: every lit window at Harlow's foot, the same man's back (art/ui/build_curfew_haunts.py)"
+  },
+  {
+    "Name": "1_3__haunt_windows_back__night__7",
+    "OwnerKind": "scene",
+    "Owner": "1_3",
+    "Id": "haunt_windows_back",
+    "Variant": "night",
+    "Quad": 7,
+    "Color": "#ffe8d0",
+    "Opacity": 0.62,
+    "Falloff": "atlas",
+    "Location": {
+      "X": -3110,
+      "Y": 4940,
+      "Z": 1410
+    },
+    "SizeCm": {
+      "X": 92,
+      "Y": 160
+    },
+    "Normal": {
+      "X": 1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Up": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Brightness": 1,
+    "Atlas": "tex.window.haunts",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 1
+    },
+    "AtlasCell": 0,
+    "FogFloor": 0.6,
+    "Note": "haunt 1_3_windows: every lit window at Harlow's foot, the same man's back (art/ui/build_curfew_haunts.py)"
+  },
+  {
+    "Name": "1_3__haunt_windows_back__night__8",
+    "OwnerKind": "scene",
+    "Owner": "1_3",
+    "Id": "haunt_windows_back",
+    "Variant": "night",
+    "Quad": 8,
+    "Color": "#ffe8d0",
+    "Opacity": 0.62,
+    "Falloff": "atlas",
+    "Location": {
+      "X": -3110,
+      "Y": 4660,
+      "Z": 1710
+    },
+    "SizeCm": {
+      "X": 92,
+      "Y": 160
+    },
+    "Normal": {
+      "X": 1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Up": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Brightness": 1,
+    "Atlas": "tex.window.haunts",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 1
+    },
+    "AtlasCell": 0,
+    "FogFloor": 0.6,
+    "Note": "haunt 1_3_windows: every lit window at Harlow's foot, the same man's back (art/ui/build_curfew_haunts.py)"
+  },
+  {
+    "Name": "1_3__haunt_windows_back__night__9",
+    "OwnerKind": "scene",
+    "Owner": "1_3",
+    "Id": "haunt_windows_back",
+    "Variant": "night",
+    "Quad": 9,
+    "Color": "#ffe8d0",
+    "Opacity": 0.62,
+    "Falloff": "atlas",
+    "Location": {
+      "X": -3110,
+      "Y": 4940,
+      "Z": 1710
+    },
+    "SizeCm": {
+      "X": 92,
+      "Y": 160
+    },
+    "Normal": {
+      "X": 1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Up": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Brightness": 1,
+    "Atlas": "tex.window.haunts",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 1
+    },
+    "AtlasCell": 0,
+    "FogFloor": 0.6,
+    "Note": "haunt 1_3_windows: every lit window at Harlow's foot, the same man's back (art/ui/build_curfew_haunts.py)"
+  },
+  {
+    "Name": "1_3__haunt_windows_back__night__10",
+    "OwnerKind": "scene",
+    "Owner": "1_3",
+    "Id": "haunt_windows_back",
+    "Variant": "night",
+    "Quad": 10,
+    "Color": "#ffe8d0",
+    "Opacity": 0.62,
+    "Falloff": "atlas",
+    "Location": {
+      "X": -3110,
+      "Y": 4100,
+      "Z": 510
+    },
+    "SizeCm": {
+      "X": 92,
+      "Y": 160
+    },
+    "Normal": {
+      "X": 1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Up": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Brightness": 1,
+    "Atlas": "tex.window.haunts",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 1
+    },
+    "AtlasCell": 0,
+    "FogFloor": 0.6,
+    "Note": "haunt 1_3_windows: every lit window at Harlow's foot, the same man's back (art/ui/build_curfew_haunts.py)"
+  },
+  {
+    "Name": "1_3__haunt_windows_back__night__11",
+    "OwnerKind": "scene",
+    "Owner": "1_3",
+    "Id": "haunt_windows_back",
+    "Variant": "night",
+    "Quad": 11,
+    "Color": "#ffe8d0",
+    "Opacity": 0.62,
+    "Falloff": "atlas",
+    "Location": {
+      "X": -3110,
+      "Y": 4360,
+      "Z": 510
+    },
+    "SizeCm": {
+      "X": 92,
+      "Y": 160
+    },
+    "Normal": {
+      "X": 1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Up": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Brightness": 1,
+    "Atlas": "tex.window.haunts",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 1
+    },
+    "AtlasCell": 0,
+    "FogFloor": 0.6,
+    "Note": "haunt 1_3_windows: every lit window at Harlow's foot, the same man's back (art/ui/build_curfew_haunts.py)"
+  },
+  {
+    "Name": "1_3__haunt_windows_back__night__12",
+    "OwnerKind": "scene",
+    "Owner": "1_3",
+    "Id": "haunt_windows_back",
+    "Variant": "night",
+    "Quad": 12,
+    "Color": "#ffe8d0",
+    "Opacity": 0.62,
+    "Falloff": "atlas",
+    "Location": {
+      "X": -3110,
+      "Y": 3840,
+      "Z": 810
+    },
+    "SizeCm": {
+      "X": 92,
+      "Y": 160
+    },
+    "Normal": {
+      "X": 1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Up": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Brightness": 1,
+    "Atlas": "tex.window.haunts",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 1
+    },
+    "AtlasCell": 0,
+    "FogFloor": 0.6,
+    "Note": "haunt 1_3_windows: every lit window at Harlow's foot, the same man's back (art/ui/build_curfew_haunts.py)"
+  },
+  {
+    "Name": "1_3__haunt_windows_back__night__13",
+    "OwnerKind": "scene",
+    "Owner": "1_3",
+    "Id": "haunt_windows_back",
+    "Variant": "night",
+    "Quad": 13,
+    "Color": "#ffe8d0",
+    "Opacity": 0.62,
+    "Falloff": "atlas",
+    "Location": {
+      "X": -3110,
+      "Y": 4360,
+      "Z": 810
+    },
+    "SizeCm": {
+      "X": 92,
+      "Y": 160
+    },
+    "Normal": {
+      "X": 1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Up": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Brightness": 1,
+    "Atlas": "tex.window.haunts",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 1
+    },
+    "AtlasCell": 0,
+    "FogFloor": 0.6,
+    "Note": "haunt 1_3_windows: every lit window at Harlow's foot, the same man's back (art/ui/build_curfew_haunts.py)"
+  },
+  {
+    "Name": "1_3__haunt_windows_back__night__14",
+    "OwnerKind": "scene",
+    "Owner": "1_3",
+    "Id": "haunt_windows_back",
+    "Variant": "night",
+    "Quad": 14,
+    "Color": "#ffe8d0",
+    "Opacity": 0.62,
+    "Falloff": "atlas",
+    "Location": {
+      "X": -3110,
+      "Y": 4100,
+      "Z": 1110
+    },
+    "SizeCm": {
+      "X": 92,
+      "Y": 160
+    },
+    "Normal": {
+      "X": 1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Up": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Brightness": 1,
+    "Atlas": "tex.window.haunts",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 1
+    },
+    "AtlasCell": 0,
+    "FogFloor": 0.6,
+    "Note": "haunt 1_3_windows: every lit window at Harlow's foot, the same man's back (art/ui/build_curfew_haunts.py)"
+  },
+  {
+    "Name": "1_3__haunt_windows_back__night__15",
+    "OwnerKind": "scene",
+    "Owner": "1_3",
+    "Id": "haunt_windows_back",
+    "Variant": "night",
+    "Quad": 15,
+    "Color": "#ffe8d0",
+    "Opacity": 0.62,
+    "Falloff": "atlas",
+    "Location": {
+      "X": -3110,
+      "Y": 4360,
+      "Z": 1110
+    },
+    "SizeCm": {
+      "X": 92,
+      "Y": 160
+    },
+    "Normal": {
+      "X": 1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Up": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Brightness": 1,
+    "Atlas": "tex.window.haunts",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 1
+    },
+    "AtlasCell": 0,
+    "FogFloor": 0.6,
+    "Note": "haunt 1_3_windows: every lit window at Harlow's foot, the same man's back (art/ui/build_curfew_haunts.py)"
+  },
+  {
+    "Name": "1_3__haunt_windows_front__night__0",
+    "OwnerKind": "scene",
+    "Owner": "1_3",
+    "Id": "haunt_windows_front",
+    "Variant": "night",
+    "Quad": 0,
+    "Color": "#ffe8d0",
+    "Opacity": 0.62,
+    "Falloff": "atlas",
+    "Location": {
+      "X": -3110,
+      "Y": 4660,
+      "Z": 510
+    },
+    "SizeCm": {
+      "X": 92,
+      "Y": 160
+    },
+    "Normal": {
+      "X": 1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Up": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Brightness": 1,
+    "Atlas": "tex.window.haunts",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 1
+    },
+    "AtlasCell": 1,
+    "FogFloor": 0.6,
+    "Note": "... the same windows once she has looked away: he has turned round in all of them"
+  },
+  {
+    "Name": "1_3__haunt_windows_front__night__1",
+    "OwnerKind": "scene",
+    "Owner": "1_3",
+    "Id": "haunt_windows_front",
+    "Variant": "night",
+    "Quad": 1,
+    "Color": "#ffe8d0",
+    "Opacity": 0.62,
+    "Falloff": "atlas",
+    "Location": {
+      "X": -3110,
+      "Y": 4940,
+      "Z": 510
+    },
+    "SizeCm": {
+      "X": 92,
+      "Y": 160
+    },
+    "Normal": {
+      "X": 1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Up": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Brightness": 1,
+    "Atlas": "tex.window.haunts",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 1
+    },
+    "AtlasCell": 1,
+    "FogFloor": 0.6,
+    "Note": "... the same windows once she has looked away: he has turned round in all of them"
+  },
+  {
+    "Name": "1_3__haunt_windows_front__night__2",
+    "OwnerKind": "scene",
+    "Owner": "1_3",
+    "Id": "haunt_windows_front",
+    "Variant": "night",
+    "Quad": 2,
+    "Color": "#ffe8d0",
+    "Opacity": 0.62,
+    "Falloff": "atlas",
+    "Location": {
+      "X": -3110,
+      "Y": 4660,
+      "Z": 810
+    },
+    "SizeCm": {
+      "X": 92,
+      "Y": 160
+    },
+    "Normal": {
+      "X": 1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Up": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Brightness": 1,
+    "Atlas": "tex.window.haunts",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 1
+    },
+    "AtlasCell": 1,
+    "FogFloor": 0.6,
+    "Note": "... the same windows once she has looked away: he has turned round in all of them"
+  },
+  {
+    "Name": "1_3__haunt_windows_front__night__3",
+    "OwnerKind": "scene",
+    "Owner": "1_3",
+    "Id": "haunt_windows_front",
+    "Variant": "night",
+    "Quad": 3,
+    "Color": "#ffe8d0",
+    "Opacity": 0.62,
+    "Falloff": "atlas",
+    "Location": {
+      "X": -3110,
+      "Y": 4940,
+      "Z": 810
+    },
+    "SizeCm": {
+      "X": 92,
+      "Y": 160
+    },
+    "Normal": {
+      "X": 1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Up": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Brightness": 1,
+    "Atlas": "tex.window.haunts",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 1
+    },
+    "AtlasCell": 1,
+    "FogFloor": 0.6,
+    "Note": "... the same windows once she has looked away: he has turned round in all of them"
+  },
+  {
+    "Name": "1_3__haunt_windows_front__night__4",
+    "OwnerKind": "scene",
+    "Owner": "1_3",
+    "Id": "haunt_windows_front",
+    "Variant": "night",
+    "Quad": 4,
+    "Color": "#ffe8d0",
+    "Opacity": 0.62,
+    "Falloff": "atlas",
+    "Location": {
+      "X": -3110,
+      "Y": 4660,
+      "Z": 1110
+    },
+    "SizeCm": {
+      "X": 92,
+      "Y": 160
+    },
+    "Normal": {
+      "X": 1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Up": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Brightness": 1,
+    "Atlas": "tex.window.haunts",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 1
+    },
+    "AtlasCell": 1,
+    "FogFloor": 0.6,
+    "Note": "... the same windows once she has looked away: he has turned round in all of them"
+  },
+  {
+    "Name": "1_3__haunt_windows_front__night__5",
+    "OwnerKind": "scene",
+    "Owner": "1_3",
+    "Id": "haunt_windows_front",
+    "Variant": "night",
+    "Quad": 5,
+    "Color": "#ffe8d0",
+    "Opacity": 0.62,
+    "Falloff": "atlas",
+    "Location": {
+      "X": -3110,
+      "Y": 4940,
+      "Z": 1110
+    },
+    "SizeCm": {
+      "X": 92,
+      "Y": 160
+    },
+    "Normal": {
+      "X": 1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Up": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Brightness": 1,
+    "Atlas": "tex.window.haunts",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 1
+    },
+    "AtlasCell": 1,
+    "FogFloor": 0.6,
+    "Note": "... the same windows once she has looked away: he has turned round in all of them"
+  },
+  {
+    "Name": "1_3__haunt_windows_front__night__6",
+    "OwnerKind": "scene",
+    "Owner": "1_3",
+    "Id": "haunt_windows_front",
+    "Variant": "night",
+    "Quad": 6,
+    "Color": "#ffe8d0",
+    "Opacity": 0.62,
+    "Falloff": "atlas",
+    "Location": {
+      "X": -3110,
+      "Y": 4660,
+      "Z": 1410
+    },
+    "SizeCm": {
+      "X": 92,
+      "Y": 160
+    },
+    "Normal": {
+      "X": 1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Up": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Brightness": 1,
+    "Atlas": "tex.window.haunts",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 1
+    },
+    "AtlasCell": 1,
+    "FogFloor": 0.6,
+    "Note": "... the same windows once she has looked away: he has turned round in all of them"
+  },
+  {
+    "Name": "1_3__haunt_windows_front__night__7",
+    "OwnerKind": "scene",
+    "Owner": "1_3",
+    "Id": "haunt_windows_front",
+    "Variant": "night",
+    "Quad": 7,
+    "Color": "#ffe8d0",
+    "Opacity": 0.62,
+    "Falloff": "atlas",
+    "Location": {
+      "X": -3110,
+      "Y": 4940,
+      "Z": 1410
+    },
+    "SizeCm": {
+      "X": 92,
+      "Y": 160
+    },
+    "Normal": {
+      "X": 1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Up": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Brightness": 1,
+    "Atlas": "tex.window.haunts",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 1
+    },
+    "AtlasCell": 1,
+    "FogFloor": 0.6,
+    "Note": "... the same windows once she has looked away: he has turned round in all of them"
+  },
+  {
+    "Name": "1_3__haunt_windows_front__night__8",
+    "OwnerKind": "scene",
+    "Owner": "1_3",
+    "Id": "haunt_windows_front",
+    "Variant": "night",
+    "Quad": 8,
+    "Color": "#ffe8d0",
+    "Opacity": 0.62,
+    "Falloff": "atlas",
+    "Location": {
+      "X": -3110,
+      "Y": 4660,
+      "Z": 1710
+    },
+    "SizeCm": {
+      "X": 92,
+      "Y": 160
+    },
+    "Normal": {
+      "X": 1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Up": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Brightness": 1,
+    "Atlas": "tex.window.haunts",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 1
+    },
+    "AtlasCell": 1,
+    "FogFloor": 0.6,
+    "Note": "... the same windows once she has looked away: he has turned round in all of them"
+  },
+  {
+    "Name": "1_3__haunt_windows_front__night__9",
+    "OwnerKind": "scene",
+    "Owner": "1_3",
+    "Id": "haunt_windows_front",
+    "Variant": "night",
+    "Quad": 9,
+    "Color": "#ffe8d0",
+    "Opacity": 0.62,
+    "Falloff": "atlas",
+    "Location": {
+      "X": -3110,
+      "Y": 4940,
+      "Z": 1710
+    },
+    "SizeCm": {
+      "X": 92,
+      "Y": 160
+    },
+    "Normal": {
+      "X": 1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Up": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Brightness": 1,
+    "Atlas": "tex.window.haunts",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 1
+    },
+    "AtlasCell": 1,
+    "FogFloor": 0.6,
+    "Note": "... the same windows once she has looked away: he has turned round in all of them"
+  },
+  {
+    "Name": "1_3__haunt_windows_front__night__10",
+    "OwnerKind": "scene",
+    "Owner": "1_3",
+    "Id": "haunt_windows_front",
+    "Variant": "night",
+    "Quad": 10,
+    "Color": "#ffe8d0",
+    "Opacity": 0.62,
+    "Falloff": "atlas",
+    "Location": {
+      "X": -3110,
+      "Y": 4100,
+      "Z": 510
+    },
+    "SizeCm": {
+      "X": 92,
+      "Y": 160
+    },
+    "Normal": {
+      "X": 1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Up": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Brightness": 1,
+    "Atlas": "tex.window.haunts",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 1
+    },
+    "AtlasCell": 1,
+    "FogFloor": 0.6,
+    "Note": "... the same windows once she has looked away: he has turned round in all of them"
+  },
+  {
+    "Name": "1_3__haunt_windows_front__night__11",
+    "OwnerKind": "scene",
+    "Owner": "1_3",
+    "Id": "haunt_windows_front",
+    "Variant": "night",
+    "Quad": 11,
+    "Color": "#ffe8d0",
+    "Opacity": 0.62,
+    "Falloff": "atlas",
+    "Location": {
+      "X": -3110,
+      "Y": 4360,
+      "Z": 510
+    },
+    "SizeCm": {
+      "X": 92,
+      "Y": 160
+    },
+    "Normal": {
+      "X": 1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Up": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Brightness": 1,
+    "Atlas": "tex.window.haunts",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 1
+    },
+    "AtlasCell": 1,
+    "FogFloor": 0.6,
+    "Note": "... the same windows once she has looked away: he has turned round in all of them"
+  },
+  {
+    "Name": "1_3__haunt_windows_front__night__12",
+    "OwnerKind": "scene",
+    "Owner": "1_3",
+    "Id": "haunt_windows_front",
+    "Variant": "night",
+    "Quad": 12,
+    "Color": "#ffe8d0",
+    "Opacity": 0.62,
+    "Falloff": "atlas",
+    "Location": {
+      "X": -3110,
+      "Y": 3840,
+      "Z": 810
+    },
+    "SizeCm": {
+      "X": 92,
+      "Y": 160
+    },
+    "Normal": {
+      "X": 1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Up": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Brightness": 1,
+    "Atlas": "tex.window.haunts",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 1
+    },
+    "AtlasCell": 1,
+    "FogFloor": 0.6,
+    "Note": "... the same windows once she has looked away: he has turned round in all of them"
+  },
+  {
+    "Name": "1_3__haunt_windows_front__night__13",
+    "OwnerKind": "scene",
+    "Owner": "1_3",
+    "Id": "haunt_windows_front",
+    "Variant": "night",
+    "Quad": 13,
+    "Color": "#ffe8d0",
+    "Opacity": 0.62,
+    "Falloff": "atlas",
+    "Location": {
+      "X": -3110,
+      "Y": 4360,
+      "Z": 810
+    },
+    "SizeCm": {
+      "X": 92,
+      "Y": 160
+    },
+    "Normal": {
+      "X": 1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Up": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Brightness": 1,
+    "Atlas": "tex.window.haunts",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 1
+    },
+    "AtlasCell": 1,
+    "FogFloor": 0.6,
+    "Note": "... the same windows once she has looked away: he has turned round in all of them"
+  },
+  {
+    "Name": "1_3__haunt_windows_front__night__14",
+    "OwnerKind": "scene",
+    "Owner": "1_3",
+    "Id": "haunt_windows_front",
+    "Variant": "night",
+    "Quad": 14,
+    "Color": "#ffe8d0",
+    "Opacity": 0.62,
+    "Falloff": "atlas",
+    "Location": {
+      "X": -3110,
+      "Y": 4100,
+      "Z": 1110
+    },
+    "SizeCm": {
+      "X": 92,
+      "Y": 160
+    },
+    "Normal": {
+      "X": 1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Up": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Brightness": 1,
+    "Atlas": "tex.window.haunts",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 1
+    },
+    "AtlasCell": 1,
+    "FogFloor": 0.6,
+    "Note": "... the same windows once she has looked away: he has turned round in all of them"
+  },
+  {
+    "Name": "1_3__haunt_windows_front__night__15",
+    "OwnerKind": "scene",
+    "Owner": "1_3",
+    "Id": "haunt_windows_front",
+    "Variant": "night",
+    "Quad": 15,
+    "Color": "#ffe8d0",
+    "Opacity": 0.62,
+    "Falloff": "atlas",
+    "Location": {
+      "X": -3110,
+      "Y": 4360,
+      "Z": 1110
+    },
+    "SizeCm": {
+      "X": 92,
+      "Y": 160
+    },
+    "Normal": {
+      "X": 1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Up": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Brightness": 1,
+    "Atlas": "tex.window.haunts",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 1
+    },
+    "AtlasCell": 1,
+    "FogFloor": 0.6,
+    "Note": "... the same windows once she has looked away: he has turned round in all of them"
+  },
+  {
+    "Name": "1_3__haunt_windows_tilt__night__0",
+    "OwnerKind": "scene",
+    "Owner": "1_3",
+    "Id": "haunt_windows_tilt",
+    "Variant": "night",
+    "Quad": 0,
+    "Color": "#ffe8d0",
+    "Opacity": 0.62,
+    "Falloff": "atlas",
+    "Location": {
+      "X": -3110,
+      "Y": 4660,
+      "Z": 510
+    },
+    "SizeCm": {
+      "X": 92,
+      "Y": 160
+    },
+    "Normal": {
+      "X": 1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Up": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Brightness": 1,
+    "Atlas": "tex.window.haunts",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 1
+    },
+    "AtlasCell": 2,
+    "FogFloor": 0.6,
+    "Note": "... and the next time: every head tipped over"
+  },
+  {
+    "Name": "1_3__haunt_windows_tilt__night__1",
+    "OwnerKind": "scene",
+    "Owner": "1_3",
+    "Id": "haunt_windows_tilt",
+    "Variant": "night",
+    "Quad": 1,
+    "Color": "#ffe8d0",
+    "Opacity": 0.62,
+    "Falloff": "atlas",
+    "Location": {
+      "X": -3110,
+      "Y": 4940,
+      "Z": 510
+    },
+    "SizeCm": {
+      "X": 92,
+      "Y": 160
+    },
+    "Normal": {
+      "X": 1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Up": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Brightness": 1,
+    "Atlas": "tex.window.haunts",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 1
+    },
+    "AtlasCell": 2,
+    "FogFloor": 0.6,
+    "Note": "... and the next time: every head tipped over"
+  },
+  {
+    "Name": "1_3__haunt_windows_tilt__night__2",
+    "OwnerKind": "scene",
+    "Owner": "1_3",
+    "Id": "haunt_windows_tilt",
+    "Variant": "night",
+    "Quad": 2,
+    "Color": "#ffe8d0",
+    "Opacity": 0.62,
+    "Falloff": "atlas",
+    "Location": {
+      "X": -3110,
+      "Y": 4660,
+      "Z": 810
+    },
+    "SizeCm": {
+      "X": 92,
+      "Y": 160
+    },
+    "Normal": {
+      "X": 1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Up": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Brightness": 1,
+    "Atlas": "tex.window.haunts",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 1
+    },
+    "AtlasCell": 2,
+    "FogFloor": 0.6,
+    "Note": "... and the next time: every head tipped over"
+  },
+  {
+    "Name": "1_3__haunt_windows_tilt__night__3",
+    "OwnerKind": "scene",
+    "Owner": "1_3",
+    "Id": "haunt_windows_tilt",
+    "Variant": "night",
+    "Quad": 3,
+    "Color": "#ffe8d0",
+    "Opacity": 0.62,
+    "Falloff": "atlas",
+    "Location": {
+      "X": -3110,
+      "Y": 4940,
+      "Z": 810
+    },
+    "SizeCm": {
+      "X": 92,
+      "Y": 160
+    },
+    "Normal": {
+      "X": 1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Up": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Brightness": 1,
+    "Atlas": "tex.window.haunts",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 1
+    },
+    "AtlasCell": 2,
+    "FogFloor": 0.6,
+    "Note": "... and the next time: every head tipped over"
+  },
+  {
+    "Name": "1_3__haunt_windows_tilt__night__4",
+    "OwnerKind": "scene",
+    "Owner": "1_3",
+    "Id": "haunt_windows_tilt",
+    "Variant": "night",
+    "Quad": 4,
+    "Color": "#ffe8d0",
+    "Opacity": 0.62,
+    "Falloff": "atlas",
+    "Location": {
+      "X": -3110,
+      "Y": 4660,
+      "Z": 1110
+    },
+    "SizeCm": {
+      "X": 92,
+      "Y": 160
+    },
+    "Normal": {
+      "X": 1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Up": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Brightness": 1,
+    "Atlas": "tex.window.haunts",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 1
+    },
+    "AtlasCell": 2,
+    "FogFloor": 0.6,
+    "Note": "... and the next time: every head tipped over"
+  },
+  {
+    "Name": "1_3__haunt_windows_tilt__night__5",
+    "OwnerKind": "scene",
+    "Owner": "1_3",
+    "Id": "haunt_windows_tilt",
+    "Variant": "night",
+    "Quad": 5,
+    "Color": "#ffe8d0",
+    "Opacity": 0.62,
+    "Falloff": "atlas",
+    "Location": {
+      "X": -3110,
+      "Y": 4940,
+      "Z": 1110
+    },
+    "SizeCm": {
+      "X": 92,
+      "Y": 160
+    },
+    "Normal": {
+      "X": 1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Up": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Brightness": 1,
+    "Atlas": "tex.window.haunts",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 1
+    },
+    "AtlasCell": 2,
+    "FogFloor": 0.6,
+    "Note": "... and the next time: every head tipped over"
+  },
+  {
+    "Name": "1_3__haunt_windows_tilt__night__6",
+    "OwnerKind": "scene",
+    "Owner": "1_3",
+    "Id": "haunt_windows_tilt",
+    "Variant": "night",
+    "Quad": 6,
+    "Color": "#ffe8d0",
+    "Opacity": 0.62,
+    "Falloff": "atlas",
+    "Location": {
+      "X": -3110,
+      "Y": 4660,
+      "Z": 1410
+    },
+    "SizeCm": {
+      "X": 92,
+      "Y": 160
+    },
+    "Normal": {
+      "X": 1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Up": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Brightness": 1,
+    "Atlas": "tex.window.haunts",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 1
+    },
+    "AtlasCell": 2,
+    "FogFloor": 0.6,
+    "Note": "... and the next time: every head tipped over"
+  },
+  {
+    "Name": "1_3__haunt_windows_tilt__night__7",
+    "OwnerKind": "scene",
+    "Owner": "1_3",
+    "Id": "haunt_windows_tilt",
+    "Variant": "night",
+    "Quad": 7,
+    "Color": "#ffe8d0",
+    "Opacity": 0.62,
+    "Falloff": "atlas",
+    "Location": {
+      "X": -3110,
+      "Y": 4940,
+      "Z": 1410
+    },
+    "SizeCm": {
+      "X": 92,
+      "Y": 160
+    },
+    "Normal": {
+      "X": 1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Up": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Brightness": 1,
+    "Atlas": "tex.window.haunts",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 1
+    },
+    "AtlasCell": 2,
+    "FogFloor": 0.6,
+    "Note": "... and the next time: every head tipped over"
+  },
+  {
+    "Name": "1_3__haunt_windows_tilt__night__8",
+    "OwnerKind": "scene",
+    "Owner": "1_3",
+    "Id": "haunt_windows_tilt",
+    "Variant": "night",
+    "Quad": 8,
+    "Color": "#ffe8d0",
+    "Opacity": 0.62,
+    "Falloff": "atlas",
+    "Location": {
+      "X": -3110,
+      "Y": 4660,
+      "Z": 1710
+    },
+    "SizeCm": {
+      "X": 92,
+      "Y": 160
+    },
+    "Normal": {
+      "X": 1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Up": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Brightness": 1,
+    "Atlas": "tex.window.haunts",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 1
+    },
+    "AtlasCell": 2,
+    "FogFloor": 0.6,
+    "Note": "... and the next time: every head tipped over"
+  },
+  {
+    "Name": "1_3__haunt_windows_tilt__night__9",
+    "OwnerKind": "scene",
+    "Owner": "1_3",
+    "Id": "haunt_windows_tilt",
+    "Variant": "night",
+    "Quad": 9,
+    "Color": "#ffe8d0",
+    "Opacity": 0.62,
+    "Falloff": "atlas",
+    "Location": {
+      "X": -3110,
+      "Y": 4940,
+      "Z": 1710
+    },
+    "SizeCm": {
+      "X": 92,
+      "Y": 160
+    },
+    "Normal": {
+      "X": 1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Up": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Brightness": 1,
+    "Atlas": "tex.window.haunts",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 1
+    },
+    "AtlasCell": 2,
+    "FogFloor": 0.6,
+    "Note": "... and the next time: every head tipped over"
+  },
+  {
+    "Name": "1_3__haunt_windows_tilt__night__10",
+    "OwnerKind": "scene",
+    "Owner": "1_3",
+    "Id": "haunt_windows_tilt",
+    "Variant": "night",
+    "Quad": 10,
+    "Color": "#ffe8d0",
+    "Opacity": 0.62,
+    "Falloff": "atlas",
+    "Location": {
+      "X": -3110,
+      "Y": 4100,
+      "Z": 510
+    },
+    "SizeCm": {
+      "X": 92,
+      "Y": 160
+    },
+    "Normal": {
+      "X": 1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Up": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Brightness": 1,
+    "Atlas": "tex.window.haunts",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 1
+    },
+    "AtlasCell": 2,
+    "FogFloor": 0.6,
+    "Note": "... and the next time: every head tipped over"
+  },
+  {
+    "Name": "1_3__haunt_windows_tilt__night__11",
+    "OwnerKind": "scene",
+    "Owner": "1_3",
+    "Id": "haunt_windows_tilt",
+    "Variant": "night",
+    "Quad": 11,
+    "Color": "#ffe8d0",
+    "Opacity": 0.62,
+    "Falloff": "atlas",
+    "Location": {
+      "X": -3110,
+      "Y": 4360,
+      "Z": 510
+    },
+    "SizeCm": {
+      "X": 92,
+      "Y": 160
+    },
+    "Normal": {
+      "X": 1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Up": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Brightness": 1,
+    "Atlas": "tex.window.haunts",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 1
+    },
+    "AtlasCell": 2,
+    "FogFloor": 0.6,
+    "Note": "... and the next time: every head tipped over"
+  },
+  {
+    "Name": "1_3__haunt_windows_tilt__night__12",
+    "OwnerKind": "scene",
+    "Owner": "1_3",
+    "Id": "haunt_windows_tilt",
+    "Variant": "night",
+    "Quad": 12,
+    "Color": "#ffe8d0",
+    "Opacity": 0.62,
+    "Falloff": "atlas",
+    "Location": {
+      "X": -3110,
+      "Y": 3840,
+      "Z": 810
+    },
+    "SizeCm": {
+      "X": 92,
+      "Y": 160
+    },
+    "Normal": {
+      "X": 1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Up": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Brightness": 1,
+    "Atlas": "tex.window.haunts",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 1
+    },
+    "AtlasCell": 2,
+    "FogFloor": 0.6,
+    "Note": "... and the next time: every head tipped over"
+  },
+  {
+    "Name": "1_3__haunt_windows_tilt__night__13",
+    "OwnerKind": "scene",
+    "Owner": "1_3",
+    "Id": "haunt_windows_tilt",
+    "Variant": "night",
+    "Quad": 13,
+    "Color": "#ffe8d0",
+    "Opacity": 0.62,
+    "Falloff": "atlas",
+    "Location": {
+      "X": -3110,
+      "Y": 4360,
+      "Z": 810
+    },
+    "SizeCm": {
+      "X": 92,
+      "Y": 160
+    },
+    "Normal": {
+      "X": 1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Up": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Brightness": 1,
+    "Atlas": "tex.window.haunts",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 1
+    },
+    "AtlasCell": 2,
+    "FogFloor": 0.6,
+    "Note": "... and the next time: every head tipped over"
+  },
+  {
+    "Name": "1_3__haunt_windows_tilt__night__14",
+    "OwnerKind": "scene",
+    "Owner": "1_3",
+    "Id": "haunt_windows_tilt",
+    "Variant": "night",
+    "Quad": 14,
+    "Color": "#ffe8d0",
+    "Opacity": 0.62,
+    "Falloff": "atlas",
+    "Location": {
+      "X": -3110,
+      "Y": 4100,
+      "Z": 1110
+    },
+    "SizeCm": {
+      "X": 92,
+      "Y": 160
+    },
+    "Normal": {
+      "X": 1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Up": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Brightness": 1,
+    "Atlas": "tex.window.haunts",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 1
+    },
+    "AtlasCell": 2,
+    "FogFloor": 0.6,
+    "Note": "... and the next time: every head tipped over"
+  },
+  {
+    "Name": "1_3__haunt_windows_tilt__night__15",
+    "OwnerKind": "scene",
+    "Owner": "1_3",
+    "Id": "haunt_windows_tilt",
+    "Variant": "night",
+    "Quad": 15,
+    "Color": "#ffe8d0",
+    "Opacity": 0.62,
+    "Falloff": "atlas",
+    "Location": {
+      "X": -3110,
+      "Y": 4360,
+      "Z": 1110
+    },
+    "SizeCm": {
+      "X": 92,
+      "Y": 160
+    },
+    "Normal": {
+      "X": 1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Up": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Brightness": 1,
+    "Atlas": "tex.window.haunts",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 1
+    },
+    "AtlasCell": 2,
+    "FogFloor": 0.6,
+    "Note": "... and the next time: every head tipped over"
+  },
+  {
+    "Name": "1_3__haunt_pace__night__0",
+    "OwnerKind": "scene",
+    "Owner": "1_3",
+    "Id": "haunt_pace",
+    "Variant": "night",
+    "Quad": 0,
+    "Color": "#ffe8d0",
+    "Opacity": 0.7,
+    "Falloff": "atlas",
+    "Location": {
+      "X": 1160,
+      "Y": 5760,
+      "Z": 595
+    },
+    "SizeCm": {
+      "X": 92,
+      "Y": 160
+    },
+    "Normal": {
+      "X": 0,
+      "Y": -1,
+      "Z": 0
+    },
+    "Up": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Brightness": 1,
+    "Atlas": "tex.window.haunts",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 1
+    },
+    "AtlasCell": 1,
+    "FogFloor": 0.6,
+    "Note": "haunt 1_3_pacing_window: one lit window on the far side keeps ahead of her, him in it"
+  },
+  {
+    "Name": "1_3__haunt_pace__night__1",
+    "OwnerKind": "scene",
+    "Owner": "1_3",
+    "Id": "haunt_pace",
+    "Variant": "night",
+    "Quad": 1,
+    "Color": "#ffe8d0",
+    "Opacity": 0.7,
+    "Falloff": "atlas",
+    "Location": {
+      "X": 900,
+      "Y": 5760,
+      "Z": 595
+    },
+    "SizeCm": {
+      "X": 92,
+      "Y": 160
+    },
+    "Normal": {
+      "X": 0,
+      "Y": -1,
+      "Z": 0
+    },
+    "Up": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Brightness": 1,
+    "Atlas": "tex.window.haunts",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 1
+    },
+    "AtlasCell": 1,
+    "FogFloor": 0.6,
+    "Note": "haunt 1_3_pacing_window: one lit window on the far side keeps ahead of her, him in it"
+  },
+  {
+    "Name": "1_3__haunt_pace__night__2",
+    "OwnerKind": "scene",
+    "Owner": "1_3",
+    "Id": "haunt_pace",
+    "Variant": "night",
+    "Quad": 2,
+    "Color": "#ffe8d0",
+    "Opacity": 0.7,
+    "Falloff": "atlas",
+    "Location": {
+      "X": 640,
+      "Y": 5760,
+      "Z": 595
+    },
+    "SizeCm": {
+      "X": 92,
+      "Y": 160
+    },
+    "Normal": {
+      "X": 0,
+      "Y": -1,
+      "Z": 0
+    },
+    "Up": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Brightness": 1,
+    "Atlas": "tex.window.haunts",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 1
+    },
+    "AtlasCell": 1,
+    "FogFloor": 0.6,
+    "Note": "haunt 1_3_pacing_window: one lit window on the far side keeps ahead of her, him in it"
+  },
+  {
+    "Name": "1_3__haunt_pace__night__3",
+    "OwnerKind": "scene",
+    "Owner": "1_3",
+    "Id": "haunt_pace",
+    "Variant": "night",
+    "Quad": 3,
+    "Color": "#ffe8d0",
+    "Opacity": 0.7,
+    "Falloff": "atlas",
+    "Location": {
+      "X": 360,
+      "Y": 5760,
+      "Z": 510
+    },
+    "SizeCm": {
+      "X": 92,
+      "Y": 160
+    },
+    "Normal": {
+      "X": 0,
+      "Y": -1,
+      "Z": 0
+    },
+    "Up": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Brightness": 1,
+    "Atlas": "tex.window.haunts",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 1
+    },
+    "AtlasCell": 1,
+    "FogFloor": 0.6,
+    "Note": "haunt 1_3_pacing_window: one lit window on the far side keeps ahead of her, him in it"
+  },
+  {
+    "Name": "1_3__haunt_pace__night__4",
+    "OwnerKind": "scene",
+    "Owner": "1_3",
+    "Id": "haunt_pace",
+    "Variant": "night",
+    "Quad": 4,
+    "Color": "#ffe8d0",
+    "Opacity": 0.7,
+    "Falloff": "atlas",
+    "Location": {
+      "X": 100,
+      "Y": 5760,
+      "Z": 510
+    },
+    "SizeCm": {
+      "X": 92,
+      "Y": 160
+    },
+    "Normal": {
+      "X": 0,
+      "Y": -1,
+      "Z": 0
+    },
+    "Up": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Brightness": 1,
+    "Atlas": "tex.window.haunts",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 1
+    },
+    "AtlasCell": 1,
+    "FogFloor": 0.6,
+    "Note": "haunt 1_3_pacing_window: one lit window on the far side keeps ahead of her, him in it"
+  },
+  {
+    "Name": "1_3__haunt_pace__night__5",
+    "OwnerKind": "scene",
+    "Owner": "1_3",
+    "Id": "haunt_pace",
+    "Variant": "night",
+    "Quad": 5,
+    "Color": "#ffe8d0",
+    "Opacity": 0.7,
+    "Falloff": "atlas",
+    "Location": {
+      "X": -160,
+      "Y": 5760,
+      "Z": 510
+    },
+    "SizeCm": {
+      "X": 92,
+      "Y": 160
+    },
+    "Normal": {
+      "X": 0,
+      "Y": -1,
+      "Z": 0
+    },
+    "Up": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Brightness": 1,
+    "Atlas": "tex.window.haunts",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 1
+    },
+    "AtlasCell": 1,
+    "FogFloor": 0.6,
+    "Note": "haunt 1_3_pacing_window: one lit window on the far side keeps ahead of her, him in it"
+  },
+  {
+    "Name": "1_3__haunt_pace__night__6",
+    "OwnerKind": "scene",
+    "Owner": "1_3",
+    "Id": "haunt_pace",
+    "Variant": "night",
+    "Quad": 6,
+    "Color": "#ffe8d0",
+    "Opacity": 0.7,
+    "Falloff": "atlas",
+    "Location": {
+      "X": -440,
+      "Y": 5760,
+      "Z": 595
+    },
+    "SizeCm": {
+      "X": 92,
+      "Y": 160
+    },
+    "Normal": {
+      "X": 0,
+      "Y": -1,
+      "Z": 0
+    },
+    "Up": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Brightness": 1,
+    "Atlas": "tex.window.haunts",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 1
+    },
+    "AtlasCell": 1,
+    "FogFloor": 0.6,
+    "Note": "haunt 1_3_pacing_window: one lit window on the far side keeps ahead of her, him in it"
+  },
+  {
+    "Name": "1_3__haunt_pace__night__7",
+    "OwnerKind": "scene",
+    "Owner": "1_3",
+    "Id": "haunt_pace",
+    "Variant": "night",
+    "Quad": 7,
+    "Color": "#ffe8d0",
+    "Opacity": 0.7,
+    "Falloff": "atlas",
+    "Location": {
+      "X": -700,
+      "Y": 5760,
+      "Z": 595
+    },
+    "SizeCm": {
+      "X": 92,
+      "Y": 160
+    },
+    "Normal": {
+      "X": 0,
+      "Y": -1,
+      "Z": 0
+    },
+    "Up": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Brightness": 1,
+    "Atlas": "tex.window.haunts",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 1
+    },
+    "AtlasCell": 1,
+    "FogFloor": 0.6,
+    "Note": "haunt 1_3_pacing_window: one lit window on the far side keeps ahead of her, him in it"
+  },
+  {
+    "Name": "1_3__haunt_pace__night__8",
+    "OwnerKind": "scene",
+    "Owner": "1_3",
+    "Id": "haunt_pace",
+    "Variant": "night",
+    "Quad": 8,
+    "Color": "#ffe8d0",
+    "Opacity": 0.7,
+    "Falloff": "atlas",
+    "Location": {
+      "X": -960,
+      "Y": 5760,
+      "Z": 595
+    },
+    "SizeCm": {
+      "X": 92,
+      "Y": 160
+    },
+    "Normal": {
+      "X": 0,
+      "Y": -1,
+      "Z": 0
+    },
+    "Up": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Brightness": 1,
+    "Atlas": "tex.window.haunts",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 1
+    },
+    "AtlasCell": 1,
+    "FogFloor": 0.6,
+    "Note": "haunt 1_3_pacing_window: one lit window on the far side keeps ahead of her, him in it"
+  },
+  {
+    "Name": "1_3__haunt_bus__night__0",
+    "OwnerKind": "scene",
+    "Owner": "1_3",
+    "Id": "haunt_bus",
+    "Variant": "night",
+    "Quad": 0,
+    "Color": "#ffffff",
+    "Opacity": 1,
+    "Falloff": "atlas",
+    "Location": {
+      "X": -2175,
+      "Y": 3330,
+      "Z": 200
+    },
+    "SizeCm": {
+      "X": 62,
+      "Y": 124
+    },
+    "Normal": {
+      "X": 0,
+      "Y": 1,
+      "Z": 0
+    },
+    "Up": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Brightness": 1,
+    "Atlas": "tex.window.haunts",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 1
+    },
+    "AtlasCell": 3,
+    "FogFloor": 0.4,
+    "Note": "haunt 1_3_bus_riders: riders on the burned bus, their screens lit (turned to the eye by the scene)"
+  },
+  {
+    "Name": "1_3__haunt_bus__night__1",
+    "OwnerKind": "scene",
+    "Owner": "1_3",
+    "Id": "haunt_bus",
+    "Variant": "night",
+    "Quad": 1,
+    "Color": "#ffffff",
+    "Opacity": 1,
+    "Falloff": "atlas",
+    "Location": {
+      "X": -2310,
+      "Y": 3220,
+      "Z": 200
+    },
+    "SizeCm": {
+      "X": 62,
+      "Y": 124
+    },
+    "Normal": {
+      "X": 0,
+      "Y": 1,
+      "Z": 0
+    },
+    "Up": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Brightness": 1,
+    "Atlas": "tex.window.haunts",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 1
+    },
+    "AtlasCell": 3,
+    "FogFloor": 0.4,
+    "Note": "haunt 1_3_bus_riders: riders on the burned bus, their screens lit (turned to the eye by the scene)"
+  },
+  {
+    "Name": "1_3__haunt_bus__night__2",
+    "OwnerKind": "scene",
+    "Owner": "1_3",
+    "Id": "haunt_bus",
+    "Variant": "night",
+    "Quad": 2,
+    "Color": "#ffffff",
+    "Opacity": 1,
+    "Falloff": "atlas",
+    "Location": {
+      "X": -2175,
+      "Y": 3070,
+      "Z": 200
+    },
+    "SizeCm": {
+      "X": 62,
+      "Y": 124
+    },
+    "Normal": {
+      "X": 0,
+      "Y": 1,
+      "Z": 0
+    },
+    "Up": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Brightness": 1,
+    "Atlas": "tex.window.haunts",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 1
+    },
+    "AtlasCell": 3,
+    "FogFloor": 0.4,
+    "Note": "haunt 1_3_bus_riders: riders on the burned bus, their screens lit (turned to the eye by the scene)"
+  },
+  {
+    "Name": "1_3__haunt_bus__night__3",
+    "OwnerKind": "scene",
+    "Owner": "1_3",
+    "Id": "haunt_bus",
+    "Variant": "night",
+    "Quad": 3,
+    "Color": "#ffffff",
+    "Opacity": 1,
+    "Falloff": "atlas",
+    "Location": {
+      "X": -2310,
+      "Y": 2920,
+      "Z": 200
+    },
+    "SizeCm": {
+      "X": 62,
+      "Y": 124
+    },
+    "Normal": {
+      "X": 0,
+      "Y": 1,
+      "Z": 0
+    },
+    "Up": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Brightness": 1,
+    "Atlas": "tex.window.haunts",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 1
+    },
+    "AtlasCell": 3,
+    "FogFloor": 0.4,
+    "Note": "haunt 1_3_bus_riders: riders on the burned bus, their screens lit (turned to the eye by the scene)"
+  },
+  {
+    "Name": "1_3__haunt_bus__night__4",
+    "OwnerKind": "scene",
+    "Owner": "1_3",
+    "Id": "haunt_bus",
+    "Variant": "night",
+    "Quad": 4,
+    "Color": "#ffffff",
+    "Opacity": 1,
+    "Falloff": "atlas",
+    "Location": {
+      "X": -2175,
+      "Y": 2780,
+      "Z": 200
+    },
+    "SizeCm": {
+      "X": 62,
+      "Y": 124
+    },
+    "Normal": {
+      "X": 0,
+      "Y": 1,
+      "Z": 0
+    },
+    "Up": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Brightness": 1,
+    "Atlas": "tex.window.haunts",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 1
+    },
+    "AtlasCell": 3,
+    "FogFloor": 0.4,
+    "Note": "haunt 1_3_bus_riders: riders on the burned bus, their screens lit (turned to the eye by the scene)"
+  },
+  {
+    "Name": "1_3__haunt_car_tail__night__0",
+    "OwnerKind": "scene",
+    "Owner": "1_3",
+    "Id": "haunt_car_tail",
+    "Variant": "night",
+    "Quad": 0,
+    "Color": "#ff2a18",
+    "Opacity": 0.9,
+    "Falloff": "radial",
+    "Location": {
+      "X": -920,
+      "Y": 4795,
+      "Z": 72
+    },
+    "SizeCm": {
+      "X": 62,
+      "Y": 44
+    },
+    "Normal": {
+      "X": 1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Up": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Brightness": 1,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
+    "Note": "haunt 1_3_parked_car: its tail lights and their red on the wet road"
+  },
+  {
+    "Name": "1_3__haunt_car_tail__night__1",
+    "OwnerKind": "scene",
+    "Owner": "1_3",
+    "Id": "haunt_car_tail",
+    "Variant": "night",
+    "Quad": 1,
+    "Color": "#ff2a18",
+    "Opacity": 0.9,
+    "Falloff": "radial",
+    "Location": {
+      "X": -920,
+      "Y": 4915,
+      "Z": 72
+    },
+    "SizeCm": {
+      "X": 62,
+      "Y": 44
+    },
+    "Normal": {
+      "X": 1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Up": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Brightness": 1,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
+    "Note": "haunt 1_3_parked_car: its tail lights and their red on the wet road"
+  },
+  {
+    "Name": "1_3__haunt_car_tail__night__2",
+    "OwnerKind": "scene",
+    "Owner": "1_3",
+    "Id": "haunt_car_tail",
+    "Variant": "night",
+    "Quad": 2,
+    "Color": "#ff2a18",
+    "Opacity": 0.9,
+    "Falloff": "radial",
+    "Location": {
+      "X": -740,
+      "Y": 4920,
+      "Z": 3
+    },
+    "SizeCm": {
+      "X": 340,
+      "Y": 360
+    },
+    "Normal": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Up": {
+      "X": 1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Brightness": 0.6,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
+    "Note": "haunt 1_3_parked_car: its tail lights and their red on the wet road"
+  },
+  {
+    "Name": "1_3__haunt_car_head__night__0",
+    "OwnerKind": "scene",
+    "Owner": "1_3",
+    "Id": "haunt_car_head",
+    "Variant": "night",
+    "Quad": 0,
+    "Color": "#dfe6f0",
+    "Opacity": 0.9,
+    "Falloff": "radial",
+    "Location": {
+      "X": -1382,
+      "Y": 4795,
+      "Z": 72
+    },
+    "SizeCm": {
+      "X": 60,
+      "Y": 50
+    },
+    "Normal": {
+      "X": -1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Up": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Brightness": 1,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
+    "Note": "... and its headlights, once she is past"
+  },
+  {
+    "Name": "1_3__haunt_car_head__night__1",
+    "OwnerKind": "scene",
+    "Owner": "1_3",
+    "Id": "haunt_car_head",
+    "Variant": "night",
+    "Quad": 1,
+    "Color": "#dfe6f0",
+    "Opacity": 0.9,
+    "Falloff": "radial",
+    "Location": {
+      "X": -1382,
+      "Y": 4915,
+      "Z": 72
+    },
+    "SizeCm": {
+      "X": 60,
+      "Y": 50
+    },
+    "Normal": {
+      "X": -1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Up": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Brightness": 1,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
+    "Note": "... and its headlights, once she is past"
+  },
+  {
+    "Name": "1_3__haunt_car_head__night__2",
+    "OwnerKind": "scene",
+    "Owner": "1_3",
+    "Id": "haunt_car_head",
+    "Variant": "night",
+    "Quad": 2,
+    "Color": "#dfe6f0",
+    "Opacity": 0.9,
+    "Falloff": "radial",
+    "Location": {
+      "X": -1760,
+      "Y": 4920,
+      "Z": 3
+    },
+    "SizeCm": {
+      "X": 340,
+      "Y": 700
+    },
+    "Normal": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Up": {
+      "X": 1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Brightness": 0.3,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
+    "Note": "... and its headlights, once she is past"
+  },
+  {
     "Name": "1_5__lamp_pool__0",
     "OwnerKind": "scene",
     "Owner": "1_5",

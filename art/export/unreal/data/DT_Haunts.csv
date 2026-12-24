@@ -1,4 +1,11 @@
 Name,Scene,Pool,Flag,Scare,Note
 1_3_alley_man,1_3,,1_3_saw_figure,,"the still figure under the caged bulb off Harlow, looked at"
+1_3_follower,1_3,,,,the same man behind her on the way home: he only moves when she is not looking
+1_3_windows,1_3,1_3_street,,,the same man in every lit window at Harlow's foot; he has turned round when she looks again
+1_3_shop_tv,1_3,1_3_street,,,"a set left on outside the video shop: her own back, live, nearer each time"
+1_3_parked_car,1_3,1_3_street,,,a parked car's lights come on as she walks up to it; nobody in it
+1_3_city_hush,1_3,1_3_street,,,"every siren, the rain and her suit stop dead for a breath, then go on"
+1_3_pacing_window,1_3,1_3_street,,,"one lit window across Harlow keeps ahead of her as she walks, the same man in it"
+1_3_bus_riders,1_3,1_3_street,,,riders with lit screens on the burned-out bus; they go out one by one as she comes
 2_1_her_face,2_1,,,2_1_rep_face,her own face on the Rep's white screen for a frame
 2_2_his_last_frame,2_2,,,2_2_frozen_frame,"the tall shape behind Peter, frozen on his screen"

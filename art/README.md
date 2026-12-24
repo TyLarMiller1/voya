@@ -525,7 +525,9 @@ pieces pivot on the wall plane (front -Y), ground pieces at their base centre; `
 and `SM_Life_Bunting` span a 13 m street along -Y; `SM_Life_SteamGrate` carries `SOCKET_Steam`;
 `SM_Life_BladeSign` has two emit parts, `emit_steady` (R, O, M) and `emit_flicker` (the two
 letters that stutter). `ui/build_window_watchers.py` paints `T_WindowWatchers_D` (256 px, 4 x 2
-cells: people stood at their windows with their suits on, lit rooms).
+cells: people stood at their windows with their suits on, lit rooms). `ui/build_curfew_haunts.py` paints
+`T_CurfewHaunts_D` (256 x 128, 4 cells: 1.3's haunts, the same man in a window from behind, facing,
+head over, and a rider's lit screen).
 
 `sets/city_life.py` (plain Python, no Blender) writes the two sets from the base sets' facade rows:
 each facade's dressing comes from a random stream seeded by its asset and position, so a building
