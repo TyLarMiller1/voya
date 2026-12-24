@@ -3739,6 +3739,7 @@
     },
     "1_5": {
         "armsRig": "home",
+        "framedCalls": true,
         "tuning": {
             "ringDelay": {"value": 2.2, "unit": "s", "note": "the opening's glide lands, then this long before the phone rings on the table"},
             "ringAgainAfter": {"value": 10, "unit": "s", "note": "his call left to ring out (dialogue.json ring.maxRings 4, FEEL p4r10 #9: it rang forever): the phone goes dark, Phone still calls him back, and he rings again this long after"},
@@ -3881,6 +3882,7 @@
     },
     "1_6": {
         "armsRig": "home",
+        "framedCalls": true,
         "tuning": {
             "ringDelay": {"value": 2.2, "unit": "s", "note": "the opening's glide lands, then this long before the phone rings on the table"},
             "ringAgainAfter": {"value": 10, "unit": "s", "note": "his call left to ring out (dialogue.json ring.maxRings 4, FEEL p4r10 #9: it rang forever): the phone goes dark, Phone still calls him back, and he rings again this long after"},
@@ -6263,6 +6265,7 @@
     },
     "2_4": {
       "armsRig": "home",
+      "framedCalls": true,
       "title": "The Fake Call",
       "module": "fakeCall",
       "roomTone": 1,
@@ -6634,6 +6637,7 @@
     },
     "2_5": {
       "armsRig": "home",
+      "framedCalls": true,
       "title": "The Lure",
       "module": "theLure",
       "roomTone": 1,
@@ -8302,6 +8306,10 @@
         "eaterLight": {"value": 6, "unit": "ratio", "note": "the light on its face"},
         "eaterScale": { "value": 1.25, "unit": "ratio", "note": "its size: it stands over her" },
         "eaterReach": { "value": 0.08, "unit": "m", "note": "how far it comes at her as its face splits" },
+        "eaterThroughTip": { "value": 25, "unit": "deg", "note": "its head tipping down over her as it comes, so the lower petal clears the teeth" },
+        "eaterThrough": { "value": 0.16, "unit": "m", "note": "then, its hands hauling on the bars, how much further its open face comes: out through the frame" },
+        "eaterThroughFor": { "value": 0.75, "unit": "s", "note": "over this long, from 0.2 s after the split" },
+        "eaterGripAt": { "value": 0.85, "unit": "m", "note": "how far from her eye its hands take hold of the frame" },
         "eaterLightRise": { "value": 0.14, "unit": "ratio", "note": "the share of that light on it while it stands over her, before its face splits" },
         "eaterFov": {"value": 46, "unit": "deg", "note": "the picture closing on it as it splits"},
         "eaterTeeth": {"value": 260, "unit": "deg", "note": "its rings of teeth turn, degrees a second"}

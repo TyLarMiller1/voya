@@ -131,8 +131,10 @@ function waitForServer(proc) {
   });
 }
 
+// SMOKE_VIEW=1280x720 runs any check in a widescreen window (the default is 4:3)
+const [VIEW_W, VIEW_H] = (process.env.SMOKE_VIEW || '1280x960').split('x').map(Number);
 async function newPage(browser, label) {
-  const page = await browser.newPage({ viewport: { width: 1280, height: 960 } });
+  const page = await browser.newPage({ viewport: { width: VIEW_W, height: VIEW_H } });
   const errors = [];
   page.on('console', (m) => {
     if (m.type() === 'error') errors.push(m.text());
@@ -8524,9 +8526,9 @@ async function pillarboxSurround(browser) {
         canvas: [c.left, c.top, c.width, c.height].map(Math.round),
       };
     });
-    const boxed = w * 3 !== h * 4;
+    const boxed = w / h > 16 / 9 + 0.01;
     if (!boxed) {
-      check(`surround: a 4:3 window (${w}x${h}) shows no surround`, !st.shown, JSON.stringify(st));
+      check(`surround: a ${w}x${h} window is filled edge to edge, no surround`, !st.shown && st.canvas[2] === w && st.canvas[3] === h, JSON.stringify(st));
       await page.close();
       continue;
     }
@@ -8553,11 +8555,11 @@ async function pillarboxSurround(browser) {
       return { mean: +(sum / (d.length / 4)).toFixed(2), max: Math.round(max), levels: seen.size };
     }, png.toString('base64'));
     check(
-      `surround: at ${w}x${h} the bars beside the 4:3 view are the CRT's surround (shown under the canvas, the halo frame on the view rect), textured but dark (mean < 12, max < 60)`,
+      `surround: at ${w}x${h} the bars beside the 16:9 view are the CRT's surround (shown under the canvas, the halo frame on the view rect), textured but dark (mean < 12, max < 60)`,
       st.shown && st.below && JSON.stringify(st.frame) === JSON.stringify(st.canvas) && bars.levels >= 4 && bars.mean > 1 && bars.mean < 12 && bars.max < 60,
       JSON.stringify({ st, bars }),
     );
-    if (w === 1920) await shot(page, 'surround-title-1920.png');
+    if (w === 2560) await shot(page, 'surround-title-2560.png');
     check(`no console errors (surround ${w}x${h})`, page.errors.length === 0, page.errors.join('\n'));
     await page.close();
   }
@@ -12401,16 +12403,16 @@ async function depotNine(browser) {
       let ringHit = 0; for (let k = 0; k < 8; k++) { const a = (k / 8) * Math.PI * 2; const c = e.position.clone(); c.y += 1.0; const dd = new e.position.constructor(Math.sin(a), 0, Math.cos(a)); if (col.raycast(c, dd, 0.3) !== null) ringHit++; }
       const clear = { ground: col.groundAt(e.position.x, e.position.z, pp.y, 0.35) !== null, between: col.raycast(o, d, dist) === null, ringHit, dist: +dist.toFixed(2) };
       const face = sc.eaterFaceAt(e.position.clone()); const faceAt = +face.distanceTo(g.activeCamera.getWorldPosition(e.position.clone())).toFixed(2); const f = face.project(g.activeCamera);
-      return { clear, culled, faceAt, face: [+f.x.toFixed(2), +f.y.toFixed(2)], fov: +g.activeCamera.fov.toFixed(1), headInView: Math.abs(v.x) < 1 && Math.abs(v.y) < 1 && v.z < 1, t: sc.eaterUnfold?.time, vis: e?.visible, at: e?.position.toArray(), parent: !!e?.parent, yaw: g.player.yaw, pitch: g.player.pitch, pos: g.player.position.toArray(), fade: g.fade.level }; });
+      return { bars: g.renderer.bars, out: g.renderer.poppedOut, clear, culled, faceAt, face: [+f.x.toFixed(2), +f.y.toFixed(2)], fov: +g.activeCamera.fov.toFixed(1), headInView: Math.abs(v.x) < 1 && Math.abs(v.y) < 1 && v.z < 1, t: sc.eaterUnfold?.time, vis: e?.visible, at: e?.position.toArray(), parent: !!e?.parent, yaw: g.player.yaw, pitch: g.player.pitch, pos: g.player.position.toArray(), fade: g.fade.level }; });
     await shot(page, 'depot-eater.png');
     const next = await until(page, () => window.__game.scenes.current?.id !== '2_6' && !window.__game.scenes.isLoading, null, WAIT * 2);
     const after = await page.evaluate(() => ({ id: window.__game.scenes.current?.id, stings: window.__stings, played: window.__game.flags.get('scare.2_6_eater_unfold') }));
     end = { near, bayBudget, panel, panelName, crouched, pp, ppAt, quiet, silence, shown, hit, eaterFrame, next, after };
   }
   const c2 = await caps();
-  check("2.6 ending: Peter's ringtone from the bay (\"Follow the ringing\", then \"Pick up the phone\"); the pickup stops it and silences every suit (screens dark, the watch off, the guards gone); the eater unfolds behind her and its face fills the middle of the picture (within 0.62 m of her eye), the sting once; black, then the next scene",
+  check("2.6 ending: Peter's ringtone from the bay (\"Follow the ringing\", then \"Pick up the phone\"); the pickup stops it and silences every suit (screens dark, the watch off, the guards gone); the eater unfolds behind her and its face fills the middle of the picture (within 0.62 m of her eye) and comes out over the bars the call closed, the sting once; black, then the next scene",
     ring && !!end && end.near && end.pp && end.quiet && end.silence.screens === false && end.silence.watch === false && !end.silence.active && end.silence.guards.every((v) => v === false) && !end.silence.ringing
-      && end.shown && end.hit && end.eaterFrame.vis === true && end.eaterFrame.culled === 0 && end.eaterFrame.faceAt < 0.62 && Math.abs(end.eaterFrame.face[0]) < 0.25 && Math.abs(end.eaterFrame.face[1]) < 0.35 && end.eaterFrame.fade < 0.5 && end.next && end.after.stings === 1 && end.bayBudget.calls < 150 && end.bayBudget.tris < 50000
+      && end.shown && end.hit && end.eaterFrame.vis === true && end.eaterFrame.culled === 0 && end.eaterFrame.faceAt < 0.62 && end.eaterFrame.bars === 1 && end.eaterFrame.out === true && Math.abs(end.eaterFrame.face[0]) < 0.25 && Math.abs(end.eaterFrame.face[1]) < 0.35 && end.eaterFrame.fade < 0.5 && end.next && end.after.stings === 1 && end.bayBudget.calls < 150 && end.bayBudget.tris < 50000
       && c2.includes("[A phone rings. Peter's ringtone]") && c2.includes("[Every suit's static cuts out]"), JSON.stringify({ end, c2 }));
   check('2.6: near the ringing phone the panel reads INCOMING LEAH; it goes down at the pickup', !!end && end.panel && end.panelName === 'LEAH' && end.silence.panel === null, JSON.stringify(end && { panel: end.panel, panelName: end.panelName, after: end.silence.panel }));
   check("2.6: picked up crouched with her back to the bay's east wall, the eater stands in clear floor (a floor under it, nothing between, no wall within 0.3 m of its body) and in view",
@@ -12694,7 +12696,7 @@ async function theChase(browser) {
   await page.keyboard.up('KeyW');
   await page.keyboard.up('ShiftLeft');
   const inCut = running && (await until(page, () => window.__game.state === 'cutscene', null, WAIT * 2));
-  const during = inCut ? await page.evaluate(() => { const g = window.__game; return { state: g.state, played: g.scares.played('2_7_yank'), locked: g.input.isLocked(), phase: g.scenes.current.phase }; }) : null;
+  const during = inCut ? await page.evaluate(() => { const g = window.__game; return { state: g.state, played: g.scares.played('2_7_yank'), locked: g.input.isLocked(), phase: g.scenes.current.phase, bars: g.renderer.bars, out: g.renderer.poppedOut }; }) : null;
   if (inCut) await shot(page, 'chase-2_7-yank.png');
   const side = inCut && (await until(page, () => window.__game.scenes.current?.side === true || window.__game.scenes.current?.id !== '2_7', null, WAIT * 2));
   if (side && (await page.evaluate(() => window.__game.scenes.current?.id === '2_7'))) await shot(page, 'chase-2_7-side.png');
@@ -12702,8 +12704,8 @@ async function theChase(browser) {
   const card = ended && (await until(page, (t) => { const s = document.querySelector('#menu.show .screen.end'); return window.__game.menus.screen === 'end' && !!s && s.textContent.includes(t); }, await page.evaluate(() => window.__game.data.ui.hud.endThanks), WAIT * 2));
   if (card) await shot(page, 'chase-2_7-end-card.png', { still: true });
   const end = await page.evaluate(() => window.__end ?? null);
-  check('2.7: the scripted catch: Okoye\'s "Leah! Run!", the yank (scare 2_7_yank, a jump grab), the ending cutscene with her controls locked',
-    inCut && !!during && !!end && end.shout && !!end.scare && end.scare.id === '2_7_yank' && end.scare.jump && end.cut === '2_7_ending' && during.played && end.lockedIn === true, JSON.stringify({ ph, during, end: end && { scare: end.scare, cut: end.cut, lockedIn: end.lockedIn, shout: end.shout } }));
+  check('2.7: the scripted catch: Okoye\'s "Leah! Run!", the yank (scare 2_7_yank, a jump grab), the ending cutscene with her controls locked, the bars in and the eater out over them',
+    inCut && !!during && !!end && end.shout && !!end.scare && end.scare.id === '2_7_yank' && end.scare.jump && end.cut === '2_7_ending' && during.played && during.bars === 1 && during.out && end.lockedIn === true, JSON.stringify({ ph, during, end: end && { scare: end.scare, cut: end.cut, lockedIn: end.lockedIn, shout: end.shout } }));
   check('2.7: the ending is captioned (the yank, the tearing, the whine, the heartbeat) and draws under budget', !!end && ['[A heavy thud, a splash, a gasp]', '[Wet tearing]', '[Heartbeat slowing]'].every((c) => end.captions.includes(c)) && end.maxCalls > 0 && end.maxCalls < 150 && end.maxTris < 50000,
     JSON.stringify(end && { captions: end.captions, calls: end.maxCalls, tris: end.maxTris }));
   check('2.7: the ending cuts to black and reaches "end": THANKS FOR PLAYING THE DEMO', ended && card, JSON.stringify({ side, ended, card }));

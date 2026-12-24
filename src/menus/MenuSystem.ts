@@ -365,7 +365,7 @@ export class MenuSystem implements System {
 
   /** True once the notice has been up long enough to read and the next input dismisses it. */
   get noticeReady(): boolean {
-    return !!this.el.querySelector('.notice.ready:not(.out)');
+    return !!this.el?.querySelector('.notice.ready:not(.out)');
   }
 
   /**

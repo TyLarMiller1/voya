@@ -1220,6 +1220,8 @@ struct DISTORTEDLIGHTDATA_API FDLScenesRow : public FTableRowBase
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "DistortedLight")
 	FString Reverb;
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "DistortedLight")
+	bool FramedCalls = false;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "DistortedLight")
 	FString ArmsRig;
 };
 

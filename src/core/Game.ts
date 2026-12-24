@@ -621,6 +621,11 @@ export class Game {
       if (ctx.state !== 'paused') {
         ctx.hud.update(dt);
         ctx.fade.update(dt);
+        // the bars: on the cut into a cutscene's shot, eased open once she has her eyes back; closing
+        // slowly as a call at home connects, open when the line goes
+        ctx.renderer.setBars('cutscene', ctx.activeCamera === ctx.cutscenes.camera, ctx.activeCamera === ctx.cutscenes.camera ? 0 : 0.9);
+        ctx.renderer.setBars('call', ctx.scenes.current?.def?.framedCalls === true && ctx.hud.phone === 'connected', 1.4);
+        ctx.renderer.stepBars(dt);
       }
       ctx.audio.update(dt, ctx);
 
@@ -633,6 +638,9 @@ export class Game {
       if (scene && !ctx.renderer.contextLost) {
         // the frame's draw count starts here: a scene's extra passes in beforeRender count with the scene's own
         ctx.renderer.beginFrame();
+        // both cameras take the picture's shape first: culling and "is it in view" read their frustums
+        ctx.renderer.fitCamera(ctx.player.camera);
+        ctx.renderer.fitCamera(ctx.activeCamera);
         // view-dependent work on the camera pose this frame draws (the player and cutscenes have moved it)
         scene.beforeRender?.(ctx);
         ctx.player.arms.beforeRender();

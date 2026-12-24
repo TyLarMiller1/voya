@@ -2097,6 +2097,8 @@ export default class P1Scene extends FlatScene {
   private async holdStill(): Promise<void> {
     const ctx = this.ctx;
     this.phase = 'hold';
+    // shut in: the bars close with the leaves
+    this.ctx.renderer.setBars('p1:closet', true, 1.6);
     // the bust-in, the taking and the peer: the HUD steps away (only the essential "Don't move." may show)
     this.hushHud(true, 'taking');
     ctx.input.lock('p1:closet', { move: true, look: false });
@@ -2518,6 +2520,8 @@ export default class P1Scene extends FlatScene {
     const ctx = this.ctx;
     const p = ctx.player;
     this.phase = 'hold';
+    // shut in: the bars close with the leaves
+    this.ctx.renderer.setBars('p1:closet', true, 1.6);
     this.hushHud(true, 'taking');
     ctx.flags.set('p1_closet_now', true);
     ctx.input.lock('p1:closet', { move: true, look: false });

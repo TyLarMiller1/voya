@@ -394,7 +394,7 @@ export class HideAndSeek {
         this.host.giggle();
       }
     } else {
-      this.juneUnseenT = this.host.inView(_p, 0.7, 12) ? 0 : this.juneUnseenT + dt;
+      this.juneUnseenT = this.host.inView(_p, 0.6, 12) ? 0 : this.juneUnseenT + dt;
       if (this.juneUnseenT > this.tune.juneUnseenSeconds) {
         this.juneAway = 0;
         this.ctx.flags.set('1_4_june_away', false);

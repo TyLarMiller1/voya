@@ -58,11 +58,11 @@ describe('export-unreal frame conversion (three.js Y-up m, -Z forward -> UE Z-up
     expect(toUEExtent([2, 2.6, 0.6])).toEqual({ X: 30, Y: 100, Z: 130 });
   });
 
-  it('gives camera rotators from pos/lookAt and horizontal fov from the 4:3 vertical fov', () => {
+  it('gives camera rotators from pos/lookAt and horizontal fov at 16:9 from the vertical fov', () => {
     expect(lookRotation([0, 1.6, 0], [0, 1.6, -5])).toEqual({ Pitch: 0, Yaw: 0, Roll: 0 });
     expect(lookRotation([0, 1.6, 0], [3, 1.6, 0]).Yaw).toBe(90);
     expect(lookRotation([0, 1.6, 0], [0, 2.6, -1]).Pitch).toBeCloseTo(45, 4);
-    expect(vfovToHfov(46)).toBeCloseTo(59.0, 1);
+    expect(vfovToHfov(46)).toBeCloseTo(74.08, 1);
     expect(vfovToHfov(90, 1)).toBeCloseTo(90, 6);
   });
 

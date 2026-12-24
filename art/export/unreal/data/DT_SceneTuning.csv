@@ -878,6 +878,10 @@ p2__closetOpenTime,p2,closetOpenTime,1.3,s,over this
 2_6__eaterLight,2_6,eaterLight,6,ratio,the light on its face
 2_6__eaterScale,2_6,eaterScale,1.25,ratio,its size: it stands over her
 2_6__eaterReach,2_6,eaterReach,8,cm,how far it comes at her as its face splits
+2_6__eaterThroughTip,2_6,eaterThroughTip,25,deg,"its head tipping down over her as it comes, so the lower petal clears the teeth"
+2_6__eaterThrough,2_6,eaterThrough,16,cm,"then, its hands hauling on the bars, how much further its open face comes: out through the frame"
+2_6__eaterThroughFor,2_6,eaterThroughFor,0.75,s,"over this long, from 0.2 s after the split"
+2_6__eaterGripAt,2_6,eaterGripAt,85,cm,how far from her eye its hands take hold of the frame
 2_6__eaterLightRise,2_6,eaterLightRise,0.14,ratio,"the share of that light on it while it stands over her, before its face splits"
 2_6__eaterFov,2_6,eaterFov,46,deg,the picture closing on it as it splits
 2_6__eaterTeeth,2_6,eaterTeeth,260,deg,"its rings of teeth turn, degrees a second"

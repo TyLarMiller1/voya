@@ -7032,6 +7032,38 @@
     "Note": "how far it comes at her as its face splits"
   },
   {
+    "Name": "2_6__eaterThroughTip",
+    "Scene": "2_6",
+    "Key": "eaterThroughTip",
+    "Value": 25,
+    "Unit": "deg",
+    "Note": "its head tipping down over her as it comes, so the lower petal clears the teeth"
+  },
+  {
+    "Name": "2_6__eaterThrough",
+    "Scene": "2_6",
+    "Key": "eaterThrough",
+    "Value": 16,
+    "Unit": "cm",
+    "Note": "then, its hands hauling on the bars, how much further its open face comes: out through the frame"
+  },
+  {
+    "Name": "2_6__eaterThroughFor",
+    "Scene": "2_6",
+    "Key": "eaterThroughFor",
+    "Value": 0.75,
+    "Unit": "s",
+    "Note": "over this long, from 0.2 s after the split"
+  },
+  {
+    "Name": "2_6__eaterGripAt",
+    "Scene": "2_6",
+    "Key": "eaterGripAt",
+    "Value": 85,
+    "Unit": "cm",
+    "Note": "how far from her eye its hands take hold of the frame"
+  },
+  {
     "Name": "2_6__eaterLightRise",
     "Scene": "2_6",
     "Key": "eaterLightRise",

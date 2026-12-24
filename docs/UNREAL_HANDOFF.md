@@ -27,7 +27,7 @@ model turn rotY:      mesh actor yaw = 90 - rotY           (DT_SetPlacements Rot
                       facing yaw     = 180 - rotY          (DT_Marks Yaw: a Character actor, its mesh at -90)
 model scale (x, y, z) ->  actor scale (X, Y, Z) = (x, z, y) (the mesh's own axes)
 box size (sx, sy, sz) m  ->  BoxExtent (sz, sx, sy) * 50 cm   (half size)
-vertical fov v (4:3)     ->  horizontal fov 2 * atan(tan(v / 2) * 4 / 3)
+vertical fov v (16:9)    ->  horizontal fov 2 * atan(tan(v / 2) * 16 / 9)
 ```
 
 Why a model turn is not simply `-rotY`: the player's yaw is a camera heading (0 = looking down
@@ -153,6 +153,15 @@ Payloads (JSON): a `pos` 3-vector becomes `Location` and an `offset` 3-vector be
 | Settings | GameUserSettings subclass | Ranges/enums sanitised on load; `reduceFlashing` honoured by anything that flickers. |
 
 ## The look (Phase 8: late-PS2 / early-PS3)
+
+Picture and bars: 16:9, no letterbox in play. While she is held (every cutscene shot, a connected call
+in a scene with `DT_Scenes.FramedCalls`, P.1's closet, 2.6 from the pickup, 2.7 from the grab) two bars
+of 12 % of the height close in top and bottom (a UMG overlay or the post material) and the lens opens
+by 1 / 0.88 with them (`Renderer.setBars`, `BAR_SHARE`, `BAR_LENS`). In 2.6's jump and 2.7's grab the
+eater is drawn over the bars (`setPopOut`): give its mesh a Custom Stencil value and let the bar pass
+skip those pixels. Its hands on the bars are `src/scenes/depot/frameGrip.ts`: a Control Rig / Two Bone
+IK per arm, the effector deprojected from the bar's edge on screen.
+
 
 The 320x240 PS1 stage is gone (owner's direction, Phase 8): no low-resolution target, no vertex
 snap, no affine warp, no 15-bit dither. What follows replaces `MF_PS1VertexSnap` and `PP_PS1`.

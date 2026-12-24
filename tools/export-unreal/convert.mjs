@@ -20,7 +20,7 @@
 //   StaticMeshActor / SkeletalMeshActor / mesh component in world space: Yaw = 90 - rotY
 //   Character actor (+X forward capsule, mesh component at the usual -90):  Yaw = 180 - rotY
 //   mesh scale (three.js local x, y, z) -> UE local (X, Y, Z) = (x, z, y)
-//   Vertical fov (4:3, 320x240) -> UE horizontal fov: 2 * atan(tan(v / 2) * 4 / 3)
+//   Vertical fov -> UE horizontal fov at the picture's 16:9: 2 * atan(tan(v / 2) * 16 / 9)
 //
 // Ids are kept as row names (stable keys between tables). Times stay in seconds.
 
@@ -116,7 +116,7 @@ export function toUEMeshScale(sc) {
 }
 
 /** Vertical fov (degrees) at an aspect ratio -> horizontal fov (degrees), what a CineCamera/CameraComponent takes. */
-export function vfovToHfov(vfovDeg, aspect = 4 / 3) {
+export function vfovToHfov(vfovDeg, aspect = 16 / 9) {
   const v = (vfovDeg * Math.PI) / 180;
   return r4((2 * Math.atan(Math.tan(v / 2) * aspect) * 180) / Math.PI);
 }
@@ -671,6 +671,7 @@ export const SCENE_COLUMNS = {
   'scareTargets.glass.inset': 'DT_ScareTargets.GlassInsetCm / DT_ScareTargets.GlassCenter',
   roomTone: 'DT_Scenes.RoomTone',
   armsRig: 'DT_Scenes.ArmsRig',
+  framedCalls: 'DT_Scenes.FramedCalls',
   reverb: 'DT_Scenes.Reverb',
   lights: 'DT_Lights.Id',
   ...lightColumns('lights'),
@@ -1455,6 +1456,7 @@ export function sceneTables(scenes) {
       RoomTone: s.roomTone ?? 1,
       Reverb: s.reverb ?? '',
       // the adult first-person arms mesh (SK_LeahArms, or SK_LeahArms_Home at home)
+      FramedCalls: s.framedCalls === true,
       ArmsRig: s.armsRig === 'home' ? 'SK_LeahArms_Home' : 'SK_LeahArms',
     });
     for (const [sp, v] of Object.entries(s.spawns ?? {})) {

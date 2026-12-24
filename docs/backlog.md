@@ -30,7 +30,7 @@ Should do, in order:
 5. 2.1: Dana and the Rep sit low, under the choice plate; no tablet; his suit's screen reads as a white box.
 6. 2.4: the suit's screen dies out of frame. 2.5b: the badge she is "holding" lies on the counter; the dampener shows before he brings it out.
 
-Owner's decision: the picture is 4:3 with wide black sides; 16:9 fits the Phase 8 look, but every framed shot has to be checked again.
+Done: the picture is widescreen in play; film bars close top and bottom for calls, cutscenes and P.1's closet, and the eater breaks out over them in 2.6 and 2.7 (CLAUDE.md, "The picture and the bars").
 
 ## Phase 5 (Act 2): open items (2.2, 2.3, 2.5)
 
