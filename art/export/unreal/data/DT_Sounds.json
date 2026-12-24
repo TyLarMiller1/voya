@@ -1311,6 +1311,25 @@
     "PeakDb": 0
   },
   {
+    "Name": "sfx.p1.step_room",
+    "Src": "",
+    "Wave": "SW_Sfx_P1_Step_Room",
+    "Cue": "S_Sfx_P1_Step_Room",
+    "Bus": "sfx",
+    "SoundClass": "SC_SFX",
+    "Loop": false,
+    "HasVary": true,
+    "VaryPitch": 0.05,
+    "VaryGainDb": 1.5,
+    "CaptionId": "sfx.p1.step_room",
+    "PlaceholderKind": "synth",
+    "PlaceholderSynth": "wetStep",
+    "PlaceholderParams": "",
+    "LufsM": 0,
+    "LufsS": 0,
+    "PeakDb": 0
+  },
+  {
     "Name": "sfx.p1.step",
     "Src": "",
     "Wave": "SW_Sfx_P1_Step",

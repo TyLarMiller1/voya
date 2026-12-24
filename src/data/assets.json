@@ -896,6 +896,7 @@
     "sfx.p1.slam": { "type": "audio", "bus": "sfx", "src": null, "placeholder": { "kind": "synth", "synth": "doorSlam" } },
     "sfx.p1.fall": { "type": "audio", "bus": "sfx", "src": null, "placeholder": { "kind": "synth", "synth": "bodyFall" } },
     "sfx.p1.breath": { "type": "audio", "bus": "voice", "loop": true, "src": null, "placeholder": { "kind": "synth", "synth": "hushBreath" } },
+    "sfx.p1.step_room": { "type": "audio", "bus": "sfx", "src": null, "vary": { "rate": 0.05, "gain": 1.5 }, "placeholder": { "kind": "synth", "synth": "wetStep" } },
     "sfx.p1.step": { "type": "audio", "bus": "sfx", "src": null, "vary": { "rate": 0.05, "gain": 1.5 }, "placeholder": { "kind": "synth", "synth": "wetStep" } },
     "sfx.p1.door_try": { "type": "audio", "bus": "sfx", "src": null, "placeholder": { "kind": "synth", "synth": "doorTry" } },
     "sfx.p1.scrape": { "type": "audio", "bus": "sfx", "src": null, "vary": { "rate": 0.05, "gain": 1 }, "placeholder": { "kind": "synth", "synth": "barricadeScrape" } },

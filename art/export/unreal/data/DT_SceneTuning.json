@@ -915,7 +915,7 @@
     "Name": "p1__peerHeadPitch",
     "Scene": "p1",
     "Key": "peerHeadPitch",
-    "Value": 6,
+    "Value": 18,
     "Unit": "deg",
     "Note": "...and down to the head at the gap"
   },
@@ -960,12 +960,12 @@
     "Note": "she holds her breath as the steps come (sfx.p1.breath)"
   },
   {
-    "Name": "p1__peerBackDist",
+    "Name": "p1__peerLeavePitch",
     "Scene": "p1",
-    "Key": "peerBackDist",
-    "Value": 90,
-    "Unit": "cm",
-    "Note": "it backs away from the doors this far, then is gone"
+    "Key": "peerLeavePitch",
+    "Value": 7,
+    "Unit": "deg",
+    "Note": "...as it backs away up the hall, a look left alone follows it at this height"
   },
   {
     "Name": "p1__peerFailOpen",
@@ -1155,7 +1155,7 @@
     "Name": "p1__crackDegRight",
     "Scene": "p1",
     "Key": "crackDegRight",
-    "Value": 26,
+    "Value": 38,
     "Unit": "deg",
     "Note": "the hold: the right leaf eases open to this (a strip of hall and of her own room about a third of the frame: wide enough for two people and what takes them)"
   },
@@ -1254,6 +1254,22 @@
     "Value": 300,
     "Unit": "cm",
     "Note": "its reach"
+  },
+  {
+    "Name": "p1__guardLightY",
+    "Scene": "p1",
+    "Key": "guardLightY",
+    "Value": 135,
+    "Unit": "cm",
+    "Note": "the hold: that light's height..."
+  },
+  {
+    "Name": "p1__guardLightOut",
+    "Scene": "p1",
+    "Key": "guardLightOut",
+    "Value": 50,
+    "Unit": "cm",
+    "Note": "...and how far ahead of him: up into his face"
   },
   {
     "Name": "p1__warpVol",
@@ -1419,9 +1435,17 @@
     "Name": "p1__crackPullPitch",
     "Scene": "p1",
     "Key": "crackPullPitch",
-    "Value": 2,
+    "Value": 13,
     "Unit": "deg",
-    "Note": "the pitch that pull rests at (a hair up: the father's screen and the hall behind him mid-frame)"
+    "Note": "the pitch the hold opens on and that pull rests at: up from the closet floor at her parents' faces (her mother's in the upper half of the crack, his behind her)"
+  },
+  {
+    "Name": "p1__burstPitch",
+    "Scene": "p1",
+    "Key": "burstPitch",
+    "Value": 3,
+    "Unit": "deg",
+    "Note": "...and from the black on: down to her mother on the boards, the thing and her father in the doorway over her"
   },
   {
     "Name": "p1__fillR",
@@ -1539,7 +1563,7 @@
     "Name": "p1__setLight",
     "Scene": "p1",
     "Key": "setLight",
-    "Value": 0.5,
+    "Value": 0.85,
     "Unit": "ratio",
     "Note": "the taking: the light of the set in her mother's arms on her face and front (the crt light moved to it at the hold)"
   },
@@ -1550,6 +1574,22 @@
     "Value": 180,
     "Unit": "cm",
     "Note": "its reach"
+  },
+  {
+    "Name": "p1__setLightOut",
+    "Scene": "p1",
+    "Key": "setLightOut",
+    "Value": 38,
+    "Unit": "cm",
+    "Note": "that light held this far ahead of the set..."
+  },
+  {
+    "Name": "p1__setLightUp",
+    "Scene": "p1",
+    "Key": "setLightUp",
+    "Value": 28,
+    "Unit": "cm",
+    "Note": "...and this far over it: up into her face"
   },
   {
     "Name": "p1__spillSoft",

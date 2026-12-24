@@ -113,13 +113,13 @@ p1__peerGripOut,p1,peerGripOut,-3,cm,"the knuckles held this far past the leaf's
 p1__peerGripIn,p1,peerGripIn,3,cm,...and this far in front of its inner face (the fingertips over the face she sees)
 p1__peerLookUp,p1,peerLookUp,34,deg,the climax: she may look this far up (the fingers are over her eye line)
 p1__peerFingerPitch,p1,peerFingerPitch,21,deg,a look left alone is drawn up to the fingers as they curl round the leaf
-p1__peerHeadPitch,p1,peerHeadPitch,6,deg,...and down to the head at the gap
+p1__peerHeadPitch,p1,peerHeadPitch,18,deg,...and down to the head at the gap
 p1__peerSpill,p1,peerSpill,0.95,ratio,her set's spill through the crack at the climax (on its face from below): x its power
 p1__peerSpillY,p1,peerSpillY,42,cm,...from this height
 p1__peerHum,p1,peerHum,0.42,ratio,its hum at the doors (sounds.eater_hum volume)
 p1__peerHumMoved,p1,peerHumMoved,0.35,ratio,...louder by this much as her set fails
 p1__breathHeld,p1,breathHeld,0.06,ratio,she holds her breath as the steps come (sfx.p1.breath)
-p1__peerBackDist,p1,peerBackDist,90,cm,"it backs away from the doors this far, then is gone"
+p1__peerLeavePitch,p1,peerLeavePitch,7,deg,"...as it backs away up the hall, a look left alone follows it at this height"
 p1__peerFailOpen,p1,peerFailOpen,100,deg,moved and the set died: the leaf is opened this far
 p1__peerFailGlow,p1,peerFailGlow,1.4,s,"...in the screen's afterglow, fading over this (no flash, no sting)"
 p1__peerFailLean,p1,peerFailLean,32,cm,...as it leans in this far
@@ -143,7 +143,7 @@ p1__closetShutDeg,p1,closetShutDeg,4,deg,how far it is left open: a finger's wid
 p1__motherLeaveAt,p1,motherLeaveAt,1.5,s,"the door shut, her mother gets up and goes"
 p1__motherLeave,p1,motherLeave,2.2,s,"she rises and backs away from the closet door, her eyes on it (marks mother_closet to mother_watch)"
 p1__crackDeg,p1,crackDeg,40,deg,the hold: the left leaf eases back open to this
-p1__crackDegRight,p1,crackDegRight,26,deg,the hold: the right leaf eases open to this (a strip of hall and of her own room about a third of the frame: wide enough for two people and what takes them)
+p1__crackDegRight,p1,crackDegRight,38,deg,the hold: the right leaf eases open to this (a strip of hall and of her own room about a third of the frame: wide enough for two people and what takes them)
 p1__holdTvKey,p1,holdTvKey,0.18,ratio,"the hold: her set's light (x its power), low just inside the leaves, licking up their inner faces"
 p1__holdTvLightY,p1,holdTvLightY,25,cm,the hold: that light's height (her lap)
 p1__holdTvLightZ,p1,holdTvLightZ,-772,cm,"the hold: that light's z (world: 12 cm inside the leaves' hinge line, z -7.6)"
@@ -156,6 +156,8 @@ p1__backlightPower,p1,backlightPower,3.6,ratio,"the hold: the candle in her pare
 p1__backlightRange,p1,backlightRange,500,cm,its reach
 p1__guardLight,p1,guardLight,1.05,ratio,the hold: his chest set's cold light on the hall walls
 p1__guardRange,p1,guardRange,300,cm,its reach
+p1__guardLightY,p1,guardLightY,135,cm,the hold: that light's height...
+p1__guardLightOut,p1,guardLightOut,50,cm,...and how far ahead of him: up into his face
 p1__warpVol,p1,warpVol,0.25,ratio,the father's screen bend (sfx.p1.warp) once it has bent in
 p1__warpPeak,p1,warpPeak,0.42,ratio,the bend at the flicker
 p1__silenceAir,p1,silenceAir,0.06,ratio,"the room tone in the scare's silence: air, never a dropout"
@@ -176,7 +178,8 @@ p1__crtUpGlide,p1,crtUpGlide,0.5,s,the CRT's hiss swells over this
 p1__barricadeShake,p1,barricadeShake,0.5,s,the examine p1_barricade: the upturned chair on top judders this long
 p1__handoverPull,p1,handoverPull,2.4,s,"on 'Leah, baby' her eyes are drawn to her mother's face (the soft look-at with no idle wait) for this long, from any heading; a look of the player's takes it back (ART r8 #6)"
 p1__crackPullRate,p1,crackPullRate,0.9,Hz,"the hold: while the thing rises, takes him, and through her mother's last look, a look left alone eases back to the crack at this rate (1 - exp(-rate dt) a frame); any look of the player's ends it"
-p1__crackPullPitch,p1,crackPullPitch,2,deg,the pitch that pull rests at (a hair up: the father's screen and the hall behind him mid-frame)
+p1__crackPullPitch,p1,crackPullPitch,13,deg,"the pitch the hold opens on and that pull rests at: up from the closet floor at her parents' faces (her mother's in the upper half of the crack, his behind her)"
+p1__burstPitch,p1,burstPitch,3,deg,"...and from the black on: down to her mother on the boards, the thing and her father in the doorway over her"
 p1__fillR,p1,fillR,0.0035,ratio,"the night's bounce floor in the flat (linear red at full height, before the candles' bake; FlatScene.prelight): bruise blue, near black, so past a candle's ~2 m the room falls to blue-black"
 p1__fillG,p1,fillG,0.0052,ratio,its green
 p1__fillB,p1,fillB,0.0105,ratio,its blue
@@ -191,8 +194,10 @@ p1__holdCarryAhead,p1,holdCarryAhead,2,cm,"and no further ahead than her chest: 
 p1__walkTvRange,p1,walkTvRange,190,cm,the walk: the set's light in her arms reaches this far (a pool round her; the hall beyond is left to its candles and the dark; ART r7 #7)
 p1__walkTvAhead,p1,walkTvAhead,50,cm,"the walk: that light this far ahead of her eye (camera space, low)"
 p1__holdBathOpen,p1,holdBathOpen,80,deg,the hold: the bathroom door open
-p1__setLight,p1,setLight,0.5,ratio,the taking: the light of the set in her mother's arms on her face and front (the crt light moved to it at the hold)
+p1__setLight,p1,setLight,0.85,ratio,the taking: the light of the set in her mother's arms on her face and front (the crt light moved to it at the hold)
 p1__setRange,p1,setRange,180,cm,its reach
+p1__setLightOut,p1,setLightOut,38,cm,that light held this far ahead of the set...
+p1__setLightUp,p1,setLightUp,28,cm,...and this far over it: up into her face
 p1__spillSoft,p1,spillSoft,0.35,ratio,the taking: Leah's set's light spilling out through the crack into her room once her father's set is dead (the aux light moved to mark crack_spill; x her set's flicker)
 p1__spill,p1,spill,0.9,ratio,and once her parents' door has slammed on the candle: the only light on her mother and the thing behind her
 p1__spillRange,p1,spillRange,560,cm,"its reach: the hall past Leah's door falls to black, so what is dragged up it goes into the dark"

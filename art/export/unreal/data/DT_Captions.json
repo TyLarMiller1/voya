@@ -256,6 +256,14 @@
     "CooldownSeconds": 0
   },
   {
+    "Name": "sfx.p1.step_room",
+    "Text": "[Wet footsteps, coming closer]",
+    "Seconds": 3,
+    "Priority": "threat",
+    "OncePerScene": false,
+    "CooldownSeconds": 0
+  },
+  {
     "Name": "sfx.p1.step",
     "Text": "[Slow, wet footsteps on the stairs]",
     "Seconds": 3,

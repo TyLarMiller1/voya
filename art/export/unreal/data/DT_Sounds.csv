@@ -68,6 +68,7 @@ sfx.p1.drag,,SW_Sfx_P1_Drag,S_Sfx_P1_Drag,sfx,SC_SFX,True,False,0,0,sfx.p1.drag,
 sfx.p1.slam,,SW_Sfx_P1_Slam,S_Sfx_P1_Slam,sfx,SC_SFX,False,False,0,0,sfx.p1.slam,synth,doorSlam,,0,0,0
 sfx.p1.fall,,SW_Sfx_P1_Fall,S_Sfx_P1_Fall,sfx,SC_SFX,False,False,0,0,sfx.p1.fall,synth,bodyFall,,0,0,0
 sfx.p1.breath,,SW_Sfx_P1_Breath,S_Sfx_P1_Breath,voice,SC_Voice,True,False,0,0,sfx.p1.breath,synth,hushBreath,,0,0,0
+sfx.p1.step_room,,SW_Sfx_P1_Step_Room,S_Sfx_P1_Step_Room,sfx,SC_SFX,False,True,0.05,1.5,sfx.p1.step_room,synth,wetStep,,0,0,0
 sfx.p1.step,,SW_Sfx_P1_Step,S_Sfx_P1_Step,sfx,SC_SFX,False,True,0.05,1.5,sfx.p1.step,synth,wetStep,,0,0,0
 sfx.p1.door_try,,SW_Sfx_P1_Door_Try,S_Sfx_P1_Door_Try,sfx,SC_SFX,False,False,0,0,sfx.p1.door_try,synth,doorTry,,0,0,0
 sfx.p1.scrape,,SW_Sfx_P1_Scrape,S_Sfx_P1_Scrape,sfx,SC_SFX,False,True,0.05,1,sfx.p1.scrape,synth,barricadeScrape,,0,0,0

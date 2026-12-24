@@ -71,6 +71,8 @@ matches the ground: the numbers there, EATER_GAIT, are this script's report_chas
                       and closes mid-stride, laid over the run or the gallop.
   A_SoulEater_Pounce, A_SoulEater_Scrabble, A_SoulEater_Rise: 2.7's lunge as a body (the gather
                       and leap, down clawing on the road, back up onto all fours); see their block.
+P.1's closet: A_SoulEater_DoorPeer, DoorTilt, DoorWithdraw (it leans in from standing) and
+  A_SoulEater_BackAway 1.3 s loop, in place: a backward walk at 1.1 m/s, bowed, the face kept ahead.
 Motion capture credit (art/mocap/cmu/README.md): The data used in this project was obtained from
 mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.
 
@@ -1666,7 +1668,8 @@ EATER_LADDER = [
 #   A_SoulEater_DoorPeer      7 s one-shot: standing, head bowed at the crack, listening; the
 #                             left hand rises to the leaf's edge (1.0-2.5 s), the fingers curl
 #                             round it (2.0-2.9 s); the stoop (3.4-6.8 s, a stop half way): the
-#                             knees out, the back bent, the head down to the crack's height, the
+#                             legs all but straight, the back folded over from the hips, the
+#                             head down to the crack's height, the
 #                             face turned up into the girl's eye. Its last frame is held.
 #   A_SoulEater_DoorTilt      4 s one-shot from the DoorPeer's last pose: the head tips over
 #                             slowly on its side (PEER_TILT), pressing a few cm nearer the gap.
@@ -1679,16 +1682,17 @@ EATER_LADDER = [
 PEER_SECONDS = 7.0
 TILT_SECONDS = 4.0
 WITHDRAW_SECONDS = 3.2
-PEER_DROP = 0.74                    # the hips' drop at the bottom of the stoop (m)
-PEER_SPREAD = 24.0                  # the knees out (deg)
-PEER_SPINE = (46.0, 34.0, 26.0)     # the back bent over to bring the head down to the crack
-PEER_GRIP = (0.02, -0.60, 0.94)     # the left hand's middle knuckle on the leaf's edge
+PEER_DROP = 0.25                    # the hips' drop at the bottom of the lean (m): the legs stay all but straight
+PEER_BACK = 0.18                    # ...and how far they go back as the body folds down over them (m)
+PEER_SPREAD = 0.0                   # the knees out (deg): never a squat
+PEER_SPINE = (68.0, 36.0, 22.0)     # the back folded over from the hips to bring the head down to the crack
+PEER_GRIP = (0.02, -0.78, 0.96)     # the left hand's middle knuckle on the leaf's edge
 PEER_HAND = (-0.18, -1.0, 0.04)     # the hand's line, wrist to knuckles: in through the gap
 PEER_PALM = (1.0, 0.25, 0.0)        # the palm toward the leaf (its left); the fingers curl to it
 PEER_POLE_L = (1.0, 0.1, 0.7)       # the elbow out and up: a long arm folded like a leg
-PEER_HANG_R = (-0.34, -0.36, 0.18)  # the other hand's knuckles down by the boards
-PEER_POLE_R = (-1.0, 0.2, 0.5)
-PEER_EYE = (-0.03, -0.95, 0.69)     # the girl's eye behind the crack
+PEER_HANG_R = (-0.20, -0.30, 0.20)  # the other arm hanging straight down from the folded shoulder
+PEER_POLE_R = (-0.35, 1.0, 0.1)
+PEER_EYE = (-0.03, -1.13, 0.69)     # the girl's eye behind the crack
 PEER_TILT = 30.0                    # the head on its side at the gap (deg)
 PEER_FINGER = 1.5                   # the gripping hand's fingers, this long
 PEER_CURL = (18.0, 100.0)           # each finger's two joints curled toward the palm (deg)
@@ -1725,7 +1729,7 @@ def door_pose(stoop, push=0.0):
         ('spine_02', (0, 1, 0), -6.0 * stoop),           # the left shoulder up toward the gripping hand
     ]
     locs = dict(locs)
-    locs["pelvis"] = (0.0, 0.20 * stoop, -drop)
+    locs["pelvis"] = (0.0, PEER_BACK * stoop, -drop)
     scales = {f'{n}_01_l': (PEER_FINGER, PEER_FINGER, PEER_FINGER) for n in PEER_FINGERS}
     return pre + list(rots) + bend, locs, scales
 
@@ -1776,7 +1780,7 @@ def peer_pose(t):
 
 def peer_post(ao, t):
     reach, curl, stoop = peer_k(t)
-    _plant(ao, PEER_DROP * stoop)
+    _plant(ao)
     door_hands(ao, reach, curl, stoop)
     door_head(ao, stoop, 0.0)
 
@@ -1792,7 +1796,7 @@ def tilt_pose(t):
 
 def tilt_post(ao, t):
     tilt, push = tilt_k(t)
-    _plant(ao, PEER_DROP)
+    _plant(ao)
     door_hands(ao, 1.0, 1.0 + 0.08 * push, 1.0)
     door_head(ao, 1.0, tilt)
 
@@ -1813,9 +1817,55 @@ def withdraw_pose(t):
 
 def withdraw_post(ao, t):
     tilt, curl, reach, stoop = withdraw_k(t)
-    _plant(ao, PEER_DROP * stoop)
+    _plant(ao)
     door_hands(ao, reach, curl, stoop)
     door_head(ao, stoop, tilt)
+
+
+# It leaves as it came, but backward: A_SoulEater_BackAway, a slow backward walk in place, the body
+# bowed (under the door's head: 2.05 m at the scene's peerScale) and the face kept on the closet.
+BACK_SECONDS = 1.3
+BACK_SPEED = 1.1                    # m/s over the ground, away along its own back (+Y): the scene moves the root (paths.peer_leave)
+BACK_DUTY = 0.62                    # the share of a stride a foot is down
+BACK_DROP = 0.13
+BACK_LIFT = 0.13
+
+
+def back_foot(u):
+    """One foot over the stride (u 0..1): its ankle's (y from under the hip, lift, toe pitch 0..1). Down, it stays where it stands as the body goes back over it."""
+    half = BACK_SPEED * BACK_SECONDS * BACK_DUTY / 2
+    u %= 1.0
+    if u < BACK_DUTY:
+        return half - 2 * half * (u / BACK_DUTY), 0.0, 0.0
+    v = (u - BACK_DUTY) / (1.0 - BACK_DUTY)
+    return -half + 2 * half * _ease(v), BACK_LIFT * math.sin(math.pi * v), math.sin(math.pi * v)
+
+
+def back_pose(t):
+    u = t / BACK_SECONDS
+    rots, locs = idle_pose(0.0)
+    s = math.sin(2 * math.pi * u)
+    rots = list(rots) + [
+        ('spine_01', (1, 0, 0), 20.0), ('spine_02', (1, 0, 0), 16.0), ('spine_03', (1, 0, 0), 14.0),
+        ('spine_01', (0, 0, 1), 5.0 * s), ('spine_03', (0, 0, 1), -7.0 * s),
+        ('upperarm_l', (1, 0, 0), -58.0 + 6.0 * s), ('upperarm_r', (1, 0, 0), -44.0 - 6.0 * s),   # the arms hang (the left still half out toward the door)
+    ]
+    locs = dict(locs)
+    locs['pelvis'] = (0.035 * math.sin(2 * math.pi * (u - 0.06)), 0.05, -BACK_DROP + 0.022 * math.cos(4 * math.pi * (u - BACK_DUTY / 2)))
+    return rots, locs
+
+
+def back_post(ao, t):
+    u = t / BACK_SECONDS
+    ank = Vector(next(tl for n, _p, _h, tl, _r in BONES if n == 'calf_l'))
+    ball = Vector(next(tl for n, _p, _h, tl, _r in BONES if n == 'foot_l'))
+    d = ball - ank
+    for side, sx, ph in (('l', 1.0, 0.0), ('r', -1.0, 0.5)):
+        y, lift, toe = back_foot(u + ph)
+        nk.place_leg(ao, side, Vector((ank.x * sx * 0.8, ank.y + y, ank.z + lift)), (sx * 0.15, -1, 0.1))
+        nk.foot(ao, side, Vector((d.x * sx, d.y, d.z - 0.10 * toe)))
+    # the face never leaves the closet
+    nk.look_at(ao, Vector((0.0, -3.0, 0.72)), 0.9, neck=0.5)
 
 
 def report_peer(ao, peer, tilt):
@@ -1827,6 +1877,7 @@ def report_peer(ao, peer, tilt):
         p = face_world(ao)
         k = ao.pose.bones['middle_01_l'].head
         tip = ao.pose.bones['middle_02_l'].tail
+        print(f'[{NAME}] {act.name} bones (x, y):', {b: (round(ao.pose.bones[b].head.x, 3), round(ao.pose.bones[b].head.y, 3)) for b in ('pelvis', 'spine_03', 'head', 'upperarm_l', 'upperarm_r', 'hand_r', 'calf_l')})
         print(f'[{NAME}] {act.name} frame {f}: face at ({p.x:.3f}, {p.y:.3f}, {p.z:.3f}), knuckle ({k.x:.3f}, {k.y:.3f}, {k.z:.3f}), fingertip ({tip.x:.3f}, {tip.y:.3f}, {tip.z:.3f})')
 
 
@@ -2509,6 +2560,9 @@ def main():
     scrabble = ck.key_idle(ao, 'A_SoulEater_Scrabble', SCRABBLE_SECONDS, 30, scrabble_pose, step=1, post=scrabble_post, skip=chase_skip)
     rise = nk.one_shot(ao, 'A_SoulEater_Rise', RISE_SECONDS, rise_pose, post=rise_post, skip=chase_skip)
     takes += [pounce, scrabble, rise]
+    # P.1's closet again: it backs away (appended)
+    back = ck.key_idle(ao, 'A_SoulEater_BackAway', BACK_SECONDS, 30, back_pose, step=1, post=back_post, skip=chase_skip)
+    takes += [back]
     clear = ck.assert_hands_clear(ao, body, [scr_f, scr_b], takes)
     print(f'[{NAME}] hands clear of the screens: {clear}')
     report_loom(ao, loom, peel_take)
@@ -2530,7 +2584,7 @@ def main():
     names = ['A_SoulEater_Idle', 'A_SoulEater_Unfold', 'A_SoulEater_Loom', 'A_SoulEater_PeelOpen', 'A_SoulEater_Seize', 'A_SoulEater_DragLow',
              'A_SoulEater_Lift', 'A_SoulEater_LiftPeel', 'A_SoulEater_Run', 'A_SoulEater_Gallop', 'A_SoulEater_Swipe', 'A_SoulEater_Shriek',
              'A_SoulEater_DoorPeer', 'A_SoulEater_DoorTilt', 'A_SoulEater_DoorWithdraw',
-             'A_SoulEater_Pounce', 'A_SoulEater_Scrabble', 'A_SoulEater_Rise']
+             'A_SoulEater_Pounce', 'A_SoulEater_Scrabble', 'A_SoulEater_Rise', 'A_SoulEater_BackAway']
     fbx_takes = pk.export_fbx_takes(os.path.join(ROOT, 'art/export/unreal/SK_SoulEater.fbx'), objs, ao, takes)
     pk.assert_takes(os.path.join(ROOT, 'art/export/unreal/SK_SoulEater.fbx'), names)
     print(f'[{NAME}] FBX takes: {fbx_takes}')
@@ -2562,6 +2616,8 @@ def main():
         nk.preview(ao, drag, (0.0,), os.path.join(pdir, 'SK_SoulEater_DragLow'), (0, -0.4, 0.8), 4.2)
         nk.preview(ao, lift, (0.4, 1.0, LIFT_SECONDS), os.path.join(pdir, 'SK_SoulEater_Lift'), (0, -0.3, 1.2), 4.6)
         nk.preview(ao, liftpeel, (LIFTPEEL_SECONDS,), os.path.join(pdir, 'SK_SoulEater_LiftPeel'), (0, -0.3, 1.6), 3.2)
+        nk.preview(ao, peer, (3.4, 5.1, PEER_SECONDS), os.path.join(pdir, 'SK_SoulEater_DoorPeer'), (0, -0.2, 1.1), 4.2)
+        nk.preview(ao, back, (0.0, 0.4, 0.8, 1.2), os.path.join(pdir, 'SK_SoulEater_BackAway'), (0, 0, 1.1), 4.2)
         bpy.context.view_layer.update()
         for act, bones in ((seize, ('hand_r', 'hand_l')), (drag, ('hand_r', 'hand_l', 'head'))):
             ao.animation_data.action = act

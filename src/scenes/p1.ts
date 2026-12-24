@@ -149,7 +149,9 @@ import type { ArmsCarry } from '../player/ViewArms';
  *     Blocking (the owner: "they should bust through the door"): Leah's bedroom door is SHUT
  *     (tuning holdLeahOpen 0) with the hall's candlelight a line under it (underDoor, tuning
  *     gapUnder); her father braced with his back to it (mark father_guard, A_Father_Brace), his
- *     chest set toward her; her mother right outside the closet (mark mother_watch, ~1 m),
+ *     chest set toward her; her mother a little way back from the closet (mark mother_watch, ~1.4 m:
+ *     a child on its floor sees both their faces, the look resting up at them, tuning crackPullPitch,
+ *     until the black takes it down to the boards, burstPitch),
  *     facing it, the flat's other small set in her arms. The candle in her parents' room is the
  *     light they are seen against (mark hold_backlight). Nothing pops up: they come through
  *     the door.
@@ -189,7 +191,8 @@ import type { ArmsCarry } from '../player/ViewArms';
  *        stood far enough back that the leaf it eases open never passes through it: doorClear),
  *        her set's spill low on its coat (peerSpill*). Its long fingers curl round the left leaf's
  *        edge (its middle knuckle kept on a point of the leaf, peerGrip*, holdOn) and ease it
- *        open (peerOpenDeg, sounds.leaf); its blank head comes down to the gap, her set
+ *        open (peerOpenDeg, sounds.leaf); it folds down from the hips on straight legs, never a
+ *        squat, until its blank head is at the gap; her set
  *        flickers and its picture rolls (peerRoll*); for a moment her set surges and in its
  *        light the seam of its head splits, the petals parting on the teeth rings inside (beat
  *        glimpse: A_SoulEater_Shriek's widest frame laid over the take, sampleMaw; tuning
@@ -201,7 +204,9 @@ import type { ArmsCarry } from '../player/ViewArms';
  *        says why); empty, the picture dies, in its afterglow it pulls the leaf wide and its
  *        head comes in (peerFail*), a fade, and the checkpoint again (resumePeer: the closet as
  *        the taking left it). Held still, her set comes back loud (peerLoud*: loud is safe), it
- *        lets go (A_SoulEater_DoorWithdraw), backs away out of the crack and its steps go away;
+ *        lets go (A_SoulEater_DoorWithdraw), backs away, bowed, its face kept on the closet, out through the
+ *        broken door and up the dark hall till the corner hides it (A_SoulEater_BackAway,
+ *        paths.peer_leave): it never vanishes in her sight;
  *        far off the barricade scrapes; her breath comes back. Dread, never a sting.
  *     e) Cutscene p1_after: the slipper on the boards, the closet's crack flickering beyond it;
  *        the crack from outside, her eye in it, her hand over her mouth (A_LeahYoung_Hush); a
@@ -366,7 +371,7 @@ export default class P1Scene extends FlatScene {
     'sfx.p1.stairwell', 'sfx.p1.scream', 'sfx.p1.tv', 'sfx.p1.tv.dead', 'sfx.p1.flicker', 'sfx.p1.warp', 'sfx.p1.creak', 'sfx.p1.silence',
     'sfx.p1.door', 'sfx.p1.handover', 'sfx.p1.mother.scream', 'sfx.p1.father.cry', 'sfx.p1.struggle', 'sfx.p1.nails', 'sfx.p1.drag',
     'sfx.p1.slam', 'sfx.p1.fall', 'sfx.p1.breath', 'sfx.p1.eater', 'sfx.brush.fabric',
-    'sfx.p1.step', 'sfx.p1.door_try', 'sfx.p1.scrape', 'sfx.p1.blow', 'sfx.p1.gutter', 'sfx.p1.chain', 'sfx.p1.eater_breath', 'sfx.p1.leaf', 'amb.rain.distant', 'sfx.siren.distant', 'amb.cine.bed', 'sfx.cine.tone',
+    'sfx.p1.step', 'sfx.p1.step_room', 'sfx.p1.door_try', 'sfx.p1.scrape', 'sfx.p1.blow', 'sfx.p1.gutter', 'sfx.p1.chain', 'sfx.p1.eater_breath', 'sfx.p1.leaf', 'amb.rain.distant', 'sfx.siren.distant', 'amb.cine.bed', 'sfx.cine.tone',
     // the family's faces (flat/acting.ts: terror, cry, shout... painted per character)
     ...faceAssetIds('mother', 'father', 'leah_young'),
   ];
@@ -397,7 +402,6 @@ export default class P1Scene extends FlatScene {
   private readonly frontTry = this.markV('front_try');
   private readonly frontDoorAt = this.markV('door_front');
   private readonly peerStand = this.markV('peer_stand');
-  private readonly peerAway = this.markV('peer_away');
   /**
    * The scene's design numbers (scenes.json p1 `tuning`, DT_SceneTuning: units and notes there),
    * read once. The fallbacks are the values they replaced (a missing row warns once).
@@ -490,7 +494,7 @@ export default class P1Scene extends FlatScene {
     peerHum: this.tuningValue('peerHum', 0.42),
     peerHumMoved: this.tuningValue('peerHumMoved', 0.35),
     breathHeld: this.tuningValue('breathHeld', 0.06),
-    peerBackDist: this.tuningValue('peerBackDist', 0.9),
+    peerLeavePitch: this.tuningValue('peerLeavePitch', 7),
     peerFailOpen: this.tuningValue('peerFailOpen', 100),
     peerFailGlow: this.tuningValue('peerFailGlow', 1.4),
     peerFailLean: this.tuningValue('peerFailLean', 0.32),
@@ -527,6 +531,8 @@ export default class P1Scene extends FlatScene {
     backlightRange: this.tuningValue('backlightRange', 4.2),
     guardLight: this.tuningValue('guardLight', 1.05),
     guardRange: this.tuningValue('guardRange', 3.0),
+    guardLightY: this.tuningValue('guardLightY', 1.35),
+    guardLightOut: this.tuningValue('guardLightOut', 0.5),
     warpVol: this.tuningValue('warpVol', 0.25),
     warpPeak: this.tuningValue('warpPeak', 0.42),
     silenceAir: this.tuningValue('silenceAir', 0.06),
@@ -551,6 +557,7 @@ export default class P1Scene extends FlatScene {
     barricadeShake: this.tuningValue('barricadeShake', 0.5),
     handoverPull: this.tuningValue('handoverPull', 2.4),
     crackPullRate: this.tuningValue('crackPullRate', 0.9),
+    burstPitch: this.tuningValue('burstPitch', 3),
     crackPullPitch: this.tuningValue('crackPullPitch', 2),
     glanceIn: this.tuningValue('glanceIn', 0.45),
     glanceHold: this.tuningValue('glanceHold', 1.8),
@@ -558,6 +565,8 @@ export default class P1Scene extends FlatScene {
     glanceMaxYaw: this.tuningValue('glanceMaxYaw', 60),
     setLight: this.tuningValue('setLight', 0.5),
     setRange: this.tuningValue('setRange', 1.8),
+    setLightOut: this.tuningValue('setLightOut', 0.3),
+    setLightUp: this.tuningValue('setLightUp', 0.14),
     spillSoft: this.tuningValue('spillSoft', 0.35),
     spill: this.tuningValue('spill', 0.9),
     spillRange: this.tuningValue('spillRange', 5.6),
@@ -751,7 +760,8 @@ export default class P1Scene extends FlatScene {
   private peerOn = false;
   private peerGripW = 0;
   private peerGrip = false;
-  private peerBack: { t: number; dur: number; from: THREE.Vector3; to: THREE.Vector3 } | null = null;
+  private peerLeaving = false;
+  private readonly peerPath = new RootPath();
   private peerKnuckle: THREE.Object3D | null = null;
   /** A point on the left closet leaf's free edge (a child of the leaf: it moves with the door). */
   private readonly leafEdge = new THREE.Object3D();
@@ -1982,7 +1992,8 @@ export default class P1Scene extends FlatScene {
       this.father.obj.rotation.set(0, Math.PI, 0);
       this.father.takes.play('A_Father_Idle', 0);
       this.fatherHiss?.setPosition(_v.set(this.fatherGuard.x, 1.3, this.fatherGuard.z - 0.15));
-      this.auxLight.position.set(this.fatherGuard.x, 1.15, this.fatherGuard.z - 0.32);
+      // his chest set's light, out ahead of him: up into his face
+      this.auxLight.position.set(this.fatherGuard.x, this.tune.guardLightY, this.fatherGuard.z - this.tune.guardLightOut);
       this.swingDoor(this.doors.parents, this.tune.holdParentsOpen, 0);
       // Leah's own door shut on the hall, his back against it: they come through it (beat burst)
       this.swingDoor(this.doors.leah, this.tune.holdLeahOpen, 0);
@@ -2101,7 +2112,8 @@ export default class P1Scene extends FlatScene {
       p.position.z = sp.pos[2];
     }
     p.yaw = CRACK_LOOK.yaw;
-    p.pitch = 0;
+    // up at their faces: a child on the floor looking at her parents
+    p.pitch = THREE.MathUtils.degToRad(this.tune.crackPullPitch);
     p.velocity.set(0, 0, 0);
     p.lookLimit = CRACK_LOOK;
     this.pullLeft = -1;
@@ -2183,7 +2195,8 @@ export default class P1Scene extends FlatScene {
   /** A look left alone is drawn back to the crack for `seconds` (updateCrackPull; the player's own look ends it). */
   private pull(seconds: number): void {
     this.pullToYaw = CRACK_LOOK.yaw;
-    this.pullToPitch = THREE.MathUtils.degToRad(this.tune.crackPullPitch);
+    // before the black at their faces; from it on lower, on what lies on the boards
+    this.pullToPitch = THREE.MathUtils.degToRad(this.burst || this.blackTo < 1 ? this.tune.burstPitch : this.tune.crackPullPitch);
     this.pullLeft = seconds;
     this.pullYaw = this.ctx.player.yaw;
     this.pullPitch = this.ctx.player.pitch;
@@ -2313,6 +2326,15 @@ export default class P1Scene extends FlatScene {
     s.setPosition(_v.set(at[0], at[1], at[2]));
   }
 
+  /** It backs away up the hall in A_SoulEater_BackAway (1.1 m/s at scale 1: the path's speed is that x peerScale). */
+  private peerLeave(): void {
+    const path = this.def.paths?.peer_leave;
+    if (!path) return;
+    this.eaterA.takes.play('A_SoulEater_BackAway', 0.6);
+    this.peerPath.start(this.eaterA.obj, path.points, path.speed, 1.6, 3);
+    this.peerLeaving = true;
+  }
+
   private peerBeat(b: BeatDef): void {
     const ctx = this.ctx;
     const dur = b.duration ?? 0;
@@ -2344,7 +2366,7 @@ export default class P1Scene extends FlatScene {
         this.peerOn = true;
         this.peerGripW = 0;
         this.peerGrip = false;
-        this.peerBack = null;
+        this.peerLeaving = false;
         this.humOn(this.eaterAChest, 2.0, this.tune.peerHum);
         // and its breath, close: slow, wet, through the gap
         this.peerBreath?.stop(0.1);
@@ -2414,8 +2436,11 @@ export default class P1Scene extends FlatScene {
         break;
       }
       case 'back':
-        this.peerBack = { t: 0, dur: Math.max(0.2, dur), from: this.eaterA.obj.position.clone(), to: this.peerAway.clone() };
-        this.peerBreath?.stop(dur);
+        // it goes as it came, never vanishing in her sight: backward, bowed, its face kept on the
+        // closet, out through the broken door and up the hall (paths.peer_leave) till the corner hides it
+        this.peerLeave();
+        this.pullTo(CRACK_LOOK.yaw, this.tune.peerLeavePitch, dur);
+        this.peerBreath?.stop(dur * 0.5);
         this.peerBreath = null;
         this.eaterHum?.setVolume(this.tune.peerHum * 0.5, dur);
         break;
@@ -2591,13 +2616,10 @@ export default class P1Scene extends FlatScene {
    */
   private posePeer(dt: number): void {
     const e = this.eaterA.obj;
-    if (this.peerBack) {
-      const pb = this.peerBack;
-      pb.t += dt;
-      const u = Math.min(1, pb.t / pb.dur);
-      e.position.lerpVectors(pb.from, pb.to, u * u * (3 - 2 * u));
-      if (u >= 1) {
-        this.peerBack = null;
+    if (this.peerLeaving) {
+      // round the corner at the hall's end (the path's last point is out of the closet's sight): gone
+      if (this.peerPath.update(dt)) {
+        this.peerLeaving = false;
         this.peerOn = false;
         e.visible = false;
         this.rimOnEater = false;
@@ -2771,6 +2793,8 @@ export default class P1Scene extends FlatScene {
         // quarter second (the screens' collapse reads first), the line under the door out
         this.blackTo = 0.015;
         this.underTo = 0;
+        // unseen, a look left alone comes down to where it will be when the screens are back
+        this.pull(2.0);
         this.flickerSfx?.stop(0.02);
         this.flickerSfx = null;
         this.flickerK = 0;
@@ -3169,7 +3193,8 @@ export default class P1Scene extends FlatScene {
       this.crtLight.intensity = this.tune.setLight * sg * flare * (0.85 + 0.6 * (k - 0.82));
       this.motherSet.getWorldPosition(_v);
       const y = this.mother.obj.rotation.y;
-      this.crtLight.position.set(_v.x + Math.sin(y) * 0.2, _v.y + 0.12, _v.z + Math.cos(y) * 0.2);
+      // held out ahead of her and a little over it: up into her face
+      this.crtLight.position.set(_v.x + Math.sin(y) * this.tune.setLightOut, _v.y + this.tune.setLightUp, _v.z + Math.cos(y) * this.tune.setLightOut);
     } else {
       // dead, its light is Leah's set spilling out through the crack (eased; it flickers and blacks out with her set)
       this.spill += (this.spillTo - this.spill) * (1 - Math.exp(-1.4 * dt));

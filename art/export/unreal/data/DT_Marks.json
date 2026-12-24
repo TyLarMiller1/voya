@@ -187,7 +187,7 @@
     "Mark": "father_guard",
     "Location": {
       "X": 484,
-      "Y": -2,
+      "Y": -26,
       "Z": 0
     },
     "Yaw": 0,
@@ -576,8 +576,8 @@
     "Scene": "p1",
     "Mark": "mother_watch",
     "Location": {
-      "X": 655,
-      "Y": 18,
+      "X": 640,
+      "Y": 20,
       "Z": 0
     },
     "Yaw": 0,
@@ -595,7 +595,7 @@
       "Y": 0,
       "Z": 0
     },
-    "Note": ""
+    "Note": "the hold: far enough back from the closet that a child on its floor sees her face through the crack"
   },
   {
     "Name": "p1__mother_recoil",
@@ -706,7 +706,7 @@
     "Scene": "p1",
     "Mark": "peer_stand",
     "Location": {
-      "X": 662,
+      "X": 643,
       "Y": -11,
       "Z": 0
     },
@@ -726,32 +726,6 @@
       "Z": 0
     },
     "Note": "the climax: the thing at the closet doors, facing them (A_SoulEater_DoorPeer; its knuckles are then kept on the left leaf's edge)"
-  },
-  {
-    "Name": "p1__peer_away",
-    "Scene": "p1",
-    "Mark": "peer_away",
-    "Location": {
-      "X": 540,
-      "Y": 25,
-      "Z": 0
-    },
-    "Yaw": 180,
-    "MeshYaw": 90,
-    "HasFace": false,
-    "FaceLocation": {
-      "X": 0,
-      "Y": 0,
-      "Z": 0
-    },
-    "Model": "",
-    "HasGaze": false,
-    "GazeLocation": {
-      "X": 0,
-      "Y": 0,
-      "Z": 0
-    },
-    "Note": "where it backs off to from the doors, out of the crack's view, before it is gone"
   },
   {
     "Name": "p1__slipper_rest",
