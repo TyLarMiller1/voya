@@ -7,7 +7,7 @@ import type { BoxCollider } from '../core/Collision';
 import type { CullZoneDef, SetPlacement } from '../data/schema';
 import { createPS1Material } from '../rendering/ps1Material';
 import { bakeEmitters } from '../rendering/lighting';
-import { setFigureGlow } from '../assets/placeholderModels';
+import { createGlowMaterial, isStaticMaterial, setFigureGlow } from '../assets/placeholderModels';
 import { CULL_STRIDE, ViewCuller } from './blocks/viewCull';
 import { CellDraw } from './blocks/cellDraw';
 import type { ViewPortal, ViewZone } from './blocks/viewCull';
@@ -17,11 +17,15 @@ import { leafBox } from './apartmentNight/doorVisit';
 import { TablePhone } from './apartmentNight/tablePhone';
 import { CallScreen } from './apartmentNight/callScreen';
 import { Takes } from './flat/cast';
-import { DAMPENER_ASSETS, DAMPENER_HOLD, STEALTH_ASSETS } from '../stealth/StealthSystem';
+import { DAMPENER_ASSETS, DAMPENER_HOLD, STEALTH_ASSETS, type Watcher } from '../stealth/StealthSystem';
 import { SCARE_ASSETS } from '../scares/ScareSystem';
 import { DEPOT_RING_SEC, DEPOT_RING_TUNE } from '../audio/depotFoley';
 import { inSight, quadUVs, swingTurn, syncPulse } from './depot/depotLogic';
 import { bareEater } from './shared/eaterBare';
+import { HangingSuits } from './depot/hangingSuits';
+import { RowHaunts } from './depot/rowHaunts';
+import { TorchBeams } from './depot/torchBeams';
+
 
 /**
  * 2.6 Depot Nine (script.md 2.6). Night, Halcyon Depot 9, a suit-charging warehouse: the demo's
@@ -48,21 +52,33 @@ import { bareEater } from './shared/eaterBare';
  * charge cabinets' hum. First sight of the rows (within `seeRange` and `seeDeg`, a clear line):
  * her whisper "They're all in sync." (dialogue 2_6_sync).
  *
- * LIGHT (four real): the west and north sodium high-bays, the bay's wall lamp (a spot on the
- * phone's pool: it lights the eater) and the office's desk lamp. Everything else is baked
- * (scenes.json `bake`: the south and locker high-bays, the rows' cold spill, the exit signs) and
- * glows on the floor. The bay's own high-bay is dead.
+ * LIGHT (four real): the west sodium high-bay, the bay's wall lamp (a spot on the phone's pool), the
+ * office's desk lamp, and one spot that is whatever has her attention: the torch of the guard nearest
+ * her (lightTorch), a guard's screen on its own face and hers when it has her, the light on the eater's
+ * face. Everything else is baked (scenes.json `bake`) and glows on the floor. Two lights cast.
+ *
+ * HIDE AND SEEK (scenes.json 2_6 `stealth`; rules in stealth/stealthLogic.ts, played by numbers in
+ * tests/depotSim.ts): two lines of racks and scanner gates cross the hall, no way round either
+ * (art/sets/depot_nine.py checks it). A gate reads nothing while the dampener hums; its charge is one
+ * gate and a mistake, and it comes back slowly, off. Four gaps among the hanging suits (`hides`,
+ * SM_Depot_SuitRail_Nook): crouched and still in one she is another suit, under a guard's torch from
+ * two metres; the two suits at its mouth are drawn across in front of her (hiding), her heart going.
+ * The one in rack_h3 is a way through the second line without a scanner. Caught (updateWatch,
+ * `caught*`): her look is thrown to it, its head snaps round and over, its screen blazes, every row
+ * flares and roars; a second later she is back at the checkpoint, no reload (respawn). No sting.
+ *
+ * THE SUITS ARE WRONG (depot/rowHaunts.ts, depot/hangingSuits.ts, haunts.json pool 2_6_rows): four
+ * rails hang their suits one by one in code, so they can turn, move, be gone, have hands or legs, and
+ * only ever while she is not looking.
  *
  * FLOW (scenes.json 2_6; objectives 2_6_*; flags 2_6_*):
  *  1. The opening (a fresh entry): black, the yard's wind; Peter's badge on the reader (its LED
- *     green), the door pushed open, the picture comes up on her just inside, the closer pulls the
- *     door shut behind her. The watch is armed (flag 2_6_watch) and a checkpoint (2_6_entry) saved.
- *     (The reader is on the hall side of the door and the yard is not built: the badge beat is
- *     staged in the black, the door's swing played for real.)
+ *     green), the door pushed open, the picture comes up on the badge in her hand by the reader, her
+ *     look comes round to the hall, the closer pulls the door shut behind her. The watch is armed (flag 2_6_watch) and a checkpoint (2_6_entry) saved.
  *  2. "Reach the shipping office": the guards walk their beats (StealthSystem, scenes.json
  *     `stealth`; SK_DepotGuard's walk and idle from watcher(id).moving, a faint torch beam), the
  *     scanner gates sweep their aisles (their field strips coloured by state), the dampener on Q.
- *     Spotted: StealthSystem restores the last checkpoint. Optional: Peter's locker in the locker
+ *     Past the first line, checkpoint 2_6_hall. Optional: Peter's locker in the locker
  *     room (Open, then Read: "Pick up stickers for June", his handwriting on the message plate).
  *  3. The office door (Open); inside, trigger 2_6_office: "Photograph the manifests" and a
  *     checkpoint. Photograph: her phone comes up (A_LeahArms_PhoneRead), three shutter clicks, the
@@ -70,9 +86,12 @@ import { bareEater } from './shared/eaterBare';
  *     direction's words). A checkpoint (2_6_manifests) after the last.
  *  4. `ringAfter` s later Peter's ringtone from the bay (sfx.2_6.ring, his phone face-up in the
  *     bay lamp's pool, its screen LEAH: TablePhone): "Follow the ringing", near it "Pick up the
- *     phone". Picked up: the ring stops; every screen black, every hiss and hum to digital silence
+ *     phone". Picked up: the ring stops, her look comes up to the rows across the hall (`rows_look`),
+ *     and `pickupLook` s later they die in front of her: every screen black, every hiss and hum to digital silence
  *     (audio.setStaticCut / setBedCut, room tone 0), the guards and the gates gone with them (the
- *     watch off); `silenceBeat` s; scares.json 2_6_eater_unfold (src/scares/kinds/unfold.ts);
+ *     watch off); `silenceBeat` s; scares.json 2_6_eater_unfold (src/scares/kinds/unfold.ts): folded
+ *     on the floor at her heels, it rises past her eyes, bends down over her and its face splits in
+ *     hers (poseEater, tuning `eater*`), the sting on the split;
  *     cut to black, `endBlack` s, advance().
  *
  * Unreal: L_DepotNine from DT_SetPlacements (depot_nine); the rows' screens one dynamic M_Static
@@ -114,6 +133,11 @@ const _fwd = new THREE.Vector3();
 const _dir = new THREE.Vector3();
 const _at = new THREE.Vector3();
 const _leaf = new Float64Array(2);
+const _to = new THREE.Vector3();
+const _q = new THREE.Quaternion();
+const _q2 = new THREE.Quaternion();
+const _pq = new THREE.Quaternion();
+const _lean = new THREE.Vector3();
 /** The eye's height range for stripUnseen (m, world): a crouch to a little over a standing eye. */
 const EYE_LOW = 0.5;
 const EYE_HIGH = 2.2;
@@ -135,6 +159,29 @@ const LOWER_FROM = 3.45;
 const GUARD_WALK = 'A_DepotGuard_Walk';
 const GUARD_IDLE = 'A_DepotGuard_Idle';
 const EATER_UNFOLD = 'A_SoulEater_Unfold';
+const EATER_SHRIEK = 'A_SoulEater_Shriek';
+/** The shriek take's time (s) at its widest: held there, shaking, until the cut. */
+const EATER_GAPE = 0.55;
+/** The rails the scene hangs its own suits on (sets.json rows, SM_Depot_SuitRail_Bare): a pitch of 0.6 m, eight a rail. */
+const BARE_RAILS = ['rack_b1', 'rack_b3', 'rack_e1', 'rack_e3'] as const;
+const HANG_PITCH = 0.6;
+const HANG_N = 8;
+/** The hiding places' rails, by hide (scenes.json stealth.hides). */
+const NOOKS: Record<string, string> = { hide_c: 'rack_c1', hide_f: 'rack_f3', hide_g: 'rack_g1', hide_h: 'rack_h3' };
+/** Her two curtains: where they hang when she is not there (m along the rail, turned edge on), and drawn round her. */
+const CURTAIN = { rest: 0.7, restTurn: 66, drawn: 0.33, out: 0.36, turn: 9 } as const;
+/** A guard's torch: in its right hand (model frame, m), and the way it points down (deg) on its beat and at the racks. */
+const TORCH_HAND = [-0.26, 1.14, 0.3] as const;
+const TORCH_DIP = 11;
+const TORCH_DIP_LOOK = 3;
+/** The haunts among the rows (haunts.json). */
+const HISS = ['hiss_west', 'hiss_east', 'hiss_mid', 'hiss_store'] as const;
+const HIDE_HINT = 'hide';
+const HAUNT_POOL = '2_6_rows';
+const HEART = 'sfx.2_7.beat';
+const BRUSH = 'sfx.brush.fabric';
+/** Peter's badge in her hand by the reader (the same grip as the dampener's box). */
+const BADGE = 'model.peterhome.badge';
 /** scares.json: the eater behind her (2.6's jump). */
 const EATER_SCARE = '2_6_eater_unfold';
 /** The manifest pages photographed, in order (dialogue.json texts). */
@@ -154,7 +201,7 @@ const ENTRY_CHECKPOINT = '2_6_entry';
 /** ui.json hints: the dampener's key, shown once as the door shuts. */
 const DAMPENER_HINT = 'dampener';
 /** Every 2.6 flag, cleared on a fresh (not restored) entry. */
-const FLAGS = ['2_6_in', '2_6_watch', '2_6_office_open', '2_6_photo', '2_6_photographed', '2_6_ringing', '2_6_picked', '2_6_locker_open', '2_6_note_read', '2_6_sync_heard'];
+const FLAGS = ['2_6_in', '2_6_watch', '2_6_office_open', '2_6_photo', '2_6_photographed', '2_6_ringing', '2_6_picked', '2_6_locker_open', '2_6_note_read', '2_6_sync_heard', '2_6_hall'];
 /** The dampener's flag (scenes.json 2_6 stealth.dampener.flag): set aside while her hands hold the phone. */
 const DAMP_FLAG = '2_5_has_dampener';
 
@@ -165,6 +212,7 @@ export default class DepotNine extends BaseScene {
     'amb.2_6.hiss.rows', 'amb.2_6.hiss.near', 'amb.2_6.hiss.store', 'amb.2_6.charge', 'amb.2_6.yard',
     'sfx.2_6.badge', 'sfx.2_6.door.open', 'sfx.2_6.door.shut', 'sfx.2_6.locker', 'sfx.2_6.shutter',
     'sfx.2_6.ring', 'sfx.2_6.pickup', 'sfx.2_6.unfold', 'sfx.2_6.silence', 'sfx.voice.murmur',
+    'model.depot.hungsuit', 'model.depot.hungsuit_hands', 'model.depot.hungsuit_legs', BADGE, HEART, BRUSH,
     ...STEALTH_ASSETS, ...DAMPENER_ASSETS, ...SCARE_ASSETS,
   ];
 
@@ -185,8 +233,41 @@ export default class DepotNine extends BaseScene {
   private readonly gateMeshes: THREE.Mesh[] = [];
   private readonly rowPoints: number[] = [];
   private leaves = new Map<string, Leaf>();
-  private readonly guards = new Map<string, { model: THREE.Object3D; takes: Takes; torch: THREE.Mesh }>();
-  private torchMat!: THREE.MeshLambertMaterial;
+  private readonly guards = new Map<string, { model: THREE.Object3D; takes: Takes; head: THREE.Object3D | null; screens: THREE.MeshLambertMaterial[]; aim: THREE.Vector3; snap: number; rest: THREE.Quaternion }>();
+  private torches!: TorchBeams;
+  private torchLight: THREE.SpotLight | null = null;
+  private torchOf = '';
+  private torchK = 0;
+  /** The suits the scene hangs itself (they can move), and her curtains in the hiding places (two a spot, in hides order). */
+  rails: HangingSuits | null = null;
+  private slots: Record<string, number[]> = {};
+  curtains: HangingSuits | null = null;
+  private readonly nook: { x: number; z: number; yaw: number }[] = [];
+  private nookSpot = -1;
+  private nookSide = 1;
+  private nookK = 0;
+  private nookSway = 0;
+  private heartT = 0;
+  /** The haunts drawn for this playthrough (smoke, tests). */
+  haunts: RowHaunts | null = null;
+  private extra!: THREE.Object3D;
+  private extraTakes!: Takes;
+  private odd!: THREE.Mesh;
+  private oddMat!: THREE.MeshLambertMaterial;
+  /** Caught: who saw her, and the seconds since (-1: not). */
+  private caught: Watcher | null = null;
+  private caughtT = -1;
+  private badge!: THREE.Object3D;
+  private entryYaw = NaN;
+  private rowsK = 1;
+  private eaterShriek: THREE.AnimationAction | null = null;
+  private eaterHead: THREE.Object3D | null = null;
+  private readonly eaterSpine: THREE.Object3D[] = [];
+  private readonly eaterTeeth: THREE.Object3D[] = [];
+  private readonly eaterRest: THREE.Quaternion[] = [];
+  private eaterT = 0;
+  private lookUp = -1;
+  private lightDefTorch = { color: '#ffd8a4', angle: 0.3, intensity: 0 };
   private eater!: THREE.Object3D;
   private eaterMixer: THREE.AnimationMixer | null = null;
   private eaterUnfold: THREE.AnimationAction | null = null;
@@ -249,7 +330,7 @@ export default class DepotNine extends BaseScene {
 
   async load(ctx: GameContext): Promise<void> {
     for (const [k, f] of TUNING) this.tv(k, f);
-    this.addLights(this.def.lights);
+    this.torchLight = (this.addLights(this.def.lights).get('torch_light') as THREE.SpotLight | undefined) ?? null;
 
     const set = ctx.data.sets?.sets.depot_nine;
     const fogFar = this.def.environment?.fog?.far ?? 30;
@@ -373,23 +454,38 @@ export default class DepotNine extends BaseScene {
     const note = this.setPos('depot_nine', 'peter_note');
     this.noteAt.set(note[0], note[1], note[2]);
 
-    // the guards (StealthSystem walks them), a faint torch beam from each one's hand
-    const cone = new THREE.ConeGeometry(0.42, 2.6, 8, 1, true);
-    cone.rotateX(-Math.PI / 2);
-    cone.translate(0, 0, 1.3);
-    this.torchMat = this.own(createPS1Material({ color: '#000000', emissive: '#ffd49a', transparent: true, opacity: this.n.torchOpacity, side: THREE.DoubleSide }));
-    this.torchMat.blending = THREE.AdditiveBlending;
-    this.torchMat.depthWrite = false;
+    const tl = this.lightDef('torch_light');
+    this.lightDefTorch = { color: tl.color, angle: THREE.MathUtils.degToRad(tl.angle ?? 17), intensity: tl.intensity };
+    this.hangSuits(ctx);
+
+    // the guards (StealthSystem walks them), their torches one soft mesh
+    const beam = this.own(createGlowMaterial('#ffd8a4', this.n.torchOpacity, false, 'flat'));
+    beam.vertexColors = true;
+    this.torches = new TorchBeams(GUARDS.length, beam);
+    this.ownGeometry(this.torches.mesh);
+    this.scene.add(this.torches.mesh);
     for (let i = 0; i < GUARDS.length; i++) {
       const model = this.addModel('model.depot_guard', [0, 0, 0], 0, { name: GUARDS[i] });
-      const torch = new THREE.Mesh(i === 0 ? cone : cone.clone(), this.torchMat);
-      this.ownGeometry(torch, torch.geometry);
-      torch.position.set(-0.22, 1.08, 0.22);
-      torch.rotation.x = 0.2;
-      torch.renderOrder = 1;
-      model.add(torch);
-      this.guards.set(GUARDS[i], { model, takes: new Takes(model), torch });
+      this.guards.set(GUARDS[i], { model, takes: new Takes(model), head: model.getObjectByName('head') ?? null, screens: this.guardScreens(model), aim: new THREE.Vector3(0, 0, 1), snap: 0, rest: model.getObjectByName('head')?.quaternion.clone() ?? new THREE.Quaternion() });
     }
+    // the one that is not on any beat (rowHaunts.ts): its screens dead
+    this.extra = this.addModel('model.depot_guard', [0, 0, 0], 0, { name: 'haunt_body' });
+    for (const m of this.guardScreens(this.extra)) this.screenGain(m, 0);
+    this.extraTakes = new Takes(this.extra);
+    this.extraTakes.play(GUARD_IDLE, 0);
+    this.extra.visible = false;
+
+    // Peter's badge, for her hand at the reader
+    this.badge = new THREE.Group();
+    this.badge.name = 'badge_in_hand';
+    const card = ctx.assets.getModel(BADGE);
+    // held by its lanyard, the card hanging face to her (his name, DEPOT 9)
+    card.scale.setScalar(1.7);
+    card.position.set(0, 0.05, 0);
+    card.rotation.set(0, 1.4, 0, 'YXZ');
+    this.badge.add(card);
+    this.badge.visible = false;
+    this.scene.add(this.badge);
 
     // the eater: hidden until the scare puts it behind her
     this.eater = this.addModel('model.soul_eater', [0, 0, 0], 0);
@@ -407,7 +503,26 @@ export default class DepotNine extends BaseScene {
       this.eaterUnfold.setLoop(THREE.LoopOnce, 1);
       this.eaterUnfold.clampWhenFinished = true;
       this.eaterUnfold.play();
+      const shriek = clips.find((c) => c.name === EATER_SHRIEK);
+      if (shriek) {
+        this.eaterShriek = this.eaterMixer.clipAction(shriek);
+        this.eaterShriek.setLoop(THREE.LoopOnce, 1);
+        this.eaterShriek.clampWhenFinished = true;
+      }
       this.eaterMixer.update(0);
+    }
+    this.eaterHead = this.eater.getObjectByName('head') ?? null;
+    for (const n of ['spine_02', 'spine_03', 'neck_01', 'head']) {
+      const b = this.eater.getObjectByName(n);
+      if (b) {
+        this.eaterSpine.push(b);
+        this.eaterRest.push(b.quaternion.clone());
+      }
+    }
+
+    for (let i = 0; i < 3; i++) {
+      const b = this.eater.getObjectByName(`teeth_ring_${i}`);
+      if (b) this.eaterTeeth.push(b);
     }
 
     // Peter's phone on the bay floor, its screen LEAH while it rings; her phone's call page after
@@ -422,6 +537,80 @@ export default class DepotNine extends BaseScene {
     const hud = ctx.data.ui.hud;
     this.callScreen = new CallScreen({ calling: hud.phoneDialing, incoming: hud.phoneIncoming, noAnswer: hud.phoneNoAnswer ?? 'NO ANSWER' });
     this.own(this.callScreen.material);
+  }
+
+  /** A guard's two screens on live static of its own: they flare when it has her. */
+  private guardScreens(model: THREE.Object3D): THREE.MeshLambertMaterial[] {
+    const list: THREE.Mesh[] = [];
+    model.traverse((o) => {
+      if ((o as THREE.Mesh).isMesh && isStaticMaterial((o as THREE.Mesh).material as THREE.Material)) list.push(o as THREE.Mesh);
+    });
+    return list.map((m) => this.liveScreen(m));
+  }
+
+  /** The suits on the bare rails and the two at the mouth of each hiding place; the odd screen. */
+  private hangSuits(ctx: GameContext): void {
+    const spots: { x: number; z: number; yaw: number }[] = [];
+    for (const name of BARE_RAILS) {
+      const row = this.setEntry('depot_nine', name);
+      if (!row) continue;
+      const a = THREE.MathUtils.degToRad(row.rotY ?? 0);
+      const list: number[] = [];
+      for (let k = 0; k < HANG_N; k++) {
+        const lx = (k - (HANG_N - 1) / 2) * HANG_PITCH;
+        list.push(spots.length);
+        spots.push({ x: row.pos[0] + Math.cos(a) * lx, z: row.pos[2] - Math.sin(a) * lx, yaw: row.rotY ?? 0 });
+      }
+      // south to north
+      list.sort((i, j) => spots[j].z - spots[i].z);
+      this.slots[name] = list;
+    }
+    const cloth = (map: THREE.Texture | null) => this.own(createPS1Material({ map, vertexColors: true, baked: true, side: THREE.DoubleSide }));
+    const light = (x: number, y: number, z: number, nx: number, ny: number, nz: number, out: THREE.Vector3) => this.prelight(x, y, z, nx, ny, nz, out);
+    const glass = this.screenMat ?? this.own(createPS1Material({ color: '#000000', emissive: SCREEN_TINT }));
+    const get = (id: string) => ctx.assets.getModel(id);
+    const add = (h: HangingSuits) => {
+      for (const m of [h.body, h.screens]) {
+        this.ownGeometry(m);
+        this.scene.add(m);
+      }
+      return h;
+    };
+    this.rails = add(new HangingSuits({ suit: get('model.depot.hungsuit'), hands: get('model.depot.hungsuit_hands'), legs: get('model.depot.hungsuit_legs') }, spots, { hands: HANG_N + 1, legs: 2 }, light, cloth, glass, 'depot:hung'));
+    const drapes: { x: number; z: number; yaw: number }[] = [];
+    for (const h of Object.keys(this.def.stealth?.hides ?? {})) {
+      const row = this.setEntry('depot_nine', NOOKS[h] ?? '');
+      const at = { x: row?.pos[0] ?? 0, z: row?.pos[2] ?? 0, yaw: row?.rotY ?? 0 };
+      this.nook.push(at);
+      for (const sd of [-1, 1]) drapes.push(this.drape(at, sd, 0, 1, { x: 0, z: 0, yaw: 0 }));
+    }
+    this.curtains = add(new HangingSuits({ suit: get('model.depot.hungsuit') }, drapes, { hands: 0, legs: 0 }, light, cloth, glass, 'depot:drapes'));
+    // the screen that keeps time of its own (haunt 2_6_sync): laid over one suit's glass
+    const q = this.rails.screenCount;
+    const og = new THREE.BufferGeometry();
+    og.setAttribute('position', new THREE.BufferAttribute(new Float32Array(q * 3), 3));
+    og.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(q * 3).fill(0.577), 3));
+    og.setAttribute('uv', new THREE.BufferAttribute(quadUVs(q), 2));
+    const idx: number[] = [];
+    for (let i = 0; i < q; i += 4) idx.push(i, i + 1, i + 2, i, i + 2, i + 3);
+    og.setIndex(idx);
+    this.odd = new THREE.Mesh(og, glass);
+    this.odd.name = 'depot:odd_screen';
+    this.oddMat = this.liveScreen(this.odd, [0.31, 0.2, 0.83, 0.72], this.n.screenGain, '#ffbe86');
+    this.odd.frustumCulled = false;
+    this.odd.userData.noShadow = true;
+    this.scene.add(this.odd);
+  }
+
+  /** One of the two suits at a hiding place's mouth, `k` 0 pushed aside .. 1 drawn across on the side she faces. */
+  private drape(at: { x: number; z: number; yaw: number }, sd: number, k: number, side: number, out: { x: number; z: number; yaw: number }): { x: number; z: number; yaw: number } {
+    const a = THREE.MathUtils.degToRad(at.yaw);
+    const lx = sd * (CURTAIN.rest + (CURTAIN.drawn - CURTAIN.rest) * k);
+    const lz = side * CURTAIN.out * k;
+    out.x = at.x + Math.cos(a) * lx + Math.sin(a) * lz;
+    out.z = at.z - Math.sin(a) * lx + Math.cos(a) * lz;
+    out.yaw = at.yaw + (side > 0 ? 0 : 180 * k) + sd * (CURTAIN.restTurn + (CURTAIN.turn - CURTAIN.restTurn) * k) * (side > 0 ? 1 : -1);
+    return out;
   }
 
   /** A hinged leaf of the set (its row's model on its hinge, a collider of its own turned with it). */
@@ -518,6 +707,11 @@ export default class DepotNine extends BaseScene {
     // a jump here without 2.5b's take (a dev ?scene): she has the dampener all the same
     if (!ctx.flags.get(DAMP_FLAG)) ctx.flags.set(DAMP_FLAG, true);
     this.sawRows = !!ctx.flags.get('2_6_sync_heard');
+    this.caught = null;
+    this.caughtT = -1;
+    this.lookUp = -1;
+    this.entryYaw = NaN;
+    this.rowsK = 1;
 
     // the hall's hiss and hum (loops, stopped with the scene), the yard through the door
     this.beds = [this.playSound('hiss_west', { fadeIn: 2 }), this.playSound('hiss_east', { fadeIn: 2, noCaption: true }), this.playSound('hiss_mid', { fadeIn: 2, noCaption: true }),
@@ -543,7 +737,27 @@ export default class DepotNine extends BaseScene {
       ctx.stealth.bind(id, g.model);
     }
     this.eater.visible = false;
-    ctx.scares.target('2_6_eater', { figure: this.eater, face: this.n.eaterFace, onShow: () => this.unfoldNow() });
+    ctx.scares.target('2_6_eater', { figure: this.eater, face: this.n.eaterFace, aim: (out) => this.eaterFaceAt(out), strike: () => this.eaterT >= this.n.eaterSplitAt + 0.05, onShow: () => this.unfoldNow() });
+
+    // what is not empty among the rows, this time
+    if (this.rails) {
+      const m = (name: string) => this.mark(name).pos;
+      const gl = this.mark('haunt_glass');
+      this.haunts = new RowHaunts(ctx, {
+        collision: this.collision, rails: this.rails, slots: this.slots, body: this.extra, odd: this.odd,
+        gone: ['haunt_gone_1', 'haunt_gone_2'].map((k) => ({ x: m(k)[0], z: m(k)[2] })),
+        glass: { x: gl.pos[0], z: gl.pos[2], yaw: gl.yaw },
+        store: { z: m('haunt_store')[2], minX: this.n.storeWest, maxX: this.n.storeEast },
+        away: this.n.hauntAway, range: this.n.hauntRange,
+      }, ctx.haunts.draw(HAUNT_POOL));
+    }
+    this.on('stealth:spotted', ({ id }) => {
+      this.caught = ctx.stealth.watcher(id);
+      this.caughtT = 0;
+      // the captions out of the way of its face
+      ctx.hud.setCaptionLow(true);
+      this.hushHud(true, 'caught', 0, 'total');
+    });
 
     this.phone.root.visible = true;
     this.phone.show('dark');
@@ -571,32 +785,50 @@ export default class DepotNine extends BaseScene {
 
   // ---------------------------------------------------------------- the opening
 
-  /** Black, the badge, the door; the picture comes up just inside; the door shuts behind her. */
+  /**
+   * Black, the badge, the door; the picture comes up on Peter's badge in her hand against the green
+   * reader, the door still open on the yard; her look comes round to the hall as it shuts behind her.
+   */
   private async opening(ctx: GameContext): Promise<void> {
     ctx.fade.cut(1);
     ctx.input.lock('2_6:entry', { move: true, look: true });
+    // nothing written on the black
+    this.hushHud(true, 'entry', 0, 'total');
     this.swing('door_side', 1, 0);
+    const p = ctx.player;
+    const hall = p.yaw;
+    const led = this.setPos('depot_nine', 'badge_reader');
+    p.yaw = Math.atan2(-(led[0] + this.n.badgeAside - p.position.x), -(led[2] - p.position.z));
+    p.pitch = THREE.MathUtils.degToRad(this.n.badgePitch);
     if (!(await this.wait(this.n.badgeAt))) return;
     this.playSound('badge');
     this.readerLed.emissive.setHex(0x3ce070);
     this.ledGreen = this.n.ledGreenFor;
+    const arms = p.arms;
+    arms.show('leah', { raise: 0 });
+    void arms.play(DAMPENER_HOLD.take);
+    const held = arms.attach(this.badge, DAMPENER_HOLD.socket, { blend: 0, release: 'hide' });
+    if (held) this.badge.visible = true;
     if (!(await this.wait(this.n.doorOpenAt - this.n.badgeAt))) return;
     this.playSound('door_open');
     if (!(await this.wait(this.n.fadeInAt - this.n.doorOpenAt))) return;
     void ctx.fade.to(0, this.n.openingFade);
-    // she can look round as the picture comes up; her feet wait for the door behind her
-    ctx.input.lock('2_6:entry', { move: true, look: false });
-    if (!(await this.wait(this.n.shutAt - this.n.fadeInAt))) return;
+    if (!(await this.wait(this.n.badgeHold))) return;
+    // the badge away, her look round to the rows
+    if (held) arms.lower(DAMPENER_HOLD.lower);
+    this.entryYaw = hall;
+    this.hushHud(false, 'entry');
+    if (!(await this.wait(Math.max(0, this.n.shutAt - this.n.fadeInAt - this.n.badgeHold)))) return;
     this.swing('door_side', 0, this.n.shutSeconds);
     this.yard?.setVolume((this.soundAt('yard').volume ?? 1) * this.n.yardShut, this.n.shutSeconds);
     if (!(await this.wait(this.n.shutSeconds))) return;
     this.playSound('door_shut');
+    this.entryYaw = NaN;
+    this.badge.visible = false;
     ctx.input.unlock('2_6:entry');
     ctx.flags.set('2_6_in', true);
     ctx.flags.set('2_6_watch', true);
     ctx.save.write({ scene: this.id, spawn: 'default', checkpoint: ENTRY_CHECKPOINT });
-    // the dampener taught once: its bound key / pad button and what it does (ui.json hints.dampener)
-    ctx.hud.hint(DAMPENER_HINT);
   }
 
   // ---------------------------------------------------------------- the locker
@@ -625,6 +857,8 @@ export default class DepotNine extends BaseScene {
     const wasOn = ctx.stealth.dampenerOn;
     this.holdDampener(ctx, true);
     ctx.input.lock('2_6:photo', { move: true, look: true });
+    // her hands full and her eyes down: nothing takes her here (the watch is back on as the phone goes down)
+    ctx.flags.set('2_6_watch', false);
     // her look down to the pages on the desk
     const m = this.setPos('depot_nine', 'manifests');
     ctx.player.camera.getWorldPosition(_eye);
@@ -645,6 +879,7 @@ export default class DepotNine extends BaseScene {
     this.photoLook = false;
     ctx.input.unlock('2_6:photo');
     this.holdDampener(ctx, false);
+    ctx.flags.set('2_6_watch', true);
     ctx.flags.set('2_6_photo', false);
     ctx.flags.set('2_6_photographed', true);
     ctx.objectives.clear();
@@ -679,9 +914,8 @@ export default class DepotNine extends BaseScene {
   private async pickup(ctx: GameContext): Promise<void> {
     if (this.ending) return;
     this.ending = true;
-    const wasOn = ctx.stealth.dampenerOn;
     this.holdDampener(ctx, true);
-    ctx.input.lock('2_6:end', { move: true, look: false });
+    ctx.input.lock('2_6:end', { move: true, look: true });
     ctx.objectives.clear();
     // the silence and the unfold: no hint, one caption at a time (the scare holds its own hush too)
     this.hushHud(true, 'unfold', 0, 'total');
@@ -695,12 +929,18 @@ export default class DepotNine extends BaseScene {
     this.phoneGlow(false);
     ctx.audio.play(PICKUP_SOUND, { position: this.phoneAt, refDistance: 1.5, volume: 0.7 });
     this.phone.root.visible = false;
+    this.haunts?.end();
+    this.extra.visible = false;
+    // up off her knees, her look up to the rows still hissing across the hall
+    ctx.player.state.crouched = false;
+    this.lookUp = 0;
+    if (!(await this.wait(this.n.pickupLook))) return;
+    // and they die in front of her, all of them
     this.silence(ctx);
-    if (wasOn) {
-      if (!(await this.wait(DAMPENER_HOLD.lower + 0.1))) return;
-    }
+    if (!(await this.wait(this.n.silenceSeen))) return;
     this.raiseHand(true);
-    if (!(await this.wait(Math.max(0.1, this.n.silenceBeat - (wasOn ? DAMPENER_HOLD.lower + 0.1 : 0))))) return;
+    if (!(await this.wait(Math.max(0.1, this.n.silenceBeat - this.n.silenceSeen)))) return;
+    this.lookUp = -1;
     // the dead air lets go only for the thing behind her
     ctx.audio.setBedCut(1, 0.02);
     await ctx.scares.play(EATER_SCARE);
@@ -721,6 +961,10 @@ export default class DepotNine extends BaseScene {
     this.yard = null;
     if (this.screenMat) this.screenGain(this.screenMat, 0);
     if (this.screens) this.screens.visible = false;
+    for (const h of [this.rails, this.curtains]) if (h) h.screens.visible = false;
+    this.torches.mesh.visible = false;
+    if (this.torchLight) this.torchLight.intensity = 0;
+    this.torchOf = '';
     const spill = this.glows.get('rows_spill');
     if (spill) spill.mesh.visible = false;
     for (const m of this.gateMeshes) m.visible = false;
@@ -747,9 +991,10 @@ export default class DepotNine extends BaseScene {
     if (g) g.mesh.visible = on;
   }
 
-  /** The scare shows the eater behind her: its take from the first frame. */
+  /** The scare shows the eater behind her: its take from the first frame, the seam's own light on its face. */
   private unfoldNow(): void {
     this.eaterShown = true;
+    this.eaterT = 0;
     setFigureGlow(this.eater, 1);
     // her hand drops with the turn: the phone never stands between her eyes and it
     this.lowerHand();
@@ -757,6 +1002,77 @@ export default class DepotNine extends BaseScene {
       this.eaterUnfold.reset();
       this.eaterUnfold.play();
       this.eaterMixer?.update(0);
+      this.poseEater(0);
+    }
+  }
+
+  /** The middle of its face (world). */
+  private eaterFaceAt(out: THREE.Vector3): THREE.Vector3 {
+    if (!this.eaterHead) return out.set(this.eater.position.x, this.eater.position.y + this.n.eaterFace, this.eater.position.z);
+    this.eaterHead.updateWorldMatrix(true, false);
+    return out.set(0, this.n.eaterFaceUp, 0).applyMatrix4(this.eaterHead.matrixWorld);
+  }
+
+  /**
+   * It rises, and bends down over her: the spine and neck tipped forward until its face hangs at her
+   * eyes (tuning eaterStoop, over eaterStoopFrom..To of its rise), then the seam splits (A_SoulEater_Shriek
+   * from eaterSplitAt). The torch's light, free now, hangs by her shoulder on its face.
+   */
+  private poseEater(dt: number): void {
+    const n = this.n;
+    this.eaterT += dt;
+    const m = this.eaterMixer!;
+    if (this.eaterShriek && this.eaterT >= n.eaterSplitAt && !this.eaterShriek.isRunning() && this.eaterShriek.time === 0) {
+      this.eaterShriek.reset();
+      this.eaterShriek.time = n.eaterSplitFrom;
+      this.eaterShriek.play();
+      this.eaterShriek.crossFadeFrom(this.eaterUnfold!, 0.16, false);
+    }
+    // the take's own pose under the lean (the mixer leaves an unchanged channel alone: put back what was laid over it)
+    for (let i = 0; i < this.eaterSpine.length; i++) this.eaterSpine[i].quaternion.copy(this.eaterRest[i]);
+    if (this.eaterShriek && this.eaterShriek.time > EATER_GAPE) this.eaterShriek.time = EATER_GAPE - 0.05;
+    m.update(dt);
+    // its rings of teeth turning against each other in the light
+    for (let i = 0; i < this.eaterTeeth.length; i++) this.eaterTeeth[i].rotateY(THREE.MathUtils.degToRad(this.n.eaterTeeth) * dt * (i % 2 ? -1 : 1));
+    for (let i = 0; i < this.eaterSpine.length; i++) this.eaterRest[i].copy(this.eaterSpine[i].quaternion);
+    const k = THREE.MathUtils.smoothstep(this.eaterT, n.eaterStoopFrom, n.eaterStoopTo);
+    if (k > 0 && this.eaterSpine.length) {
+      // tipped about its own side axis, shared up the spine, the head held back up to look at her
+      const yaw = this.eater.rotation.y;
+      _lean.set(Math.cos(yaw), 0, -Math.sin(yaw));
+      const each = THREE.MathUtils.degToRad(n.eaterStoop) * k;
+      for (let i = 0; i < this.eaterSpine.length; i++) {
+        const b = this.eaterSpine[i];
+        const share = i === this.eaterSpine.length - 1 ? -n.eaterHeadBack : 1 / (this.eaterSpine.length - 1);
+        if (!b.parent) continue;
+        b.parent.getWorldQuaternion(_pq);
+        // a world-axis turn in the bone's parent frame
+        _q.setFromAxisAngle(_lean, each * share);
+        _q2.copy(_pq).invert().multiply(_q).multiply(_pq);
+        b.quaternion.premultiply(_q2);
+        b.updateWorldMatrix(false, true);
+      }
+    }
+    if (this.eaterT >= n.eaterSplitAt) {
+      this.ctx.player.fovRate = 9;
+      this.ctx.player.fovTarget = n.eaterFov;
+    }
+    const l = this.torchLight;
+    if (l) {
+      this.eaterFaceAt(_at);
+      this.ctx.player.camera.getWorldPosition(_eye);
+      _to.subVectors(_eye, _at).normalize();
+      // from under and to one side of her look: every hollow of it cut out of the dark
+      l.position.copy(_at).addScaledVector(_to, 0.62);
+      const aside = this.eaterT < n.eaterSplitAt ? 0.42 : 0.16;
+      l.position.x += _to.z * aside;
+      l.position.z -= _to.x * aside;
+      l.position.y -= aside * 0.8;
+      l.target.position.copy(_at);
+      l.target.updateMatrixWorld();
+      l.color.setHex(0xc4dce8);
+      l.angle = 0.9;
+      l.intensity = n.eaterLight * THREE.MathUtils.smoothstep(this.eaterT, 0.05, 0.4);
     }
   }
 
@@ -811,7 +1127,12 @@ export default class DepotNine extends BaseScene {
       if (this.ledGreen <= 0) this.readerLed.emissive.setHex(0xe03a28);
     }
     // the rows' one static swells together
-    if (this.screenMat && !this.silenced) this.screenGain(this.screenMat, this.n.screenGain * syncPulse(this.t, this.n.screenPulsePeriod, this.n.screenPulse, calm), dt);
+    // (caught, every one of them flares at once and eases off)
+    const flare = this.caughtT >= 0 ? (calm ? 0.35 : this.n.caughtRows) * Math.exp(-this.caughtT * 0.7) : 0;
+    this.rowsK = 1 + flare;
+    if (this.screenMat && !this.silenced) this.screenGain(this.screenMat, this.n.screenGain * syncPulse(this.t, this.n.screenPulsePeriod, this.n.screenPulse, calm) * this.rowsK, dt);
+    // the one that keeps time of its own
+    if (this.odd.visible) this.screenGain(this.oddMat, this.n.screenGain * (calm ? 1.15 : 0.2 + 1.7 * Math.abs(Math.sin(this.t * 2.3 + 1.1 * Math.sin(this.t * 0.9)))), dt);
     // her phone held up (the take's hold re-entered), her call page's clock frozen at the pickup
     if (this.handT >= 0) {
       this.handT += dt;
@@ -851,9 +1172,17 @@ export default class DepotNine extends BaseScene {
       // what the LCD says, legible: the panel (INCOMING, LEAH) while she is near it or on its prompt
       this.setPhonePanel(near || this.phoneFocus);
     }
+    if (!Number.isNaN(this.entryYaw)) this.turnLook(this.entryYaw, 0, this.n.entryTurnRate, dt);
+    if (this.lookUp >= 0) this.lookAtRows(dt);
     // the eater's take
-    if (this.eaterShown && this.eaterMixer) this.eaterMixer.update(dt);
+    if (this.eaterShown && this.eaterMixer) this.poseEater(dt);
     this.updateWatch(dt, ctx);
+    this.hiding(dt, ctx);
+    this.teach(ctx);
+    if (this.haunts && !this.silenced && ctx.flags.get('2_6_in') && ctx.state === 'playing' && this.caughtT < 0) {
+      this.haunts.update(dt, ctx.stealth.watchers, !!ctx.flags.get('2_6_photographed'));
+      if (this.extra.visible) this.extraTakes.update(dt * 0.25);
+    }
     // first sight of the rows: her whisper
     if (!this.sawRows && ctx.state === 'playing' && ctx.flags.get('2_6_in')) this.lookForRows(ctx);
     if (this.whisperAt >= 0 && this.t >= this.whisperAt) {
@@ -886,31 +1215,232 @@ export default class DepotNine extends BaseScene {
     }
   }
 
-  /** The guards' takes, torches and glow; the gates' fields by state. */
+  /** Ease her look to a heading and pitch (radians). */
+  private turnLook(yaw: number, pitch: number, rate: number, dt: number): void {
+    const p = this.ctx.player;
+    const k = 1 - Math.exp(-rate * dt);
+    p.yaw += Math.atan2(Math.sin(yaw - p.yaw), Math.cos(yaw - p.yaw)) * k;
+    p.pitch += (pitch - p.pitch) * k;
+  }
+
+  /** His phone in her hand, her look comes up to the rows across the hall. */
+  private lookAtRows(dt: number): void {
+    const m = this.mark('rows_look').pos;
+    this.ctx.player.camera.getWorldPosition(_eye);
+    const dx = m[0] - _eye.x;
+    const dz = m[2] - _eye.z;
+    this.turnLook(Math.atan2(-dx, -dz), Math.atan2(m[1] - _eye.y, Math.hypot(dx, dz)), this.n.pickupLookRate, dt);
+  }
+
+  /** What the player is told, when it matters: the dampener at the first live gate, the suits at the first gap. */
+  private teach(ctx: GameContext): void {
+    if (ctx.state !== 'playing' || !ctx.stealth.active || this.caughtT >= 0) return;
+    const p = ctx.player.position;
+    if (!ctx.stealth.dampenerOn && !ctx.flags.get('hint_dampener')) {
+      for (let i = 0; i < GATES.length; i++) {
+        const w = ctx.stealth.watcher(GATES[i][0]);
+        if (w && Math.hypot(w.pos.x - p.x, w.pos.z - p.z) < this.n.teachGate) ctx.hud.hint(DAMPENER_HINT);
+      }
+    } else if (!ctx.flags.get('hint_hide')) {
+      const list = ctx.stealth.hideSpots;
+      for (let i = 0; i < list.length; i++) if (Math.hypot(list[i].x - p.x, list[i].z - p.z) < this.n.teachHide) ctx.hud.hint(HIDE_HINT);
+    }
+  }
+
+  /**
+   * In among the suits: the two at the gap drawn across in front of her with a slit to see by, a brush
+   * of cloth, the picture closing in and, with a guard near, her heart, faster as it comes.
+   */
+  private hiding(dt: number, ctx: GameContext): void {
+    const h = ctx.stealth.hide;
+    const cur = this.curtains;
+    if (!cur) return;
+    const tucked = h.tucked && !this.silenced;
+    if (tucked && h.spot !== this.nookSpot && this.nookK <= 0) {
+      this.nookSpot = h.spot;
+      const at = this.nook[h.spot];
+      ctx.player.camera.getWorldDirection(_fwd);
+      const a = THREE.MathUtils.degToRad(at.yaw);
+      this.nookSide = _fwd.x * Math.sin(a) + _fwd.z * Math.cos(a) >= 0 ? 1 : -1;
+      ctx.audio.play(BRUSH, { volume: 0.7 });
+      this.nookSway = 1;
+      this.heartT = 0;
+    }
+    const want = tucked && h.spot === this.nookSpot ? 1 : 0;
+    const was = this.nookK;
+    if (this.nookSpot >= 0) {
+      this.nookK = want ? Math.min(1, was + dt / this.n.drapeSeconds) : Math.max(0, was - dt / this.n.drapeSeconds);
+      this.nookSway = Math.max(0, this.nookSway - dt / 2.4);
+      if (this.nookK !== was || this.nookSway > 0) {
+        const k = THREE.MathUtils.smootherstep(this.nookK, 0, 1);
+        for (let j = 0; j < 2; j++) {
+          const i = this.nookSpot * 2 + j;
+          const s = cur.suits[i];
+          this.drape(this.nook[this.nookSpot], j ? 1 : -1, k, this.nookSide, s);
+          // still swinging on its hanger
+          s.lean = 0.07 * this.nookSway * this.nookSway * Math.sin(this.t * 5.2 + j * 1.9);
+          cur.slide(i);
+        }
+      }
+      if (this.nookK <= 0 && !want) this.nookSpot = -1;
+    }
+    // the guard nearest her, heard in her own chest
+    let near = Infinity;
+    if (tucked) for (let i = 0; i < GUARDS.length; i++) near = Math.min(near, ctx.stealth.watcher(GUARDS[i])?.distance ?? Infinity);
+    const fear = tucked ? THREE.MathUtils.clamp(1 - (near - 1.2) / this.n.heartRange, 0, 1) : 0;
+    ctx.renderer.setVignetteShare?.('2_6:hide', this.nookK * (0.12 + 0.3 * fear));
+    if (fear > 0 && ctx.state === 'playing' && this.caughtT < 0) {
+      this.heartT -= dt;
+      if (this.heartT <= 0) {
+        this.heartT = 1.15 - 0.6 * fear;
+        ctx.audio.play(HEART, { volume: this.n.heartVolume * (0.35 + 0.65 * fear), noCaption: true });
+      }
+    }
+  }
+
+  /** The guards' takes, torches and glow; the gates' fields by state; the beat when one has her. */
   private updateWatch(dt: number, ctx: GameContext): void {
     const st = ctx.stealth;
     const p = ctx.player.position;
+    const calm = !!ctx.settings.get('reduceFlashing');
+    ctx.player.camera.getWorldPosition(_eye);
+    if (this.caughtT >= 0) this.caughtT += dt;
+    let near = '';
+    let nearD = this.n.torchLightRange;
+    let gi = 0;
     for (const [id, g] of this.guards) {
-      if (!g.model.visible) continue;
       const w = st.watcher(id);
-      g.takes.play(w?.moving ? GUARD_WALK : GUARD_IDLE, 0.35);
+      const slot = gi++;
+      if (!w) continue;
+      const d = Math.hypot(g.model.position.x - p.x, g.model.position.z - p.z);
+      if (!g.model.visible) {
+        if (!this.silenced) this.torches.off(slot);
+        continue;
+      }
+      g.takes.play(w.moving ? GUARD_WALK : GUARD_IDLE, 0.35);
+      // the head as the take has it (the mixer leaves an unchanged channel alone), then turned
+      if (g.head) g.head.quaternion.copy(g.rest);
       g.takes.update(dt);
-      const dx = g.model.position.x - p.x;
-      const dz = g.model.position.z - p.z;
-      setFigureGlow(g.model, 1 - THREE.MathUtils.smoothstep(Math.sqrt(dx * dx + dz * dz), 1.5, 3.2));
+      if (g.head) g.rest.copy(g.head.quaternion);
+      setFigureGlow(g.model, 1 - THREE.MathUtils.smoothstep(d, 1.5, 3.2));
+      const has = this.caughtT >= 0 && this.caught === w;
+      // its screens: up with its suspicion, blazing when it has her
+      const blaze = has ? (calm ? 1.6 : 3.4) * (calm ? 1 : 0.86 + 0.14 * Math.sin(this.t * 41)) : 1 + 0.9 * w.meter;
+      for (let i = 0; i < g.screens.length; i++) this.screenGain(g.screens[i], this.n.guardScreen * blaze, dt);
+      this.turnHead(g, w, has, dt);
+      if (!this.silenced) this.aimTorch(g, w, slot, has, dt);
+      // the one real beam goes with the guard nearest her
+      if (d < nearD - (id === this.torchOf ? 1.5 : 0)) {
+        nearD = d;
+        near = id;
+      }
     }
     if (this.silenced) return;
+    this.lightTorch(near, dt, calm);
+    const roar = this.caughtT >= 0 ? 1 + this.n.caughtRoar * Math.exp(-this.caughtT * 0.8) : 1;
+    if (this.caughtT >= 0) for (let i = 0; i < 4 && i < this.beds.length; i++) this.beds[i].setVolume((this.soundAt(HISS[i]).volume ?? 1) * roar, 0.06);
     const on = st.active;
-    const calm = !!ctx.settings.get('reduceFlashing');
     for (let i = 0; i < GATES.length; i++) {
       const m = this.gateMats.get(GATES[i][1]);
       const w = st.watcher(GATES[i][0]);
       if (!m || !w) continue;
       const s = w.state;
+      const has = this.caughtT >= 0 && this.caught === w;
       m.emissive.setHex(s === 'alerted' ? 0xe03a28 : s === 'suspicious' ? 0xe0a040 : 0x4fb8b0);
       const pulse = s === 'unaware' || calm ? 1 : 0.75 + 0.25 * Math.sin(this.t * 12);
-      m.opacity = (!on ? 0.06 : w.dampened ? 0.05 : 0.16) * pulse;
+      m.opacity = (has ? 0.6 : !on ? 0.06 : w.dampened ? 0.05 : 0.2 + 0.25 * w.meter) * pulse;
     }
+  }
+
+  /** A guard's head: up and round to her the moment it is sure, faster than its body; over on one side as it looks. */
+  private turnHead(g: { head: THREE.Object3D | null; snap: number; model: THREE.Object3D }, w: Watcher, has: boolean, dt: number): void {
+    const to = has ? 1 : w.state === 'suspicious' ? 0.45 : 0;
+    g.snap += (to - g.snap) * (1 - Math.exp(-(has ? 26 : 5) * dt));
+    if (g.snap < 0.01 || !g.head?.parent) return;
+    g.head.getWorldPosition(_at);
+    const a = w.state === 'unaware' ? 0 : Math.atan2(_eye.x - _at.x, _eye.z - _at.z) - g.model.rotation.y;
+    const turn = THREE.MathUtils.clamp(Math.atan2(Math.sin(a), Math.cos(a)), -1.45, 1.45);
+    g.head.parent.getWorldQuaternion(_pq);
+    _q.setFromAxisAngle(_to.set(0, 1, 0), turn * g.snap);
+    _q2.copy(_pq).invert().multiply(_q).multiply(_pq);
+    g.head.quaternion.premultiply(_q2);
+    // tipped over: nothing that has a neck looks like that
+    const yaw = g.model.rotation.y + turn * g.snap;
+    _q.setFromAxisAngle(_to.set(Math.sin(yaw), 0, Math.cos(yaw)), (has ? 0.42 : 0.3) * g.snap);
+    _q2.copy(_pq).invert().multiply(_q).multiply(_pq);
+    g.head.quaternion.premultiply(_q2);
+  }
+
+  /** Where a guard's torch points: along its look, dipped at the floor; into the racks at a stop; onto her when it has seen something. */
+  private aimTorch(g: { aim: THREE.Vector3; model: THREE.Object3D }, w: Watcher, slot: number, has: boolean, dt: number): void {
+    const yaw = g.model.rotation.y;
+    const c = Math.cos(yaw);
+    const n = Math.sin(yaw);
+    _at.set(w.pos.x + c * TORCH_HAND[0] + n * TORCH_HAND[2], w.pos.y + TORCH_HAND[1], w.pos.z - n * TORCH_HAND[0] + c * TORCH_HAND[2]);
+    const look = (w.look * Math.PI) / 180;
+    const dip = ((w.walker?.looking ? TORCH_DIP_LOOK : TORCH_DIP) * Math.PI) / 180;
+    _dir.set(Math.sin(look) * Math.cos(dip), -Math.sin(dip), Math.cos(look) * Math.cos(dip));
+    if (w.inView && (w.state !== 'unaware' || w.meter > 0.2)) _dir.subVectors(_eye, _at).setY(_eye.y - 0.25 - _at.y).normalize();
+    // sure of her, it lets the torch hang: its own screen does the looking
+    if (has) _dir.set(Math.sin(look) * 0.35, -0.94, Math.cos(look) * 0.35).normalize();
+    g.aim.lerp(_dir, 1 - Math.exp(-(has ? 18 : 6) * dt)).normalize();
+    const far = w.def.torch?.range ?? 6;
+    const hit = this.collision.raycast(_at, g.aim, far, true);
+    const len = hit ? hit.dist : far;
+    const floor = g.aim.y < -0.02 ? _at.y / -g.aim.y : -1;
+    this.torches.set(slot, _at, g.aim, len, 0.17, has ? Math.max(0.25, 1 - this.caughtT * 2.5) : 1, _eye, floor > 0 && floor <= len ? floor : -1);
+  }
+
+  /** The one real torch light: on the nearest guard's beam; caught, it is that guard's screen, full in her face and on everything round it. */
+  private lightTorch(near: string, dt: number, calm: boolean): void {
+    const l = this.torchLight;
+    if (!l) return;
+    if (this.caughtT >= 0 && this.caught?.kind === 'guard') {
+      const w = this.caught;
+      _to.subVectors(_eye, w.eye).setY(0).normalize();
+      l.position.copy(w.pos).addScaledVector(_to, 0.34);
+      l.position.y = 1.34;
+      l.target.position.set(w.pos.x + _to.x * 0.1, 1.72, w.pos.z + _to.z * 0.1);
+      l.position.addScaledVector(_to, 0.36);
+      l.color.setHex(0xcfe6ee);
+      l.angle = 1.0;
+      l.intensity = this.n.caughtLight * Math.min(1, this.caughtT / (calm ? 0.4 : 0.07)) * (calm ? 0.6 : 0.85 + 0.15 * Math.sin(this.t * 37));
+    } else {
+      const def = this.lightDefTorch;
+      if (near !== this.torchOf) {
+        this.torchK = Math.max(0, this.torchK - dt / 0.25);
+        if (this.torchK <= 0) this.torchOf = near;
+      } else this.torchK = Math.min(1, this.torchK + dt / 0.4);
+      const g = this.guards.get(this.torchOf);
+      const w = this.ctx.stealth.watcher(this.torchOf);
+      if (g && w) {
+        const c = Math.cos(g.model.rotation.y);
+        const n = Math.sin(g.model.rotation.y);
+        l.position.set(w.pos.x + c * TORCH_HAND[0] + n * TORCH_HAND[2], w.pos.y + TORCH_HAND[1], w.pos.z - n * TORCH_HAND[0] + c * TORCH_HAND[2]).addScaledVector(g.aim, 0.1);
+        l.target.position.copy(l.position).addScaledVector(g.aim, 4);
+        l.color.set(def.color);
+        l.angle = def.angle;
+        l.intensity = def.intensity * this.torchK;
+      } else l.intensity = 0;
+    }
+    l.target.updateMatrixWorld();
+  }
+
+  /** Caught, and back at a checkpoint without a reload (StealthSystem): the beat's pieces put back, the world as she left it. */
+  respawn(ctx: GameContext): void {
+    this.caught = null;
+    this.caughtT = -1;
+    ctx.hud.setCaptionLow(false);
+    this.hushHud(false, 'caught');
+    ctx.audio.uncaption('sfx.stealth.spotted');
+    for (let i = 0; i < 4 && i < this.beds.length; i++) this.beds[i].setVolume(this.soundAt(HISS[i]).volume ?? 1, 0.1);
+    for (const [, g] of this.guards) {
+      g.snap = 0;
+      g.takes.play(GUARD_IDLE, 0);
+    }
+    this.torchOf = '';
+    this.torchK = 0;
+    this.haunts?.respawn();
   }
 
   beforeRender(ctx: GameContext): void {
@@ -937,6 +1467,9 @@ export default class DepotNine extends BaseScene {
     this.callScreen.texture.dispose();
     this.phone.dispose();
     for (const [, g] of this.guards) g.takes.dispose();
+    this.extraTakes.dispose();
+    this.haunts = null;
+    ctx.renderer.setVignetteShare?.('2_6:hide', 0);
     this.eaterMixer?.stopAllAction();
     this.eaterMixer = null;
     this.ringCaption?.();
@@ -949,11 +1482,17 @@ export default class DepotNine extends BaseScene {
 
 /** The tuning keys read once at load (scenes.json 2_6 `tuning`) and their fallbacks. */
 const TUNING: [string, number][] = [
-  ['badgeAt', 0.7], ['doorOpenAt', 1.5], ['fadeInAt', 1.9], ['openingFade', 2.2], ['shutAt', 4.4], ['shutSeconds', 1.2],
-  ['doorOpenDeg', 78], ['ledGreenFor', 3.0], ['seeRange', 15], ['seeDeg', 24], ['whisperDelay', 0.6],
+  ['badgeAt', 0.7], ['doorOpenAt', 1.5], ['fadeInAt', 1.9], ['openingFade', 1.0], ['shutAt', 5.0], ['shutSeconds', 1.2],
+  ['doorOpenDeg', 78], ['ledGreenFor', 4.2], ['seeRange', 15], ['seeDeg', 24], ['whisperDelay', 0.6],
   ['screenGain', 0.6], ['screenPulse', 0.22], ['screenPulsePeriod', 3.4], ['yardShut', 0.15],
   ['officeDoorDeg', 92], ['officeDoorSeconds', 1.3], ['lockerDeg', 105], ['lockerSeconds', 0.8], ['noteHold', 5.0], ['noteAway', 2.5],
   ['photoRaise', 1.0], ['manifestRead', 3.4], ['photoLook', -38], ['photoLookRate', 3.0],
   ['ringAfter', 4.0], ['ringRestoreAfter', 2.5], ['ringCaptionEvery', 6.4], ['phoneNear', 5.0],
-  ['silenceBeat', 2.0], ['eaterFace', 2.05], ['endBlack', 1.5], ['torchOpacity', 0.07], ['phoneScale', 1.15],
+  ['silenceBeat', 2.0], ['eaterFace', 2.05], ['endBlack', 1.5], ['torchOpacity', 0.5], ['torchLightRange', 13], ['guardScreen', 0.9],
+  ['badgeHold', 2.0], ['badgeAside', 0.1], ['badgePitch', -9], ['entryTurnRate', 2.6], ['teachGate', 6], ['teachHide', 2.4],
+  ['drapeSeconds', 0.4], ['heartRange', 6.5], ['heartVolume', 0.6],
+  ['caughtRows', 1.6], ['caughtRoar', 2.2], ['caughtLight', 9],
+  ['hauntAway', 0.6], ['hauntRange', 9], ['storeWest', 10.8], ['storeEast', 25.2],
+  ['pickupLook', 1.0], ['pickupLookRate', 5], ['silenceSeen', 0.7],
+  ['eaterFaceUp', 0.12], ['eaterStoop', 78], ['eaterFov', 46], ['eaterTeeth', 260], ['eaterStoopFrom', 0.25], ['eaterStoopTo', 0.95], ['eaterHeadBack', 0.6], ['eaterSplitAt', 1.15], ['eaterSplitFrom', 0.1], ['eaterLight', 6], ['phoneScale', 1.15],
 ];

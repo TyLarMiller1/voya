@@ -11817,20 +11817,22 @@ async function suitOverlay(browser) {
 /**
  * 2.6 Depot Nine (src/scenes/depotNine.ts): the opening (Peter's badge on the reader, the door
  * shut behind her, the watch armed, checkpoint 2_6_entry); her whisper on first sight of the
- * rows (their screens one synced static); a guard spots her running in the light and the depot
- * restores at the checkpoint (no second opening); crouched in the dark in a guard's torch she is
- * never suspected; the dampener walks her past a scanner gate; Peter's locker and his note; the
+ * rows (their screens one synced static); a guard spots her running in the light: the caught beat,
+ * and she is back at the checkpoint with no reload in a few seconds (stealth:restart); crouched and
+ * still among the hanging suits a guard's torch on her finds nothing, moving there it does; the
+ * dampener walks her through the first gate, which cannot be walked round, and is the alarm without it;
+ * every haunt among the rows moves only out of her sight (four of the eight forced); Peter's locker and his note; the
  * office door, the manifests photographed (three pages on the plate, the objective moves on);
  * Peter's ringtone from the bay; the pickup silences every suit; the eater unfolds behind her
  * (the jump: the sting once); black, then the next scene. Budgets from where she stands, no errors.
- * Fix round: the dampener hint as the door shuts; the whisper's flag saved with the entry
+ * Fix round: the dampener hint at the first gate; the whisper's flag saved with the entry
  * checkpoint, so the restore never replays it; INCOMING / LEAH on the phone panel near the ringing
  * phone, down at the pickup; picked up crouched with her back to the bay's east wall, the eater
  * stands in clear floor (never in the wall) and in view.
  */
 async function depotNine(browser) {
   const page = await newPage(browser, 'depot-nine');
-  await page.goto(`${BASE}?debug=1&autostart=1&scene=2_6`);
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=2_6&haunts=2_6_facing,2_6_gone,2_6_sync,2_6_follow`);
   const opened = await until(page, () => { const g = window.__game; return g?.scenes.current?.id === '2_6' && g.state === 'playing'; });
   // captions come and go: keep every one seen
   await page.evaluate(() => {
@@ -11847,7 +11849,6 @@ async function depotNine(browser) {
         const s = g.save.load();
         const sc = g.scenes.current;
         return { watch: g.flags.get('2_6_watch'), active: g.stealth.active, save: s ? `${s.scene}:${s.checkpoint ?? ''}` : null, obj: g.objectives.current, has: g.stealth.hasDampener, suit: g.suit.isOn,
-          hint: g.flags.get('hint_dampener') === true, hintText: document.querySelector('#hint, .hint')?.textContent ?? '', key: g.settings.binding('suit'),
           screens: !!sc.screens && sc.screens.visible && sc.screens.material.userData.staticGain > 0, stripped: sc.stripped };
       })
     : null;
@@ -11857,7 +11858,6 @@ async function depotNine(browser) {
   check('2.6 opening: the badge on the reader, the door shut behind her; the watch armed, the dampener hers (suit off), "Reach the shipping office", checkpoint 2_6_entry saved',
     inside && !!entry && entry.watch === true && entry.active && entry.save === '2_6:2_6_entry' && entry.obj === '2_6_office' && entry.has && !entry.suit && entry.screens
       && c0.includes('[A beep. The lock clicks]') && c0.includes('[The door shuts behind her]'), JSON.stringify({ entry, c0 }));
-  check('2.6 opening: the dampener taught once as the door shuts (hint "dampener" with its bound key)', !!entry && entry.hint, JSON.stringify(entry));
   // first sight of the rows (she faces them from the door): the whisper
   const whisper = inside && (await until(page, () => window.__game.flags.get('2_6_sync_heard') === true && window.__game.dialogue.currentLine === '2_6_010_leah', null, WAIT));
   const whisperSaved = whisper && (await page.evaluate(() => { const s = window.__game.save.load(); return s?.checkpoint === '2_6_entry' && s.flags?.['2_6_sync_heard'] === true; }));
@@ -11874,15 +11874,18 @@ async function depotNine(browser) {
     await page.evaluate(() => {
       const g = window.__game;
       window.__enters = 0;
+      window.__restarts = 0;
+      window.__spotT = window.__backT = -1;
       g.events.on('scene:enter', () => window.__enters++);
-      // the whisper heard again after the restore (counted from the restore's entry on)
+      g.events.on('stealth:spotted', () => { window.__spotT = g.scenes.current.t; });
+      // the whisper heard again after the restart (counted from it on)
       window.__whispers = 0;
-      g.events.on('scene:enter', () => { window.__whispers = 0; });
+      g.events.on('stealth:restart', () => { window.__restarts++; window.__backT = g.scenes.current.t; window.__whispers = 0; });
       g.events.on('dialogue:line', ({ id }) => { if (id === '2_6_010_leah') window.__whispers++; });
       g.stealth.hold('guard_rows', { at: [25.85, 0, -14], yaw: 180 });
       g.stealth.hold('guard_north', { at: [8, 0, -24.3], yaw: 90 });
       g.stealth.hold('guard_south', { at: [18.5, 0, -2.2], yaw: 90 });
-      g.player.teleport([26, 0, -2.2], 90);
+      g.player.teleport([23.4, 0, -2.2], 90);
     });
     await frames(page, 4);
     await page.keyboard.down('ShiftLeft');
@@ -11893,78 +11896,136 @@ async function depotNine(browser) {
     await page.keyboard.up('KeyW');
     await page.keyboard.up('ShiftLeft');
   }
-  const back = spotted && (await until(page, () => { const g = window.__game; return window.__enters >= 1 && g.scenes.current?.id === '2_6' && g.state === 'playing' && !g.stealth.spotted && g.fade.level < 0.05; }, null, WAIT));
+  const back = spotted && (await until(page, () => { const g = window.__game; return window.__restarts >= 1 && g.scenes.current?.id === '2_6' && g.state === 'playing' && !g.stealth.spotted && g.fade.level < 0.05; }, null, WAIT));
   const restored = back
-    ? await page.evaluate(() => { const g = window.__game; const p = g.player.position; return { at: [+p.x.toFixed(2), +p.z.toFixed(2)], in: g.flags.get('2_6_in'), watch: g.flags.get('2_6_watch'), entry: g.scenes.entry?.checkpoint, enters: window.__enters }; })
+    ? await page.evaluate(() => { const g = window.__game; const p = g.player.position; return { at: [+p.x.toFixed(2), +p.z.toFixed(2)], in: g.flags.get('2_6_in'), watch: g.flags.get('2_6_watch'), checkpoint: g.save.load()?.checkpoint, enters: window.__enters, seconds: +(window.__backT - window.__spotT).toFixed(2), fov: g.player.camera.fov, base: g.settings.get('fov') }; })
     : null;
   const restoredRows = back ? await page.evaluate(() => ({ flag: window.__game.flags.get('2_6_sync_heard'), saw: window.__game.scenes.current.sawRows })) : null;
-  check('2.6: running at a guard through the light: spotted, the depot restores at checkpoint 2_6_entry by the door (no second opening, the watch on)',
-    spotted && back && !!restored && restored.in === true && restored.watch === true && restored.entry === '2_6_entry' && Math.hypot(restored.at[0] + 0.05, restored.at[1] + 1.5) < 0.8, JSON.stringify(restored));
+  check('2.6: running at a guard through the light: spotted, back at checkpoint 2_6_entry by the door within 3 s, no reload (no second opening, the watch on)',
+    spotted && back && !!restored && restored.in === true && restored.watch === true && restored.checkpoint === '2_6_entry' && restored.enters === 0 && restored.seconds > 0.8 && restored.seconds < 3 && Math.hypot(restored.at[0] + 0.05, restored.at[1] + 1.5) < 0.8, JSON.stringify(restored));
 
-  // crouched still in the dark in the north guard's view and torch: never suspected
-  if (back) {
-    await page.evaluate(() => {
-      const g = window.__game;
-      g.settings.set('crouchMode', 'toggle');
-      g.stealth.hold('guard_rows', { at: [25.85, 0, -14], yaw: 180 });
-      g.stealth.hold('guard_south', { at: [28, 0, -2], yaw: 90 });
-      g.stealth.hold('guard_north', { at: [8, 0, -24.3], yaw: 90 });
-      g.player.teleport([11.6, 0, -24.3], 90);
-    });
-    await frames(page, 3);
-    await page.keyboard.press('KeyC');
-  }
-  const dark = back
+  // in the gap in rack_c1, crouched and still, the south guard 2.4 m off with its torch on her: nothing;
+  // then she moves about in there: it knows
+  const hideTest = back
     ? await page.evaluate(async () => {
         const g = window.__game;
+        const st = g.stealth;
         const fr = (n) => new Promise((r) => { let k = 0; const f = () => (++k >= n ? r() : requestAnimationFrame(f)); requestAnimationFrame(f); });
-        const w = g.stealth.watcher('guard_north');
-        let seen = 0;
+        // set up with nobody near, so nothing of it counts
+        st.hold('guard_rows', { at: [25.85, 0, -14], yaw: 180 });
+        st.hold('guard_north', { at: [28.65, 0, -10], yaw: 0 });
+        st.hold('guard_south', { at: [25, 0, -2], yaw: 90 });
+        const [hx, , hz] = g.scenes.current.mark('hide_c').pos;
+        g.player.teleport([hx, 0, hz], 90);
+        g.player.state.crouched = true;
+        for (let i = 0; i < 300 && !st.hide.hidden; i++) await fr(1);
+        const hidden = st.hide.hidden;
+        const w = st.watcher('guard_south');
+        st.hold('guard_south', { at: [hx - 2.4, 0, hz], yaw: 90 });
         let top = 0;
-        for (let i = 0; i < 240; i++) {
-          await fr(1);
-          if (w.inView) seen++;
-          top = Math.max(top, w.meter);
-        }
-        return { crouched: g.player.state.crouched, seen, top: +top.toFixed(3), final: +w.meter.toFixed(3), state: w.state, spotted: g.stealth.spotted };
+        for (let i = 0; i < 160; i++) { await fr(1); top = Math.max(top, w.meter); }
+        const still = { hidden, top, d: +w.distance.toFixed(2), state: w.state, drawn: g.scenes.current.nookK };
+        window.__nook = still;
+        return still;
       })
     : null;
-  // (the first frames after the teleport she is still standing in its torch: the meter may tick, then drains)
-  check('2.6: crouched still in the dark in the north guard\'s view, it never builds suspicion', !!dark && dark.crouched && dark.seen > 150 && dark.top < 0.2 && dark.final < 0.05 && dark.state === 'unaware' && !dark.spotted, JSON.stringify(dark));
-  if (back) await page.keyboard.press('KeyC');
-  // the rows seen again after the restore, from the door and the north aisle: no second whisper
+  if (back) await shot(page, 'depot-hidden.png');
+  check('2.6: crouched and still among the hanging suits (hide_c), a guard 2.4 m off with its torch on her finds nothing: the meter never moves; the two suits drawn across',
+    !!hideTest && hideTest.hidden && hideTest.top === 0 && hideTest.state === 'unaware' && hideTest.d < 2.8 && hideTest.drawn > 0.9, JSON.stringify(hideTest));
+  const moved = back
+    ? await page.evaluate(async () => {
+        const g = window.__game;
+        g.player.state.crouched = false;
+        const w = g.stealth.watcher('guard_south');
+        const t0 = g.scenes.current.t;
+        while (w.state === 'unaware' && g.scenes.current.t - t0 < 6) await new Promise((r) => requestAnimationFrame(r));
+        const out = { state: w.state, hidden: g.stealth.hide.hidden, t: +(g.scenes.current.t - t0).toFixed(2) };
+        g.stealth.hold('guard_south', { at: [25, 0, -2], yaw: 90 });
+        g.player.teleport([12.0, 0, -9.75], 0);
+        return out;
+      })
+    : null;
+  check('2.6: standing up in there in front of it, she is seen', !!moved && moved.state !== 'unaware' && !moved.hidden, JSON.stringify(moved));
+  // the rows seen again after the restart: no second whisper
   const noWhisper = back ? { ...restoredRows, heard: await page.evaluate(() => window.__whispers) } : null;
   check('2.6: restored at 2_6_entry, "They\'re all in sync." is not played again', !!noWhisper && noWhisper.heard === 0 && noWhisper.flag === true && noWhisper.saw === true, JSON.stringify(noWhisper));
 
-  // the dampener past scanner_a: in its field, it reads nothing
+  // the first gate: shut to her any other way; on the dampener she walks through it, without it it is the alarm
+  let gate = null;
   if (back) {
-    // on before she steps into the field: a slow runner's first frames there (big dt) filled the
-    // meter a little before the press landed, which is the check's set-up, not the dampener
+    await until(page, () => window.__game.stealth.watcher('guard_south').state === 'unaware' && !window.__game.stealth.spotted && window.__game.fade.level < 0.05, null, WAIT);
+    await page.evaluate(() => {
+      const g = window.__game;
+      window.__gateTop = 0;
+      g.stealth.hold('guard_south', { at: [25, 0, -2], yaw: 90 });
+      g.player.teleport([11.0, 0, -2.15], -90);
+    });
+    await frames(page, 6);
+    const hint = await page.evaluate(() => window.__game.flags.get('hint_dampener') === true);
     await page.keyboard.press('KeyQ');
+    const on = await until(page, () => window.__game.stealth.dampenerOn);
+    await page.evaluate(() => {
+      const w = window.__game.stealth.watcher('scan_a');
+      const f = () => { window.__gateTop = Math.max(window.__gateTop, w.meter); if (!window.__gateDone) requestAnimationFrame(f); };
+      f();
+    });
+    await page.keyboard.down('KeyW');
+    const through = await until(page, () => window.__game.player.position.x > 16.6, null, WAIT);
+    await page.keyboard.up('KeyW');
+    await shot(page, 'depot-gate.png');
+    const saved = await until(page, () => window.__game.save.load()?.checkpoint === '2_6_hall', null, WAIT);
+    const r = await page.evaluate(() => { window.__gateDone = true; const g = window.__game; return { top: window.__gateTop, on: g.stealth.dampenerOn, suit: g.suit.isOn, spotted: g.stealth.spotted }; });
+    await page.keyboard.press('KeyQ');
+    // back through it with the box off: the alarm, and she is at the hall checkpoint
+    await page.evaluate(() => { const g = window.__game; g.stealth.setDampener(false); window.__restarts = 0; g.player.teleport([17.0, 0, -2.15], 90); });
+    await page.keyboard.down('KeyW');
+    const alarm = await until(page, () => window.__game.stealth.spotted === 'scan_a' || window.__restarts > 0, null, WAIT);
+    await page.keyboard.up('KeyW');
+    const again = alarm && (await until(page, () => window.__restarts > 0 && !window.__game.stealth.spotted && window.__game.fade.level < 0.05, null, WAIT));
+    const at = again ? await page.evaluate(() => window.__game.player.position.toArray().map((v) => +v.toFixed(2))) : null;
+    gate = { hint, on, through, saved, ...r, alarm, at };
   }
-  const damp = back && (await until(page, () => window.__game.stealth.dampenerOn));
-  if (damp) {
-    await page.evaluate(() => window.__game.player.teleport([8.45, 0, -5.4], 0));
-    await frames(page, 4);
-  }
-  const gate = damp
+  check('2.6: the dampener taught at the first gate; on, she walks through scanner_a and it reads nothing, checkpoint 2_6_hall past it; off, it is the alarm and she is back at the hall checkpoint',
+    !!gate && gate.hint && gate.on && gate.through && gate.saved && gate.top === 0 && !gate.suit && !gate.spotted && gate.alarm && !!gate.at && Math.hypot(gate.at[0] - 17.15, gate.at[2] + 6.9) < 0.6, JSON.stringify(gate));
+
+  // the haunts among the rows: a walk through them looking about; nothing of them ever changes between
+  // two drawn frames that both have it in the picture
+  const rows = back
     ? await page.evaluate(async () => {
         const g = window.__game;
-        const fr = (n) => new Promise((r) => { let k = 0; const f = () => (++k >= n ? r() : requestAnimationFrame(f)); requestAnimationFrame(f); });
-        const sc = g.stealth.watcher('scan_a');
-        let top = 0;
-        let dampened = 0;
-        for (let i = 0; i < 120; i++) {
-          await fr(1);
-          top = Math.max(top, sc.meter);
-          if (sc.dampened) dampened++;
+        const sc = g.scenes.current;
+        const h = sc.haunts;
+        for (const id of ['guard_rows', 'guard_north', 'guard_south']) g.stealth.hold(id, { at: [36, 0, -24], yaw: 0 });
+        const cam = g.player.camera;
+        const v = g.player.position.clone();
+        const inShot = (x, z) => { let n = 0; for (const y of [0.3, 1.2, 2.0]) { v.set(x, y, z).project(cam); if (Math.abs(v.x) < 1 && Math.abs(v.y) < 1 && v.z < 1) n++; } return n > 0; };
+        const snap = () => sc.rails.suits.map((s) => [s.x, s.z, s.yaw, s.hands >= 0, s.legs >= 0].join()).concat(sc.extra.visible ? `b${sc.extra.position.x.toFixed(2)},${sc.extra.position.z.toFixed(2)}` : 'b-');
+        const at = () => sc.rails.suits.map((s) => [s.x, s.z]).concat([[sc.extra.position.x, sc.extra.position.z]]);
+        const bad = [];
+        let moves = 0;
+        const step = (n) => new Promise((r) => { let k = 0; const f = () => {
+          const b = snap(); const p0 = at(); cam.updateMatrixWorld(); const was = p0.map(([x, z]) => inShot(x, z));
+          requestAnimationFrame(() => { const a = snap(); const p1 = at(); cam.updateMatrixWorld(); for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) { moves++; if (was[i] && inShot(p1[i][0], p1[i][1])) bad.push([i, b[i], a[i]]); } if (++k >= n) r(); else f(); }); }; f(); });
+        // from the south walkway up aisle 2, across, down aisle 5, looking about
+        const way = [[8.45, -2.6], [8.45, -9.75], [11.35, -16.2], [17.15, -16.2], [17.15, -9.75], [17.15, -4]];
+        for (let k = 0; k + 1 < way.length; k++) {
+          const [ax, az] = way[k];
+          const [bx, bz] = way[k + 1];
+          const len = Math.hypot(bx - ax, bz - az);
+          const n = Math.ceil(len / 0.14);
+          const yaw = (Math.atan2(-(bx - ax), -(bz - az)) * 180) / Math.PI;
+          for (let i = 0; i < n; i++) {
+            g.player.position.set(ax + ((bx - ax) * i) / n, 0, az + ((bz - az) * i) / n);
+            g.player.yaw = ((yaw + 150 * Math.sin((k * 40 + i) * 0.11)) * Math.PI) / 180;
+            await step(1);
+          }
         }
-        return { top, dampened, d: +sc.distance.toFixed(2), suit: g.suit.isOn };
+        return { on: [...h.on], bad: bad.slice(0, 4), badN: bad.length, moves, tally: g.haunts.tally(), facing: h.facing, hands: h.handsN, legs: h.legsMoves, odd: h.oddAt };
       })
     : null;
-  if (damp) await shot(page, 'depot-gate.png');
-  if (damp) await page.keyboard.press('KeyQ');
-  check('2.6: the dampener on (Q), scanner_a reads nothing with her in its field', damp && !!gate && gate.top === 0 && gate.dampened === 120 && gate.d < 3.2 && !gate.suit, JSON.stringify(gate));
+  check('2.6 haunts: walking the rows looking about, suits turn, the missing one stands somewhere else, a figure comes after her, the odd screen goes ahead of her, and none of it ever changes from one drawn frame to the next in the picture',
+    !!rows && rows.on.length === 4 && rows.badN === 0 && rows.moves > 10 && rows.facing && rows.odd >= 0, JSON.stringify(rows));
+  if (back) await page.evaluate(() => { const g = window.__game; g.player.teleport([17.15, 0, -9.75], 0); });
 
   // Peter's locker: Open, then Read his note
   let locker = null;
@@ -12056,27 +12117,28 @@ async function depotNine(browser) {
     });
     const shown = await until(page, () => window.__game.scenes.current.eaterShown === true && window.__game.scares.isRunning('2_6_eater_unfold'), null, WAIT);
     const hit = shown && (await until(page, () => window.__stings >= 1, null, WAIT));
-    // the frame before the cut: its take has stood it up to its full height
-    await until(page, () => (window.__game.scenes.current.eaterUnfold?.time ?? 0) >= 1.15 || window.__game.fade.level > 0.5, null, WAIT);
+    // its face in hers: the seam split as wide as it goes
+    await until(page, () => window.__game.scenes.current.eaterT >= 1.45 || window.__game.fade.level > 0.5, null, WAIT);
     const eaterFrame = await page.evaluate(() => { const g = window.__game; const sc = g.scenes.current; const e = sc.eater; let culled = 0; let head = null; e.traverse((o) => { if (o.isMesh && o.frustumCulled) culled++; if (o.isBone && o.name === 'head') head = o; }); const v = head.getWorldPosition(e.position.clone()).project(g.activeCamera);
       // clear floor: a floor under it, nothing solid between her and it or within 0.3 m round it
       const col = sc.collision; const pp = g.player.position; const o = pp.clone(); o.y += 1.0; const d = e.position.clone().sub(pp); d.y = 0; const dist = d.length(); d.normalize();
       let ringHit = 0; for (let k = 0; k < 8; k++) { const a = (k / 8) * Math.PI * 2; const c = e.position.clone(); c.y += 1.0; const dd = new e.position.constructor(Math.sin(a), 0, Math.cos(a)); if (col.raycast(c, dd, 0.3) !== null) ringHit++; }
       const clear = { ground: col.groundAt(e.position.x, e.position.z, pp.y, 0.35) !== null, between: col.raycast(o, d, dist) === null, ringHit, dist: +dist.toFixed(2) };
-      return { clear, culled, headInView: Math.abs(v.x) < 1 && Math.abs(v.y) < 1 && v.z < 1, t: sc.eaterUnfold?.time, vis: e?.visible, at: e?.position.toArray(), parent: !!e?.parent, yaw: g.player.yaw, pitch: g.player.pitch, pos: g.player.position.toArray(), fade: g.fade.level }; });
+      const face = sc.eaterFaceAt(e.position.clone()); const faceAt = +face.distanceTo(g.activeCamera.getWorldPosition(e.position.clone())).toFixed(2); const f = face.project(g.activeCamera);
+      return { clear, culled, faceAt, face: [+f.x.toFixed(2), +f.y.toFixed(2)], fov: +g.activeCamera.fov.toFixed(1), headInView: Math.abs(v.x) < 1 && Math.abs(v.y) < 1 && v.z < 1, t: sc.eaterUnfold?.time, vis: e?.visible, at: e?.position.toArray(), parent: !!e?.parent, yaw: g.player.yaw, pitch: g.player.pitch, pos: g.player.position.toArray(), fade: g.fade.level }; });
     await shot(page, 'depot-eater.png');
     const next = await until(page, () => window.__game.scenes.current?.id !== '2_6' && !window.__game.scenes.isLoading, null, WAIT * 2);
     const after = await page.evaluate(() => ({ id: window.__game.scenes.current?.id, stings: window.__stings, played: window.__game.flags.get('scare.2_6_eater_unfold') }));
     end = { near, bayBudget, panel, panelName, crouched, pp, ppAt, quiet, silence, shown, hit, eaterFrame, next, after };
   }
   const c2 = await caps();
-  check("2.6 ending: Peter's ringtone from the bay (\"Follow the ringing\", then \"Pick up the phone\"); the pickup stops it and silences every suit (screens dark, the watch off, the guards gone); the eater unfolds behind her with the sting once; black, then the next scene",
+  check("2.6 ending: Peter's ringtone from the bay (\"Follow the ringing\", then \"Pick up the phone\"); the pickup stops it and silences every suit (screens dark, the watch off, the guards gone); the eater unfolds behind her and its face fills the middle of the picture (within 0.62 m of her eye), the sting once; black, then the next scene",
     ring && !!end && end.near && end.pp && end.quiet && end.silence.screens === false && end.silence.watch === false && !end.silence.active && end.silence.guards.every((v) => v === false) && !end.silence.ringing
-      && end.shown && end.hit && end.eaterFrame.vis === true && end.eaterFrame.culled === 0 && end.eaterFrame.headInView && end.eaterFrame.fade < 0.5 && end.next && end.after.stings === 1 && end.bayBudget.calls < 150 && end.bayBudget.tris < 50000
+      && end.shown && end.hit && end.eaterFrame.vis === true && end.eaterFrame.culled === 0 && end.eaterFrame.faceAt < 0.62 && Math.abs(end.eaterFrame.face[0]) < 0.25 && Math.abs(end.eaterFrame.face[1]) < 0.35 && end.eaterFrame.fade < 0.5 && end.next && end.after.stings === 1 && end.bayBudget.calls < 150 && end.bayBudget.tris < 50000
       && c2.includes("[A phone rings. Peter's ringtone]") && c2.includes("[Every suit's static cuts out]"), JSON.stringify({ end, c2 }));
   check('2.6: near the ringing phone the panel reads INCOMING LEAH; it goes down at the pickup', !!end && end.panel && end.panelName === 'LEAH' && end.silence.panel === null, JSON.stringify(end && { panel: end.panel, panelName: end.panelName, after: end.silence.panel }));
   check("2.6: picked up crouched with her back to the bay's east wall, the eater stands in clear floor (a floor under it, nothing between, no wall within 0.3 m of its body) and in view",
-    !!end && end.shown && end.eaterFrame.clear.ground && end.eaterFrame.clear.between && end.eaterFrame.clear.ringHit === 0 && end.eaterFrame.at[0] < 37.6 && end.eaterFrame.headInView, JSON.stringify(end && end.eaterFrame));
+    !!end && end.shown && end.eaterFrame.clear.ground && end.eaterFrame.clear.between && end.eaterFrame.clear.ringHit === 0 && end.eaterFrame.at[0] < 37.6 && Math.abs(end.eaterFrame.face[0]) < 0.25, JSON.stringify(end && end.eaterFrame));
   await page.evaluate(() => clearInterval(window.__capPoll));
   check('no console errors (2.6)', page.errors.length === 0, page.errors.join('\n'));
   await page.close();

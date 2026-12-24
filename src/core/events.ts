@@ -73,6 +73,8 @@ export interface GameEvents {
   'stealth:state': { id: string; state: 'unaware' | 'suspicious' | 'alerted' };
   /** Leah has been seen (a watcher alerted): the fade and the restart follow. */
   'stealth:spotted': { id: string };
+  /** She is back at the checkpoint's spawn after being caught, in a scene that restarts in place (GameScene.respawn). */
+  'stealth:restart': { spawn: string };
   /** The dampener switched on or off (`empty`: it ran flat and died; `refused`: too flat to switch on). */
   'dampener:power': { on: boolean; empty: boolean; refused: boolean };
   /** The dampener's charge fell under its `low` share while in use. */

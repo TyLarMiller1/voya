@@ -14,12 +14,12 @@
     "Name": "2_6",
     "Scene": "2_6",
     "Flag": "2_5_has_dampener",
-    "ChargeSeconds": 25,
-    "RechargeRate": 0.15,
-    "Low": 0.25,
-    "MinOn": 0.15,
+    "ChargeSeconds": 9,
+    "RechargeRate": 0.22,
+    "Low": 0.3,
+    "MinOn": 0.3,
     "Start": 1,
-    "Note": "Okoye's dampener: 25 s of use, back at 0.15 s a second off; enough for two gates and a tight pass, not the whole hall"
+    "Note": "Okoye's dampener: 9 s of use, back at 0.22 s a second off (flat, 12 s before it will switch on again): enough for one gate and a mistake, never for the hall"
   },
   {
     "Name": "2_7",

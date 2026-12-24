@@ -62,6 +62,19 @@ struct DISTORTEDLIGHTDATA_API FDLScenesTvBattery
 };
 
 USTRUCT(BlueprintType)
+struct DISTORTEDLIGHTDATA_API FDLStealthWatchersLooksItem
+{
+	GENERATED_BODY()
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "DistortedLight")
+	float Point = 0.f;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "DistortedLight")
+	float Yaw = 0.f;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "DistortedLight")
+	float Seconds = 0.f;
+};
+
+USTRUCT(BlueprintType)
 struct DISTORTEDLIGHTDATA_API FDLTuningLayersItem
 {
 	GENERATED_BODY()
@@ -812,6 +825,12 @@ struct DISTORTEDLIGHTDATA_API FDLHauntPoolsRow : public FTableRowBase
 {
 	GENERATED_BODY()
 
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "DistortedLight")
+	FString Scene;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "DistortedLight")
+	float Draw = 0.f;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "DistortedLight")
+	FString Note;
 };
 
 /** DT_Haunts: see docs/UNREAL_HANDOFF.md ("Content data -> DataTables"). */
@@ -1360,6 +1379,26 @@ struct DISTORTEDLIGHTDATA_API FDLSpawnsRow : public FTableRowBase
 	float CapsuleRadiusCm = 0.f;
 };
 
+/** DT_StealthHides: see docs/UNREAL_HANDOFF.md ("Content data -> DataTables"). */
+USTRUCT(BlueprintType)
+struct DISTORTEDLIGHTDATA_API FDLStealthHidesRow : public FTableRowBase
+{
+	GENERATED_BODY()
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "DistortedLight")
+	FString Scene;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "DistortedLight")
+	FString Hide;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "DistortedLight")
+	FString Mark;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "DistortedLight")
+	FVector Location = FVector::ZeroVector;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "DistortedLight")
+	FVector2D HalfExtentCm = FVector2D::ZeroVector;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "DistortedLight")
+	FString Note;
+};
+
 /** DT_StealthWatchers: see docs/UNREAL_HANDOFF.md ("Content data -> DataTables"). */
 USTRUCT(BlueprintType)
 struct DISTORTEDLIGHTDATA_API FDLStealthWatchersRow : public FTableRowBase
@@ -1380,6 +1419,8 @@ struct DISTORTEDLIGHTDATA_API FDLStealthWatchersRow : public FTableRowBase
 	float SpeedCms = 0.f;
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "DistortedLight")
 	float Pause = 0.f;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "DistortedLight")
+	TArray<FDLStealthWatchersLooksItem> Looks;
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "DistortedLight")
 	FString Mark;
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "DistortedLight")

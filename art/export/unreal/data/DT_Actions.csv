@@ -161,6 +161,10 @@ p1__p1_barricade__Actions__1,DT_Interactables,p1__p1_barricade,Actions,1,emit,,,
 2_5b__2_5b_take__Actions__1,DT_Interactables,2_5b__2_5b_take,Actions,1,emit,,,False,False,0,2_5b.taken,,,,-1,-1,,False,False
 2_6__2_6_office__Actions__0,DT_Triggers,2_6__2_6_office,Actions,0,objective,2_6_manifests,,False,False,0,,,,,-1,-1,,False,False
 2_6__2_6_office__Actions__1,DT_Triggers,2_6__2_6_office,Actions,1,checkpoint,2_6_office,,False,False,0,,,,office,-1,-1,,False,False
+2_6__2_6_hall_s__Actions__0,DT_Triggers,2_6__2_6_hall_s,Actions,0,flag,,2_6_hall,False,True,0,,,,,-1,-1,,False,False
+2_6__2_6_hall_s__Actions__1,DT_Triggers,2_6__2_6_hall_s,Actions,1,checkpoint,2_6_hall,,False,False,0,,,,hall_s,-1,-1,,False,False
+2_6__2_6_hall_n__Actions__0,DT_Triggers,2_6__2_6_hall_n,Actions,0,flag,,2_6_hall,False,True,0,,,,,-1,-1,,False,False
+2_6__2_6_hall_n__Actions__1,DT_Triggers,2_6__2_6_hall_n,Actions,1,checkpoint,2_6_hall,,False,False,0,,,,hall_n,-1,-1,,False,False
 2_6__2_6_office_door__Actions__0,DT_Interactables,2_6__2_6_office_door,Actions,0,flag,,2_6_office_open,False,True,0,,,,,-1,-1,,False,False
 2_6__2_6_office_door__Actions__1,DT_Interactables,2_6__2_6_office_door,Actions,1,emit,,,False,False,0,2_6.office_door,,,,-1,-1,,False,False
 2_6__2_6_manifests__Actions__0,DT_Interactables,2_6__2_6_manifests,Actions,0,flag,,2_6_photo,False,True,0,,,,,-1,-1,,False,False

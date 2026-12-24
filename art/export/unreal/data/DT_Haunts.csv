@@ -2,3 +2,11 @@ Name,Scene,Pool,Flag,Scare,Note
 1_3_alley_man,1_3,,1_3_saw_figure,,"the still figure under the caged bulb off Harlow, looked at"
 2_1_her_face,2_1,,,2_1_rep_face,her own face on the Rep's white screen for a frame
 2_2_his_last_frame,2_2,,,2_2_frozen_frame,"the tall shape behind Peter, frozen on his screen"
+2_6_legs,2_6,2_6_rows,,,"under one of the empty suits on rack_b1, two bare legs; looked away from, they stand under the next one, nearer"
+2_6_hands,2_6,2_6_rows,,,a hand in one of the sleeves on rack_e1; then in more of them
+2_6_facing,2_6,2_6_rows,,,every suit on rack_e3 has turned to face her
+2_6_gone,2_6,2_6_rows,,,rack_b3 is a suit short; it is standing in the aisle
+2_6_sync,2_6,2_6_rows,,,"one screen in the hall out of time with the rest, always on the rail she comes to next"
+2_6_follow,2_6,2_6_rows,,,a guard with a dead screen standing where she has just come from
+2_6_store,2_6,2_6_rows,,,somebody behind the store fence keeps level with her
+2_6_glass,2_6,2_6_rows,,,"somebody at the office glass, looking in at her"

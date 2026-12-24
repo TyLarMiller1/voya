@@ -1,0 +1,66 @@
+[
+  {
+    "Name": "2_6__hide_c",
+    "Scene": "2_6",
+    "Hide": "hide_c",
+    "Mark": "hide_c",
+    "Location": {
+      "X": 650,
+      "Y": 1280,
+      "Z": 0
+    },
+    "HalfExtentCm": {
+      "X": 55,
+      "Y": 55
+    },
+    "Note": ""
+  },
+  {
+    "Name": "2_6__hide_f",
+    "Scene": "2_6",
+    "Hide": "hide_f",
+    "Mark": "hide_f",
+    "Location": {
+      "X": 1950,
+      "Y": 2150,
+      "Z": 0
+    },
+    "HalfExtentCm": {
+      "X": 55,
+      "Y": 55
+    },
+    "Note": ""
+  },
+  {
+    "Name": "2_6__hide_g",
+    "Scene": "2_6",
+    "Hide": "hide_g",
+    "Mark": "hide_g",
+    "Location": {
+      "X": 650,
+      "Y": 2440,
+      "Z": 0
+    },
+    "HalfExtentCm": {
+      "X": 55,
+      "Y": 55
+    },
+    "Note": ""
+  },
+  {
+    "Name": "2_6__hide_h",
+    "Scene": "2_6",
+    "Hide": "hide_h",
+    "Mark": "hide_h",
+    "Location": {
+      "X": 1950,
+      "Y": 2730,
+      "Z": 0
+    },
+    "HalfExtentCm": {
+      "X": 55,
+      "Y": 55
+    },
+    "Note": ""
+  }
+]

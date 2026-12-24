@@ -9,12 +9,16 @@ import { threatGain } from '../audio/threatCurve';
 import { createPS1Material } from '../rendering/ps1Material';
 import {
   DampenerCell,
+  HideState,
   PatrolWalker,
   STEALTH_DEFAULTS,
   WatcherMind,
   dampenerLed,
+  closeUpFov,
   deltaDeg,
   fillRate,
+  hideAt,
+  inArch,
   offCentreDeg,
   stealthTuning,
   suspicionGain,
@@ -23,7 +27,9 @@ import {
   sweepOffset,
   yawToward,
   zoneLight,
+  type HideSpot,
   type MindChange,
+  type PatrolStop,
   type Sighting,
   type StealthTuning,
   type WatcherState,
@@ -83,6 +89,7 @@ const LED_MAX = 2.2;
 const STEP_EVERY = 0.72;
 /** Levels (linear volume) of the watchers' beds. */
 const RADIO_VOLUME = 0.22;
+const SCANNER_HUM_NEAR = 5.5;
 const SCANNER_HUM_VOLUME = 0.28;
 const GUARD_STATIC_VOLUME = 1;
 const DAMP_HUM_VOLUME = 0.24;
@@ -96,6 +103,14 @@ const SPOTTED_STATIC = 0.45;
 const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
 const _dir = new THREE.Vector3();
 const _her = new THREE.Vector3();
+const _from = new THREE.Vector3();
+/** A guard's half width (m) for the rays that keep its way to a noise clear of the racks. */
+const BODY_HALF = 0.42;
+/** How fast her look is thrown to what caught her (1/s, exponential), and what fills the picture then (m). */
+const CAUGHT_LOOK_RATE = 15;
+const CAUGHT_FOV_RATE = 9;
+const CAUGHT_SPAN = 1.05;
+const CAUGHT_FOV_MIN = 14;
 
 /**
  * One watcher (a guard or a scanner gate): its data row, its mind (meter and state), where it
@@ -131,6 +146,11 @@ export class Watcher {
   readonly walker: PatrolWalker | null;
   readonly eyeHeight: number;
   readonly half: number;
+  /** It saw her get into her hiding place: hiding is no use against it until it gives up. */
+  knowsHide = false;
+  /** Seconds it has stood at what it went to look at (its head and torch going round), and it is standing there. */
+  searchT = 0;
+  searching = false;
   stepLeft = STEP_EVERY;
   sweepT = 0;
   staticLoop: AudioHandle | null = null;
@@ -144,9 +164,24 @@ export class Watcher {
     speed: number,
     at: { pos: Vec3Tuple; yaw: number } | null,
   ) {
-    this.walker = points && points.length > 1 ? new PatrolWalker(points, speed, def.pause ?? 0) : null;
+    this.walker = points && points.length > 1 ? new PatrolWalker(points, speed, def.pause ?? 0, 0, stopsOf(def, points.length)) : null;
     this.eyeHeight = def.height ?? WATCHER_EYE[def.kind];
     this.half = def.cone / 2;
+    this.rest = at;
+    this.reset();
+  }
+
+  private readonly rest: { pos: Vec3Tuple; yaw: number } | null;
+
+  /** Back to where it started, unaware (the scene's entry; a restart in place). */
+  reset(): void {
+    const at = this.rest;
+    this.mind.reset();
+    this.walker?.reset();
+    this.inView = this.dampened = this.moving = this.held = this.knowsHide = this.searching = false;
+    this.rate = this.searchT = this.sweepT = 0;
+    this.distance = Infinity;
+    this.stepLeft = STEP_EVERY;
     if (this.walker) {
       this.pos.set(this.walker.x, this.walker.y, this.walker.z);
       this.yaw = this.restYaw = this.walker.yaw;
@@ -169,6 +204,13 @@ export class Watcher {
   }
 }
 
+/** A guard's row `looks` as PatrolWalker stops, by point index. */
+function stopsOf(def: WatcherDef, n: number): (PatrolStop | undefined)[] {
+  const out: (PatrolStop | undefined)[] = new Array<PatrolStop | undefined>(n).fill(undefined);
+  for (const l of def.looks ?? []) out[l.point] = { yaw: l.yaw, seconds: l.seconds };
+  return out;
+}
+
 /**
  * StealthSystem (`ctx.stealth`): the watchers of a stealth scene (guards on patrol, scanner gates)
  * and Okoye's dampener. Everything is data: scenes.json `stealth` (StealthDef: watchers by id, the
@@ -189,6 +231,18 @@ export class Watcher {
  * stealthFadeOut and she restarts at the last save if it is this scene's (save.restore, like the
  * chase), else at the scene's `restart` spawn. Watchers watch only while the state is `playing`
  * and the scene's `flag` (if any) is set; a cutscene holds them.
+ *
+ * Optional rules (each off at its default 0; scenes.json tuning, 2.6 uses them all):
+ *  - hides (`stealth.hides`, HideState): crouched and still in one, no guard sees her, torch or not,
+ *    unless it was already suspicious and watched her get in (`knowsHide`). Scanners still read her.
+ *  - stealthTouch: a guard whose body reaches her has caught her (it never walks through her).
+ *  - stealthTrip: a scanner's arch crossed without the dampener is the alarm at once.
+ *  - stealthInvestigate: a suspicious guard walks to where it saw her, as far as the way straight
+ *    back to its beat stays clear of the racks, looks round there, then walks back.
+ *  - stealthCaughtFov: caught, her look is thrown to what caught her and the view closes on it (so
+ *    she always knows why); her look is locked with her feet.
+ *  - a scene with `respawn()` restarts in place: no reload, the watch back at its first beat, a full
+ *    dampener, black held stealthRestartHold s and in over stealthRestartFade (`stealth:restart`).
  *
  * Feedback is diegetic, no HUD eye: the most aware watcher's meter drives a share of screen static
  * (renderer.setStatic('stealth')) and a vignette pulse (renderer.setVignetteShare; REDUCE FLASHING:
@@ -231,6 +285,13 @@ export class StealthSystem implements System {
   private t = 0;
   /** Bumped on every scene change: a fade's continuation from an old scene does nothing. */
   private gen = 0;
+  private scene: GameScene | null = null;
+  private readonly spots: HideSpot[] = [];
+  /** Her hiding (HideState): `spot` an index of hideSpots, `tucked` (crouched in it), `hidden` (and still). */
+  readonly hide = new HideState();
+  /** What the watchers' sightings count for now (resetWatch), and the spawn it was earned at. */
+  private mercy = 1;
+  private mercyAt = '';
   private spottedBy: string | null = null;
   private spottedT = 0;
   private fading = false;
@@ -248,6 +309,7 @@ export class StealthSystem implements System {
   // reused event payloads (EventBus emit is allocation-free when the payload is)
   private readonly evState = { id: '', state: 'unaware' as WatcherState };
   private readonly evSpotted = { id: '' };
+  private readonly evRestart = { spawn: '' };
   private readonly evPower = { on: false, empty: false, refused: false };
   private readonly evLow = { level: 0 };
 
@@ -269,6 +331,10 @@ export class StealthSystem implements System {
   }
   watcher(id: string): Watcher | null {
     return this.byId.get(id) ?? null;
+  }
+  /** The scene's hiding places (scenes.json stealth.hides, in data order). */
+  get hideSpots(): readonly HideSpot[] {
+    return this.spots;
   }
   /** She has been seen this visit (the fade and the restart are on their way). */
   get spotted(): string | null {
@@ -407,6 +473,7 @@ export class StealthSystem implements System {
     this.sceneId = scene.id;
     if (!def) return;
     this.def = def;
+    this.scene = scene;
     this.zones = scene.def.lightZones;
     this.collision = scene.collision;
     stealthTuning(scene.def.tuning as Record<string, number | { value: number }> | undefined, this.T);
@@ -419,6 +486,10 @@ export class StealthSystem implements System {
       const w = new Watcher(id, wd, pa ? pa.points : null, pa?.speed ?? 0, at);
       this.list.push(w);
       this.byId.set(id, w);
+    }
+    for (const [id, h] of Object.entries(def.hides ?? {})) {
+      const mk = marks[h.at];
+      if (mk) this.spots.push({ id, x: mk.pos[0], z: mk.pos[2], hx: h.half[0], hz: h.half[1] });
     }
     const dd = def.dampener;
     if (dd) {
@@ -446,6 +517,11 @@ export class StealthSystem implements System {
   private reset(): void {
     this.gen++;
     this.def = null;
+    this.scene = null;
+    this.spots.length = 0;
+    this.mercy = 1;
+    this.mercyAt = '';
+    this.hide.reset();
     this.zones = undefined;
     this.collision = null;
     this.list.length = 0;
@@ -488,6 +564,9 @@ export class StealthSystem implements System {
     s.running = p.state.running;
     s.moving = p.state.moving;
     const dampOn = !!this.cell?.on;
+    const hide = this.hide;
+    const wasTucked = hide.tucked;
+    if (watching) hide.step(hideAt(p.position.x, p.position.z, this.spots), s.crouched, s.moving, dt, T);
     let top = 0;
     let nearestGuard = Infinity;
     let topGuardD = Infinity;
@@ -513,7 +592,10 @@ export class StealthSystem implements System {
         }
       }
       w.dampened = dampOn && (w.def.kind === 'scanner' || d > T.stealthDampenerNear);
-      w.inView = inView && !w.dampened;
+      const guard = w.def.kind === 'guard';
+      if (guard && hide.tucked && !wasTucked && inView && !w.dampened && w.mind.state !== 'unaware') w.knowsHide = true;
+      else if (w.knowsHide && (!hide.tucked || w.mind.state === 'unaware')) w.knowsHide = false;
+      w.inView = inView && !w.dampened && !(guard && hide.hidden && !w.knowsHide);
       // a guard's torch: inside it she is in full light
       const torch = w.def.torch;
       s.lit = w.def.kind === 'scanner' || (torch && d <= torch.range && off <= torch.cone / 2) ? 1 : zoneLit;
@@ -521,9 +603,13 @@ export class StealthSystem implements System {
       s.off = off;
       s.half = w.half;
       s.range = w.def.range;
-      w.rate = w.inView ? fillRate(s, T) : 0;
+      w.rate = w.inView ? fillRate(s, T) * (guard ? this.mercy : 1) : 0;
       if (w.inView) w.lastSeen.copy(_her);
-      const change = watching ? w.mind.step(w.rate, w.inView, dt, T) : this.calmStep(w, dt, T);
+      let change = watching ? w.mind.step(w.rate, w.inView, dt, T) : this.calmStep(w, dt, T);
+      if (watching && this.contact(w, dampOn, p.position)) {
+        w.lastSeen.copy(_her);
+        change = w.mind.alarm() || change;
+      }
       if (change) this.onChange(w, change);
       if (w.mind.state === 'alerted' && !alerted) alerted = w;
       if (w.mind.meter > top) top = w.mind.meter;
@@ -548,13 +634,66 @@ export class StealthSystem implements System {
     return w.mind.step(0, false, dt, T);
   }
 
-  /** A guard walks its patrol while unaware; suspicious it stops and turns to what it saw. */
+  /** She has walked through a live arch without the dampener, or a guard has walked into her. */
+  private contact(w: Watcher, dampOn: boolean, feet: THREE.Vector3): boolean {
+    const T = this.T;
+    if (w.def.kind === 'scanner') return !dampOn && inArch(w.pos.x, w.pos.z, w.restYaw, feet.x, feet.z, T.stealthTrip);
+    const dx = w.pos.x - feet.x;
+    const dz = w.pos.z - feet.z;
+    return dx * dx + dz * dz < T.stealthTouch * T.stealthTouch && Math.abs(w.pos.y - feet.y) < 1.5;
+  }
+
+  /** The way from (ax, az) to (bx, bz) is clear for a guard's body (two rays at its sides, waist high). */
+  private clearWay(ax: number, az: number, bx: number, bz: number, y: number): boolean {
+    const c = this.collision;
+    if (!c) return true;
+    const dx = bx - ax;
+    const dz = bz - az;
+    const d = Math.sqrt(dx * dx + dz * dz);
+    if (d < 1e-4) return true;
+    _dir.set(dx / d, 0, dz / d);
+    for (let sd = -1; sd <= 1; sd += 2) {
+      _from.set(ax - _dir.z * BODY_HALF * sd, y + 0.8, az + _dir.x * BODY_HALF * sd);
+      if (c.raycast(_from, _dir, d + BODY_HALF)) return false;
+    }
+    return true;
+  }
+
+  /** Step a guard toward a point; false when it is there, or its way back to its beat would not be clear. */
+  private stepToward(w: Watcher, x: number, z: number, gap: number, leash: number, dt: number): boolean {
+    const dx = x - w.pos.x;
+    const dz = z - w.pos.z;
+    const d = Math.sqrt(dx * dx + dz * dz);
+    if (d <= gap + 1e-3) return false;
+    const m = Math.min(d - gap, this.T.stealthInvestigateSpeed * dt);
+    const nx = w.pos.x + (dx / d) * m;
+    const nz = w.pos.z + (dz / d) * m;
+    if (leash > 0 && w.walker) {
+      const hx = nx - w.walker.x;
+      const hz = nz - w.walker.z;
+      if (hx * hx + hz * hz > leash * leash || !this.clearWay(w.walker.x, w.walker.z, nx, nz, w.pos.y)) return false;
+    }
+    // nor into a corner it would brush
+    _from.set(nx, w.pos.y, nz);
+    if (leash > 0 && this.collision?.resolveCircle(_from, BODY_HALF - 0.1, w.pos.y, w.pos.y + 1.7, 0.35)) return false;
+    w.pos.x = nx;
+    w.pos.z = nz;
+    w.stepLeft -= m;
+    w.moving = true;
+    return true;
+  }
+
+  /** A guard walks its patrol while unaware; suspicious it stops, turns to what it saw (and goes to look, stealthInvestigate). */
   private move(w: Watcher, dt: number, T: StealthTuning): void {
     const st = w.mind.state;
     let want = w.restYaw;
     w.moving = false;
     if (w.held && st === 'unaware') {
       want = w.holdYaw;
+    } else if (w.def.kind === 'guard' && st === 'unaware' && w.walker && !w.held && this.stepToward(w, w.walker.x, w.walker.z, 0, 0, dt)) {
+      // back to its beat from what it went to look at
+      want = yawToward(w.pos.x, w.pos.z, w.walker.x, w.walker.z);
+      if (Math.abs(w.pos.x - w.walker.x) + Math.abs(w.pos.z - w.walker.z) < 0.02) want = w.yaw;
     } else if (w.def.kind === 'guard' && st === 'unaware' && w.walker && !w.held) {
       const walked = w.walker.step(dt);
       w.pos.set(w.walker.x, w.walker.y, w.walker.z);
@@ -563,6 +702,23 @@ export class StealthSystem implements System {
       w.stepLeft -= walked;
     } else if (st !== 'unaware' && w.def.kind === 'guard') {
       want = yawToward(w.pos.x, w.pos.z, w.lastSeen.x, w.lastSeen.z);
+      if (st === 'suspicious' && T.stealthInvestigate > 0 && w.walker && !w.held) {
+        // a beat of stillness, turned to it, then over to look; there, its head and torch go round
+        w.searchT += dt;
+        const turned = Math.abs(deltaDeg(w.yaw, want)) < 25;
+        if (w.searchT > 0.8 && turned && !w.searching && !this.stepToward(w, w.lastSeen.x, w.lastSeen.z, T.stealthInvestigateGap, T.stealthInvestigate, dt)) {
+          w.searching = true;
+          w.searchT = 1;
+        }
+        if (w.searching) {
+          if (w.inView) w.searching = false;
+          else want += T.stealthInvestigateLook * Math.sin((w.searchT - 1) * 1.7);
+        }
+      }
+    }
+    if (st === 'unaware') {
+      w.searchT = 0;
+      w.searching = false;
     }
     if (w.def.kind === 'scanner') want = w.held ? w.holdYaw : w.restYaw;
     const dy = deltaDeg(w.yaw, want);
@@ -612,6 +768,8 @@ export class StealthSystem implements System {
       w.staticLoop.setPosition(w.eye);
       w.staticLoop.setVolume(GUARD_STATIC_VOLUME * threatGain(w.distance) * suspicionGain(w.mind.meter), 0.1);
     } else {
+      // it starts (and is captioned) only once she is near enough to hear it
+      if (!w.humLoop && w.distance > SCANNER_HUM_NEAR) return;
       if (!w.humLoop) w.humLoop = audio.play(STEALTH_AUDIO.scannerHum, { loop: true, volume: 0, position: w.eye, refDistance: 1.5, offset: (w.id.length * 0.9) % 4 });
       w.humLoop.setVolume(SCANNER_HUM_VOLUME * (w.dampened ? 0.55 : 1) * (1 + 0.6 * w.mind.meter), 0.15);
       w.humLoop.setRate(w.dampened ? 0.94 : 1 + 0.06 * w.mind.meter, 0.2);
@@ -635,7 +793,7 @@ export class StealthSystem implements System {
     this.spottedBy = w.id;
     this.spottedT = 0;
     this.fading = false;
-    ctx.input.lock('stealth:spotted', { move: true });
+    ctx.input.lock('stealth:spotted', { move: true, look: this.T.stealthCaughtFov > 0 });
     ctx.audio.play(STEALTH_AUDIO.spotted, { volume: 0.8, position: w.eye, refDistance: 2.5 });
     if (this.cell?.on) this.setDampener(false);
     this.evSpotted.id = w.id;
@@ -645,8 +803,11 @@ export class StealthSystem implements System {
   private updateSpotted(dt: number, ctx: GameContext): void {
     const T = this.T;
     this.spottedT += dt;
-    // the static surges, then holds under the fade
-    const k = clamp01(this.spottedT / 0.35);
+    // the static surges, then holds under the fade; with the close-up (stealthCaughtFov) a jolt, a
+    // clear look at what has her, and the surge at the very end
+    const k = T.stealthCaughtFov > 0
+      ? Math.max(0.22 * Math.exp(-this.spottedT * 5), clamp01((this.spottedT - T.stealthSpottedHold + 0.22) / 0.22))
+      : clamp01(this.spottedT / 0.35);
     ctx.renderer.setStatic('stealth:spotted', SPOTTED_STATIC * k * (ctx.settings.get('reduceFlashing') ? 0.6 : 1));
     ctx.renderer.setVignetteShare?.('stealth', suspicionVignette(1, this.t, true));
     // the one who saw her turns to her
@@ -657,6 +818,21 @@ export class StealthSystem implements System {
       const stepDeg = T.stealthTurnRate * dt;
       w.yaw += Math.abs(dy) <= stepDeg ? dy : Math.sign(dy) * stepDeg;
       this.place(w);
+      if (T.stealthCaughtFov > 0 && ctx.state === 'playing') {
+        // her look thrown to what caught her, the view closing on its head: she knows why
+        const pl = ctx.player;
+        pl.camera.getWorldPosition(_her);
+        const hx = w.eye.x - _her.x;
+        const hy = w.eye.y - _her.y;
+        const hz = w.eye.z - _her.z;
+        const flat = Math.sqrt(hx * hx + hz * hz);
+        const e = 1 - Math.exp(-CAUGHT_LOOK_RATE * dt);
+        const ty = Math.atan2(-hx, -hz) - pl.yaw;
+        pl.yaw += Math.atan2(Math.sin(ty), Math.cos(ty)) * e;
+        pl.pitch += (Math.atan2(hy, flat) - pl.pitch) * e;
+        pl.fovRate = CAUGHT_FOV_RATE;
+        pl.fovTarget = closeUpFov(flat, CAUGHT_SPAN, CAUGHT_FOV_MIN, T.stealthCaughtFov);
+      }
     }
     if (this.fading || this.spottedT < T.stealthSpottedHold || ctx.state !== 'playing') return;
     this.fading = true;
@@ -672,10 +848,57 @@ export class StealthSystem implements System {
     const ctx = this.ctx;
     const save = ctx.save.load();
     if (save && save.scene === this.sceneId) {
+      if (this.scene?.respawn && this.scene.def.spawns?.[save.spawn ?? 'default']) return void this.restartHere(save.spawn ?? 'default');
       void ctx.save.restore(save);
       return;
     }
     void ctx.scenes.request(this.sceneId, { spawn: this.def?.restart ?? 'default', fadeOut: 0 });
+  }
+
+  /**
+   * The watch back at its first beat, the dampener at its starting charge, nobody the wiser. Caught
+   * again and again from the same `spawn`, the watchers' sightings fill a little slower each time
+   * (stealthMercy, down to stealthMercyMin): never said, so nobody is stuck here all night.
+   */
+  resetWatch(spawn: string): void {
+    for (const w of this.list) {
+      w.reset();
+      this.place(w);
+    }
+    this.hide.reset();
+    this.topMeter = 0;
+    this.burstLeft = 0;
+    if (this.cell) this.cell.charge = this.cell.capacity * (this.dDef?.start ?? 1);
+    this.mercy = spawn === this.mercyAt ? Math.max(this.T.stealthMercyMin, this.mercy * this.T.stealthMercy) : 1;
+    this.mercyAt = spawn;
+    this.spottedBy = null;
+    this.fading = false;
+  }
+
+  /**
+   * The scene restarts in place (GameScene.respawn): nothing reloads. The watch goes back to its first
+   * beat, the dampener to its starting charge, she to the checkpoint's spawn; the world keeps what she
+   * has done (an open door, a flag). Unreal: the same on the pawn and the watcher actors, no level reload.
+   */
+  private async restartHere(spawn: string): Promise<void> {
+    const ctx = this.ctx;
+    const scene = this.scene!;
+    const T = this.T;
+    const gen = this.gen;
+    const sp = scene.def.spawns![spawn];
+    this.resetWatch(spawn);
+    ctx.player.fovTarget = null;
+    ctx.player.fovRate = 4;
+    ctx.player.teleport(sp.pos, sp.yaw);
+    ctx.renderer.setStatic('stealth', 0);
+    ctx.renderer.setStatic('stealth:spotted', 0);
+    ctx.renderer.setVignetteShare?.('stealth', 0);
+    scene.respawn!(ctx, spawn);
+    ctx.input.unlock('stealth:spotted');
+    this.evRestart.spawn = spawn;
+    ctx.events.emit('stealth:restart', this.evRestart);
+    if (!(await ctx.fade.hold(T.stealthRestartHold)) || gen !== this.gen) return;
+    void ctx.fade.to(0, T.stealthRestartFade);
   }
 
   // ---------------------------------------------------------------- the dampener

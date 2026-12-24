@@ -1,9 +1,19 @@
 {
   "version": 1,
-  "pools": {},
+  "pools": {
+    "2_6_rows": { "scene": "2_6", "draw": 4 }
+  },
   "haunts": {
     "1_3_alley_man": { "scene": "1_3", "flag": "1_3_saw_figure", "note": "the still figure under the caged bulb off Harlow, looked at" },
     "2_1_her_face": { "scene": "2_1", "scare": "2_1_rep_face", "note": "her own face on the Rep's white screen for a frame" },
-    "2_2_his_last_frame": { "scene": "2_2", "scare": "2_2_frozen_frame", "note": "the tall shape behind Peter, frozen on his screen" }
+    "2_2_his_last_frame": { "scene": "2_2", "scare": "2_2_frozen_frame", "note": "the tall shape behind Peter, frozen on his screen" },
+    "2_6_legs": {"scene": "2_6", "pool": "2_6_rows", "note": "under one of the empty suits on rack_b1, two bare legs; looked away from, they stand under the next one, nearer"},
+    "2_6_hands": {"scene": "2_6", "pool": "2_6_rows", "note": "a hand in one of the sleeves on rack_e1; then in more of them"},
+    "2_6_facing": {"scene": "2_6", "pool": "2_6_rows", "note": "every suit on rack_e3 has turned to face her"},
+    "2_6_gone": {"scene": "2_6", "pool": "2_6_rows", "note": "rack_b3 is a suit short; it is standing in the aisle"},
+    "2_6_sync": {"scene": "2_6", "pool": "2_6_rows", "note": "one screen in the hall out of time with the rest, always on the rail she comes to next"},
+    "2_6_follow": {"scene": "2_6", "pool": "2_6_rows", "note": "a guard with a dead screen standing where she has just come from"},
+    "2_6_store": {"scene": "2_6", "pool": "2_6_rows", "note": "somebody behind the store fence keeps level with her"},
+    "2_6_glass": {"scene": "2_6", "pool": "2_6_rows", "note": "somebody at the office glass, looking in at her"}
   }
 }

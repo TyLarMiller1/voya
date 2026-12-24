@@ -18,7 +18,10 @@ reached, carry the suits on into the fog so they read as thousands.
   - charging rows: eight rows along z at x 7.0 .. 27.3 (2.9 m pitch: aisles 2.28 m clear between
     the rails' colliders), each three 5 m rails (rack_<row a..h><1..3>, 1 the south one) with
     1.5 m cross gaps at z -9..-10.5 and -15.5..-17; four rails of children's suits, three thinned.
-  - scanner gates (scanner_a..d) across aisle ends at z -3.55 (south) and -22.45 (north).
+    Four rails have a gap to hide in (rack_c1, f3, g1, h3: suitrail_nook), four are bare: the scene
+    hangs its own suits on them (rack_b1, b3, e1, e3: suitrail_bare).
+  - scanner gates facing west in two lines: row d (scanner_a south, scanner_d north) and row h
+    (scanner_c south, scanner_b north), the rows' cross gaps stacked shut (shut_*): checked below.
   - cross aisles: z 0..-4 (south, walkway lines on z -2) and z -22..-26 (north, lines on z -24).
   - locker room: x -2..4, z -10..-18 (blockwork partitions, the door gap at z -15 on x 4);
     locker_bank_a, locker_bank_b (Peter's: its third locker), locker_peter (his door, hinged on
@@ -36,6 +39,7 @@ lamps, paint.
 """
 
 import json
+import math
 import os
 import re
 import struct
@@ -105,17 +109,31 @@ for k in range(8):
 
 ROW_X = [7.0, 9.9, 12.8, 15.7, 18.6, 21.5, 24.4, 27.3]
 SEG_Z = [-6.5, -13.0, -19.5]
-KIDS = {('c', 2), ('f', 1), ('f', 3), ('g', 2)}
-SPARSE = {('b', 3), ('e', 2), ('h', 1)}
+KIDS = {('c', 2), ('f', 1), ('d', 3), ('g', 2)}
+SPARSE = {('b', 2), ('e', 2), ('h', 1)}
+# a gap among the suits to crouch in (scenes.json 2_6 marks hide_*, stealth.hides): by the first gate,
+# in the guard's aisle, by the second line's south gate, and across from the office door (that one is
+# also the one way through row h without a scanner: two guards watch it)
+NOOK = {('c', 1), ('f', 3), ('g', 1), ('h', 3)}
+# rails the scene hangs its own suits on (depot/hangingSuits.ts: they can move)
+BARE = {('b', 1), ('b', 3), ('e', 1), ('e', 3)}
 for i, x in enumerate(ROW_X):
     letter = 'abcdefgh'[i]
     for j, z in enumerate(SEG_Z):
         key = (letter, j + 1)
-        asset = 'suitrail_kids' if key in KIDS else ('suitrail_sparse' if key in SPARSE else 'suitrail')
+        asset = ('suitrail_kids' if key in KIDS else 'suitrail_sparse' if key in SPARSE else 'suitrail_nook' if key in NOOK
+                 else 'suitrail_bare' if key in BARE else 'suitrail')
         r(asset, (x, 0, z), 90 if i % 2 == 0 else -90, emit='screen', name=f'rack_{letter}{j + 1}', tag='rows')
 
-for name, x, z in (('scanner_a', 8.45, -3.55), ('scanner_b', 17.15, -22.45), ('scanner_c', 22.95, -3.55), ('scanner_d', 11.35, -22.45)):
-    r('scannergate', (x, 0, z), 180 if z > -10 else 0, emit='sweep', name=name, tag='gates')
+# two lines of gates across the hall, on row d and on row h: a gate on each walkway, the rows' cross
+# gaps stacked shut, so the way east always goes through a scanner (or, on row h, the hide_h nook)
+GATE_D, GATE_H = 15.7, 27.3
+for name, x, z in (('scanner_a', GATE_D, -2.15), ('scanner_b', GATE_H, -23.95), ('scanner_c', GATE_H, -2.15), ('scanner_d', GATE_D, -23.95)):
+    r('scannergate', (x, 0, z), -90, emit='sweep', name=name, tag='gates')
+r('cratestack', (GATE_D, 0, -9.75), 90, name='shut_d_south', tag='gates')
+r('barrels', (GATE_D, 0, -16.25), name='shut_d_north', tag='gates')
+r('barrels', (GATE_H, 0, -9.75), 90, name='shut_h_south', tag='gates')
+r('cratestack', (GATE_H, 0, -16.25), 90, name='shut_h_north', tag='gates')
 
 # walkway lines on the cross aisles (the guards' beat), keep-clear hatching at the shutters
 for x in (6, 12, 18, 24):
@@ -182,17 +200,16 @@ r('palletwrapped', (1.9, 0, -21.2), 15, name='cover_west_d', tag='cover')
 r('palletwrapped', (0.4, 0, -24.4), -6, name='cover_west_e', tag='cover')
 r('chargecabinet', (6.0, 0, -25.45), emit='led', name='cover_cab_a', tag='cover')
 r('chargecabinet', (28.5, 0, -25.45), emit='led', name='cover_cab_b', tag='cover')
-r('chargecabinet', (25.08, 0, -19.5), 90, emit='led', name='cover_cab_c', tag='cover')
+r('chargecabinet', (25.08, 0, -13.0), 90, emit='led', name='cover_cab_c', tag='cover')
 r('crate', (10.74, 0, -13.0), 90, name='cover_aisle_a', tag='cover')
 r('cablespool', (19.4, 0, -6.2), name='cover_aisle_b', tag='cover')
-r('barrels', (13.6, 0, -16.3), name='cover_aisle_c', tag='cover')
 r('crate', (31.0, 0, -2.2), -8, name='cover_bay_a', tag='cover')
 r('cratestack', (32.4, 0, -16.6), 3, name='cover_bay_b', tag='cover')
 r('forklift', (33.4, 0, -13.6), 200, name='cover_forklift', tag='cover')
 r('barrels', (36.6, 0, -15.6), name='cover_bay_c', tag='cover')
 r('palletstack', (36.9, 0, -12.6), 90, name='cover_bay_d', tag='cover')
-r('cablespool', (29.3, 0, -10.6), name='cover_bay_e', tag='cover')
-r('palletwrapped', (29.2, 0, -5.2), 90, name='cover_bay_f', tag='cover')
+r('cablespool', (31.6, 0, -10.6), name='cover_bay_e', tag='cover')
+r('palletwrapped', (31.2, 0, -6.2), 90, name='cover_bay_f', tag='cover')
 
 # ---------------------------------------------------------------- lamps (the fittings; their light is the scene's)
 
@@ -245,19 +262,12 @@ def glb_ucx(path):
     return out
 
 
-def clearance():
-    """Every goal reachable from inside the side door for her body (RAD from any collider at her height)."""
-    if not os.path.isdir(GLB):
-        print('depot_nine: no GLBs (art/props/build_depot_kit.py not run here): clearance check skipped')
-        return
-    import math
+def blocked(rad):
+    """A 10 cm grid of where her body (its radius `rad`) cannot stand, from every row's UCX boxes."""
     with open(os.path.join(ROOT, 'src', 'data', 'assets.json')) as f:
         srcs = {k: v.get('src') for k, v in json.load(f)['assets'].items()}
     cache = {}
-    cell = 0.1
-    RAD = 0.35
-    x0, z0, nx, nz = -2.5, -26.5, 410, 270
-    grid = bytearray(nx * nz)
+    grid = bytearray(NX * NZ)
     for row in rows:
         if row.get('collide') is False:
             continue
@@ -275,34 +285,65 @@ def clearance():
                 continue     # under a step or over her head
             pts = [(lx, lz) for lx in (lo[0], hi[0]) for lz in (lo[2], hi[2])]
             ws = [(px + c * lx + s * lz, pz - s * lx + c * lz) for lx, lz in pts]
-            ax0, ax1 = min(p[0] for p in ws) - RAD, max(p[0] for p in ws) + RAD
-            az0, az1 = min(p[1] for p in ws) - RAD, max(p[1] for p in ws) + RAD
-            for i in range(max(0, int((ax0 - x0) / cell)), min(nx, int((ax1 - x0) / cell) + 1)):
-                for j in range(max(0, int((az0 - z0) / cell)), min(nz, int((az1 - z0) / cell) + 1)):
-                    grid[j * nx + i] = 1
+            shut(grid, min(p[0] for p in ws) - rad, max(p[0] for p in ws) + rad, min(p[1] for p in ws) - rad, max(p[1] for p in ws) + rad)
+    return grid
 
-    def idx(x, z):
-        return int((z - z0) / cell) * nx + int((x - x0) / cell)
+
+CELL = 0.1
+X0, Z0, NX, NZ = -2.5, -26.5, 410, 270
+
+
+def shut(grid, x0, x1, z0, z1):
+    for i in range(max(0, math.ceil((x0 - X0) / CELL)), min(NX, int((x1 - X0) / CELL) + 1)):
+        for j in range(max(0, math.ceil((z0 - Z0) / CELL)), min(NZ, int((z1 - Z0) / CELL) + 1)):
+            grid[j * NX + i] = 1
+
+
+def idx(x, z):
+    return round((z - Z0) / CELL) * NX + round((x - X0) / CELL)
+
+
+def flood(grid):
     start = idx(0, -1.2)
     assert not grid[start], 'depot_nine: the spawn inside the side door is not clear'
-    seen = bytearray(nx * nz)
+    seen = bytearray(NX * NZ)
     seen[start] = 1
     q = deque([start])
     while q:
         k = q.popleft()
-        i, j = k % nx, k // nx
+        i, j = k % NX, k // NX
         for di, dj in ((1, 0), (-1, 0), (0, 1), (0, -1)):
             ii, jj = i + di, j + dj
-            if 0 <= ii < nx and 0 <= jj < nz:
-                kk = jj * nx + ii
+            if 0 <= ii < NX and 0 <= jj < NZ:
+                kk = jj * NX + ii
                 if not grid[kk] and not seen[kk]:
                     seen[kk] = 1
                     q.append(kk)
-    goals = {'office (at the desk, short of the chair)': (35.0, -23.3), 'locker room (Peter\'s locker)': (-0.6, -14.6), 'loading bay (bay_phone)': (35.6, -6.0),
-             'north cross aisle': (17.15, -24.0), 'aisle d-e': (17.15, -13.0), 'aisle a-b': (8.45, -13.0), 'aisle g-h': (25.85, -13.0)}
-    bad = [g for g, (x, z) in goals.items() if not seen[idx(x, z)]]
+    return seen
+
+
+GOALS = {'office (at the desk, short of the chair)': (35.0, -23.3), 'locker room (Peter\'s locker)': (-0.6, -14.6), 'loading bay (bay_phone)': (35.6, -6.0),
+         'north cross aisle': (17.15, -24.0), 'aisle d-e': (17.15, -13.0), 'aisle a-b': (8.45, -13.0), 'aisle g-h': (25.85, -13.0),
+         'hide_c': (12.8, -6.5), 'hide_f': (21.5, -19.5), 'hide_g': (24.4, -6.5), 'hide_h': (27.3, -19.5)}
+
+
+def clearance():
+    """Every goal reachable from inside the side door (5 cm to spare round her body); and no way east
+    past row d but through one of its two arches, nor past row h but its arches or the hide_h nook."""
+    if not os.path.isdir(GLB):
+        print('depot_nine: no GLBs (art/props/build_depot_kit.py not run here): clearance check skipped')
+        return
+    seen = flood(blocked(0.35))
+    bad = [g for g, (x, z) in GOALS.items() if not seen[idx(x, z)]]
     assert not bad, f'depot_nine: no way from the side door to {bad}'
-    print(f'depot_nine: every goal ({len(goals)}) reachable from the side door')
+    print(f'depot_nine: every goal ({len(GOALS)}) reachable from the side door')
+    arch = 1.45
+    for x, gates, extra in ((GATE_D, (-2.15, -23.95), ()), (GATE_H, (-2.15, -23.95), (-19.5,))):
+        grid = blocked(0.29)
+        for z in gates + extra:
+            shut(grid, x - 0.2, x + 0.2, z - arch, z + arch)
+        assert not flood(grid)[idx(35.0, -23.3)], f'depot_nine: a way round the gates at x {x}'
+    print('depot_nine: no way round either line of gates')
 
 
 assets_known()

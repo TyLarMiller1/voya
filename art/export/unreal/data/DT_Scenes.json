@@ -1156,7 +1156,7 @@
     "HasStealth": true,
     "StealthFlag": "2_6_watch",
     "StealthRestart": "default",
-    "StealthNote": "Depot Nine's watch: three suited guards on their beats (the south walkway, the north walkway, a loop down aisles 5 and 7 and the cross aisle) and four scanner gates at aisle mouths; armed once she is inside (flag 2_6_watch), off at the pickup",
+    "StealthNote": "Depot Nine's watch: two lines of scanner gates across the hall (row d: scan_a, scan_d; row h: scan_c, scan_b), a guard through the first south gate and back, one round aisles 5 and 7, one on the lane past the office door. Four gaps among the hanging suits to hide in (hides), one of them the only way through row h without a scanner. Armed once she is inside (flag 2_6_watch), off at the pickup",
     "IsStartScene": false,
     "IsTitleBackdrop": false,
     "HasTitleView": false,
