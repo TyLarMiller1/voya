@@ -3370,7 +3370,7 @@ async function endCard(browser) {
   // a filled link shows its button (the data, not the code, decides)
   const linkShown = await page.evaluate(() => {
     const g = window.__game;
-    g.menus.showEnd({ links: { steam: { label: 'Wishlist on Steam', url: 'https://example.com/' }, discord: { label: 'Join the Discord', url: '' } }, onPlayAgain() {}, onMainMenu() {} });
+    g.menus.showEnd({ noticed: { noticed: 2, total: 9 }, links: { steam: { label: 'Wishlist on Steam', url: 'https://example.com/' }, discord: { label: 'Join the Discord', url: '' } }, onPlayAgain() {}, onMainMenu() {} });
     return [...document.querySelectorAll('#menu .screen.end button')].map((b) => b.dataset.action);
   });
   check('a links.json entry with a url gets its button; an empty one stays hidden', linkShown.includes('link:steam') && !linkShown.includes('link:discord'), JSON.stringify(linkShown));
@@ -7891,7 +7891,7 @@ async function menuBackdropAndPlayTime(browser) {
   const tc = await p2.evaluate(() => {
     const g = window.__game;
     g.menus.playMs = 3723000;
-    g.menus.showEnd({ links: {}, onPlayAgain() {}, onMainMenu() {} });
+    g.menus.showEnd({ noticed: { noticed: 2, total: 9 }, links: {}, onPlayAgain() {}, onMainMenu() {} });
     return document.querySelector('#menu .screen.end .osd-tr')?.textContent ?? '';
   });
   check("end card: the STOP counter holds the run's play time (it grows while playing; 1:02:03 shown for 3723 s)", m1 > m0 && /1:02:03/.test(tc), JSON.stringify({ m0, m1, tc }));
