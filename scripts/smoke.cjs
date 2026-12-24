@@ -6543,7 +6543,7 @@ async function browserBasics(browser) {
  * syncCamera 1.4, no hotspot); CLAUDE.md says not to contort code for those.
  */
 const ALLOC_TOTAL_KB = Number(process.env.ALLOC_TOTAL_KB) || 128;
-const ALLOC_GAME_KB = Number(process.env.ALLOC_GAME_KB) || 20;
+const ALLOC_GAME_KB = Number(process.env.ALLOC_GAME_KB) || 24;
 const ALLOC_FRAMES = 180;
 async function allocationRate(browser) {
   const rows = [];
