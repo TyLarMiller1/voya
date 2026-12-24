@@ -1170,6 +1170,411 @@
     "Note": "the tea poured into the mug (mark apt_mug)"
   },
   {
+    "Name": "1_7__watch_undo_bolt",
+    "Scene": "1_7",
+    "Id": "watch_undo_bolt",
+    "Sound": "sfx.1_7.undo.bolt",
+    "Location": {
+      "X": -236,
+      "Y": 130,
+      "Z": 142
+    },
+    "Volume": 1,
+    "RefDistanceCm": 140,
+    "Loop": false,
+    "Note": "the bolt going by itself: the sound she learns"
+  },
+  {
+    "Name": "1_7__watch_undo_latch",
+    "Scene": "1_7",
+    "Id": "watch_undo_latch",
+    "Sound": "sfx.1_7.undo.latch",
+    "Location": {
+      "X": -236,
+      "Y": 130,
+      "Z": 105
+    },
+    "Volume": 1,
+    "RefDistanceCm": 140,
+    "Loop": false,
+    "Note": "the lock turning by itself"
+  },
+  {
+    "Name": "1_7__watch_undo_chain",
+    "Scene": "1_7",
+    "Id": "watch_undo_chain",
+    "Sound": "sfx.1_7.undo.chain",
+    "Location": {
+      "X": -236,
+      "Y": 114,
+      "Z": 162
+    },
+    "Volume": 1,
+    "RefDistanceCm": 140,
+    "Loop": false,
+    "Note": "the chain dropping"
+  },
+  {
+    "Name": "1_7__watch_fix_bolt",
+    "Scene": "1_7",
+    "Id": "watch_fix_bolt",
+    "Sound": "sfx.apt.lock.bolt",
+    "Location": {
+      "X": -236,
+      "Y": 130,
+      "Z": 142
+    },
+    "Volume": 0.8,
+    "RefDistanceCm": 100,
+    "Loop": false,
+    "Note": "she shoots the bolt"
+  },
+  {
+    "Name": "1_7__watch_fix_latch",
+    "Scene": "1_7",
+    "Id": "watch_fix_latch",
+    "Sound": "sfx.apt.lock.knob",
+    "Location": {
+      "X": -236,
+      "Y": 130,
+      "Z": 105
+    },
+    "Volume": 0.8,
+    "RefDistanceCm": 100,
+    "Loop": false,
+    "Note": "she turns the lock"
+  },
+  {
+    "Name": "1_7__watch_fix_chain",
+    "Scene": "1_7",
+    "Id": "watch_fix_chain",
+    "Sound": "sfx.apt.lock.chain",
+    "Location": {
+      "X": -236,
+      "Y": 114,
+      "Z": 162
+    },
+    "Volume": 0.8,
+    "RefDistanceCm": 100,
+    "Loop": false,
+    "Note": "she puts the chain on"
+  },
+  {
+    "Name": "1_7__watch_door_creak",
+    "Scene": "1_7",
+    "Id": "watch_door_creak",
+    "Sound": "sfx.1_7.door.creak",
+    "Location": {
+      "X": -240,
+      "Y": 140,
+      "Z": 120
+    },
+    "Volume": 0.9,
+    "RefDistanceCm": 140,
+    "Loop": false,
+    "Note": "the door coming open"
+  },
+  {
+    "Name": "1_7__watch_door_held",
+    "Scene": "1_7",
+    "Id": "watch_door_held",
+    "Sound": "sfx.1_7.door.held",
+    "Location": {
+      "X": -252,
+      "Y": 165,
+      "Z": 125
+    },
+    "Volume": 1,
+    "RefDistanceCm": 140,
+    "Loop": false,
+    "Note": "she pushes; it pushes back"
+  },
+  {
+    "Name": "1_7__watch_door_shut",
+    "Scene": "1_7",
+    "Id": "watch_door_shut",
+    "Sound": "sfx.1_7.door.shut",
+    "Location": {
+      "X": -252,
+      "Y": 165,
+      "Z": 125
+    },
+    "Volume": 1,
+    "RefDistanceCm": 140,
+    "Loop": false,
+    "Note": "the door shut"
+  },
+  {
+    "Name": "1_7__watch_gap_static",
+    "Scene": "1_7",
+    "Id": "watch_gap_static",
+    "Sound": "sfx.1_7.gap",
+    "Location": {
+      "X": -275,
+      "Y": 160,
+      "Z": 130
+    },
+    "Volume": 0.3,
+    "RefDistanceCm": 120,
+    "Loop": true,
+    "Note": "its screen, in the gap"
+  },
+  {
+    "Name": "1_7__watch_knock_own",
+    "Scene": "1_7",
+    "Id": "watch_knock_own",
+    "Sound": "sfx.1_7.knock.own",
+    "Location": {
+      "X": -240,
+      "Y": 180,
+      "Z": 120
+    },
+    "Volume": 0.8,
+    "RefDistanceCm": 100,
+    "Loop": false,
+    "Note": "her own knuckles"
+  },
+  {
+    "Name": "1_7__watch_knock_back",
+    "Scene": "1_7",
+    "Id": "watch_knock_back",
+    "Sound": "sfx.1_7.knock.back",
+    "Location": {
+      "X": -252,
+      "Y": 165,
+      "Z": 125
+    },
+    "Volume": 1.3,
+    "RefDistanceCm": 150,
+    "Loop": false,
+    "Note": "the answer from the landing"
+  },
+  {
+    "Name": "1_7__watch_knock_inside",
+    "Scene": "1_7",
+    "Id": "watch_knock_inside",
+    "Sound": "sfx.1_7.knock.inside",
+    "Location": {
+      "X": -245,
+      "Y": -200,
+      "Z": 120
+    },
+    "Volume": 1.3,
+    "RefDistanceCm": 150,
+    "Loop": false,
+    "Note": "the answer from the bathroom"
+  },
+  {
+    "Name": "1_7__watch_tap",
+    "Scene": "1_7",
+    "Id": "watch_tap",
+    "Sound": "sfx.1_7.tap",
+    "Location": {
+      "X": -252,
+      "Y": 165,
+      "Z": 150
+    },
+    "Volume": 1.4,
+    "RefDistanceCm": 150,
+    "Loop": false,
+    "Note": "one knuckle on the peephole"
+  },
+  {
+    "Name": "1_7__watch_prints",
+    "Scene": "1_7",
+    "Id": "watch_prints",
+    "Sound": "sfx.1_7.prints",
+    "Location": {
+      "X": -180,
+      "Y": 160,
+      "Z": 5
+    },
+    "Volume": 0.9,
+    "RefDistanceCm": 120,
+    "Loop": false,
+    "Note": "the last wet step, behind her"
+  },
+  {
+    "Name": "1_7__watch_street_static",
+    "Scene": "1_7",
+    "Id": "watch_street_static",
+    "Sound": "sfx.1_7.street",
+    "Location": {
+      "X": 270,
+      "Y": -40,
+      "Z": 120
+    },
+    "Volume": 0.12,
+    "RefDistanceCm": 160,
+    "Loop": true,
+    "Note": "a screen hissing down in the street, through the glass"
+  },
+  {
+    "Name": "1_7__watch_chair",
+    "Scene": "1_7",
+    "Id": "watch_chair",
+    "Sound": "sfx.1_7.chair",
+    "Location": {
+      "X": -55,
+      "Y": 35,
+      "Z": 10
+    },
+    "Volume": 0.9,
+    "RefDistanceCm": 120,
+    "Loop": false,
+    "Note": "the stool dragged across the boards"
+  },
+  {
+    "Name": "1_7__watch_landing_creak",
+    "Scene": "1_7",
+    "Id": "watch_landing_creak",
+    "Sound": "sfx.1_7.landing",
+    "Location": {
+      "X": -290,
+      "Y": 160,
+      "Z": 10
+    },
+    "Volume": 0.9,
+    "RefDistanceCm": 130,
+    "Loop": false,
+    "Note": "a weight on the landing's boards"
+  },
+  {
+    "Name": "1_7__watch_corner",
+    "Scene": "1_7",
+    "Id": "watch_corner",
+    "Sound": "sfx.1_7.corner",
+    "Location": {
+      "X": -190,
+      "Y": -240,
+      "Z": 10
+    },
+    "Volume": 0.8,
+    "RefDistanceCm": 130,
+    "Loop": false,
+    "Note": "a weight in the corner"
+  },
+  {
+    "Name": "1_7__watch_phone_line",
+    "Scene": "1_7",
+    "Id": "watch_phone_line",
+    "Sound": "amb.phone.line",
+    "Location": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Volume": 0.07,
+    "RefDistanceCm": 100,
+    "Loop": true,
+    "Note": "the open line"
+  },
+  {
+    "Name": "1_7__watch_phone_breath",
+    "Scene": "1_7",
+    "Id": "watch_phone_breath",
+    "Sound": "sfx.1_7.breath",
+    "Location": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Volume": 0.3,
+    "RefDistanceCm": 100,
+    "Loop": true,
+    "Note": "somebody on it"
+  },
+  {
+    "Name": "1_7__watch_phone_click",
+    "Scene": "1_7",
+    "Id": "watch_phone_click",
+    "Sound": "sfx.phone.pickup",
+    "Location": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Volume": 0.4,
+    "RefDistanceCm": 100,
+    "Loop": false,
+    "Note": "she hangs up"
+  },
+  {
+    "Name": "1_7__watch_tv_cut",
+    "Scene": "1_7",
+    "Id": "watch_tv_cut",
+    "Sound": "sfx.1_7.tv",
+    "Location": {
+      "X": 10,
+      "Y": -252.6,
+      "Z": 78.2
+    },
+    "Volume": 1,
+    "RefDistanceCm": 120,
+    "Loop": false,
+    "Note": "the set changing its picture"
+  },
+  {
+    "Name": "1_7__watch_suit_moved",
+    "Scene": "1_7",
+    "Id": "watch_suit_moved",
+    "Sound": "sfx.apt.suit.take",
+    "Location": {
+      "X": 10,
+      "Y": -60,
+      "Z": 80
+    },
+    "Volume": 0.8,
+    "RefDistanceCm": 120,
+    "Loop": false,
+    "Note": "cloth settling on the couch"
+  },
+  {
+    "Name": "1_7__watch_power_dip",
+    "Scene": "1_7",
+    "Id": "watch_power_dip",
+    "Sound": "sfx.scare.arc",
+    "Location": {
+      "X": 0,
+      "Y": 160,
+      "Z": 230
+    },
+    "Volume": 0.5,
+    "RefDistanceCm": 200,
+    "Loop": false,
+    "Note": "the power going for a beat"
+  },
+  {
+    "Name": "1_7__watch_kettle_on",
+    "Scene": "1_7",
+    "Id": "watch_kettle_on",
+    "Sound": "sfx.apt.kettle.on",
+    "Location": {
+      "X": 90,
+      "Y": 285,
+      "Z": 100
+    },
+    "Volume": 0.8,
+    "RefDistanceCm": 110,
+    "Loop": false,
+    "Note": "the kettle's switch"
+  },
+  {
+    "Name": "1_7__watch_kettle",
+    "Scene": "1_7",
+    "Id": "watch_kettle",
+    "Sound": "sfx.apt.kettle.boil",
+    "Location": {
+      "X": 90,
+      "Y": 285,
+      "Z": 100
+    },
+    "Volume": 0.55,
+    "RefDistanceCm": 110,
+    "Loop": false,
+    "Note": "the kettle to its click"
+  },
+  {
     "Name": "1_7__city",
     "Scene": "1_7",
     "Id": "city",

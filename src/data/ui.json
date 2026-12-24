@@ -366,6 +366,7 @@
       "text": "Call Peter back.",
       "seconds": 6
     },
+    "watch_locks": { "text": "The locks are undoing themselves. Do them up again.", "seconds": 6, "essential": true },
     "dawn_window": { "text": "Go to the window. Look out.", "seconds": 6 },
     "phone_redial": {
       "keys": [

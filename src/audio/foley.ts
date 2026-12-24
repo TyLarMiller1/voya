@@ -125,6 +125,9 @@ export const FOLEY_LEVELS = {
   chasePeak: [-15, 'S', -5],
   vaultHop: [-22, 'M', -7],
   shoulderScrape: [-27, 'M', -10],
+  // 1.7's watch: one knock on the door, and one knuckle's tap
+  knockOne: [-21, 'M', -6],
+  knockTap: [-29, 'M', -12],
 } as const satisfies Record<string, FoleyLevel>;
 
 export type FoleyName = keyof typeof FOLEY_LEVELS;
@@ -1558,6 +1561,20 @@ const knockSlow: Render = (sr, r) => {
   return fadeEnds(out, sr, 0.0005, 0.2) as Float32Array<ArrayBuffer>;
 };
 
+/** 1.7's watch: a single knock on a door panel (`fist` 1, as knockSlow's), or one knuckle's light tap (0: shorter, higher, no wall in it). */
+const knockOnce = (sr: number, r: () => number, fist: number): Float32Array<ArrayBuffer> => {
+  const out = new Float32Array(len(sr, 0.7));
+  const exc = new Float32Array(out.length);
+  addPulse(exc, sr, 0.004, fist ? 0.0035 : 0.0015, 0.9);
+  ring(out, exc, new ModeBank(WOOD_DOOR, sr, fist ? rr(r, 0.88, 0.94) : rr(r, 1.2, 1.3)), 1.3);
+  if (fist) ring(out, exc, new ModeBank([[62, 0.1, 1], [96, 0.06, 0.5]], sr), 0.14);
+  const latch = new Float32Array(out.length);
+  addTick(latch, sr, r, 0.01, 0.0003, 0.25);
+  ring(out, latch, new ModeBank(LATCH, sr), fist ? 4 : 1.5);
+  chain(out, new Biquad('highpass', sr, fist ? 45 : 140, 0.7), new Biquad('lowpass', sr, 4200, 0.7));
+  return fadeEnds(out, sr, 0.0005, 0.15) as Float32Array<ArrayBuffer>;
+};
+
 /**
  * 1.7: the suit's charger plug yanked out of the wall: the prongs dragging out of the socket's
  * springs (a short metal scrape), the snap as they clear, the plug's body knocking the skirting
@@ -1967,5 +1984,7 @@ const RENDER: Record<FoleyName, Render> = {
   chasePeak,
   vaultHop,
   shoulderScrape,
+  knockOne: (sr, r) => knockOnce(sr, r, 1),
+  knockTap: (sr, r) => knockOnce(sr, r, 0),
 };
 

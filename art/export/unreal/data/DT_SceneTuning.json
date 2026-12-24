@@ -4128,6 +4128,366 @@
     "Note": "then the picture goes to black over this"
   },
   {
+    "Name": "1_7__earlyHauntAt",
+    "Scene": "1_7",
+    "Key": "earlyHauntAt",
+    "Value": 19,
+    "Unit": "s",
+    "Note": "the escalation's clock when the night's early haunt is laid, between the bleed and the hush"
+  },
+  {
+    "Name": "1_7__restAfter",
+    "Scene": "1_7",
+    "Key": "restAfter",
+    "Value": 25,
+    "Unit": "s",
+    "Note": "after the watch, the night moves on by itself this long after she may sit"
+  },
+  {
+    "Name": "1_7__hauntSeenHold",
+    "Scene": "1_7",
+    "Key": "hauntSeenHold",
+    "Value": 0.35,
+    "Unit": "s",
+    "Note": "a haunt counts as noticed after this long in her view"
+  },
+  {
+    "Name": "1_7__watchTeachAfter",
+    "Scene": "1_7",
+    "Key": "watchTeachAfter",
+    "Value": 3.2,
+    "Unit": "s",
+    "Note": "from the peephole to the first bolt, turning in front of her"
+  },
+  {
+    "Name": "1_7__watchLull",
+    "Scene": "1_7",
+    "Key": "watchLull",
+    "Value": 10,
+    "Unit": "s",
+    "Note": "quiet between two rounds of the watch"
+  },
+  {
+    "Name": "1_7__watchLullStep",
+    "Scene": "1_7",
+    "Key": "watchLullStep",
+    "Value": 1,
+    "Unit": "s",
+    "Note": "less of it every round"
+  },
+  {
+    "Name": "1_7__watchLullMin",
+    "Scene": "1_7",
+    "Key": "watchLullMin",
+    "Value": 6,
+    "Unit": "s",
+    "Note": "never less than this"
+  },
+  {
+    "Name": "1_7__watchStareMax",
+    "Scene": "1_7",
+    "Key": "watchStareMax",
+    "Value": 9,
+    "Unit": "s",
+    "Note": "a lock waits at most this long for her to look away from the door"
+  },
+  {
+    "Name": "1_7__watchLureAfter",
+    "Scene": "1_7",
+    "Key": "watchLureAfter",
+    "Value": 1.8,
+    "Unit": "s",
+    "Note": "from a haunt laid by the door to the lock that calls her to it"
+  },
+  {
+    "Name": "1_7__watchLayMax",
+    "Scene": "1_7",
+    "Key": "watchLayMax",
+    "Value": 7,
+    "Unit": "s",
+    "Note": "a haunt waits at most this long for her to look elsewhere"
+  },
+  {
+    "Name": "1_7__watchFindMax",
+    "Scene": "1_7",
+    "Key": "watchFindMax",
+    "Value": 13,
+    "Unit": "s",
+    "Note": "and at most this long to be found before the night goes on"
+  },
+  {
+    "Name": "1_7__watchReliefAfter",
+    "Scene": "1_7",
+    "Key": "watchReliefAfter",
+    "Value": 5,
+    "Unit": "s",
+    "Note": "quiet after the break, before the kettle"
+  },
+  {
+    "Name": "1_7__watchKettle",
+    "Scene": "1_7",
+    "Key": "watchKettle",
+    "Value": 13,
+    "Unit": "s",
+    "Note": "from the kettle's switch until she may sit"
+  },
+  {
+    "Name": "1_7__watchKettleFrom",
+    "Scene": "1_7",
+    "Key": "watchKettleFrom",
+    "Value": 5.6,
+    "Unit": "s",
+    "Note": "the boil starts this far in (its click is at 14.6)"
+  },
+  {
+    "Name": "1_7__watchMax",
+    "Scene": "1_7",
+    "Key": "watchMax",
+    "Value": 240,
+    "Unit": "s",
+    "Note": "the watch lasts at most this long"
+  },
+  {
+    "Name": "1_7__watchBreakAfter",
+    "Scene": "1_7",
+    "Key": "watchBreakAfter",
+    "Value": 0.7,
+    "Unit": "s",
+    "Note": "at the break: both locks, then the door this much later"
+  },
+  {
+    "Name": "1_7__watchWorseAfter",
+    "Scene": "1_7",
+    "Key": "watchWorseAfter",
+    "Value": 13,
+    "Unit": "s",
+    "Note": "an open lock left alone: the next thing goes"
+  },
+  {
+    "Name": "1_7__watchChainAfter",
+    "Scene": "1_7",
+    "Key": "watchChainAfter",
+    "Value": 16,
+    "Unit": "s",
+    "Note": "the door left on its chain: the chain drops"
+  },
+  {
+    "Name": "1_7__watchSelfShutAfter",
+    "Scene": "1_7",
+    "Key": "watchSelfShutAfter",
+    "Value": 18,
+    "Unit": "s",
+    "Note": "the door left wide: it shuts and locks itself"
+  },
+  {
+    "Name": "1_7__watchShoves",
+    "Scene": "1_7",
+    "Key": "watchShoves",
+    "Value": 2,
+    "Unit": "count",
+    "Note": "pushes to shut it while something holds it"
+  },
+  {
+    "Name": "1_7__watchAjarDeg",
+    "Scene": "1_7",
+    "Key": "watchAjarDeg",
+    "Value": 24,
+    "Unit": "deg",
+    "Note": "the door on its chain"
+  },
+  {
+    "Name": "1_7__watchWideDeg",
+    "Scene": "1_7",
+    "Key": "watchWideDeg",
+    "Value": 34,
+    "Unit": "deg",
+    "Note": "the door off its chain (the gap stays narrower than she is)"
+  },
+  {
+    "Name": "1_7__watchOpenRate",
+    "Scene": "1_7",
+    "Key": "watchOpenRate",
+    "Value": 2.2,
+    "Unit": "Hz",
+    "Note": "how fast the door comes open (1/s of what is left)"
+  },
+  {
+    "Name": "1_7__watchShutRate",
+    "Scene": "1_7",
+    "Key": "watchShutRate",
+    "Value": 3.4,
+    "Unit": "ratio",
+    "Note": "how fast it is pushed to (rad/s)"
+  },
+  {
+    "Name": "1_7__watchGapGlow",
+    "Scene": "1_7",
+    "Key": "watchGapGlow",
+    "Value": 0.5,
+    "Unit": "ratio",
+    "Note": "its screen's light on the thing in the gap"
+  },
+  {
+    "Name": "1_7__photoAgainAfter",
+    "Scene": "1_7",
+    "Key": "photoAgainAfter",
+    "Value": 4,
+    "Unit": "s",
+    "Note": "the photo turned back turns again this much later, unseen"
+  },
+  {
+    "Name": "1_7__feetStay",
+    "Scene": "1_7",
+    "Key": "feetStay",
+    "Value": 1.2,
+    "Unit": "s",
+    "Note": "the feet stay this long once she is at the door, looking"
+  },
+  {
+    "Name": "1_7__streetFov",
+    "Scene": "1_7",
+    "Key": "streetFov",
+    "Value": 27,
+    "Unit": "deg",
+    "Note": "her eyes narrow on the figure in the street"
+  },
+  {
+    "Name": "1_7__printShine",
+    "Scene": "1_7",
+    "Key": "printShine",
+    "Value": 1.5,
+    "Unit": "ratio",
+    "Note": "the light in the wet footprints"
+  },
+  {
+    "Name": "1_7__streetGlow",
+    "Scene": "1_7",
+    "Key": "streetGlow",
+    "Value": 1.6,
+    "Unit": "ratio",
+    "Note": "the street figure's own light"
+  },
+  {
+    "Name": "1_7__phoneCallSeconds",
+    "Scene": "1_7",
+    "Key": "phoneCallSeconds",
+    "Value": 1114,
+    "Unit": "s",
+    "Note": "what the call's clock already shows"
+  },
+  {
+    "Name": "1_7__phoneBreath",
+    "Scene": "1_7",
+    "Key": "phoneBreath",
+    "Value": 0.35,
+    "Unit": "ratio",
+    "Note": "the breathing's volume on the line (twice as loud the second time)"
+  },
+  {
+    "Name": "1_7__phoneAgainAfter",
+    "Scene": "1_7",
+    "Key": "phoneAgainAfter",
+    "Value": 3.2,
+    "Unit": "s",
+    "Note": "hung up, it is on again after this"
+  },
+  {
+    "Name": "1_7__phoneLeave",
+    "Scene": "1_7",
+    "Key": "phoneLeave",
+    "Value": 11,
+    "Unit": "s",
+    "Note": "left alone, the line closes after this"
+  },
+  {
+    "Name": "1_7__tvHerFov",
+    "Scene": "1_7",
+    "Key": "tvHerFov",
+    "Value": 34,
+    "Unit": "deg",
+    "Note": "her eyes narrow on the set's picture"
+  },
+  {
+    "Name": "1_7__tvHerGain",
+    "Scene": "1_7",
+    "Key": "tvHerGain",
+    "Value": 1.7,
+    "Unit": "ratio",
+    "Note": "the set's picture of her: its brightness"
+  },
+  {
+    "Name": "1_7__tvHerBehind",
+    "Scene": "1_7",
+    "Key": "tvHerBehind",
+    "Value": 150,
+    "Unit": "cm",
+    "Note": "how far behind her it stands in the picture"
+  },
+  {
+    "Name": "1_7__tvHerFor",
+    "Scene": "1_7",
+    "Key": "tvHerFor",
+    "Value": 9,
+    "Unit": "s",
+    "Note": "the picture stays this long once seen"
+  },
+  {
+    "Name": "1_7__suitCouchLean",
+    "Scene": "1_7",
+    "Key": "suitCouchLean",
+    "Value": -8,
+    "Unit": "deg",
+    "Note": "the suit leaning back on the couch"
+  },
+  {
+    "Name": "1_7__cornerGlow",
+    "Scene": "1_7",
+    "Key": "cornerGlow",
+    "Value": 0.35,
+    "Unit": "ratio",
+    "Note": "the light on the figure in the corner"
+  },
+  {
+    "Name": "1_7__cornerHold",
+    "Scene": "1_7",
+    "Key": "cornerHold",
+    "Value": 1.1,
+    "Unit": "s",
+    "Note": "she has this long to be sure of it before the lights dip"
+  },
+  {
+    "Name": "1_7__blackFor",
+    "Scene": "1_7",
+    "Key": "blackFor",
+    "Value": 2.6,
+    "Unit": "s",
+    "Note": "the peephole is black this long"
+  },
+  {
+    "Name": "1_7__blackBack",
+    "Scene": "1_7",
+    "Key": "blackBack",
+    "Value": 0.8,
+    "Unit": "s",
+    "Note": "it takes this long to draw its face away"
+  },
+  {
+    "Name": "1_7__blackHold",
+    "Scene": "1_7",
+    "Key": "blackHold",
+    "Value": 1.5,
+    "Unit": "s",
+    "Note": "and stands there this long"
+  },
+  {
+    "Name": "1_7__blackGlow",
+    "Scene": "1_7",
+    "Key": "blackGlow",
+    "Value": 0.8,
+    "Unit": "ratio",
+    "Note": "its light, through the lens"
+  },
+  {
     "Name": "1_7__clockStart",
     "Scene": "1_7",
     "Key": "clockStart",
@@ -4379,9 +4739,9 @@
     "Name": "1_7__dozeAfter",
     "Scene": "1_7",
     "Key": "dozeAfter",
-    "Value": 35,
+    "Value": 300,
     "Unit": "s",
-    "Note": "the night moves on by itself this long after the peephole"
+    "Note": "whatever happened, the night moves on this long after the peephole"
   },
   {
     "Name": "1_7__timeCutBlack",

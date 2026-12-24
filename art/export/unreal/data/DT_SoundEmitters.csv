@@ -77,6 +77,33 @@ p2__birds,p2,birds,amb.p2.birds,"(X=610,Y=-260,Z=200)",0.022,300,True,"the morni
 1_6__suit,1_6,suit,amb.apt.suit.standby,"(X=-224,Y=255,Z=145)",0.035,70,True,the suit's chest screen hissing on its charger by the door
 1_6__kettle,1_6,kettle,sfx.apt.kettle.boil,"(X=90,Y=285,Z=100)",0.55,110,False,the kettle from the switch to the click (mark apt_kettle)
 1_6__pour,1_6,pour,sfx.apt.tea.pour,"(X=92,Y=258,Z=98)",0.6,100,False,the tea poured into the mug (mark apt_mug)
+1_7__watch_undo_bolt,1_7,watch_undo_bolt,sfx.1_7.undo.bolt,"(X=-236,Y=130,Z=142)",1,140,False,the bolt going by itself: the sound she learns
+1_7__watch_undo_latch,1_7,watch_undo_latch,sfx.1_7.undo.latch,"(X=-236,Y=130,Z=105)",1,140,False,the lock turning by itself
+1_7__watch_undo_chain,1_7,watch_undo_chain,sfx.1_7.undo.chain,"(X=-236,Y=114,Z=162)",1,140,False,the chain dropping
+1_7__watch_fix_bolt,1_7,watch_fix_bolt,sfx.apt.lock.bolt,"(X=-236,Y=130,Z=142)",0.8,100,False,she shoots the bolt
+1_7__watch_fix_latch,1_7,watch_fix_latch,sfx.apt.lock.knob,"(X=-236,Y=130,Z=105)",0.8,100,False,she turns the lock
+1_7__watch_fix_chain,1_7,watch_fix_chain,sfx.apt.lock.chain,"(X=-236,Y=114,Z=162)",0.8,100,False,she puts the chain on
+1_7__watch_door_creak,1_7,watch_door_creak,sfx.1_7.door.creak,"(X=-240,Y=140,Z=120)",0.9,140,False,the door coming open
+1_7__watch_door_held,1_7,watch_door_held,sfx.1_7.door.held,"(X=-252,Y=165,Z=125)",1,140,False,she pushes; it pushes back
+1_7__watch_door_shut,1_7,watch_door_shut,sfx.1_7.door.shut,"(X=-252,Y=165,Z=125)",1,140,False,the door shut
+1_7__watch_gap_static,1_7,watch_gap_static,sfx.1_7.gap,"(X=-275,Y=160,Z=130)",0.3,120,True,"its screen, in the gap"
+1_7__watch_knock_own,1_7,watch_knock_own,sfx.1_7.knock.own,"(X=-240,Y=180,Z=120)",0.8,100,False,her own knuckles
+1_7__watch_knock_back,1_7,watch_knock_back,sfx.1_7.knock.back,"(X=-252,Y=165,Z=125)",1.3,150,False,the answer from the landing
+1_7__watch_knock_inside,1_7,watch_knock_inside,sfx.1_7.knock.inside,"(X=-245,Y=-200,Z=120)",1.3,150,False,the answer from the bathroom
+1_7__watch_tap,1_7,watch_tap,sfx.1_7.tap,"(X=-252,Y=165,Z=150)",1.4,150,False,one knuckle on the peephole
+1_7__watch_prints,1_7,watch_prints,sfx.1_7.prints,"(X=-180,Y=160,Z=5)",0.9,120,False,"the last wet step, behind her"
+1_7__watch_street_static,1_7,watch_street_static,sfx.1_7.street,"(X=270,Y=-40,Z=120)",0.12,160,True,"a screen hissing down in the street, through the glass"
+1_7__watch_chair,1_7,watch_chair,sfx.1_7.chair,"(X=-55,Y=35,Z=10)",0.9,120,False,the stool dragged across the boards
+1_7__watch_landing_creak,1_7,watch_landing_creak,sfx.1_7.landing,"(X=-290,Y=160,Z=10)",0.9,130,False,a weight on the landing's boards
+1_7__watch_corner,1_7,watch_corner,sfx.1_7.corner,"(X=-190,Y=-240,Z=10)",0.8,130,False,a weight in the corner
+1_7__watch_phone_line,1_7,watch_phone_line,amb.phone.line,"(X=0,Y=0,Z=0)",0.07,100,True,the open line
+1_7__watch_phone_breath,1_7,watch_phone_breath,sfx.1_7.breath,"(X=0,Y=0,Z=0)",0.3,100,True,somebody on it
+1_7__watch_phone_click,1_7,watch_phone_click,sfx.phone.pickup,"(X=0,Y=0,Z=0)",0.4,100,False,she hangs up
+1_7__watch_tv_cut,1_7,watch_tv_cut,sfx.1_7.tv,"(X=10,Y=-252.6,Z=78.2)",1,120,False,the set changing its picture
+1_7__watch_suit_moved,1_7,watch_suit_moved,sfx.apt.suit.take,"(X=10,Y=-60,Z=80)",0.8,120,False,cloth settling on the couch
+1_7__watch_power_dip,1_7,watch_power_dip,sfx.scare.arc,"(X=0,Y=160,Z=230)",0.5,200,False,the power going for a beat
+1_7__watch_kettle_on,1_7,watch_kettle_on,sfx.apt.kettle.on,"(X=90,Y=285,Z=100)",0.8,110,False,the kettle's switch
+1_7__watch_kettle,1_7,watch_kettle,sfx.apt.kettle.boil,"(X=90,Y=285,Z=100)",0.55,110,False,the kettle to its click
 1_7__city,1_7,city,amb.apt.city,"(X=260,Y=-30,Z=140)",0.09,220,True,the street at night through the glass: emptier than by day
 1_7__fridge,1_7,fridge,sfx.apt.fridge,"(X=208,Y=239,Z=90)",0.06,100,True,"the fridge's compressor (its front, 0.3 m in from the fridge's pivot)"
 1_7__tv_hum,1_7,tv_hum,amb.apt.tv.hum,"(X=10,Y=-252.6,Z=78.2)",0.05,120,True,"the set's hiss: it will not turn off, all night"

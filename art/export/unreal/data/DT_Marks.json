@@ -3458,6 +3458,448 @@
     "Note": "the window's look target: the sodium pool under the street lamp on the far pavement"
   },
   {
+    "Name": "1_7__apt_stool",
+    "Scene": "1_7",
+    "Mark": "apt_stool",
+    "Location": {
+      "X": 150,
+      "Y": -200,
+      "Z": 0
+    },
+    "Yaw": 157,
+    "MeshYaw": 67,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "model.apt.stool",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": "the bench's stool where it belongs (sets.json apartment; a moving piece in 1.7: haunt chair)"
+  },
+  {
+    "Name": "1_7__apt_feet",
+    "Scene": "1_7",
+    "Mark": "apt_feet",
+    "Location": {
+      "X": -238.6,
+      "Y": 165,
+      "Z": 0.8
+    },
+    "Yaw": 180,
+    "MeshYaw": 90,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": "the light under the front door: two feet stand in it (haunt door_feet)"
+  },
+  {
+    "Name": "1_7__apt_prints_from",
+    "Scene": "1_7",
+    "Mark": "apt_prints_from",
+    "Location": {
+      "X": -210,
+      "Y": 160,
+      "Z": 0
+    },
+    "Yaw": 180,
+    "MeshYaw": 90,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": "where the wet footprints start, just inside the door (haunt wet_prints)"
+  },
+  {
+    "Name": "1_7__apt_gap_figure",
+    "Scene": "1_7",
+    "Mark": "apt_gap_figure",
+    "Location": {
+      "X": -286,
+      "Y": 162,
+      "Z": 0
+    },
+    "Yaw": -33,
+    "MeshYaw": -123,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "model.figure",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": "the thing in the gap of the door on its chain, facing in"
+  },
+  {
+    "Name": "1_7__apt_corner",
+    "Scene": "1_7",
+    "Mark": "apt_corner",
+    "Location": {
+      "X": -210,
+      "Y": -262,
+      "Z": 0
+    },
+    "Yaw": -135,
+    "MeshYaw": 135,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "model.figure",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": "face to the wall in the corner by the bathroom door (haunt corner)"
+  },
+  {
+    "Name": "1_7__apt_black_figure",
+    "Scene": "1_7",
+    "Mark": "apt_black_figure",
+    "Location": {
+      "X": -260,
+      "Y": 161,
+      "Z": -26
+    },
+    "Yaw": 0,
+    "MeshYaw": -90,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "model.figure",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": "its face against the peephole (haunt peep_black)"
+  },
+  {
+    "Name": "1_7__apt_black_back",
+    "Scene": "1_7",
+    "Mark": "apt_black_back",
+    "Location": {
+      "X": -340,
+      "Y": 165,
+      "Z": 0
+    },
+    "Yaw": 0,
+    "MeshYaw": -90,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "model.figure",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": "where it stands when it has taken its face away"
+  },
+  {
+    "Name": "1_7__apt_street_1",
+    "Scene": "1_7",
+    "Mark": "apt_street_1",
+    "Location": {
+      "X": 1620,
+      "Y": -130,
+      "Z": -800
+    },
+    "Yaw": 180,
+    "MeshYaw": 90,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "model.figure",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": "the far kerb (haunt street_nearer)"
+  },
+  {
+    "Name": "1_7__apt_street_2",
+    "Scene": "1_7",
+    "Mark": "apt_street_2",
+    "Location": {
+      "X": 1380,
+      "Y": 30,
+      "Z": -800
+    },
+    "Yaw": 180,
+    "MeshYaw": 90,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "model.figure",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": "the middle of the road"
+  },
+  {
+    "Name": "1_7__apt_street_3",
+    "Scene": "1_7",
+    "Mark": "apt_street_3",
+    "Location": {
+      "X": 1220,
+      "Y": -60,
+      "Z": -800
+    },
+    "Yaw": 180,
+    "MeshYaw": 90,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "model.figure",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": "under her window"
+  },
+  {
+    "Name": "1_7__apt_suit_couch",
+    "Scene": "1_7",
+    "Mark": "apt_suit_couch",
+    "Location": {
+      "X": 10,
+      "Y": -66,
+      "Z": 126
+    },
+    "Yaw": -90,
+    "MeshYaw": 180,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": "her suit sitting on the couch, facing the set (haunt suit_couch; pivot at the hanger)"
+  },
+  {
+    "Name": "1_7__apt_tv_cam",
+    "Scene": "1_7",
+    "Mark": "apt_tv_cam",
+    "Location": {
+      "X": -195,
+      "Y": 125,
+      "Z": 195
+    },
+    "Yaw": 180,
+    "MeshYaw": 90,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": "where the set sees her from (haunt tv_her)"
+  },
+  {
+    "Name": "1_7__apt_chair_1",
+    "Scene": "1_7",
+    "Mark": "apt_chair_1",
+    "Location": {
+      "X": -55,
+      "Y": 35,
+      "Z": 0
+    },
+    "Yaw": 168,
+    "MeshYaw": 78,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "model.apt.stool",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": "the stool in the middle of the room (haunt chair)"
+  },
+  {
+    "Name": "1_7__apt_chair_2",
+    "Scene": "1_7",
+    "Mark": "apt_chair_2",
+    "Location": {
+      "X": -120,
+      "Y": 85,
+      "Z": 0
+    },
+    "Yaw": 140,
+    "MeshYaw": 50,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "model.apt.stool",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": "and nearer the door"
+  },
+  {
+    "Name": "1_7__apt_kettle",
+    "Scene": "1_7",
+    "Mark": "apt_kettle",
+    "Location": {
+      "X": 90,
+      "Y": 285,
+      "Z": 100
+    },
+    "Yaw": 180,
+    "MeshYaw": 90,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": "the kettle on the worktop (as 1.5)"
+  },
+  {
+    "Name": "1_7__apt_kettle_led",
+    "Scene": "1_7",
+    "Mark": "apt_kettle_led",
+    "Location": {
+      "X": 90,
+      "Y": 276.9,
+      "Z": 93.5
+    },
+    "Yaw": -90,
+    "MeshYaw": 180,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": "its power light"
+  },
+  {
+    "Name": "1_7__apt_mug",
+    "Scene": "1_7",
+    "Mark": "apt_mug",
+    "Location": {
+      "X": 92,
+      "Y": 258,
+      "Z": 90
+    },
+    "Yaw": 20,
+    "MeshYaw": -70,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "model.apt.tea_mug",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": "the mug she did not pour"
+  },
+  {
     "Name": "1_7__apt_door",
     "Scene": "1_7",
     "Mark": "apt_door",

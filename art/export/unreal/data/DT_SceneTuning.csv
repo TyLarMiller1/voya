@@ -515,6 +515,51 @@ p2__closetOpenTime,p2,closetOpenTime,1.3,s,over this
 1_6__beepsVolume,1_6,beepsVolume,0.8,ratio,the three beeps (linear)
 1_6__holdAfter,1_6,holdAfter,4,s,she stands there this long after the beeps
 1_6__fadeOutEnd,1_6,fadeOutEnd,3.5,s,then the picture goes to black over this
+1_7__earlyHauntAt,1_7,earlyHauntAt,19,s,"the escalation's clock when the night's early haunt is laid, between the bleed and the hush"
+1_7__restAfter,1_7,restAfter,25,s,"after the watch, the night moves on by itself this long after she may sit"
+1_7__hauntSeenHold,1_7,hauntSeenHold,0.35,s,a haunt counts as noticed after this long in her view
+1_7__watchTeachAfter,1_7,watchTeachAfter,3.2,s,"from the peephole to the first bolt, turning in front of her"
+1_7__watchLull,1_7,watchLull,10,s,quiet between two rounds of the watch
+1_7__watchLullStep,1_7,watchLullStep,1,s,less of it every round
+1_7__watchLullMin,1_7,watchLullMin,6,s,never less than this
+1_7__watchStareMax,1_7,watchStareMax,9,s,a lock waits at most this long for her to look away from the door
+1_7__watchLureAfter,1_7,watchLureAfter,1.8,s,from a haunt laid by the door to the lock that calls her to it
+1_7__watchLayMax,1_7,watchLayMax,7,s,a haunt waits at most this long for her to look elsewhere
+1_7__watchFindMax,1_7,watchFindMax,13,s,and at most this long to be found before the night goes on
+1_7__watchReliefAfter,1_7,watchReliefAfter,5,s,"quiet after the break, before the kettle"
+1_7__watchKettle,1_7,watchKettle,13,s,from the kettle's switch until she may sit
+1_7__watchKettleFrom,1_7,watchKettleFrom,5.6,s,the boil starts this far in (its click is at 14.6)
+1_7__watchMax,1_7,watchMax,240,s,the watch lasts at most this long
+1_7__watchBreakAfter,1_7,watchBreakAfter,0.7,s,"at the break: both locks, then the door this much later"
+1_7__watchWorseAfter,1_7,watchWorseAfter,13,s,an open lock left alone: the next thing goes
+1_7__watchChainAfter,1_7,watchChainAfter,16,s,the door left on its chain: the chain drops
+1_7__watchSelfShutAfter,1_7,watchSelfShutAfter,18,s,the door left wide: it shuts and locks itself
+1_7__watchShoves,1_7,watchShoves,2,count,pushes to shut it while something holds it
+1_7__watchAjarDeg,1_7,watchAjarDeg,24,deg,the door on its chain
+1_7__watchWideDeg,1_7,watchWideDeg,34,deg,the door off its chain (the gap stays narrower than she is)
+1_7__watchOpenRate,1_7,watchOpenRate,2.2,Hz,how fast the door comes open (1/s of what is left)
+1_7__watchShutRate,1_7,watchShutRate,3.4,ratio,how fast it is pushed to (rad/s)
+1_7__watchGapGlow,1_7,watchGapGlow,0.5,ratio,its screen's light on the thing in the gap
+1_7__photoAgainAfter,1_7,photoAgainAfter,4,s,"the photo turned back turns again this much later, unseen"
+1_7__feetStay,1_7,feetStay,1.2,s,"the feet stay this long once she is at the door, looking"
+1_7__streetFov,1_7,streetFov,27,deg,her eyes narrow on the figure in the street
+1_7__printShine,1_7,printShine,1.5,ratio,the light in the wet footprints
+1_7__streetGlow,1_7,streetGlow,1.6,ratio,the street figure's own light
+1_7__phoneCallSeconds,1_7,phoneCallSeconds,1114,s,what the call's clock already shows
+1_7__phoneBreath,1_7,phoneBreath,0.35,ratio,the breathing's volume on the line (twice as loud the second time)
+1_7__phoneAgainAfter,1_7,phoneAgainAfter,3.2,s,"hung up, it is on again after this"
+1_7__phoneLeave,1_7,phoneLeave,11,s,"left alone, the line closes after this"
+1_7__tvHerFov,1_7,tvHerFov,34,deg,her eyes narrow on the set's picture
+1_7__tvHerGain,1_7,tvHerGain,1.7,ratio,the set's picture of her: its brightness
+1_7__tvHerBehind,1_7,tvHerBehind,150,cm,how far behind her it stands in the picture
+1_7__tvHerFor,1_7,tvHerFor,9,s,the picture stays this long once seen
+1_7__suitCouchLean,1_7,suitCouchLean,-8,deg,the suit leaning back on the couch
+1_7__cornerGlow,1_7,cornerGlow,0.35,ratio,the light on the figure in the corner
+1_7__cornerHold,1_7,cornerHold,1.1,s,she has this long to be sure of it before the lights dip
+1_7__blackFor,1_7,blackFor,2.6,s,the peephole is black this long
+1_7__blackBack,1_7,blackBack,0.8,s,it takes this long to draw its face away
+1_7__blackHold,1_7,blackHold,1.5,s,and stands there this long
+1_7__blackGlow,1_7,blackGlow,0.8,ratio,"its light, through the lens"
 1_7__clockStart,1_7,clockStart,11640,s,"the decoder clock when the scene opens (3:14 AM, seconds after midnight)"
 1_7__clockDoze,1_7,clockDoze,17520,s,after the first time cut (4:52 AM)
 1_7__clockDawn,1_7,clockDawn,22020,s,after the second (6:07 AM)
@@ -546,7 +591,7 @@ p2__closetOpenTime,p2,closetOpenTime,1.3,s,over this
 1_7__peepFoundHold,1_7,peepFoundHold,1.3,s,looking at the thing this long makes her blink
 1_7__peepFoundDot,1_7,peepFoundDot,0.975,ratio,how centred on the thing counts as looking at it (view dot)
 1_7__peepAfterBlink,1_7,peepAfterBlink,1.8,s,the empty landing held before she steps back
-1_7__dozeAfter,1_7,dozeAfter,35,s,the night moves on by itself this long after the peephole
+1_7__dozeAfter,1_7,dozeAfter,300,s,"whatever happened, the night moves on this long after the peephole"
 1_7__timeCutBlack,1_7,timeCutBlack,3.2,s,black held at a time cut while the clock rolls
 1_7__suitAfter,1_7,suitAfter,9,s,"after the first time cut, her suit wakes"
 1_7__suitWarnToBurst,1_7,suitWarnToBurst,1.3,s,the crackle's warning before the screen comes on
