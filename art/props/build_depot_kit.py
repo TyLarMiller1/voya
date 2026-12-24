@@ -48,6 +48,10 @@ Pieces (SM_<Name>; metres, Z up, the front faces -Y; pivot at the base centre un
                               headless, sleeves limp, legs flat, each with its chest and back unit
     SM_Depot_SuitRail_Sparse  the same, five suits and three bare hangers (taken out on shift)
     SM_Depot_SuitRail_Kids    the same rail, ten children's suits (Halcyon's junior line, pale)
+    SM_Depot_SuitRail_Nook    the same with a 1.2 m gap in the middle: a place to hide (2.6's hides)
+    SM_Depot_SuitRail_Bare    every hanger empty (slots every 0.6 m from -2.1): the scene hangs its own
+    SM_Depot_HungSuit         one suit off the rail, pivot on the floor under its hanger; _Hands and
+                              _Legs: what should not be in it, same pivot
     SM_Depot_SuitRail_Far     the far rows' LOD: 10 suits as cutout cards, their screens, a rail
   SM_Depot_ScannerGate        an arch over an aisle (post centres 2.9 m apart, clear height
                               2.6 m): Halcyon-white posts, the head with its scanner, a red sweep
@@ -193,6 +197,9 @@ P_BULB = (56, 56, 64, 64)
 P_CARTON = (0, 0, 64, 32)         # a bare carton's side
 P_MUG = (64, 0, 80, 16)           # a mug, a phone body
 P_TRAYPAPER = (80, 0, 112, 16)    # papers in a tray (side view)
+P_SKIN = (128, 0, 160, 32)        # skin that has not seen light: grey-white, veined, the nails dark
+P_TAPE = (128, 32, 192, 64)       # masking tape: PETER, in marker (his locker)
+P_STICKERS = (192, 32, 224, 64)   # June's stickers: a sheet of stars, some gone
 
 # ---- T_DepotCutout_D regions ----
 C_CHAIN = (0, 128, 128, 256)      # chain-link, 1.25 m repeat
@@ -863,6 +870,26 @@ def paint_props(path):
     p.fill(P_TRAYPAPER, '#d8d4c4')
     for y in range(0, 16, 2):
         p.rect(P_TRAYPAPER, 0, y, 32, y + 1, '#a8a49a')
+    # --- the ones that are not empty: skin; Peter's name on tape; June's stickers
+    p.fill(P_SKIN, '#b9b0a6')
+    p.mottle(P_SKIN, 5, 0.12)
+    p.mottle(P_SKIN, 2, 0.06)
+    p.runs(P_SKIN, 0, 32, 32, 7, (8, 22), '#6f7480', 0.35)
+    p.rect(P_SKIN, 0, 0, 32, 3, '#4a4248', 0.8)
+    p.fill(P_TAPE, '#d8c896')
+    p.mottle(P_TAPE, 4, 0.06)
+    p.frame(P_TAPE, 0, 0, 64, 32, '#b8a878')
+    for dx, dy in ((0, 0), (1, 0), (0, 1), (1, 1)):
+        for i, ch in enumerate('PETER'):
+            p.text(P_TAPE, 5 + i * 11 + dx, 11 + (i % 2) * 2 + dy, ch, '#1a1a22')
+    p.fill(P_STICKERS, '#e6e2d6')
+    R = p.reg(P_STICKERS)
+    for cx, cy, col in ((8, 23, '#e0a020'), (23, 24, '#c83a5a'), (8, 8, '#3a78c0'), (24, 8, '#c9c4b4')):
+        for y in range(32):
+            for x in range(32):
+                a = math.atan2(y - cy, x - cx)
+                if math.hypot(x - cx, y - cy) < 4.2 + 2.2 * math.cos(5 * (a - math.pi / 2)):
+                    R[y, x] = p.hex(col)
     p.posterize(48)
     return p.save(path, 'T_DepotProps_D')
 
@@ -1288,7 +1315,8 @@ def hang_suit(m, e, x, seed, kid=False, tilt=0.0):
 
 
 def suit_rail(mats, coll, variant='full'):
-    name = {'full': 'SM_Depot_SuitRail', 'sparse': 'SM_Depot_SuitRail_Sparse', 'kids': 'SM_Depot_SuitRail_Kids'}[variant]
+    name = {'full': 'SM_Depot_SuitRail', 'sparse': 'SM_Depot_SuitRail_Sparse', 'kids': 'SM_Depot_SuitRail_Kids',
+            'nook': 'SM_Depot_SuitRail_Nook', 'bare': 'SM_Depot_SuitRail_Bare'}[variant]
     m = KMesh(density=80)
     e = KMesh(density=80)
     L = 5.0
@@ -1307,19 +1335,86 @@ def suit_rail(mats, coll, variant='full'):
     m.rect(cb + V(-0.05, -0.0605, 0.08), V(0.025, 0, 0), V(0, 0, 0.02), P_LED, (0, -1, 0))
     n = 10 if variant == 'kids' else 8
     pitch = 0.46 if variant == 'kids' else SUIT_PITCH
-    empty = (1, 4, 6) if variant == 'sparse' else ()
+    # nook: the two middle suits left out (the scene hangs its own there, pushed aside: a place to
+    # crouch among them); bare: every hanger empty (the scene hangs its own suits on it)
+    empty = {'sparse': (1, 4, 6), 'nook': (3, 4), 'bare': tuple(range(n))}.get(variant, ())
     top = RAIL_Z - 0.02
     for i in range(n):
         x = -(n - 1) * pitch / 2 + i * pitch + (hsh(variant, i, 7) - 0.5) * 0.06
+        if variant == 'bare':
+            x = -(n - 1) * pitch / 2 + i * pitch
         if i in empty:
+            if variant == 'nook':
+                continue
             # a bare hanger: its hook and the wire triangle
             m.use(PROP)
             m.qn([V(x - 0.006, 0, top - 0.12), V(x + 0.006, 0, top - 0.12), V(x + 0.006, 0, top), V(x - 0.006, 0, top)], P_RAIL, (0, -1, 0))
             m.qn([V(x - 0.2, 0, top - 0.24), V(x + 0.2, 0, top - 0.24), V(x, 0, top - 0.11)], P_RAIL, (0, -1, 0))
             continue
         hang_suit(m, e, x, seed=hash_seed(variant, i), kid=(variant == 'kids'), tilt=(hsh(variant, i, 8) - 0.5) * 6.0)
-    cols = [((0, 0, (RAIL_Z + 0.4) / 2), (L, 0.62, RAIL_Z + 0.4))]
-    return finish(m, name, mats, cols, coll, emits=[('emit_screen', e)])
+    H = RAIL_Z + 0.4
+    cols = [((0, 0, H / 2), (L, 0.62, H))]
+    if variant == 'nook':
+        # clear between: NOOK_HALF either side of the middle, floor to rail
+        w = L / 2 - NOOK_HALF
+        cols = [((sd * (NOOK_HALF + w / 2), 0, H / 2), (w, 0.62, H)) for sd in (-1, 1)]
+    return finish(m, name, mats, cols, coll, emits=[('emit_screen', e)] if e.f else [])
+
+
+# half the opening of the nook rail (m): her body is 0.6 across
+NOOK_HALF = 0.6
+
+
+def hung_suit(mats, coll):
+    """One coverall on its hanger, the pivot on the floor under it: the scene hangs, turns and moves these."""
+    m, e = KMesh(density=80), KMesh(density=80)
+    hang_suit(m, e, 0.0, seed=hash_seed('hung', 0))
+    return finish(m, 'SM_Depot_HungSuit', mats, [], coll, emits=[('emit_screen', e)])
+
+
+def limb(m, a, b, r0, r1, n=5):
+    """A tapering limb from a to b, its length along the skin's height (the dark band at b)."""
+    m.cyl(a, b, r0, n, P_SKIN, caps=False, r1=r1)
+
+
+def hung_suit_hands(mats, coll):
+    """What the empty suit's sleeves end in when it is not empty: two long hands, hanging open. Same pivot."""
+    m = KMesh(density=80)
+    m.use(PROP)
+    z = RAIL_Z - 0.12 - 0.76
+    for sd in (-1, 1):
+        x = sd * 0.235
+        limb(m, V(x, -0.02, z + 0.08), V(x, -0.025, z - 0.03), 0.026, 0.02)
+        # the palm, turned in to the thigh
+        m.box(V(x, -0.03, z - 0.075), (0.028, 0.082, 0.1), P_SKIN, by_size=False, seed=300 + sd)
+        for k in range(4):
+            y = -0.062 + k * 0.021
+            ln = (0.105, 0.125, 0.118, 0.09)[k]
+            a = V(x, y, z - 0.12)
+            b = V(x - sd * 0.012, y - 0.004, z - 0.12 - ln * 0.55)
+            c = V(x - sd * 0.034, y - 0.008, z - 0.12 - ln * 1.15)
+            limb(m, a, b, 0.0095, 0.0085, 4)
+            limb(m, b, c, 0.0085, 0.004, 4)
+        limb(m, V(x, -0.07, z - 0.05), V(x - sd * 0.012, -0.112, z - 0.13), 0.011, 0.006, 4)
+    return finish(m, 'SM_Depot_HungSuit_Hands', mats, [], coll)
+
+
+def hung_suit_legs(mats, coll):
+    """What stands under the hem when it is not empty: two bare shins and long feet, flat on the floor. Same pivot."""
+    m = KMesh(density=80)
+    m.use(PROP)
+    for sd in (-1, 1):
+        hip = V(sd * 0.095, 0.0, 0.74)
+        knee = V(sd * 0.1, -0.015, 0.5)
+        calf = V(sd * 0.104, 0.012, 0.32)
+        ank = V(sd * 0.1, 0.01, 0.075)
+        limb(m, hip, knee, 0.052, 0.046, 6)
+        limb(m, knee, calf, 0.046, 0.044, 6)
+        limb(m, calf, ank, 0.044, 0.027, 6)
+        # the foot: heel, a long flat instep, the toes
+        m.box(V(sd * 0.105, -0.045, 0.034), (0.07, 0.2, 0.066), P_SKIN, by_size=False, rot=pk.rot_z(-sd * 7), seed=310 + sd)
+        m.box(V(sd * 0.118, -0.172, 0.018), (0.082, 0.075, 0.034), P_SKIN, by_size=False, rot=pk.rot_z(-sd * 7), seed=312 + sd)
+    return finish(m, 'SM_Depot_HungSuit_Legs', mats, [], coll)
 
 
 def suit_rail_far(mats, coll):
@@ -1603,6 +1698,9 @@ def locker_door(mats, coll):
     z0, z1 = 0.13, 0.12 + LOCK_H - 0.01
     m.box(V(w / 2, -0.008, (z0 + z1) / 2), (w, 0.012, z1 - z0),
           {'-y': P_LOCKER_P, '+y': P_LOCKSIDE, '+x': P_LOCKSIDE, '-x': P_LOCKSIDE, '+z': P_LOCKSIDE, '-z': P_LOCKSIDE}, by_size=False, seed=180)
+    # his name on tape at eye height, June's stickers under it
+    m.qn([V(0.03, -0.0155, 1.475), V(w - 0.03, -0.0155, 1.488), V(w - 0.03, -0.0155, 1.628), V(0.03, -0.0155, 1.615)], P_TAPE, (0, -1, 0))
+    m.qn([V(0.05, -0.0155, 1.25), V(0.23, -0.0155, 1.235), V(0.245, -0.0155, 1.415), V(0.065, -0.0155, 1.43)], P_STICKERS, (0, -1, 0))
     # the handle and the hasp (no padlock)
     m.box(V(w - 0.04, -0.03, 1.0), (0.025, 0.03, 0.12), P_RAIL, seed=181)
     m.box(V(w - 0.02, -0.03, 1.12), (0.02, 0.02, 0.05), P_RAIL, rot=pk.rot_xyz(y=20), seed=182)
@@ -1927,6 +2025,11 @@ BUILDERS = {
     'SM_Depot_SuitRail_Sparse': lambda M, C: suit_rail(M, C, 'sparse'),
     'SM_Depot_SuitRail_Kids': lambda M, C: suit_rail(M, C, 'kids'),
     'SM_Depot_SuitRail_Far': lambda M, C: suit_rail_far(M, C),
+    'SM_Depot_SuitRail_Nook': lambda M, C: suit_rail(M, C, 'nook'),
+    'SM_Depot_SuitRail_Bare': lambda M, C: suit_rail(M, C, 'bare'),
+    'SM_Depot_HungSuit': lambda M, C: hung_suit(M, C),
+    'SM_Depot_HungSuit_Hands': lambda M, C: hung_suit_hands(M, C),
+    'SM_Depot_HungSuit_Legs': lambda M, C: hung_suit_legs(M, C),
     'SM_Depot_ScannerGate': lambda M, C: scanner_gate(M, C),
     'SM_Depot_Crate': lambda M, C: crate(M, C),
     'SM_Depot_CrateStack': lambda M, C: crate(M, C, stack=True),
@@ -1975,6 +2078,8 @@ AO = {
     'SM_Depot_Fence_3': (0.3, 0.6, 0.4, FLOOR), 'SM_Depot_Fence_3_Sign': (0.3, 0.6, 0.4, FLOOR), 'SM_Depot_Sign_Depot9': None,
     'SM_Depot_SuitRail': (0.35, 0.8, 0.25, FLOOR), 'SM_Depot_SuitRail_Sparse': (0.35, 0.8, 0.25, FLOOR),
     'SM_Depot_SuitRail_Kids': (0.35, 0.8, 0.25, FLOOR), 'SM_Depot_SuitRail_Far': None,
+    'SM_Depot_SuitRail_Nook': (0.35, 0.8, 0.25, FLOOR), 'SM_Depot_SuitRail_Bare': (0.35, 0.8, 0.25, FLOOR),
+    'SM_Depot_HungSuit': (0.35, 0.8, 0.25, FLOOR), 'SM_Depot_HungSuit_Hands': (0.1, 0.6, 0.35, ()), 'SM_Depot_HungSuit_Legs': (0.2, 0.7, 0.3, FLOOR),
     'SM_Depot_ScannerGate': (0.4, 0.7, 0.3, FLOOR), 'SM_Depot_Crate': _PROP, 'SM_Depot_CrateStack': _PROP,
     'SM_Depot_PalletStack': (0.3, 0.8, 0.25, FLOOR), 'SM_Depot_PalletWrapped': _PROP, 'SM_Depot_ChargeCabinet': _PROP,
     'SM_Depot_Forklift': (0.4, 0.85, 0.2, FLOOR), 'SM_Depot_CableSpool': _PROP, 'SM_Depot_Barrels': (0.3, 0.8, 0.25, FLOOR),

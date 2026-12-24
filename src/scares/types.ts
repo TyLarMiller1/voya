@@ -81,6 +81,16 @@ export interface UnfoldTarget {
   figure: THREE.Object3D;
   /** The height of its face over its feet (m): her look rises to it. */
   face: number;
+  /**
+   * Where its face is now (world), when the scene can say: her look follows it instead of `face`,
+   * and holds it in the middle of the picture however it moves.
+   */
+  aim?: (out: THREE.Vector3) => THREE.Vector3;
+  /**
+   * The moment of the scare, when the scene keeps it (its face is in hers, its seam splits): the
+   * sting waits for this once she is turned to it, and `hold` counts from it. Absent: as she turns.
+   */
+  strike?: () => boolean;
   /** Called as it is shown (the scene starts its unfold take, its own light). */
   onShow?: () => void;
 }

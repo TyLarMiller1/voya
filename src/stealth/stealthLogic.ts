@@ -55,11 +55,33 @@ export const STEALTH_DEFAULTS = {
   stealthTurnRate: 140,
   /** Her lit level where no light zone reaches (0..1). */
   stealthAmbient: 0,
+  /** Crouched and still counts this share of crouched and creeping. */
+  stealthCrouchStill: 1,
+  /** Within this of a guard's body (m, on the ground) it has walked into her: caught (0: never). */
+  stealthTouch: 0,
+  /** A scanner's arch crossed without the dampener is the alarm at once: half its depth (m; 0: never). */
+  stealthTrip: 0,
+  /** A suspicious guard walks up to this far (m) toward what it saw, at this speed (0: it only turns). */
+  stealthInvestigate: 0,
+  stealthInvestigateSpeed: 0.95,
+  /** ... stopping this short of it (m), and looks round there +- this (deg). */
+  stealthInvestigateGap: 1.5,
+  stealthInvestigateLook: 34,
+  /** A hiding place hides her once she has been still in it this long (s). */
+  stealthHideSettle: 0.3,
+  /** Caught: her look is thrown to what caught her and the view closes to this field of view (deg; 0: not at all). */
+  stealthCaughtFov: 0,
+  /** The restart's black held and its fade back in (s; a scene that restarts in place). */
+  stealthRestartHold: 0.15,
+  stealthRestartFade: 0.5,
+  /** Caught again from the same checkpoint, a guard's sightings fill this share as fast as the time before, never under the second (1: no mercy). */
+  stealthMercy: 1,
+  stealthMercyMin: 0.5,
 };
 export type StealthTuning = { -readonly [K in keyof typeof STEALTH_DEFAULTS]: number };
 
 /** The scenes.json tuning unit of each key (validated against SCENE_TUNING_UNITS when a scene writes one). */
-export const STEALTH_TUNING_UNITS: Record<keyof StealthTuning, 'm' | 's' | 'deg' | 'ratio'> = {
+export const STEALTH_TUNING_UNITS: Record<keyof StealthTuning, 'm' | 'mps' | 's' | 'deg' | 'ratio'> = {
   stealthFill: 'ratio',
   stealthLeak: 'ratio',
   stealthDrain: 'ratio',
@@ -82,6 +104,19 @@ export const STEALTH_TUNING_UNITS: Record<keyof StealthTuning, 'm' | 's' | 'deg'
   stealthFadeOut: 's',
   stealthTurnRate: 'deg',
   stealthAmbient: 'ratio',
+  stealthCrouchStill: 'ratio',
+  stealthTouch: 'm',
+  stealthTrip: 'm',
+  stealthInvestigate: 'm',
+  stealthInvestigateSpeed: 'mps',
+  stealthInvestigateGap: 'm',
+  stealthInvestigateLook: 'deg',
+  stealthHideSettle: 's',
+  stealthCaughtFov: 'deg',
+  stealthRestartHold: 's',
+  stealthRestartFade: 's',
+  stealthMercy: 'ratio',
+  stealthMercyMin: 'ratio',
 };
 
 /** The defaults with a scene's `tuning` rows over them (a number, or `{ value }`). */
@@ -166,7 +201,7 @@ export function fillRate(s: Sighting, T: StealthTuning): number {
   if (!(s.d <= s.range) || !(s.off <= s.half)) return 0;
   const lit = s.d <= T.stealthNear && s.lit < T.stealthNearLit ? T.stealthNearLit : s.lit;
   const light = T.stealthDark + (T.stealthLit - T.stealthDark) * clamp01(lit);
-  const posture = s.crouched ? T.stealthCrouch : s.running && s.moving ? T.stealthRun : s.moving ? 1 : T.stealthStill;
+  const posture = s.crouched ? T.stealthCrouch * (s.moving ? 1 : T.stealthCrouchStill) : s.running && s.moving ? T.stealthRun : s.moving ? 1 : T.stealthStill;
   const near = s.d <= T.stealthNear ? T.stealthNearBoost : T.stealthNearBoost + (T.stealthFar - T.stealthNearBoost) * smooth(T.stealthNear, s.range, s.d);
   const u = s.half > 0 ? s.off / s.half : 0;
   const centre = 1 - (1 - T.stealthEdge) * u * u;
@@ -192,6 +227,14 @@ export class WatcherMind {
     this.meter = 0;
     this.state = 'unaware';
     this.search = 0;
+  }
+
+  /** Sure at once (it walked into her, she crossed a live arch). '' if it already was. */
+  alarm(): MindChange {
+    if (this.state === 'alerted') return '';
+    this.meter = 1;
+    this.state = 'alerted';
+    return 'alerted';
   }
 
   step(rate: number, inView: boolean, dt: number, T: StealthTuning): MindChange {
@@ -225,10 +268,79 @@ export class WatcherMind {
   }
 }
 
+/** A place to hide (scenes.json stealth.hides): its floor centre and half extents along x and z (m). */
+export interface HideSpot {
+  id: string;
+  x: number;
+  z: number;
+  hx: number;
+  hz: number;
+}
+
+/** The hiding place her feet are in, or -1. */
+export function hideAt(x: number, z: number, spots: readonly HideSpot[]): number {
+  for (let i = 0; i < spots.length; i++) {
+    const h = spots[i];
+    if (Math.abs(x - h.x) <= h.hx && Math.abs(z - h.z) <= h.hz) return i;
+  }
+  return -1;
+}
+
+/**
+ * Hiding (Depot Nine: a gap in a charging rail, among the suits): crouched in the spot she is
+ * `tucked` in; still there for stealthHideSettle s she is `hidden`: one more suit in the row,
+ * even in a torch. Any step (or standing up) gives her away again until she has settled.
+ */
+export class HideState {
+  spot = -1;
+  tucked = false;
+  hidden = false;
+  private still = 0;
+
+  reset(): void {
+    this.spot = -1;
+    this.tucked = this.hidden = false;
+    this.still = 0;
+  }
+
+  step(spot: number, crouched: boolean, moving: boolean, dt: number, T: StealthTuning): void {
+    this.tucked = spot >= 0 && crouched;
+    this.spot = this.tucked ? spot : -1;
+    this.still = this.tucked && !moving ? this.still + dt : 0;
+    this.hidden = this.tucked && this.still >= T.stealthHideSettle;
+  }
+}
+
+/**
+ * True when (px, pz) stands in a scanner's arch: within `depth` m of the plane through (gx, gz)
+ * facing `yawDeg`, and between its posts (`half` m either side).
+ */
+export function inArch(gx: number, gz: number, yawDeg: number, px: number, pz: number, depth: number, half = 1.4): boolean {
+  if (!(depth > 0)) return false;
+  const fx = headingX(yawDeg);
+  const fz = headingZ(yawDeg);
+  const dx = px - gx;
+  const dz = pz - gz;
+  return Math.abs(dx * fx + dz * fz) <= depth && Math.abs(dx * fz - dz * fx) <= half;
+}
+
+/** The field of view (deg) that fills the picture with about `span` m of something `d` m away, never wider than `max`, never tighter than `min`. */
+export function closeUpFov(d: number, span: number, min: number, max: number): number {
+  const f = (2 * Math.atan(span / 2 / Math.max(0.1, d)) * 180) / Math.PI;
+  return f < min ? min : f > max ? max : f;
+}
+
+/** What a guard does at a corner of its walk: stands `seconds` turned to `yaw` (degrees, model turn). */
+export interface PatrolStop {
+  yaw: number;
+  seconds: number;
+}
+
 /**
  * A guard's walk along a closed patrol (the scene's `paths` points, back to the first), at
  * `speed` m/s, standing `pause` s at each corner. step() moves it (dt x `scale`: 0 holds it
  * where it is); x/y/z its feet, yaw (degrees, model turn) the way it walks. One point: it stands.
+ * `stops` (by point index) replace the pause at a corner: it stands longer, turned to look at something.
  */
 export class PatrolWalker {
   x = 0;
@@ -245,13 +357,29 @@ export class PatrolWalker {
     private readonly points: readonly Vec3Tuple[],
     private readonly speed: number,
     private readonly pause = 0,
-    startYaw = 0,
+    private readonly startYaw = 0,
+    private readonly stops: readonly (PatrolStop | undefined)[] = [],
   ) {
+    this.reset();
+  }
+
+  /** Standing at a stop, looking (the stop's), or null. */
+  get looking(): PatrolStop | null {
+    return this.wait > 0 ? this.stops[this.seg] ?? null : null;
+  }
+
+  /** Back to the start of its walk (a restart in place). */
+  reset(): void {
+    const points = this.points;
+    this.seg = 0;
+    this.along = 0;
+    this.wait = 0;
+    this.moving = false;
     const p = points[0] ?? [0, 0, 0];
     this.x = p[0];
     this.y = p[1];
     this.z = p[2];
-    this.yaw = points.length > 1 ? yawToward(p[0], p[2], points[1][0], points[1][2]) : startYaw;
+    this.yaw = points.length > 1 ? yawToward(p[0], p[2], points[1][0], points[1][2]) : this.startYaw;
   }
 
   /** Metres walked this step (for footsteps). */
@@ -283,7 +411,7 @@ export class PatrolWalker {
         t -= (rest > 0 ? rest : 0) / this.speed;
         this.seg = (this.seg + 1) % n;
         this.along = 0;
-        this.wait = this.pause;
+        this.wait = this.stops[this.seg]?.seconds ?? this.pause;
       }
     }
     const a = pts[this.seg];
@@ -293,7 +421,9 @@ export class PatrolWalker {
     this.x = a[0] + (b[0] - a[0]) * k;
     this.y = a[1] + (b[1] - a[1]) * k;
     this.z = a[2] + (b[2] - a[2]) * k;
-    if (len > 1e-6) this.yaw = yawToward(a[0], a[2], b[0], b[2]);
+    const look = this.wait > 0 ? this.stops[this.seg] : undefined;
+    if (look) this.yaw = look.yaw;
+    else if (len > 1e-6) this.yaw = yawToward(a[0], a[2], b[0], b[2]);
     this.moving = walked > 0;
     return walked;
   }

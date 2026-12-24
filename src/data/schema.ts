@@ -1141,7 +1141,18 @@ export interface WatcherDef {
   sweep?: { deg: number; period: number };
   torch?: { cone: number; range: number };
   pause?: number;
+  looks?: { point: number; yaw: number; seconds: number }[];
   model?: string;
+  note?: string;
+}
+
+/**
+ * A place to hide from guards (scenes.json `stealth.hides`): crouched and still within `half`
+ * [x, z] metres of the mark `at` she is not seen, not even in a torch (scanners still read her).
+ */
+export interface HideDef {
+  at: string;
+  half: [number, number];
   note?: string;
 }
 
@@ -1171,6 +1182,7 @@ export interface StealthDef {
   flag?: string;
   restart?: string;
   watchers: Record<string, WatcherDef>;
+  hides?: Record<string, HideDef>;
   dampener?: DampenerDef;
   note?: string;
 }

@@ -5755,7 +5755,7 @@
     "Name": "2_6__openingFade",
     "Scene": "2_6",
     "Key": "openingFade",
-    "Value": 2.2,
+    "Value": 1,
     "Unit": "s",
     "Note": "the opening's fade in"
   },
@@ -5763,7 +5763,7 @@
     "Name": "2_6__shutAt",
     "Scene": "2_6",
     "Key": "shutAt",
-    "Value": 4.4,
+    "Value": 5,
     "Unit": "s",
     "Note": "the closer starts pulling the door shut behind her"
   },
@@ -5787,7 +5787,7 @@
     "Name": "2_6__ledGreenFor",
     "Scene": "2_6",
     "Key": "ledGreenFor",
-    "Value": 3,
+    "Value": 4.2,
     "Unit": "s",
     "Note": "the reader's LED green after the badge, then red again"
   },
@@ -5987,9 +5987,9 @@
     "Name": "2_6__torchOpacity",
     "Scene": "2_6",
     "Key": "torchOpacity",
-    "Value": 0.07,
+    "Value": 0.5,
     "Unit": "ratio",
-    "Note": "a guard's torch beam's opacity"
+    "Note": "the guards' torches: the brightness of the beam, lens and pool card"
   },
   {
     "Name": "2_6__phoneScale",
@@ -5998,6 +5998,422 @@
     "Value": 1.15,
     "Unit": "ratio",
     "Note": "Peter's phone on the floor (a 2017 smartphone, the same slab as Leah's), a little over life size so its lit screen reads from where she stands"
+  },
+  {
+    "Name": "2_6__stealthFill",
+    "Scene": "2_6",
+    "Key": "stealthFill",
+    "Value": 0.5,
+    "Unit": "ratio",
+    "Note": "a walk half lit in the middle of its view: suspicious in about a second"
+  },
+  {
+    "Name": "2_6__stealthLeak",
+    "Scene": "2_6",
+    "Key": "stealthLeak",
+    "Value": 0.12,
+    "Unit": "ratio",
+    "Note": ""
+  },
+  {
+    "Name": "2_6__stealthDark",
+    "Scene": "2_6",
+    "Key": "stealthDark",
+    "Value": 0.5,
+    "Unit": "ratio",
+    "Note": "the dark hides her less than she would like: only crouching, stillness or the racks do"
+  },
+  {
+    "Name": "2_6__stealthCrouch",
+    "Scene": "2_6",
+    "Key": "stealthCrouch",
+    "Value": 0.3,
+    "Unit": "ratio",
+    "Note": ""
+  },
+  {
+    "Name": "2_6__stealthCrouchStill",
+    "Scene": "2_6",
+    "Key": "stealthCrouchStill",
+    "Value": 0.5,
+    "Unit": "ratio",
+    "Note": "crouched and still in the dark she is nearly nothing"
+  },
+  {
+    "Name": "2_6__stealthNear",
+    "Scene": "2_6",
+    "Key": "stealthNear",
+    "Value": 260,
+    "Unit": "cm",
+    "Note": ""
+  },
+  {
+    "Name": "2_6__stealthFar",
+    "Scene": "2_6",
+    "Key": "stealthFar",
+    "Value": 0.4,
+    "Unit": "ratio",
+    "Note": ""
+  },
+  {
+    "Name": "2_6__stealthSearch",
+    "Scene": "2_6",
+    "Key": "stealthSearch",
+    "Value": 3.2,
+    "Unit": "s",
+    "Note": "how long it looks round where it saw her"
+  },
+  {
+    "Name": "2_6__stealthTurnRate",
+    "Scene": "2_6",
+    "Key": "stealthTurnRate",
+    "Value": 170,
+    "Unit": "deg",
+    "Note": ""
+  },
+  {
+    "Name": "2_6__stealthDampenerNear",
+    "Scene": "2_6",
+    "Key": "stealthDampenerNear",
+    "Value": 300,
+    "Unit": "cm",
+    "Note": "a guard this near sees her through the dampener"
+  },
+  {
+    "Name": "2_6__stealthTouch",
+    "Scene": "2_6",
+    "Key": "stealthTouch",
+    "Value": 80,
+    "Unit": "cm",
+    "Note": "a guard that reaches her has her: it never walks through her"
+  },
+  {
+    "Name": "2_6__stealthTrip",
+    "Scene": "2_6",
+    "Key": "stealthTrip",
+    "Value": 30,
+    "Unit": "cm",
+    "Note": "a live arch crossed without the dampener is the alarm"
+  },
+  {
+    "Name": "2_6__stealthInvestigate",
+    "Scene": "2_6",
+    "Key": "stealthInvestigate",
+    "Value": 700,
+    "Unit": "cm",
+    "Note": "how far from its beat it comes to look"
+  },
+  {
+    "Name": "2_6__stealthInvestigateSpeed",
+    "Scene": "2_6",
+    "Key": "stealthInvestigateSpeed",
+    "Value": 115,
+    "Unit": "cm/s",
+    "Note": "it walks faster to a thing it saw"
+  },
+  {
+    "Name": "2_6__stealthCaughtFov",
+    "Scene": "2_6",
+    "Key": "stealthCaughtFov",
+    "Value": 46,
+    "Unit": "deg",
+    "Note": "caught: her look thrown to it, the view closing on its head"
+  },
+  {
+    "Name": "2_6__stealthSpottedHold",
+    "Scene": "2_6",
+    "Key": "stealthSpottedHold",
+    "Value": 1.15,
+    "Unit": "s",
+    "Note": "the caught beat before the cut"
+  },
+  {
+    "Name": "2_6__stealthFadeOut",
+    "Scene": "2_6",
+    "Key": "stealthFadeOut",
+    "Value": 0.06,
+    "Unit": "s",
+    "Note": "a cut, not a fade"
+  },
+  {
+    "Name": "2_6__stealthRestartHold",
+    "Scene": "2_6",
+    "Key": "stealthRestartHold",
+    "Value": 0.25,
+    "Unit": "s",
+    "Note": "black before she is back at the checkpoint"
+  },
+  {
+    "Name": "2_6__stealthRestartFade",
+    "Scene": "2_6",
+    "Key": "stealthRestartFade",
+    "Value": 0.45,
+    "Unit": "s",
+    "Note": "and the fade in"
+  },
+  {
+    "Name": "2_6__stealthMercy",
+    "Scene": "2_6",
+    "Key": "stealthMercy",
+    "Value": 0.82,
+    "Unit": "ratio",
+    "Note": "caught again from the same checkpoint: a guard is this much slower to be sure, each time"
+  },
+  {
+    "Name": "2_6__stealthMercyMin",
+    "Scene": "2_6",
+    "Key": "stealthMercyMin",
+    "Value": 0.4,
+    "Unit": "ratio",
+    "Note": "and never slower than this"
+  },
+  {
+    "Name": "2_6__torchLightRange",
+    "Scene": "2_6",
+    "Key": "torchLightRange",
+    "Value": 1300,
+    "Unit": "cm",
+    "Note": "the one real torch light goes to the nearest guard within this"
+  },
+  {
+    "Name": "2_6__guardScreen",
+    "Scene": "2_6",
+    "Key": "guardScreen",
+    "Value": 0.9,
+    "Unit": "ratio",
+    "Note": "a guard's own screens, calm"
+  },
+  {
+    "Name": "2_6__badgeHold",
+    "Scene": "2_6",
+    "Key": "badgeHold",
+    "Value": 2,
+    "Unit": "s",
+    "Note": "the opening: Peter's badge in her hand by the green reader, before her look goes to the hall"
+  },
+  {
+    "Name": "2_6__badgeAside",
+    "Scene": "2_6",
+    "Key": "badgeAside",
+    "Value": 10,
+    "Unit": "cm",
+    "Note": "how far beside the reader she looks"
+  },
+  {
+    "Name": "2_6__badgePitch",
+    "Scene": "2_6",
+    "Key": "badgePitch",
+    "Value": -9,
+    "Unit": "deg",
+    "Note": ""
+  },
+  {
+    "Name": "2_6__entryTurnRate",
+    "Scene": "2_6",
+    "Key": "entryTurnRate",
+    "Value": 2.6,
+    "Unit": "Hz",
+    "Note": "how fast her look comes round to the hall"
+  },
+  {
+    "Name": "2_6__teachGate",
+    "Scene": "2_6",
+    "Key": "teachGate",
+    "Value": 600,
+    "Unit": "cm",
+    "Note": "the dampener hint, at the first live gate this near"
+  },
+  {
+    "Name": "2_6__teachHide",
+    "Scene": "2_6",
+    "Key": "teachHide",
+    "Value": 240,
+    "Unit": "cm",
+    "Note": "the hide hint, at the first gap among the suits this near"
+  },
+  {
+    "Name": "2_6__drapeSeconds",
+    "Scene": "2_6",
+    "Key": "drapeSeconds",
+    "Value": 0.4,
+    "Unit": "s",
+    "Note": "the two suits drawn across the gap in front of her"
+  },
+  {
+    "Name": "2_6__heartRange",
+    "Scene": "2_6",
+    "Key": "heartRange",
+    "Value": 650,
+    "Unit": "cm",
+    "Note": "hidden, her heart is heard with a guard this near"
+  },
+  {
+    "Name": "2_6__heartVolume",
+    "Scene": "2_6",
+    "Key": "heartVolume",
+    "Value": 0.6,
+    "Unit": "ratio",
+    "Note": ""
+  },
+  {
+    "Name": "2_6__caughtRows",
+    "Scene": "2_6",
+    "Key": "caughtRows",
+    "Value": 1.6,
+    "Unit": "ratio",
+    "Note": "caught: every screen in the hall flares by this share"
+  },
+  {
+    "Name": "2_6__caughtRoar",
+    "Scene": "2_6",
+    "Key": "caughtRoar",
+    "Value": 2.2,
+    "Unit": "ratio",
+    "Note": "and their hiss swells by this"
+  },
+  {
+    "Name": "2_6__caughtLight",
+    "Scene": "2_6",
+    "Key": "caughtLight",
+    "Value": 9,
+    "Unit": "ratio",
+    "Note": "and the guard's screen lights its face and hers"
+  },
+  {
+    "Name": "2_6__hauntAway",
+    "Scene": "2_6",
+    "Key": "hauntAway",
+    "Value": 0.6,
+    "Unit": "s",
+    "Note": "a haunt moves only after this long out of her picture"
+  },
+  {
+    "Name": "2_6__hauntRange",
+    "Scene": "2_6",
+    "Key": "hauntRange",
+    "Value": 900,
+    "Unit": "cm",
+    "Note": "how near she must be for a haunt to count as noticed"
+  },
+  {
+    "Name": "2_6__storeWest",
+    "Scene": "2_6",
+    "Key": "storeWest",
+    "Value": 1080,
+    "Unit": "cm",
+    "Note": "haunt 2_6_store: the x it keeps between"
+  },
+  {
+    "Name": "2_6__storeEast",
+    "Scene": "2_6",
+    "Key": "storeEast",
+    "Value": 2520,
+    "Unit": "cm",
+    "Note": ""
+  },
+  {
+    "Name": "2_6__pickupLook",
+    "Scene": "2_6",
+    "Key": "pickupLook",
+    "Value": 1,
+    "Unit": "s",
+    "Note": "the phone picked up: her look to the rows before they die"
+  },
+  {
+    "Name": "2_6__pickupLookRate",
+    "Scene": "2_6",
+    "Key": "pickupLookRate",
+    "Value": 5,
+    "Unit": "Hz",
+    "Note": ""
+  },
+  {
+    "Name": "2_6__silenceSeen",
+    "Scene": "2_6",
+    "Key": "silenceSeen",
+    "Value": 0.7,
+    "Unit": "s",
+    "Note": "the dead rows, before the phone comes up"
+  },
+  {
+    "Name": "2_6__eaterFaceUp",
+    "Scene": "2_6",
+    "Key": "eaterFaceUp",
+    "Value": 12,
+    "Unit": "cm",
+    "Note": "the middle of its face over its head bone"
+  },
+  {
+    "Name": "2_6__eaterStoop",
+    "Scene": "2_6",
+    "Key": "eaterStoop",
+    "Value": 78,
+    "Unit": "deg",
+    "Note": "how far it bends down over her once it is up"
+  },
+  {
+    "Name": "2_6__eaterStoopFrom",
+    "Scene": "2_6",
+    "Key": "eaterStoopFrom",
+    "Value": 0.25,
+    "Unit": "s",
+    "Note": ""
+  },
+  {
+    "Name": "2_6__eaterStoopTo",
+    "Scene": "2_6",
+    "Key": "eaterStoopTo",
+    "Value": 0.95,
+    "Unit": "s",
+    "Note": ""
+  },
+  {
+    "Name": "2_6__eaterHeadBack",
+    "Scene": "2_6",
+    "Key": "eaterHeadBack",
+    "Value": 0.6,
+    "Unit": "ratio",
+    "Note": "the share of that its head is held back up, to look at her"
+  },
+  {
+    "Name": "2_6__eaterSplitAt",
+    "Scene": "2_6",
+    "Key": "eaterSplitAt",
+    "Value": 1.15,
+    "Unit": "s",
+    "Note": "its seam splits"
+  },
+  {
+    "Name": "2_6__eaterSplitFrom",
+    "Scene": "2_6",
+    "Key": "eaterSplitFrom",
+    "Value": 0.1,
+    "Unit": "s",
+    "Note": "from this far into A_SoulEater_Shriek"
+  },
+  {
+    "Name": "2_6__eaterLight",
+    "Scene": "2_6",
+    "Key": "eaterLight",
+    "Value": 6,
+    "Unit": "ratio",
+    "Note": "the light on its face"
+  },
+  {
+    "Name": "2_6__eaterFov",
+    "Scene": "2_6",
+    "Key": "eaterFov",
+    "Value": 46,
+    "Unit": "deg",
+    "Note": "the picture closing on it as it splits"
+  },
+  {
+    "Name": "2_6__eaterTeeth",
+    "Scene": "2_6",
+    "Key": "eaterTeeth",
+    "Value": 260,
+    "Unit": "deg",
+    "Note": "its rings of teeth turn, degrees a second"
   },
   {
     "Name": "2_7__startDelay",

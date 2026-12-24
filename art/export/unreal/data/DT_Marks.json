@@ -5074,12 +5074,12 @@
     "Scene": "2_6",
     "Mark": "scan_a",
     "Location": {
-      "X": 355,
-      "Y": 845,
+      "X": 215,
+      "Y": 1570,
       "Z": 0
     },
-    "Yaw": 0,
-    "MeshYaw": -90,
+    "Yaw": -90,
+    "MeshYaw": 180,
     "HasFace": false,
     "FaceLocation": {
       "X": 0,
@@ -5093,19 +5093,19 @@
       "Y": 0,
       "Z": 0
     },
-    "Note": "scanner_a's base centre: its field faces north into aisle 1 (watcher scan_a)"
+    "Note": "scanner_a's base centre, the first line's south gate: it reads west, down the south walkway (watcher scan_a)"
   },
   {
     "Name": "2_6__scan_b",
     "Scene": "2_6",
     "Mark": "scan_b",
     "Location": {
-      "X": 2245,
-      "Y": 1715,
+      "X": 2395,
+      "Y": 2730,
       "Z": 0
     },
-    "Yaw": 180,
-    "MeshYaw": 90,
+    "Yaw": -90,
+    "MeshYaw": 180,
     "HasFace": false,
     "FaceLocation": {
       "X": 0,
@@ -5119,19 +5119,19 @@
       "Y": 0,
       "Z": 0
     },
-    "Note": "scanner_b: faces south into aisle 4"
+    "Note": "scanner_b, the second line's north gate: reads west"
   },
   {
     "Name": "2_6__scan_c",
     "Scene": "2_6",
     "Mark": "scan_c",
     "Location": {
-      "X": 355,
-      "Y": 2295,
+      "X": 215,
+      "Y": 2730,
       "Z": 0
     },
-    "Yaw": 0,
-    "MeshYaw": -90,
+    "Yaw": -90,
+    "MeshYaw": 180,
     "HasFace": false,
     "FaceLocation": {
       "X": 0,
@@ -5145,19 +5145,19 @@
       "Y": 0,
       "Z": 0
     },
-    "Note": "scanner_c: faces north into aisle 6"
+    "Note": "scanner_c, the second line's south gate: reads west"
   },
   {
     "Name": "2_6__scan_d",
     "Scene": "2_6",
     "Mark": "scan_d",
     "Location": {
-      "X": 2245,
-      "Y": 1135,
+      "X": 2395,
+      "Y": 1570,
       "Z": 0
     },
-    "Yaw": 180,
-    "MeshYaw": 90,
+    "Yaw": -90,
+    "MeshYaw": 180,
     "HasFace": false,
     "FaceLocation": {
       "X": 0,
@@ -5171,7 +5171,7 @@
       "Y": 0,
       "Z": 0
     },
-    "Note": "scanner_d: faces south into aisle 2"
+    "Note": "scanner_d, the first line's north gate: reads west"
   },
   {
     "Name": "2_6__bay_phone",
@@ -5198,6 +5198,240 @@
       "Z": 0
     },
     "Note": "Peter's phone face up on the concrete in the bay lamp's pool (its screen: LEAH); lifted 2.5 cm so the floor's snapped polygons never swallow its 2 cm body"
+  },
+  {
+    "Name": "2_6__hide_c",
+    "Scene": "2_6",
+    "Mark": "hide_c",
+    "Location": {
+      "X": 650,
+      "Y": 1280,
+      "Z": 0
+    },
+    "Yaw": 90,
+    "MeshYaw": 0,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": "the gap in rack_c1, a few steps from the first gate: crouched and still among the suits she is one more of them (stealth.hides)"
+  },
+  {
+    "Name": "2_6__hide_f",
+    "Scene": "2_6",
+    "Mark": "hide_f",
+    "Location": {
+      "X": 1950,
+      "Y": 2150,
+      "Z": 0
+    },
+    "Yaw": 90,
+    "MeshYaw": 0,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": "the gap in rack_f3, in guard_rows' aisle: crouched and still among the suits she is one more of them (stealth.hides)"
+  },
+  {
+    "Name": "2_6__hide_g",
+    "Scene": "2_6",
+    "Mark": "hide_g",
+    "Location": {
+      "X": 650,
+      "Y": 2440,
+      "Z": 0
+    },
+    "Yaw": 90,
+    "MeshYaw": 0,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": "the gap in rack_g1, short of the second line: crouched and still among the suits she is one more of them (stealth.hides)"
+  },
+  {
+    "Name": "2_6__hide_h",
+    "Scene": "2_6",
+    "Mark": "hide_h",
+    "Location": {
+      "X": 1950,
+      "Y": 2730,
+      "Z": 0
+    },
+    "Yaw": 90,
+    "MeshYaw": 0,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": "the gap in rack_h3, across from the office door: the one way through the second line without a scanner: crouched and still among the suits she is one more of them (stealth.hides)"
+  },
+  {
+    "Name": "2_6__haunt_gone_1",
+    "Scene": "2_6",
+    "Mark": "haunt_gone_1",
+    "Location": {
+      "X": 1020,
+      "Y": 1190,
+      "Z": 0
+    },
+    "Yaw": 180,
+    "MeshYaw": 90,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": "the suit missing from rack_b3, standing on its own legs at the crossing of aisle 2 (haunt 2_6_gone), seen down the aisle from the south walkway"
+  },
+  {
+    "Name": "2_6__haunt_gone_2",
+    "Scene": "2_6",
+    "Mark": "haunt_gone_2",
+    "Location": {
+      "X": 1690,
+      "Y": 1470,
+      "Z": 0
+    },
+    "Yaw": 180,
+    "MeshYaw": 90,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": "and where it stands after it has been looked at"
+  },
+  {
+    "Name": "2_6__haunt_glass",
+    "Scene": "2_6",
+    "Mark": "haunt_glass",
+    "Location": {
+      "X": 1730,
+      "Y": 3460,
+      "Z": 0
+    },
+    "Yaw": 0,
+    "MeshYaw": -90,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "model.depot_guard",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": "outside the office's glass, looking in at her (haunt 2_6_glass)"
+  },
+  {
+    "Name": "2_6__haunt_store",
+    "Scene": "2_6",
+    "Mark": "haunt_store",
+    "Location": {
+      "X": 2740,
+      "Y": 1800,
+      "Z": 0
+    },
+    "Yaw": 180,
+    "MeshYaw": 90,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": "the line behind the store fence something keeps pace with her on (haunt 2_6_store; x from storeWest to storeEast)"
+  },
+  {
+    "Name": "2_6__rows_look",
+    "Scene": "2_6",
+    "Mark": "rows_look",
+    "Location": {
+      "X": 750,
+      "Y": 2730,
+      "Z": 160
+    },
+    "Yaw": 180,
+    "MeshYaw": 90,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": "where her look goes as she picks the phone up: the rows across the hall, so she sees every screen die"
   },
   {
     "Name": "2_7__chase_start",

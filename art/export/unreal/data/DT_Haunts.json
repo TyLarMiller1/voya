@@ -22,5 +22,69 @@
     "Flag": "",
     "Scare": "2_2_frozen_frame",
     "Note": "the tall shape behind Peter, frozen on his screen"
+  },
+  {
+    "Name": "2_6_legs",
+    "Scene": "2_6",
+    "Pool": "2_6_rows",
+    "Flag": "",
+    "Scare": "",
+    "Note": "under one of the empty suits on rack_b1, two bare legs; looked away from, they stand under the next one, nearer"
+  },
+  {
+    "Name": "2_6_hands",
+    "Scene": "2_6",
+    "Pool": "2_6_rows",
+    "Flag": "",
+    "Scare": "",
+    "Note": "a hand in one of the sleeves on rack_e1; then in more of them"
+  },
+  {
+    "Name": "2_6_facing",
+    "Scene": "2_6",
+    "Pool": "2_6_rows",
+    "Flag": "",
+    "Scare": "",
+    "Note": "every suit on rack_e3 has turned to face her"
+  },
+  {
+    "Name": "2_6_gone",
+    "Scene": "2_6",
+    "Pool": "2_6_rows",
+    "Flag": "",
+    "Scare": "",
+    "Note": "rack_b3 is a suit short; it is standing in the aisle"
+  },
+  {
+    "Name": "2_6_sync",
+    "Scene": "2_6",
+    "Pool": "2_6_rows",
+    "Flag": "",
+    "Scare": "",
+    "Note": "one screen in the hall out of time with the rest, always on the rail she comes to next"
+  },
+  {
+    "Name": "2_6_follow",
+    "Scene": "2_6",
+    "Pool": "2_6_rows",
+    "Flag": "",
+    "Scare": "",
+    "Note": "a guard with a dead screen standing where she has just come from"
+  },
+  {
+    "Name": "2_6_store",
+    "Scene": "2_6",
+    "Pool": "2_6_rows",
+    "Flag": "",
+    "Scare": "",
+    "Note": "somebody behind the store fence keeps level with her"
+  },
+  {
+    "Name": "2_6_glass",
+    "Scene": "2_6",
+    "Pool": "2_6_rows",
+    "Flag": "",
+    "Scare": "",
+    "Note": "somebody at the office glass, looking in at her"
   }
 ]

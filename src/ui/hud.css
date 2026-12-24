@@ -2187,7 +2187,7 @@ html:not(.pixel-font) #hud {
 }
 
 /*
- * The dampener's battery (Hud.setDampener, StealthSystem): bottom-left, clear of the subtitle band
+ * The dampener's battery (Hud.setDampener, StealthSystem): low on the left, above the subtitle band
  * and the phone panel, on the prompt's plate. A label in dim type and eight cells; low, the label
  * goes rust and the last lit cell blinks at 2 Hz (stepped; steady with REDUCE FLASHING or reduced
  * motion). Steps in and out like the objective line.
@@ -2195,7 +2195,8 @@ html:not(.pixel-font) #hud {
 #objective .dmp {
   position: absolute;
   left: calc(var(--u) * 10);
-  bottom: calc(var(--safeb, calc(var(--u) * 12)) + var(--u) * 2);
+  /* over the tallest stack of captions, never under one */
+  bottom: calc(var(--safeb, calc(var(--u) * 12)) + var(--u) * 46);
   display: flex;
   align-items: center;
   gap: calc(var(--u) * 4);

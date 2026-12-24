@@ -389,8 +389,15 @@
       "keys": [
         { "actions": ["suit"], "label": "DAMPENER", "pad": "{button}" }
       ],
-      "text": "The scanner gates can't see you while it hums.",
+      "text": "The gates can't see you while it hums. It runs down fast.",
       "seconds": 8
+    },
+    "hide": {
+      "keys": [
+        { "actions": ["crouch"], "label": "CROUCH", "pad": "{button}" }
+      ],
+      "text": "Get in among the suits. Keep still.",
+      "seconds": 7
     },
     "chase_burst": {
       "keys": [

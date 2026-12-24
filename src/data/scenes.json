@@ -6950,608 +6950,52 @@
             -21.5
           ],
           "yaw": -45
-        }
+        },
+        "hall_s": {"pos": [17.15, 0, -6.9], "yaw": 0},
+        "hall_n": {"pos": [17.15, 0, -19.2], "yaw": 180}
       },
       "objective": "2_6_office",
       "lights": [
-        {
-          "id": "west_sodium",
-          "type": "point",
-          "color": "#ffa050",
-          "intensity": 5.5,
-          "pos": [
-            3.0,
-            5.45,
-            -5.0
-          ],
-          "range": 10,
-          "note": "the west high-bay (sets.json depot_nine hb_west, its lamp 1.6 m under the roof): the guards and her hands in its pool"
-        },
-        {
-          "id": "north_sodium",
-          "type": "point",
-          "color": "#ffa050",
-          "intensity": 5.5,
-          "pos": [
-            17.15,
-            5.45,
-            -23.0
-          ],
-          "range": 10,
-          "note": "the north high-bay (hb_north) over the north walkway"
-        },
-        {
-          "id": "bay_lamp",
-          "type": "spot",
-          "shadow": true,
-          "color": "#ffb066",
-          "intensity": 9,
-          "pos": [
-            37.55,
-            4.45,
-            -6.0
-          ],
-          "target": [
-            35.6,
-            0.0,
-            -6.0
-          ],
-          "range": 9,
-          "angle": 38,
-          "penumbra": 0.55,
-          "note": "the loading bay's wall lamp (bay_light) down onto Peter's phone: what lights the eater behind her"
-        },
-        {
-          "id": "desk_lamp",
-          "type": "point",
-          "shadow": true,
-          "color": "#ffc078",
-          "intensity": 1.1,
-          "pos": [
-            34.9,
-            1.12,
-            -25.5
-          ],
-          "range": 2.8,
-          "note": "the shipping office's desk lamp on the manifests"
-        }
+        {"id": "west_sodium", "type": "point", "color": "#ffa050", "intensity": 5.5, "pos": [3.0, 5.45, -5.0], "range": 10, "note": "the west high-bay (sets.json depot_nine hb_west, its lamp 1.6 m under the roof): the guards and her hands in its pool"},
+        {"id": "bay_lamp", "type": "spot", "shadow": true, "color": "#ffb066", "intensity": 9, "pos": [37.55, 4.45, -6.0], "target": [35.6, 0.0, -6.0], "range": 9, "angle": 38, "penumbra": 0.55, "note": "the loading bay's wall lamp (bay_light) down onto Peter's phone: what lights the eater behind her"},
+        {"id": "desk_lamp", "type": "point", "color": "#ffc078", "intensity": 1.1, "pos": [34.9, 1.12, -25.5], "range": 2.8, "note": "the shipping office's desk lamp on the manifests"},
+        {"id": "torch_light", "type": "spot", "shadow": true, "color": "#ffd8a4", "intensity": 11, "pos": [14.0, 1.14, -2.0], "target": [10, 0.2, -2.0], "range": 11, "angle": 17, "penumbra": 0.7, "note": "one real beam for the three guards: it rides the torch of whichever is nearest her (within torchLightRange), eased out and in as it changes hands; caught, it is that guard's chest screen on its face and hers; at the pickup it goes out, and comes back as the light on the eater's face (depotNine.ts lightTorch, poseEater)"}
       ],
       "bake": [
-        {
-          "id": "hb_west",
-          "pos": [
-            3.0,
-            5.4,
-            -5.0
-          ],
-          "radius": 8.6,
-          "color": [
-            0.95,
-            0.52,
-            0.19
-          ],
-          "wrap": 0.25,
-          "pow": 1.8,
-          "note": "the west high-bay's sodium pool by the side door (light west_sodium is its real part)"
-        },
-        {
-          "id": "hb_north",
-          "pos": [
-            17.15,
-            5.4,
-            -23.0
-          ],
-          "radius": 8.6,
-          "color": [
-            0.95,
-            0.52,
-            0.19
-          ],
-          "wrap": 0.25,
-          "pow": 1.8,
-          "note": "the north high-bay over the north walkway and the scanner gates (light north_sodium)"
-        },
-        {
-          "id": "hb_south",
-          "pos": [
-            22.95,
-            5.4,
-            -2.2
-          ],
-          "radius": 7.6,
-          "color": [
-            0.78,
-            0.43,
-            0.16
-          ],
-          "wrap": 0.25,
-          "pow": 1.9,
-          "note": "the south high-bay over the south walkway, guard_south's beat (baked only)"
-        },
-        {
-          "id": "hb_lockers",
-          "pos": [
-            1.0,
-            5.4,
-            -21.0
-          ],
-          "radius": 7.2,
-          "color": [
-            0.34,
-            0.5,
-            0.46
-          ],
-          "wrap": 0.3,
-          "pow": 1.9,
-          "note": "a cold fluorescent-white fitting over the pallets by the locker room: the one cold high-bay"
-        },
-        {
-          "id": "bay_lamp",
-          "pos": [
-            37.5,
-            4.4,
-            -6.0
-          ],
-          "radius": 7.0,
-          "color": [
-            1.25,
-            0.78,
-            0.38
-          ],
-          "wrap": 0.15,
-          "pow": 1.6,
-          "dir": [
-            -0.45,
-            -0.89,
-            0.0
-          ],
-          "note": "the loading bay's wall lamp: the one warm pool on the concrete where Peter's phone lies (light bay_lamp)"
-        },
-        {
-          "id": "office_door_lamp",
-          "pos": [29.3, 2.3, -21.45],
-          "radius": 4.6,
-          "color": [1.9, 1.15, 0.52],
-          "wrap": 0.35,
-          "pow": 1.3,
-          "note": "the bulkhead lamp over the shipping office's door (sets.json depot_nine office_light): the door, its frame and the floor in front of it are the one warm patch on the partition, seen from the hall's far side"
-        },
-        {
-          "id": "desk_lamp",
-          "pos": [
-            34.9,
-            1.1,
-            -25.5
-          ],
-          "radius": 2.6,
-          "color": [
-            1.6,
-            0.95,
-            0.45
-          ],
-          "wrap": 0.2,
-          "pow": 1.6,
-          "note": "the shipping office's desk lamp on the manifests (light desk_lamp)"
-        },
-        {
-          "id": "exit_door",
-          "pos": [
-            0.0,
-            2.45,
-            -0.25
-          ],
-          "radius": 2.6,
-          "color": [
-            0.08,
-            0.36,
-            0.16
-          ],
-          "wrap": 0.3,
-          "pow": 1.8,
-          "note": "the EXIT sign's green over the side door"
-        },
-        {
-          "id": "exit_bay",
-          "pos": [
-            37.75,
-            5.3,
-            -6.0
-          ],
-          "radius": 2.4,
-          "color": [
-            0.07,
-            0.3,
-            0.13
-          ],
-          "wrap": 0.3,
-          "pow": 1.8,
-          "note": "the EXIT sign's green over the bay shutters"
-        },
-        {
-          "id": "rows_00",
-          "pos": [
-            7.0,
-            1.9,
-            -6.5
-          ],
-          "radius": 3.2,
-          "color": [
-            0.07,
-            0.11,
-            0.13
-          ],
-          "wrap": 0.5,
-          "pow": 2.0
-        },
-        {
-          "id": "rows_01",
-          "pos": [
-            7.0,
-            1.9,
-            -13.0
-          ],
-          "radius": 3.2,
-          "color": [
-            0.07,
-            0.11,
-            0.13
-          ],
-          "wrap": 0.5,
-          "pow": 2.0
-        },
-        {
-          "id": "rows_02",
-          "pos": [
-            7.0,
-            1.9,
-            -19.5
-          ],
-          "radius": 3.2,
-          "color": [
-            0.07,
-            0.11,
-            0.13
-          ],
-          "wrap": 0.5,
-          "pow": 2.0
-        },
-        {
-          "id": "rows_03",
-          "pos": [
-            9.9,
-            1.9,
-            -6.5
-          ],
-          "radius": 3.2,
-          "color": [
-            0.07,
-            0.11,
-            0.13
-          ],
-          "wrap": 0.5,
-          "pow": 2.0
-        },
-        {
-          "id": "rows_04",
-          "pos": [
-            9.9,
-            1.9,
-            -13.0
-          ],
-          "radius": 3.2,
-          "color": [
-            0.07,
-            0.11,
-            0.13
-          ],
-          "wrap": 0.5,
-          "pow": 2.0
-        },
-        {
-          "id": "rows_05",
-          "pos": [
-            9.9,
-            1.9,
-            -19.5
-          ],
-          "radius": 3.2,
-          "color": [
-            0.07,
-            0.11,
-            0.13
-          ],
-          "wrap": 0.5,
-          "pow": 2.0
-        },
-        {
-          "id": "rows_06",
-          "pos": [
-            12.8,
-            1.9,
-            -6.5
-          ],
-          "radius": 3.2,
-          "color": [
-            0.07,
-            0.11,
-            0.13
-          ],
-          "wrap": 0.5,
-          "pow": 2.0
-        },
-        {
-          "id": "rows_07",
-          "pos": [
-            12.8,
-            1.9,
-            -13.0
-          ],
-          "radius": 3.2,
-          "color": [
-            0.07,
-            0.11,
-            0.13
-          ],
-          "wrap": 0.5,
-          "pow": 2.0
-        },
-        {
-          "id": "rows_08",
-          "pos": [
-            12.8,
-            1.9,
-            -19.5
-          ],
-          "radius": 3.2,
-          "color": [
-            0.07,
-            0.11,
-            0.13
-          ],
-          "wrap": 0.5,
-          "pow": 2.0
-        },
-        {
-          "id": "rows_09",
-          "pos": [
-            15.7,
-            1.9,
-            -6.5
-          ],
-          "radius": 3.2,
-          "color": [
-            0.07,
-            0.11,
-            0.13
-          ],
-          "wrap": 0.5,
-          "pow": 2.0
-        },
-        {
-          "id": "rows_10",
-          "pos": [
-            15.7,
-            1.9,
-            -13.0
-          ],
-          "radius": 3.2,
-          "color": [
-            0.07,
-            0.11,
-            0.13
-          ],
-          "wrap": 0.5,
-          "pow": 2.0
-        },
-        {
-          "id": "rows_11",
-          "pos": [
-            15.7,
-            1.9,
-            -19.5
-          ],
-          "radius": 3.2,
-          "color": [
-            0.07,
-            0.11,
-            0.13
-          ],
-          "wrap": 0.5,
-          "pow": 2.0
-        },
-        {
-          "id": "rows_12",
-          "pos": [
-            18.6,
-            1.9,
-            -6.5
-          ],
-          "radius": 3.2,
-          "color": [
-            0.07,
-            0.11,
-            0.13
-          ],
-          "wrap": 0.5,
-          "pow": 2.0
-        },
-        {
-          "id": "rows_13",
-          "pos": [
-            18.6,
-            1.9,
-            -13.0
-          ],
-          "radius": 3.2,
-          "color": [
-            0.07,
-            0.11,
-            0.13
-          ],
-          "wrap": 0.5,
-          "pow": 2.0
-        },
-        {
-          "id": "rows_14",
-          "pos": [
-            18.6,
-            1.9,
-            -19.5
-          ],
-          "radius": 3.2,
-          "color": [
-            0.07,
-            0.11,
-            0.13
-          ],
-          "wrap": 0.5,
-          "pow": 2.0
-        },
-        {
-          "id": "rows_15",
-          "pos": [
-            21.5,
-            1.9,
-            -6.5
-          ],
-          "radius": 3.2,
-          "color": [
-            0.07,
-            0.11,
-            0.13
-          ],
-          "wrap": 0.5,
-          "pow": 2.0
-        },
-        {
-          "id": "rows_16",
-          "pos": [
-            21.5,
-            1.9,
-            -13.0
-          ],
-          "radius": 3.2,
-          "color": [
-            0.07,
-            0.11,
-            0.13
-          ],
-          "wrap": 0.5,
-          "pow": 2.0
-        },
-        {
-          "id": "rows_17",
-          "pos": [
-            21.5,
-            1.9,
-            -19.5
-          ],
-          "radius": 3.2,
-          "color": [
-            0.07,
-            0.11,
-            0.13
-          ],
-          "wrap": 0.5,
-          "pow": 2.0
-        },
-        {
-          "id": "rows_18",
-          "pos": [
-            24.4,
-            1.9,
-            -6.5
-          ],
-          "radius": 3.2,
-          "color": [
-            0.07,
-            0.11,
-            0.13
-          ],
-          "wrap": 0.5,
-          "pow": 2.0
-        },
-        {
-          "id": "rows_19",
-          "pos": [
-            24.4,
-            1.9,
-            -13.0
-          ],
-          "radius": 3.2,
-          "color": [
-            0.07,
-            0.11,
-            0.13
-          ],
-          "wrap": 0.5,
-          "pow": 2.0
-        },
-        {
-          "id": "rows_20",
-          "pos": [
-            24.4,
-            1.9,
-            -19.5
-          ],
-          "radius": 3.2,
-          "color": [
-            0.07,
-            0.11,
-            0.13
-          ],
-          "wrap": 0.5,
-          "pow": 2.0
-        },
-        {
-          "id": "rows_21",
-          "pos": [
-            27.3,
-            1.9,
-            -6.5
-          ],
-          "radius": 3.2,
-          "color": [
-            0.07,
-            0.11,
-            0.13
-          ],
-          "wrap": 0.5,
-          "pow": 2.0
-        },
-        {
-          "id": "rows_22",
-          "pos": [
-            27.3,
-            1.9,
-            -13.0
-          ],
-          "radius": 3.2,
-          "color": [
-            0.07,
-            0.11,
-            0.13
-          ],
-          "wrap": 0.5,
-          "pow": 2.0
-        },
-        {
-          "id": "rows_23",
-          "pos": [
-            27.3,
-            1.9,
-            -19.5
-          ],
-          "radius": 3.2,
-          "color": [
-            0.07,
-            0.11,
-            0.13
-          ],
-          "wrap": 0.5,
-          "pow": 2.0,
-          "note": "rows_*: each rail's screens' cold static spill on the suits and the floor around it (the static dies at the pickup; the bake stays: Unreal a dynamic light channel)"
-        }
+        {"id": "hb_west", "pos": [3.0, 5.4, -5.0], "radius": 8.6, "color": [0.95, 0.52, 0.19], "wrap": 0.25, "pow": 1.8, "note": "the west high-bay's sodium pool by the side door (light west_sodium is its real part)"},
+        {"id": "hb_north", "pos": [17.15, 5.4, -23.0], "radius": 8.6, "color": [1.35, 0.74, 0.27], "wrap": 0.25, "pow": 1.8, "note": "the north high-bay over the north walkway and its scanner gate (baked only)"},
+        {"id": "hb_south", "pos": [22.95, 5.4, -2.2], "radius": 7.6, "color": [0.78, 0.43, 0.16], "wrap": 0.25, "pow": 1.9, "note": "the south high-bay over the south walkway, guard_south's beat (baked only)"},
+        {"id": "hb_lockers", "pos": [1.0, 5.4, -21.0], "radius": 7.2, "color": [0.34, 0.5, 0.46], "wrap": 0.3, "pow": 1.9, "note": "a cold fluorescent-white fitting over the pallets by the locker room: the one cold high-bay"},
+        {"id": "bay_lamp", "pos": [37.5, 4.4, -6.0], "radius": 7.0, "color": [1.25, 0.78, 0.38], "wrap": 0.15, "pow": 1.6, "dir": [-0.45, -0.89, 0.0], "note": "the loading bay's wall lamp: the one warm pool on the concrete where Peter's phone lies (light bay_lamp)"},
+        {"id": "office_door_lamp", "pos": [29.3, 2.3, -21.45], "radius": 4.6, "color": [1.9, 1.15, 0.52], "wrap": 0.35, "pow": 1.3, "note": "the bulkhead lamp over the shipping office's door (sets.json depot_nine office_light): the door, its frame and the floor in front of it are the one warm patch on the partition, seen from the hall's far side"},
+        {"id": "desk_lamp", "pos": [34.9, 1.1, -25.5], "radius": 2.6, "color": [1.6, 0.95, 0.45], "wrap": 0.2, "pow": 1.6, "note": "the shipping office's desk lamp on the manifests (light desk_lamp)"},
+        {"id": "exit_door", "pos": [0.0, 2.45, -0.25], "radius": 2.6, "color": [0.08, 0.36, 0.16], "wrap": 0.3, "pow": 1.8, "note": "the EXIT sign's green over the side door"},
+        {"id": "exit_bay", "pos": [37.75, 5.3, -6.0], "radius": 2.4, "color": [0.07, 0.3, 0.13], "wrap": 0.3, "pow": 1.8, "note": "the EXIT sign's green over the bay shutters"},
+        {"id": "rows_00", "pos": [7.0, 1.9, -6.5], "radius": 3.2, "color": [0.07, 0.11, 0.13], "wrap": 0.5, "pow": 2.0},
+        {"id": "rows_01", "pos": [7.0, 1.9, -13.0], "radius": 3.2, "color": [0.07, 0.11, 0.13], "wrap": 0.5, "pow": 2.0},
+        {"id": "rows_02", "pos": [7.0, 1.9, -19.5], "radius": 3.2, "color": [0.07, 0.11, 0.13], "wrap": 0.5, "pow": 2.0},
+        {"id": "rows_03", "pos": [9.9, 1.9, -6.5], "radius": 3.2, "color": [0.07, 0.11, 0.13], "wrap": 0.5, "pow": 2.0},
+        {"id": "rows_04", "pos": [9.9, 1.9, -13.0], "radius": 3.2, "color": [0.07, 0.11, 0.13], "wrap": 0.5, "pow": 2.0},
+        {"id": "rows_05", "pos": [9.9, 1.9, -19.5], "radius": 3.2, "color": [0.07, 0.11, 0.13], "wrap": 0.5, "pow": 2.0},
+        {"id": "rows_06", "pos": [12.8, 1.9, -6.5], "radius": 3.2, "color": [0.07, 0.11, 0.13], "wrap": 0.5, "pow": 2.0},
+        {"id": "rows_07", "pos": [12.8, 1.9, -13.0], "radius": 3.2, "color": [0.07, 0.11, 0.13], "wrap": 0.5, "pow": 2.0},
+        {"id": "rows_08", "pos": [12.8, 1.9, -19.5], "radius": 3.2, "color": [0.07, 0.11, 0.13], "wrap": 0.5, "pow": 2.0},
+        {"id": "rows_09", "pos": [15.7, 1.9, -6.5], "radius": 3.2, "color": [0.07, 0.11, 0.13], "wrap": 0.5, "pow": 2.0},
+        {"id": "rows_10", "pos": [15.7, 1.9, -13.0], "radius": 3.2, "color": [0.07, 0.11, 0.13], "wrap": 0.5, "pow": 2.0},
+        {"id": "rows_11", "pos": [15.7, 1.9, -19.5], "radius": 3.2, "color": [0.07, 0.11, 0.13], "wrap": 0.5, "pow": 2.0},
+        {"id": "rows_12", "pos": [18.6, 1.9, -6.5], "radius": 3.2, "color": [0.07, 0.11, 0.13], "wrap": 0.5, "pow": 2.0},
+        {"id": "rows_13", "pos": [18.6, 1.9, -13.0], "radius": 3.2, "color": [0.07, 0.11, 0.13], "wrap": 0.5, "pow": 2.0},
+        {"id": "rows_14", "pos": [18.6, 1.9, -19.5], "radius": 3.2, "color": [0.07, 0.11, 0.13], "wrap": 0.5, "pow": 2.0},
+        {"id": "rows_15", "pos": [21.5, 1.9, -6.5], "radius": 3.2, "color": [0.07, 0.11, 0.13], "wrap": 0.5, "pow": 2.0},
+        {"id": "rows_16", "pos": [21.5, 1.9, -13.0], "radius": 3.2, "color": [0.07, 0.11, 0.13], "wrap": 0.5, "pow": 2.0},
+        {"id": "rows_17", "pos": [21.5, 1.9, -19.5], "radius": 3.2, "color": [0.07, 0.11, 0.13], "wrap": 0.5, "pow": 2.0},
+        {"id": "rows_18", "pos": [24.4, 1.9, -6.5], "radius": 3.2, "color": [0.07, 0.11, 0.13], "wrap": 0.5, "pow": 2.0},
+        {"id": "rows_19", "pos": [24.4, 1.9, -13.0], "radius": 3.2, "color": [0.07, 0.11, 0.13], "wrap": 0.5, "pow": 2.0},
+        {"id": "rows_20", "pos": [24.4, 1.9, -19.5], "radius": 3.2, "color": [0.07, 0.11, 0.13], "wrap": 0.5, "pow": 2.0},
+        {"id": "rows_21", "pos": [27.3, 1.9, -6.5], "radius": 3.2, "color": [0.07, 0.11, 0.13], "wrap": 0.5, "pow": 2.0},
+        {"id": "rows_22", "pos": [27.3, 1.9, -13.0], "radius": 3.2, "color": [0.07, 0.11, 0.13], "wrap": 0.5, "pow": 2.0},
+        {"id": "rows_23", "pos": [27.3, 1.9, -19.5], "radius": 3.2, "color": [0.07, 0.11, 0.13], "wrap": 0.5, "pow": 2.0, "note": "rows_*: each rail's screens' cold static spill on the suits and the floor around it (the static dies at the pickup; the bake stays: Unreal a dynamic light channel)"},
+        {"id": "locker_strip", "pos": [-0.6, 2.6, -16.4], "radius": 5.2, "color": [0.62, 0.86, 0.78], "wrap": 0.45, "pow": 1.4, "note": "the locker room's strip: Peter's locker, its tape and stickers readable from the door"}
       ],
       "glows": [
         {
@@ -8166,46 +7610,10 @@
         }
       },
       "marks": {
-        "scan_a": {
-          "pos": [
-            8.45,
-            0,
-            -3.55
-          ],
-          "yaw": 180,
-          "model": "model.depot.scannergate",
-          "note": "scanner_a's base centre: its field faces north into aisle 1 (watcher scan_a)"
-        },
-        "scan_b": {
-          "pos": [
-            17.15,
-            0,
-            -22.45
-          ],
-          "yaw": 0,
-          "model": "model.depot.scannergate",
-          "note": "scanner_b: faces south into aisle 4"
-        },
-        "scan_c": {
-          "pos": [
-            22.95,
-            0,
-            -3.55
-          ],
-          "yaw": 180,
-          "model": "model.depot.scannergate",
-          "note": "scanner_c: faces north into aisle 6"
-        },
-        "scan_d": {
-          "pos": [
-            11.35,
-            0,
-            -22.45
-          ],
-          "yaw": 0,
-          "model": "model.depot.scannergate",
-          "note": "scanner_d: faces south into aisle 2"
-        },
+        "scan_a": {"pos": [15.7, 0, -2.15], "yaw": -90, "model": "model.depot.scannergate", "note": "scanner_a's base centre, the first line's south gate: it reads west, down the south walkway (watcher scan_a)"},
+        "scan_b": {"pos": [27.3, 0, -23.95], "yaw": -90, "model": "model.depot.scannergate", "note": "scanner_b, the second line's north gate: reads west"},
+        "scan_c": {"pos": [27.3, 0, -2.15], "yaw": -90, "model": "model.depot.scannergate", "note": "scanner_c, the second line's south gate: reads west"},
+        "scan_d": {"pos": [15.7, 0, -23.95], "yaw": -90, "model": "model.depot.scannergate", "note": "scanner_d, the first line's north gate: reads west"},
         "bay_phone": {
           "pos": [
             35.6,
@@ -8215,100 +7623,26 @@
           "yaw": 70,
           "model": "model.apt.phone",
           "note": "Peter's phone face up on the concrete in the bay lamp's pool (its screen: LEAH); lifted 2.5 cm so the floor's snapped polygons never swallow its 2 cm body"
-        }
+        },
+        "hide_c": {"pos": [12.8, 0, -6.5], "yaw": 90, "note": "the gap in rack_c1, a few steps from the first gate: crouched and still among the suits she is one more of them (stealth.hides)"},
+        "hide_f": {"pos": [21.5, 0, -19.5], "yaw": 90, "note": "the gap in rack_f3, in guard_rows' aisle: crouched and still among the suits she is one more of them (stealth.hides)"},
+        "hide_g": {"pos": [24.4, 0, -6.5], "yaw": 90, "note": "the gap in rack_g1, short of the second line: crouched and still among the suits she is one more of them (stealth.hides)"},
+        "hide_h": {"pos": [27.3, 0, -19.5], "yaw": 90, "note": "the gap in rack_h3, across from the office door: the one way through the second line without a scanner: crouched and still among the suits she is one more of them (stealth.hides)"},
+        "haunt_gone_1": {"pos": [11.9, 0, -10.2], "note": "the suit missing from rack_b3, standing on its own legs at the crossing of aisle 2 (haunt 2_6_gone), seen down the aisle from the south walkway"},
+        "haunt_gone_2": {"pos": [14.7, 0, -16.9], "note": "and where it stands after it has been looked at"},
+        "haunt_glass": {"pos": [34.6, 0, -17.3], "yaw": 180, "model": "model.depot_guard", "note": "outside the office's glass, looking in at her (haunt 2_6_glass)"},
+        "haunt_store": {"pos": [18.0, 0, -27.4], "note": "the line behind the store fence something keeps pace with her on (haunt 2_6_store; x from storeWest to storeEast)"},
+        "rows_look": {"pos": [27.3, 1.6, -7.5], "note": "where her look goes as she picks the phone up: the rows across the hall, so she sees every screen die"}
       },
       "paths": {
-        "patrol_south": {
-          "model": "model.depot_guard",
-          "points": [
-            [
-              11.0,
-              0,
-              -2.0
-            ],
-            [
-              28.5,
-              0,
-              -2.0
-            ]
-          ],
-          "speed": 0.86
-        },
-        "patrol_north": {
-          "model": "model.depot_guard",
-          "points": [
-            [
-              27.6,
-              0,
-              -24.3
-            ],
-            [
-              8.0,
-              0,
-              -24.3
-            ]
-          ],
-          "speed": 0.86
-        },
-        "patrol_rows": {
-          "model": "model.depot_guard",
-          "points": [
-            [
-              20.6,
-              0,
-              -2.9
-            ],
-            [
-              20.6,
-              0,
-              -16.25
-            ],
-            [
-              25.85,
-              0,
-              -16.25
-            ],
-            [
-              25.85,
-              0,
-              -2.9
-            ]
-          ],
-          "speed": 0.86
-        }
+        "patrol_south": {"model": "model.depot_guard", "points": [[14.0, 0, -2.0], [25.5, 0, -2.0], [9.0, 0, -2.0]], "speed": 0.86},
+        "patrol_north": {"model": "model.depot_guard", "points": [[28.65, 0, -6.5], [28.65, 0, -19.5], [28.65, 0, -23.6]], "speed": 0.86},
+        "patrol_rows": {"model": "model.depot_guard", "points": [[20.05, 0, -9.75], [20.05, 0, -19.5], [20.05, 0, -24.0], [25.85, 0, -24.0], [25.85, 0, -19.5], [25.85, 0, -9.75]], "speed": 0.86}
       },
       "triggers": [
-        {
-          "id": "2_6_office",
-          "shape": "box",
-          "pos": [
-            34.0,
-            1.2,
-            -22.0
-          ],
-          "size": [
-            7.4,
-            2.4,
-            7.4
-          ],
-          "once": true,
-          "if": {
-            "not": {
-              "flag": "2_6_photographed"
-            }
-          },
-          "actions": [
-            {
-              "do": "objective",
-              "id": "2_6_manifests"
-            },
-            {
-              "do": "checkpoint",
-              "id": "2_6_office",
-              "spawn": "office"
-            }
-          ]
-        }
+        {"id": "2_6_office", "shape": "box", "pos": [34.0, 1.2, -22.0], "size": [7.4, 2.4, 7.4], "once": true, "if": {"not": {"flag": "2_6_photographed"}}, "actions": [{"do": "objective", "id": "2_6_manifests"}, {"do": "checkpoint", "id": "2_6_office", "spawn": "office"}]},
+        {"id": "2_6_hall_s", "shape": "box", "pos": [17.4, 1.2, -2.1], "size": [2.0, 2.4, 3.6], "once": true, "if": {"all": [{"not": {"flag": "2_6_hall"}}, {"not": {"flag": "2_6_office_open"}}, {"not": {"flag": "2_6_photographed"}}]}, "actions": [{"do": "flag", "key": "2_6_hall", "value": true}, {"do": "checkpoint", "id": "2_6_hall", "spawn": "hall_s"}]},
+        {"id": "2_6_hall_n", "shape": "box", "pos": [17.4, 1.2, -23.9], "size": [2.0, 2.4, 3.6], "once": true, "if": {"all": [{"not": {"flag": "2_6_hall"}}, {"not": {"flag": "2_6_office_open"}}, {"not": {"flag": "2_6_photographed"}}]}, "actions": [{"do": "flag", "key": "2_6_hall", "value": true}, {"do": "checkpoint", "id": "2_6_hall", "spawn": "hall_n"}]}
       ],
       "interactables": [
         {
@@ -8512,115 +7846,22 @@
       "stealth": {
         "flag": "2_6_watch",
         "restart": "default",
-        "note": "Depot Nine's watch: three suited guards on their beats (the south walkway, the north walkway, a loop down aisles 5 and 7 and the cross aisle) and four scanner gates at aisle mouths; armed once she is inside (flag 2_6_watch), off at the pickup",
+        "note": "Depot Nine's watch: two lines of scanner gates across the hall (row d: scan_a, scan_d; row h: scan_c, scan_b), a guard through the first south gate and back, one round aisles 5 and 7, one on the lane past the office door. Four gaps among the hanging suits to hide in (hides), one of them the only way through row h without a scanner. Armed once she is inside (flag 2_6_watch), off at the pickup",
         "watchers": {
-          "guard_south": {
-            "kind": "guard",
-            "path": "patrol_south",
-            "cone": 70,
-            "range": 8,
-            "sweep": {
-              "deg": 30,
-              "period": 7
-            },
-            "torch": {
-              "cone": 24,
-              "range": 6.5
-            },
-            "pause": 2.5,
-            "model": "model.depot_guard",
-            "note": "the south walkway, east from the side door's light to the bay and back through the south high-bay's pool"
-          },
-          "guard_north": {
-            "kind": "guard",
-            "path": "patrol_north",
-            "cone": 70,
-            "range": 8,
-            "sweep": {
-              "deg": 30,
-              "period": 7
-            },
-            "torch": {
-              "cone": 24,
-              "range": 6.5
-            },
-            "pause": 3.0,
-            "model": "model.depot_guard",
-            "note": "the north walkway under the north high-bay, past the scanner gates' backs: the way to the office for one who waits for its back"
-          },
-          "guard_rows": {
-            "kind": "guard",
-            "path": "patrol_rows",
-            "cone": 70,
-            "range": 7.5,
-            "sweep": {
-              "deg": 30,
-              "period": 7
-            },
-            "torch": {
-              "cone": 24,
-              "range": 6.5
-            },
-            "pause": 2.0,
-            "model": "model.depot_guard",
-            "note": "down aisle 5, along the second cross aisle, up aisle 7 and back along the south walkway"
-          },
-          "scan_a": {
-            "kind": "scanner",
-            "at": "scan_a",
-            "height": 2.4,
-            "cone": 70,
-            "range": 3.2,
-            "sweep": {
-              "deg": 50,
-              "period": 4
-            },
-            "note": "scanner_a at aisle 1's south mouth, reading north up the aisle"
-          },
-          "scan_b": {
-            "kind": "scanner",
-            "at": "scan_b",
-            "height": 2.4,
-            "cone": 70,
-            "range": 3.2,
-            "sweep": {
-              "deg": 50,
-              "period": 4
-            },
-            "note": "scanner_b at aisle 4's north mouth, reading south"
-          },
-          "scan_c": {
-            "kind": "scanner",
-            "at": "scan_c",
-            "height": 2.4,
-            "cone": 70,
-            "range": 3.2,
-            "sweep": {
-              "deg": 50,
-              "period": 4
-            },
-            "note": "scanner_c at aisle 6's south mouth, reading north"
-          },
-          "scan_d": {
-            "kind": "scanner",
-            "at": "scan_d",
-            "height": 2.4,
-            "cone": 70,
-            "range": 3.2,
-            "sweep": {
-              "deg": 50,
-              "period": 4
-            },
-            "note": "scanner_d at aisle 2's north mouth, reading south"
-          }
+          "guard_south": {"kind": "guard", "path": "patrol_south", "cone": 70, "range": 8, "sweep": {"deg": 30, "period": 7}, "torch": {"cone": 26, "range": 6.5}, "pause": 2.0, "model": "model.depot_guard", "note": "the south walkway, through the first gate and back: she follows it through, or lets it pass"},
+          "guard_north": {"kind": "guard", "path": "patrol_north", "cone": 70, "range": 8, "sweep": {"deg": 30, "period": 7}, "torch": {"cone": 26, "range": 6.5}, "pause": 2.0, "model": "model.depot_guard", "looks": [{"point": 1, "yaw": -90, "seconds": 3.6}], "note": "the lane between row h and the office: it stops at rack_h3 and puts its torch into the suits (hide_h)"},
+          "guard_rows": {"kind": "guard", "path": "patrol_rows", "cone": 70, "range": 8, "sweep": {"deg": 30, "period": 7}, "torch": {"cone": 26, "range": 6.5}, "pause": 2.0, "model": "model.depot_guard", "looks": [{"point": 1, "yaw": 90, "seconds": 3.2}, {"point": 4, "yaw": 90, "seconds": 3.2}], "note": "round aisles 5 and 7: it stops at rack_f3 (hide_f) and at rack_h3 (hide_h) and puts its torch into the suits"},
+          "scan_a": {"kind": "scanner", "at": "scan_a", "height": 2.4, "cone": 110, "range": 3.4, "sweep": {"deg": 24, "period": 4}, "model": "model.depot.scannergate", "note": "first line, south walkway"},
+          "scan_b": {"kind": "scanner", "at": "scan_b", "height": 2.4, "cone": 110, "range": 3.4, "sweep": {"deg": 24, "period": 4}, "model": "model.depot.scannergate", "note": "second line, north walkway"},
+          "scan_c": {"kind": "scanner", "at": "scan_c", "height": 2.4, "cone": 110, "range": 3.4, "sweep": {"deg": 24, "period": 4}, "model": "model.depot.scannergate", "note": "second line, south walkway"},
+          "scan_d": {"kind": "scanner", "at": "scan_d", "height": 2.4, "cone": 110, "range": 3.4, "sweep": {"deg": 24, "period": 4}, "model": "model.depot.scannergate", "note": "first line, north walkway"}
         },
-        "dampener": {
-          "flag": "2_5_has_dampener",
-          "charge": 25,
-          "recharge": 0.15,
-          "low": 0.25,
-          "minOn": 0.15,
-          "note": "Okoye's dampener: 25 s of use, back at 0.15 s a second off; enough for two gates and a tight pass, not the whole hall"
+        "dampener": {"flag": "2_5_has_dampener", "charge": 9, "recharge": 0.22, "low": 0.3, "minOn": 0.3, "note": "Okoye's dampener: 9 s of use, back at 0.22 s a second off (flat, 12 s before it will switch on again): enough for one gate and a mistake, never for the hall"},
+        "hides": {
+          "hide_c": {"at": "hide_c", "half": [0.55, 0.55]},
+          "hide_f": {"at": "hide_f", "half": [0.55, 0.55]},
+          "hide_g": {"at": "hide_g", "half": [0.55, 0.55]},
+          "hide_h": {"at": "hide_h", "half": [0.55, 0.55]}
         }
       },
       "scareTargets": {
@@ -8644,16 +7885,8 @@
           "unit": "s",
           "note": "the picture comes up, her just inside the door"
         },
-        "openingFade": {
-          "value": 2.2,
-          "unit": "s",
-          "note": "the opening's fade in"
-        },
-        "shutAt": {
-          "value": 4.4,
-          "unit": "s",
-          "note": "the closer starts pulling the door shut behind her"
-        },
+        "openingFade": {"value": 1.0, "unit": "s", "note": "the opening's fade in"},
+        "shutAt": {"value": 5.0, "unit": "s", "note": "the closer starts pulling the door shut behind her"},
         "shutSeconds": {
           "value": 1.2,
           "unit": "s",
@@ -8664,11 +7897,7 @@
           "unit": "deg",
           "note": "how far the side door stands open in the opening"
         },
-        "ledGreenFor": {
-          "value": 3.0,
-          "unit": "s",
-          "note": "the reader's LED green after the badge, then red again"
-        },
+        "ledGreenFor": {"value": 4.2, "unit": "s", "note": "the reader's LED green after the badge, then red again"},
         "seeRange": {
           "value": 15,
           "unit": "m",
@@ -8789,16 +8018,64 @@
           "unit": "s",
           "note": "the black after the eater before the next scene"
         },
-        "torchOpacity": {
-          "value": 0.07,
-          "unit": "ratio",
-          "note": "a guard's torch beam's opacity"
-        },
+        "torchOpacity": {"value": 0.5, "unit": "ratio", "note": "the guards' torches: the brightness of the beam, lens and pool card"},
         "phoneScale": {
           "value": 1.15,
           "unit": "ratio",
           "note": "Peter's phone on the floor (a 2017 smartphone, the same slab as Leah's), a little over life size so its lit screen reads from where she stands"
-        }
+        },
+        "stealthFill": {"value": 0.5, "unit": "ratio", "note": "a walk half lit in the middle of its view: suspicious in about a second"},
+        "stealthLeak": {"value": 0.12, "unit": "ratio"},
+        "stealthDark": {"value": 0.5, "unit": "ratio", "note": "the dark hides her less than she would like: only crouching, stillness or the racks do"},
+        "stealthCrouch": {"value": 0.3, "unit": "ratio"},
+        "stealthCrouchStill": {"value": 0.5, "unit": "ratio", "note": "crouched and still in the dark she is nearly nothing"},
+        "stealthNear": {"value": 2.6, "unit": "m"},
+        "stealthFar": {"value": 0.4, "unit": "ratio"},
+        "stealthSearch": {"value": 3.2, "unit": "s", "note": "how long it looks round where it saw her"},
+        "stealthTurnRate": {"value": 170, "unit": "deg"},
+        "stealthDampenerNear": {"value": 3.0, "unit": "m", "note": "a guard this near sees her through the dampener"},
+        "stealthTouch": {"value": 0.8, "unit": "m", "note": "a guard that reaches her has her: it never walks through her"},
+        "stealthTrip": {"value": 0.3, "unit": "m", "note": "a live arch crossed without the dampener is the alarm"},
+        "stealthInvestigate": {"value": 7, "unit": "m", "note": "how far from its beat it comes to look"},
+        "stealthInvestigateSpeed": {"value": 1.15, "unit": "mps", "note": "it walks faster to a thing it saw"},
+        "stealthCaughtFov": {"value": 46, "unit": "deg", "note": "caught: her look thrown to it, the view closing on its head"},
+        "stealthSpottedHold": {"value": 1.15, "unit": "s", "note": "the caught beat before the cut"},
+        "stealthFadeOut": {"value": 0.06, "unit": "s", "note": "a cut, not a fade"},
+        "stealthRestartHold": {"value": 0.25, "unit": "s", "note": "black before she is back at the checkpoint"},
+        "stealthRestartFade": {"value": 0.45, "unit": "s", "note": "and the fade in"},
+        "stealthMercy": {"value": 0.82, "unit": "ratio", "note": "caught again from the same checkpoint: a guard is this much slower to be sure, each time"},
+        "stealthMercyMin": {"value": 0.4, "unit": "ratio", "note": "and never slower than this"},
+        "torchLightRange": {"value": 13, "unit": "m", "note": "the one real torch light goes to the nearest guard within this"},
+        "guardScreen": {"value": 0.9, "unit": "ratio", "note": "a guard's own screens, calm"},
+        "badgeHold": {"value": 2.0, "unit": "s", "note": "the opening: Peter's badge in her hand by the green reader, before her look goes to the hall"},
+        "badgeAside": {"value": 0.1, "unit": "m", "note": "how far beside the reader she looks"},
+        "badgePitch": {"value": -9, "unit": "deg"},
+        "entryTurnRate": {"value": 2.6, "unit": "hz", "note": "how fast her look comes round to the hall"},
+        "teachGate": {"value": 6, "unit": "m", "note": "the dampener hint, at the first live gate this near"},
+        "teachHide": {"value": 2.4, "unit": "m", "note": "the hide hint, at the first gap among the suits this near"},
+        "drapeSeconds": {"value": 0.4, "unit": "s", "note": "the two suits drawn across the gap in front of her"},
+        "heartRange": {"value": 6.5, "unit": "m", "note": "hidden, her heart is heard with a guard this near"},
+        "heartVolume": {"value": 0.6, "unit": "ratio"},
+        "caughtRows": {"value": 1.6, "unit": "ratio", "note": "caught: every screen in the hall flares by this share"},
+        "caughtRoar": {"value": 2.2, "unit": "ratio", "note": "and their hiss swells by this"},
+        "caughtLight": {"value": 9, "unit": "ratio", "note": "and the guard's screen lights its face and hers"},
+        "hauntAway": {"value": 0.6, "unit": "s", "note": "a haunt moves only after this long out of her picture"},
+        "hauntRange": {"value": 9, "unit": "m", "note": "how near she must be for a haunt to count as noticed"},
+        "storeWest": {"value": 10.8, "unit": "m", "note": "haunt 2_6_store: the x it keeps between"},
+        "storeEast": {"value": 25.2, "unit": "m"},
+        "pickupLook": {"value": 1.0, "unit": "s", "note": "the phone picked up: her look to the rows before they die"},
+        "pickupLookRate": {"value": 5, "unit": "hz"},
+        "silenceSeen": {"value": 0.7, "unit": "s", "note": "the dead rows, before the phone comes up"},
+        "eaterFaceUp": {"value": 0.12, "unit": "m", "note": "the middle of its face over its head bone"},
+        "eaterStoop": {"value": 78, "unit": "deg", "note": "how far it bends down over her once it is up"},
+        "eaterStoopFrom": {"value": 0.25, "unit": "s"},
+        "eaterStoopTo": {"value": 0.95, "unit": "s"},
+        "eaterHeadBack": {"value": 0.6, "unit": "ratio", "note": "the share of that its head is held back up, to look at her"},
+        "eaterSplitAt": {"value": 1.15, "unit": "s", "note": "its seam splits"},
+        "eaterSplitFrom": {"value": 0.1, "unit": "s", "note": "from this far into A_SoulEater_Shriek"},
+        "eaterLight": {"value": 6, "unit": "ratio", "note": "the light on its face"},
+        "eaterFov": {"value": 46, "unit": "deg", "note": "the picture closing on it as it splits"},
+        "eaterTeeth": {"value": 260, "unit": "deg", "note": "its rings of teeth turn, degrees a second"}
       }
     },
     "2_7": {

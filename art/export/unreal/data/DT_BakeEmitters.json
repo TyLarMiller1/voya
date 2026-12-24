@@ -433,9 +433,9 @@
     },
     "RadiusCm": 860,
     "Color": {
-      "R": 0.95,
-      "G": 0.52,
-      "B": 0.19
+      "R": 1.35,
+      "G": 0.74,
+      "B": 0.27
     },
     "Wrap": 0.25,
     "HasDirection": false,
@@ -445,7 +445,7 @@
       "Z": 0
     },
     "Falloff": 1.8,
-    "Note": "the north high-bay over the north walkway and the scanner gates (light north_sodium)"
+    "Note": "the north high-bay over the north walkway and its scanner gate (baked only)"
   },
   {
     "Name": "2_6__default__hb_south",
@@ -1314,6 +1314,34 @@
     },
     "Falloff": 2,
     "Note": "rows_*: each rail's screens' cold static spill on the suits and the floor around it (the static dies at the pickup; the bake stays: Unreal a dynamic light channel)"
+  },
+  {
+    "Name": "2_6__default__locker_strip",
+    "OwnerKind": "scene",
+    "Owner": "2_6",
+    "Variant": "default",
+    "Index": 33,
+    "Id": "locker_strip",
+    "Location": {
+      "X": 1640,
+      "Y": -60,
+      "Z": 260
+    },
+    "RadiusCm": 520,
+    "Color": {
+      "R": 0.62,
+      "G": 0.86,
+      "B": 0.78
+    },
+    "Wrap": 0.45,
+    "HasDirection": false,
+    "Direction": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Falloff": 1.4,
+    "Note": "the locker room's strip: Peter's locker, its tape and stickers readable from the door"
   },
   {
     "Name": "flat__night__table_pool",

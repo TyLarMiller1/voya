@@ -128,8 +128,10 @@ export const KNOWN_KEYS = {
   chaseSpeed: ['base', 'max', 'min'],
   chaseBurst: ['seconds', 'cost'],
   traversal: ['kind', 'pos', 'yaw', 'width', 'depth', 'height', 'interact', 'note'],
-  stealth: ['flag', 'restart', 'watchers', 'dampener', 'note'],
-  watcher: ['kind', 'path', 'at', 'height', 'cone', 'range', 'sweep', 'torch', 'pause', 'model', 'note'],
+  stealth: ['flag', 'restart', 'watchers', 'hides', 'dampener', 'note'],
+  hide: ['at', 'half', 'note'],
+  watcher: ['kind', 'path', 'at', 'height', 'cone', 'range', 'sweep', 'torch', 'pause', 'looks', 'model', 'note'],
+  watcherLook: ['point', 'yaw', 'seconds'],
   watcherSweep: ['deg', 'period'],
   watcherTorch: ['cone', 'range'],
   dampener: ['flag', 'charge', 'recharge', 'low', 'minOn', 'start', 'note'],
@@ -768,12 +770,28 @@ function checkStealth(id: string, s: ScenesData['scenes'][string], d: GameData, 
       unknownKeys(wd.sweep, KNOWN_KEYS.watcherSweep, `${w} sweep`, err);
       if (!(finite(wd.sweep.deg) && wd.sweep.deg > 0 && wd.sweep.deg <= 360) || !(finite(wd.sweep.period) && wd.sweep.period > 0)) err(`${w} sweep: "deg" 0..360 and "period" seconds > 0`);
     }
+    if (wd.looks !== undefined) {
+      const n = wd.path ? (s.paths?.[wd.path]?.points.length ?? 0) : 0;
+      if (!Array.isArray(wd.looks)) err(`${w}: "looks" must be a list of { point, yaw, seconds }`);
+      else for (const lk of wd.looks) {
+        unknownKeys(lk, KNOWN_KEYS.watcherLook, `${w} look`, err);
+        if (!Number.isInteger(lk.point) || lk.point < 0 || lk.point >= n) err(`${w} look: "point" must be the index of a point of its path (0..${n - 1})`);
+        if (!finite(lk.yaw) || !(finite(lk.seconds) && lk.seconds > 0)) err(`${w} look: "yaw" degrees and "seconds" > 0`);
+      }
+    }
     if (wd.torch !== undefined) {
       unknownKeys(wd.torch, KNOWN_KEYS.watcherTorch, `${w} torch`, err);
       if (wd.kind !== 'guard') err(`${w}: only a guard carries a torch`);
       if (!(finite(wd.torch.cone) && wd.torch.cone > 0 && wd.torch.cone <= wd.cone)) err(`${w} torch: "cone" must be > 0 and no wider than the watcher's cone`);
       if (!(finite(wd.torch.range) && wd.torch.range > 0 && wd.torch.range <= wd.range)) err(`${w} torch: "range" must be > 0 and no longer than the watcher's range`);
     }
+  }
+  for (const [hid, hd] of Object.entries(st.hides ?? {})) {
+    const w = `${w0} hide ${hid}`;
+    unknownKeys(hd, KNOWN_KEYS.hide, w, err);
+    if (!SLOT.test(hid)) err(`${w}: hide ids are letters, digits and _`);
+    if (!s.marks?.[hd.at]) err(`${w}: "at" must name a mark of scene ${id}${typeof hd.at === 'string' ? suggest(hd.at, Object.keys(s.marks ?? {})).replace('known keys', 'marks') : ''}`);
+    if (!Array.isArray(hd.half) || hd.half.length !== 2 || !hd.half.every((v) => finite(v) && v > 0 && v <= 3)) err(`${w}: "half" must be [x, z] half extents in metres (0..3)`);
   }
   const dp = st.dampener;
   if (dp !== undefined) {

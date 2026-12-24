@@ -109,24 +109,16 @@ New with the fix round (not yet looked at on a real screen):
 
 Fixed in the fix round: the eater no longer spawns in the bay's east wall (unfold tests the room behind her and steps round 30 degrees at a time to the nearest heading with clear floor, `unfoldHeading`, and turns her to it); Peter's phone shows INCOMING / LEAH on the phone panel near it or on its prompt, its LCD lights the concrete round it (glow `phone_glow`); "They're all in sync." no longer replays after a restore or CONTINUE at `2_6_entry` (the checkpoint is written again with `2_6_sync_heard`); the dampener is taught once as the door shuts (hint `dampener` with the bound key / pad button) and the CONTROLS card's Q row reads SUIT / DAMPENER.
 
-Polish, ranked by the review (screenshots in its run, `p6r1/shots/`):
-1. The eater does not fill the screen and reads as a TV on a post: dark on dark outside the lamp pool, the held frame is its chest screen of static with a thin head spike above; crouched, the head is nearly out of frame. Aim the look at the head, bring it closer (`behind` ~0.55), light it (the bay spot reaches it only on the right side of the pool), stand her up before the turn.
-2. The dampener in the pause card's controls strip: still not listed there (the CONTROLS card and a once-only hint now teach it). A strip entry only in scenes with a dampener; a reminder hint on first sight of a scanner gate.
-3. The DAMPENER meter overlaps the caption plate at the bottom left: "[The dampener hums, low]" and "[The dampener whines and dies]" are cut by the meter.
-4. The guard's torch beam is an opaque flat beige wedge at 4-6 m, not a faint beam (programmer art; also in the test room).
-5. Stealth is too forgiving and the guards rarely matter: walking upright in the dark at mid range never builds the meter (rate 0.024 against a 0.2 leak at 7.5 m); 13 m straight behind a guard and both of guard_rows' aisles crossed at a peak of 0.09. No gate has to be passed, so the battery never comes under pressure. Put a scanner on the office approach, or close cross aisle 1.
-6. The badge entry is a black screen with a beep and "[The reader beeps. The lock lets go]": nothing says it is Peter's badge, and the objective line already sits over the black. A first-person insert of her hand and the badge at the reader; hold the objective until the picture is up.
-7. The silence beat is easy to miss: at the pickup she looks at the floor, so the screens going black are not seen. Ease her look up toward the rows during the two beats, or let the screens die a few frames late.
-8. The manifests read as a text message (envelope, "MANIFEST:", her phone showing a text page, the shot framing the floor and chair); Peter's note has the same envelope and "PETER:", reading as a text from him, not his handwriting.
-9. The locker room and the office door are near black: Peter's locker is not told from its neighbours, the note is a faint grey square, the office door prompt floats on darkness. A name strip and a little light on both.
-10. Barrels block cross aisle 2 between aisles 2 and 3 and are invisible in the dark (`cover_aisle_c`, about x 12.8-14.5, z -15.9..-17).
-11. "[A scanner gate hums]" shows on every restore and CONTINUE, even in the office 14 m from the nearest gate: gate the caption on distance.
-12. Fiction against the meter: Okoye says "Twenty minutes of battery. Maybe." (2_5b 070, script) and the dampener lasts 25 s. Make the drain read as something other than the whole battery, or lengthen it.
-13. Test room: with the patrol on, an idle player at the spawn is spotted and restarted again (the patrol's last leg passes 1.7 m from the spawn). Turn the patrol flag off on a restart, or move the path.
-14. The held dampener is barely in frame: a wrist at the bottom edge, the box and its LED mostly cut off.
-15. Guards have no collider (`depotNine.ts` guards via `addModel` without `collide`): by code reading she can walk through one (not tried in play).
-16. Draw calls are 3 from the limit at the spawn (147) and the bay (145): any added dressing there needs a batch.
-17. Not checked by the review: sound levels and mix, real-GPU frame rate, running versus walking detection rate, whether a guard sees into the office during the photographs.
+Fixed since (Phase 8, the hide-and-seek pass): 1 (the eater's face, lit, fills the picture and splits), 3 (the meter sits above the captions), 4 (soft torch beams), 5 (two lines of gates no one walks round, a battery for one gate, guards that come to look, hiding places), 6 (Peter's badge in her hand at the reader, nothing written on the black), 7 (she sees the rows die), 9 (Peter's name and stickers on his locker, its strip light), 10 (the barrels gone from cross aisle 2), 11 (a gate's hum starts and is captioned within 5.5 m), 15 (a guard that touches her has her), 16 (the spawn draws 52 calls, the bay under 45).
+
+Open:
+1. The pause card's controls strip still does not list the dampener (the hint shows at the first gate, the CONTROLS card has it).
+2. The manifests read as a text message (envelope, "MANIFEST:"); Peter's note has the same envelope and "PETER:", reading as a text from him, not his handwriting.
+3. Fiction against the meter: Okoye says "Twenty minutes of battery. Maybe." (2_5b 070, script) and the dampener now lasts 9 s at a time.
+4. Test room: with the patrol on, an idle player at the spawn is spotted and restarted again.
+5. The held dampener is barely in frame: a wrist at the bottom edge, the box and its LED mostly cut off.
+6. Not measured: sound levels of the caught beat (the rows' roar, the heart in the hiding places) and frame rate on a real GPU with the moving shadowed torch light.
+7. The simulated players of tests/depotSim.ts follow fixed routes; how often real first-timers are caught is unknown until someone plays it. A player who only runs may be caught up to ten times.
 
 From the scene worker: `art/sets/depot_nine.py` `clearance()` built lowercase GLB names that do not exist on a case-sensitive file system, so most hull checks were skipped. Fixed in the fix round without changing a row: it resolves each asset's file through assets.json `src`, skips the three hinged leaves the scene swings (`door_side`, `office_door`, `locker_peter`: their rows stand shut), and its office goal stands short of the chair (35.0, -23.3) instead of under its hull; every goal is reachable.
 

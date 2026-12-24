@@ -44,6 +44,9 @@ function roomAt(world: CollisionWorld, x: number, y: number, z: number, heading:
   return g !== null && g.y > y - 0.35;
 }
 
+/** The longest a target's own moment (UnfoldTarget.strike) is waited for (s). */
+const STRIKE_MAX = 3;
+
 /** Shortest signed angle a - b, radians (-PI..PI). */
 function angDelta(a: number, b: number): number {
   let d = (a - b) % (2 * Math.PI);
@@ -59,8 +62,9 @@ function angDelta(a: number, b: number): number {
  * it with room, in UNFOLD_STEP_DEG steps: unfoldHeading; her turn then ends on it), and the scene's `onShow` starts its take (A_SoulEater_Unfold);
  * her feet and look are held (owner `scare:<id>`) and her look is turned round to it over her
  * right shoulder in `turn` s (unfoldTurn: a startled turn), rising to its face (`face` m over its
- * feet). As it comes within `cone` degrees of the centre of her view, the sting (when `jump`),
- * `sound` at its chest and a tear of snow on the picture; `hold` s after that the run ends with
+ * feet). As it comes within `cone` degrees of the centre of her view, `sound` at its chest;
+ * then, or on the target's own `strike` (its face in hers), the sting (when `jump`) and a tear of snow
+ * on the picture; a target's `aim` keeps her look on its face as it moves; `hold` s after that the run ends with
  * the figure still there: the scene, holding her itself, cuts to black over it (stop() lets its
  * own hold go and takes the snow down, never the figure). A run cut short (scene exit) is the same.
  * Unreal: a Level Sequence bound to the pawn (its control rotation keyed round) and the
@@ -97,6 +101,7 @@ export function unfold(env: ScareEnv<UnfoldScare>): ScareRunner {
   const pitch1 = Math.atan2(p.position.y + target.face - _eye.y, behind);
   ctx.input.lock(owner, { move: true, look: true });
   let t = 0;
+  let heard = false;
   let hitAt = -1;
   let done = false;
   return {
@@ -104,12 +109,28 @@ export function unfold(env: ScareEnv<UnfoldScare>): ScareRunner {
       t += dt;
       const k = unfoldTurn(t, turn);
       p.yaw = yaw0 + (yaw1 - yaw0) * k;
-      p.pitch = pitch0 + (pitch1 - pitch0) * k;
-      if (hitAt < 0 && Math.abs(angDelta(p.yaw, yaw1)) <= cone) {
-        hitAt = t;
-        env.sting();
+      let pitch = pitch1;
+      let yaw = yaw1;
+      if (target.aim) {
+        // its face, live: the turn lands on it and stays on it
+        p.camera.getWorldPosition(_eye);
+        target.aim(_at);
+        const dx = _at.x - _eye.x;
+        const dz = _at.z - _eye.z;
+        pitch = Math.atan2(_at.y - _eye.y, Math.max(0.05, Math.sqrt(dx * dx + dz * dz)));
+        yaw = yaw1 + angDelta(Math.atan2(-dx, -dz), yaw1);
+      }
+      p.yaw = yaw0 + (yaw - yaw0) * k;
+      p.pitch = pitch0 + (pitch - pitch0) * k;
+      if (!heard && Math.abs(angDelta(p.yaw, yaw1)) <= cone) {
+        heard = true;
         const s = def.sound ?? D.sound;
         if (s) ctx.audio.play(s, { position: _at.set(fig.position.x, fig.position.y + target.face * 0.75, fig.position.z), refDistance: 1.5, volume: def.volume ?? D.volume });
+      }
+      // the sting: as she is turned to it, or on the scene's own moment (never waited for longer than STRIKE_MAX)
+      if (heard && hitAt < 0 && (!target.strike || target.strike() || t > STRIKE_MAX)) {
+        hitAt = t;
+        env.sting();
       }
       if (hitAt >= 0) {
         const calm = ctx.settings.get('reduceFlashing');

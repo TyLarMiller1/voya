@@ -610,6 +610,14 @@ export const SCENE_COLUMNS = {
   'stealth.watchers.sweep': 'DT_StealthWatchers.SweepDeg / DT_StealthWatchers.SweepPeriod',
   'stealth.watchers.torch': 'DT_StealthWatchers.HasTorch / DT_StealthWatchers.TorchConeDeg / DT_StealthWatchers.TorchRangeCm',
   'stealth.watchers.pause': 'DT_StealthWatchers.Pause',
+  'stealth.watchers.looks': 'DT_StealthWatchers.Looks',
+  'stealth.watchers.looks.point': 'DT_StealthWatchers.Looks',
+  'stealth.watchers.looks.yaw': 'DT_StealthWatchers.Looks',
+  'stealth.watchers.looks.seconds': 'DT_StealthWatchers.Looks',
+  'stealth.hides': 'DT_StealthHides.Hide',
+  'stealth.hides.at': 'DT_StealthHides.Mark / DT_StealthHides.Location',
+  'stealth.hides.half': 'DT_StealthHides.HalfExtentCm',
+  'stealth.hides.note': 'DT_StealthHides.Note',
   'stealth.watchers.model': 'DT_StealthWatchers.Model',
   'stealth.watchers.note': 'DT_StealthWatchers.Note',
   'stealth.watchers.sweep.deg': 'DT_StealthWatchers.SweepDeg',
@@ -1245,7 +1253,7 @@ export const WATCHER_EYE_DEFAULT = { guard: 1.62, scanner: 2.1 };
 /**
  * DT_StealthWatchers (`<scene>__<watcher>`): a stealth watcher (scenes.json stealth.watchers):
  * Kind guard|scanner; a guard's patrol (Path, PathPoints in UE cm, SpeedCms, Pause s at each corner)
- * or the Mark it stands at; Location/Yaw where it starts (the path's first point facing the second,
+ * or the Mark it stands at; Looks: at PathPoints[Point] it stands Seconds turned to Yaw instead of Pause; Location/Yaw where it starts (the path's first point facing the second,
  * or the mark; Yaw a facing yaw like DT_Marks.Yaw); EyeHeightCm over its feet; ConeDeg (full angle),
  * RangeCm; SweepDeg/SweepPeriod (0 = none); HasTorch/TorchConeDeg/TorchRangeCm. Unreal: an AI
  * watcher actor (a patrol spline or a fixed gate) with a sight cone; the meter rules are
@@ -1267,6 +1275,7 @@ export function stealthWatcherRow(scene, id, w, s) {
     PathPoints: pa ? pa.points.map((pt) => toUELocation(pt)) : [],
     SpeedCms: pa ? toCm(pa.speed) : 0,
     Pause: w.pause ?? 0,
+    Looks: (w.looks ?? []).map((l) => ({ Point: l.point, Yaw: toUEFacingYaw(l.yaw), Seconds: l.seconds })),
     Mark: w.at ?? '',
     Location: toUELocation(p0),
     Yaw: toUEFacingYaw(yaw),
@@ -1281,6 +1290,16 @@ export function stealthWatcherRow(scene, id, w, s) {
     Model: w.model ?? '',
     Note: w.note ?? '',
   };
+}
+
+/**
+ * DT_StealthHides (`<scene>__<hide>`): a place to hide (scenes.json stealth.hides): crouched and
+ * still within HalfExtentCm (UE X, Y) of Location guards do not see her (stealthLogic.ts HideState).
+ */
+export function stealthHideRow(scene, id, h, s) {
+  const mk = s.marks?.[h.at];
+  // the web frame's x is UE Y, its z UE X
+  return { Name: `${scene}__${id}`, Scene: scene, Hide: id, Mark: h.at, Location: toUELocation(mk?.pos ?? [0, 0, 0]), HalfExtentCm: { X: toCm(h.half[1]), Y: toCm(h.half[0]) }, Note: h.note ?? '' };
 }
 
 /**
@@ -1370,6 +1389,7 @@ export function sceneTables(scenes) {
   const acting = [];
   const scareTargets = [];
   const stealthWatchers = [];
+  const stealthHides = [];
   const dampeners = [];
   const chases = [];
   const traversal = [];
@@ -1547,6 +1567,7 @@ export function sceneTables(scenes) {
     }
     // the stealth system's watchers and the dampener (scenes.json stealth)
     for (const [wid, w] of Object.entries(s.stealth?.watchers ?? {})) stealthWatchers.push(stealthWatcherRow(id, wid, w, s));
+    for (const [hid, h] of Object.entries(s.stealth?.hides ?? {})) stealthHides.push(stealthHideRow(id, hid, h, s));
     if (s.stealth?.dampener) dampeners.push(dampenerRow(id, s.stealth.dampener));
     // the chase (ChaseSystem) and its vault points / squeezes
     if (s.chase) chases.push(chaseRow(id, s.chase));
@@ -1605,7 +1626,7 @@ export function sceneTables(scenes) {
       });
     }
   }
-  return { DT_Scenes: sceneRows, DT_Spawns: spawns, DT_Triggers: triggers, DT_Interactables: interactables, DT_LightZones: lightZones, DT_Marks: marks, DT_Paths: paths, DT_Beats: beats, DT_Lights: lights, DT_BakeEmitters: bake, DT_SoundEmitters: sounds, DT_Glows: glows, DT_SceneTuning: tuning, DT_DustVolumes: dust, DT_Acting: acting, DT_ScareTargets: scareTargets, DT_StealthWatchers: stealthWatchers, DT_Dampener: dampeners, DT_Chase: chases, DT_Traversal: traversal, DT_CharacterLights: characterLights, DT_Cast: cast };
+  return { DT_Scenes: sceneRows, DT_Spawns: spawns, DT_Triggers: triggers, DT_Interactables: interactables, DT_LightZones: lightZones, DT_Marks: marks, DT_Paths: paths, DT_Beats: beats, DT_Lights: lights, DT_BakeEmitters: bake, DT_SoundEmitters: sounds, DT_Glows: glows, DT_SceneTuning: tuning, DT_DustVolumes: dust, DT_Acting: acting, DT_ScareTargets: scareTargets, DT_StealthWatchers: stealthWatchers, DT_StealthHides: stealthHides, DT_Dampener: dampeners, DT_Chase: chases, DT_Traversal: traversal, DT_CharacterLights: characterLights, DT_Cast: cast };
 }
 
 const ZERO = { X: 0, Y: 0, Z: 0 };

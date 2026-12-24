@@ -241,9 +241,10 @@ describe('export-unreal scenes (ENG r4 #1): every scene key reaches a column', (
           restart: 'default',
           note: 'n',
           watchers: {
-            g: { kind: 'guard', path: 'w', height: 1.6, cone: 70, range: 9, sweep: { deg: 40, period: 5 }, torch: { cone: 30, range: 7 }, pause: 2, model: 'model.citizen.a', note: 'n' },
+            g: { kind: 'guard', path: 'w', height: 1.6, cone: 70, range: 9, sweep: { deg: 40, period: 5 }, torch: { cone: 30, range: 7 }, pause: 2, looks: [{ point: 1, yaw: 90, seconds: 3 }], model: 'model.citizen.a', note: 'n' },
             sc: { kind: 'scanner', at: 'm', cone: 50, range: 4 },
           },
+          hides: { gap: { at: 'm', half: [0.5, 0.4], note: 'n' } },
           dampener: { flag: 'has', charge: 40, recharge: 0.2, low: 0.25, minOn: 0.15, start: 0.8, note: 'n' },
         },
         chase: { path: 'w', speed: { base: 2.4, max: 4, min: 0.8 }, catchDistance: 1.1, startGap: 8, losBuy: 2.5, burst: { seconds: 3, cost: 0.4 }, scriptedAt: 9, restart: 'default', model: 'model.soul_eater', note: 'n' },
@@ -289,6 +290,8 @@ describe('export-unreal scenes (ENG r4 #1): every scene key reaches a column', (
       'stealth.watchers': k.watcher,
       'stealth.watchers.sweep': k.watcherSweep,
       'stealth.watchers.torch': k.watcherTorch,
+      'stealth.watchers.looks': k.watcherLook,
+      'stealth.hides': k.hide,
       'stealth.dampener': k.dampener,
       chase: k.chase,
       'chase.speed': k.chaseSpeed,
@@ -315,6 +318,7 @@ describe('export-unreal scenes (ENG r4 #1): every scene key reaches a column', (
       for (const tc of spec.split(' / ')) {
         const [table, col] = tc.split('.');
         expect(tables[table], `table ${table} for "${path}"`).toBeDefined();
+        expect(tables[table][0], `table ${table} for "${path}" has a row`).toBeDefined();
         expect(Object.keys(tables[table][0]), `column ${tc} for "${path}"`).toContain(col);
       }
     }
@@ -333,6 +337,9 @@ describe('export-unreal scenes (ENG r4 #1): every scene key reaches a column', (
     expect(g.PathPoints).toEqual([{ X: 0, Y: 0, Z: 15 }, { X: 1000, Y: 0, Z: 15 }]);
     // scanner at mark m ([1, 0, -2], yaw 90): default eye 2.1 m, no path, no torch
     expect(sc).toMatchObject({ Name: 's__sc', Kind: 'scanner', Mark: 'm', Location: { X: 200, Y: 100, Z: 0 }, EyeHeightCm: 210, HasTorch: false, SweepDeg: 0, PathPoints: [] });
+    // a look at a corner, and a place to hide: a facing yaw, and half extents turned to the UE axes (z -> X, x -> Y)
+    expect(g.Looks).toEqual([{ Point: 1, Yaw: toUEFacingYaw(90), Seconds: 3 }]);
+    expect(tables.DT_StealthHides).toEqual([{ Name: 's__gap', Scene: 's', Hide: 'gap', Mark: 'm', Location: { X: 200, Y: 100, Z: 0 }, HalfExtentCm: { X: 40, Y: 50 }, Note: 'n' }]);
     expect(tables.DT_Dampener).toEqual([{ Name: 's', Scene: 's', Flag: 'has', ChargeSeconds: 40, RechargeRate: 0.2, Low: 0.25, MinOn: 0.15, Start: 0.8, Note: 'n' }]);
     expect(tables.DT_Scenes[0]).toMatchObject({ HasStealth: true, StealthFlag: 'armed', StealthRestart: 'default', StealthNote: 'n' });
   });

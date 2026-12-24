@@ -65,6 +65,12 @@ export interface GameScene {
    */
   updateBackdrop?(dt: number, ctx: GameContext): void;
   exit(ctx: GameContext): void;
+  /**
+   * Caught by a watcher, the scene restarts in place at `spawn` (StealthSystem): the watch, the
+   * dampener and Leah are already back; the scene puts back what its caught beat changed. Under
+   * black. Absent: the checkpoint is restored with a reload.
+   */
+  respawn?(ctx: GameContext, spawn: string): void;
   /** Free geometries, materials, textures. */
   dispose(): void;
   /** Advance model animations (idle clips) on game time, after update(). */

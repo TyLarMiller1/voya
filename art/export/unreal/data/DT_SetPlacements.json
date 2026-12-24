@@ -47884,8 +47884,8 @@
     "Set": "depot_nine",
     "SetFrame": "Scene 2.6's Halcyon Depot 9 (2.7 leaves from its loading bay): the depot's own frame (metres, +Y up, -Z north, floor 0). The hall x -2..38, z 0..-26, eaves 7.2; side door on the south wall at x 0; eight charging rows x 7.0..27.3 along z -4..-22; locker room x -2..4, z -10..-18; shipping office x 30..38, z -18..-26; loading bay x 34..38, z -1..-12 (roller shutters on the east wall); the suit store beyond the north fence (x 9..27) to z -50, never reached. Written by art/sets/depot_nine.py.",
     "Index": 166,
-    "Asset": "model.depot.suitrail",
-    "Mesh": "SM_Depot_SuitRail",
+    "Asset": "model.depot.suitrail_bare",
+    "Mesh": "SM_Depot_SuitRail_Bare",
     "Location": {
       "X": 650,
       "Y": 990,
@@ -47924,8 +47924,8 @@
     "Set": "depot_nine",
     "SetFrame": "Scene 2.6's Halcyon Depot 9 (2.7 leaves from its loading bay): the depot's own frame (metres, +Y up, -Z north, floor 0). The hall x -2..38, z 0..-26, eaves 7.2; side door on the south wall at x 0; eight charging rows x 7.0..27.3 along z -4..-22; locker room x -2..4, z -10..-18; shipping office x 30..38, z -18..-26; loading bay x 34..38, z -1..-12 (roller shutters on the east wall); the suit store beyond the north fence (x 9..27) to z -50, never reached. Written by art/sets/depot_nine.py.",
     "Index": 167,
-    "Asset": "model.depot.suitrail",
-    "Mesh": "SM_Depot_SuitRail",
+    "Asset": "model.depot.suitrail_sparse",
+    "Mesh": "SM_Depot_SuitRail_Sparse",
     "Location": {
       "X": 1300,
       "Y": 990,
@@ -47964,8 +47964,8 @@
     "Set": "depot_nine",
     "SetFrame": "Scene 2.6's Halcyon Depot 9 (2.7 leaves from its loading bay): the depot's own frame (metres, +Y up, -Z north, floor 0). The hall x -2..38, z 0..-26, eaves 7.2; side door on the south wall at x 0; eight charging rows x 7.0..27.3 along z -4..-22; locker room x -2..4, z -10..-18; shipping office x 30..38, z -18..-26; loading bay x 34..38, z -1..-12 (roller shutters on the east wall); the suit store beyond the north fence (x 9..27) to z -50, never reached. Written by art/sets/depot_nine.py.",
     "Index": 168,
-    "Asset": "model.depot.suitrail_sparse",
-    "Mesh": "SM_Depot_SuitRail_Sparse",
+    "Asset": "model.depot.suitrail_bare",
+    "Mesh": "SM_Depot_SuitRail_Bare",
     "Location": {
       "X": 1950,
       "Y": 990,
@@ -48004,8 +48004,8 @@
     "Set": "depot_nine",
     "SetFrame": "Scene 2.6's Halcyon Depot 9 (2.7 leaves from its loading bay): the depot's own frame (metres, +Y up, -Z north, floor 0). The hall x -2..38, z 0..-26, eaves 7.2; side door on the south wall at x 0; eight charging rows x 7.0..27.3 along z -4..-22; locker room x -2..4, z -10..-18; shipping office x 30..38, z -18..-26; loading bay x 34..38, z -1..-12 (roller shutters on the east wall); the suit store beyond the north fence (x 9..27) to z -50, never reached. Written by art/sets/depot_nine.py.",
     "Index": 169,
-    "Asset": "model.depot.suitrail",
-    "Mesh": "SM_Depot_SuitRail",
+    "Asset": "model.depot.suitrail_nook",
+    "Mesh": "SM_Depot_SuitRail_Nook",
     "Location": {
       "X": 650,
       "Y": 1280,
@@ -48204,8 +48204,8 @@
     "Set": "depot_nine",
     "SetFrame": "Scene 2.6's Halcyon Depot 9 (2.7 leaves from its loading bay): the depot's own frame (metres, +Y up, -Z north, floor 0). The hall x -2..38, z 0..-26, eaves 7.2; side door on the south wall at x 0; eight charging rows x 7.0..27.3 along z -4..-22; locker room x -2..4, z -10..-18; shipping office x 30..38, z -18..-26; loading bay x 34..38, z -1..-12 (roller shutters on the east wall); the suit store beyond the north fence (x 9..27) to z -50, never reached. Written by art/sets/depot_nine.py.",
     "Index": 174,
-    "Asset": "model.depot.suitrail",
-    "Mesh": "SM_Depot_SuitRail",
+    "Asset": "model.depot.suitrail_kids",
+    "Mesh": "SM_Depot_SuitRail_Kids",
     "Location": {
       "X": 1950,
       "Y": 1570,
@@ -48244,8 +48244,8 @@
     "Set": "depot_nine",
     "SetFrame": "Scene 2.6's Halcyon Depot 9 (2.7 leaves from its loading bay): the depot's own frame (metres, +Y up, -Z north, floor 0). The hall x -2..38, z 0..-26, eaves 7.2; side door on the south wall at x 0; eight charging rows x 7.0..27.3 along z -4..-22; locker room x -2..4, z -10..-18; shipping office x 30..38, z -18..-26; loading bay x 34..38, z -1..-12 (roller shutters on the east wall); the suit store beyond the north fence (x 9..27) to z -50, never reached. Written by art/sets/depot_nine.py.",
     "Index": 175,
-    "Asset": "model.depot.suitrail",
-    "Mesh": "SM_Depot_SuitRail",
+    "Asset": "model.depot.suitrail_bare",
+    "Mesh": "SM_Depot_SuitRail_Bare",
     "Location": {
       "X": 650,
       "Y": 1860,
@@ -48324,8 +48324,8 @@
     "Set": "depot_nine",
     "SetFrame": "Scene 2.6's Halcyon Depot 9 (2.7 leaves from its loading bay): the depot's own frame (metres, +Y up, -Z north, floor 0). The hall x -2..38, z 0..-26, eaves 7.2; side door on the south wall at x 0; eight charging rows x 7.0..27.3 along z -4..-22; locker room x -2..4, z -10..-18; shipping office x 30..38, z -18..-26; loading bay x 34..38, z -1..-12 (roller shutters on the east wall); the suit store beyond the north fence (x 9..27) to z -50, never reached. Written by art/sets/depot_nine.py.",
     "Index": 177,
-    "Asset": "model.depot.suitrail",
-    "Mesh": "SM_Depot_SuitRail",
+    "Asset": "model.depot.suitrail_bare",
+    "Mesh": "SM_Depot_SuitRail_Bare",
     "Location": {
       "X": 1950,
       "Y": 1860,
@@ -48444,8 +48444,8 @@
     "Set": "depot_nine",
     "SetFrame": "Scene 2.6's Halcyon Depot 9 (2.7 leaves from its loading bay): the depot's own frame (metres, +Y up, -Z north, floor 0). The hall x -2..38, z 0..-26, eaves 7.2; side door on the south wall at x 0; eight charging rows x 7.0..27.3 along z -4..-22; locker room x -2..4, z -10..-18; shipping office x 30..38, z -18..-26; loading bay x 34..38, z -1..-12 (roller shutters on the east wall); the suit store beyond the north fence (x 9..27) to z -50, never reached. Written by art/sets/depot_nine.py.",
     "Index": 180,
-    "Asset": "model.depot.suitrail_kids",
-    "Mesh": "SM_Depot_SuitRail_Kids",
+    "Asset": "model.depot.suitrail_nook",
+    "Mesh": "SM_Depot_SuitRail_Nook",
     "Location": {
       "X": 1950,
       "Y": 2150,
@@ -48484,8 +48484,8 @@
     "Set": "depot_nine",
     "SetFrame": "Scene 2.6's Halcyon Depot 9 (2.7 leaves from its loading bay): the depot's own frame (metres, +Y up, -Z north, floor 0). The hall x -2..38, z 0..-26, eaves 7.2; side door on the south wall at x 0; eight charging rows x 7.0..27.3 along z -4..-22; locker room x -2..4, z -10..-18; shipping office x 30..38, z -18..-26; loading bay x 34..38, z -1..-12 (roller shutters on the east wall); the suit store beyond the north fence (x 9..27) to z -50, never reached. Written by art/sets/depot_nine.py.",
     "Index": 181,
-    "Asset": "model.depot.suitrail",
-    "Mesh": "SM_Depot_SuitRail",
+    "Asset": "model.depot.suitrail_nook",
+    "Mesh": "SM_Depot_SuitRail_Nook",
     "Location": {
       "X": 650,
       "Y": 2440,
@@ -48684,8 +48684,8 @@
     "Set": "depot_nine",
     "SetFrame": "Scene 2.6's Halcyon Depot 9 (2.7 leaves from its loading bay): the depot's own frame (metres, +Y up, -Z north, floor 0). The hall x -2..38, z 0..-26, eaves 7.2; side door on the south wall at x 0; eight charging rows x 7.0..27.3 along z -4..-22; locker room x -2..4, z -10..-18; shipping office x 30..38, z -18..-26; loading bay x 34..38, z -1..-12 (roller shutters on the east wall); the suit store beyond the north fence (x 9..27) to z -50, never reached. Written by art/sets/depot_nine.py.",
     "Index": 186,
-    "Asset": "model.depot.suitrail",
-    "Mesh": "SM_Depot_SuitRail",
+    "Asset": "model.depot.suitrail_nook",
+    "Mesh": "SM_Depot_SuitRail_Nook",
     "Location": {
       "X": 1950,
       "Y": 2730,
@@ -48727,13 +48727,13 @@
     "Asset": "model.depot.scannergate",
     "Mesh": "SM_Depot_ScannerGate",
     "Location": {
-      "X": 355,
-      "Y": 845,
+      "X": 215,
+      "Y": 1570,
       "Z": 0
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": -90,
+      "Yaw": 180,
       "Roll": 0
     },
     "Scale": {
@@ -48757,7 +48757,7 @@
     "RowName": "scanner_a",
     "Tag": "gates",
     "CullCellCm": 600,
-    "Cell": "1_-1"
+    "Cell": "2_-1"
   },
   {
     "Name": "depot_nine_scanner_b",
@@ -48767,13 +48767,13 @@
     "Asset": "model.depot.scannergate",
     "Mesh": "SM_Depot_ScannerGate",
     "Location": {
-      "X": 2245,
-      "Y": 1715,
+      "X": 2395,
+      "Y": 2730,
       "Z": 0
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 90,
+      "Yaw": 180,
       "Roll": 0
     },
     "Scale": {
@@ -48797,7 +48797,7 @@
     "RowName": "scanner_b",
     "Tag": "gates",
     "CullCellCm": 600,
-    "Cell": "2_-4"
+    "Cell": "4_-4"
   },
   {
     "Name": "depot_nine_scanner_c",
@@ -48807,13 +48807,13 @@
     "Asset": "model.depot.scannergate",
     "Mesh": "SM_Depot_ScannerGate",
     "Location": {
-      "X": 355,
-      "Y": 2295,
+      "X": 215,
+      "Y": 2730,
       "Z": 0
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": -90,
+      "Yaw": 180,
       "Roll": 0
     },
     "Scale": {
@@ -48837,7 +48837,7 @@
     "RowName": "scanner_c",
     "Tag": "gates",
     "CullCellCm": 600,
-    "Cell": "3_-1"
+    "Cell": "4_-1"
   },
   {
     "Name": "depot_nine_scanner_d",
@@ -48847,13 +48847,13 @@
     "Asset": "model.depot.scannergate",
     "Mesh": "SM_Depot_ScannerGate",
     "Location": {
-      "X": 2245,
-      "Y": 1135,
+      "X": 2395,
+      "Y": 1570,
       "Z": 0
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 90,
+      "Yaw": 180,
       "Roll": 0
     },
     "Scale": {
@@ -48877,13 +48877,173 @@
     "RowName": "scanner_d",
     "Tag": "gates",
     "CullCellCm": 600,
-    "Cell": "1_-4"
+    "Cell": "2_-4"
   },
   {
-    "Name": "depot_nine_191",
+    "Name": "depot_nine_shut_d_south",
     "Set": "depot_nine",
     "SetFrame": "Scene 2.6's Halcyon Depot 9 (2.7 leaves from its loading bay): the depot's own frame (metres, +Y up, -Z north, floor 0). The hall x -2..38, z 0..-26, eaves 7.2; side door on the south wall at x 0; eight charging rows x 7.0..27.3 along z -4..-22; locker room x -2..4, z -10..-18; shipping office x 30..38, z -18..-26; loading bay x 34..38, z -1..-12 (roller shutters on the east wall); the suit store beyond the north fence (x 9..27) to z -50, never reached. Written by art/sets/depot_nine.py.",
     "Index": 191,
+    "Asset": "model.depot.cratestack",
+    "Mesh": "SM_Depot_CrateStack",
+    "Location": {
+      "X": 975,
+      "Y": 1570,
+      "Z": 0
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": 0,
+      "Roll": 0
+    },
+    "Scale": {
+      "X": 1,
+      "Y": 1,
+      "Z": 1
+    },
+    "Collide": true,
+    "Soft": false,
+    "Surface": "",
+    "EmitSlot": "",
+    "HasWater": false,
+    "WaterExtent": {
+      "X": 0,
+      "Y": 0
+    },
+    "HasMirror": false,
+    "MirrorZCm": 0,
+    "CastShadow": true,
+    "Variant": "",
+    "RowName": "shut_d_south",
+    "Tag": "gates",
+    "CullCellCm": 600,
+    "Cell": "2_-2"
+  },
+  {
+    "Name": "depot_nine_shut_d_north",
+    "Set": "depot_nine",
+    "SetFrame": "Scene 2.6's Halcyon Depot 9 (2.7 leaves from its loading bay): the depot's own frame (metres, +Y up, -Z north, floor 0). The hall x -2..38, z 0..-26, eaves 7.2; side door on the south wall at x 0; eight charging rows x 7.0..27.3 along z -4..-22; locker room x -2..4, z -10..-18; shipping office x 30..38, z -18..-26; loading bay x 34..38, z -1..-12 (roller shutters on the east wall); the suit store beyond the north fence (x 9..27) to z -50, never reached. Written by art/sets/depot_nine.py.",
+    "Index": 192,
+    "Asset": "model.depot.barrels",
+    "Mesh": "SM_Depot_Barrels",
+    "Location": {
+      "X": 1625,
+      "Y": 1570,
+      "Z": 0
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": 90,
+      "Roll": 0
+    },
+    "Scale": {
+      "X": 1,
+      "Y": 1,
+      "Z": 1
+    },
+    "Collide": true,
+    "Soft": false,
+    "Surface": "",
+    "EmitSlot": "",
+    "HasWater": false,
+    "WaterExtent": {
+      "X": 0,
+      "Y": 0
+    },
+    "HasMirror": false,
+    "MirrorZCm": 0,
+    "CastShadow": true,
+    "Variant": "",
+    "RowName": "shut_d_north",
+    "Tag": "gates",
+    "CullCellCm": 600,
+    "Cell": "2_-3"
+  },
+  {
+    "Name": "depot_nine_shut_h_south",
+    "Set": "depot_nine",
+    "SetFrame": "Scene 2.6's Halcyon Depot 9 (2.7 leaves from its loading bay): the depot's own frame (metres, +Y up, -Z north, floor 0). The hall x -2..38, z 0..-26, eaves 7.2; side door on the south wall at x 0; eight charging rows x 7.0..27.3 along z -4..-22; locker room x -2..4, z -10..-18; shipping office x 30..38, z -18..-26; loading bay x 34..38, z -1..-12 (roller shutters on the east wall); the suit store beyond the north fence (x 9..27) to z -50, never reached. Written by art/sets/depot_nine.py.",
+    "Index": 193,
+    "Asset": "model.depot.barrels",
+    "Mesh": "SM_Depot_Barrels",
+    "Location": {
+      "X": 975,
+      "Y": 2730,
+      "Z": 0
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": 0,
+      "Roll": 0
+    },
+    "Scale": {
+      "X": 1,
+      "Y": 1,
+      "Z": 1
+    },
+    "Collide": true,
+    "Soft": false,
+    "Surface": "",
+    "EmitSlot": "",
+    "HasWater": false,
+    "WaterExtent": {
+      "X": 0,
+      "Y": 0
+    },
+    "HasMirror": false,
+    "MirrorZCm": 0,
+    "CastShadow": true,
+    "Variant": "",
+    "RowName": "shut_h_south",
+    "Tag": "gates",
+    "CullCellCm": 600,
+    "Cell": "4_-2"
+  },
+  {
+    "Name": "depot_nine_shut_h_north",
+    "Set": "depot_nine",
+    "SetFrame": "Scene 2.6's Halcyon Depot 9 (2.7 leaves from its loading bay): the depot's own frame (metres, +Y up, -Z north, floor 0). The hall x -2..38, z 0..-26, eaves 7.2; side door on the south wall at x 0; eight charging rows x 7.0..27.3 along z -4..-22; locker room x -2..4, z -10..-18; shipping office x 30..38, z -18..-26; loading bay x 34..38, z -1..-12 (roller shutters on the east wall); the suit store beyond the north fence (x 9..27) to z -50, never reached. Written by art/sets/depot_nine.py.",
+    "Index": 194,
+    "Asset": "model.depot.cratestack",
+    "Mesh": "SM_Depot_CrateStack",
+    "Location": {
+      "X": 1625,
+      "Y": 2730,
+      "Z": 0
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": 0,
+      "Roll": 0
+    },
+    "Scale": {
+      "X": 1,
+      "Y": 1,
+      "Z": 1
+    },
+    "Collide": true,
+    "Soft": false,
+    "Surface": "",
+    "EmitSlot": "",
+    "HasWater": false,
+    "WaterExtent": {
+      "X": 0,
+      "Y": 0
+    },
+    "HasMirror": false,
+    "MirrorZCm": 0,
+    "CastShadow": true,
+    "Variant": "",
+    "RowName": "shut_h_north",
+    "Tag": "gates",
+    "CullCellCm": 600,
+    "Cell": "4_-3"
+  },
+  {
+    "Name": "depot_nine_195",
+    "Set": "depot_nine",
+    "SetFrame": "Scene 2.6's Halcyon Depot 9 (2.7 leaves from its loading bay): the depot's own frame (metres, +Y up, -Z north, floor 0). The hall x -2..38, z 0..-26, eaves 7.2; side door on the south wall at x 0; eight charging rows x 7.0..27.3 along z -4..-22; locker room x -2..4, z -10..-18; shipping office x 30..38, z -18..-26; loading bay x 34..38, z -1..-12 (roller shutters on the east wall); the suit store beyond the north fence (x 9..27) to z -50, never reached. Written by art/sets/depot_nine.py.",
+    "Index": 195,
     "Asset": "model.depot.decal_lane",
     "Mesh": "SM_Depot_Decal_Lane",
     "Location": {
@@ -48920,10 +49080,10 @@
     "Cell": "1_-1"
   },
   {
-    "Name": "depot_nine_192",
+    "Name": "depot_nine_196",
     "Set": "depot_nine",
     "SetFrame": "Scene 2.6's Halcyon Depot 9 (2.7 leaves from its loading bay): the depot's own frame (metres, +Y up, -Z north, floor 0). The hall x -2..38, z 0..-26, eaves 7.2; side door on the south wall at x 0; eight charging rows x 7.0..27.3 along z -4..-22; locker room x -2..4, z -10..-18; shipping office x 30..38, z -18..-26; loading bay x 34..38, z -1..-12 (roller shutters on the east wall); the suit store beyond the north fence (x 9..27) to z -50, never reached. Written by art/sets/depot_nine.py.",
-    "Index": 192,
+    "Index": 196,
     "Asset": "model.depot.decal_lane",
     "Mesh": "SM_Depot_Decal_Lane",
     "Location": {
@@ -48960,10 +49120,10 @@
     "Cell": "1_-4"
   },
   {
-    "Name": "depot_nine_193",
+    "Name": "depot_nine_197",
     "Set": "depot_nine",
     "SetFrame": "Scene 2.6's Halcyon Depot 9 (2.7 leaves from its loading bay): the depot's own frame (metres, +Y up, -Z north, floor 0). The hall x -2..38, z 0..-26, eaves 7.2; side door on the south wall at x 0; eight charging rows x 7.0..27.3 along z -4..-22; locker room x -2..4, z -10..-18; shipping office x 30..38, z -18..-26; loading bay x 34..38, z -1..-12 (roller shutters on the east wall); the suit store beyond the north fence (x 9..27) to z -50, never reached. Written by art/sets/depot_nine.py.",
-    "Index": 193,
+    "Index": 197,
     "Asset": "model.depot.decal_lane",
     "Mesh": "SM_Depot_Decal_Lane",
     "Location": {
@@ -49000,10 +49160,10 @@
     "Cell": "2_-1"
   },
   {
-    "Name": "depot_nine_194",
+    "Name": "depot_nine_198",
     "Set": "depot_nine",
     "SetFrame": "Scene 2.6's Halcyon Depot 9 (2.7 leaves from its loading bay): the depot's own frame (metres, +Y up, -Z north, floor 0). The hall x -2..38, z 0..-26, eaves 7.2; side door on the south wall at x 0; eight charging rows x 7.0..27.3 along z -4..-22; locker room x -2..4, z -10..-18; shipping office x 30..38, z -18..-26; loading bay x 34..38, z -1..-12 (roller shutters on the east wall); the suit store beyond the north fence (x 9..27) to z -50, never reached. Written by art/sets/depot_nine.py.",
-    "Index": 194,
+    "Index": 198,
     "Asset": "model.depot.decal_lane",
     "Mesh": "SM_Depot_Decal_Lane",
     "Location": {
@@ -49040,10 +49200,10 @@
     "Cell": "2_-4"
   },
   {
-    "Name": "depot_nine_195",
+    "Name": "depot_nine_199",
     "Set": "depot_nine",
     "SetFrame": "Scene 2.6's Halcyon Depot 9 (2.7 leaves from its loading bay): the depot's own frame (metres, +Y up, -Z north, floor 0). The hall x -2..38, z 0..-26, eaves 7.2; side door on the south wall at x 0; eight charging rows x 7.0..27.3 along z -4..-22; locker room x -2..4, z -10..-18; shipping office x 30..38, z -18..-26; loading bay x 34..38, z -1..-12 (roller shutters on the east wall); the suit store beyond the north fence (x 9..27) to z -50, never reached. Written by art/sets/depot_nine.py.",
-    "Index": 195,
+    "Index": 199,
     "Asset": "model.depot.decal_lane",
     "Mesh": "SM_Depot_Decal_Lane",
     "Location": {
@@ -49080,10 +49240,10 @@
     "Cell": "3_-1"
   },
   {
-    "Name": "depot_nine_196",
+    "Name": "depot_nine_200",
     "Set": "depot_nine",
     "SetFrame": "Scene 2.6's Halcyon Depot 9 (2.7 leaves from its loading bay): the depot's own frame (metres, +Y up, -Z north, floor 0). The hall x -2..38, z 0..-26, eaves 7.2; side door on the south wall at x 0; eight charging rows x 7.0..27.3 along z -4..-22; locker room x -2..4, z -10..-18; shipping office x 30..38, z -18..-26; loading bay x 34..38, z -1..-12 (roller shutters on the east wall); the suit store beyond the north fence (x 9..27) to z -50, never reached. Written by art/sets/depot_nine.py.",
-    "Index": 196,
+    "Index": 200,
     "Asset": "model.depot.decal_lane",
     "Mesh": "SM_Depot_Decal_Lane",
     "Location": {
@@ -49120,10 +49280,10 @@
     "Cell": "3_-4"
   },
   {
-    "Name": "depot_nine_197",
+    "Name": "depot_nine_201",
     "Set": "depot_nine",
     "SetFrame": "Scene 2.6's Halcyon Depot 9 (2.7 leaves from its loading bay): the depot's own frame (metres, +Y up, -Z north, floor 0). The hall x -2..38, z 0..-26, eaves 7.2; side door on the south wall at x 0; eight charging rows x 7.0..27.3 along z -4..-22; locker room x -2..4, z -10..-18; shipping office x 30..38, z -18..-26; loading bay x 34..38, z -1..-12 (roller shutters on the east wall); the suit store beyond the north fence (x 9..27) to z -50, never reached. Written by art/sets/depot_nine.py.",
-    "Index": 197,
+    "Index": 201,
     "Asset": "model.depot.decal_lane",
     "Mesh": "SM_Depot_Decal_Lane",
     "Location": {
@@ -49160,10 +49320,10 @@
     "Cell": "4_-1"
   },
   {
-    "Name": "depot_nine_198",
+    "Name": "depot_nine_202",
     "Set": "depot_nine",
     "SetFrame": "Scene 2.6's Halcyon Depot 9 (2.7 leaves from its loading bay): the depot's own frame (metres, +Y up, -Z north, floor 0). The hall x -2..38, z 0..-26, eaves 7.2; side door on the south wall at x 0; eight charging rows x 7.0..27.3 along z -4..-22; locker room x -2..4, z -10..-18; shipping office x 30..38, z -18..-26; loading bay x 34..38, z -1..-12 (roller shutters on the east wall); the suit store beyond the north fence (x 9..27) to z -50, never reached. Written by art/sets/depot_nine.py.",
-    "Index": 198,
+    "Index": 202,
     "Asset": "model.depot.decal_lane",
     "Mesh": "SM_Depot_Decal_Lane",
     "Location": {
@@ -49200,10 +49360,10 @@
     "Cell": "4_-4"
   },
   {
-    "Name": "depot_nine_199",
+    "Name": "depot_nine_203",
     "Set": "depot_nine",
     "SetFrame": "Scene 2.6's Halcyon Depot 9 (2.7 leaves from its loading bay): the depot's own frame (metres, +Y up, -Z north, floor 0). The hall x -2..38, z 0..-26, eaves 7.2; side door on the south wall at x 0; eight charging rows x 7.0..27.3 along z -4..-22; locker room x -2..4, z -10..-18; shipping office x 30..38, z -18..-26; loading bay x 34..38, z -1..-12 (roller shutters on the east wall); the suit store beyond the north fence (x 9..27) to z -50, never reached. Written by art/sets/depot_nine.py.",
-    "Index": 199,
+    "Index": 203,
     "Asset": "model.depot.decal_lane",
     "Mesh": "SM_Depot_Decal_Lane",
     "Location": {
@@ -49240,10 +49400,10 @@
     "Cell": "5_-1"
   },
   {
-    "Name": "depot_nine_200",
+    "Name": "depot_nine_204",
     "Set": "depot_nine",
     "SetFrame": "Scene 2.6's Halcyon Depot 9 (2.7 leaves from its loading bay): the depot's own frame (metres, +Y up, -Z north, floor 0). The hall x -2..38, z 0..-26, eaves 7.2; side door on the south wall at x 0; eight charging rows x 7.0..27.3 along z -4..-22; locker room x -2..4, z -10..-18; shipping office x 30..38, z -18..-26; loading bay x 34..38, z -1..-12 (roller shutters on the east wall); the suit store beyond the north fence (x 9..27) to z -50, never reached. Written by art/sets/depot_nine.py.",
-    "Index": 200,
+    "Index": 204,
     "Asset": "model.depot.decal_hatch",
     "Mesh": "SM_Depot_Decal_Hatch",
     "Location": {
@@ -49280,10 +49440,10 @@
     "Cell": "6_-1"
   },
   {
-    "Name": "depot_nine_201",
+    "Name": "depot_nine_205",
     "Set": "depot_nine",
     "SetFrame": "Scene 2.6's Halcyon Depot 9 (2.7 leaves from its loading bay): the depot's own frame (metres, +Y up, -Z north, floor 0). The hall x -2..38, z 0..-26, eaves 7.2; side door on the south wall at x 0; eight charging rows x 7.0..27.3 along z -4..-22; locker room x -2..4, z -10..-18; shipping office x 30..38, z -18..-26; loading bay x 34..38, z -1..-12 (roller shutters on the east wall); the suit store beyond the north fence (x 9..27) to z -50, never reached. Written by art/sets/depot_nine.py.",
-    "Index": 201,
+    "Index": 205,
     "Asset": "model.depot.decal_hatch",
     "Mesh": "SM_Depot_Decal_Hatch",
     "Location": {
@@ -49320,10 +49480,10 @@
     "Cell": "6_-2"
   },
   {
-    "Name": "depot_nine_202",
+    "Name": "depot_nine_206",
     "Set": "depot_nine",
     "SetFrame": "Scene 2.6's Halcyon Depot 9 (2.7 leaves from its loading bay): the depot's own frame (metres, +Y up, -Z north, floor 0). The hall x -2..38, z 0..-26, eaves 7.2; side door on the south wall at x 0; eight charging rows x 7.0..27.3 along z -4..-22; locker room x -2..4, z -10..-18; shipping office x 30..38, z -18..-26; loading bay x 34..38, z -1..-12 (roller shutters on the east wall); the suit store beyond the north fence (x 9..27) to z -50, never reached. Written by art/sets/depot_nine.py.",
-    "Index": 202,
+    "Index": 206,
     "Asset": "model.depot.decal_tyre",
     "Mesh": "SM_Depot_Decal_Tyre",
     "Location": {
@@ -49360,10 +49520,10 @@
     "Cell": "5_-2"
   },
   {
-    "Name": "depot_nine_203",
+    "Name": "depot_nine_207",
     "Set": "depot_nine",
     "SetFrame": "Scene 2.6's Halcyon Depot 9 (2.7 leaves from its loading bay): the depot's own frame (metres, +Y up, -Z north, floor 0). The hall x -2..38, z 0..-26, eaves 7.2; side door on the south wall at x 0; eight charging rows x 7.0..27.3 along z -4..-22; locker room x -2..4, z -10..-18; shipping office x 30..38, z -18..-26; loading bay x 34..38, z -1..-12 (roller shutters on the east wall); the suit store beyond the north fence (x 9..27) to z -50, never reached. Written by art/sets/depot_nine.py.",
-    "Index": 203,
+    "Index": 207,
     "Asset": "model.depot.decal_oil",
     "Mesh": "SM_Depot_Decal_Oil",
     "Location": {
@@ -49400,10 +49560,10 @@
     "Cell": "5_-3"
   },
   {
-    "Name": "depot_nine_204",
+    "Name": "depot_nine_208",
     "Set": "depot_nine",
     "SetFrame": "Scene 2.6's Halcyon Depot 9 (2.7 leaves from its loading bay): the depot's own frame (metres, +Y up, -Z north, floor 0). The hall x -2..38, z 0..-26, eaves 7.2; side door on the south wall at x 0; eight charging rows x 7.0..27.3 along z -4..-22; locker room x -2..4, z -10..-18; shipping office x 30..38, z -18..-26; loading bay x 34..38, z -1..-12 (roller shutters on the east wall); the suit store beyond the north fence (x 9..27) to z -50, never reached. Written by art/sets/depot_nine.py.",
-    "Index": 204,
+    "Index": 208,
     "Asset": "model.depot.decal_oil",
     "Mesh": "SM_Depot_Decal_Oil",
     "Location": {
@@ -49440,10 +49600,10 @@
     "Cell": "3_-3"
   },
   {
-    "Name": "depot_nine_205",
+    "Name": "depot_nine_209",
     "Set": "depot_nine",
     "SetFrame": "Scene 2.6's Halcyon Depot 9 (2.7 leaves from its loading bay): the depot's own frame (metres, +Y up, -Z north, floor 0). The hall x -2..38, z 0..-26, eaves 7.2; side door on the south wall at x 0; eight charging rows x 7.0..27.3 along z -4..-22; locker room x -2..4, z -10..-18; shipping office x 30..38, z -18..-26; loading bay x 34..38, z -1..-12 (roller shutters on the east wall); the suit store beyond the north fence (x 9..27) to z -50, never reached. Written by art/sets/depot_nine.py.",
-    "Index": 205,
+    "Index": 209,
     "Asset": "model.depot.decal_oil",
     "Mesh": "SM_Depot_Decal_Oil",
     "Location": {
@@ -49480,10 +49640,10 @@
     "Cell": "0_-4"
   },
   {
-    "Name": "depot_nine_206",
+    "Name": "depot_nine_210",
     "Set": "depot_nine",
     "SetFrame": "Scene 2.6's Halcyon Depot 9 (2.7 leaves from its loading bay): the depot's own frame (metres, +Y up, -Z north, floor 0). The hall x -2..38, z 0..-26, eaves 7.2; side door on the south wall at x 0; eight charging rows x 7.0..27.3 along z -4..-22; locker room x -2..4, z -10..-18; shipping office x 30..38, z -18..-26; loading bay x 34..38, z -1..-12 (roller shutters on the east wall); the suit store beyond the north fence (x 9..27) to z -50, never reached. Written by art/sets/depot_nine.py.",
-    "Index": 206,
+    "Index": 210,
     "Asset": "model.depot.drain",
     "Mesh": "SM_Depot_Drain",
     "Location": {
@@ -49520,10 +49680,10 @@
     "Cell": "0_-1"
   },
   {
-    "Name": "depot_nine_207",
+    "Name": "depot_nine_211",
     "Set": "depot_nine",
     "SetFrame": "Scene 2.6's Halcyon Depot 9 (2.7 leaves from its loading bay): the depot's own frame (metres, +Y up, -Z north, floor 0). The hall x -2..38, z 0..-26, eaves 7.2; side door on the south wall at x 0; eight charging rows x 7.0..27.3 along z -4..-22; locker room x -2..4, z -10..-18; shipping office x 30..38, z -18..-26; loading bay x 34..38, z -1..-12 (roller shutters on the east wall); the suit store beyond the north fence (x 9..27) to z -50, never reached. Written by art/sets/depot_nine.py.",
-    "Index": 207,
+    "Index": 211,
     "Asset": "model.depot.drain",
     "Mesh": "SM_Depot_Drain",
     "Location": {
@@ -49560,10 +49720,10 @@
     "Cell": "2_-2"
   },
   {
-    "Name": "depot_nine_208",
+    "Name": "depot_nine_212",
     "Set": "depot_nine",
     "SetFrame": "Scene 2.6's Halcyon Depot 9 (2.7 leaves from its loading bay): the depot's own frame (metres, +Y up, -Z north, floor 0). The hall x -2..38, z 0..-26, eaves 7.2; side door on the south wall at x 0; eight charging rows x 7.0..27.3 along z -4..-22; locker room x -2..4, z -10..-18; shipping office x 30..38, z -18..-26; loading bay x 34..38, z -1..-12 (roller shutters on the east wall); the suit store beyond the north fence (x 9..27) to z -50, never reached. Written by art/sets/depot_nine.py.",
-    "Index": 208,
+    "Index": 212,
     "Asset": "model.depot.drain",
     "Mesh": "SM_Depot_Drain",
     "Location": {
@@ -49600,10 +49760,10 @@
     "Cell": "5_-3"
   },
   {
-    "Name": "depot_nine_209",
+    "Name": "depot_nine_213",
     "Set": "depot_nine",
     "SetFrame": "Scene 2.6's Halcyon Depot 9 (2.7 leaves from its loading bay): the depot's own frame (metres, +Y up, -Z north, floor 0). The hall x -2..38, z 0..-26, eaves 7.2; side door on the south wall at x 0; eight charging rows x 7.0..27.3 along z -4..-22; locker room x -2..4, z -10..-18; shipping office x 30..38, z -18..-26; loading bay x 34..38, z -1..-12 (roller shutters on the east wall); the suit store beyond the north fence (x 9..27) to z -50, never reached. Written by art/sets/depot_nine.py.",
-    "Index": 209,
+    "Index": 213,
     "Asset": "model.depot.decal_scuff",
     "Mesh": "SM_Depot_Decal_Scuff",
     "Location": {
@@ -49640,10 +49800,10 @@
     "Cell": "0_-1"
   },
   {
-    "Name": "depot_nine_210",
+    "Name": "depot_nine_214",
     "Set": "depot_nine",
     "SetFrame": "Scene 2.6's Halcyon Depot 9 (2.7 leaves from its loading bay): the depot's own frame (metres, +Y up, -Z north, floor 0). The hall x -2..38, z 0..-26, eaves 7.2; side door on the south wall at x 0; eight charging rows x 7.0..27.3 along z -4..-22; locker room x -2..4, z -10..-18; shipping office x 30..38, z -18..-26; loading bay x 34..38, z -1..-12 (roller shutters on the east wall); the suit store beyond the north fence (x 9..27) to z -50, never reached. Written by art/sets/depot_nine.py.",
-    "Index": 210,
+    "Index": 214,
     "Asset": "model.depot.decal_scuff",
     "Mesh": "SM_Depot_Decal_Scuff",
     "Location": {
@@ -49680,10 +49840,10 @@
     "Cell": "0_-3"
   },
   {
-    "Name": "depot_nine_211",
+    "Name": "depot_nine_215",
     "Set": "depot_nine",
     "SetFrame": "Scene 2.6's Halcyon Depot 9 (2.7 leaves from its loading bay): the depot's own frame (metres, +Y up, -Z north, floor 0). The hall x -2..38, z 0..-26, eaves 7.2; side door on the south wall at x 0; eight charging rows x 7.0..27.3 along z -4..-22; locker room x -2..4, z -10..-18; shipping office x 30..38, z -18..-26; loading bay x 34..38, z -1..-12 (roller shutters on the east wall); the suit store beyond the north fence (x 9..27) to z -50, never reached. Written by art/sets/depot_nine.py.",
-    "Index": 211,
+    "Index": 215,
     "Asset": "model.depot.decal_scuff",
     "Mesh": "SM_Depot_Decal_Scuff",
     "Location": {
@@ -49723,7 +49883,7 @@
     "Name": "depot_nine_door_side",
     "Set": "depot_nine",
     "SetFrame": "Scene 2.6's Halcyon Depot 9 (2.7 leaves from its loading bay): the depot's own frame (metres, +Y up, -Z north, floor 0). The hall x -2..38, z 0..-26, eaves 7.2; side door on the south wall at x 0; eight charging rows x 7.0..27.3 along z -4..-22; locker room x -2..4, z -10..-18; shipping office x 30..38, z -18..-26; loading bay x 34..38, z -1..-12 (roller shutters on the east wall); the suit store beyond the north fence (x 9..27) to z -50, never reached. Written by art/sets/depot_nine.py.",
-    "Index": 212,
+    "Index": 216,
     "Asset": "model.depot.sidedoor",
     "Mesh": "SM_Depot_SideDoor",
     "Location": {
@@ -49763,7 +49923,7 @@
     "Name": "depot_nine_badge_reader",
     "Set": "depot_nine",
     "SetFrame": "Scene 2.6's Halcyon Depot 9 (2.7 leaves from its loading bay): the depot's own frame (metres, +Y up, -Z north, floor 0). The hall x -2..38, z 0..-26, eaves 7.2; side door on the south wall at x 0; eight charging rows x 7.0..27.3 along z -4..-22; locker room x -2..4, z -10..-18; shipping office x 30..38, z -18..-26; loading bay x 34..38, z -1..-12 (roller shutters on the east wall); the suit store beyond the north fence (x 9..27) to z -50, never reached. Written by art/sets/depot_nine.py.",
-    "Index": 213,
+    "Index": 217,
     "Asset": "model.depot.badgereader",
     "Mesh": "SM_Depot_BadgeReader",
     "Location": {
@@ -49803,7 +49963,7 @@
     "Name": "depot_nine_exit_door",
     "Set": "depot_nine",
     "SetFrame": "Scene 2.6's Halcyon Depot 9 (2.7 leaves from its loading bay): the depot's own frame (metres, +Y up, -Z north, floor 0). The hall x -2..38, z 0..-26, eaves 7.2; side door on the south wall at x 0; eight charging rows x 7.0..27.3 along z -4..-22; locker room x -2..4, z -10..-18; shipping office x 30..38, z -18..-26; loading bay x 34..38, z -1..-12 (roller shutters on the east wall); the suit store beyond the north fence (x 9..27) to z -50, never reached. Written by art/sets/depot_nine.py.",
-    "Index": 214,
+    "Index": 218,
     "Asset": "model.depot.exitsign",
     "Mesh": "SM_Depot_ExitSign",
     "Location": {
@@ -49843,7 +50003,7 @@
     "Name": "depot_nine_exit_bay",
     "Set": "depot_nine",
     "SetFrame": "Scene 2.6's Halcyon Depot 9 (2.7 leaves from its loading bay): the depot's own frame (metres, +Y up, -Z north, floor 0). The hall x -2..38, z 0..-26, eaves 7.2; side door on the south wall at x 0; eight charging rows x 7.0..27.3 along z -4..-22; locker room x -2..4, z -10..-18; shipping office x 30..38, z -18..-26; loading bay x 34..38, z -1..-12 (roller shutters on the east wall); the suit store beyond the north fence (x 9..27) to z -50, never reached. Written by art/sets/depot_nine.py.",
-    "Index": 215,
+    "Index": 219,
     "Asset": "model.depot.exitsign",
     "Mesh": "SM_Depot_ExitSign",
     "Location": {
@@ -49880,10 +50040,10 @@
     "Cell": "6_-1"
   },
   {
-    "Name": "depot_nine_216",
+    "Name": "depot_nine_220",
     "Set": "depot_nine",
     "SetFrame": "Scene 2.6's Halcyon Depot 9 (2.7 leaves from its loading bay): the depot's own frame (metres, +Y up, -Z north, floor 0). The hall x -2..38, z 0..-26, eaves 7.2; side door on the south wall at x 0; eight charging rows x 7.0..27.3 along z -4..-22; locker room x -2..4, z -10..-18; shipping office x 30..38, z -18..-26; loading bay x 34..38, z -1..-12 (roller shutters on the east wall); the suit store beyond the north fence (x 9..27) to z -50, never reached. Written by art/sets/depot_nine.py.",
-    "Index": 216,
+    "Index": 220,
     "Asset": "model.depot.partition_2",
     "Mesh": "SM_Depot_Partition_2",
     "Location": {
@@ -49920,10 +50080,10 @@
     "Cell": "0_-2"
   },
   {
-    "Name": "depot_nine_217",
+    "Name": "depot_nine_221",
     "Set": "depot_nine",
     "SetFrame": "Scene 2.6's Halcyon Depot 9 (2.7 leaves from its loading bay): the depot's own frame (metres, +Y up, -Z north, floor 0). The hall x -2..38, z 0..-26, eaves 7.2; side door on the south wall at x 0; eight charging rows x 7.0..27.3 along z -4..-22; locker room x -2..4, z -10..-18; shipping office x 30..38, z -18..-26; loading bay x 34..38, z -1..-12 (roller shutters on the east wall); the suit store beyond the north fence (x 9..27) to z -50, never reached. Written by art/sets/depot_nine.py.",
-    "Index": 217,
+    "Index": 221,
     "Asset": "model.depot.partition_2",
     "Mesh": "SM_Depot_Partition_2",
     "Location": {
@@ -49960,10 +50120,10 @@
     "Cell": "0_-3"
   },
   {
-    "Name": "depot_nine_218",
+    "Name": "depot_nine_222",
     "Set": "depot_nine",
     "SetFrame": "Scene 2.6's Halcyon Depot 9 (2.7 leaves from its loading bay): the depot's own frame (metres, +Y up, -Z north, floor 0). The hall x -2..38, z 0..-26, eaves 7.2; side door on the south wall at x 0; eight charging rows x 7.0..27.3 along z -4..-22; locker room x -2..4, z -10..-18; shipping office x 30..38, z -18..-26; loading bay x 34..38, z -1..-12 (roller shutters on the east wall); the suit store beyond the north fence (x 9..27) to z -50, never reached. Written by art/sets/depot_nine.py.",
-    "Index": 218,
+    "Index": 222,
     "Asset": "model.depot.partition_2_door",
     "Mesh": "SM_Depot_Partition_2_Door",
     "Location": {
@@ -50000,10 +50160,10 @@
     "Cell": "0_-3"
   },
   {
-    "Name": "depot_nine_219",
+    "Name": "depot_nine_223",
     "Set": "depot_nine",
     "SetFrame": "Scene 2.6's Halcyon Depot 9 (2.7 leaves from its loading bay): the depot's own frame (metres, +Y up, -Z north, floor 0). The hall x -2..38, z 0..-26, eaves 7.2; side door on the south wall at x 0; eight charging rows x 7.0..27.3 along z -4..-22; locker room x -2..4, z -10..-18; shipping office x 30..38, z -18..-26; loading bay x 34..38, z -1..-12 (roller shutters on the east wall); the suit store beyond the north fence (x 9..27) to z -50, never reached. Written by art/sets/depot_nine.py.",
-    "Index": 219,
+    "Index": 223,
     "Asset": "model.depot.partition_2",
     "Mesh": "SM_Depot_Partition_2",
     "Location": {
@@ -50040,10 +50200,10 @@
     "Cell": "0_-3"
   },
   {
-    "Name": "depot_nine_220",
+    "Name": "depot_nine_224",
     "Set": "depot_nine",
     "SetFrame": "Scene 2.6's Halcyon Depot 9 (2.7 leaves from its loading bay): the depot's own frame (metres, +Y up, -Z north, floor 0). The hall x -2..38, z 0..-26, eaves 7.2; side door on the south wall at x 0; eight charging rows x 7.0..27.3 along z -4..-22; locker room x -2..4, z -10..-18; shipping office x 30..38, z -18..-26; loading bay x 34..38, z -1..-12 (roller shutters on the east wall); the suit store beyond the north fence (x 9..27) to z -50, never reached. Written by art/sets/depot_nine.py.",
-    "Index": 220,
+    "Index": 224,
     "Asset": "model.depot.partition_2",
     "Mesh": "SM_Depot_Partition_2",
     "Location": {
@@ -50080,10 +50240,10 @@
     "Cell": "-1_-2"
   },
   {
-    "Name": "depot_nine_221",
+    "Name": "depot_nine_225",
     "Set": "depot_nine",
     "SetFrame": "Scene 2.6's Halcyon Depot 9 (2.7 leaves from its loading bay): the depot's own frame (metres, +Y up, -Z north, floor 0). The hall x -2..38, z 0..-26, eaves 7.2; side door on the south wall at x 0; eight charging rows x 7.0..27.3 along z -4..-22; locker room x -2..4, z -10..-18; shipping office x 30..38, z -18..-26; loading bay x 34..38, z -1..-12 (roller shutters on the east wall); the suit store beyond the north fence (x 9..27) to z -50, never reached. Written by art/sets/depot_nine.py.",
-    "Index": 221,
+    "Index": 225,
     "Asset": "model.depot.partition_2",
     "Mesh": "SM_Depot_Partition_2",
     "Location": {
@@ -50120,10 +50280,10 @@
     "Cell": "-1_-3"
   },
   {
-    "Name": "depot_nine_222",
+    "Name": "depot_nine_226",
     "Set": "depot_nine",
     "SetFrame": "Scene 2.6's Halcyon Depot 9 (2.7 leaves from its loading bay): the depot's own frame (metres, +Y up, -Z north, floor 0). The hall x -2..38, z 0..-26, eaves 7.2; side door on the south wall at x 0; eight charging rows x 7.0..27.3 along z -4..-22; locker room x -2..4, z -10..-18; shipping office x 30..38, z -18..-26; loading bay x 34..38, z -1..-12 (roller shutters on the east wall); the suit store beyond the north fence (x 9..27) to z -50, never reached. Written by art/sets/depot_nine.py.",
-    "Index": 222,
+    "Index": 226,
     "Asset": "model.depot.partition_2",
     "Mesh": "SM_Depot_Partition_2",
     "Location": {
@@ -50160,10 +50320,10 @@
     "Cell": "0_-2"
   },
   {
-    "Name": "depot_nine_223",
+    "Name": "depot_nine_227",
     "Set": "depot_nine",
     "SetFrame": "Scene 2.6's Halcyon Depot 9 (2.7 leaves from its loading bay): the depot's own frame (metres, +Y up, -Z north, floor 0). The hall x -2..38, z 0..-26, eaves 7.2; side door on the south wall at x 0; eight charging rows x 7.0..27.3 along z -4..-22; locker room x -2..4, z -10..-18; shipping office x 30..38, z -18..-26; loading bay x 34..38, z -1..-12 (roller shutters on the east wall); the suit store beyond the north fence (x 9..27) to z -50, never reached. Written by art/sets/depot_nine.py.",
-    "Index": 223,
+    "Index": 227,
     "Asset": "model.depot.partition_2",
     "Mesh": "SM_Depot_Partition_2",
     "Location": {
@@ -50200,10 +50360,10 @@
     "Cell": "0_-3"
   },
   {
-    "Name": "depot_nine_224",
+    "Name": "depot_nine_228",
     "Set": "depot_nine",
     "SetFrame": "Scene 2.6's Halcyon Depot 9 (2.7 leaves from its loading bay): the depot's own frame (metres, +Y up, -Z north, floor 0). The hall x -2..38, z 0..-26, eaves 7.2; side door on the south wall at x 0; eight charging rows x 7.0..27.3 along z -4..-22; locker room x -2..4, z -10..-18; shipping office x 30..38, z -18..-26; loading bay x 34..38, z -1..-12 (roller shutters on the east wall); the suit store beyond the north fence (x 9..27) to z -50, never reached. Written by art/sets/depot_nine.py.",
-    "Index": 224,
+    "Index": 228,
     "Asset": "model.depot.partition_2",
     "Mesh": "SM_Depot_Partition_2",
     "Location": {
@@ -50240,10 +50400,10 @@
     "Cell": "0_-2"
   },
   {
-    "Name": "depot_nine_225",
+    "Name": "depot_nine_229",
     "Set": "depot_nine",
     "SetFrame": "Scene 2.6's Halcyon Depot 9 (2.7 leaves from its loading bay): the depot's own frame (metres, +Y up, -Z north, floor 0). The hall x -2..38, z 0..-26, eaves 7.2; side door on the south wall at x 0; eight charging rows x 7.0..27.3 along z -4..-22; locker room x -2..4, z -10..-18; shipping office x 30..38, z -18..-26; loading bay x 34..38, z -1..-12 (roller shutters on the east wall); the suit store beyond the north fence (x 9..27) to z -50, never reached. Written by art/sets/depot_nine.py.",
-    "Index": 225,
+    "Index": 229,
     "Asset": "model.depot.partition_2",
     "Mesh": "SM_Depot_Partition_2",
     "Location": {
@@ -50283,7 +50443,7 @@
     "Name": "depot_nine_locker_bank_a",
     "Set": "depot_nine",
     "SetFrame": "Scene 2.6's Halcyon Depot 9 (2.7 leaves from its loading bay): the depot's own frame (metres, +Y up, -Z north, floor 0). The hall x -2..38, z 0..-26, eaves 7.2; side door on the south wall at x 0; eight charging rows x 7.0..27.3 along z -4..-22; locker room x -2..4, z -10..-18; shipping office x 30..38, z -18..-26; loading bay x 34..38, z -1..-12 (roller shutters on the east wall); the suit store beyond the north fence (x 9..27) to z -50, never reached. Written by art/sets/depot_nine.py.",
-    "Index": 226,
+    "Index": 230,
     "Asset": "model.depot.lockerbank",
     "Mesh": "SM_Depot_LockerBank",
     "Location": {
@@ -50323,7 +50483,7 @@
     "Name": "depot_nine_locker_bank_b",
     "Set": "depot_nine",
     "SetFrame": "Scene 2.6's Halcyon Depot 9 (2.7 leaves from its loading bay): the depot's own frame (metres, +Y up, -Z north, floor 0). The hall x -2..38, z 0..-26, eaves 7.2; side door on the south wall at x 0; eight charging rows x 7.0..27.3 along z -4..-22; locker room x -2..4, z -10..-18; shipping office x 30..38, z -18..-26; loading bay x 34..38, z -1..-12 (roller shutters on the east wall); the suit store beyond the north fence (x 9..27) to z -50, never reached. Written by art/sets/depot_nine.py.",
-    "Index": 227,
+    "Index": 231,
     "Asset": "model.depot.lockerbank_open",
     "Mesh": "SM_Depot_LockerBank_Open",
     "Location": {
@@ -50363,7 +50523,7 @@
     "Name": "depot_nine_locker_peter",
     "Set": "depot_nine",
     "SetFrame": "Scene 2.6's Halcyon Depot 9 (2.7 leaves from its loading bay): the depot's own frame (metres, +Y up, -Z north, floor 0). The hall x -2..38, z 0..-26, eaves 7.2; side door on the south wall at x 0; eight charging rows x 7.0..27.3 along z -4..-22; locker room x -2..4, z -10..-18; shipping office x 30..38, z -18..-26; loading bay x 34..38, z -1..-12 (roller shutters on the east wall); the suit store beyond the north fence (x 9..27) to z -50, never reached. Written by art/sets/depot_nine.py.",
-    "Index": 228,
+    "Index": 232,
     "Asset": "model.depot.lockerdoor",
     "Mesh": "SM_Depot_LockerDoor",
     "Location": {
@@ -50403,7 +50563,7 @@
     "Name": "depot_nine_peter_note",
     "Set": "depot_nine",
     "SetFrame": "Scene 2.6's Halcyon Depot 9 (2.7 leaves from its loading bay): the depot's own frame (metres, +Y up, -Z north, floor 0). The hall x -2..38, z 0..-26, eaves 7.2; side door on the south wall at x 0; eight charging rows x 7.0..27.3 along z -4..-22; locker room x -2..4, z -10..-18; shipping office x 30..38, z -18..-26; loading bay x 34..38, z -1..-12 (roller shutters on the east wall); the suit store beyond the north fence (x 9..27) to z -50, never reached. Written by art/sets/depot_nine.py.",
-    "Index": 229,
+    "Index": 233,
     "Asset": "model.depot.peter_note",
     "Mesh": "SM_PeterNote",
     "Location": {
@@ -50440,10 +50600,10 @@
     "Cell": "-1_-3"
   },
   {
-    "Name": "depot_nine_230",
+    "Name": "depot_nine_234",
     "Set": "depot_nine",
     "SetFrame": "Scene 2.6's Halcyon Depot 9 (2.7 leaves from its loading bay): the depot's own frame (metres, +Y up, -Z north, floor 0). The hall x -2..38, z 0..-26, eaves 7.2; side door on the south wall at x 0; eight charging rows x 7.0..27.3 along z -4..-22; locker room x -2..4, z -10..-18; shipping office x 30..38, z -18..-26; loading bay x 34..38, z -1..-12 (roller shutters on the east wall); the suit store beyond the north fence (x 9..27) to z -50, never reached. Written by art/sets/depot_nine.py.",
-    "Index": 230,
+    "Index": 234,
     "Asset": "model.depot.bench",
     "Mesh": "SM_Depot_Bench",
     "Location": {
@@ -50483,7 +50643,7 @@
     "Name": "depot_nine_cover_lockers",
     "Set": "depot_nine",
     "SetFrame": "Scene 2.6's Halcyon Depot 9 (2.7 leaves from its loading bay): the depot's own frame (metres, +Y up, -Z north, floor 0). The hall x -2..38, z 0..-26, eaves 7.2; side door on the south wall at x 0; eight charging rows x 7.0..27.3 along z -4..-22; locker room x -2..4, z -10..-18; shipping office x 30..38, z -18..-26; loading bay x 34..38, z -1..-12 (roller shutters on the east wall); the suit store beyond the north fence (x 9..27) to z -50, never reached. Written by art/sets/depot_nine.py.",
-    "Index": 231,
+    "Index": 235,
     "Asset": "model.depot.crate",
     "Mesh": "SM_Depot_Crate",
     "Location": {
@@ -50520,10 +50680,10 @@
     "Cell": "0_-3"
   },
   {
-    "Name": "depot_nine_232",
+    "Name": "depot_nine_236",
     "Set": "depot_nine",
     "SetFrame": "Scene 2.6's Halcyon Depot 9 (2.7 leaves from its loading bay): the depot's own frame (metres, +Y up, -Z north, floor 0). The hall x -2..38, z 0..-26, eaves 7.2; side door on the south wall at x 0; eight charging rows x 7.0..27.3 along z -4..-22; locker room x -2..4, z -10..-18; shipping office x 30..38, z -18..-26; loading bay x 34..38, z -1..-12 (roller shutters on the east wall); the suit store beyond the north fence (x 9..27) to z -50, never reached. Written by art/sets/depot_nine.py.",
-    "Index": 232,
+    "Index": 236,
     "Asset": "model.depot.officewall_2",
     "Mesh": "SM_Depot_OfficeWall_2",
     "Location": {
@@ -50560,10 +50720,10 @@
     "Cell": "5_-4"
   },
   {
-    "Name": "depot_nine_233",
+    "Name": "depot_nine_237",
     "Set": "depot_nine",
     "SetFrame": "Scene 2.6's Halcyon Depot 9 (2.7 leaves from its loading bay): the depot's own frame (metres, +Y up, -Z north, floor 0). The hall x -2..38, z 0..-26, eaves 7.2; side door on the south wall at x 0; eight charging rows x 7.0..27.3 along z -4..-22; locker room x -2..4, z -10..-18; shipping office x 30..38, z -18..-26; loading bay x 34..38, z -1..-12 (roller shutters on the east wall); the suit store beyond the north fence (x 9..27) to z -50, never reached. Written by art/sets/depot_nine.py.",
-    "Index": 233,
+    "Index": 237,
     "Asset": "model.depot.officewall_door",
     "Mesh": "SM_Depot_OfficeWall_Door",
     "Location": {
@@ -50600,10 +50760,10 @@
     "Cell": "5_-4"
   },
   {
-    "Name": "depot_nine_234",
+    "Name": "depot_nine_238",
     "Set": "depot_nine",
     "SetFrame": "Scene 2.6's Halcyon Depot 9 (2.7 leaves from its loading bay): the depot's own frame (metres, +Y up, -Z north, floor 0). The hall x -2..38, z 0..-26, eaves 7.2; side door on the south wall at x 0; eight charging rows x 7.0..27.3 along z -4..-22; locker room x -2..4, z -10..-18; shipping office x 30..38, z -18..-26; loading bay x 34..38, z -1..-12 (roller shutters on the east wall); the suit store beyond the north fence (x 9..27) to z -50, never reached. Written by art/sets/depot_nine.py.",
-    "Index": 234,
+    "Index": 238,
     "Asset": "model.depot.officewall_2",
     "Mesh": "SM_Depot_OfficeWall_2",
     "Location": {
@@ -50640,10 +50800,10 @@
     "Cell": "5_-4"
   },
   {
-    "Name": "depot_nine_235",
+    "Name": "depot_nine_239",
     "Set": "depot_nine",
     "SetFrame": "Scene 2.6's Halcyon Depot 9 (2.7 leaves from its loading bay): the depot's own frame (metres, +Y up, -Z north, floor 0). The hall x -2..38, z 0..-26, eaves 7.2; side door on the south wall at x 0; eight charging rows x 7.0..27.3 along z -4..-22; locker room x -2..4, z -10..-18; shipping office x 30..38, z -18..-26; loading bay x 34..38, z -1..-12 (roller shutters on the east wall); the suit store beyond the north fence (x 9..27) to z -50, never reached. Written by art/sets/depot_nine.py.",
-    "Index": 235,
+    "Index": 239,
     "Asset": "model.depot.officewall_2",
     "Mesh": "SM_Depot_OfficeWall_2",
     "Location": {
@@ -50680,10 +50840,10 @@
     "Cell": "5_-5"
   },
   {
-    "Name": "depot_nine_236",
+    "Name": "depot_nine_240",
     "Set": "depot_nine",
     "SetFrame": "Scene 2.6's Halcyon Depot 9 (2.7 leaves from its loading bay): the depot's own frame (metres, +Y up, -Z north, floor 0). The hall x -2..38, z 0..-26, eaves 7.2; side door on the south wall at x 0; eight charging rows x 7.0..27.3 along z -4..-22; locker room x -2..4, z -10..-18; shipping office x 30..38, z -18..-26; loading bay x 34..38, z -1..-12 (roller shutters on the east wall); the suit store beyond the north fence (x 9..27) to z -50, never reached. Written by art/sets/depot_nine.py.",
-    "Index": 236,
+    "Index": 240,
     "Asset": "model.depot.officewall_2",
     "Mesh": "SM_Depot_OfficeWall_2",
     "Location": {
@@ -50720,10 +50880,10 @@
     "Cell": "5_-3"
   },
   {
-    "Name": "depot_nine_237",
+    "Name": "depot_nine_241",
     "Set": "depot_nine",
     "SetFrame": "Scene 2.6's Halcyon Depot 9 (2.7 leaves from its loading bay): the depot's own frame (metres, +Y up, -Z north, floor 0). The hall x -2..38, z 0..-26, eaves 7.2; side door on the south wall at x 0; eight charging rows x 7.0..27.3 along z -4..-22; locker room x -2..4, z -10..-18; shipping office x 30..38, z -18..-26; loading bay x 34..38, z -1..-12 (roller shutters on the east wall); the suit store beyond the north fence (x 9..27) to z -50, never reached. Written by art/sets/depot_nine.py.",
-    "Index": 237,
+    "Index": 241,
     "Asset": "model.depot.officewall_2",
     "Mesh": "SM_Depot_OfficeWall_2",
     "Location": {
@@ -50760,10 +50920,10 @@
     "Cell": "5_-3"
   },
   {
-    "Name": "depot_nine_238",
+    "Name": "depot_nine_242",
     "Set": "depot_nine",
     "SetFrame": "Scene 2.6's Halcyon Depot 9 (2.7 leaves from its loading bay): the depot's own frame (metres, +Y up, -Z north, floor 0). The hall x -2..38, z 0..-26, eaves 7.2; side door on the south wall at x 0; eight charging rows x 7.0..27.3 along z -4..-22; locker room x -2..4, z -10..-18; shipping office x 30..38, z -18..-26; loading bay x 34..38, z -1..-12 (roller shutters on the east wall); the suit store beyond the north fence (x 9..27) to z -50, never reached. Written by art/sets/depot_nine.py.",
-    "Index": 238,
+    "Index": 242,
     "Asset": "model.depot.officewall_2",
     "Mesh": "SM_Depot_OfficeWall_2",
     "Location": {
@@ -50800,10 +50960,10 @@
     "Cell": "5_-3"
   },
   {
-    "Name": "depot_nine_239",
+    "Name": "depot_nine_243",
     "Set": "depot_nine",
     "SetFrame": "Scene 2.6's Halcyon Depot 9 (2.7 leaves from its loading bay): the depot's own frame (metres, +Y up, -Z north, floor 0). The hall x -2..38, z 0..-26, eaves 7.2; side door on the south wall at x 0; eight charging rows x 7.0..27.3 along z -4..-22; locker room x -2..4, z -10..-18; shipping office x 30..38, z -18..-26; loading bay x 34..38, z -1..-12 (roller shutters on the east wall); the suit store beyond the north fence (x 9..27) to z -50, never reached. Written by art/sets/depot_nine.py.",
-    "Index": 239,
+    "Index": 243,
     "Asset": "model.depot.officewall_2",
     "Mesh": "SM_Depot_OfficeWall_2",
     "Location": {
@@ -50843,7 +51003,7 @@
     "Name": "depot_nine_office_door",
     "Set": "depot_nine",
     "SetFrame": "Scene 2.6's Halcyon Depot 9 (2.7 leaves from its loading bay): the depot's own frame (metres, +Y up, -Z north, floor 0). The hall x -2..38, z 0..-26, eaves 7.2; side door on the south wall at x 0; eight charging rows x 7.0..27.3 along z -4..-22; locker room x -2..4, z -10..-18; shipping office x 30..38, z -18..-26; loading bay x 34..38, z -1..-12 (roller shutters on the east wall); the suit store beyond the north fence (x 9..27) to z -50, never reached. Written by art/sets/depot_nine.py.",
-    "Index": 240,
+    "Index": 244,
     "Asset": "model.depot.officedoor",
     "Mesh": "SM_Depot_OfficeDoor",
     "Location": {
@@ -50883,7 +51043,7 @@
     "Name": "depot_nine_office_light",
     "Set": "depot_nine",
     "SetFrame": "Scene 2.6's Halcyon Depot 9 (2.7 leaves from its loading bay): the depot's own frame (metres, +Y up, -Z north, floor 0). The hall x -2..38, z 0..-26, eaves 7.2; side door on the south wall at x 0; eight charging rows x 7.0..27.3 along z -4..-22; locker room x -2..4, z -10..-18; shipping office x 30..38, z -18..-26; loading bay x 34..38, z -1..-12 (roller shutters on the east wall); the suit store beyond the north fence (x 9..27) to z -50, never reached. Written by art/sets/depot_nine.py.",
-    "Index": 241,
+    "Index": 245,
     "Asset": "model.depot.baylamp",
     "Mesh": "SM_Depot_BayLamp",
     "Location": {
@@ -50923,7 +51083,7 @@
     "Name": "depot_nine_office_desk",
     "Set": "depot_nine",
     "SetFrame": "Scene 2.6's Halcyon Depot 9 (2.7 leaves from its loading bay): the depot's own frame (metres, +Y up, -Z north, floor 0). The hall x -2..38, z 0..-26, eaves 7.2; side door on the south wall at x 0; eight charging rows x 7.0..27.3 along z -4..-22; locker room x -2..4, z -10..-18; shipping office x 30..38, z -18..-26; loading bay x 34..38, z -1..-12 (roller shutters on the east wall); the suit store beyond the north fence (x 9..27) to z -50, never reached. Written by art/sets/depot_nine.py.",
-    "Index": 242,
+    "Index": 246,
     "Asset": "model.depot.officedesk",
     "Mesh": "SM_Depot_OfficeDesk",
     "Location": {
@@ -50963,7 +51123,7 @@
     "Name": "depot_nine_manifests",
     "Set": "depot_nine",
     "SetFrame": "Scene 2.6's Halcyon Depot 9 (2.7 leaves from its loading bay): the depot's own frame (metres, +Y up, -Z north, floor 0). The hall x -2..38, z 0..-26, eaves 7.2; side door on the south wall at x 0; eight charging rows x 7.0..27.3 along z -4..-22; locker room x -2..4, z -10..-18; shipping office x 30..38, z -18..-26; loading bay x 34..38, z -1..-12 (roller shutters on the east wall); the suit store beyond the north fence (x 9..27) to z -50, never reached. Written by art/sets/depot_nine.py.",
-    "Index": 243,
+    "Index": 247,
     "Asset": "model.depot.manifests",
     "Mesh": "SM_Manifests",
     "Location": {
@@ -51003,7 +51163,7 @@
     "Name": "depot_nine_desk_lamp",
     "Set": "depot_nine",
     "SetFrame": "Scene 2.6's Halcyon Depot 9 (2.7 leaves from its loading bay): the depot's own frame (metres, +Y up, -Z north, floor 0). The hall x -2..38, z 0..-26, eaves 7.2; side door on the south wall at x 0; eight charging rows x 7.0..27.3 along z -4..-22; locker room x -2..4, z -10..-18; shipping office x 30..38, z -18..-26; loading bay x 34..38, z -1..-12 (roller shutters on the east wall); the suit store beyond the north fence (x 9..27) to z -50, never reached. Written by art/sets/depot_nine.py.",
-    "Index": 244,
+    "Index": 248,
     "Asset": "model.depot.desklamp",
     "Mesh": "SM_Depot_DeskLamp",
     "Location": {
@@ -51040,10 +51200,10 @@
     "Cell": "5_-5"
   },
   {
-    "Name": "depot_nine_245",
+    "Name": "depot_nine_249",
     "Set": "depot_nine",
     "SetFrame": "Scene 2.6's Halcyon Depot 9 (2.7 leaves from its loading bay): the depot's own frame (metres, +Y up, -Z north, floor 0). The hall x -2..38, z 0..-26, eaves 7.2; side door on the south wall at x 0; eight charging rows x 7.0..27.3 along z -4..-22; locker room x -2..4, z -10..-18; shipping office x 30..38, z -18..-26; loading bay x 34..38, z -1..-12 (roller shutters on the east wall); the suit store beyond the north fence (x 9..27) to z -50, never reached. Written by art/sets/depot_nine.py.",
-    "Index": 245,
+    "Index": 249,
     "Asset": "model.depot.officechair",
     "Mesh": "SM_Depot_OfficeChair",
     "Location": {
@@ -51080,10 +51240,10 @@
     "Cell": "5_-5"
   },
   {
-    "Name": "depot_nine_246",
+    "Name": "depot_nine_250",
     "Set": "depot_nine",
     "SetFrame": "Scene 2.6's Halcyon Depot 9 (2.7 leaves from its loading bay): the depot's own frame (metres, +Y up, -Z north, floor 0). The hall x -2..38, z 0..-26, eaves 7.2; side door on the south wall at x 0; eight charging rows x 7.0..27.3 along z -4..-22; locker room x -2..4, z -10..-18; shipping office x 30..38, z -18..-26; loading bay x 34..38, z -1..-12 (roller shutters on the east wall); the suit store beyond the north fence (x 9..27) to z -50, never reached. Written by art/sets/depot_nine.py.",
-    "Index": 246,
+    "Index": 250,
     "Asset": "model.depot.filingcabinet",
     "Mesh": "SM_Depot_FilingCabinet",
     "Location": {
@@ -51123,7 +51283,7 @@
     "Name": "depot_nine_cover_west_a",
     "Set": "depot_nine",
     "SetFrame": "Scene 2.6's Halcyon Depot 9 (2.7 leaves from its loading bay): the depot's own frame (metres, +Y up, -Z north, floor 0). The hall x -2..38, z 0..-26, eaves 7.2; side door on the south wall at x 0; eight charging rows x 7.0..27.3 along z -4..-22; locker room x -2..4, z -10..-18; shipping office x 30..38, z -18..-26; loading bay x 34..38, z -1..-12 (roller shutters on the east wall); the suit store beyond the north fence (x 9..27) to z -50, never reached. Written by art/sets/depot_nine.py.",
-    "Index": 247,
+    "Index": 251,
     "Asset": "model.depot.crate",
     "Mesh": "SM_Depot_Crate",
     "Location": {
@@ -51163,7 +51323,7 @@
     "Name": "depot_nine_cover_west_b",
     "Set": "depot_nine",
     "SetFrame": "Scene 2.6's Halcyon Depot 9 (2.7 leaves from its loading bay): the depot's own frame (metres, +Y up, -Z north, floor 0). The hall x -2..38, z 0..-26, eaves 7.2; side door on the south wall at x 0; eight charging rows x 7.0..27.3 along z -4..-22; locker room x -2..4, z -10..-18; shipping office x 30..38, z -18..-26; loading bay x 34..38, z -1..-12 (roller shutters on the east wall); the suit store beyond the north fence (x 9..27) to z -50, never reached. Written by art/sets/depot_nine.py.",
-    "Index": 248,
+    "Index": 252,
     "Asset": "model.depot.cratestack",
     "Mesh": "SM_Depot_CrateStack",
     "Location": {
@@ -51203,7 +51363,7 @@
     "Name": "depot_nine_cover_west_c",
     "Set": "depot_nine",
     "SetFrame": "Scene 2.6's Halcyon Depot 9 (2.7 leaves from its loading bay): the depot's own frame (metres, +Y up, -Z north, floor 0). The hall x -2..38, z 0..-26, eaves 7.2; side door on the south wall at x 0; eight charging rows x 7.0..27.3 along z -4..-22; locker room x -2..4, z -10..-18; shipping office x 30..38, z -18..-26; loading bay x 34..38, z -1..-12 (roller shutters on the east wall); the suit store beyond the north fence (x 9..27) to z -50, never reached. Written by art/sets/depot_nine.py.",
-    "Index": 249,
+    "Index": 253,
     "Asset": "model.depot.palletstack",
     "Mesh": "SM_Depot_PalletStack",
     "Location": {
@@ -51243,7 +51403,7 @@
     "Name": "depot_nine_cover_west_d",
     "Set": "depot_nine",
     "SetFrame": "Scene 2.6's Halcyon Depot 9 (2.7 leaves from its loading bay): the depot's own frame (metres, +Y up, -Z north, floor 0). The hall x -2..38, z 0..-26, eaves 7.2; side door on the south wall at x 0; eight charging rows x 7.0..27.3 along z -4..-22; locker room x -2..4, z -10..-18; shipping office x 30..38, z -18..-26; loading bay x 34..38, z -1..-12 (roller shutters on the east wall); the suit store beyond the north fence (x 9..27) to z -50, never reached. Written by art/sets/depot_nine.py.",
-    "Index": 250,
+    "Index": 254,
     "Asset": "model.depot.palletwrapped",
     "Mesh": "SM_Depot_PalletWrapped",
     "Location": {
@@ -51283,7 +51443,7 @@
     "Name": "depot_nine_cover_west_e",
     "Set": "depot_nine",
     "SetFrame": "Scene 2.6's Halcyon Depot 9 (2.7 leaves from its loading bay): the depot's own frame (metres, +Y up, -Z north, floor 0). The hall x -2..38, z 0..-26, eaves 7.2; side door on the south wall at x 0; eight charging rows x 7.0..27.3 along z -4..-22; locker room x -2..4, z -10..-18; shipping office x 30..38, z -18..-26; loading bay x 34..38, z -1..-12 (roller shutters on the east wall); the suit store beyond the north fence (x 9..27) to z -50, never reached. Written by art/sets/depot_nine.py.",
-    "Index": 251,
+    "Index": 255,
     "Asset": "model.depot.palletwrapped",
     "Mesh": "SM_Depot_PalletWrapped",
     "Location": {
@@ -51323,7 +51483,7 @@
     "Name": "depot_nine_cover_cab_a",
     "Set": "depot_nine",
     "SetFrame": "Scene 2.6's Halcyon Depot 9 (2.7 leaves from its loading bay): the depot's own frame (metres, +Y up, -Z north, floor 0). The hall x -2..38, z 0..-26, eaves 7.2; side door on the south wall at x 0; eight charging rows x 7.0..27.3 along z -4..-22; locker room x -2..4, z -10..-18; shipping office x 30..38, z -18..-26; loading bay x 34..38, z -1..-12 (roller shutters on the east wall); the suit store beyond the north fence (x 9..27) to z -50, never reached. Written by art/sets/depot_nine.py.",
-    "Index": 252,
+    "Index": 256,
     "Asset": "model.depot.chargecabinet",
     "Mesh": "SM_Depot_ChargeCabinet",
     "Location": {
@@ -51363,7 +51523,7 @@
     "Name": "depot_nine_cover_cab_b",
     "Set": "depot_nine",
     "SetFrame": "Scene 2.6's Halcyon Depot 9 (2.7 leaves from its loading bay): the depot's own frame (metres, +Y up, -Z north, floor 0). The hall x -2..38, z 0..-26, eaves 7.2; side door on the south wall at x 0; eight charging rows x 7.0..27.3 along z -4..-22; locker room x -2..4, z -10..-18; shipping office x 30..38, z -18..-26; loading bay x 34..38, z -1..-12 (roller shutters on the east wall); the suit store beyond the north fence (x 9..27) to z -50, never reached. Written by art/sets/depot_nine.py.",
-    "Index": 253,
+    "Index": 257,
     "Asset": "model.depot.chargecabinet",
     "Mesh": "SM_Depot_ChargeCabinet",
     "Location": {
@@ -51403,11 +51563,11 @@
     "Name": "depot_nine_cover_cab_c",
     "Set": "depot_nine",
     "SetFrame": "Scene 2.6's Halcyon Depot 9 (2.7 leaves from its loading bay): the depot's own frame (metres, +Y up, -Z north, floor 0). The hall x -2..38, z 0..-26, eaves 7.2; side door on the south wall at x 0; eight charging rows x 7.0..27.3 along z -4..-22; locker room x -2..4, z -10..-18; shipping office x 30..38, z -18..-26; loading bay x 34..38, z -1..-12 (roller shutters on the east wall); the suit store beyond the north fence (x 9..27) to z -50, never reached. Written by art/sets/depot_nine.py.",
-    "Index": 254,
+    "Index": 258,
     "Asset": "model.depot.chargecabinet",
     "Mesh": "SM_Depot_ChargeCabinet",
     "Location": {
-      "X": 1950,
+      "X": 1300,
       "Y": 2508,
       "Z": 0
     },
@@ -51437,13 +51597,13 @@
     "RowName": "cover_cab_c",
     "Tag": "cover",
     "CullCellCm": 600,
-    "Cell": "4_-4"
+    "Cell": "4_-3"
   },
   {
     "Name": "depot_nine_cover_aisle_a",
     "Set": "depot_nine",
     "SetFrame": "Scene 2.6's Halcyon Depot 9 (2.7 leaves from its loading bay): the depot's own frame (metres, +Y up, -Z north, floor 0). The hall x -2..38, z 0..-26, eaves 7.2; side door on the south wall at x 0; eight charging rows x 7.0..27.3 along z -4..-22; locker room x -2..4, z -10..-18; shipping office x 30..38, z -18..-26; loading bay x 34..38, z -1..-12 (roller shutters on the east wall); the suit store beyond the north fence (x 9..27) to z -50, never reached. Written by art/sets/depot_nine.py.",
-    "Index": 255,
+    "Index": 259,
     "Asset": "model.depot.crate",
     "Mesh": "SM_Depot_Crate",
     "Location": {
@@ -51483,7 +51643,7 @@
     "Name": "depot_nine_cover_aisle_b",
     "Set": "depot_nine",
     "SetFrame": "Scene 2.6's Halcyon Depot 9 (2.7 leaves from its loading bay): the depot's own frame (metres, +Y up, -Z north, floor 0). The hall x -2..38, z 0..-26, eaves 7.2; side door on the south wall at x 0; eight charging rows x 7.0..27.3 along z -4..-22; locker room x -2..4, z -10..-18; shipping office x 30..38, z -18..-26; loading bay x 34..38, z -1..-12 (roller shutters on the east wall); the suit store beyond the north fence (x 9..27) to z -50, never reached. Written by art/sets/depot_nine.py.",
-    "Index": 256,
+    "Index": 260,
     "Asset": "model.depot.cablespool",
     "Mesh": "SM_Depot_CableSpool",
     "Location": {
@@ -51520,50 +51680,10 @@
     "Cell": "3_-2"
   },
   {
-    "Name": "depot_nine_cover_aisle_c",
-    "Set": "depot_nine",
-    "SetFrame": "Scene 2.6's Halcyon Depot 9 (2.7 leaves from its loading bay): the depot's own frame (metres, +Y up, -Z north, floor 0). The hall x -2..38, z 0..-26, eaves 7.2; side door on the south wall at x 0; eight charging rows x 7.0..27.3 along z -4..-22; locker room x -2..4, z -10..-18; shipping office x 30..38, z -18..-26; loading bay x 34..38, z -1..-12 (roller shutters on the east wall); the suit store beyond the north fence (x 9..27) to z -50, never reached. Written by art/sets/depot_nine.py.",
-    "Index": 257,
-    "Asset": "model.depot.barrels",
-    "Mesh": "SM_Depot_Barrels",
-    "Location": {
-      "X": 1630,
-      "Y": 1360,
-      "Z": 0
-    },
-    "Rotation": {
-      "Pitch": 0,
-      "Yaw": 90,
-      "Roll": 0
-    },
-    "Scale": {
-      "X": 1,
-      "Y": 1,
-      "Z": 1
-    },
-    "Collide": true,
-    "Soft": false,
-    "Surface": "",
-    "EmitSlot": "",
-    "HasWater": false,
-    "WaterExtent": {
-      "X": 0,
-      "Y": 0
-    },
-    "HasMirror": false,
-    "MirrorZCm": 0,
-    "CastShadow": true,
-    "Variant": "",
-    "RowName": "cover_aisle_c",
-    "Tag": "cover",
-    "CullCellCm": 600,
-    "Cell": "2_-3"
-  },
-  {
     "Name": "depot_nine_cover_bay_a",
     "Set": "depot_nine",
     "SetFrame": "Scene 2.6's Halcyon Depot 9 (2.7 leaves from its loading bay): the depot's own frame (metres, +Y up, -Z north, floor 0). The hall x -2..38, z 0..-26, eaves 7.2; side door on the south wall at x 0; eight charging rows x 7.0..27.3 along z -4..-22; locker room x -2..4, z -10..-18; shipping office x 30..38, z -18..-26; loading bay x 34..38, z -1..-12 (roller shutters on the east wall); the suit store beyond the north fence (x 9..27) to z -50, never reached. Written by art/sets/depot_nine.py.",
-    "Index": 258,
+    "Index": 261,
     "Asset": "model.depot.crate",
     "Mesh": "SM_Depot_Crate",
     "Location": {
@@ -51603,7 +51723,7 @@
     "Name": "depot_nine_cover_bay_b",
     "Set": "depot_nine",
     "SetFrame": "Scene 2.6's Halcyon Depot 9 (2.7 leaves from its loading bay): the depot's own frame (metres, +Y up, -Z north, floor 0). The hall x -2..38, z 0..-26, eaves 7.2; side door on the south wall at x 0; eight charging rows x 7.0..27.3 along z -4..-22; locker room x -2..4, z -10..-18; shipping office x 30..38, z -18..-26; loading bay x 34..38, z -1..-12 (roller shutters on the east wall); the suit store beyond the north fence (x 9..27) to z -50, never reached. Written by art/sets/depot_nine.py.",
-    "Index": 259,
+    "Index": 262,
     "Asset": "model.depot.cratestack",
     "Mesh": "SM_Depot_CrateStack",
     "Location": {
@@ -51643,7 +51763,7 @@
     "Name": "depot_nine_cover_forklift",
     "Set": "depot_nine",
     "SetFrame": "Scene 2.6's Halcyon Depot 9 (2.7 leaves from its loading bay): the depot's own frame (metres, +Y up, -Z north, floor 0). The hall x -2..38, z 0..-26, eaves 7.2; side door on the south wall at x 0; eight charging rows x 7.0..27.3 along z -4..-22; locker room x -2..4, z -10..-18; shipping office x 30..38, z -18..-26; loading bay x 34..38, z -1..-12 (roller shutters on the east wall); the suit store beyond the north fence (x 9..27) to z -50, never reached. Written by art/sets/depot_nine.py.",
-    "Index": 260,
+    "Index": 263,
     "Asset": "model.depot.forklift",
     "Mesh": "SM_Depot_Forklift",
     "Location": {
@@ -51683,7 +51803,7 @@
     "Name": "depot_nine_cover_bay_c",
     "Set": "depot_nine",
     "SetFrame": "Scene 2.6's Halcyon Depot 9 (2.7 leaves from its loading bay): the depot's own frame (metres, +Y up, -Z north, floor 0). The hall x -2..38, z 0..-26, eaves 7.2; side door on the south wall at x 0; eight charging rows x 7.0..27.3 along z -4..-22; locker room x -2..4, z -10..-18; shipping office x 30..38, z -18..-26; loading bay x 34..38, z -1..-12 (roller shutters on the east wall); the suit store beyond the north fence (x 9..27) to z -50, never reached. Written by art/sets/depot_nine.py.",
-    "Index": 261,
+    "Index": 264,
     "Asset": "model.depot.barrels",
     "Mesh": "SM_Depot_Barrels",
     "Location": {
@@ -51723,7 +51843,7 @@
     "Name": "depot_nine_cover_bay_d",
     "Set": "depot_nine",
     "SetFrame": "Scene 2.6's Halcyon Depot 9 (2.7 leaves from its loading bay): the depot's own frame (metres, +Y up, -Z north, floor 0). The hall x -2..38, z 0..-26, eaves 7.2; side door on the south wall at x 0; eight charging rows x 7.0..27.3 along z -4..-22; locker room x -2..4, z -10..-18; shipping office x 30..38, z -18..-26; loading bay x 34..38, z -1..-12 (roller shutters on the east wall); the suit store beyond the north fence (x 9..27) to z -50, never reached. Written by art/sets/depot_nine.py.",
-    "Index": 262,
+    "Index": 265,
     "Asset": "model.depot.palletstack",
     "Mesh": "SM_Depot_PalletStack",
     "Location": {
@@ -51763,12 +51883,12 @@
     "Name": "depot_nine_cover_bay_e",
     "Set": "depot_nine",
     "SetFrame": "Scene 2.6's Halcyon Depot 9 (2.7 leaves from its loading bay): the depot's own frame (metres, +Y up, -Z north, floor 0). The hall x -2..38, z 0..-26, eaves 7.2; side door on the south wall at x 0; eight charging rows x 7.0..27.3 along z -4..-22; locker room x -2..4, z -10..-18; shipping office x 30..38, z -18..-26; loading bay x 34..38, z -1..-12 (roller shutters on the east wall); the suit store beyond the north fence (x 9..27) to z -50, never reached. Written by art/sets/depot_nine.py.",
-    "Index": 263,
+    "Index": 266,
     "Asset": "model.depot.cablespool",
     "Mesh": "SM_Depot_CableSpool",
     "Location": {
       "X": 1060,
-      "Y": 2930,
+      "Y": 3160,
       "Z": 0
     },
     "Rotation": {
@@ -51797,18 +51917,18 @@
     "RowName": "cover_bay_e",
     "Tag": "cover",
     "CullCellCm": 600,
-    "Cell": "4_-2"
+    "Cell": "5_-2"
   },
   {
     "Name": "depot_nine_cover_bay_f",
     "Set": "depot_nine",
     "SetFrame": "Scene 2.6's Halcyon Depot 9 (2.7 leaves from its loading bay): the depot's own frame (metres, +Y up, -Z north, floor 0). The hall x -2..38, z 0..-26, eaves 7.2; side door on the south wall at x 0; eight charging rows x 7.0..27.3 along z -4..-22; locker room x -2..4, z -10..-18; shipping office x 30..38, z -18..-26; loading bay x 34..38, z -1..-12 (roller shutters on the east wall); the suit store beyond the north fence (x 9..27) to z -50, never reached. Written by art/sets/depot_nine.py.",
-    "Index": 264,
+    "Index": 267,
     "Asset": "model.depot.palletwrapped",
     "Mesh": "SM_Depot_PalletWrapped",
     "Location": {
-      "X": 520,
-      "Y": 2920,
+      "X": 620,
+      "Y": 3120,
       "Z": 0
     },
     "Rotation": {
@@ -51837,13 +51957,13 @@
     "RowName": "cover_bay_f",
     "Tag": "cover",
     "CullCellCm": 600,
-    "Cell": "4_-1"
+    "Cell": "5_-2"
   },
   {
     "Name": "depot_nine_hb_west",
     "Set": "depot_nine",
     "SetFrame": "Scene 2.6's Halcyon Depot 9 (2.7 leaves from its loading bay): the depot's own frame (metres, +Y up, -Z north, floor 0). The hall x -2..38, z 0..-26, eaves 7.2; side door on the south wall at x 0; eight charging rows x 7.0..27.3 along z -4..-22; locker room x -2..4, z -10..-18; shipping office x 30..38, z -18..-26; loading bay x 34..38, z -1..-12 (roller shutters on the east wall); the suit store beyond the north fence (x 9..27) to z -50, never reached. Written by art/sets/depot_nine.py.",
-    "Index": 265,
+    "Index": 268,
     "Asset": "model.depot.highbay",
     "Mesh": "SM_Depot_HighBay",
     "Location": {
@@ -51883,7 +52003,7 @@
     "Name": "depot_nine_hb_north",
     "Set": "depot_nine",
     "SetFrame": "Scene 2.6's Halcyon Depot 9 (2.7 leaves from its loading bay): the depot's own frame (metres, +Y up, -Z north, floor 0). The hall x -2..38, z 0..-26, eaves 7.2; side door on the south wall at x 0; eight charging rows x 7.0..27.3 along z -4..-22; locker room x -2..4, z -10..-18; shipping office x 30..38, z -18..-26; loading bay x 34..38, z -1..-12 (roller shutters on the east wall); the suit store beyond the north fence (x 9..27) to z -50, never reached. Written by art/sets/depot_nine.py.",
-    "Index": 266,
+    "Index": 269,
     "Asset": "model.depot.highbay",
     "Mesh": "SM_Depot_HighBay",
     "Location": {
@@ -51923,7 +52043,7 @@
     "Name": "depot_nine_hb_bay",
     "Set": "depot_nine",
     "SetFrame": "Scene 2.6's Halcyon Depot 9 (2.7 leaves from its loading bay): the depot's own frame (metres, +Y up, -Z north, floor 0). The hall x -2..38, z 0..-26, eaves 7.2; side door on the south wall at x 0; eight charging rows x 7.0..27.3 along z -4..-22; locker room x -2..4, z -10..-18; shipping office x 30..38, z -18..-26; loading bay x 34..38, z -1..-12 (roller shutters on the east wall); the suit store beyond the north fence (x 9..27) to z -50, never reached. Written by art/sets/depot_nine.py.",
-    "Index": 267,
+    "Index": 270,
     "Asset": "model.depot.highbay",
     "Mesh": "SM_Depot_HighBay",
     "Location": {
@@ -51963,7 +52083,7 @@
     "Name": "depot_nine_hb_lockers",
     "Set": "depot_nine",
     "SetFrame": "Scene 2.6's Halcyon Depot 9 (2.7 leaves from its loading bay): the depot's own frame (metres, +Y up, -Z north, floor 0). The hall x -2..38, z 0..-26, eaves 7.2; side door on the south wall at x 0; eight charging rows x 7.0..27.3 along z -4..-22; locker room x -2..4, z -10..-18; shipping office x 30..38, z -18..-26; loading bay x 34..38, z -1..-12 (roller shutters on the east wall); the suit store beyond the north fence (x 9..27) to z -50, never reached. Written by art/sets/depot_nine.py.",
-    "Index": 268,
+    "Index": 271,
     "Asset": "model.depot.highbay",
     "Mesh": "SM_Depot_HighBay",
     "Location": {
@@ -52003,7 +52123,7 @@
     "Name": "depot_nine_hb_south",
     "Set": "depot_nine",
     "SetFrame": "Scene 2.6's Halcyon Depot 9 (2.7 leaves from its loading bay): the depot's own frame (metres, +Y up, -Z north, floor 0). The hall x -2..38, z 0..-26, eaves 7.2; side door on the south wall at x 0; eight charging rows x 7.0..27.3 along z -4..-22; locker room x -2..4, z -10..-18; shipping office x 30..38, z -18..-26; loading bay x 34..38, z -1..-12 (roller shutters on the east wall); the suit store beyond the north fence (x 9..27) to z -50, never reached. Written by art/sets/depot_nine.py.",
-    "Index": 269,
+    "Index": 272,
     "Asset": "model.depot.highbay",
     "Mesh": "SM_Depot_HighBay",
     "Location": {
@@ -52043,7 +52163,7 @@
     "Name": "depot_nine_hb_far",
     "Set": "depot_nine",
     "SetFrame": "Scene 2.6's Halcyon Depot 9 (2.7 leaves from its loading bay): the depot's own frame (metres, +Y up, -Z north, floor 0). The hall x -2..38, z 0..-26, eaves 7.2; side door on the south wall at x 0; eight charging rows x 7.0..27.3 along z -4..-22; locker room x -2..4, z -10..-18; shipping office x 30..38, z -18..-26; loading bay x 34..38, z -1..-12 (roller shutters on the east wall); the suit store beyond the north fence (x 9..27) to z -50, never reached. Written by art/sets/depot_nine.py.",
-    "Index": 270,
+    "Index": 273,
     "Asset": "model.depot.highbay",
     "Mesh": "SM_Depot_HighBay",
     "Location": {
@@ -52083,7 +52203,7 @@
     "Name": "depot_nine_bay_light",
     "Set": "depot_nine",
     "SetFrame": "Scene 2.6's Halcyon Depot 9 (2.7 leaves from its loading bay): the depot's own frame (metres, +Y up, -Z north, floor 0). The hall x -2..38, z 0..-26, eaves 7.2; side door on the south wall at x 0; eight charging rows x 7.0..27.3 along z -4..-22; locker room x -2..4, z -10..-18; shipping office x 30..38, z -18..-26; loading bay x 34..38, z -1..-12 (roller shutters on the east wall); the suit store beyond the north fence (x 9..27) to z -50, never reached. Written by art/sets/depot_nine.py.",
-    "Index": 271,
+    "Index": 274,
     "Asset": "model.depot.baylamp",
     "Mesh": "SM_Depot_BayLamp",
     "Location": {

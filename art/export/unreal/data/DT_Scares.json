@@ -661,9 +661,9 @@
     "Sound": "sfx.2_6.unfold",
     "Volume": 0.6,
     "EndOff": false,
-    "Hold": 1.5,
+    "Hold": 0.85,
     "ShudderCm": 0,
-    "BehindCm": 85,
+    "BehindCm": 70,
     "Delay": 0,
     "ConeDeg": 28,
     "RangeCm": 0,
@@ -679,9 +679,9 @@
     },
     "CalmHold": 0,
     "CalmLevel": 0,
-    "Turn": 0.6,
+    "Turn": 0.55,
     "Jolt": 0,
-    "Note": "2.6, Jump 3 of the demo's four (Scare map: 'the eater unfolds behind her'): Peter's phone in her hand, every suit silent, two beats of total silence (2_6 tuning silenceBeat); then a soul eater (SK_SoulEater, A_SoulEater_Unfold) unfolds out of the dark 0.85 m behind her, her look is turned round to it over her right shoulder in 0.6 s and up to its face, her phone hand dropping with the turn, the sting as it fills the centre of her view; held 1.5 s (its 1.5 s take stands it to its full height over her before the cut), then depotNine.ts cuts to black (endBlack) and on"
+    "Note": "2.6, Jump 3 of the demo's four (Scare map: 'the eater unfolds behind her'): Peter's phone in her hand, the hall's screens dying in front of her, two beats of total silence (2_6 tuning silenceBeat); then a soul eater unfolds out of the dark behind her, her look is wrenched round to it, follows its face up off the floor, and it bends down until the face fills the picture and splits (depotNine.ts poseEater: tuning eater*); the wet unfolding heard as she turns, the sting on the split (the target's `strike`); held 0.85 s, then a cut to black (endBlack) and on"
   },
   {
     "Name": "2_7_yank",

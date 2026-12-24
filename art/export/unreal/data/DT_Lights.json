@@ -1892,49 +1892,6 @@
     "Note": "the west high-bay (sets.json depot_nine hb_west, its lamp 1.6 m under the roof): the guards and her hands in its pool"
   },
   {
-    "Name": "2_6__north_sodium",
-    "OwnerKind": "scene",
-    "Owner": "2_6",
-    "Id": "north_sodium",
-    "Variant": "",
-    "Type": "point",
-    "Color": "#ffa050",
-    "Intensity": 5.5,
-    "IntensityUE": 10.4701,
-    "IntensityUnits": "Candelas",
-    "CalibrationDistanceCm": 500,
-    "Location": {
-      "X": 2300,
-      "Y": 1715,
-      "Z": 545
-    },
-    "AttenuationRadiusCm": 1000,
-    "Decay": 1.6,
-    "HasTarget": false,
-    "TargetLocation": {
-      "X": 0,
-      "Y": 0,
-      "Z": 0
-    },
-    "Rotation": {
-      "Pitch": 0,
-      "Yaw": 0,
-      "Roll": 0
-    },
-    "OuterConeAngle": 0,
-    "InnerConeAngle": 0,
-    "GroundColor": "",
-    "Socket": "",
-    "Offset": {
-      "X": 0,
-      "Y": 0,
-      "Z": 0
-    },
-    "Flicker": "",
-    "CastShadows": false,
-    "Note": "the north high-bay (hb_north) over the north walkway"
-  },
-  {
     "Name": "2_6__bay_lamp",
     "OwnerKind": "scene",
     "Owner": "2_6",
@@ -2017,8 +1974,51 @@
       "Z": 0
     },
     "Flicker": "",
-    "CastShadows": true,
+    "CastShadows": false,
     "Note": "the shipping office's desk lamp on the manifests"
+  },
+  {
+    "Name": "2_6__torch_light",
+    "OwnerKind": "scene",
+    "Owner": "2_6",
+    "Id": "torch_light",
+    "Variant": "",
+    "Type": "spot",
+    "Color": "#ffd8a4",
+    "Intensity": 11,
+    "IntensityUE": 21.7539,
+    "IntensityUnits": "Candelas",
+    "CalibrationDistanceCm": 550,
+    "Location": {
+      "X": 200,
+      "Y": 1400,
+      "Z": 114
+    },
+    "AttenuationRadiusCm": 1100,
+    "Decay": 1.6,
+    "HasTarget": true,
+    "TargetLocation": {
+      "X": 200,
+      "Y": 1000,
+      "Z": 20
+    },
+    "Rotation": {
+      "Pitch": -13.2246,
+      "Yaw": -90,
+      "Roll": 0
+    },
+    "OuterConeAngle": 17,
+    "InnerConeAngle": 5.1,
+    "GroundColor": "",
+    "Socket": "",
+    "Offset": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Flicker": "",
+    "CastShadows": true,
+    "Note": "one real beam for the three guards: it rides the torch of whichever is nearest her (within torchLightRange), eased out and in as it changes hands; caught, it is that guard's chest screen on its face and hers; at the pickup it goes out, and comes back as the light on the eater's face (depotNine.ts lightTorch, poseEater)"
   },
   {
     "Name": "2_7__sky",
