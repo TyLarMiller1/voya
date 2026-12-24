@@ -175,6 +175,7 @@ interface CardOptions {
  */
 export class MenuSystem implements System {
   private ctx!: GameContext;
+  /** Undefined until init(). */
   private el!: HTMLElement;
   /**
    * The menus' clock (s): frame()'s wall-time steps, each capped at MENU_STEP_MAX, so it runs only
@@ -250,7 +251,8 @@ export class MenuSystem implements System {
   private playLast = 0;
 
   get isOpen(): boolean {
-    return this.el.classList.contains('show');
+    // asked before init() too (Game is reachable while it boots): no menu yet, none open
+    return this.el?.classList.contains('show') ?? false;
   }
 
   /** 'start' | 'pause' | 'settings' | 'controls' while a card is up, else null. */
@@ -360,7 +362,7 @@ export class MenuSystem implements System {
 
   /** True while the photosensitivity notice is on screen. */
   get noticeUp(): boolean {
-    return !!this.el.querySelector('.notice');
+    return !!this.el?.querySelector('.notice');
   }
 
   /** True once the notice has been up long enough to read and the next input dismisses it. */
