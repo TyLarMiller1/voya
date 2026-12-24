@@ -55,6 +55,9 @@ function part(model: THREE.Object3D, screen: boolean): { geo: THREE.BufferGeomet
 
 const NO_LIGHT: Prelight = (_x, _y, _z, _a, _b, _c, out) => out.set(0, 0, 0);
 
+/** The light on the hands and legs, a share of the cloth's. */
+const SKIN_LIGHT = 0.42;
+
 export class HangingSuits {
   readonly suits: HungSuit[] = [];
   readonly body: THREE.Mesh;
@@ -220,6 +223,8 @@ export class HangingSuits {
     const out = to.array as Float32Array;
     const no = this.norA.array as Float32Array;
     const li = this.litA.array as Float32Array;
+    // what is in the suits is dull, bruised skin: at the cloth's light its pale paint read as a white mannequin
+    const k = p === this.leg || p === this.hand ? SKIN_LIGHT : 1;
     for (let v = 0; v < p.count; v++) {
       const y = p.pos[v * 3 + 1];
       const lx = p.pos[v * 3];
@@ -235,9 +240,9 @@ export class HangingSuits {
       no[o + 1] = p.nor[v * 3 + 1];
       no[o + 2] = -n * nx + c * nz;
       this.light(out[o], out[o + 1], out[o + 2], no[o], no[o + 1], no[o + 2], _l);
-      li[o] = _l.x;
-      li[o + 1] = _l.y;
-      li[o + 2] = _l.z;
+      li[o] = _l.x * k;
+      li[o + 1] = _l.y * k;
+      li[o + 2] = _l.z * k;
     }
   }
 

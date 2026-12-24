@@ -6928,6 +6928,14 @@
     "Note": "the light on its face"
   },
   {
+    "Name": "2_6__eaterLightRise",
+    "Scene": "2_6",
+    "Key": "eaterLightRise",
+    "Value": 0.14,
+    "Unit": "ratio",
+    "Note": "the share of that light on it while it unfolds, before its face splits"
+  },
+  {
     "Name": "2_6__eaterFov",
     "Scene": "2_6",
     "Key": "eaterFov",

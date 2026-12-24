@@ -995,7 +995,7 @@ export default class DepotNine extends BaseScene {
   private unfoldNow(): void {
     this.eaterShown = true;
     this.eaterT = 0;
-    setFigureGlow(this.eater, 1);
+    setFigureGlow(this.eater, 0.4);
     // her hand drops with the turn: the phone never stands between her eyes and it
     this.lowerHand();
     if (this.eaterUnfold) {
@@ -1072,7 +1072,9 @@ export default class DepotNine extends BaseScene {
       l.target.updateMatrixWorld();
       l.color.setHex(0xc4dce8);
       l.angle = 0.9;
-      l.intensity = n.eaterLight * THREE.MathUtils.smoothstep(this.eaterT, 0.05, 0.4);
+      // a shape out of the dark while it unfolds; the full light is kept for the face as it splits
+      const up = n.eaterLightRise * THREE.MathUtils.smoothstep(this.eaterT, 0.05, 0.4);
+      l.intensity = n.eaterLight * THREE.MathUtils.lerp(up, 1, THREE.MathUtils.smoothstep(this.eaterT, n.eaterSplitAt - 0.08, n.eaterSplitAt + 0.12));
     }
   }
 
@@ -1494,5 +1496,5 @@ const TUNING: [string, number][] = [
   ['caughtRows', 1.6], ['caughtRoar', 2.2], ['caughtLight', 9],
   ['hauntAway', 0.6], ['hauntRange', 9], ['storeWest', 10.8], ['storeEast', 25.2],
   ['pickupLook', 1.0], ['pickupLookRate', 5], ['silenceSeen', 0.7],
-  ['eaterFaceUp', 0.12], ['eaterStoop', 78], ['eaterFov', 46], ['eaterTeeth', 260], ['eaterStoopFrom', 0.25], ['eaterStoopTo', 0.95], ['eaterHeadBack', 0.6], ['eaterSplitAt', 1.15], ['eaterSplitFrom', 0.1], ['eaterLight', 6], ['phoneScale', 1.15],
+  ['eaterFaceUp', 0.12], ['eaterLightRise', 0.14], ['eaterStoop', 78], ['eaterFov', 46], ['eaterTeeth', 260], ['eaterStoopFrom', 0.25], ['eaterStoopTo', 0.95], ['eaterHeadBack', 0.6], ['eaterSplitAt', 1.15], ['eaterSplitFrom', 0.1], ['eaterLight', 6], ['phoneScale', 1.15],
 ];

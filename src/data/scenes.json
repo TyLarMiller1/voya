@@ -8281,6 +8281,7 @@
         "eaterSplitAt": {"value": 1.15, "unit": "s", "note": "its seam splits"},
         "eaterSplitFrom": {"value": 0.1, "unit": "s", "note": "from this far into A_SoulEater_Shriek"},
         "eaterLight": {"value": 6, "unit": "ratio", "note": "the light on its face"},
+        "eaterLightRise": { "value": 0.14, "unit": "ratio", "note": "the share of that light on it while it unfolds, before its face splits" },
         "eaterFov": {"value": 46, "unit": "deg", "note": "the picture closing on it as it splits"},
         "eaterTeeth": {"value": 260, "unit": "deg", "note": "its rings of teeth turn, degrees a second"}
       }
