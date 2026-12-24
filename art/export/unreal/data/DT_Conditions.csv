@@ -177,6 +177,8 @@ p1__p1_barricade__Condition__4,DT_Interactables,p1__p1_barricade,Condition,4,3,f
 1_7__1_7_w_push__Condition__0,DT_Interactables,1_7__1_7_w_push,Condition,0,-1,flag,1_7_door_open,False,False,True,0
 1_7__1_7_w_knock__Condition__0,DT_Interactables,1_7__1_7_w_knock,Condition,0,-1,flag,1_7_can_knock,False,False,True,0
 1_7__1_7_w_peep__Condition__0,DT_Interactables,1_7__1_7_w_peep,Condition,0,-1,flag,1_7_tapped,False,False,True,0
+1_7__1_7_w_hold__Condition__0,DT_Interactables,1_7__1_7_w_hold,Condition,0,-1,flag,1_7_hold_on,False,False,True,0
+1_7__1_7_w_lamp__Condition__0,DT_Interactables,1_7__1_7_w_lamp,Condition,0,-1,flag,1_7_dark,False,False,True,0
 1_7__1_7_w_photo__Condition__0,DT_Interactables,1_7__1_7_w_photo,Condition,0,-1,flag,1_7_photo_turned,False,False,True,0
 1_7__1_7_photo__Condition__0,DT_Interactables,1_7__1_7_photo,Condition,0,-1,all,,False,False,True,0
 1_7__1_7_photo__Condition__1,DT_Interactables,1_7__1_7_photo,Condition,1,0,flag,1_7_restless,False,False,True,0

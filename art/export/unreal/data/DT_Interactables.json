@@ -1176,6 +1176,48 @@
     "ActionCount": 1
   },
   {
+    "Name": "1_7__1_7_w_hold",
+    "Scene": "1_7",
+    "Id": "1_7_w_hold",
+    "Mark": "apt_lock_lower",
+    "Location": {
+      "X": -231.7,
+      "Y": 145,
+      "Z": 110
+    },
+    "RadiusCm": 30,
+    "HeightCm": 0,
+    "Prompt": "Hold it shut",
+    "Examine": "",
+    "Sound": "",
+    "Arms": "",
+    "Condition": "{\"flag\":\"1_7_hold_on\"}",
+    "Actions": "[{\"do\":\"emit\",\"event\":\"1_7.watch\",\"payload\":{\"what\":\"hold\"}}]",
+    "ConditionRow": "1_7__1_7_w_hold__Condition__0",
+    "ActionCount": 1
+  },
+  {
+    "Name": "1_7__1_7_w_lamp",
+    "Scene": "1_7",
+    "Id": "1_7_w_lamp",
+    "Mark": "apt_lamp",
+    "Location": {
+      "X": -75,
+      "Y": -32,
+      "Z": 130
+    },
+    "RadiusCm": 30,
+    "HeightCm": 0,
+    "Prompt": "Try the lamp",
+    "Examine": "",
+    "Sound": "",
+    "Arms": "",
+    "Condition": "{\"flag\":\"1_7_dark\"}",
+    "Actions": "[{\"do\":\"emit\",\"event\":\"1_7.watch\",\"payload\":{\"what\":\"lamp\"}}]",
+    "ConditionRow": "1_7__1_7_w_lamp__Condition__0",
+    "ActionCount": 1
+  },
+  {
     "Name": "1_7__1_7_w_photo",
     "Scene": "1_7",
     "Id": "1_7_w_photo",

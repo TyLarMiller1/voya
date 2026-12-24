@@ -4365,7 +4365,7 @@
     "Key": "watchLureAfter",
     "Value": 1.8,
     "Unit": "s",
-    "Note": "from a haunt laid by the door to the lock that calls her to it"
+    "Note": "from a haunt laid by the door to the sound that calls her to it"
   },
   {
     "Name": "1_7__watchLayMax",
@@ -4486,6 +4486,54 @@
     "Value": 3.4,
     "Unit": "ratio",
     "Note": "how fast it is pushed to (rad/s)"
+  },
+  {
+    "Name": "1_7__watchHoldFor",
+    "Scene": "1_7",
+    "Key": "watchHoldFor",
+    "Value": 6,
+    "Unit": "s",
+    "Note": "the handle turning: how long in all she holds the door shut"
+  },
+  {
+    "Name": "1_7__watchHoldQuiet",
+    "Scene": "1_7",
+    "Key": "watchHoldQuiet",
+    "Value": 1.6,
+    "Unit": "s",
+    "Note": "it stops; then the locks go home by themselves"
+  },
+  {
+    "Name": "1_7__watchDarkLevel",
+    "Scene": "1_7",
+    "Key": "watchDarkLevel",
+    "Value": 0.075,
+    "Unit": "ratio",
+    "Note": "the picture's exposure with the power out: shapes, no more"
+  },
+  {
+    "Name": "1_7__watchDarkSteps",
+    "Scene": "1_7",
+    "Key": "watchDarkSteps",
+    "Value": 2.2,
+    "Unit": "s",
+    "Note": "from the power going to the first wet step"
+  },
+  {
+    "Name": "1_7__watchDarkMax",
+    "Scene": "1_7",
+    "Key": "watchDarkMax",
+    "Value": 28,
+    "Unit": "s",
+    "Note": "the power comes back by itself after this"
+  },
+  {
+    "Name": "1_7__watchLitFor",
+    "Scene": "1_7",
+    "Key": "watchLitFor",
+    "Value": 1.1,
+    "Unit": "s",
+    "Note": "how long someone stands in the lamp's light"
   },
   {
     "Name": "1_7__watchGapGlow",
@@ -6501,7 +6549,7 @@
     "Key": "eaterFace",
     "Value": 205,
     "Unit": "cm",
-    "Note": "the eater's face over its feet: her look rises to it"
+    "Note": "the eater's face over its feet: her look goes up to it"
   },
   {
     "Name": "2_6__endBlack",
@@ -6875,15 +6923,15 @@
     "Name": "2_6__eaterStoop",
     "Scene": "2_6",
     "Key": "eaterStoop",
-    "Value": 78,
+    "Value": 62,
     "Unit": "deg",
-    "Note": "how far it bends down over her once it is up"
+    "Note": "how far it bends down over her"
   },
   {
     "Name": "2_6__eaterStoopFrom",
     "Scene": "2_6",
     "Key": "eaterStoopFrom",
-    "Value": 0.25,
+    "Value": 0.55,
     "Unit": "s",
     "Note": ""
   },
@@ -6891,7 +6939,7 @@
     "Name": "2_6__eaterStoopTo",
     "Scene": "2_6",
     "Key": "eaterStoopTo",
-    "Value": 0.95,
+    "Value": 1.2,
     "Unit": "s",
     "Note": ""
   },
@@ -6899,7 +6947,7 @@
     "Name": "2_6__eaterHeadBack",
     "Scene": "2_6",
     "Key": "eaterHeadBack",
-    "Value": 0.6,
+    "Value": 1.9,
     "Unit": "ratio",
     "Note": "the share of that its head is held back up, to look at her"
   },
@@ -6907,7 +6955,7 @@
     "Name": "2_6__eaterSplitAt",
     "Scene": "2_6",
     "Key": "eaterSplitAt",
-    "Value": 1.15,
+    "Value": 1.25,
     "Unit": "s",
     "Note": "its seam splits"
   },
@@ -6928,12 +6976,28 @@
     "Note": "the light on its face"
   },
   {
+    "Name": "2_6__eaterScale",
+    "Scene": "2_6",
+    "Key": "eaterScale",
+    "Value": 1.25,
+    "Unit": "ratio",
+    "Note": "its size: it stands over her"
+  },
+  {
+    "Name": "2_6__eaterReach",
+    "Scene": "2_6",
+    "Key": "eaterReach",
+    "Value": 8,
+    "Unit": "cm",
+    "Note": "how far it comes at her as its face splits"
+  },
+  {
     "Name": "2_6__eaterLightRise",
     "Scene": "2_6",
     "Key": "eaterLightRise",
     "Value": 0.14,
     "Unit": "ratio",
-    "Note": "the share of that light on it while it unfolds, before its face splits"
+    "Note": "the share of that light on it while it stands over her, before its face splits"
   },
   {
     "Name": "2_6__eaterFov",

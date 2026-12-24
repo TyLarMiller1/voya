@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import type { AudioHandle } from '../../audio/AudioSystem';
 import { KETTLE_CLICK_AT } from '../../audio/nightFoley';
 import { createGlowMaterial, setFigureGlow } from '../../assets/placeholderModels';
-import { DoorLocks, KnockEcho, LOCK_IDS, NightWatch, dipDark, powerDip, DIP_SECONDS } from './watchLogic';
+import { DoorHold, DoorLocks, KnockEcho, LOCK_IDS, NightWatch, dipDark, powerDip, DIP_SECONDS } from './watchLogic';
 import type { DoorEvent, KnockAnswer, LockId, WatchHost, WatchView } from './watchLogic';
 import { NightDoor } from './nightDoor';
 import { NightHaunts, inView, planNight } from './nightHaunts';
@@ -19,6 +19,10 @@ import { SteamPlume } from './steam';
  *    there while it is off (flags `1_7_off_*`), "Push it shut" while the door stands open.
  *  - The gap: the door on its chain with the thing standing in it, its screen hissing. The chain
  *    dropping dips the lights, and the landing is empty.
+ *  - The handle: both locks go at once and something shoves at the door; Interact held at it keeps it
+ *    shut (DoorHold). It gives up, and the locks go home by themselves.
+ *  - The dark: the power goes (the picture's exposure to `darkLevel`, the beds down), wet steps come
+ *    from the door and stop behind her. The lamp lit, someone is standing in its light, for a breath.
  *  - The break brings her look round to the door once (NightRoom `turn`), the only time.
  *  - The relief: her kettle, by itself. It boils. It clicks off. There is a mug poured beside it.
  */
@@ -27,9 +31,11 @@ export interface WatchRoom extends NightRoom {
   /** Ease her look to a point (longNight's look assist: never a lock). */
   turn(x: number, y: number, z: number): void;
   mug: THREE.Object3D;
+  /** Where someone may stand as the lamp comes on. */
+  darkAt: readonly { pos: readonly number[]; yaw: number }[];
 }
 
-const FLAGS = ['1_7_off_bolt', '1_7_off_latch', '1_7_off_chain', '1_7_door_open', '1_7_can_knock', '1_7_photo_turned', '1_7_tapped', '1_7_watched'] as const;
+const FLAGS = ['1_7_off_bolt', '1_7_off_latch', '1_7_off_chain', '1_7_door_open', '1_7_can_knock', '1_7_hold_on', '1_7_dark', '1_7_photo_turned', '1_7_tapped', '1_7_watched'] as const;
 const _s = new THREE.Vector3();
 
 export class WatchStage implements WatchHost {
@@ -52,26 +58,42 @@ export class WatchStage implements WatchHost {
   private answerIdx = 0;
   /** The door making itself fast, one lock after the other (s, -1 not). */
   private selfT = -1;
+  private selfRun = false;
   private openIn = -1;
   private dipT = -1;
   private inTheDark: (() => void) | null = null;
   private exposure = 1;
+  private dimmed = false;
+  // ---- the handle
+  private readonly hold: DoorHold;
+  private holding = false;
+  // ---- the dark: seconds since the power went (-1: it has not), and since the lamp came on
+  private darkT = -1;
+  private litT = -1;
+  private power = 1;
+  private stepT = 0;
+  private stepsLeft = 0;
+  /** Where the steps in the dark are now. */
+  private readonly walker = new THREE.Vector3();
   // ---- the kettle
   private kettleT = -1;
   private mugDue = false;
   /** The landing's figure is standing in the door's gap. */
   private inGap = false;
+  /** Someone is standing in the lamp's light. */
+  private inLight = false;
   private readonly steam: SteamPlume;
   private readonly mugSteam: SteamPlume;
   private readonly led: THREE.Mesh;
   private kettleSeen = false;
   private hinted = false;
-  private readonly view: WatchView = { doorSeen: false, atDoor: false, busy: false, haunt: 'done' };
+  private readonly view: WatchView = { doorSeen: false, dark: false, busy: false, haunt: 'done' };
 
   constructor(readonly r: WatchRoom) {
     const n = r.n;
     r.dip = (f) => this.dip(f);
     this.locks = new DoorLocks({ worseAfter: n.watchWorseAfter, chainAfter: n.watchChainAfter, selfShutAfter: n.watchSelfShutAfter, shovesNeeded: Math.round(n.watchShoves) });
+    this.hold = new DoorHold(n.watchHoldFor);
     this.watch = new NightWatch({
       teachAfter: n.watchTeachAfter, lull: n.watchLull, lullStep: n.watchLullStep, lullMin: n.watchLullMin, stareMax: n.watchStareMax, lureAfter: n.watchLureAfter,
       layMax: n.watchLayMax, findMax: n.watchFindMax, reliefAfter: n.watchReliefAfter, kettle: n.watchKettle, max: n.watchMax,
@@ -93,7 +115,7 @@ export class WatchStage implements WatchHost {
     r.scene.add(this.steam.mesh, this.mugSteam.mesh, this.led);
   }
 
-  /** The scene enters: a fresh night, five haunts drawn (kept by the save's flags). */
+  /** The scene enters: a fresh night, its haunts drawn (kept by the save's flags). */
   enter(): void {
     this.exposure = this.r.ctx.renderer.exposure;
     this.reset();
@@ -115,9 +137,15 @@ export class WatchStage implements WatchHost {
     this.hiss?.stop(0.1);
     this.hiss = null;
     this.answer = null;
-    this.selfT = this.openIn = this.dipT = this.kettleT = -1;
+    this.selfT = this.openIn = this.dipT = this.kettleT = this.darkT = this.litT = -1;
+    this.selfRun = false;
+    this.power = 1;
+    this.hold.stop();
+    this.holding = false;
+    this.r.ctx.input.unlock('1_7:hold');
+    this.r.ctx.audio.setBedCut(1, 0.2);
     this.inTheDark = null;
-    this.inGap = false;
+    this.inGap = this.inLight = false;
     this.r.ctx.renderer.exposure = this.exposure;
     this.r.figure.visible = this.r.streetFigure.visible = this.r.leah.visible = false;
     this.r.mug.visible = this.led.visible = this.mugDue = this.kettleSeen = false;
@@ -157,6 +185,106 @@ export class WatchStage implements WatchHost {
   release(id: string): void {
     const h = this.haunts.get(id);
     if (h) h.leaving = true;
+  }
+
+  lure(): void {
+    this.r.sound('landing_creak');
+  }
+
+  handle(): void {
+    if (this.locks.undo('latch')) this.loosen('latch');
+    if (this.locks.undo('bolt')) this.loosen('bolt');
+    this.hold.start();
+    this.r.ctx.hud.hint('watch_hold');
+  }
+
+  powerOut(): void {
+    const p = this.r.at.prints.pos;
+    this.darkT = 0;
+    this.stepT = this.r.n.watchDarkSteps;
+    this.stepsLeft = 9;
+    this.walker.set(p[0], 0.05, p[2]);
+    this.r.sound('power_dip');
+    this.r.ctx.audio.setBedCut(0.12, 0.05);
+    this.r.ctx.hud.hint('watch_dark');
+  }
+
+  /** The lamp comes on: whoever was in the dark is in its light, where she is looking. */
+  private relight(): void {
+    if (this.darkT < 0 || this.litT >= 0) return;
+    this.litT = 0;
+    const r = this.r;
+    r.sound('power_dip');
+    r.ctx.audio.setBedCut(1, 0.6);
+    r.ctx.hud.hideHint();
+    const cam = r.ctx.activeCamera;
+    cam.getWorldPosition(_s);
+    const yaw = r.ctx.player.yaw;
+    let best = -1;
+    let bestK = 0.3;
+    for (let i = 0; i < r.darkAt.length; i++) {
+      const m = r.darkAt[i].pos;
+      const dx = m[0] - _s.x;
+      const dz = m[2] - _s.z;
+      const d = Math.hypot(dx, dz);
+      if (d < 1.1) continue;
+      const k = (-Math.sin(yaw) * dx - Math.cos(yaw) * dz) / d;
+      if (k > bestK) {
+        bestK = k;
+        best = i;
+      }
+    }
+    if (best < 0 || this.haunts.get('1_7_corner')?.state === 'there') return;
+    const m = r.darkAt[best].pos;
+    const f = r.figure;
+    f.position.set(m[0], m[1], m[2]);
+    f.rotation.set(0, Math.atan2(_s.x - m[0], _s.z - m[2]), 0);
+    setFigureGlow(f, r.n.watchGapGlow);
+    f.visible = this.inLight = true;
+    this.hiss = r.sound('lamp_static', { position: _s.set(m[0], 1.3, m[2]) });
+  }
+
+  private updateDark(dt: number): void {
+    if (this.darkT < 0) return;
+    const r = this.r;
+    const n = r.n;
+    this.darkT += dt;
+    if (this.litT < 0) {
+      this.power = Math.max(n.watchDarkLevel, this.power - dt * 6);
+      this.stepT -= dt;
+      if (this.stepT <= 0 && this.stepsLeft > 0) {
+        // wet steps, from the door to right behind her; they stop there
+        const p = r.ctx.player.position;
+        const dx = p.x - this.walker.x;
+        const dz = p.z - this.walker.z;
+        const d = Math.hypot(dx, dz);
+        this.stepT = 0.85;
+        if (d < 0.9) this.stepsLeft = 0;
+        else {
+          const go = Math.min(0.62, d - 0.75) / d;
+          this.walker.x += dx * go;
+          this.walker.z += dz * go;
+          this.stepsLeft--;
+          r.sound('prints', { position: this.walker });
+        }
+      }
+      if (this.darkT > n.watchDarkMax) this.relight();
+      return;
+    }
+    this.litT += dt;
+    this.power = Math.min(1, this.power + dt * 5);
+    if (this.inLight && this.litT > n.watchLitFor) {
+      this.inLight = false;
+      this.dip(() => {
+        r.figure.visible = false;
+        this.hiss?.stop(0.03);
+        this.hiss = null;
+        r.ctx.haunts.notice('1_7_lights');
+      });
+    } else if (!this.inLight && this.litT > n.watchLitFor + 1.2) {
+      this.darkT = this.litT = -1;
+      this.power = 1;
+    }
   }
 
   breakIn(): void {
@@ -203,7 +331,11 @@ export class WatchStage implements WatchHost {
         this.hiss = null;
         this.r.sound('door_shut');
       }
-    } else if (what === 'knock') {
+    } else if (what === 'hold') {
+      this.holding = this.hold.on;
+      if (this.holding) ctx.input.lock('1_7:hold', { move: true });
+    } else if (what === 'lamp') this.relight();
+    else if (what === 'knock') {
       if (this.answer) return;
       this.echo.knock();
       this.r.sound('knock_own');
@@ -211,15 +343,24 @@ export class WatchStage implements WatchHost {
     this.flags(ctx);
   }
 
+  private letGo(): void {
+    if (!this.holding) return;
+    this.holding = false;
+    this.r.ctx.input.unlock('1_7:hold');
+  }
+
   private flags(ctx = this.r.ctx): void {
     const l = this.locks;
-    const shut = l.door === 'shut' && this.selfT < 0;
+    const shut = l.door === 'shut' && !this.selfRun;
     const f = ctx.flags;
-    this.flag(f, '1_7_off_bolt', shut && !l.on.bolt);
-    this.flag(f, '1_7_off_latch', shut && !l.on.latch);
+    const hold = this.hold.on && shut;
+    this.flag(f, '1_7_hold_on', hold);
+    this.flag(f, '1_7_dark', this.darkT >= 0 && this.litT < 0);
+    this.flag(f, '1_7_off_bolt', shut && !hold && !l.on.bolt);
+    this.flag(f, '1_7_off_latch', shut && !hold && !l.on.latch);
     this.flag(f, '1_7_off_chain', shut && !l.on.chain);
     this.flag(f, '1_7_door_open', l.door !== 'shut' && this.openIn < 0);
-    this.flag(f, '1_7_can_knock', l.secure && this.selfT < 0 && !this.answer && (this.watch.running || this.over) && !f.get('1_7_tapped'));
+    this.flag(f, '1_7_can_knock', l.secure && !this.selfRun && this.darkT < 0 && !this.answer && (this.watch.running || this.over) && !f.get('1_7_tapped'));
   }
 
   private flag(f: WatchRoom['ctx']['flags'], key: string, on: boolean): void {
@@ -251,6 +392,7 @@ export class WatchStage implements WatchHost {
       this.door.state('shut');
       this.r.sound('door_shut');
       this.selfT = 0;
+      this.selfRun = true;
     }
   }
 
@@ -274,23 +416,42 @@ export class WatchStage implements WatchHost {
     const calm = !!ctx.settings.get('reduceFlashing');
     this.haunts.update(dt);
 
-    const d = r.at.chain.pos;
     const p = ctx.player.position;
     const v = this.view;
     v.doorSeen = inView(r, r.at.feet.pos[0], 1.2, 2.4, 45);
-    v.atDoor = v.doorSeen && Math.hypot(p.x - d[0] - 0.2, p.z - d[2]) < 1.35;
-    v.busy = busy || this.echo.listening || !!this.answer || this.selfT >= 0 || this.dipT >= 0;
+    v.dark = this.darkT >= 0;
+    v.busy = busy || this.echo.listening || !!this.answer || this.selfRun || this.dipT >= 0;
     v.haunt = this.asked ? this.haunts.status(this.asked) : 'done';
     this.watch.update(dt, v);
+
+    if (this.hold.on) {
+      if (this.holding && (busy || !ctx.input.isDown('interact') || !v.doorSeen)) this.letGo();
+      if (this.locks.door !== 'shut') {
+        this.letGo();
+        this.hold.stop();
+      }
+      const h = this.hold.update(busy ? 0 : dt, this.holding);
+      if (h === 'shove') {
+        this.door.jolt(THREE.MathUtils.degToRad((this.holding ? 1.6 : 3.2) + 1.6 * this.hold.k));
+        r.sound('door_held', { volume: 0.55 + 0.45 * this.hold.k });
+      } else if (h === 'done') {
+        // it stops. Then the locks go home by themselves
+        this.letGo();
+        r.ctx.hud.hideHint();
+        this.locks.reset();
+        this.selfT = -r.n.watchHoldQuiet;
+        this.selfRun = true;
+      }
+    }
 
     if (this.openIn >= 0) {
       this.openIn -= dt;
       if (this.openIn < 0) this.onDoor('ajar');
-    } else if (this.watch.running && !busy && this.dipT < 0) {
+    } else if (this.watch.running && !busy && this.dipT < 0 && !this.holding && this.darkT < 0) {
       const e = this.locks.update(dt);
       if (e) this.onDoor(e);
     }
-    if (this.selfT >= 0) {
+    if (this.selfRun) {
       // shut: and the locks go home, one, two, three
       const was = this.selfT;
       this.selfT += dt;
@@ -298,11 +459,15 @@ export class WatchStage implements WatchHost {
         const at = 0.9 + i * 0.7;
         if (was < at && this.selfT >= at) {
           const id = LOCK_IDS[i];
+          if (this.door.isOn(id)) continue;
           this.door.lock(id, true);
           r.sound(id === 'bolt' ? 'fix_bolt' : id === 'latch' ? 'fix_latch' : 'fix_chain');
         }
       }
-      if (this.selfT > 3.2) this.selfT = -1;
+      if (this.selfT > 3.2) {
+        this.selfT = -1;
+        this.selfRun = false;
+      }
     }
     this.door.update(dt, p.x, p.z);
     if (this.inGap && this.locks.door === 'shut' && !this.hiss && this.door.swing < 0.02) {
@@ -332,9 +497,12 @@ export class WatchStage implements WatchHost {
     }
 
     // the lights
+    this.updateDark(dt);
+    const was = this.power < 1 || this.dipT >= 0;
+    let lit = this.power;
     if (this.dipT >= 0) {
       this.dipT += dt;
-      ctx.renderer.exposure = this.exposure * powerDip(this.dipT, calm);
+      lit *= powerDip(this.dipT, calm);
       if (this.inTheDark && (dipDark(this.dipT, calm) || this.dipT > DIP_SECONDS * 3)) {
         const f = this.inTheDark;
         this.inTheDark = null;
@@ -342,9 +510,10 @@ export class WatchStage implements WatchHost {
       }
       if (this.dipT > DIP_SECONDS * (calm ? 3 : 1) && !this.inTheDark) {
         this.dipT = -1;
-        ctx.renderer.exposure = this.exposure;
       }
     }
+    if (was || this.dimmed) ctx.renderer.exposure = this.exposure * lit;
+    this.dimmed = was;
 
     this.updateKettle(dt);
     if (this.over) this.overT += dt;

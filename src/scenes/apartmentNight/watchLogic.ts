@@ -9,12 +9,13 @@
  *    then the chain drops and it stands wide (`wide`), and at last it shuts and locks itself
  *    (`selfShut`: whatever wanted in is in, or gone; there is no fail state). An open door is
  *    pushed to: on the chain something holds it the first time (`shovesNeeded`).
- *  - NightWatch: the order of the night. Rounds of lull -> lock -> haunt, a haunt by the door
- *    being laid before the bolt calls her to it, one in the room behind her back while she is at
- *    the door; then the break (both locks at once and the door on its chain whatever she did),
- *    then the kettle, then it lets her go. One thing at a time: nothing starts while a haunt is
- *    waiting to be found, a lock is open or somebody is speaking, and everything waits a bounded
- *    time, so an idle player reaches the morning too.
+ *  - NightWatch: the order of the night (WATCH_STEPS). One job is never asked for twice in the same
+ *    way: a bolt slides back (she shuts it); something in the room; the handle turns and she holds
+ *    the door shut against it (DoorHold); something else; the power goes and she finds the lamp in
+ *    the dark; something else; then the break (the door on its chain whatever she did), then the
+ *    kettle, then it lets her go. One thing at a time: nothing starts while a haunt is waiting to
+ *    be found, a lock is open or somebody is speaking, and everything waits a bounded time, so an
+ *    idle player reaches the morning too.
  *  - KnockEcho: knock on the door and something knocks back, in her rhythm, once more than she did.
  *
  * Unreal: DoorLocks and KnockEcho are a component on BP_FrontDoor, NightWatch the level's
@@ -123,7 +124,7 @@ export class DoorLocks {
   }
 }
 
-/** Where a haunt is: by the door (laid before the bolt calls her there), in the room behind her (laid while she is at the door), or `soon`: seen from the door too, so laid any time before. */
+/** Where a haunt is: by the door (a sound calls her there once it is laid), in the room behind her, or `soon`: seen from the door too, so laid any time before. */
 export type HauntZone = 'door' | 'room' | 'soon';
 
 export interface WatchTuning {
@@ -135,7 +136,7 @@ export interface WatchTuning {
   lullMin: number;
   /** A bolt waits at most this long for her to look away from the door. */
   stareMax: number;
-  /** From a door haunt laid to the bolt that calls her to it. */
+  /** From a door haunt laid to the sound at the door that calls her to it. */
   lureAfter: number;
   /** A haunt waits at most this long to be laid unseen, then to be found. */
   layMax: number;
@@ -152,8 +153,8 @@ export interface WatchTuning {
 export interface WatchView {
   /** The door is in her view. */
   doorSeen: boolean;
-  /** She is at the door, turned to it: her back to the room. */
-  atDoor: boolean;
+  /** The power is out and the lamp not lit again yet. */
+  dark: boolean;
   /** Something else has the stage (a line, the peephole, a call, an answering knock). */
   busy: boolean;
   /** The haunt asked for: still waiting to be laid, there to be found, or over with. */
@@ -166,29 +167,43 @@ export interface WatchHost {
   lay(haunt: string): void;
   /** The haunt has had its time: let it go (unseen). */
   release(haunt: string): void;
+  /** A sound at the door: a haunt is there to be found. */
+  lure(): void;
+  /** The handle turns and both locks go: hold it. */
+  handle(): void;
+  /** The power goes. */
+  powerOut(): void;
   breakIn(): void;
   kettle(): void;
   done(): void;
 }
 
-export type WatchPhase = 'off' | 'teach' | 'lull' | 'lure' | 'fix' | 'find' | 'break' | 'relief' | 'kettle' | 'over';
+/** The night between the first bolt and the break. */
+export type WatchStep = 'haunt' | 'handle' | 'dark';
+export const WATCH_STEPS: readonly WatchStep[] = ['haunt', 'handle', 'haunt', 'dark', 'haunt'];
+
+export type WatchPhase = 'off' | 'teach' | 'fix' | 'lull' | 'lure' | 'find' | 'handle' | 'dark' | 'break' | 'relief' | 'kettle' | 'over';
 
 export class NightWatch {
   phase: WatchPhase = 'off';
-  /** The round now (0 the first), one haunt each. */
-  round = 0;
+  /** Which of WATCH_STEPS is on (-1 the first bolt; past the last: the break). */
+  step = -1;
   /** Seconds the watch has run. */
   time = 0;
   private t = 0;
   private laid = false;
-  private second = -1;
+  private lured = false;
+  /** The next haunt of the plan. */
+  private next = 0;
   private plan: readonly { id: string; zone: HauntZone }[] = [];
 
   constructor(readonly tune: WatchTuning, readonly locks: DoorLocks, private readonly host: WatchHost) {}
 
   start(plan: readonly { id: string; zone: HauntZone }[]): void {
     this.plan = plan;
-    this.round = this.time = 0;
+    this.step = -1;
+    this.time = this.next = 0;
+    this.laid = false;
     this.go('teach');
   }
 
@@ -203,11 +218,11 @@ export class NightWatch {
   private go(p: WatchPhase): void {
     this.phase = p;
     this.t = 0;
-    this.second = -1;
+    this.lured = false;
   }
 
   private get current(): { id: string; zone: HauntZone } | null {
-    return this.plan[this.round] ?? null;
+    return this.plan[this.next] ?? null;
   }
 
   private lay(): void {
@@ -216,15 +231,15 @@ export class NightWatch {
     this.host.lay(this.current.id);
   }
 
-  /** The first lock to go in a round: the bolt and the lock by turns (never the same sound twice running). */
-  static first(round: number): LockId {
-    return round % 2 === 0 ? 'latch' : 'bolt';
+  private release(): void {
+    if (this.laid && this.current) this.host.release(this.current.id);
+    if (this.laid) this.next++;
+    this.laid = false;
   }
 
-  private nextRound(): void {
-    if (this.laid && this.current) this.host.release(this.current.id);
-    this.round++;
-    this.laid = false;
+  private nextStep(): void {
+    this.release();
+    this.step++;
     this.go('lull');
   }
 
@@ -233,8 +248,8 @@ export class NightWatch {
     const n = this.tune;
     this.time += dt;
     // left to itself the door ended by shutting and locking itself: the night has made its point
-    if ((this.time > n.max || this.locks.selfShuts > 0) && this.phase !== 'relief' && this.phase !== 'kettle') {
-      if (this.laid && this.current) this.host.release(this.current.id);
+    if ((this.time > n.max || this.locks.selfShuts > 0) && !v.dark && this.phase !== 'relief' && this.phase !== 'kettle') {
+      this.release();
       this.go('relief');
       return;
     }
@@ -245,56 +260,55 @@ export class NightWatch {
         if (this.t < n.teachAfter) return;
         this.host.undo('bolt');
         this.go('fix');
-        this.round = -1;
+        return;
+      case 'fix':
+        if (this.locks.secure) this.nextStep();
         return;
       case 'lull': {
-        if (this.current?.zone === 'soon') this.lay();
-        if (this.t < Math.max(n.lullMin, n.lull - n.lullStep * Math.max(0, this.round))) return;
-        const c = this.current;
-        if (!c) {
-          // the break waits for her back too: she hears it, and turns to it
-          if (v.doorSeen && this.t < n.lull + n.stareMax) return;
+        if (this.t < Math.max(n.lullMin, n.lull - n.lullStep * Math.max(0, this.step))) return;
+        const s = WATCH_STEPS[this.step];
+        if (s === 'haunt') {
+          if (!this.current) {
+            this.nextStep();
+            return;
+          }
+          this.lay();
+          this.go(this.current.zone === 'door' ? 'lure' : 'find');
+          return;
+        }
+        if (s === 'dark') {
+          this.go('dark');
+          this.host.powerOut();
+          return;
+        }
+        // the handle and the break wait for her back: she hears it, and turns to it
+        if (v.doorSeen && this.t < n.lull + n.stareMax) return;
+        if (s === 'handle') {
+          this.go('handle');
+          this.host.handle();
+        } else {
           this.go('break');
           this.host.breakIn();
-          return;
         }
-        if (c.zone === 'door') {
-          this.lay();
-          this.go('lure');
-          return;
-        }
-        if (v.doorSeen && this.t < n.lull + n.stareMax) return;
-        this.host.undo(NightWatch.first(this.round));
-        this.go('fix');
         return;
       }
       case 'lure':
-        // laid by the door: the bolt calls her to it once it is there (or could not be laid)
-        if (v.haunt === 'waiting' && this.t < n.layMax) return;
-        if (v.haunt === 'there' && this.t < n.lureAfter) return;
-        this.host.undo(NightWatch.first(this.round));
-        this.go('fix');
-        return;
-      case 'fix':
-        // her hands on the door, her back to the room: now
-        if (v.atDoor) this.lay();
-        // from the third haunt on the other lock goes as well, a beat after
-        if (this.round >= 2 && this.second < 0 && this.t > 1.3) {
-          this.second = 0;
-          this.host.undo(NightWatch.first(this.round + 1));
-        }
-        if (!this.locks.secure) return;
-        if (this.round < 0) {
-          this.nextRound();
-          return;
-        }
-        this.lay();
-        this.go('find');
-        return;
       case 'find':
         if (v.haunt === 'waiting' && this.t < n.layMax) return;
-        if (v.haunt === 'there' && this.t < n.findMax) return;
-        this.nextRound();
+        if (v.haunt === 'there') {
+          if (this.phase === 'lure' && !this.lured && this.t >= n.lureAfter) {
+            this.lured = true;
+            this.host.lure();
+          }
+          if (this.t < n.findMax) return;
+        }
+        this.nextStep();
+        return;
+      case 'handle':
+        if (this.locks.secure) this.nextStep();
+        return;
+      case 'dark':
+        if (!v.dark) this.nextStep();
         return;
       case 'break':
         if (this.locks.secure) this.go('relief');
@@ -310,6 +324,51 @@ export class NightWatch {
         this.host.done();
         return;
     }
+  }
+}
+
+/** Seconds between the shoves on the door while the handle turns. */
+export const HOLD_SHOVE_EVERY = 1.35;
+
+/**
+ * The handle turning by itself: she holds the door shut (Interact held at it) for `need` s in all,
+ * something shoving at it all the while (`shove`, harder as it goes on). Letting go costs nothing
+ * but the time the door is left to itself (DoorLocks). At the end it stops, and the locks go home
+ * by themselves (`done`).
+ */
+export class DoorHold {
+  on = false;
+  held = 0;
+  private shoveT = 0;
+
+  constructor(readonly need: number) {}
+
+  start(): void {
+    this.on = true;
+    this.held = 0;
+    this.shoveT = 0.35;
+  }
+
+  stop(): void {
+    this.on = false;
+  }
+
+  /** 0..1 through it. */
+  get k(): number {
+    return Math.min(1, this.held / this.need);
+  }
+
+  update(dt: number, holding: boolean): 'shove' | 'done' | null {
+    if (!this.on) return null;
+    if (holding) this.held += dt;
+    if (this.held >= this.need) {
+      this.on = false;
+      return 'done';
+    }
+    this.shoveT -= dt;
+    if (this.shoveT > 0) return null;
+    this.shoveT += HOLD_SHOVE_EVERY * (1 - 0.45 * this.k);
+    return 'shove';
   }
 }
 

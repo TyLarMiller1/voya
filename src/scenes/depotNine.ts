@@ -89,9 +89,9 @@ import { TorchBeams } from './depot/torchBeams';
  *     phone". Picked up: the ring stops, her look comes up to the rows across the hall (`rows_look`),
  *     and `pickupLook` s later they die in front of her: every screen black, every hiss and hum to digital silence
  *     (audio.setStaticCut / setBedCut, room tone 0), the guards and the gates gone with them (the
- *     watch off); `silenceBeat` s; scares.json 2_6_eater_unfold (src/scares/kinds/unfold.ts): folded
- *     on the floor at her heels, it rises past her eyes, bends down over her and its face splits in
- *     hers (poseEater, tuning `eater*`), the sting on the split;
+ *     watch off); `silenceBeat` s; scares.json 2_6_eater_unfold (src/scares/kinds/unfold.ts): it is
+ *     standing right behind her at its full height; its face folds down over hers and splits in it
+ *     (never up off the floor: the owner's note) (poseEater, tuning `eater*`), the sting on the split;
  *     cut to black, `endBlack` s, advance().
  *
  * Unreal: L_DepotNine from DT_SetPlacements (depot_nine); the rows' screens one dynamic M_Static
@@ -491,6 +491,7 @@ export default class DepotNine extends BaseScene {
     this.eater = this.addModel('model.soul_eater', [0, 0, 0], 0);
     // its true form: no suit, no screens on it (shared/eaterBare.ts)
     bareEater(this.eater);
+    this.eater.scale.setScalar(this.n.eaterScale);
     this.eater.visible = false;
     // its bounds are taken once, in whatever pose it is first tested in (folded on the floor):
     // never culled, or the risen body is culled out of the frame it fills (it is only ever shown in front of her)
@@ -991,7 +992,7 @@ export default class DepotNine extends BaseScene {
     if (g) g.mesh.visible = on;
   }
 
-  /** The scare shows the eater behind her: its take from the first frame, the seam's own light on its face. */
+  /** The scare shows the eater behind her: standing at its full height (its rise's last pose), a dark shape over her. */
   private unfoldNow(): void {
     this.eaterShown = true;
     this.eaterT = 0;
@@ -999,8 +1000,10 @@ export default class DepotNine extends BaseScene {
     // her hand drops with the turn: the phone never stands between her eyes and it
     this.lowerHand();
     if (this.eaterUnfold) {
+      // risen already: she turns into it standing over her, never something getting up off the floor
       this.eaterUnfold.reset();
       this.eaterUnfold.play();
+      this.eaterUnfold.time = this.eaterUnfold.getClip().duration;
       this.eaterMixer?.update(0);
       this.poseEater(0);
     }
@@ -1014,13 +1017,18 @@ export default class DepotNine extends BaseScene {
   }
 
   /**
-   * It rises, and bends down over her: the spine and neck tipped forward until its face hangs at her
-   * eyes (tuning eaterStoop, over eaterStoopFrom..To of its rise), then the seam splits (A_SoulEater_Shriek
+   * It stands over her, and folds down out of the dark above: the spine and neck tipped forward until its face hangs at her
+   * eyes (tuning eaterStoop, over eaterStoopFrom..To), then the seam splits (A_SoulEater_Shriek
    * from eaterSplitAt). The torch's light, free now, hangs by her shoulder on its face.
    */
   private poseEater(dt: number): void {
     const n = this.n;
+    const from = THREE.MathUtils.smoothstep(this.eaterT, n.eaterSplitAt - 0.12, n.eaterSplitAt + 0.16);
     this.eaterT += dt;
+    // and as it splits it comes the last of the way, into her face
+    const step = n.eaterReach * (THREE.MathUtils.smoothstep(this.eaterT, n.eaterSplitAt - 0.12, n.eaterSplitAt + 0.16) - from);
+    this.eater.position.x += Math.sin(this.eater.rotation.y) * step;
+    this.eater.position.z += Math.cos(this.eater.rotation.y) * step;
     const m = this.eaterMixer!;
     if (this.eaterShriek && this.eaterT >= n.eaterSplitAt && !this.eaterShriek.isRunning() && this.eaterShriek.time === 0) {
       this.eaterShriek.reset();
@@ -1496,5 +1504,5 @@ const TUNING: [string, number][] = [
   ['caughtRows', 1.6], ['caughtRoar', 2.2], ['caughtLight', 9],
   ['hauntAway', 0.6], ['hauntRange', 9], ['storeWest', 10.8], ['storeEast', 25.2],
   ['pickupLook', 1.0], ['pickupLookRate', 5], ['silenceSeen', 0.7],
-  ['eaterFaceUp', 0.12], ['eaterLightRise', 0.14], ['eaterStoop', 78], ['eaterFov', 46], ['eaterTeeth', 260], ['eaterStoopFrom', 0.25], ['eaterStoopTo', 0.95], ['eaterHeadBack', 0.6], ['eaterSplitAt', 1.15], ['eaterSplitFrom', 0.1], ['eaterLight', 6], ['phoneScale', 1.15],
+  ['eaterFaceUp', 0.12], ['eaterLightRise', 0.14], ['eaterScale', 1.25], ['eaterReach', 0.08], ['eaterStoop', 62], ['eaterFov', 46], ['eaterTeeth', 260], ['eaterStoopFrom', 0.25], ['eaterStoopTo', 0.95], ['eaterHeadBack', 0.6], ['eaterSplitAt', 1.15], ['eaterSplitFrom', 0.1], ['eaterLight', 6], ['phoneScale', 1.15],
 ];

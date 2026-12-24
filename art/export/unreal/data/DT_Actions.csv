@@ -135,6 +135,8 @@ p1__p1_barricade__Actions__1,DT_Interactables,p1__p1_barricade,Actions,1,emit,,,
 1_7__1_7_w_push__Actions__0,DT_Interactables,1_7__1_7_w_push,Actions,0,emit,,,False,False,0,1_7.watch,,,,-1,-1,"{""what"":""push""}",False,False
 1_7__1_7_w_knock__Actions__0,DT_Interactables,1_7__1_7_w_knock,Actions,0,emit,,,False,False,0,1_7.watch,,,,-1,-1,"{""what"":""knock""}",False,False
 1_7__1_7_w_peep__Actions__0,DT_Interactables,1_7__1_7_w_peep,Actions,0,emit,,,False,False,0,1_7.watch,,,,-1,-1,"{""what"":""peep""}",False,False
+1_7__1_7_w_hold__Actions__0,DT_Interactables,1_7__1_7_w_hold,Actions,0,emit,,,False,False,0,1_7.watch,,,,-1,-1,"{""what"":""hold""}",False,False
+1_7__1_7_w_lamp__Actions__0,DT_Interactables,1_7__1_7_w_lamp,Actions,0,emit,,,False,False,0,1_7.watch,,,,-1,-1,"{""what"":""lamp""}",False,False
 1_7__1_7_w_photo__Actions__0,DT_Interactables,1_7__1_7_w_photo,Actions,0,emit,,,False,False,0,1_7.watch,,,,-1,-1,"{""what"":""photo""}",False,False
 1_7__1_7_photo__Actions__0,DT_Interactables,1_7__1_7_photo,Actions,0,flag,,1_7_photo_done,False,True,0,,,,,-1,-1,,False,False
 1_7__1_7_photo__Actions__1,DT_Interactables,1_7__1_7_photo,Actions,1,emit,,,False,False,0,1_7.restless,,,,-1,-1,"{""what"":""photo""}",False,False
