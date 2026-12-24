@@ -22,7 +22,7 @@ def steps(surface, clip, evs, d, sub=None, **k):
     for i, e in enumerate(evs):
         mix = [C(clip, ev=e, d=d, b=d * 0.5, **k)]
         if sub:
-            mix.append(Y(base, g=sub, lp=260))
+            mix.append(Y(base, g=sub, hp=45, lp=260))
         R[base if i == 0 else f'{base}.{i + 1}'] = dict(mix=mix, d=d, like=base)
 
 
@@ -30,7 +30,7 @@ def steps(surface, clip, evs, d, sub=None, **k):
 steps('concrete', 219673, [1, 2, 3, 5, 6, 8, 10, 12], 0.3, sub=-9)
 steps('wood', 273421, [0, 2, 3, 4, 5, 6, 8, 10], 0.34, sub=-8)
 steps('tile', 170505, [0, 1, 2, 3, 5, 7, 8, 10], 0.3, sub=-12)
-steps('water', 249911, [0, 1, 2, 3, 4, 5, 2, 4], 0.55, sub=-10)
+steps('water', 249911, [0, 1, 2, 3, 4, 5, 2, 4], 0.55, hp=70)
 
 # ---- doors, locks, wood
 one('sfx.door.shut', C(394909, d=1.3), C(36828, 0, -9, lp=900), d=1.4)

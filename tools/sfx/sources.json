@@ -114,98 +114,98 @@
   },
   "sfx.footstep.tile": {
    "seconds": 0.3,
-   "lufs": -21.4,
+   "lufs": -21.7,
    "clips": [
     170505
    ]
   },
   "sfx.footstep.tile.2": {
    "seconds": 0.3,
-   "lufs": -21.6,
+   "lufs": -21.8,
    "clips": [
     170505
    ]
   },
   "sfx.footstep.tile.3": {
    "seconds": 0.3,
-   "lufs": -21.0,
+   "lufs": -23.8,
    "clips": [
     170505
    ]
   },
   "sfx.footstep.tile.4": {
    "seconds": 0.3,
-   "lufs": -21.7,
+   "lufs": -21.9,
    "clips": [
     170505
    ]
   },
   "sfx.footstep.tile.5": {
    "seconds": 0.3,
-   "lufs": -21.5,
+   "lufs": -21.7,
    "clips": [
     170505
    ]
   },
   "sfx.footstep.tile.6": {
    "seconds": 0.3,
-   "lufs": -21.3,
+   "lufs": -21.5,
    "clips": [
     170505
    ]
   },
   "sfx.footstep.tile.7": {
    "seconds": 0.3,
-   "lufs": -21.4,
+   "lufs": -21.7,
    "clips": [
     170505
    ]
   },
   "sfx.footstep.tile.8": {
    "seconds": 0.3,
-   "lufs": -21.2,
+   "lufs": -21.3,
    "clips": [
     170505
    ]
   },
   "sfx.footstep.water": {
    "seconds": 0.55,
-   "lufs": -13.0,
+   "lufs": -14.6,
    "clips": [
     249911
    ]
   },
   "sfx.footstep.water.2": {
    "seconds": 0.55,
-   "lufs": -13.2,
+   "lufs": -15.3,
    "clips": [
     249911
    ]
   },
   "sfx.footstep.water.3": {
    "seconds": 0.55,
-   "lufs": -13.1,
+   "lufs": -16.3,
    "clips": [
     249911
    ]
   },
   "sfx.footstep.water.4": {
    "seconds": 0.55,
-   "lufs": -13.2,
+   "lufs": -15.5,
    "clips": [
     249911
    ]
   },
   "sfx.footstep.water.5": {
    "seconds": 0.55,
-   "lufs": -13.1,
+   "lufs": -17.5,
    "clips": [
     249911
    ]
   },
   "sfx.footstep.water.6": {
    "seconds": 0.55,
-   "lufs": -13.2,
+   "lufs": -14.4,
    "clips": [
     249911
    ]
@@ -1405,14 +1405,14 @@
   },
   "sfx.footstep.water.7": {
    "seconds": 0.55,
-   "lufs": -13.1,
+   "lufs": -16.3,
    "clips": [
     249911
    ]
   },
   "sfx.footstep.water.8": {
    "seconds": 0.55,
-   "lufs": -13.1,
+   "lufs": -17.5,
    "clips": [
     249911
    ]
