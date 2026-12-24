@@ -313,7 +313,7 @@
   },
   "end": {
     "osd": "STOP",
-    "noticed": "You noticed {n} of {total}. It is never the same night twice.",
+    "noticed": "You noticed {n} of {total}. Never the same night.",
     "noticedAll": "You noticed all {total}. They noticed you.",
     "tease": "What happened to Leah? Find out in the full game.",
     "playAgain": "PLAY AGAIN",

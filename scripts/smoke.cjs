@@ -8459,12 +8459,13 @@ async function titleLoadAndHints(browser) {
       teaseSafe: te.left >= window.innerWidth * 0.05 && te.right <= window.innerWidth * 0.95,
       thanksAboveLogo: th.bottom <= lg.top + 1,
       teaseUnderLogo: te.top >= lg.bottom - 1 && te.top - lg.bottom < 60,
+      noticedSafe: r('.noticed').left >= window.innerWidth * 0.05 && r('.noticed').right <= window.innerWidth * 0.95 && r('.noticed').top >= te.bottom - 1,
       inside: th.left >= 0 && th.right <= window.innerWidth,
       clearOfOsd: !osd || th.top >= osd.getBoundingClientRect().bottom,
     };
   });
   await shot(endPage, 'end-headline.png', { still: true });
-  check('the end screen plays its music (music.end.metal); the logo is the biggest element (taller than 3 thanks lines, the thanks line no wider), "Thanks for playing the demo" on one line above it, under the OSD band; the tease small under the logo, title-safe', end && tease.thanksLines === 1 && tease.logoH >= tease.thanks * 3 && tease.thanksW <= tease.logoW && tease.tease <= tease.thanks && tease.teaseSafe && tease.thanksAboveLogo && tease.teaseUnderLogo && tease.inside && tease.clearOfOsd, JSON.stringify(tease));
+  check('the end screen plays its music (music.end.metal); the logo is the biggest element (taller than 3 thanks lines, the thanks line no wider), "Thanks for playing the demo" on one line above it, under the OSD band; the tease small under the logo, title-safe', end && tease.thanksLines === 1 && tease.logoH >= tease.thanks * 3 && tease.thanksW <= tease.logoW && tease.tease <= tease.thanks && tease.teaseSafe && tease.noticedSafe && tease.thanksAboveLogo && tease.teaseUnderLogo && tease.inside && tease.clearOfOsd, JSON.stringify(tease));
   await endPage.close();
 
   // 640x480: ambience captions legible; the tuning hint docks top-left (the objective line's corner, clear of the scope)
