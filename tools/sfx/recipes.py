@@ -71,7 +71,7 @@ one('sfx.p1.scrape', C(188204, d=1.9, r=0.85), C(104008, 0.1, -5, d=1.7, r=0.8),
 one('sfx.1_7.chair', C(188204, d=0.95), d=0.95)
 
 # ---- knocks and blows
-one('sfx.apt.knock', *[C(412855, t, ev=e, d=0.6) for t, e in ((0, 0), (0.97, 1), (1.97, 3))], *[Y('sfx.1_7.knock.own', t, g=-9, lp=240) for t in (0, 0.97, 1.97)], d=2.7)
+one('sfx.apt.knock', *[C(412855, t, ev=e, d=0.6) for t, e in ((0, 0), (0.97, 1), (1.97, 3))], *[Y('sfx.1_7.knock.own', t, g=-9, lp=240) for t in (0, 0.97, 1.97)], d=2.7, ceil=-10)
 one('sfx.1_7.knock.own', C(399663, ev=0, d=0.6), Y('sfx.1_7.knock.own', g=-9, lp=240), d=0.7)
 one('sfx.1_7.knock.back', C(399663, ev=1, d=0.6), Y('sfx.1_7.knock.own', g=-9, lp=240), d=0.7)
 one('sfx.1_7.knock.inside', C(413270, ev=0, d=0.6), d=0.7)

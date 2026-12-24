@@ -217,7 +217,7 @@ def build(aid, R, asset):
     want = loud(ref) + R.get('lift', 0)
     for _ in range(3):
         x = x * 10 ** ((want - loud(x)) / 20)
-        x = limit(x, -1.5)
+        x = limit(x, R.get('ceil', -1.5))
     with tempfile.NamedTemporaryFile(suffix='.wav') as f:
         wavfile.write(f.name, SR, (x * 32767).astype(np.int16))
         subprocess.check_call(['ffmpeg', '-y', '-v', 'error', '-i', f.name, '-map_metadata', '-1', '-fflags', '+bitexact', '-flags:a', '+bitexact', '-c:a', 'libvorbis', '-q:a', '5' if not is_loop else '4', f'{OUT}/{aid}.ogg'])
