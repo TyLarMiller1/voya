@@ -83,6 +83,8 @@ sfx.1_3.nothing,"[Sirens, far off]",3,info,True,0
 sfx.1_3.figure_near,"[Its static, close. Off-key]",2.5,threat,False,0
 sfx.1_3.harlow_static,"[Static, back up the street. Off-key]",3,threat,True,0
 sfx.1_3.suit_shift,[Her suit's static climbs],3,info,True,0
+sfx.1_3.car_lights,[A car unlocks. Clunk],2,info,True,0
+sfx.1_3.hush,[Every siren stops at once],2.4,threat,True,0
 sfx.1_3.far_door,"[A door slams, somewhere down the block]",2.6,ambience,True,0
 sfx.apt.locks.recheck,"[Bolt, lock, chain: clunk, rattle, rattle]",2.4,info,False,0
 sfx.apt.kettle.on,[Click. The kettle starts to hiss],1.8,info,False,0

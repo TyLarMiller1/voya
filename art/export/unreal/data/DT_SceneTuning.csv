@@ -332,6 +332,27 @@ p2__closetOpenTime,p2,closetOpenTime,1.3,s,over this
 1_2__mixBurst,1_2,mixBurst,0.58,ratio,"linear volume: the burst's hiss (M ~-18 LUFS, 12 LU under the sting)"
 1_2__mixBurstBody,1_2,mixBurstBody,0.25,ratio,linear volume: the eaters' suit static under the burst
 1_2__mixBuzz,1_2,mixBuzz,0.4,ratio,linear volume: the phone's buzz
+1_3__followFar,1_3,followFar,1100,cm,the follower: how far behind her he starts
+1_3__followMin,1_3,followMin,125,cm,"and his closest: right behind her, never touching, never past her"
+1_3__followClose,1_3,followClose,38,s,seconds of not looking from the one to the other (curfew/followerLogic.ts followGap)
+1_3__followCallGap,1_3,followCallGap,600,cm,he keeps at least this far while Peter is on the line
+1_3__followGive,1_3,followGive,0.45,ratio,seconds given back per second she watches him (at most followGiveMax a look)
+1_3__followGiveMax,1_3,followGiveMax,4,s,the most one look gives back
+1_3__followStare,1_3,followStare,5,s,"watching him this long, the lights stutter and go"
+1_3__followDarkStep,1_3,followDarkStep,240,cm,what he takes in the dark
+1_3__followSpeed,1_3,followSpeed,340,cm/s,his walk while she does not look
+1_3__followCatchUp,1_3,followCatchUp,560,cm/s,and when he has fallen followLag behind (she runs)
+1_3__followLag,1_3,followLag,1600,cm,further behind than this he hurries
+1_3__followJoinAfter,1_3,followJoinAfter,2.5,s,unwatched this long in the alley's mouth he starts after her (plus his way across the road)
+1_3__followLotClose,1_3,followLotClose,24,s,from the vacant lot (a walk restored on Cutler): this far into followClose already
+1_3__followQuietAt,1_3,followQuietAt,195,cm,unwatched and nearer than this his static falls silent
+1_3__followStepVolume,1_3,followStepVolume,0.85,ratio,his footsteps
+1_3__followGateRadius,1_3,followGateRadius,200,cm,he never stands within this of mark follow_gate
+1_3__followStoopRadius,1_3,followStoopRadius,160,cm,nor of mark follow_stoop
+1_3__followRim,1_3,followRim,3.8,ratio,"the alley's bulb, borrowed as the light at his back (its intensity)"
+1_3__followRimRange,1_3,followRimRange,420,cm,and its reach
+1_3__hushSeconds,1_3,hushSeconds,2.6,s,"haunt 1_3_city_hush: how long the sirens, the rain and her suit stop"
+1_3__paceLead,1_3,paceLead,1300,cm,haunt 1_3_pacing_window: the lit window keeps this far ahead of her
 1_3__sirenRise,1_3,sirenRise,5,s,the curfew sirens swell up out of the street's quiet
 1_3__suitAfterSirens,1_3,suitAfterSirens,2.8,s,the sirens' start to her suit switching itself on
 1_3__callAfterSuit,1_3,callAfterSuit,4.5,s,the suit coming on to Peter's call ringing

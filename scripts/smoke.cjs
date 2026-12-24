@@ -10878,6 +10878,189 @@ async function curfewHarlowLookBack(browser) {
 }
 
 /**
+ * 1.3's follower ("it only moves when you're not looking"): walked down Harlow on her own feet's
+ * trail he comes out of the alley's mouth onto it, is nearer and stands differently each look, is
+ * never seen to move, never stands in anything or on her, takes a step only in full dark when
+ * stared at, waits at the foot of her stoop, is not in her door's glass until Jump 1, and Jump 1
+ * still lands.
+ */
+async function curfewFollower(browser) {
+  const page = await newPage(browser, 'curfew-follower');
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=1_3&haunts=1_3_windows,1_3_bus_riders,1_3_city_hush`);
+  const ok = await inPlay(page, WAIT * 2);
+  await until(page, () => window.__game.fade.level < 0.05, null, WAIT * 2);
+  await page.evaluate(() => {
+    const g = window.__game, s = g.scenes.current;
+    s.startSirens(s.ctx, true);
+    s.switchSuitOn(s.ctx, true);
+    s.callAt = -1;
+    g.flags.set('1_3_call_done', true);
+    g.events.emit('custom', { event: '1_3.figure_arm' });
+  });
+  await aim(page, [46.1, 0.15, -9], [46.1, 1.6, 20]);
+  await aim(page, [46.1, 0.15, -6], [46.1, 1.6, 20]);
+  // walked along the route (the trail needs every step), and a watch on him every frame: no move in view,
+  // nothing solid in him, never on top of her
+  await page.evaluate(() => {
+    const g = window.__game, s = g.scenes.current, f = s.follower;
+    const w = (window.__walk = { to: [], speed: 1.7, seenMoves: 0, inWall: '', nearest: 99, looks: [] });
+    let last = s.t, px = NaN, pz = NaN, was = false;
+    const v = f.figure.position.clone();
+    const tick = () => {
+      if (g.scenes.current !== s) return;
+      const dt = s.t - last;
+      last = s.t;
+      const q = g.player.position;
+      if (w.to.length && dt > 0) {
+        const [x, z, y] = w.to[0], dx = x - q.x, dz = z - q.z, d = Math.hypot(dx, dz), m = w.speed * dt;
+        if (d < m + 0.3) w.to.shift();
+        else { q.x += (dx / d) * m; q.z += (dz / d) * m; if (y !== undefined) q.y = y; g.player.yaw = Math.atan2(-dx, -dz); g.player.pitch = -0.02; }
+      }
+      if (s.figAt === 4 && s.phase === 'walk') {
+        const p = f.figure.position;
+        v.set(p.x, p.y + 1.2, p.z).project(g.player.camera);
+        const inView = v.z < 1 && Math.abs(v.x) < 0.95 && Math.abs(v.y) < 0.95 && f.watched;
+        if (was && inView && f.light > 0.01 && f.mind.dark < 0 && Math.hypot(p.x - px, p.z - pz) > 0.01) w.seenMoves++;
+        was = inView; px = p.x; pz = p.z;
+        w.nearest = Math.min(w.nearest, Math.hypot(p.x - q.x, p.z - q.z));
+        for (const b of s.collision.boxes) {
+          if (b === s.figCol || b.soft || b.max.y <= p.y + 0.3 || b.min.y >= p.y + 1.7) continue;
+          // a box turns about its own centre (rotY)
+          const cx = (b.min.x + b.max.x) / 2, cz = (b.min.z + b.max.z) / 2, c = Math.cos(b.rotY), n = Math.sin(b.rotY);
+          const lx = (p.x - cx) * c - (p.z - cz) * n, lz = (p.x - cx) * n + (p.z - cz) * c;
+          if (Math.abs(lx) < (b.max.x - b.min.x) / 2 + 0.1 && Math.abs(lz) < (b.max.z - b.min.z) / 2 + 0.1) w.inWall = `${b.name}: he is at ${p.x.toFixed(2)},${p.z.toFixed(2)}, she ${q.x.toFixed(2)},${q.z.toFixed(2)}`;
+        }
+      } else was = false;
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  });
+  const walk = async (to, speed = 1.7) => {
+    await page.evaluate(([t, v]) => { window.__walk.to = t; window.__walk.speed = v; }, [to, speed]);
+    return until(page, () => window.__walk.to.length === 0, null, WAIT * 4);
+  };
+  const lookBack = async (name) => {
+    await page.evaluate(() => { const g = window.__game, p = g.scenes.current.figure.position, q = g.player.position; g.player.yaw = Math.atan2(-(p.x - q.x), -(p.z - q.z)); g.player.pitch = -0.03; });
+    await frames(page, 12);
+    const r = await page.evaluate(() => { const f = window.__game.scenes.current.follower; return { d: +f.distance.toFixed(2), pose: f.pose, watched: f.watched, drawn: f.figure.visible }; });
+    await shot(page, name);
+    return r;
+  };
+  await walk([[46.1, 10]]);
+  const joined = await until(page, () => window.__game.scenes.current.figAt === 4, null, WAIT * 2);
+  const first = await lookBack('curfew-follower-far.png');
+  check('1.3: past the alley, unwatched, the same man is behind her on her own footsteps, far off at the first look', ok && joined && first.watched && first.drawn && first.d > 6, JSON.stringify({ joined, first }));
+
+  // stared at: the lights go, and in the dark he takes his step
+  const before = first.d;
+  const dark = await until(page, () => window.__game.scenes.current.follower.light === 0, null, WAIT * 3);
+  const black = await page.evaluate(() => window.__game.renderer.exposure);
+  await until(page, () => window.__game.scenes.current.follower.mind.dark < 0, null, WAIT);
+  const after = await page.evaluate(() => { const s = window.__game.scenes.current; return { d: +s.follower.distance.toFixed(2), exposure: window.__game.renderer.exposure, base: s.exposure0 }; });
+  check('1.3: watched too long, the lights go out and he is nearer when they come back; the picture\'s light is all there again', dark && black === 0 && after.d < before - 1 && after.exposure === after.base, JSON.stringify({ before, black, after }));
+
+  await walk([[46.1, 19.4], [36, 19.6]]);
+  const second = await lookBack('curfew-follower-mid.png');
+  await walk([[30, 19.6], [14, 19.5]]);
+  const third = await lookBack('curfew-follower-near.png');
+  check('1.3: each look finds him nearer, standing differently', second.d < first.d && third.d < second.d - 0.8 && third.pose !== first.pose && third.pose !== 0, JSON.stringify([first, second, third]));
+  await walk([[5, 19.5], [4.6, 13], [4.6, 3], [4.5, 0.2], [5.3, 0, 0.6], [6.05, 0, 1.05]]);
+  await until(page, () => window.__game.scenes.current.follower.mind.u > 37, null, WAIT * 3);
+  await aim(page, [6.05, 1.05, 0], [6.83, 2.4, 0]);
+  await frames(page, 6);
+  const glass = await page.evaluate(() => { const s = window.__game.scenes.current; return { drawn: s.mirror.drawn, scare: window.__game.scares.isRunning(), figAt: s.figAt, d: +s.follower.distance.toFixed(2), hush: +s.follower.hush.toFixed(2) }; });
+  await shot(page, 'curfew-follower-glass.png');
+  const stoop = await page.evaluate(() => { const p = window.__game.scenes.current.figure.position; return [+p.x.toFixed(2), +p.z.toFixed(2)]; });
+  check('1.3: at her door he waits at the foot of the stoop, off the steps, not in the glass', glass.drawn && glass.figAt === 4 && Math.hypot(stoop[0] - 5.35, stoop[1]) >= 1.55 && glass.d < 3.5, JSON.stringify({ glass, stoop }));
+  const w = await page.evaluate(() => ({ seenMoves: window.__walk.seenMoves, inWall: window.__walk.inWall, nearest: +window.__walk.nearest.toFixed(2) }));
+  check('1.3: the follower was never seen to move, never stood in anything solid, never came nearer than arm\'s length', w.seenMoves === 0 && w.inWall === '' && w.nearest > 0.95, JSON.stringify(w));
+  await page.evaluate(() => window.__game.events.emit('custom', { event: '1_3.door' }));
+  // read in the frame it shows (the scene moves on a second later)
+  const shown = await until(page, () => {
+    const g = window.__game, s = g.scenes.current;
+    if (!s || s.id !== '1_3' || !g.scares.isRunning('1_3_door_reflection') || !s.figure.visible) return false;
+    window.__jump = { scale: s.figure.scale.x, pose: s.follower.pose, exposure: g.renderer.exposure === s.exposure0, col: s.figCol.max.y < 0, noticed: g.haunts.noticed('1_3_follower') };
+    return true;
+  }, null, WAIT * 2);
+  const j = await page.evaluate(() => window.__jump ?? {});
+  check('1.3: Jump 1 still lands from the follower: he is in the glass, straight, his street self gone; he counts as noticed', shown && Math.abs(j.scale) === 1 && j.pose === 0 && j.exposure && j.col && j.noticed, JSON.stringify({ shown, j }));
+  check('no console errors (1.3 follower)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+}
+
+/** 1.3's haunts (haunts.json pool 1_3_street), three forced at a time: each plays, is noticed, and ends. */
+async function curfewHaunts(browser) {
+  const setup = async (name, ids) => {
+    const page = await newPage(browser, name);
+    await page.goto(`${BASE}?debug=1&autostart=1&scene=1_3&haunts=${ids.join(',')}`);
+    await inPlay(page, WAIT * 2);
+    await until(page, () => window.__game.fade.level < 0.05, null, WAIT * 2);
+    await page.evaluate(() => { const g = window.__game, s = g.scenes.current; s.startSirens(s.ctx, true); s.switchSuitOn(s.ctx, true); s.callAt = -1; g.flags.set('1_3_call_done', true); });
+    return page;
+  };
+  const noticed = (page, id) => page.evaluate((i) => window.__game.haunts.noticed(i), id);
+  {
+    const ids = ['1_3_shop_tv', '1_3_pacing_window', '1_3_bus_riders'];
+    const page = await setup('curfew-haunts-a', ids);
+    const on = await page.evaluate(() => [...window.__game.scenes.current.haunts.on].sort());
+    check('1.3: three of the street\'s haunts are drawn', on.length === 3 && ids.every((i) => on.includes(i)), JSON.stringify(on));
+    await aim(page, [46.3, 0.15, -23.2], [45.2, 0.7, -20.7]);
+    await until(page, () => window.__game.haunts.noticed('1_3_shop_tv'), null, WAIT * 2);
+    await shot(page, 'curfew-haunt-tv.png');
+    const one = await page.evaluate(() => { const g = window.__game, h = g.scenes.current.haunts; return { stage: h.feedStage, draws: h.feedDraws, tris: g.renderer.info.triangles, calls: g.renderer.info.drawCalls }; });
+    await aim(page, [46.3, 0.15, -23.2], [52, 1.6, -40]);
+    const nearer = await until(page, () => window.__game.scenes.current.haunts.feedStage > 0, null, WAIT);
+    const idle = await page.evaluate(() => window.__game.scenes.current.haunts.feedDraws);
+    await frames(page, 10);
+    const idle2 = await page.evaluate(() => window.__game.scenes.current.haunts.feedDraws);
+    check('1.3 haunt: the set on the footway shows her own back, live, nearer the next time; no pass is drawn while it is out of view', one.draws > 0 && nearer && idle === idle2 && one.tris < 50000 && one.calls < 150 && (await noticed(page, '1_3_shop_tv')), JSON.stringify({ one, nearer, idle, idle2 }));
+    const paces = [];
+    for (const z of [-22, -17, -12, -7]) {
+      await aim(page, [46.2, 0.15, z], [53, 3.5, z + 16]);
+      await until(page, (n) => { const h = window.__game.scenes.current.haunts; return h.paceClock <= 0 && h.pace >= 0 && h.pace > n; }, paces.length ? paces[paces.length - 1] : -1, WAIT);
+      paces.push(await page.evaluate(() => window.__game.scenes.current.haunts.pace));
+    }
+    await frames(page, 6);
+    await shot(page, 'curfew-haunt-pace.png');
+    check('1.3 haunt: one lit window keeps ahead of her across Harlow', paces.every((v, i) => i === 0 || v > paces[i - 1]) && (await noticed(page, '1_3_pacing_window')), JSON.stringify(paces));
+    await aim(page, [41.5, 0.15, 19.6], [32, 1.9, 22.2]);
+    await until(page, () => window.__game.haunts.noticed('1_3_bus_riders'), null, WAIT);
+    const riders = await page.evaluate(() => window.__game.scenes.current.haunts.riders);
+    await shot(page, 'curfew-haunt-bus.png');
+    await aim(page, [33, 0.15, 19.6], [28, 1.9, 22.2]);
+    const out = await until(page, () => window.__game.scenes.current.haunts.riders === 0, null, WAIT);
+    check('1.3 haunt: the bus has riders with lit screens; beside it their seats are dark', riders === 5 && out && (await noticed(page, '1_3_bus_riders')), JSON.stringify({ riders, out }));
+    check('no console errors (1.3 haunts, first three)', page.errors.length === 0, page.errors.join('\n'));
+    await page.close();
+  }
+  {
+    const page = await setup('curfew-haunts-b', ['1_3_windows', '1_3_parked_car', '1_3_city_hush']);
+    const stages = [];
+    for (let i = 0; i < 3; i++) {
+      await aim(page, [46.6, 0.15, 1], [46, 9, 31]);
+      await until(page, () => window.__game.scenes.current.haunts.winSeen > 0.6, null, WAIT);
+      stages.push(await page.evaluate(() => window.__game.scenes.current.haunts.windowStage));
+      await shot(page, `curfew-haunt-windows-${i}.png`);
+      await aim(page, [46.6, 0.15, 1], [46, 1, -31]);
+      await until(page, (n) => window.__game.scenes.current.haunts.windowStage > n, stages[i], WAIT);
+    }
+    check('1.3 haunt: every lit window at Harlow\'s foot shows one man; turned round, then heads over, only while she looks away', JSON.stringify(stages) === '[0,1,2]' && (await noticed(page, '1_3_windows')), JSON.stringify(stages));
+    await aim(page, [46.2, 0.15, 3], [48.2, 1, 9]);
+    const tail = await until(page, () => window.__game.scenes.current.haunts.car === 1, null, WAIT);
+    await frames(page, 6);
+    await shot(page, 'curfew-haunt-car.png');
+    check('1.3 haunt: a parked car\'s tail lights come on as she walks up to it', tail && (await noticed(page, '1_3_parked_car')), JSON.stringify({ tail }));
+    await aim(page, [40, 0.15, 19.6], [20, 1.6, 19.6]);
+    const hush = await until(page, () => window.__game.scenes.current.haunts.hushLeft > 0, null, WAIT * 2);
+    const cut = await page.evaluate(() => window.__game.audio.bedCut ?? null);
+    const back = await until(page, () => window.__game.haunts.noticed('1_3_city_hush') && window.__game.scenes.current.hushT < 0, null, WAIT);
+    check('1.3 haunt: every siren stops dead for a breath, then the city goes on', hush && back && (cut === null || cut === 0), JSON.stringify({ hush, cut, back }));
+    check('no console errors (1.3 haunts, last three)', page.errors.length === 0, page.errors.join('\n'));
+    await page.close();
+  }
+}
+
+/**
  * 1.7's Phone key never vanishes (FEEL p4r6 #7): pressed while her words hold the phone, the call
  * waits and dials once they have played; pressed after the hush, a dead click and NO SIGNAL on the
  * panel for a moment, then the panel goes.
@@ -13568,7 +13751,7 @@ const RENAMED_CHECKS = {
       for (const page of [...openPages]) await page.close().catch(() => {});
     };
     const ONLY = process.env.SMOKE_ONLY ? process.env.SMOKE_ONLY.split(',').map((s) => s.trim()) : null;
-    const CHECKS = { testRoomAutostart, browserBasics, menusAndSubtitles, gamepadMenus, contextLoss, sceneFlow, allocationRate, testRoomViewGated, robustness, staleSaveAndFrameStats, saves, titleLoadAndHints, assetReleaseAndPadPrompt, chunkFailureAndSharedTextures, cityWindows, characterKits, characterSuitScreens, characterLightAndBreath, characterSmoothFaces, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, peterHomeStaging, peterHomeGreetings, peterHomeExchangeAndDoors, peterHomeTuningAndBackStepKey, peterHomeHallAndOpening, peterHomeBackStep, peterHomeGoals, setLayouts, setDressing, foleyPlaceholders, prologueP1, prologueP2, prologueFixes, prologueClosetToP2, walkToWork, walkToWorkFixes, walkToWorkEdges, walkToWorkSignLineAndWalkers, stayBrightWindowAndLeave, stayBrightSourceLighting, stayBrightTvAndLockRecheck, walkToWorkStillFigure, walkToWorkLookedAtLines, okoyeShop, okoyeBench, stayBright, stayBrightScare, cutscene, sceneFeelBroadcastAndDusk, fpArms, sceneDataStaging, prologueCrackAndSkip, prologueOpeningRoom, titleKeyArt, quitToTitle, quitConfirm, okoyeShopDusk, menuBackdropAndPlayTime, firstPersonHeldProps, prologueCandleCarryAndInserts, menuClockAndPauseObjective, heldPropsWarm, noCompileInCutscenes, nextScenePrefetch, stayBrightMarksAndDaylight, walkToWorkStoop, titleNoticeBenchAndEnd, prologueOpeningFraming, prologueCrackFraming, prologueOpeningGaze, pillarboxSurround, okoyeFaceKey, castFaceShading, apartmentDoorSeams, stayBrightObjectiveAfterBroadcast, streetCaptionsPaced, streetThreatCaptionsDrop, captionsClearOnSceneChange, validatorDebugOnly, closetRailVisible, controlsHintTiming, openingExamines, firstPersonHands, faceExpressions, peterHomeCountByHeading, peterHomeRound2AndCarry, peterHomeStarStickerAndCloth, peterHomeBackStepFaceFill, spawnLookAround, stayBrightNoPromptBeforeControl, interactFocusHysteresis, walkToWorkEnterShotClean, apartmentDressingForm, padGlyphFamilies, hudPlates, okoyeBurstFramed, promptClearAndHintAgain, ps1Materials, sceneTriangleBudget, benchRoute, cutsceneSkipHintAfterBlack, prologueHeldSetAndSilence, prologueClosetClimax, prologueDawnRise, stayBrightStareAndOneRecheck, walkToWorkSpawnAndHopscotch, longNight, morningAfter, nightTwoAmCall, nightLastCall, suitOverlay, scareLibrary, curfewWalk, nightCheckpointRestores, curfewDoorMirror, curfewDoorFromSteps, longNightRedialReachesKnock, curfewRouteWalk, phonePanelStates, walkableFloodFill, curfewCallNeverLost, longNightSlamAlways, nightDreadBeats, curfewHarlowLookBack, longNightDeadLine, longNightWatch, curfewCallPaths, nightSkippedChores, longNightKnockAndGlass, curfewStoopRingsSettle, nightWindowFirstFigure, nightLastCallFreezeAnywhere, nightIdleChoreWaits, nightWindowFigureFramed, longNightSuitHookClear, longNightSlamFraming, curfewBarrierLit, nightPacing, theVisitChoices, fakeCallChoices, petersRoute, theRecording, theLure, stealthBasics, chaseBasics, depotNine, theChase, cellDrawAndLod, graphicsTiers };
+    const CHECKS = { testRoomAutostart, browserBasics, menusAndSubtitles, gamepadMenus, contextLoss, sceneFlow, allocationRate, testRoomViewGated, robustness, staleSaveAndFrameStats, saves, titleLoadAndHints, assetReleaseAndPadPrompt, chunkFailureAndSharedTextures, cityWindows, characterKits, characterSuitScreens, characterLightAndBreath, characterSmoothFaces, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, peterHomeStaging, peterHomeGreetings, peterHomeExchangeAndDoors, peterHomeTuningAndBackStepKey, peterHomeHallAndOpening, peterHomeBackStep, peterHomeGoals, setLayouts, setDressing, foleyPlaceholders, prologueP1, prologueP2, prologueFixes, prologueClosetToP2, walkToWork, walkToWorkFixes, walkToWorkEdges, walkToWorkSignLineAndWalkers, stayBrightWindowAndLeave, stayBrightSourceLighting, stayBrightTvAndLockRecheck, walkToWorkStillFigure, walkToWorkLookedAtLines, okoyeShop, okoyeBench, stayBright, stayBrightScare, cutscene, sceneFeelBroadcastAndDusk, fpArms, sceneDataStaging, prologueCrackAndSkip, prologueOpeningRoom, titleKeyArt, quitToTitle, quitConfirm, okoyeShopDusk, menuBackdropAndPlayTime, firstPersonHeldProps, prologueCandleCarryAndInserts, menuClockAndPauseObjective, heldPropsWarm, noCompileInCutscenes, nextScenePrefetch, stayBrightMarksAndDaylight, walkToWorkStoop, titleNoticeBenchAndEnd, prologueOpeningFraming, prologueCrackFraming, prologueOpeningGaze, pillarboxSurround, okoyeFaceKey, castFaceShading, apartmentDoorSeams, stayBrightObjectiveAfterBroadcast, streetCaptionsPaced, streetThreatCaptionsDrop, captionsClearOnSceneChange, validatorDebugOnly, closetRailVisible, controlsHintTiming, openingExamines, firstPersonHands, faceExpressions, peterHomeCountByHeading, peterHomeRound2AndCarry, peterHomeStarStickerAndCloth, peterHomeBackStepFaceFill, spawnLookAround, stayBrightNoPromptBeforeControl, interactFocusHysteresis, walkToWorkEnterShotClean, apartmentDressingForm, padGlyphFamilies, hudPlates, okoyeBurstFramed, promptClearAndHintAgain, ps1Materials, sceneTriangleBudget, benchRoute, cutsceneSkipHintAfterBlack, prologueHeldSetAndSilence, prologueClosetClimax, prologueDawnRise, stayBrightStareAndOneRecheck, walkToWorkSpawnAndHopscotch, longNight, morningAfter, nightTwoAmCall, nightLastCall, suitOverlay, scareLibrary, curfewWalk, nightCheckpointRestores, curfewDoorMirror, curfewDoorFromSteps, longNightRedialReachesKnock, curfewRouteWalk, phonePanelStates, walkableFloodFill, curfewCallNeverLost, longNightSlamAlways, nightDreadBeats, curfewHarlowLookBack, longNightDeadLine, longNightWatch, curfewCallPaths, nightSkippedChores, longNightKnockAndGlass, curfewStoopRingsSettle, nightWindowFirstFigure, nightLastCallFreezeAnywhere, nightIdleChoreWaits, nightWindowFigureFramed, longNightSuitHookClear, longNightSlamFraming, curfewBarrierLit, nightPacing, theVisitChoices, fakeCallChoices, petersRoute, theRecording, theLure, stealthBasics, chaseBasics, depotNine, theChase, cellDrawAndLod, graphicsTiers, curfewFollower, curfewHaunts };
     try {
       if (ONLY) {
         for (const name of ONLY) {
@@ -13675,6 +13858,8 @@ const RENAMED_CHECKS = {
         () => longNightRedialReachesKnock(browser),
         () => nightDreadBeats(browser),
         () => curfewHarlowLookBack(browser),
+        () => curfewFollower(browser),
+        () => curfewHaunts(browser),
         () => longNightDeadLine(browser),
         () => longNightWatch(browser),
         () => curfewCallPaths(browser),

@@ -127,6 +127,8 @@ sfx.1_3.nothing,,SW_Sfx_1_3_Nothing,S_Sfx_1_3_Nothing,sfx,SC_SFX,False,False,0,0
 sfx.1_3.figure_near,,SW_Sfx_1_3_Figure_Near,S_Sfx_1_3_Figure_Near,sfx,SC_SFX,False,False,0,0,sfx.1_3.figure_near,silence,,,0,0,0
 sfx.1_3.harlow_static,,SW_Sfx_1_3_Harlow_Static,S_Sfx_1_3_Harlow_Static,sfx,SC_SFX,False,False,0,0,sfx.1_3.harlow_static,silence,,,0,0,0
 sfx.1_3.suit_shift,,SW_Sfx_1_3_Suit_Shift,S_Sfx_1_3_Suit_Shift,sfx,SC_SFX,False,False,0,0,sfx.1_3.suit_shift,silence,,,0,0,0
+sfx.1_3.car_lights,,SW_Sfx_1_3_Car_Lights,S_Sfx_1_3_Car_Lights,sfx,SC_SFX,False,True,0.04,1,sfx.1_3.car_lights,synth,lockUnlock,,0,0,0
+sfx.1_3.hush,,SW_Sfx_1_3_Hush,S_Sfx_1_3_Hush,sfx,SC_SFX,False,False,0,0,sfx.1_3.hush,silence,,,0,0,0
 sfx.1_3.far_door,,SW_Sfx_1_3_Far_Door,S_Sfx_1_3_Far_Door,sfx,SC_SFX,False,True,0.04,1,sfx.1_3.far_door,synth,doorStreet,,0,0,0
 sfx.apt.knock,,SW_Sfx_Apt_Knock,S_Sfx_Apt_Knock,sfx,SC_SFX,False,True,0.02,0.5,sfx.apt.knock,synth,knockSlow,,-21,-25.4,-7.2
 sfx.1_7.undo.bolt,,SW_Sfx_1_7_Undo_Bolt,S_Sfx_1_7_Undo_Bolt,sfx,SC_SFX,False,True,0.04,1,sfx.1_7.undo.bolt,synth,lockBolt,,0,0,0

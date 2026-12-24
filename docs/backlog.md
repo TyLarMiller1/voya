@@ -59,6 +59,7 @@ No score threshold and no repeated review rounds.
 
 ### Budget
 - 1.3's scene graph is at the 100k-triangle cap; anything added there must be paid for.
+- 1.3's follower and street haunts: played only by scripts so far; the closing pace (tuning `followClose`, `followCallGap`) and the volume of his footsteps under the rain need a playtest on a real machine with headphones.
 
 ## Phase 5 (Act 2 investigation): open items
 

@@ -2203,6 +2203,11 @@
           ],
           "note": "the open site gate at the jersey barriers (sets.json site_gate), under the scaffold bay"
         },
+        "haunt_tv": {"pos": [45.05, 0.15, -20.7], "yaw": 152, "model": "model.apt.tv", "note": "the set the closing-down video shop put out on the footway, against its window, turned up the street (haunt 1_3_shop_tv; dead when the haunt is not drawn)"},
+        "haunt_car": {"pos": [48.55, 0.6, 11.5], "note": "the parked car on Harlow whose lights come on by themselves (haunt 1_3_parked_car, glows haunt_car_*)"},
+        "haunt_facade": {"pos": [46.0, 11.1, 31.1], "note": "the middle of the facades at Harlow's foot whose windows all show the same man (haunt 1_3_windows)"},
+        "follow_gate": {"pos": [5.0, 0.15, 11.6], "note": "the site gate: the follower never stands in it (tuning followGateRadius), so it is never blocked behind her"},
+        "follow_stoop": {"pos": [5.35, 0.15, 0.0], "note": "her stoop's steps: he stops at their foot (tuning followStoopRadius)"},
         "stoop_newel_s": {"pos": [5.08, 0.15, 0.88], "note": "the newel at the street end of her stoop's south railing (SM_Tenement_A's UCX railing box runs from it to the facade, +x): pressed against the railing from the footway heading north she is eased along it to here (tuning stoopAssist*)"},
         "route_door": {
           "pos": [
@@ -2552,7 +2557,112 @@
           "note": "Jump 1 (scares.json 1_3_door_reflection): her street door's glass (SM_DoorGlass_Street emit_glass, 0.64 x 0.7 m, facing the street), its centre a hair in front of the planar reflection so the mask never fights it; the figure is posed at figure_reflection before the scare mirrors it behind her"
         }
       },
+      "glows": [
+          {"id": "haunt_windows_back", "color": "#ffe8d0", "opacity": 0.62, "falloff": "atlas", "atlas": "tex.window.haunts", "grid": [4, 1], "fogFloor": 0.6, "variant": "night", "quads": [
+            {"size": [0.92, 1.6], "pos": [46.6, 5.1, 31.1], "ry": 180, "cell": 0},
+            {"size": [0.92, 1.6], "pos": [49.4, 5.1, 31.1], "ry": 180, "cell": 0},
+            {"size": [0.92, 1.6], "pos": [46.6, 8.1, 31.1], "ry": 180, "cell": 0},
+            {"size": [0.92, 1.6], "pos": [49.4, 8.1, 31.1], "ry": 180, "cell": 0},
+            {"size": [0.92, 1.6], "pos": [46.6, 11.1, 31.1], "ry": 180, "cell": 0},
+            {"size": [0.92, 1.6], "pos": [49.4, 11.1, 31.1], "ry": 180, "cell": 0},
+            {"size": [0.92, 1.6], "pos": [46.6, 14.1, 31.1], "ry": 180, "cell": 0},
+            {"size": [0.92, 1.6], "pos": [49.4, 14.1, 31.1], "ry": 180, "cell": 0},
+            {"size": [0.92, 1.6], "pos": [46.6, 17.1, 31.1], "ry": 180, "cell": 0},
+            {"size": [0.92, 1.6], "pos": [49.4, 17.1, 31.1], "ry": 180, "cell": 0},
+            {"size": [0.92, 1.6], "pos": [41, 5.1, 31.1], "ry": 180, "cell": 0},
+            {"size": [0.92, 1.6], "pos": [43.6, 5.1, 31.1], "ry": 180, "cell": 0},
+            {"size": [0.92, 1.6], "pos": [38.4, 8.1, 31.1], "ry": 180, "cell": 0},
+            {"size": [0.92, 1.6], "pos": [43.6, 8.1, 31.1], "ry": 180, "cell": 0},
+            {"size": [0.92, 1.6], "pos": [41, 11.1, 31.1], "ry": 180, "cell": 0},
+            {"size": [0.92, 1.6], "pos": [43.6, 11.1, 31.1], "ry": 180, "cell": 0}
+          ], "note": "haunt 1_3_windows: every lit window at Harlow's foot, the same man's back (art/ui/build_curfew_haunts.py)"},
+          {"id": "haunt_windows_front", "color": "#ffe8d0", "opacity": 0.62, "falloff": "atlas", "atlas": "tex.window.haunts", "grid": [4, 1], "fogFloor": 0.6, "variant": "night", "quads": [
+            {"size": [0.92, 1.6], "pos": [46.6, 5.1, 31.1], "ry": 180, "cell": 1},
+            {"size": [0.92, 1.6], "pos": [49.4, 5.1, 31.1], "ry": 180, "cell": 1},
+            {"size": [0.92, 1.6], "pos": [46.6, 8.1, 31.1], "ry": 180, "cell": 1},
+            {"size": [0.92, 1.6], "pos": [49.4, 8.1, 31.1], "ry": 180, "cell": 1},
+            {"size": [0.92, 1.6], "pos": [46.6, 11.1, 31.1], "ry": 180, "cell": 1},
+            {"size": [0.92, 1.6], "pos": [49.4, 11.1, 31.1], "ry": 180, "cell": 1},
+            {"size": [0.92, 1.6], "pos": [46.6, 14.1, 31.1], "ry": 180, "cell": 1},
+            {"size": [0.92, 1.6], "pos": [49.4, 14.1, 31.1], "ry": 180, "cell": 1},
+            {"size": [0.92, 1.6], "pos": [46.6, 17.1, 31.1], "ry": 180, "cell": 1},
+            {"size": [0.92, 1.6], "pos": [49.4, 17.1, 31.1], "ry": 180, "cell": 1},
+            {"size": [0.92, 1.6], "pos": [41, 5.1, 31.1], "ry": 180, "cell": 1},
+            {"size": [0.92, 1.6], "pos": [43.6, 5.1, 31.1], "ry": 180, "cell": 1},
+            {"size": [0.92, 1.6], "pos": [38.4, 8.1, 31.1], "ry": 180, "cell": 1},
+            {"size": [0.92, 1.6], "pos": [43.6, 8.1, 31.1], "ry": 180, "cell": 1},
+            {"size": [0.92, 1.6], "pos": [41, 11.1, 31.1], "ry": 180, "cell": 1},
+            {"size": [0.92, 1.6], "pos": [43.6, 11.1, 31.1], "ry": 180, "cell": 1}
+          ], "note": "... the same windows once she has looked away: he has turned round in all of them"},
+          {"id": "haunt_windows_tilt", "color": "#ffe8d0", "opacity": 0.62, "falloff": "atlas", "atlas": "tex.window.haunts", "grid": [4, 1], "fogFloor": 0.6, "variant": "night", "quads": [
+            {"size": [0.92, 1.6], "pos": [46.6, 5.1, 31.1], "ry": 180, "cell": 2},
+            {"size": [0.92, 1.6], "pos": [49.4, 5.1, 31.1], "ry": 180, "cell": 2},
+            {"size": [0.92, 1.6], "pos": [46.6, 8.1, 31.1], "ry": 180, "cell": 2},
+            {"size": [0.92, 1.6], "pos": [49.4, 8.1, 31.1], "ry": 180, "cell": 2},
+            {"size": [0.92, 1.6], "pos": [46.6, 11.1, 31.1], "ry": 180, "cell": 2},
+            {"size": [0.92, 1.6], "pos": [49.4, 11.1, 31.1], "ry": 180, "cell": 2},
+            {"size": [0.92, 1.6], "pos": [46.6, 14.1, 31.1], "ry": 180, "cell": 2},
+            {"size": [0.92, 1.6], "pos": [49.4, 14.1, 31.1], "ry": 180, "cell": 2},
+            {"size": [0.92, 1.6], "pos": [46.6, 17.1, 31.1], "ry": 180, "cell": 2},
+            {"size": [0.92, 1.6], "pos": [49.4, 17.1, 31.1], "ry": 180, "cell": 2},
+            {"size": [0.92, 1.6], "pos": [41, 5.1, 31.1], "ry": 180, "cell": 2},
+            {"size": [0.92, 1.6], "pos": [43.6, 5.1, 31.1], "ry": 180, "cell": 2},
+            {"size": [0.92, 1.6], "pos": [38.4, 8.1, 31.1], "ry": 180, "cell": 2},
+            {"size": [0.92, 1.6], "pos": [43.6, 8.1, 31.1], "ry": 180, "cell": 2},
+            {"size": [0.92, 1.6], "pos": [41, 11.1, 31.1], "ry": 180, "cell": 2},
+            {"size": [0.92, 1.6], "pos": [43.6, 11.1, 31.1], "ry": 180, "cell": 2}
+          ], "note": "... and the next time: every head tipped over"},
+          {"id": "haunt_pace", "color": "#ffe8d0", "opacity": 0.7, "falloff": "atlas", "atlas": "tex.window.haunts", "grid": [4, 1], "fogFloor": 0.6, "variant": "night", "quads": [
+            {"size": [0.92, 1.6], "pos": [57.6, 5.95, -11.6], "ry": -90, "cell": 1},
+            {"size": [0.92, 1.6], "pos": [57.6, 5.95, -9.0], "ry": -90, "cell": 1},
+            {"size": [0.92, 1.6], "pos": [57.6, 5.95, -6.4], "ry": -90, "cell": 1},
+            {"size": [0.92, 1.6], "pos": [57.6, 5.1, -3.6], "ry": -90, "cell": 1},
+            {"size": [0.92, 1.6], "pos": [57.6, 5.1, -1.0], "ry": -90, "cell": 1},
+            {"size": [0.92, 1.6], "pos": [57.6, 5.1, 1.6], "ry": -90, "cell": 1},
+            {"size": [0.92, 1.6], "pos": [57.6, 5.95, 4.4], "ry": -90, "cell": 1},
+            {"size": [0.92, 1.6], "pos": [57.6, 5.95, 7.0], "ry": -90, "cell": 1},
+            {"size": [0.92, 1.6], "pos": [57.6, 5.95, 9.6], "ry": -90, "cell": 1}
+          ], "note": "haunt 1_3_pacing_window: one lit window on the far side keeps ahead of her, him in it"},
+          {"id": "haunt_bus", "color": "#ffffff", "opacity": 1.0, "falloff": "atlas", "atlas": "tex.window.haunts", "grid": [4, 1], "fogFloor": 0.4, "variant": "night", "quads": [
+            {"size": [0.62, 1.24], "pos": [33.3, 2.0, 21.75], "ry": 90, "cell": 3},
+            {"size": [0.62, 1.24], "pos": [32.2, 2.0, 23.1], "ry": 90, "cell": 3},
+            {"size": [0.62, 1.24], "pos": [30.7, 2.0, 21.75], "ry": 90, "cell": 3},
+            {"size": [0.62, 1.24], "pos": [29.2, 2.0, 23.1], "ry": 90, "cell": 3},
+            {"size": [0.62, 1.24], "pos": [27.8, 2.0, 21.75], "ry": 90, "cell": 3}
+          ], "note": "haunt 1_3_bus_riders: riders on the burned bus, their screens lit (turned to the eye by the scene)"},
+          {"id": "haunt_car_tail", "color": "#ff2a18", "opacity": 0.9, "falloff": "radial", "variant": "night", "quads": [
+            {"size": [0.62, 0.44], "pos": [47.95, 0.72, 9.2], "ry": 180},
+            {"size": [0.62, 0.44], "pos": [49.15, 0.72, 9.2], "ry": 180},
+            {"size": [3.4, 3.6], "pos": [49.2, 0.03, 7.4], "rx": -90, "c": 0.6}
+          ], "note": "haunt 1_3_parked_car: its tail lights and their red on the wet road"},
+          {"id": "haunt_car_head", "color": "#dfe6f0", "opacity": 0.9, "falloff": "radial", "variant": "night", "quads": [
+            {"size": [0.6, 0.5], "pos": [47.95, 0.72, 13.82]},
+            {"size": [0.6, 0.5], "pos": [49.15, 0.72, 13.82]},
+            {"size": [3.4, 7.0], "pos": [49.2, 0.03, 17.6], "rx": -90, "c": 0.3}
+          ], "note": "... and its headlights, once she is past"}
+        ],
       "tuning": {
+        "followFar": {"value": 11, "unit": "m", "note": "the follower: how far behind her he starts"},
+        "followMin": {"value": 1.25, "unit": "m", "note": "and his closest: right behind her, never touching, never past her"},
+        "followClose": {"value": 38, "unit": "s", "note": "seconds of not looking from the one to the other (curfew/followerLogic.ts followGap)"},
+        "followCallGap": {"value": 6, "unit": "m", "note": "he keeps at least this far while Peter is on the line"},
+        "followGive": {"value": 0.45, "unit": "ratio", "note": "seconds given back per second she watches him (at most followGiveMax a look)"},
+        "followGiveMax": {"value": 4, "unit": "s", "note": "the most one look gives back"},
+        "followStare": {"value": 5, "unit": "s", "note": "watching him this long, the lights stutter and go"},
+        "followDarkStep": {"value": 2.4, "unit": "m", "note": "what he takes in the dark"},
+        "followSpeed": {"value": 3.4, "unit": "mps", "note": "his walk while she does not look"},
+        "followCatchUp": {"value": 5.6, "unit": "mps", "note": "and when he has fallen followLag behind (she runs)"},
+        "followLag": {"value": 16, "unit": "m", "note": "further behind than this he hurries"},
+        "followJoinAfter": {"value": 2.5, "unit": "s", "note": "unwatched this long in the alley's mouth he starts after her (plus his way across the road)"},
+        "followLotClose": {"value": 24, "unit": "s", "note": "from the vacant lot (a walk restored on Cutler): this far into followClose already"},
+        "followQuietAt": {"value": 1.95, "unit": "m", "note": "unwatched and nearer than this his static falls silent"},
+        "followStepVolume": {"value": 0.85, "unit": "ratio", "note": "his footsteps"},
+        "followGateRadius": {"value": 2, "unit": "m", "note": "he never stands within this of mark follow_gate"},
+        "followStoopRadius": {"value": 1.6, "unit": "m", "note": "nor of mark follow_stoop"},
+        "followRim": {"value": 3.8, "unit": "ratio", "note": "the alley's bulb, borrowed as the light at his back (its intensity)"},
+        "followRimRange": {"value": 4.2, "unit": "m", "note": "and its reach"},
+        "hushSeconds": {"value": 2.6, "unit": "s", "note": "haunt 1_3_city_hush: how long the sirens, the rain and her suit stop"},
+        "paceLead": {"value": 13, "unit": "m", "note": "haunt 1_3_pacing_window: the lit window keeps this far ahead of her"},
         "sirenRise": {
           "value": 5.0,
           "unit": "s",

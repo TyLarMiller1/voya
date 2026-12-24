@@ -8,6 +8,62 @@
     "Note": "the still figure under the caged bulb off Harlow, looked at"
   },
   {
+    "Name": "1_3_follower",
+    "Scene": "1_3",
+    "Pool": "",
+    "Flag": "",
+    "Scare": "",
+    "Note": "the same man behind her on the way home: he only moves when she is not looking"
+  },
+  {
+    "Name": "1_3_windows",
+    "Scene": "1_3",
+    "Pool": "1_3_street",
+    "Flag": "",
+    "Scare": "",
+    "Note": "the same man in every lit window at Harlow's foot; he has turned round when she looks again"
+  },
+  {
+    "Name": "1_3_shop_tv",
+    "Scene": "1_3",
+    "Pool": "1_3_street",
+    "Flag": "",
+    "Scare": "",
+    "Note": "a set left on outside the video shop: her own back, live, nearer each time"
+  },
+  {
+    "Name": "1_3_parked_car",
+    "Scene": "1_3",
+    "Pool": "1_3_street",
+    "Flag": "",
+    "Scare": "",
+    "Note": "a parked car's lights come on as she walks up to it; nobody in it"
+  },
+  {
+    "Name": "1_3_city_hush",
+    "Scene": "1_3",
+    "Pool": "1_3_street",
+    "Flag": "",
+    "Scare": "",
+    "Note": "every siren, the rain and her suit stop dead for a breath, then go on"
+  },
+  {
+    "Name": "1_3_pacing_window",
+    "Scene": "1_3",
+    "Pool": "1_3_street",
+    "Flag": "",
+    "Scare": "",
+    "Note": "one lit window across Harlow keeps ahead of her as she walks, the same man in it"
+  },
+  {
+    "Name": "1_3_bus_riders",
+    "Scene": "1_3",
+    "Pool": "1_3_street",
+    "Flag": "",
+    "Scare": "",
+    "Note": "riders with lit screens on the burned-out bus; they go out one by one as she comes"
+  },
+  {
     "Name": "2_1_her_face",
     "Scene": "2_1",
     "Pool": "",

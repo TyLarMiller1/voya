@@ -1950,6 +1950,136 @@
     "Note": "the open site gate at the jersey barriers (sets.json site_gate), under the scaffold bay"
   },
   {
+    "Name": "1_3__haunt_tv",
+    "Scene": "1_3",
+    "Mark": "haunt_tv",
+    "Location": {
+      "X": 2070,
+      "Y": 4505,
+      "Z": 15
+    },
+    "Yaw": 28,
+    "MeshYaw": -62,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "model.apt.tv",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": "the set the closing-down video shop put out on the footway, against its window, turned up the street (haunt 1_3_shop_tv; dead when the haunt is not drawn)"
+  },
+  {
+    "Name": "1_3__haunt_car",
+    "Scene": "1_3",
+    "Mark": "haunt_car",
+    "Location": {
+      "X": -1150,
+      "Y": 4855,
+      "Z": 60
+    },
+    "Yaw": 180,
+    "MeshYaw": 90,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": "the parked car on Harlow whose lights come on by themselves (haunt 1_3_parked_car, glows haunt_car_*)"
+  },
+  {
+    "Name": "1_3__haunt_facade",
+    "Scene": "1_3",
+    "Mark": "haunt_facade",
+    "Location": {
+      "X": -3110,
+      "Y": 4600,
+      "Z": 1110
+    },
+    "Yaw": 180,
+    "MeshYaw": 90,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": "the middle of the facades at Harlow's foot whose windows all show the same man (haunt 1_3_windows)"
+  },
+  {
+    "Name": "1_3__follow_gate",
+    "Scene": "1_3",
+    "Mark": "follow_gate",
+    "Location": {
+      "X": -1160,
+      "Y": 500,
+      "Z": 15
+    },
+    "Yaw": 180,
+    "MeshYaw": 90,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": "the site gate: the follower never stands in it (tuning followGateRadius), so it is never blocked behind her"
+  },
+  {
+    "Name": "1_3__follow_stoop",
+    "Scene": "1_3",
+    "Mark": "follow_stoop",
+    "Location": {
+      "X": 0,
+      "Y": 535,
+      "Z": 15
+    },
+    "Yaw": 180,
+    "MeshYaw": 90,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": "her stoop's steps: he stops at their foot (tuning followStoopRadius)"
+  },
+  {
     "Name": "1_3__stoop_newel_s",
     "Scene": "1_3",
     "Mark": "stoop_newel_s",
