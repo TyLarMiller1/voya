@@ -1334,6 +1334,10 @@ html:not(.pixel-font) #hud {
   /* wide enough that the longest action ("SUIT / DAMPENER") stays on one line: a wrapped row pushed
      BACK / DEFAULTS off the bottom of the card */
   width: calc(var(--u) * 284);
+  margin-top: calc(var(--u) * 4);
+}
+#menu .controls-card .opts .sep {
+  height: 0;
 }
 #menu .controls-card .opts .ol {
   white-space: nowrap;
