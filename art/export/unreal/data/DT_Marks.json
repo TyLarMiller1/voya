@@ -3952,6 +3952,84 @@
     "Note": "the fuse box by the bathroom door (sets.json apartment, SM_Apt_FuseBox SOCKET_Switch): where she resets the breaker"
   },
   {
+    "Name": "1_7__apt_eater_1",
+    "Scene": "1_7",
+    "Mark": "apt_eater_1",
+    "Location": {
+      "X": 50,
+      "Y": 195,
+      "Z": 0
+    },
+    "Yaw": 180,
+    "MeshYaw": 90,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "model.soul_eater",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": "the power out (nightWatch.ts): where it stands when her light first finds it, across the room past the couch's end, clear of the floor lamp from the fuse box"
+  },
+  {
+    "Name": "1_7__apt_eater_2",
+    "Scene": "1_7",
+    "Mark": "apt_eater_2",
+    "Location": {
+      "X": -60,
+      "Y": 125,
+      "Z": 0
+    },
+    "Yaw": 180,
+    "MeshYaw": 90,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "model.soul_eater",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": "nearer, round the couch's end, once she has looked away"
+  },
+  {
+    "Name": "1_7__apt_eater_3",
+    "Scene": "1_7",
+    "Mark": "apt_eater_3",
+    "Location": {
+      "X": -130,
+      "Y": 42,
+      "Z": 0
+    },
+    "Yaw": 180,
+    "MeshYaw": 90,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "model.soul_eater",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": "and nearer: the last place before it comes"
+  },
+  {
     "Name": "1_7__apt_kettle",
     "Scene": "1_7",
     "Mark": "apt_kettle",

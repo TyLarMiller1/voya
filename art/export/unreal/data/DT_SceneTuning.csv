@@ -576,15 +576,25 @@ p2__closetOpenTime,p2,closetOpenTime,1.3,s,over this
 1_7__watchDarkMax,1_7,watchDarkMax,45,s,"the breaker goes home by itself after this, if she never throws it"
 1_7__watchTorchAfter,1_7,watchTorchAfter,1.1,s,in the black before her phone's torch is on
 1_7__watchTorch,1_7,watchTorch,26,ratio,"her phone's torch: the desk lamp's light in her hand (strong, for the picture is at watchDarkLevel)"
-1_7__watchFuseTrip,1_7,watchFuseTrip,0.4,s,the breaker thrown: the lights hold this long and trip again
-1_7__watchFuseWait,1_7,watchFuseWait,2.1,s,from the throw to the thing behind her
-1_7__watchFuseHold,1_7,watchFuseHold,0.7,s,how long it has her
-1_7__watchFuseBlack,1_7,watchFuseBlack,1.3,s,"then nothing at all, before the breaker goes home by itself"
-1_7__watchFuseLunge,1_7,watchFuseLunge,24,cm,how far it comes on over her during the hold
-1_7__watchFuseNear,1_7,watchFuseNear,78,cm,how close behind her it stands
-1_7__watchFuseLight,1_7,watchFuseLight,14,ratio,the light on it
-1_7__watchFuseLevel,1_7,watchFuseLevel,0.6,ratio,the picture's exposure while it has her
-1_7__watchFuseScreen,1_7,watchFuseScreen,2,ratio,its screens
+1_7__watchFuseLit,1_7,watchFuseLit,1.3,s,"the breaker thrown: the lights hold this long, on nobody, and trip again"
+1_7__watchFuseFind,1_7,watchFuseFind,0.75,s,tripped again: this long in the black before her light finds it
+1_7__watchFuseShow,1_7,watchFuseShow,2.3,s,from the trip to her head being hers again (it stands at the far end of the room in her light)
+1_7__watchFuseStep,1_7,watchFuseStep,1.05,s,it is a place nearer (marks apt_eater_*) for every this long she is not looking at it
+1_7__watchFuseStare,1_7,watchFuseStare,7,s,"stared at this long in all, it comes anyway"
+1_7__watchFuseRelief,1_7,watchFuseRelief,2.6,s,"the breaker thrown a second time: the lights hold, the room is empty, she is free: long enough to believe it"
+1_7__watchFuseBlack,1_7,watchFuseBlack,0.7,s,"then the dark, and nothing in it, before it comes"
+1_7__watchFuseCharge,1_7,watchFuseCharge,0.62,s,"its run at her on all fours, from the clearest side of the room into her face"
+1_7__watchFuseFace,1_7,watchFuseFace,0.34,s,its open face held in hers
+1_7__watchFuseOut,1_7,watchFuseOut,2,s,"black again, before the breaker goes home by itself"
+1_7__watchFuseFrom,1_7,watchFuseFrom,360,cm,the furthest it comes from
+1_7__watchFuseNear,1_7,watchFuseNear,42,cm,its mouth from her eye as it lands
+1_7__watchFuseIn,1_7,watchFuseIn,16,cm,and at the last: the picture goes into its teeth
+1_7__watchFuseShake,1_7,watchFuseShake,1.8,cm,its worrying at her while it is there
+1_7__watchFuseTorch,1_7,watchFuseTorch,110,ratio,her phone's torch on it across the room (the picture is at watchDarkLevel)
+1_7__watchFuseLight,1_7,watchFuseLight,15,ratio,her phone's light on it as it comes
+1_7__watchFuseLevel,1_7,watchFuseLevel,0.11,ratio,the picture's exposure as it comes
+1_7__watchFuseFov,1_7,watchFuseFov,48,deg,the lens with its face in hers
+1_7__watchFuseDown,1_7,watchFuseDown,30,deg,"where her look is when the lights come back: down, at the wet tracks that stop at her feet"
 1_7__watchGapGlow,1_7,watchGapGlow,0.5,ratio,its screen's light on the thing in the gap
 1_7__photoAgainAfter,1_7,photoAgainAfter,4,s,"the photo turned back turns again this much later, unseen"
 1_7__feetStay,1_7,feetStay,1.2,s,"the feet stay this long once she is at the door, looking"

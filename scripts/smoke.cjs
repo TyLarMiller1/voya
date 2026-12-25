@@ -11174,10 +11174,25 @@ async function longNightWatch(browser) {
   const dimmed = await until(page, (e) => window.__game.renderer.exposure < e * 0.2, bright, WAIT);
   await shot(page, 'long-night-watch-dark.png');
   await page.keyboard.press('KeyE');
-  const someone = await until(page, () => window.__game.scenes.current.watch.r.fuseFigure.visible === true, null, WAIT);
+  // the lights hold on nobody, die, and her light finds it across the room; nearer when she looks away
+  const lit = await until(page, () => { const w = window.__game.scenes.current.watch; return w.fuse.phase === 'lit' && !w.r.eater.visible; }, null, WAIT);
+  const found = await until(page, () => { const w = window.__game.scenes.current.watch; return w.fuse.phase === 'there' && w.fuse.t > 1.6 && w.r.eater.visible; }, null, WAIT);
+  await shot(page, 'long-night-watch-there.png');
+  const draw2 = await page.evaluate(() => { const i = window.__game.renderer.info; return { calls: i.drawCalls, tris: i.triangles }; });
+  const headBack = await until(page, () => window.__game.input.canLook && !window.__game.input.canMove, null, WAIT);
+  await look(page, -0.75, 0, 1.45, 180, 4);
+  const nearer = await until(page, () => window.__game.scenes.current.watch.fuse.place >= 1, null, WAIT);
+  const again = await until(page, () => window.__game.interaction.target?.id === '1_7_w_fuse', null, WAIT);
+  await page.keyboard.press('KeyE');
+  const gone = await until(page, () => { const w = window.__game.scenes.current.watch; return w.fuse.phase === 'relief' && !w.r.eater.visible && window.__game.input.canMove; }, null, WAIT);
+  // believed: and then it comes, up into her face
+  const came = await until(page, () => { const w = window.__game.scenes.current.watch; return w.fuse.phase === 'charge' && w.fuse.t >= w.r.n.watchFuseCharge; }, null, WAIT);
+  const face = await page.evaluate(() => { const g = window.__game, w = g.scenes.current.watch, h = w.r.eater.model.getObjectByName('head').matrixWorld.elements, e = g.player.camera.matrixWorld.elements; return Math.hypot(h[12] - e[12], h[13] - e[13], h[14] - e[14]); });
   await shot(page, 'long-night-watch-fuse.png');
-  const relit = await until(page, (e) => { const g = window.__game; return !g.scenes.current.watch.r.fuseFigure.visible && !g.flags.get('1_7_dark') && Math.abs(g.renderer.exposure - e) < 0.01 && g.haunts.noticed('1_7_lights'); }, bright, WAIT * 2);
-  check('1.7 the watch: the power goes, she resets the breaker by her phone light, something is right behind her and then is not, and the light comes back', fusePrompt && dimmed && someone && relit, JSON.stringify({ fusePrompt, dimmed, someone, relit }));
+  const relit = await until(page, (e) => { const g = window.__game, w = g.scenes.current.watch; return w.fuse.phase === 'off' && !w.r.eater.visible && !g.flags.get('1_7_dark') && Math.abs(g.renderer.exposure - e) < 0.01 && g.haunts.noticed('1_7_lights') && g.input.canMove && g.input.canLook; }, bright, WAIT * 2);
+  check('1.7 the power cut: by her phone light she resets the breaker, it trips, and something is at the far end of the room; nearer when she looks away', fusePrompt && dimmed && lit && found && headBack && nearer, JSON.stringify({ fusePrompt, dimmed, lit, found, headBack, nearer }));
+  check('1.7 the power cut: reset, the room is empty; then it comes, its face in hers, and the lights come back with her hands and feet', again && gone && came && face < 0.8 && relit, JSON.stringify({ again, gone, came, face, relit }));
+  check('1.7 the power cut is under the draw budget', draw2.calls < 150 && draw2.tris < 50000, JSON.stringify(draw2));
 
   await page.evaluate(() => { const w = window.__game.scenes.current.watch; w.watch.start([]); w.watch.phase = 'relief'; });
   const over = await until(page, () => window.__game.scenes.current.watch.over && window.__game.flags.get('1_7_watched') === true && window.__game.objectives.current === '1_7_rest', null, WAIT * 4);

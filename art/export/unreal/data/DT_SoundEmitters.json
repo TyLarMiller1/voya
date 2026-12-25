@@ -1320,6 +1320,51 @@
     "Note": "the breaker: tripping, thrown, tripping again"
   },
   {
+    "Name": "1_7__watch_eater_click",
+    "Scene": "1_7",
+    "Id": "watch_eater_click",
+    "Sound": "sfx.2_7.click",
+    "Location": {
+      "X": 175,
+      "Y": 175,
+      "Z": 190
+    },
+    "Volume": 1.1,
+    "RefDistanceCm": 160,
+    "Loop": false,
+    "Note": "its throat, standing in the dark (moved to its head)"
+  },
+  {
+    "Name": "1_7__watch_eater_step",
+    "Scene": "1_7",
+    "Id": "watch_eater_step",
+    "Sound": "sfx.2_7.step",
+    "Location": {
+      "X": 175,
+      "Y": 175,
+      "Z": 10
+    },
+    "Volume": 1.2,
+    "RefDistanceCm": 160,
+    "Loop": false,
+    "Note": "its hands and feet on the boards as it comes"
+  },
+  {
+    "Name": "1_7__watch_eater_hit",
+    "Scene": "1_7",
+    "Id": "watch_eater_hit",
+    "Sound": "sfx.p1.fall",
+    "Location": {
+      "X": -150,
+      "Y": -70,
+      "Z": 20
+    },
+    "Volume": 1.2,
+    "RefDistanceCm": 200,
+    "Loop": false,
+    "Note": "she goes down, in the black"
+  },
+  {
     "Name": "1_7__watch_gap_static",
     "Scene": "1_7",
     "Id": "watch_gap_static",

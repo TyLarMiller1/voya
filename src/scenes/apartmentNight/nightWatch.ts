@@ -1,5 +1,3 @@
-import { UNFOLD_STEP_DEG, roomAt } from '../../scares/kinds/unfold';
-import { unfoldHeading } from '../../scares/scareLogic';
 import * as THREE from 'three';
 import type { AudioHandle } from '../../audio/AudioSystem';
 import { KETTLE_CLICK_AT } from '../../audio/nightFoley';
@@ -10,6 +8,9 @@ import { NightDoor } from './nightDoor';
 import { NightHaunts, inView, planNight } from './nightHaunts';
 import type { NightRoom } from './nightHaunts';
 import { SteamPlume } from './steam';
+import { FuseNight } from './fuseLogic';
+import type { DarkEater } from './darkEater';
+import type { Vec3Tuple } from '../../data/schema';
 
 /**
  * 1.7's watch in the room (rules: watchLogic.ts; the door: nightDoor.ts; the haunts:
@@ -23,8 +24,11 @@ import { SteamPlume } from './steam';
  *    dropping dips the lights, and the landing is empty.
  *  - The handle: both locks go at once and something shoves at the door; Interact held at it keeps it
  *    shut (DoorHold). It gives up, and the locks go home by themselves.
- *  - The dark: the power goes (the picture's exposure to `darkLevel`, the beds down), wet steps come
- *    from the door and stop behind her. The lamp lit, someone is standing in its light, for a breath.
+ *  - The dark (fuseLogic.ts has the rules, darkEater.ts its body): the breaker trips, the TV with
+ *    it; her phone's light, wet steps, the fuse box. The lights come on: nobody. They die: her light
+ *    finds a soul eater at the far end of the room, its head tipped over, clicking. It is only there
+ *    in the dark, and nearer every time she looks away: and the breaker is behind her. Thrown, the
+ *    room is empty, and hers again. Then they go once more, and it is already running at her.
  *  - The break brings her look round to the door once (NightRoom `turn`), the only time.
  *  - The relief: her kettle, by itself. It boils. It clicks off. There is a mug poured beside it.
  */
@@ -33,8 +37,10 @@ export interface WatchRoom extends NightRoom {
   /** Ease her look to a point (longNight's look assist: never a lock). */
   turn(x: number, y: number, z: number): void;
   mug: THREE.Object3D;
-  /** Who is behind her at the fuse box: a figure of its own, hidden, its hands up at her shoulders. */
-  fuseFigure: THREE.Object3D;
+  /** What is in the flat with her while the power is out. */
+  eater: DarkEater;
+  /** Where it stands, the furthest first (marks apt_eater_*). */
+  eaterAt: readonly { pos: Vec3Tuple }[];
   /** Her phone up in her hand, its torch on (the power cut), or put away. */
   phone(up: boolean): void;
 }
@@ -42,6 +48,9 @@ export interface WatchRoom extends NightRoom {
 const FLAGS = ['1_7_off_bolt', '1_7_off_latch', '1_7_off_chain', '1_7_door_open', '1_7_can_knock', '1_7_hold_on', '1_7_dark', '1_7_photo_turned', '1_7_tapped', '1_7_watched'] as const;
 const _s = new THREE.Vector3();
 const _f = new THREE.Vector3();
+const _w = new THREE.Vector3();
+/** Her light is on it: this close to the middle of her view (deg). */
+const WATCHED_DEG = 26;
 
 export class WatchStage implements WatchHost {
   readonly locks: DoorLocks;
@@ -66,25 +75,21 @@ export class WatchStage implements WatchHost {
   private selfRun = false;
   private openIn = -1;
   private dipT = -1;
-  /** The heading (from her) it came from. */
-  private hitH = 0;
   private inTheDark: (() => void) | null = null;
   private exposure = 1;
   private dimmed = false;
   // ---- the handle
   private readonly hold: DoorHold;
   private holding = false;
-  // ---- the dark: seconds since the power went (-1: it has not), since the breaker was thrown (it
-  // trips again), since something had her by the shoulders, since the lights came back
+  // ---- the dark: seconds since the power went (-1: it has not), and what is in it
   private darkT = -1;
-  private tripT = -1;
-  private hitT = -1;
-  private litT = -1;
-  private tripped = false;
-  private asking = false;
+  readonly fuse: FuseNight;
   private yaw0 = 0;
   private yaw1 = 0;
   private pitch0 = 0;
+  private pitch1 = 0;
+  /** The next click of its throat (s). */
+  private clickT = 0;
   /** The desk lamp's light, borrowed for her phone's torch while the power is out (four lights). */
   private torch = 0;
   private torchOn = false;
@@ -116,6 +121,10 @@ export class WatchStage implements WatchHost {
     r.dip = (f) => this.dip(f);
     this.locks = new DoorLocks({ worseAfter: n.watchWorseAfter, chainAfter: n.watchChainAfter, selfShutAfter: n.watchSelfShutAfter, shovesNeeded: Math.round(n.watchShoves) });
     this.hold = new DoorHold(n.watchHoldFor);
+    this.fuse = new FuseNight({
+      lit: n.watchFuseLit, show: n.watchFuseShow, stepEvery: n.watchFuseStep, places: r.eaterAt.length, stareMax: n.watchFuseStare, relief: n.watchFuseRelief,
+      black: n.watchFuseBlack, charge: n.watchFuseCharge, face: n.watchFuseFace, out: n.watchFuseOut,
+    });
     this.watch = new NightWatch({
       teachAfter: n.watchTeachAfter, lull: n.watchLull, lullStep: n.watchLullStep, lullMin: n.watchLullMin, stareMax: n.watchStareMax, lureAfter: n.watchLureAfter,
       layMax: n.watchLayMax, findMax: n.watchFindMax, reliefAfter: n.watchReliefAfter, kettle: n.watchKettle, max: n.watchMax,
@@ -238,9 +247,7 @@ export class WatchStage implements WatchHost {
 
   /** 1 while there is power in the flat's sockets (the TV), 0 while the breaker is out. */
   get mains(): number {
-    if (this.darkT < 0) return 1;
-    const n = this.r.n;
-    return (this.tripT >= 0 && this.tripT < n.watchFuseTrip) || this.litT >= n.watchFuseBlack ? 1 : 0;
+    return this.darkT < 0 || this.fuse.power ? 1 : 0;
   }
 
   /** Her phone's torch: the desk lamp's light in her hand. */
@@ -268,11 +275,10 @@ export class WatchStage implements WatchHost {
     cam.getWorldDirection(_f);
     l.position.set(_s.x - _f.z * 0.16 + _f.x * 0.08, _s.y - 0.16, _s.z + _f.x * 0.16 + _f.z * 0.08);
     l.target.position.copy(_s).addScaledVector(_f, 3);
-    if (this.hitT >= 0) {
-      // the phone jerked up in her hand: from low between them, up under its hood
-      const f = this.r.fuseFigure.position;
-      l.position.set(_s.x + (f.x - _s.x) * 0.2, _s.y - 0.5, _s.z + (f.z - _s.z) * 0.2);
-      l.target.position.set(f.x, _s.y + 0.1, f.z);
+    if (this.fuse.phase === 'charge') {
+      // the phone thrown up in front of her: from low, up under its head as it comes
+      l.position.set(_s.x - _f.x * 0.25 - _f.z * 0.12, _s.y - 0.12, _s.z - _f.z * 0.25 + _f.x * 0.12);
+      this.r.eater.face(l.target.position);
     }
     l.target.updateMatrixWorld();
     l.intensity = this.torch;
@@ -292,58 +298,122 @@ export class WatchStage implements WatchHost {
       l.angle = this.lampA;
       this.r.phone(false);
     }
-    this.torchOn = this.tripped = this.asking = false;
+    this.torchOn = false;
     this.torch = 0;
-    this.darkT = this.tripT = this.hitT = this.litT = -1;
+    this.darkT = -1;
+    this.fuse.reset();
     this.power = 1;
-    this.r.fuseFigure.visible = false;
+    if (this.r.eater.visible) this.r.eater.hide();
     ctx.player.fovTarget = null;
+    ctx.hud.setHush('1_7:fuse', false);
     ctx.input.unlock('1_7:fuse');
   }
 
   /** The breaker is thrown (by her, or by itself when she never goes to it). */
-  private throwBreaker(): void {
-    if (this.darkT < 0 || this.tripT >= 0) return;
-    this.tripT = 0;
+  private throwBreaker(byItself = false): void {
+    if (this.darkT < 0) return;
     const ctx = this.r.ctx;
-    ctx.input.lock('1_7:fuse', { move: true, look: true });
+    const played = ctx.scares.played('1_7_fuse');
+    const second = this.fuse.phase === 'there';
+    if (byItself) this.fuse.byItself(played);
+    else if (!this.fuse.throw(played)) return;
     ctx.hud.hideHint();
+    this.r.phone(false);
     this.r.sound('fuse');
+    ctx.audio.setBedCut(1, 0.25);
+    // gone with the dark, before there is light to see it go
+    this.r.eater.hide();
+    if (second || byItself || played) ctx.input.unlock('1_7:fuse');
+    else ctx.input.lock('1_7:fuse', { move: true, look: false });
   }
 
-  /**
-   * scares.json 1_7_fuse (grab, no sting), on its first frame: it is behind her, close enough to
-   * touch, its hands coming down on her shoulders and its screen roaring; she is spun round into it.
-   */
-  fuseHit(): void {
-    const r = this.r;
-    const n = r.n;
-    const p = r.ctx.player;
-    const pos = p.position;
-    // straight behind her, or the nearest heading round from it with room
-    const h = unfoldHeading(p.yaw, (y) => roomAt(r.world, pos.x, pos.y, pos.z, y, n.watchFuseNear), UNFOLD_STEP_DEG);
-    const x = pos.x + Math.sin(h) * n.watchFuseNear;
-    const z = pos.z + Math.cos(h) * n.watchFuseNear;
-    const f = r.fuseFigure;
-    f.position.set(x, 0, z);
-    f.rotation.order = 'YXZ';
-    f.rotation.set(0, Math.atan2(pos.x - x, pos.z - z), 0);
-    this.hitH = h;
-    f.updateMatrixWorld(true);
-    f.visible = true;
-    setFigureGlow(f, 1);
-    this.hitT = 0;
+  /** It trips again: the dark, her light with it. */
+  private trip(): void {
+    const ctx = this.r.ctx;
+    this.r.sound('fuse', { noCaption: true });
+    this.r.sound('power_dip', { noCaption: true });
+    ctx.audio.setBedCut(0, 0.03);
+    ctx.hud.setHush('1_7:fuse', true);
+    ctx.input.lock('1_7:fuse', { move: true, look: true });
+    this.r.phone(false);
+    this.power = this.r.n.watchDarkLevel * 0.4;
+    this.torch = 0;
+    if (!this.torchOn) this.lightTorch();
+  }
+
+  /** Her head to be turned to (x, y, z) from where it is now. */
+  private aimHead(x: number, y: number, z: number): void {
+    const p = this.r.ctx.player;
+    p.camera.getWorldPosition(_s);
     this.yaw0 = p.yaw;
     this.pitch0 = p.pitch;
-    let d = (h - Math.PI - p.yaw) % (Math.PI * 2);
+    let d = (Math.atan2(-(x - _s.x), -(z - _s.z)) - p.yaw) % (Math.PI * 2);
     if (d > Math.PI) d -= Math.PI * 2;
     if (d < -Math.PI) d += Math.PI * 2;
     this.yaw1 = p.yaw + d;
-    this.torch = n.watchFuseLight;
-    if (r.set.lampLight) r.set.lampLight.angle = 0.75;
-    p.fovRate = 18;
-    p.fovTarget = p.camera.fov - 8;
-    r.ctx.audio.bodyFoley('gasp');
+    this.pitch1 = Math.atan2(y - _s.y, Math.max(0.3, Math.hypot(x - _s.x, z - _s.z)));
+  }
+
+  /** Her head on its way there, 0..1. */
+  private turnHead(k: number): void {
+    const p = this.r.ctx.player;
+    const e = k * k * (3 - 2 * k);
+    p.yaw = this.yaw0 + (this.yaw1 - this.yaw0) * e;
+    p.pitch = this.pitch0 + (this.pitch1 - this.pitch0) * e;
+  }
+
+  /** It is at its place, and has been. */
+  private placeEater(): void {
+    const m = this.r.eaterAt[Math.min(this.fuse.place, this.r.eaterAt.length - 1)].pos;
+    const p = this.r.ctx.player.position;
+    this.r.eater.stand(m[0], m[2], p.x, p.z);
+    this.walker.set(m[0], 0.05, m[2]);
+  }
+
+  /**
+   * scares.json 1_7_fuse (grab, no sting), on its first frame: her light comes on and it is on all
+   * fours, coming, down the clearest line there is to her (the nearest to where she looks).
+   */
+  fuseHit(): void {
+    const r = this.r;
+    const p = r.ctx.player;
+    p.camera.getWorldPosition(_s);
+    let best = 0;
+    let bestD = 0;
+    let bestScore = -1;
+    for (let i = 0; i < 24; i++) {
+      const h = p.yaw + ((i * Math.PI) / 12) * (i % 2 ? 1 : -1) * 0.5;
+      const d = Math.min(this.clear(-Math.sin(h), -Math.cos(h)), r.n.watchFuseFrom);
+      const score = d - 0.02 * i;
+      if (score > bestScore) {
+        bestScore = score;
+        best = h;
+        bestD = d;
+      }
+    }
+    const dx = -Math.sin(best);
+    const dz = -Math.cos(best);
+    this.walker.set(_s.x + dx * bestD, 0, _s.z + dz * bestD);
+    r.eater.charge(_s, dx, dz, bestD);
+    // she was turned to it in the black
+    this.aimHead(this.walker.x, 1.0, this.walker.z);
+    this.turnHead(1);
+    this.pitch0 = p.pitch;
+    r.ctx.hud.setCaptionLow(true);
+    p.fovRate = 22;
+    p.fovTarget = p.camera.fov + 7;
+  }
+
+  /** How far a body can come at her along (dx, dz) from her eye's place (m). */
+  private clear(dx: number, dz: number): number {
+    let d = this.r.n.watchFuseFrom + 0.4;
+    _f.set(dx, 0, dz);
+    for (let i = -1; i <= 1; i++) {
+      _w.set(_s.x - dz * 0.26 * i, 0.3, _s.z + dx * 0.26 * i);
+      const hit = this.r.world.raycast(_w, _f, d);
+      if (hit !== null) d = Math.min(d, hit.dist);
+    }
+    return Math.max(0.9, d - 0.4);
   }
 
   private updateDark(dt: number): void {
@@ -351,9 +421,10 @@ export class WatchStage implements WatchHost {
     const r = this.r;
     const n = r.n;
     const ctx = r.ctx;
+    const fuse = this.fuse;
     const was = this.darkT;
     this.darkT += dt;
-    if (this.tripT < 0) {
+    if (fuse.phase === 'off') {
       this.power = Math.max(n.watchDarkLevel, this.power - dt * 6);
       if (was < n.watchTorchAfter && this.darkT >= n.watchTorchAfter) {
         this.lightTorch();
@@ -381,80 +452,107 @@ export class WatchStage implements WatchHost {
           r.sound('prints', { position: this.walker });
         }
       }
-      if (this.darkT > n.watchDarkMax) this.throwBreaker();
+      if (this.darkT > n.watchDarkMax) this.throwBreaker(true);
       this.aimTorch();
       return;
     }
-    this.tripT += dt;
-    if (this.hitT < 0 && this.litT < 0) {
-      if (this.tripT < n.watchFuseTrip) {
-        this.power = Math.min(1, this.power + dt * 9);
-        // the picture comes up; the beam is no brighter for it
-        this.torch = Math.min(this.torch, (n.watchTorch * n.watchDarkLevel) / this.power);
-      }
-      else {
-        // it holds for a breath, and goes again; her torch with it. Nothing at all; then one step
-        this.power = Math.max(n.watchDarkLevel * 0.4, this.power - dt * 14);
-        this.torch = 0;
-        if (!this.tripped) {
-          this.tripped = true;
-          r.sound('fuse', { noCaption: true });
-          r.sound('power_dip', { noCaption: true });
-          ctx.audio.setBedCut(0, 0.04);
-          r.phone(false);
-        }
-        const step = n.watchFuseTrip + (n.watchFuseWait - n.watchFuseTrip) * 0.55;
-        if (this.tripT - dt < step && this.tripT >= step) {
-          const p = ctx.player;
-          this.walker.set(p.position.x + Math.sin(p.yaw) * 0.75, 0.05, p.position.z + Math.cos(p.yaw) * 0.75);
-          r.sound('prints', { position: this.walker });
-        }
-        if (this.tripT >= n.watchFuseWait && !this.asking) {
-          this.asking = true;
-          void ctx.scares.play('1_7_fuse');
-          // played already in this save: only the dark, and the lights
-          if (this.hitT < 0) this.litT = 0;
-        }
-      }
-    } else if (this.hitT >= 0) {
-      this.hitT += dt;
+    const m = r.eater.model.position;
+    const e = fuse.update(dt, fuse.phase === 'there' && this.torch > 0 && inView(r, m.x, 1.5, m.z, WATCHED_DEG));
+    if (e === 'trip') {
+      this.trip();
+      this.placeEater();
+      this.aimHead(m.x, 1.85, m.z);
+      if (r.set.lampLight) r.set.lampLight.angle = 0.62;
+      this.clickT = n.watchFuseFind + 0.1;
+    } else if (e === 'step') {
+      this.placeEater();
+      r.sound('prints', { position: this.walker });
+      this.clickT = Math.min(this.clickT, 0.5);
+    } else if (e === 'again') {
+      this.trip();
+      r.eater.hide();
+    } else if (e === 'charge') void ctx.scares.play('1_7_fuse');
+    else if (e === 'gone') {
+      // black; it was never there
+      r.eater.hide();
+      this.torch = 0;
+      ctx.player.fovTarget = null;
+      r.sound('eater_hit', { noCaption: true });
+      ctx.audio.bodyFoley('gasp');
+      ctx.haunts.notice('1_7_lights');
+    } else if (e === 'home') {
+      // the breaker goes home by itself. What came in left its feet on the boards, up to hers
+      r.sound('fuse');
+      ctx.audio.setBedCut(1, 1.2);
       const p = ctx.player;
-      const k = 1 - Math.pow(1 - Math.min(1, this.hitT / 0.2), 3);
-      p.yaw = this.yaw0 + (this.yaw1 - this.yaw0) * k;
-      p.pitch = this.pitch0 + (0.02 - this.pitch0) * k;
-      this.power = n.watchFuseLevel;
-      // it does not stand there to be looked at: it comes the last of the way, over her, till the dark
-      const f = r.fuseFigure;
-      const go = Math.min(1, this.hitT / n.watchFuseHold);
-      const d = n.watchFuseNear - n.watchFuseLunge * go * go;
-      f.position.x = p.position.x + Math.sin(this.hitH) * d;
-      f.position.z = p.position.z + Math.cos(this.hitH) * d;
-      f.rotation.x = 0.16 * go * go;
-      if (this.hitT >= n.watchFuseHold) {
-        // black; it was never there
-        this.hitT = -1;
-        this.litT = 0;
-        this.torch = 0;
-        this.power = 0;
-        r.fuseFigure.visible = false;
-        p.fovTarget = null;
-        ctx.haunts.notice('1_7_lights');
-      }
-    } else {
-      this.litT += dt;
-      if (this.litT < n.watchFuseBlack) this.power = 0;
-      else {
-        if (this.litT - dt < n.watchFuseBlack) {
-          // the breaker goes home by itself
-          r.sound('fuse');
-          ctx.audio.setBedCut(1, 1.2);
+      this.haunts.tracks(this.walker.x, this.walker.z, p.position.x, p.position.z);
+      ctx.hud.setCaptionLow(false);
+      p.pitch = -THREE.MathUtils.degToRad(n.watchFuseDown);
+    }
+    switch (fuse.phase) {
+      case 'lit':
+      case 'relief':
+        this.power = Math.min(1, this.power + dt * 9);
+        // the picture comes up; her light goes out in it
+        this.torch = Math.max(0, this.torch - n.watchTorch * dt * 8);
+        break;
+      case 'there': {
+        this.power = n.watchDarkLevel;
+        const find = fuse.t - n.watchFuseFind;
+        if (find < 0) {
+          this.power *= 0.4;
+          this.torch = 0;
+        } else {
+          // her light comes on as her head comes round to it
+          // (no brighter on it for being nearer: a hand's light, not a stage's)
+          const near = Math.min(1, Math.hypot(m.x - ctx.player.position.x, m.z - ctx.player.position.z) / n.watchFuseFrom);
+          this.torch = Math.min(n.watchFuseTorch * Math.pow(near, 1.4), this.torch + n.watchFuseTorch * dt * 10);
+          if (fuse.t < n.watchFuseShow) this.turnHead(Math.min(1, find / 0.42));
+          else if (fuse.t - dt < n.watchFuseShow) {
+            ctx.input.unlock('1_7:fuse');
+            ctx.input.lock('1_7:fuse', { move: true, look: false });
+            ctx.hud.hint('watch_again', { again: true });
+          }
         }
-        this.power = Math.min(1, this.power + dt * 5);
+        ctx.player.camera.getWorldPosition(_s);
+        r.eater.updateStand(dt, _s);
+        this.clickT -= dt;
+        if (this.clickT <= 0) {
+          this.clickT = 1.1 + 0.5 * Math.sin(this.darkT * 7);
+          r.eater.jerk();
+          r.sound('eater_click', { position: r.eater.face(_w) });
+        }
+        break;
+      }
+      case 'black':
+        this.power = 0;
+        this.torch = 0;
+        break;
+      case 'charge': {
+        this.power = n.watchFuseLevel;
+        this.torch = n.watchFuseLight;
+        ctx.player.camera.getWorldPosition(_s);
+        const k = r.eater.updateCharge(dt, fuse.t, n.watchFuseCharge, n.watchFuseNear, n.watchFuseIn, n.watchFuseFace, n.watchFuseShake, _s);
+        if (r.eater.falls > 0 && k < 1) r.sound('eater_step', { position: r.eater.model.position, noCaption: true });
+        // she goes back from it
+        const p = ctx.player;
+        p.pitch = this.pitch0 * (1 - k * k);
+        if (k >= 1 && p.fovTarget !== null) p.fovTarget = n.watchFuseFov;
+        break;
+      }
+      case 'out':
+        this.power = 0;
+        break;
+      case 'home':
+        this.power = Math.min(1, this.power + dt * 2.5);
+        this.torch = 0;
         if (this.power >= 1) {
           this.endDark();
           return;
         }
-      }
+        break;
+      default:
+        break;
     }
     this.aimTorch();
   }
@@ -527,7 +625,7 @@ export class WatchStage implements WatchHost {
     const f = ctx.flags;
     const hold = this.hold.on && shut;
     this.flag(f, '1_7_hold_on', hold);
-    this.flag(f, '1_7_dark', this.darkT >= 0 && this.tripT < 0);
+    this.flag(f, '1_7_dark', this.darkT >= 0 && this.fuse.canThrow);
     this.flag(f, '1_7_off_bolt', shut && !hold && !l.on.bolt);
     this.flag(f, '1_7_off_latch', shut && !hold && !l.on.latch);
     this.flag(f, '1_7_off_chain', shut && !l.on.chain);

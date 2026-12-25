@@ -582,10 +582,10 @@
     "BedDb": 0,
     "Pattern": "",
     "Rate": 0,
-    "Sound": "sfx.p1.static_burst",
-    "Volume": 1,
+    "Sound": "sfx.2_7.shriek",
+    "Volume": 1.3,
     "EndOff": false,
-    "Hold": 0.7,
+    "Hold": 0.96,
     "ShudderCm": 0,
     "BehindCm": 0,
     "Delay": 0,
@@ -604,8 +604,8 @@
     "CalmHold": 0,
     "CalmLevel": 0,
     "Turn": 0,
-    "Jolt": 0.5,
-    "Note": "no sting (the four are kept): she throws the breaker, it trips again, one wet step right behind her; hands on her shoulders, spun round into its screen; black, and the lights come back on nobody (nightWatch.ts fuseHit)"
+    "Jolt": 0.14,
+    "Note": "no sting (the four are kept): the power cut's end (fuseLogic.ts). It is only there in the dark: found across the room by her light, nearer each time she looks away, gone when she throws the breaker; the lights hold long enough to believe it, die, and it is on all fours, running at her, up into her face with its head split (nightWatch.ts fuseHit, darkEater.ts); black; the lights come back on nobody, and wet tracks that stop at her feet"
   },
   {
     "Name": "1_7_window_slam",
