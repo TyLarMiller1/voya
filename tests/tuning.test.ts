@@ -762,7 +762,8 @@ describe('1.2 mix (loudness of the placeholders at the scene\'s volumes)', () =>
   it('the room bed at the spawn (hum + radio + street behind the glass) sits in the bed row (S -29..-33)', async () => {
     // spawn (1.85, 1.6, 2.75): the radio 2.8 m away (ref 1.2), the hum 4.6 m (ref 3), the street 2.9 m (ref 3, occluded -6 dB)
     const hum = (await lufs('amb.shop.hum', 0.07)) + atDist(3, 4.6);
-    const radio = (await lufs('amb.shop.radio', 0.5)) + atDist(1.2, 2.8);
+    // the radio is a recording (tools/sfx/sets.py), -20.7 LUFS momentary at its loudest
+    const radio = -20.7 + 20 * Math.log10(0.5 * PLAY) + atDist(1.2, 2.8);
     const street = (await lufs('amb.shop.street', 0.09)) - 6;
     const sum = 10 * Math.log10(10 ** (hum / 10) + 10 ** (radio / 10) + 10 ** (street / 10));
     // a momentary max of loops reads ~0.5-1 LU over their short-term max

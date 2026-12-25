@@ -181,6 +181,10 @@ html:not(.pixel-font) #hud {
   padding-left: calc(var(--u) * 10);
   padding-right: calc(var(--u) * 82);
 }
+/* the letters of a line still to be typed: laid out, unseen */
+#subtitles .untyped {
+  visibility: hidden;
+}
 #subtitles .sub {
   box-sizing: border-box;
   flex: none;

@@ -50,7 +50,7 @@ sfx.p2.door,[The closet door creaks],2,info,False,0
 amb.p2.birds,"[Birds, outside]",3,ambience,True,0
 amb.1_4.kitchen,[Pans sizzle in the kitchen],3,ambience,True,0
 amb.1_4.kids,[The kids chatter and play],3,ambience,True,0
-amb.1_4.tv,[The TV murmurs low],3,ambience,True,0
+amb.1_4.tv,"[A TV audience laughs, low]",3,ambience,True,0
 amb.1_4.wind,[Wind across the yards],3,ambience,True,0
 sfx.1_4.pot,[A pot lid rattles],2,info,True,0
 sfx.1_4.patter,[Small feet patter across the boards],2.5,info,False,0
@@ -65,7 +65,7 @@ sfx.1_4.front_door,[The front door shuts],2,info,False,0
 sfx.1_4.count,[Leah counts under her breath],3,info,False,0
 amb.apt.city,"[Traffic, three floors down]",3,ambience,True,0
 sfx.apt.fridge,[The fridge hums],2.5,ambience,True,0
-amb.apt.tv.bed,[The broadcast drones on],3,ambience,False,0
+amb.apt.tv.bed,[Music plays low on the TV],3,ambience,False,0
 sfx.apt.floor.creak,[A floorboard creaks],1.6,ambience,False,75
 sfx.apt.lock.bolt,[The deadbolt clunks],1.6,info,False,0
 sfx.apt.lock.knob,[The lock rattles. Locked.],1.6,info,False,0
@@ -92,7 +92,7 @@ sfx.apt.kettle.on,[Click. The kettle starts to hiss],1.8,info,False,0
 sfx.apt.kettle.boil,[The kettle boils. Click.],2.2,info,False,0
 sfx.apt.tea.pour,[Tea pours into the mug],2,info,False,0
 amb.apt.suit.standby,[The suit hisses on its charger],2.5,ambience,True,0
-amb.shop.radio,[A radio murmurs a Halcyon broadcast],3,ambience,False,0
+amb.shop.radio,[An old waltz on the radio],3,ambience,False,0
 sfx.shop.bell,[The shop bell jangles],2,info,False,0
 sfx.shop.counter_bell,[Ding],1.5,info,False,0
 sfx.shop.slide,[Plastic scrapes across the counter],2,info,False,0
@@ -131,7 +131,7 @@ amb.apt.night.sirens,"[Sirens, far off]",3,ambience,True,0
 sfx.phone.buzz,[Leah's phone buzzes],2,info,False,0
 amb.street.wind,[Wind in the overhead wires],3,ambience,True,0
 amb.street.traffic,"[Traffic, far off]",3,ambience,True,0
-amb.street.pa,"[A PA announcement echoes, far off]",3.5,ambience,True,0
+amb.street.pa,"[A loudspeaker chimes, far off]",3.5,ambience,True,0
 sfx.bird.chirp,[Birds on the rooftops],2.5,ambience,True,0
 sfx.birds.stop,[The birds stop],3,threat,True,0
 sfx.door.shut,[The street door shuts behind her],2.5,info,False,0

@@ -269,6 +269,7 @@
         {"asset": "model.apt.door_frame", "pos": [1.65, 0, 2.4], "rotY": 180, "collide": false},
         {"asset": "model.apt.door_frame", "pos": [-2, 0, 2.4], "rotY": 180, "collide": false},
         {"asset": "model.apt.bathroom_door", "pos": [-2, 0, 2.47], "rotY": 180},
+        {"asset": "model.apt.fuse_box", "pos": [-0.78, 1.4, 2.4], "rotY": 180, "collide": false},
         {"asset": "model.apt.suit_hook", "pos": [2.55, 0, 2.4], "rotY": 180, "emit": "led"},
         {"asset": "model.peterhome.floor_lamp", "pos": [-0.32, 0, 0.75], "rotY": 200, "emit": "shade", "name": "floor_lamp"},
         {"asset": "model.apt.console_table", "pos": [0.55, 0, 2.27], "rotY": 180},

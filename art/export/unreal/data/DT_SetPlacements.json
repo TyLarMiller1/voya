@@ -3084,6 +3084,46 @@
     "Set": "apartment",
     "SetFrame": "Leah's apartment (1.1, 1.5-1.8, 2.4/2.5), room space: x -3..3, z -2.5..2.5, floor y 0, the window wall north (-Z), the street 8 m below. Morning and night share every row (only the light differs).",
     "Index": 37,
+    "Asset": "model.apt.fuse_box",
+    "Mesh": "SM_Apt_FuseBox",
+    "Location": {
+      "X": -240,
+      "Y": -78,
+      "Z": 140
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": -90,
+      "Roll": 0
+    },
+    "Scale": {
+      "X": 1,
+      "Y": 1,
+      "Z": 1
+    },
+    "Collide": false,
+    "Soft": false,
+    "Surface": "",
+    "EmitSlot": "",
+    "HasWater": false,
+    "WaterExtent": {
+      "X": 0,
+      "Y": 0
+    },
+    "HasMirror": false,
+    "MirrorZCm": 0,
+    "CastShadow": true,
+    "Variant": "",
+    "RowName": "",
+    "Tag": "",
+    "CullCellCm": 0,
+    "Cell": ""
+  },
+  {
+    "Name": "apartment_038",
+    "Set": "apartment",
+    "SetFrame": "Leah's apartment (1.1, 1.5-1.8, 2.4/2.5), room space: x -3..3, z -2.5..2.5, floor y 0, the window wall north (-Z), the street 8 m below. Morning and night share every row (only the light differs).",
+    "Index": 38,
     "Asset": "model.apt.suit_hook",
     "Mesh": "SM_Apt_SuitHook",
     "Location": {
@@ -3123,7 +3163,7 @@
     "Name": "apartment_floor_lamp",
     "Set": "apartment",
     "SetFrame": "Leah's apartment (1.1, 1.5-1.8, 2.4/2.5), room space: x -3..3, z -2.5..2.5, floor y 0, the window wall north (-Z), the street 8 m below. Morning and night share every row (only the light differs).",
-    "Index": 38,
+    "Index": 39,
     "Asset": "model.peterhome.floor_lamp",
     "Mesh": "SM_PH_FloorLamp",
     "Location": {
@@ -3160,10 +3200,10 @@
     "Cell": ""
   },
   {
-    "Name": "apartment_039",
+    "Name": "apartment_040",
     "Set": "apartment",
     "SetFrame": "Leah's apartment (1.1, 1.5-1.8, 2.4/2.5), room space: x -3..3, z -2.5..2.5, floor y 0, the window wall north (-Z), the street 8 m below. Morning and night share every row (only the light differs).",
-    "Index": 39,
+    "Index": 40,
     "Asset": "model.apt.console_table",
     "Mesh": "SM_Apt_ConsoleTable",
     "Location": {
@@ -3200,10 +3240,10 @@
     "Cell": ""
   },
   {
-    "Name": "apartment_040",
+    "Name": "apartment_041",
     "Set": "apartment",
     "SetFrame": "Leah's apartment (1.1, 1.5-1.8, 2.4/2.5), room space: x -3..3, z -2.5..2.5, floor y 0, the window wall north (-Z), the street 8 m below. Morning and night share every row (only the light differs).",
-    "Index": 40,
+    "Index": 41,
     "Asset": "model.apt.mail_pile",
     "Mesh": "SM_Apt_MailPile",
     "Location": {
@@ -3240,10 +3280,10 @@
     "Cell": ""
   },
   {
-    "Name": "apartment_041",
+    "Name": "apartment_042",
     "Set": "apartment",
     "SetFrame": "Leah's apartment (1.1, 1.5-1.8, 2.4/2.5), room space: x -3..3, z -2.5..2.5, floor y 0, the window wall north (-Z), the street 8 m below. Morning and night share every row (only the light differs).",
-    "Index": 41,
+    "Index": 42,
     "Asset": "model.apt.ceiling_light",
     "Mesh": "SM_Apt_CeilingLight",
     "Location": {

@@ -2772,34 +2772,34 @@
         "stoopAssistReach": {"value": 0.5, "unit": "m", "note": "how far south of the railing (past her body's radius) a push north counts as pressing against it"},
         "stoopAssist": {"value": 0.9, "unit": "mps", "note": "pressed against it heading north, she is eased along it to the newel at this speed, clear to turn up the steps (FEEL p4r4 #9: she stuck against its side for 2 min)"},
         "glassHush": {
-          "value": 1.5,
+          "value": 0.5,
           "unit": "s",
-          "note": "then the silence before the figure (her suit dead, the street down doorHushDb, the room still faintly there): long enough to notice the hum has gone and look at the glass (FEEL p4r4 #7: 0.77 s read as a blink)"
+          "note": "then a breath of quiet before he is in the glass"
         },
         "glassHold": {
-          "value": 0.95,
+          "value": 1.25,
           "unit": "s",
-          "note": "how long the figure is in the glass, after the reveal's flinch, before she whips round (Phase 8, owner: 'the jump scare didn't really land': 0.75 s from the play was gone before it registered)"
-        },
-        "glassJolt": {
-          "value": 0.4,
-          "unit": "ratio",
-          "note": "Jump 1's reveal: a jolt of static on the whole picture at this level as the figure shows, falling off over ~0.55 s (REDUCE FLASHING: a third)"
+          "note": "how long he stands in the glass, across the footway behind her, before she whips round"
         },
         "glassPunchFov": {
           "value": 9,
           "unit": "deg",
-          "note": "Jump 1's reveal: her eyes lock on it: the view snaps in by this much (with her gasp), let go as she whips round"
+          "note": "the scare at the door: her eyes lock on it, the view snaps in by this much"
         },
+        "doorTurnSeconds": { "value": 0.5, "unit": "s", "note": "her turn back to the door, and him" },
+        "doorTurnHit": { "value": 0.17, "unit": "s", "note": "into that turn: the hit, as he comes into the edge of her eye" },
+        "doorTurnHold": { "value": 0.85, "unit": "s", "note": "from the hit to black" },
+        "doorTurnGap": { "value": 0.42, "unit": "m", "note": "he stands this far off the glass, his back to it" },
+        "doorTurnNear": { "value": 0.88, "unit": "m", "note": "and she this far off him: she has stepped back from the door to look down the street" },
         "turnSeconds": {
           "value": 0.34,
           "unit": "s",
           "note": "her turn to face the street"
         },
         "emptyHold": {
-          "value": 2.4,
+          "value": 1.9,
           "unit": "s",
-          "note": "the empty street held before she turns back"
+          "note": "the empty street held, the sirens coming back, before she turns to her door again"
         },
         "glassLean": {
           "value": 0.55,
@@ -4066,11 +4066,7 @@
         "apt_tv_cam": { "pos": [1.25, 1.95, 1.95], "note": "where the set sees her from (haunt tv_her)" },
         "apt_chair_1": { "pos": [0.35, 0, 0.55], "yaw": 12, "model": "model.apt.stool", "note": "the stool in the middle of the room (haunt chair)" },
         "apt_chair_2": { "pos": [0.85, 0, 1.2], "yaw": 40, "model": "model.apt.stool", "note": "and nearer the door" },
-        "apt_lamp": { "pos": [-0.32, 1.3, 0.75], "note": "the floor lamp (sets.json apartment floor_lamp): what she feels for when the power goes" },
-        "apt_dark_1": { "pos": [-1.75, 0, 1.35], "note": "where someone may stand as the lamp comes on, wherever she looks (nightWatch.ts relight)" },
-        "apt_dark_2": { "pos": [-0.9, 0, -1.6], "note": "as apt_dark_1: by the window" },
-        "apt_dark_3": { "pos": [1.3, 0, -1.3], "note": "as apt_dark_1: before the kitchenette" },
-        "apt_dark_4": { "pos": [1.75, 0, 1.3], "note": "as apt_dark_1: by the door" },
+        "apt_fuse_box": { "pos": [-0.78, 1.685, 2.33], "yaw": 180, "note": "the fuse box by the bathroom door (sets.json apartment, SM_Apt_FuseBox SOCKET_Switch): where she resets the breaker" },
         "apt_kettle": { "pos": [2.85, 1.0, -0.9], "note": "the kettle on the worktop (as 1.5)" },
         "apt_kettle_led": { "pos": [2.769, 0.935, -0.9], "yaw": -90, "note": "its power light" },
         "apt_mug": { "pos": [2.58, 0.9, -0.92], "yaw": 160, "model": "model.apt.tea_mug", "note": "the mug she did not pour" },
@@ -4169,7 +4165,7 @@
         "watch_door_creak": { "sound": "sfx.1_7.door.creak", "pos": [1.4, 1.2, 2.4], "volume": 0.9, "refDistance": 1.4, "note": "the door coming open" },
         "watch_door_held": { "sound": "sfx.1_7.door.held", "pos": [1.65, 1.25, 2.52], "volume": 1, "refDistance": 1.4, "note": "she pushes; it pushes back" },
         "watch_door_shut": { "sound": "sfx.1_7.door.shut", "pos": [1.65, 1.25, 2.52], "volume": 1, "refDistance": 1.4, "note": "the door shut" },
-        "watch_lamp_static": { "sound": "sfx.static.suit", "pos": [-1.75, 1.3, 1.35], "volume": 0.4, "refDistance": 1.2, "loop": true, "note": "its screen, in the lamp's light (moved to where it stands)" },
+        "watch_fuse": { "sound": "sfx.fuse.switch", "pos": [-0.78, 1.685, 2.33], "volume": 1.4, "refDistance": 1.6, "note": "the breaker: tripping, thrown, tripping again" },
         "watch_gap_static": { "sound": "sfx.1_7.gap", "pos": [1.6, 1.3, 2.75], "volume": 0.3, "refDistance": 1.2, "loop": true, "note": "its screen, in the gap" },
         "watch_knock_own": { "sound": "sfx.1_7.knock.own", "pos": [1.8, 1.2, 2.4], "volume": 0.8, "refDistance": 1, "note": "her own knuckles" },
         "watch_knock_back": { "sound": "sfx.1_7.knock.back", "pos": [1.65, 1.25, 2.52], "volume": 1.3, "refDistance": 1.5, "note": "the answer from the landing" },
@@ -4388,7 +4384,7 @@
         { "id": "1_7_w_knock", "at": "apt_peephole", "offset": [0.12, -0.3, -0.03], "radius": 0.16, "prompt": "Knock", "if": { "flag": "1_7_can_knock" }, "actions": [{ "do": "emit", "event": "1_7.watch", "payload": { "what": "knock" }} ]},
         { "id": "1_7_w_peep", "at": "apt_peephole", "offset": [0, 0, 0], "radius": 0.12, "prompt": "Look through the peephole", "if": { "flag": "1_7_tapped" }, "actions": [{ "do": "emit", "event": "1_7.watch", "payload": { "what": "peep" }} ]},
         { "id": "1_7_w_hold", "at": "apt_lock_lower", "offset": [0.15, 0.05, -0.08], "radius": 0.3, "prompt": "Hold it shut", "if": { "flag": "1_7_hold_on" }, "actions": [{ "do": "emit", "event": "1_7.watch", "payload": { "what": "hold" } }] },
-        { "id": "1_7_w_lamp", "at": "apt_lamp", "radius": 0.3, "prompt": "Try the lamp", "if": { "flag": "1_7_dark" }, "actions": [{ "do": "emit", "event": "1_7.watch", "payload": { "what": "lamp" } }] },
+        { "id": "1_7_w_fuse", "at": "apt_fuse_box", "radius": 0.2, "prompt": "Reset the breaker", "if": { "flag": "1_7_dark" }, "actions": [{ "do": "emit", "event": "1_7.watch", "payload": { "what": "fuse" } }] },
         { "id": "1_7_w_photo", "at": "apt_photo", "offset": [0, -0.15, 0], "radius": 0.14, "prompt": "Turn it round", "arms": "A_LeahArms_TouchFrame", "if": { "flag": "1_7_photo_turned" }, "actions": [{ "do": "emit", "event": "1_7.watch", "payload": { "what": "photo" }} ]},
         {
           "id": "1_7_photo",
@@ -4596,8 +4592,18 @@
         "watchHoldQuiet": { "value": 1.6, "unit": "s", "note": "it stops; then the locks go home by themselves" },
         "watchDarkLevel": { "value": 0.075, "unit": "ratio", "note": "the picture's exposure with the power out: shapes, no more" },
         "watchDarkSteps": { "value": 2.2, "unit": "s", "note": "from the power going to the first wet step" },
-        "watchDarkMax": { "value": 28, "unit": "s", "note": "the power comes back by itself after this" },
-        "watchLitFor": { "value": 1.1, "unit": "s", "note": "how long someone stands in the lamp's light" },
+        "watchDarkMax": { "value": 45, "unit": "s", "note": "the breaker goes home by itself after this, if she never throws it" },
+        "watchTorchAfter": { "value": 1.1, "unit": "s", "note": "in the black before her phone's torch is on" },
+        "watchTorch": { "value": 26, "unit": "ratio", "note": "her phone's torch: the desk lamp's light in her hand (strong, for the picture is at watchDarkLevel)" },
+        "watchFuseTrip": { "value": 0.4, "unit": "s", "note": "the breaker thrown: the lights hold this long and trip again" },
+        "watchFuseWait": { "value": 2.1, "unit": "s", "note": "from the throw to the thing behind her" },
+        "watchFuseHold": { "value": 0.7, "unit": "s", "note": "how long it has her" },
+        "watchFuseBlack": { "value": 1.3, "unit": "s", "note": "then nothing at all, before the breaker goes home by itself" },
+        "watchFuseLunge": { "value": 0.24, "unit": "m", "note": "how far it comes on over her during the hold" },
+        "watchFuseNear": { "value": 0.78, "unit": "m", "note": "how close behind her it stands" },
+        "watchFuseLight": { "value": 14, "unit": "ratio", "note": "the light on it" },
+        "watchFuseLevel": { "value": 0.6, "unit": "ratio", "note": "the picture's exposure while it has her" },
+        "watchFuseScreen": { "value": 2, "unit": "ratio", "note": "its screens" },
         "watchGapGlow": { "value": 0.5, "unit": "ratio", "note": "its screen's light on the thing in the gap" },
         "photoAgainAfter": { "value": 4, "unit": "s", "note": "the photo turned back turns again this much later, unseen" },
         "feetStay": { "value": 1.2, "unit": "s", "note": "the feet stay this long once she is at the door, looking" },
@@ -8234,7 +8240,7 @@
           "note": "within this of the phone the objective is to pick it up"
         },
         "silenceBeat": {
-          "value": 2.0,
+          "value": 1.0,
           "unit": "s",
           "note": "total silence after the suits die: one beat, two"
         },
@@ -8293,24 +8299,24 @@
         "hauntRange": {"value": 9, "unit": "m", "note": "how near she must be for a haunt to count as noticed"},
         "storeWest": {"value": 10.8, "unit": "m", "note": "haunt 2_6_store: the x it keeps between"},
         "storeEast": {"value": 25.2, "unit": "m"},
-        "pickupLook": {"value": 1.0, "unit": "s", "note": "the phone picked up: her look to the rows before they die"},
+        "pickupLook": {"value": 0.7, "unit": "s", "note": "the phone picked up: her look to the rows before they die"},
         "pickupLookRate": {"value": 5, "unit": "hz"},
-        "silenceSeen": {"value": 0.7, "unit": "s", "note": "the dead rows, before the phone comes up"},
+        "silenceSeen": {"value": 0.55, "unit": "s", "note": "the dead rows, before the phone comes up"},
         "eaterFaceUp": {"value": 0.12, "unit": "m", "note": "the middle of its face over its head bone"},
         "eaterStoop": {"value": 62, "unit": "deg", "note": "how far it bends down over her"},
-        "eaterStoopFrom": {"value": 0.55, "unit": "s"},
-        "eaterStoopTo": {"value": 1.2, "unit": "s"},
+        "eaterStoopFrom": {"value": 0.0, "unit": "s"},
+        "eaterStoopTo": {"value": 0.24, "unit": "s"},
         "eaterHeadBack": {"value": 1.9, "unit": "ratio", "note": "the share of that its head is held back up, to look at her"},
-        "eaterSplitAt": {"value": 1.25, "unit": "s", "note": "its seam splits"},
+        "eaterSplitAt": {"value": 0.34, "unit": "s", "note": "its seam splits"},
         "eaterSplitFrom": {"value": 0.1, "unit": "s", "note": "from this far into A_SoulEater_Shriek"},
         "eaterLight": {"value": 6, "unit": "ratio", "note": "the light on its face"},
         "eaterScale": { "value": 1.25, "unit": "ratio", "note": "its size: it stands over her" },
         "eaterReach": { "value": 0.08, "unit": "m", "note": "how far it comes at her as its face splits" },
         "eaterThroughTip": { "value": 25, "unit": "deg", "note": "its head tipping down over her as it comes, so the lower petal clears the teeth" },
         "eaterThrough": { "value": 0.16, "unit": "m", "note": "then, its hands hauling on the bars, how much further its open face comes: out through the frame" },
-        "eaterThroughFor": { "value": 0.75, "unit": "s", "note": "over this long, from 0.2 s after the split" },
+        "eaterThroughFor": { "value": 0.4, "unit": "s", "note": "over this long, from 0.2 s after the split" },
         "eaterGripAt": { "value": 0.85, "unit": "m", "note": "how far from her eye its hands take hold of the frame" },
-        "eaterLightRise": { "value": 0.14, "unit": "ratio", "note": "the share of that light on it while it stands over her, before its face splits" },
+        "eaterLightRise": { "value": 0.8, "unit": "ratio", "note": "the share of that light on it while it stands over her, before its face splits" },
         "eaterFov": {"value": 46, "unit": "deg", "note": "the picture closing on it as it splits"},
         "eaterTeeth": {"value": 260, "unit": "deg", "note": "its rings of teeth turn, degrees a second"}
       }

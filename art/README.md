@@ -30,6 +30,7 @@ edit a `.blend` by hand, the script no longer reproduces it: port the change bac
 | `SM_Depot_*`, `SM_PeterNote`, `SM_Manifests` (`model.depot.*`; Depot 9, 2.6: the hall shell, the charging rails, scanner gates, cover, lockers, the office) | `props/build_depot_kit.py` | `public/assets/models/props/depot/SM_*.glb` | `export/unreal/props/depot/SM_*.fbx` | `textures/T_DepotKit_D.png`, `T_DepotProps_D.png`, `T_DepotCutout_D.png` |
 | `SM_Shop*`, `SM_BenchLamp`... (`model.prop.shop_*` etc., Okoye's Repair) | `props/build_okoye_shop.py` | `public/assets/models/props/SM_*.glb` | `export/unreal/props/SM_*.fbx` | `textures/T_OkoyeShop_D.png` |
 | `SM_Oscilloscope`, `SM_ScopeKnob` (`model.prop.oscilloscope`, `model.prop.scope_knob`; the 1.2 bench scope) | `props/build_scope.py` | `public/assets/models/props/SM_*.glb` | `export/unreal/props/SM_*.fbx` | `textures/T_Oscilloscope_D.png` |
+| `SM_Apt_FuseBox` (`model.apt.fuse_box`; the breaker of 1.7's watch) | `props/build_fuse_box.py` | `public/assets/models/props/SM_*.glb` | `export/unreal/props/SM_*.fbx` | `textures/T_AptFuseBox_D.png` |
 | `SM_Apt_Phone`, `SM_Apt_TeaMug` (`model.apt.phone`, `model.apt.tea_mug`; the night routine's props, 1.5-1.7) | `props/build_night_props.py` | `public/assets/models/props/SM_*.glb` | `export/unreal/props/SM_*.fbx` | `textures/T_AptNightProps_D.png` |
 
 ## Rebuilding
@@ -238,6 +239,7 @@ without touching the silhouette first:
 <blender python> art/build_citizens.py             # SK_Citizen_A/B/C  A_Citizen_Idle, A_Citizen_Walk; SK_HalcyonRep  A_HalcyonRep_Idle, A_HalcyonRep_SitStep
 <blender python> art/props/build_cast_props.py     # SM_PortableTV (emit_screen, SOCKET_Light, SOCKET_Grip, UCX)
 <blender python> art/props/build_hung_suit.py      # SM_Apt_HungSuit (Leah's suit on its hook: emit_screen, SOCKET_Light)
+<blender python> art/props/build_fuse_box.py       # SM_Apt_FuseBox
 <blender python> art/props/build_night_props.py    # SM_Apt_Phone (emit_screen, SOCKET_Speaker), SM_Apt_TeaMug (emit_tea, SOCKET_Steam)
 ```
 

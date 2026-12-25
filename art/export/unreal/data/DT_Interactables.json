@@ -1197,24 +1197,24 @@
     "ActionCount": 1
   },
   {
-    "Name": "1_7__1_7_w_lamp",
+    "Name": "1_7__1_7_w_fuse",
     "Scene": "1_7",
-    "Id": "1_7_w_lamp",
-    "Mark": "apt_lamp",
+    "Id": "1_7_w_fuse",
+    "Mark": "apt_fuse_box",
     "Location": {
-      "X": -75,
-      "Y": -32,
-      "Z": 130
+      "X": -233,
+      "Y": -78,
+      "Z": 168.5
     },
-    "RadiusCm": 30,
+    "RadiusCm": 20,
     "HeightCm": 0,
-    "Prompt": "Try the lamp",
+    "Prompt": "Reset the breaker",
     "Examine": "",
     "Sound": "",
     "Arms": "",
     "Condition": "{\"flag\":\"1_7_dark\"}",
-    "Actions": "[{\"do\":\"emit\",\"event\":\"1_7.watch\",\"payload\":{\"what\":\"lamp\"}}]",
-    "ConditionRow": "1_7__1_7_w_lamp__Condition__0",
+    "Actions": "[{\"do\":\"emit\",\"event\":\"1_7.watch\",\"payload\":{\"what\":\"fuse\"}}]",
+    "ConditionRow": "1_7__1_7_w_fuse__Condition__0",
     "ActionCount": 1
   },
   {

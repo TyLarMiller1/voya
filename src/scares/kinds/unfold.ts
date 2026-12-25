@@ -18,14 +18,14 @@ const UNFOLD_RAY_Y = [0.4, 1.3] as const;
 const UNFOLD_BODY = 0.4;
 const UNFOLD_BODY_Y = 1.0;
 /** Steps (degrees) round from straight behind when that is blocked. */
-const UNFOLD_STEP_DEG = 30;
+export const UNFOLD_STEP_DEG = 30;
 
 /**
  * True when a figure `behind` m from her feet on `heading` has room: nothing solid within
  * `behind` + UNFOLD_ROOM along that line at knee and chest height, nothing within UNFOLD_BODY
  * of its chest all round, and a floor under its feet within a step of hers (no wall, no drop).
  */
-function roomAt(world: CollisionWorld, x: number, y: number, z: number, heading: number, behind: number): boolean {
+export function roomAt(world: CollisionWorld, x: number, y: number, z: number, heading: number, behind: number): boolean {
   _d.set(Math.sin(heading), 0, Math.cos(heading));
   for (let i = 0; i < UNFOLD_RAY_Y.length; i++) {
     _o.set(x, y + UNFOLD_RAY_Y[i], z);

@@ -111,7 +111,7 @@ export abstract class NightApartmentScene extends BaseScene {
     'model.apt.phone', 'model.apt.tea_mug', 'model.arms.leah_home', 'model.leah.home',
     'amb.apt.room', 'amb.apt.city', 'sfx.apt.fridge', 'amb.apt.tv.hum', 'amb.apt.tv.bed', 'amb.apt.suit.standby',
     'sfx.apt.lock.bolt', 'sfx.apt.lock.knob', 'sfx.apt.lock.chain', 'sfx.apt.kettle.on', 'sfx.apt.kettle.boil', 'sfx.apt.tea.pour',
-    'sfx.phone.ring', 'sfx.phone.ringback', 'sfx.phone.pickup', 'amb.phone.line', 'amb.line.steps', 'sfx.voice.murmur',
+    'sfx.phone.ring', 'sfx.phone.ringback', 'sfx.phone.pickup', 'amb.phone.line', 'amb.line.steps', 
     'sfx.footstep.wood', 'sfx.footstep.concrete', 'sfx.brush.fabric', 'sfx.cine.tone', 'amb.cine.bed',
   ];
 

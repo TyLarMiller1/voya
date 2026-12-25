@@ -35,7 +35,7 @@
     "1_7_chair": { "scene": "1_7", "pool": "1_7_night", "note": "the stool in the middle of the room" },
     "1_7_corner": { "scene": "1_7", "pool": "1_7_night", "note": "somebody in the corner, face to the wall" },
     "1_7_knock_back": { "scene": "1_7", "note": "she knocks on her own door from inside, and it is answered, once more than she knocked" },
-    "1_7_lights": { "scene": "1_7", "note": "the power out, wet steps in the dark; the lamp comes on and someone is standing in its light" },
+    "1_7_lights": { "scene": "1_7", "note": "the power out, wet steps in the dark; at the fuse box someone has her by the shoulders" },
     "1_7_kettle": { "scene": "1_7", "note": "the kettle comes on by itself, and is only a kettle; the mug beside it is poured" }
   }
 }

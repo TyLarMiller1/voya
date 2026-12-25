@@ -43,6 +43,12 @@ export interface SettingsData {
   /** Fold the mix to mono (one ear, or one speaker). AudioSystem applies it (setMono). */
   monoAudio: boolean;
   /**
+   * VOICE ACTING: spoken lines play their recordings. Off (default, the owner's direction): the
+   * words type on with a soft click and the player reads them, aloud if they like. DialogueSystem
+   * reads it line by line.
+   */
+  voices: boolean;
+  /**
    * The objective line stays on screen, top-right, during play (default). Off: it shows a few
    * seconds when it changes, then steps out. The Objective key (Tab) switches this. ObjectiveSystem
    * and Hud apply it (setObjectivePinned); cutscenes and framed shots hide the line either way.
@@ -247,6 +253,7 @@ export const DEFAULT_SETTINGS: SettingsData = {
   padGlyphs: 'auto',
   subtitleBackground: 0.75,
   monoAudio: false,
+  voices: false,
   objectiveShown: true,
   graphics: 'auto',
 };

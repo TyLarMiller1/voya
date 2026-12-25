@@ -54,6 +54,7 @@
       "reduceFlashing": "REDUCE FLASHING",
       "objectiveShown": "OBJECTIVE ON SCREEN",
       "subtitles": "SUBTITLES",
+      "voices": "VOICE ACTING",
       "subtitleSize": "SUBTITLE SIZE",
       "subtitleBackground": "SUBTITLE BACKING",
       "ps1Strength": "FILM EFFECT",
@@ -368,7 +369,7 @@
     },
     "watch_locks": { "text": "The locks are undoing themselves. Do them up again.", "seconds": 6, "essential": true },
     "watch_hold": { "keys": [{ "actions": ["interact"], "label": "HOLD", "pad": "{button}" }], "text": "Something is at the door. Hold it shut.", "seconds": 6, "essential": true },
-    "watch_dark": { "text": "The power is out. Find the lamp.", "seconds": 6, "essential": true },
+    "watch_dark": { "text": "The breaker tripped. Reset it at the fuse box.", "seconds": 6, "essential": true },
     "dawn_window": { "text": "Go to the window. Look out.", "seconds": 6 },
     "phone_redial": {
       "keys": [

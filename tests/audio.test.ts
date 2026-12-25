@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { EventBus } from '../src/core/EventBus';
 import type { GameEvents } from '../src/core/events';
 import type { GameContext } from '../src/core/Game';
-import { CINE_BED_SEC, CINE_DRONE_ATTACK, CINE_TONE_CREST, maxWindowRms, MURMUR_SEC, RING_BURST, SCARE_HOLD, SCARE_SEC, SUIT_STATIC_SEC, synthBodyThump, synthFootstep, synthNamed, synthReverbIR, SYNTH_LEVELS } from '../src/audio/placeholderAudio';
+import { CINE_BED_SEC, CINE_DRONE_ATTACK, CINE_TONE_CREST, maxWindowRms, RING_BURST, SCARE_HOLD, SCARE_SEC, SUIT_STATIC_SEC, synthBodyThump, synthFootstep, synthNamed, synthReverbIR, SYNTH_LEVELS } from '../src/audio/placeholderAudio';
 
 /**
  * AudioSystem against a minimal fake WebAudio graph (node has no AudioContext):
@@ -1004,24 +1004,13 @@ describe('named placeholder sounds (round 8)', { timeout: SYNTH_RENDER_TIMEOUT }
     expect(bandShare(x, 1000, 8000)).toBeGreaterThan(-3);
   });
 
-  it('murmur (FEEL r3 #3): a soft, band-limited, syllabic stand-in voice; seamless; loudest 0.5 s at -24 dBFS', () => {
-    const x = synthNamed('murmur', sr)!;
-    expect(x.length / sr).toBeCloseTo(MURMUR_SEC, 3);
-    expect(db(maxWindowRms(x, sr, 0.5))).toBeCloseTo(db(SYNTH_LEVELS.murmurRms500), 1);
-    expect(seamless(x)).toBe(true);
-    // syllables and pauses: the 25 ms level swings by 6 dB and more several times a second
-    let swings = 0;
-    let prev = NaN;
-    for (let t = 0; t + 0.025 < MURMUR_SEC; t += 0.025) {
-      const v = db(rmsOf(x, Math.floor(t * sr), Math.floor((t + 0.025) * sr)) + 1e-4);
-      if (!Number.isNaN(prev) && Math.abs(v - prev) > 6) swings++;
-      prev = v;
-    }
-    expect(swings / MURMUR_SEC).toBeGreaterThan(2);
-    // speech band: almost nothing under 120 Hz or over 4 kHz
-    const from = Math.floor(sr * 0.2);
-    expect(bandShare(x, 0, 120, from, 9600)).toBeLessThan(-25);
-    expect(bandShare(x, 4000, 24000, from, 9600)).toBeLessThan(-25);
+  it('uiType: one small dull tap a few hundredths long, soft enough to run under a line being read', () => {
+    const x = synthNamed('uiType', sr)!;
+    expect(x.length / sr).toBeLessThan(0.05);
+    expect(db(peak(x))).toBeCloseTo(-20, 1);
+    const pad = new Float32Array(sr / 2);
+    pad.set(x);
+    expect(bandShare(pad, 200, 4000)).toBeGreaterThan(-1.5);
   });
 
   it('ring-back (FEEL r3 #4): a quiet 400 + 450 Hz dual tone, one RING_BURST with soft edges', () => {

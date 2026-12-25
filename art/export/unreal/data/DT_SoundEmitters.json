@@ -1305,19 +1305,19 @@
     "Note": "the door shut"
   },
   {
-    "Name": "1_7__watch_lamp_static",
+    "Name": "1_7__watch_fuse",
     "Scene": "1_7",
-    "Id": "watch_lamp_static",
-    "Sound": "sfx.static.suit",
+    "Id": "watch_fuse",
+    "Sound": "sfx.fuse.switch",
     "Location": {
-      "X": -135,
-      "Y": -175,
-      "Z": 130
+      "X": -233,
+      "Y": -78,
+      "Z": 168.5
     },
-    "Volume": 0.4,
-    "RefDistanceCm": 120,
-    "Loop": true,
-    "Note": "its screen, in the lamp's light (moved to where it stands)"
+    "Volume": 1.4,
+    "RefDistanceCm": 160,
+    "Loop": false,
+    "Note": "the breaker: tripping, thrown, tripping again"
   },
   {
     "Name": "1_7__watch_gap_static",

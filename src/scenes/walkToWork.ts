@@ -488,7 +488,7 @@ export default class WalkToWork extends BaseScene {
     ...this.setAssets('main_street', 'main_street_life'),
     'model.figure', 'model.leah', ...this.citizenModels(),
     'amb.street.wind', 'amb.street.wires', 'amb.street.traffic', 'amb.street.pa', 'sfx.bird.chirp', 'sfx.door.shut', 'sfx.shop.latch', 'sfx.cine.tone',
-    'sfx.static.citizen', 'sfx.static.suit', 'sfx.footstep.concrete', 'sfx.footstep.water', 'sfx.voice.murmur',
+    'sfx.static.citizen', 'sfx.static.suit', 'sfx.footstep.concrete', 'sfx.footstep.water', 
   ];
 
   private batches: Batch[] = [];

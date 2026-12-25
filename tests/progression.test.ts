@@ -64,7 +64,7 @@ const talkCut: CutsceneDef = {
 const eye = new THREE.Vector3(0, 1.6, 0);
 const badge: InteractableDef = { id: 'badge', pos: [0, 1.6, -1.2], radius: 0.1, prompt: 'Examine', examine: 'look_badge', actions: [{ do: 'cutscene', id: 'badge_cut' }] };
 
-function setup() {
+function setup(recorded = false) {
   const events = new EventBus<GameEvents>();
   const locks = new InputLocks();
   const ducks = new Set<string>();
@@ -92,6 +92,7 @@ function setup() {
     hud: {
       showSubtitle: () => () => {},
       showCaption: () => () => {},
+      finishTyping: () => true,
       setPrompt: (t: string | null) => prompts.push(t),
       showCard: vi.fn(),
       hideCard: vi.fn(),
@@ -101,9 +102,9 @@ function setup() {
       hidePhone: vi.fn(),
       setPhoneHeld: vi.fn(),
     },
-    assets: { manifest: { assets: {} }, has: () => false, load: () => Promise.resolve(), getAudio: () => null, isPlaceholder: () => true },
+    assets: { manifest: { assets: {} }, has: () => recorded, load: () => Promise.resolve(), getAudio: () => (recorded ? {} : null), isPlaceholder: () => !recorded },
     audio: {
-      play: () => ({ stop: vi.fn(), setVolume: vi.fn(), duration: 0 }),
+      play: () => ({ stop: vi.fn(), setVolume: vi.fn(), duration: recorded ? 0.75 : 0 }),
       duck: (owner: string, on: boolean) => (on ? ducks.add(owner) : ducks.delete(owner)),
     },
     renderer: { internalSize: { w: 320, h: 240 }, desaturate: 0, vignette: 1, setStatic: vi.fn(), staticShare: () => 0 },
@@ -223,15 +224,18 @@ describe('progression lines', () => {
     await expect(mem).resolves.toBe(true);
   });
 
-  it("a cutscene's lines hold the speech duck through a short gap, and let it go at a long one or when play resumes", () => {
-    const { cs, ctx, run, ducks } = setup();
+  it("a cutscene's lines hold the speech duck through a short gap, and let it go at a long one or when play resumes", async () => {
+    const { cs, ctx, run, ducks } = setup(true);
     void cs.play('talk_cut');
-    run(0.6);
+    run(0.55);
+    await new Promise((r) => setTimeout(r, 0));
+    run(0.05);
     expect(ducks.size).toBeGreaterThan(0);
     // line 1 ends at 1.5, line 2 starts at 2.4: the duck never lets go between them
     let released = false;
     for (let t = 0; t < 2.2; t += 1 / 60) {
       run(1 / 60);
+      await Promise.resolve();
       if (!ducks.size) released = true;
     }
     expect(released).toBe(false);
@@ -245,10 +249,12 @@ describe('progression lines', () => {
     expect(ctx.state).toBe('cutscene');
   });
 
-  it('the gap duck is released at once when the cutscene hands back to play, or the dialogue is stopped', () => {
-    const { d, cs, ctx, run, ducks } = setup();
+  it('the gap duck is released at once when the cutscene hands back to play, or the dialogue is stopped', async () => {
+    const { d, cs, ctx, run, ducks } = setup(true);
     void cs.play('talk_cut');
-    run(1.6); // line 1 just over: gap held
+    run(0.55);
+    await new Promise((r) => setTimeout(r, 0));
+    run(1.05); // line 1 just over: gap held
     expect([...ducks]).toEqual(['dialogue:main:gap']);
     d.stop();
     expect(ducks.size).toBe(0);

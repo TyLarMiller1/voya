@@ -3059,25 +3059,17 @@
     "Name": "1_3__glassHush",
     "Scene": "1_3",
     "Key": "glassHush",
-    "Value": 1.5,
+    "Value": 0.5,
     "Unit": "s",
-    "Note": "then the silence before the figure (her suit dead, the street down doorHushDb, the room still faintly there): long enough to notice the hum has gone and look at the glass (FEEL p4r4 #7: 0.77 s read as a blink)"
+    "Note": "then a breath of quiet before he is in the glass"
   },
   {
     "Name": "1_3__glassHold",
     "Scene": "1_3",
     "Key": "glassHold",
-    "Value": 0.95,
+    "Value": 1.25,
     "Unit": "s",
-    "Note": "how long the figure is in the glass, after the reveal's flinch, before she whips round (Phase 8, owner: 'the jump scare didn't really land': 0.75 s from the play was gone before it registered)"
-  },
-  {
-    "Name": "1_3__glassJolt",
-    "Scene": "1_3",
-    "Key": "glassJolt",
-    "Value": 0.4,
-    "Unit": "ratio",
-    "Note": "Jump 1's reveal: a jolt of static on the whole picture at this level as the figure shows, falling off over ~0.55 s (REDUCE FLASHING: a third)"
+    "Note": "how long he stands in the glass, across the footway behind her, before she whips round"
   },
   {
     "Name": "1_3__glassPunchFov",
@@ -3085,7 +3077,47 @@
     "Key": "glassPunchFov",
     "Value": 9,
     "Unit": "deg",
-    "Note": "Jump 1's reveal: her eyes lock on it: the view snaps in by this much (with her gasp), let go as she whips round"
+    "Note": "the scare at the door: her eyes lock on it, the view snaps in by this much"
+  },
+  {
+    "Name": "1_3__doorTurnSeconds",
+    "Scene": "1_3",
+    "Key": "doorTurnSeconds",
+    "Value": 0.5,
+    "Unit": "s",
+    "Note": "her turn back to the door, and him"
+  },
+  {
+    "Name": "1_3__doorTurnHit",
+    "Scene": "1_3",
+    "Key": "doorTurnHit",
+    "Value": 0.17,
+    "Unit": "s",
+    "Note": "into that turn: the hit, as he comes into the edge of her eye"
+  },
+  {
+    "Name": "1_3__doorTurnHold",
+    "Scene": "1_3",
+    "Key": "doorTurnHold",
+    "Value": 0.85,
+    "Unit": "s",
+    "Note": "from the hit to black"
+  },
+  {
+    "Name": "1_3__doorTurnGap",
+    "Scene": "1_3",
+    "Key": "doorTurnGap",
+    "Value": 42,
+    "Unit": "cm",
+    "Note": "he stands this far off the glass, his back to it"
+  },
+  {
+    "Name": "1_3__doorTurnNear",
+    "Scene": "1_3",
+    "Key": "doorTurnNear",
+    "Value": 88,
+    "Unit": "cm",
+    "Note": "and she this far off him: she has stepped back from the door to look down the street"
   },
   {
     "Name": "1_3__turnSeconds",
@@ -3099,9 +3131,9 @@
     "Name": "1_3__emptyHold",
     "Scene": "1_3",
     "Key": "emptyHold",
-    "Value": 2.4,
+    "Value": 1.9,
     "Unit": "s",
-    "Note": "the empty street held before she turns back"
+    "Note": "the empty street held, the sirens coming back, before she turns to her door again"
   },
   {
     "Name": "1_3__glassLean",
@@ -4563,17 +4595,97 @@
     "Name": "1_7__watchDarkMax",
     "Scene": "1_7",
     "Key": "watchDarkMax",
-    "Value": 28,
+    "Value": 45,
     "Unit": "s",
-    "Note": "the power comes back by itself after this"
+    "Note": "the breaker goes home by itself after this, if she never throws it"
   },
   {
-    "Name": "1_7__watchLitFor",
+    "Name": "1_7__watchTorchAfter",
     "Scene": "1_7",
-    "Key": "watchLitFor",
+    "Key": "watchTorchAfter",
     "Value": 1.1,
     "Unit": "s",
-    "Note": "how long someone stands in the lamp's light"
+    "Note": "in the black before her phone's torch is on"
+  },
+  {
+    "Name": "1_7__watchTorch",
+    "Scene": "1_7",
+    "Key": "watchTorch",
+    "Value": 26,
+    "Unit": "ratio",
+    "Note": "her phone's torch: the desk lamp's light in her hand (strong, for the picture is at watchDarkLevel)"
+  },
+  {
+    "Name": "1_7__watchFuseTrip",
+    "Scene": "1_7",
+    "Key": "watchFuseTrip",
+    "Value": 0.4,
+    "Unit": "s",
+    "Note": "the breaker thrown: the lights hold this long and trip again"
+  },
+  {
+    "Name": "1_7__watchFuseWait",
+    "Scene": "1_7",
+    "Key": "watchFuseWait",
+    "Value": 2.1,
+    "Unit": "s",
+    "Note": "from the throw to the thing behind her"
+  },
+  {
+    "Name": "1_7__watchFuseHold",
+    "Scene": "1_7",
+    "Key": "watchFuseHold",
+    "Value": 0.7,
+    "Unit": "s",
+    "Note": "how long it has her"
+  },
+  {
+    "Name": "1_7__watchFuseBlack",
+    "Scene": "1_7",
+    "Key": "watchFuseBlack",
+    "Value": 1.3,
+    "Unit": "s",
+    "Note": "then nothing at all, before the breaker goes home by itself"
+  },
+  {
+    "Name": "1_7__watchFuseLunge",
+    "Scene": "1_7",
+    "Key": "watchFuseLunge",
+    "Value": 24,
+    "Unit": "cm",
+    "Note": "how far it comes on over her during the hold"
+  },
+  {
+    "Name": "1_7__watchFuseNear",
+    "Scene": "1_7",
+    "Key": "watchFuseNear",
+    "Value": 78,
+    "Unit": "cm",
+    "Note": "how close behind her it stands"
+  },
+  {
+    "Name": "1_7__watchFuseLight",
+    "Scene": "1_7",
+    "Key": "watchFuseLight",
+    "Value": 14,
+    "Unit": "ratio",
+    "Note": "the light on it"
+  },
+  {
+    "Name": "1_7__watchFuseLevel",
+    "Scene": "1_7",
+    "Key": "watchFuseLevel",
+    "Value": 0.6,
+    "Unit": "ratio",
+    "Note": "the picture's exposure while it has her"
+  },
+  {
+    "Name": "1_7__watchFuseScreen",
+    "Scene": "1_7",
+    "Key": "watchFuseScreen",
+    "Value": 2,
+    "Unit": "ratio",
+    "Note": "its screens"
   },
   {
     "Name": "1_7__watchGapGlow",
@@ -6579,7 +6691,7 @@
     "Name": "2_6__silenceBeat",
     "Scene": "2_6",
     "Key": "silenceBeat",
-    "Value": 2,
+    "Value": 1,
     "Unit": "s",
     "Note": "total silence after the suits die: one beat, two"
   },
@@ -6931,7 +7043,7 @@
     "Name": "2_6__pickupLook",
     "Scene": "2_6",
     "Key": "pickupLook",
-    "Value": 1,
+    "Value": 0.7,
     "Unit": "s",
     "Note": "the phone picked up: her look to the rows before they die"
   },
@@ -6947,7 +7059,7 @@
     "Name": "2_6__silenceSeen",
     "Scene": "2_6",
     "Key": "silenceSeen",
-    "Value": 0.7,
+    "Value": 0.55,
     "Unit": "s",
     "Note": "the dead rows, before the phone comes up"
   },
@@ -6971,7 +7083,7 @@
     "Name": "2_6__eaterStoopFrom",
     "Scene": "2_6",
     "Key": "eaterStoopFrom",
-    "Value": 0.55,
+    "Value": 0,
     "Unit": "s",
     "Note": ""
   },
@@ -6979,7 +7091,7 @@
     "Name": "2_6__eaterStoopTo",
     "Scene": "2_6",
     "Key": "eaterStoopTo",
-    "Value": 1.2,
+    "Value": 0.24,
     "Unit": "s",
     "Note": ""
   },
@@ -6995,7 +7107,7 @@
     "Name": "2_6__eaterSplitAt",
     "Scene": "2_6",
     "Key": "eaterSplitAt",
-    "Value": 1.25,
+    "Value": 0.34,
     "Unit": "s",
     "Note": "its seam splits"
   },
@@ -7051,7 +7163,7 @@
     "Name": "2_6__eaterThroughFor",
     "Scene": "2_6",
     "Key": "eaterThroughFor",
-    "Value": 0.75,
+    "Value": 0.4,
     "Unit": "s",
     "Note": "over this long, from 0.2 s after the split"
   },
@@ -7067,7 +7179,7 @@
     "Name": "2_6__eaterLightRise",
     "Scene": "2_6",
     "Key": "eaterLightRise",
-    "Value": 0.14,
+    "Value": 0.8,
     "Unit": "ratio",
     "Note": "the share of that light on it while it stands over her, before its face splits"
   },

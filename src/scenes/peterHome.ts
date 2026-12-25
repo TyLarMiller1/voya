@@ -224,7 +224,7 @@ export default class PeterHome extends BaseScene {
     'amb.1_4.kitchen', 'amb.1_4.simmer', 'amb.1_4.kids', 'amb.1_4.clatter', 'amb.1_4.tv', 'amb.1_4.street', 'amb.1_4.fridge_hum', 'amb.1_4.wind',
     'sfx.1_4.pot', 'sfx.1_4.patter', 'sfx.1_4.clap', 'sfx.1_4.giggle', 'sfx.1_4.june_screen', 'sfx.1_4.plates', 'sfx.1_4.squash', 'sfx.1_4.fridge', 'sfx.1_4.door', 'sfx.1_4.count',
     'ui.interact',
-    'sfx.siren.distant', 'sfx.voice.murmur', 'sfx.footstep.wood', 'sfx.footstep.concrete',
+    'sfx.siren.distant', 'sfx.footstep.wood', 'sfx.footstep.concrete',
     ...faceAssetIds('leah', 'peter'),
   ];
 

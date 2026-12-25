@@ -102,6 +102,77 @@ export function formatLine(text: string): string {
   return escapeHtml(text).replace(/\*([^*]+)\*/g, '<em>$1</em>');
 }
 
+/** How a line types on (showSubtitle): letters a second, and what is heard for them. */
+export interface Typing {
+  cps: number;
+  /** Called every TYPE_TICK letters (spaces are silent). */
+  tick: () => void;
+}
+/** Letters to a click. */
+export const TYPE_TICK = 3;
+
+/**
+ * A line typing itself on. The whole line is laid out from its first frame (the letters to come
+ * are there, unseen), so the plate never grows or re-wraps under the reader. Unreal: the
+ * subtitle widget's rich text, its reveal driven the same way.
+ */
+export class TypedText {
+  private readonly parts: { shown: Text; rest: Text; text: string }[] = [];
+  private part = 0;
+  private at = 0;
+  private due = 0;
+  private letters = 0;
+
+  constructor(line: HTMLElement, private readonly type: Typing) {
+    const nodes: Text[] = [];
+    const walk = document.createTreeWalker(line, NodeFilter.SHOW_TEXT);
+    while (walk.nextNode()) nodes.push(walk.currentNode as Text);
+    for (const n of nodes) {
+      const rest = document.createElement('span');
+      rest.className = 'untyped';
+      const r = document.createTextNode(n.data);
+      rest.appendChild(r);
+      n.parentNode!.insertBefore(rest, n.nextSibling);
+      this.parts.push({ shown: n, rest: r, text: n.data });
+      n.data = '';
+    }
+  }
+
+  /** A frame of typing; false once it is all up. */
+  update(dt: number): boolean {
+    this.due += dt * this.type.cps;
+    let click = false;
+    while (this.due >= 1) {
+      this.due--;
+      const p = this.parts[this.part];
+      if (!p) return false;
+      const c = p.text[this.at++];
+      if (c && c !== ' ' && this.letters++ % TYPE_TICK === 0) click = true;
+      if (this.at >= p.text.length) {
+        this.put(p, p.text.length);
+        this.part++;
+        this.at = 0;
+      }
+    }
+    const p = this.parts[this.part];
+    if (p) this.put(p, this.at);
+    if (click) this.type.tick();
+    return !!p;
+  }
+
+  private put(p: { shown: Text; rest: Text; text: string }, n: number): void {
+    if (p.shown.data.length === n) return;
+    p.shown.data = p.text.slice(0, n);
+    p.rest.data = p.text.slice(n);
+  }
+
+  finish(): boolean {
+    const more = this.part < this.parts.length;
+    for (; this.part < this.parts.length; this.part++) this.put(this.parts[this.part], this.parts[this.part].text.length);
+    return more;
+  }
+}
+
 /**
  * Balanced subtitle plate: a line that wraps is given the narrowest width
  * that keeps the same number of lines, so the lines come out about even
@@ -587,13 +658,32 @@ export class Hud {
   }
 
   /** Spoken line. Hidden only if the player turned subtitles off. Returns a remover. */
-  showSubtitle(speaker: string | null, text: string, seconds: number): () => void {
+  showSubtitle(speaker: string | null, text: string, seconds: number, type?: Typing): () => void {
     if (!this.settings.get('subtitles')) return () => {};
     const el = document.createElement('div');
     el.className = 'sub';
     const name = speaker && this.subCfg.showSpeakerNames ? `<span class="speaker">${escapeHtml(speaker)}</span>` : '';
     el.innerHTML = name + `<span class="line">${formatLine(text)}</span>`;
-    return this.pushSub('line', text, el, seconds);
+    const off = this.pushSub('line', text, el, seconds);
+    if (!type) return off;
+    const t = new TypedText(el.querySelector('.line') as HTMLElement, type);
+    this.typed.push(t);
+    return () => {
+      const i = this.typed.indexOf(t);
+      if (i >= 0) this.typed.splice(i, 1);
+      off();
+    };
+  }
+
+  /** Lines still typing on. */
+  private readonly typed: TypedText[] = [];
+
+  /** The words still typing on are all up now. False when none were. */
+  finishTyping(): boolean {
+    let any = false;
+    for (let i = 0; i < this.typed.length; i++) any = this.typed[i].finish() || any;
+    this.typed.length = 0;
+    return any;
   }
 
   /**
@@ -685,6 +775,7 @@ export class Hud {
   }
 
   clearSubtitles(): void {
+    this.typed.length = 0;
     this.subs.clear();
     this.layers.subtitles.replaceChildren();
     // the choice plate is not a subtitle: it stays up whatever the SUBTITLES setting
@@ -738,6 +829,7 @@ export class Hud {
   update(dt: number): void {
     if (this.hush.update(dt)) this.applyHush();
     this.subs.update(dt);
+    for (let i = this.typed.length - 1; i >= 0; i--) if (!this.typed[i].update(dt)) this.typed.splice(i, 1);
     if (this.promptDirty) this.placePrompt();
     if (this.cardLeft >= 0) {
       this.cardLeft -= dt;

@@ -74,7 +74,7 @@ export default class FakeCall extends BaseScene {
     'model.arms.leah_home', 'model.leah.home',
     'amb.apt.room', 'amb.apt.city', 'sfx.apt.fridge', 'amb.apt.tv.hum', 'amb.apt.suit.standby', 'amb.apt.night.sirens',
     'sfx.apt.suit.dead', 'sfx.fuse.switch', 'sfx.cine.tone', 'ui.interact',
-    'sfx.phone.ring', 'sfx.phone.pickup', 'amb.phone.line', 'sfx.voice.murmur',
+    'sfx.phone.ring', 'sfx.phone.pickup', 'amb.phone.line', 
   ];
 
   /** Where the scene is (read by the smoke test). */

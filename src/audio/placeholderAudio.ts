@@ -1,5 +1,5 @@
 import type { AudioPlaceholder, AudioSynthName, Surface } from '../data/schema';
-import { Biquad, Drift, env, levelK, levelSoft, levelTo, loopCrossfade, maxWindowRms, Osc, Resonator, rng } from './dsp';
+import { Biquad, env, levelK, levelTo, loopCrossfade, maxWindowRms, Osc, Resonator, rng } from './dsp';
 import { FOLEY_LEVELS, synthFoley } from './foley';
 import { NIGHT_LEVELS, synthNight } from './nightFoley';
 import { REC_LEVELS, synthRecording } from './recordingFoley';
@@ -208,8 +208,7 @@ const vary = (r: () => number, v: number, spread: number): number => v * (1 + (r
  *  - phoneRing: 300 ms RMS of a ring burst -25 dBFS in the buffer; momentary max ~-16 LUFS
  *    in play after the make-up: about a walking step's loudness, under a run.
  *  - suitStatic (sfx.static.suit): -16.5 dBFS RMS, crest ~7 dB, its own crackling 60 Hz-rasp sound.
- *  - murmur (sfx.voice.murmur): loudest 0.5 s -24 dBFS; the stand-in voice under an unvoiced
- *    line (DialogueSystem MURMUR_VOLUME lifts it to the dialogue anchor).
+ *  - uiType (ui.type): the words of a line typing on, a soft key falling; peak -20 dBFS.
  *  - ringBack (sfx.phone.ringback): 400 + 450 Hz, 300 ms RMS -38 dBFS (-49 was
  *    inaudible); through the earpiece chain ~-24..-25 LUFS momentary, ~5 LU over the room.
  *  - cineDrone (sfx.cutscene.drone): -32 dBFS RMS over the second after its 0.8 s swell
@@ -228,7 +227,6 @@ export const SYNTH_LEVELS = {
   scarePeak: 10 ** (-4 / 20),
   ringRms400: 10 ** (-25 / 20),
   suitRms: 10 ** (-16.5 / 20),
-  murmurRms500: 10 ** (-24 / 20),
   ringBackRms300: 10 ** (-38 / 20),
   droneRms: 10 ** (-32 / 20),
   fabricPeak: 10 ** (-20 / 20),
@@ -279,12 +277,8 @@ export const SYNTH_LEVELS = {
    * (the noise thud it replaced); each play varies (assets.json `vary`).
    */
   stepWoodLufs: -37.1,
-  /**
-   * tvProgramme (amb.1_4.tv, the living-room set): a programme's voices (the murmur
-   * synth, its own seed) through a small speaker, an audience's laughter swelling now
-   * and then; loudest 3 s at -16.2 LUFS K-weighted (the filtered noise it replaced).
-   */
-  tvProgrammeLufs: -16.2,
+  /** The words typing on (ui.type). */
+  uiTypePeak: 10 ** (-20 / 20),
   /** The foley and ambience synths (foley.ts): [LUFS, 'M' | 'S', peak dBFS] each, on the K-weighted meter. */
   foley: FOLEY_LEVELS,
   /** The apartment's night sounds (nightFoley.ts, 1.5 / 1.6), the same way. */
@@ -318,8 +312,8 @@ export function synthNamed(name: AudioSynthName | string, sr: number): Float32Ar
       return synthCineDrone(sr, 0xd404e);
     case 'suitStatic':
       return synthSuitStatic(sr, 0x5717);
-    case 'murmur':
-      return synthMurmur(sr, 0x3a3a);
+    case 'uiType':
+      return synthType(sr, 0x0e0a);
     case 'ringBack':
       return synthRingBack(sr);
     case 'fabric':
@@ -354,8 +348,6 @@ export function synthNamed(name: AudioSynthName | string, sr: number): Float32Ar
       return synthLockChain(sr, 0x10cd);
     case 'stepWood':
       return levelK(synthFootstep('wood', sr, 0x57e9), sr, SYNTH_LEVELS.stepWoodLufs, 'M', 10 ** (-14 / 20));
-    case 'tvProgramme':
-      return synthTvProgramme(sr, 0x7e1e);
     // the footstep manifest entries (sfx.footstep.<surface>): the bank's first variant, exactly
     // what makeFootstepBank renders (AudioSystem plays the bank; these cover its first frames and
     // name what a recorded file replaces: one step, raw level, AudioSystem levels it by intensity)
@@ -758,135 +750,6 @@ function synthSuitStatic(sr: number, seed: number): Float32Array<ArrayBuffer> {
   return loop;
 }
 
-/** Seconds of the murmur loop (sfx.voice.murmur). */
-export const MURMUR_SEC = 8;
-
-/**
- * sfx.voice.murmur: the stand-in for a voice line whose recording does not
- * exist yet (DialogueSystem plays it for the line's length while the voice
- * asset is a placeholder): a soft, breathy, unintelligible murmur, like
- * someone speaking behind a door. A glottal buzz around 200 Hz with a falling
- * phrase contour, half breath, through three formant resonances that glide
- * between vowels, in syllables of 0.12-0.26 s grouped in phrases with pauses;
- * band-limited 200 Hz-2.6 kHz. A seamless 8 s loop (silence at the seam),
- * its loudest 0.5 s at SYNTH_LEVELS.murmurRms500.
- */
-function synthMurmur(sr: number, seed: number): Float32Array<ArrayBuffer> {
-  const r = rng(seed);
-  const N = Math.round(sr * MURMUR_SEC);
-  // vowel formants F1/F2/F3 (Hz)
-  const VOWELS: Array<[number, number, number]> = [
-    [730, 1090, 2440],
-    [270, 2290, 3010],
-    [300, 870, 2240],
-    [530, 1840, 2480],
-    [570, 840, 2410],
-    [640, 1190, 2390],
-  ];
-  // syllables in phrases of 3-7, each phrase followed by a breath-length pause
-  const syl: Array<{ a: number; b: number; v: number; amp: number; p0: number; p1: number }> = [];
-  let t = 0.2;
-  while (t < MURMUR_SEC - 0.6) {
-    const k = 3 + Math.floor(r() * 5);
-    const first = syl.length;
-    const phraseStart = t;
-    for (let j = 0; j < k && t < MURMUR_SEC - 0.45; j++) {
-      const d = 0.12 + r() * 0.14;
-      const stress = j === 0 || r() < 0.3;
-      syl.push({ a: t, b: t + d, v: Math.floor(r() * VOWELS.length), amp: stress ? 0.85 + 0.15 * r() : 0.55 + 0.2 * r(), p0: phraseStart, p1: 0 });
-      t += d + 0.02 + r() * 0.05;
-    }
-    for (let j = first; j < syl.length; j++) syl[j].p1 = t;
-    t += 0.28 + r() * 0.35;
-  }
-  const out = new Float32Array(N);
-  const glide = Math.pow(Math.exp(-1 / (0.025 * sr)), 32); // formants glide (~25 ms), retuned every 32 samples
-  const glottis = new Biquad('lowpass', sr, 900, 0.7);
-  const Q = [5, 8, 10];
-  const FG = [1, 0.85, 0.3];
-  const cur = [500, 1500, 2500];
-  const F = cur.map((f, k) => new Biquad('bandpass', sr, f, Q[k]));
-  const band = [new Biquad('highpass', sr, 200, 0.7), new Biquad('highpass', sr, 200, 0.7), new Biquad('lowpass', sr, 2600, 0.7), new Biquad('lowpass', sr, 2600, 0.7)];
-  let vow = VOWELS[0];
-  let si = 0;
-  let ph = 0;
-  for (let i = 0; i < N; i++) {
-    const tt = i / sr;
-    while (si < syl.length - 1 && tt > syl[si].b + 0.03) si++;
-    const s = syl[si];
-    let g = 0;
-    if (s && tt >= s.a && tt < s.b) {
-      const u = tt - s.a;
-      const w = s.b - tt;
-      g = s.amp * (u < 0.03 ? 0.5 - 0.5 * Math.cos((Math.PI * u) / 0.03) : 1) * (w < 0.05 ? 0.5 - 0.5 * Math.cos((Math.PI * w) / 0.05) : 1);
-      vow = VOWELS[s.v];
-    }
-    // a phrase falls in pitch (declination); stressed syllables sit a little higher
-    const pu = s && s.p1 > s.p0 ? Math.min(1, Math.max(0, (tt - s.p0) / (s.p1 - s.p0))) : 0;
-    const f0 = 200 * (1.12 - 0.22 * pu) * (1 + 0.06 * ((s?.amp ?? 0.7) - 0.7)) * (1 + 0.02 * Math.sin(2 * Math.PI * 4.7 * tt));
-    const dt = f0 / sr;
-    ph += dt;
-    if (ph >= 1) ph -= 1;
-    const voiced = glottis.run(2 * ph - 1 - polyBlep(ph, dt));
-    const src = (voiced * 0.8 + (r() * 2 - 1) * 0.45) * g;
-    if ((i & 31) === 0) {
-      for (let k = 0; k < 3; k++) {
-        cur[k] = vow[k] + (cur[k] - vow[k]) * glide;
-        F[k].set(cur[k], Q[k]);
-      }
-    }
-    let y = 0;
-    for (let k = 0; k < 3; k++) y += F[k].run(src) * FG[k];
-    for (const f of band) y = f.run(y);
-    out[i] = y;
-  }
-  return levelTo(out, sr, 0.5, SYNTH_LEVELS.murmurRms500);
-}
-
-/**
- * tvProgramme (amb.1_4.tv): the living-room set playing to nobody. A programme's
- * voices (the murmur synth with its own seed, so it never matches a stand-in line)
- * through a small cabinet speaker (320 Hz-2.6 kHz, a 1.8 kHz cone peak), and twice a
- * loop an audience laughing (many breathy "ha"s, a 5 Hz pulse through laugh formants)
- * swelling and dying away. Seamless MURMUR_SEC loop: filters run twice round, events
- * inside the loop. Level SYNTH_LEVELS.tvProgrammeLufs (loudest 3 s, K-weighted).
- */
-function synthTvProgramme(sr: number, seed: number): Float32Array<ArrayBuffer> {
-  const r = rng(seed);
-  const voice = synthMurmur(sr, seed ^ 0x55aa);
-  const N = voice.length;
-  const mix = new Float32Array(N);
-  mix.set(voice);
-  for (let k = 0; k < 2; k++) {
-    const at = (k + 0.15 + 0.5 * r()) * (MURMUR_SEC / 2) - 0.2;
-    const dur = 1.4 + r() * 0.8;
-    const a = Math.round(Math.max(0.3, at) * sr);
-    const n = Math.min(N - a - Math.round(0.3 * sr), Math.round(dur * sr));
-    const f1 = new Biquad('bandpass', sr, 700, 2.5);
-    const f2 = new Biquad('bandpass', sr, 1250, 3);
-    const flick = new Drift(r, 11, sr);
-    for (let i = 0; i < n; i++) {
-      const u = i / n;
-      const swell = Math.sin(Math.PI * Math.min(1, u * 1.6)) ** 1.5 * (1 - 0.5 * u);
-      const pulse = 0.55 + 0.45 * Math.sin(2 * Math.PI * 5.1 * (i / sr)) * flick.next();
-      const s = (r() * 2 - 1) * swell * pulse;
-      mix[a + i] += (f1.run(s) + 0.7 * f2.run(s)) * 0.09;
-    }
-  }
-  // the cabinet: two passes so the filters' state at the loop's end matches its start
-  const hp = new Biquad('highpass', sr, 320, 0.7);
-  const lp = new Biquad('lowpass', sr, 2600, 0.7);
-  const cone = new Biquad('bandpass', sr, 1800, 1.5);
-  const out = new Float32Array(N);
-  for (let pass = 0; pass < 2; pass++) {
-    for (let i = 0; i < N; i++) {
-      const v = hp.run(mix[i]);
-      out[i] = lp.run(v + 0.6 * cone.run(v));
-    }
-  }
-  return levelSoft(out, sr, SYNTH_LEVELS.tvProgrammeLufs, 'S', 10 ** (-4 / 20));
-}
-
 /**
  * sfx.phone.ringback: one burst of the ring-back heard in the earpiece while a
  * call-back connects: 400 + 450 Hz sines (beating at 50 Hz), a slight 7 Hz
@@ -1036,6 +899,24 @@ function synthUiClick(sr: number, seed: number, kind: 'move' | 'tick' | 'select'
   }
   const peak = { move: SYNTH_LEVELS.uiMovePeak, tick: SYNTH_LEVELS.uiTickPeak, select: SYNTH_LEVELS.uiSelectPeak, back: SYNTH_LEVELS.uiBackPeak }[kind];
   return normalise(out, peak);
+}
+
+/**
+ * A letter falling on the page (ui.type, DialogueSystem's read lines): one small, dull, felted
+ * tap, no edge to it, so ten a second stay under the words. 0.04 s, 300 Hz-2.4 kHz.
+ */
+function synthType(sr: number, seed: number): Float32Array<ArrayBuffer> {
+  const r = rng(seed);
+  const out = new Float32Array(Math.ceil(sr * 0.04));
+  const tap = new Biquad('bandpass', sr, 1500, 1.4);
+  const body = new Biquad('bandpass', sr, 430, 2.4);
+  const soft = new Biquad('lowpass', sr, 2400, 0.7);
+  for (let i = 0; i < out.length; i++) {
+    const t = i / sr;
+    const n = r() * 2 - 1;
+    out[i] = soft.run(tap.run(n) * env(t, 0.0006, 0.0022) + body.run(n) * env(t, 0.0012, 0.007) * 0.9);
+  }
+  return normalise(out, SYNTH_LEVELS.uiTypePeak);
 }
 
 /**

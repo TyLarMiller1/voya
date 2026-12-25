@@ -14,9 +14,9 @@ export interface TexturePlaceholder { pattern: TexturePattern; size?: number; co
 export interface ModelPlaceholder { shape: ModelShape; size?: Vec3Tuple; height?: number; color?: string }
 /** Named procedural placeholders (placeholderAudio.ts synthNamed): kind "synth" + "synth": <name>. */
 export type AudioSynthName =
-  | 'scare' | 'phoneRing' | 'phoneClick' | 'lineHiss' | 'cineBed' | 'cineTone' | 'cineDrone' | 'suitStatic' | 'murmur' | 'ringBack' | 'fabric'
+  | 'scare' | 'phoneRing' | 'phoneClick' | 'lineHiss' | 'cineBed' | 'cineTone' | 'cineDrone' | 'suitStatic' | 'uiType' | 'ringBack' | 'fabric'
   | 'uiMove' | 'uiTick' | 'uiSelect' | 'uiBack' | 'uiInteract' | 'uiObjective' | 'doorRattle'
-  | 'wetStairs' | 'scream' | 'kidsPlay' | 'houseClatter' | 'lockBolt' | 'lockUnlock' | 'lockChain' | 'stepWood' | 'tvProgramme'
+  | 'wetStairs' | 'scream' | 'kidsPlay' | 'houseClatter' | 'lockBolt' | 'lockUnlock' | 'lockChain' | 'stepWood'
   | 'footstepConcrete' | 'footstepWood' | 'footstepWater' | 'footstepTile'
   // foley.ts (FOLEY_LEVELS)
   | 'dropBright' | 'dropSoft' | 'drip' | 'trickle' | 'crackle' | 'birdChirp' | 'birdsMorning'
@@ -126,7 +126,7 @@ export interface DialogueLine {
   delay?: number;
   duration?: number;
   /**
-   * The line's level, a linear gain on its voice (or its placeholder murmur), 0..1,
+   * The line's level, a linear gain on its voice, 0..1,
    * default 1 (the dialogue anchor). For a line the script marks as said quietly, e.g.
    * June's "to no one in particular, quietly" (0.4). The speech duck is unchanged.
    * Unreal: DT_Dialogue.Volume, the dialogue wave's volume multiplier.

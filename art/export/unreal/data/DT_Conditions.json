@@ -2506,9 +2506,9 @@
     "EqualsNumber": 0
   },
   {
-    "Name": "1_7__1_7_w_lamp__Condition__0",
+    "Name": "1_7__1_7_w_fuse__Condition__0",
     "OwnerTable": "DT_Interactables",
-    "Owner": "1_7__1_7_w_lamp",
+    "Owner": "1_7__1_7_w_fuse",
     "Field": "Condition",
     "Index": 0,
     "Parent": -1,

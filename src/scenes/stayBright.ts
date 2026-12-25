@@ -217,7 +217,7 @@ export default class StayBright extends BaseScene {
     ...ApartmentSet.ASSETS,
     'amb.apt.room', 'amb.apt.city', 'sfx.apt.fridge', 'amb.apt.tv.bed', 'sfx.apt.floor.creak', 'sfx.apt.floor.creak.step', 'sfx.apt.lock.bolt', 'sfx.apt.lock.knob',
     'sfx.apt.lock.chain', 'sfx.apt.lock.unlock', 'sfx.apt.door.open', 'sfx.apt.suit.take', 'sfx.apt.tv.blip', 'sfx.apt.tv.power', 'sfx.apt.locks.recheck', 'sfx.apt.photo.touch',
-    'sfx.brush.fabric', 'sfx.voice.murmur', 'sfx.footstep.wood', 'sfx.footstep.concrete', 'amb.apt.tv.hum',
+    'sfx.brush.fabric', 'sfx.footstep.wood', 'sfx.footstep.concrete', 'amb.apt.tv.hum',
     'model.arms.leah',
   ];
 

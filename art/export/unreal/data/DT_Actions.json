@@ -3014,9 +3014,9 @@
     "Auto": false
   },
   {
-    "Name": "1_7__1_7_w_lamp__Actions__0",
+    "Name": "1_7__1_7_w_fuse__Actions__0",
     "OwnerTable": "DT_Interactables",
-    "Owner": "1_7__1_7_w_lamp",
+    "Owner": "1_7__1_7_w_fuse",
     "List": "Actions",
     "Index": 0,
     "Do": "emit",
@@ -3031,7 +3031,7 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "PayloadJson": "{\"what\":\"lamp\"}",
+    "PayloadJson": "{\"what\":\"fuse\"}",
     "On": false,
     "Auto": false
   },

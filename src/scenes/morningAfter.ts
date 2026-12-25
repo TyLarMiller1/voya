@@ -43,7 +43,7 @@ export default class MorningAfter extends BaseScene {
     ...ApartmentSet.ASSETS,
     'model.arms.leah_home',
     'amb.apt.room', 'amb.apt.city', 'sfx.apt.fridge', 'amb.apt.tv.hum', 'amb.apt.dawn.birds',
-    'sfx.phone.ring', 'sfx.phone.pickup', 'amb.phone.line', 'sfx.voice.murmur',
+    'sfx.phone.ring', 'sfx.phone.pickup', 'amb.phone.line', 
   ];
 
   private set!: ApartmentSet;

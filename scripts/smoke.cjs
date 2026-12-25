@@ -60,7 +60,7 @@
  *      the lock, Peter's text in the subtitle band as a message plate, the dusk cutscene). First-person arms
  *      (fpArms): P.1's set in young Leah's arms, 1.1's lock take, suit and leave cutscene, 1.2's take and phone.
  *      heldPropsWarm: no shader program compiles after the fade-in through P.1's handover, 1.1's suit
- *      and 1.2's screen grabs; the dialogue's murmur and ring are loaded at boot.
+ *      and 1.2's screen grabs; the dialogue's typing click and ring are loaded at boot.
  *      castFaceShading: every cast head's lower face shades as one rounded form (normals, face AO),
  *      Peter's skin is warm and even, the first-person sleeves are round and in budget.
  * Every check waits on a game-state condition with a generous timeout
@@ -753,7 +753,8 @@ async function menusAndSubtitles(browser) {
   await frames(page);
   await page.evaluate(() => window.__game.player.teleport([0, 0, -16], 0));
   const sub = await page
-    .waitForFunction(() => document.querySelector('#subtitles .sub:not(.caption)')?.innerText, null, { timeout: WAIT })
+    // the words type on: the whole line up is the line read
+    .waitForFunction((t) => { const x = document.querySelector('#subtitles .sub:not(.caption)')?.innerText; return x && x.includes(t) ? x : null; }, expected.text, { timeout: WAIT })
     .then((h) => h.jsonValue())
     .catch(() => '');
   check('subtitles appear when the corridor trigger plays dialogue', sub.includes(expected.text) && sub.includes(expected.speaker), `got "${sub}", want "${expected.speaker}: ${expected.text}"`);
@@ -2152,8 +2153,8 @@ async function firstPersonHeldProps(browser) {
  *  - the props a scene hands to Leah's arms (P.1's TV at the handover, 1.1's suit, 1.2's screen)
  *    were linked and drawn for the arms' overlay pass under the load's black (Renderer.warmHeld):
  *    renderer.info.programs does not grow from the fade-in through the grab and the hold;
- *  - the dialogue's own sounds (the murmur, the phone's) are made once at boot and kept: P.2,
- *    which does not list the murmur, has it before its first line.
+ *  - the dialogue's own sounds (the text's click, the phone's) are made once at boot and kept: P.2,
+ *    which does not list the click, has it before its first line.
  */
 async function heldPropsWarm(browser) {
   const page = await newPage(browser, 'held-warm');
@@ -2200,14 +2201,14 @@ async function heldPropsWarm(browser) {
     const got = await added();
     check(`held props warm: ${id} ${use} into her hands compiles no program after the fade-in`, used && played && got.length === 0, JSON.stringify({ used, played, got }));
   }
-  // P.2: the murmur was made at boot, before the scene (which does not list it) speaks
+  // P.2: the text's click was made at boot, before the scene (which does not list it) speaks
   await page.goto(`${BASE}?debug=1&autostart=1&scene=p2`);
   await until(page, () => { const g = window.__game; return g?.scenes.current?.id === 'p2' && !g.scenes.isLoading; });
-  const murmur = await page.evaluate(() => {
+  const click = await page.evaluate(() => {
     const g = window.__game;
-    return { loaded: g.assets.isLoaded('sfx.voice.murmur'), listed: (g.scenes.current.assets ?? []).includes('sfx.voice.murmur'), ring: g.assets.isLoaded('sfx.phone.ring') };
+    return { loaded: g.assets.isLoaded('ui.type'), listed: (g.scenes.current.assets ?? []).includes('ui.type'), ring: g.assets.isLoaded('sfx.phone.ring') };
   });
-  check('dialogue sounds: the murmur and the ring are loaded at boot, before a scene that does not list them speaks', murmur.loaded && murmur.ring, JSON.stringify(murmur));
+  check('dialogue sounds: the typing click and the ring are loaded at boot, before a scene that does not list them speaks', click.loaded && click.ring, JSON.stringify(click));
   check('no console errors (held props warm)', page.errors.length === 0, page.errors.join('\n'));
   await page.close();
 }
@@ -2529,23 +2530,26 @@ async function peterHomeActing(browser) {
   await page.evaluate(() => window.__game.cutscenes.skip());
   const seen = await until(page, () => window.__game.flags.get('1_4_badge_seen') === true && !window.__game.cutscenes.playing);
   check('1_4: the badge is examinable (prompt, close look, 1_4_badge_seen)', badgeFocus && badgeShot && seen);
-  // June's tall-man line plays at its line volume: its voice (placeholder murmur) 0.4x her other lines'
+  // June's tall-man line plays at its line volume: its voice 0.4x her other lines' (VOICE ACTING on; off by default)
   const vols = await page.evaluate(async () => {
     const g = window.__game;
     const out = {};
     const play = g.audio.play.bind(g.audio);
     let cur = null;
     g.audio.play = (id, opts) => {
-      if (cur && opts && typeof opts.volume === 'number' && (id === 'sfx.voice.murmur' || id.startsWith('voice.'))) out[cur] = opts.volume;
+      if (cur && opts && typeof opts.volume === 'number' && id.startsWith('voice.')) out[cur] = opts.volume;
       return play(id, opts);
     };
+    g.settings.set('voices', true);
     for (const id of ['1_4_010_june', '1_4_060_june']) {
+      await g.assets.load('voice.' + id);
       cur = id;
       const p = g.dialogue.playLine(id);
       await new Promise((r) => setTimeout(r, 300));
       g.dialogue.stop();
       await p;
     }
+    g.settings.set('voices', false);
     g.audio.play = play;
     return out;
   });
@@ -3053,7 +3057,7 @@ async function peterHomeGoals(browser) {
 /**
  * 1.4 June's count: the count reads the horizontal heading only (Leah looking at the floor with
  * her back to June still counts), it is heard (the "[Leah counts under her breath]" caption once,
- * a murmur for each counted second) and its teaching hints come back when the player is stuck:
+ * a breath for each counted second) and its teaching hints come back when the player is stuck:
  * facing June past `countHintAgain` s brings `june_count` again; round 2 says "count again"
  * (`june_count_again`) a beat after the first star is found.
  */
@@ -3084,7 +3088,7 @@ async function peterHomeCountByHeading(browser) {
     return { countT: +sc.game.countT.toFixed(2), pitch: +g.player.pitch.toFixed(2), voiceOn: window.__voice, shown: document.body.innerText.includes('[Leah counts under her breath]') };
   });
   check('1.4 count by heading: looking down at the boards with her back to June, the count runs (horizontal facing only)', counted && count.countT > 2.2 && count.pitch < -1, JSON.stringify(count));
-  check('1.4 count by heading: the count is heard: a murmur for each counted second and the "[Leah counts under her breath]" caption', count.voiceOn >= 2 && count.shown, JSON.stringify(count));
+  check('1.4 count by heading: the count is heard: a breath for each counted second and the "[Leah counts under her breath]" caption', count.voiceOn >= 2 && count.shown, JSON.stringify(count));
   // stuck: turned round to face June (not counting); past countHintAgain the count hint comes back
   await page.evaluate(() => {
     const g = window.__game;
@@ -9851,8 +9855,9 @@ async function curfewWalk(browser) {
   const end = events.find((e) => e.type === 'scareEnd' && e.id === '1_3_door_reflection');
   const turned = !!end && end.hidden && (await page.evaluate(() => window.__game.scares.played('1_3_door_reflection')));
   const out = await until(page, () => window.__game.scenes.current?.id !== '1_3' || window.__game.scenes.current.exitRequested !== null, null, WAIT * 2);
-  const jump = events.find((e) => e.type === 'scare' && e.id === '1_3_door_reflection');
-  check('1.3: at her door the figure appears in the glass (the reflection jump scare), gone when she turns, then the walk ends', prompt && glass && turned && out && !!jump && jump.jump, JSON.stringify({ prompt, glass, turned, out, jump }));
+  const quiet = events.find((e) => e.type === 'scare' && e.id === '1_3_door_reflection');
+  const jump = events.find((e) => e.type === 'scare' && e.id === '1_3_door_turn');
+  check('1.3: at her door the figure is in the glass with no sting, gone when she turns; turning back it is at the door (Jump 1), then the walk ends', prompt && glass && turned && out && !!quiet && !quiet.jump && !!jump && jump.jump, JSON.stringify({ prompt, glass, turned, out, jump }));
   const hush = await page.evaluate(() => ({ cut: window.__smokeBedCut ?? 1, after: window.__game.audio.bedCut }));
   check('1.3 door beat: the street beds are cut 10-12 dB while the figure is in the glass (doorHushDb), back after the turn', hush.cut < 0.32 && hush.cut > 0.25 && hush.after > 0.99, JSON.stringify(hush));
   const gcaps = await page.evaluate(() => window.__smokeGlassCaps ?? null);
@@ -10985,7 +10990,7 @@ async function curfewFollower(browser) {
     return true;
   }, null, WAIT * 2);
   const j = await page.evaluate(() => window.__jump ?? {});
-  check('1.3: Jump 1 still lands from the follower: he is in the glass, straight, his street self gone; he counts as noticed', shown && Math.abs(j.scale) === 1 && j.pose === 0 && j.exposure && j.col && j.noticed, JSON.stringify({ shown, j }));
+  check('1.3: the door beat still takes over from the follower: he is in the glass, straight, his street self gone; he counts as noticed', shown && Math.abs(j.scale) === 1 && j.pose === 0 && j.exposure && j.col && j.noticed, JSON.stringify({ shown, j }));
   check('no console errors (1.3 follower)', page.errors.length === 0, page.errors.join('\n'));
   await page.close();
 }
@@ -11162,17 +11167,17 @@ async function longNightWatch(browser) {
   const freed = await until(page, () => !window.__game.input.lockOwners.includes('1_7:hold'), null, WAIT);
   check('1.7 the watch: she holds the door shut against the handle until it stops', holdPrompt && holding && gaveUp && freed, JSON.stringify({ holdPrompt, holding, gaveUp, freed }));
 
-  // the dark: the power goes, the lamp is found, the light comes back
-  await look(page, 0.75, 0, 0.95, 80, -8);
+  // the dark: the power goes; her phone's light, the fuse box; it holds for a breath; it is behind her
+  await look(page, -0.75, 0, 1.45, 180, 4);
   const bright = await page.evaluate(() => { const g = window.__game, w = g.scenes.current.watch; const e = g.renderer.exposure; w.watch.start([]); w.watch.phase = 'dark'; w.powerOut(); return e; });
-  const lampPrompt = await until(page, () => window.__game.interaction.target?.id === '1_7_w_lamp', null, WAIT);
+  const fusePrompt = await until(page, () => window.__game.interaction.target?.id === '1_7_w_fuse', null, WAIT);
   const dimmed = await until(page, (e) => window.__game.renderer.exposure < e * 0.2, bright, WAIT);
   await shot(page, 'long-night-watch-dark.png');
   await page.keyboard.press('KeyE');
-  const someone = await until(page, () => window.__game.scenes.current.hallFigure.visible === true, null, WAIT);
-  await shot(page, 'long-night-watch-lamp.png');
-  const relit = await until(page, (e) => { const g = window.__game; return !g.scenes.current.hallFigure.visible && !g.flags.get('1_7_dark') && Math.abs(g.renderer.exposure - e) < 0.01 && g.haunts.noticed('1_7_lights'); }, bright, WAIT * 2);
-  check('1.7 the watch: the power goes, she finds the lamp, someone is in its light and then is not', lampPrompt && dimmed && someone && relit, JSON.stringify({ lampPrompt, dimmed, someone, relit }));
+  const someone = await until(page, () => window.__game.scenes.current.watch.r.fuseFigure.visible === true, null, WAIT);
+  await shot(page, 'long-night-watch-fuse.png');
+  const relit = await until(page, (e) => { const g = window.__game; return !g.scenes.current.watch.r.fuseFigure.visible && !g.flags.get('1_7_dark') && Math.abs(g.renderer.exposure - e) < 0.01 && g.haunts.noticed('1_7_lights'); }, bright, WAIT * 2);
+  check('1.7 the watch: the power goes, she resets the breaker by her phone light, something is right behind her and then is not, and the light comes back', fusePrompt && dimmed && someone && relit, JSON.stringify({ fusePrompt, dimmed, someone, relit }));
 
   await page.evaluate(() => { const w = window.__game.scenes.current.watch; w.watch.start([]); w.watch.phase = 'relief'; });
   const over = await until(page, () => window.__game.scenes.current.watch.over && window.__game.flags.get('1_7_watched') === true && window.__game.objectives.current === '1_7_rest', null, WAIT * 4);
@@ -12396,7 +12401,7 @@ async function depotNine(browser) {
     const shown = await until(page, () => window.__game.scenes.current.eaterShown === true && window.__game.scares.isRunning('2_6_eater_unfold'), null, WAIT);
     const hit = shown && (await until(page, () => window.__stings >= 1, null, WAIT));
     // its face in hers: the seam split as wide as it goes
-    await until(page, () => window.__game.scenes.current.eaterT >= 1.45 || window.__game.fade.level > 0.5, null, WAIT);
+    await until(page, () => window.__game.scenes.current.eaterT >= 0.62 || window.__game.fade.level > 0.5, null, WAIT);
     const eaterFrame = await page.evaluate(() => { const g = window.__game; const sc = g.scenes.current; const e = sc.eater; let culled = 0; let head = null; e.traverse((o) => { if (o.isMesh && o.frustumCulled) culled++; if (o.isBone && o.name === 'head') head = o; }); const v = head.getWorldPosition(e.position.clone()).project(g.activeCamera);
       // clear floor: a floor under it, nothing solid between her and it or within 0.3 m round it
       const col = sc.collision; const pp = g.player.position; const o = pp.clone(); o.y += 1.0; const d = e.position.clone().sub(pp); d.y = 0; const dist = d.length(); d.normalize();

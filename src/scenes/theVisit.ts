@@ -107,7 +107,7 @@ export default class TheVisit extends BaseScene {
     ...this.setAssets('peter_home'), 'model.peterhome.door_front', 'model.peterhome.door_back',
     'model.dana', 'model.halcyon_rep', 'model.arms.leah',
     'amb.1_4.street', 'amb.1_4.fridge_hum', 'amb.1_4.tv', 'sfx.shop.clock', 'sfx.shop.clock.tock',
-    'sfx.cine.tone', 'sfx.voice.murmur', 'sfx.footstep.wood', 'ui.interact', 'tex.screen.face',
+    'sfx.cine.tone', 'sfx.footstep.wood', 'ui.interact', 'tex.screen.face',
     ...SUIT_ASSETS,
   ];
 

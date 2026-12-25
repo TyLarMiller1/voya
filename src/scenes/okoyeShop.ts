@@ -292,7 +292,7 @@ export default class OkoyeShop extends BaseScene {
     'amb.shop.hum', 'amb.shop.street', 'amb.shop.radio', 'amb.shop.radio_hiss', 'sfx.shop.clock', 'sfx.shop.clock.tock', 'sfx.shop.bell',
     'sfx.shop.counter_bell', 'sfx.shop.door', 'sfx.shop.slide', 'sfx.shop.set_down', 'sfx.shop.radio_off',
     'sfx.tuning.static', 'sfx.tuning.tone', 'sfx.tuning.tick', 'sfx.tuning.lock', 'sfx.suit.burst', 'sfx.suit.warn', 'sfx.static.suit',
-    'sfx.phone.buzz', 'sfx.door.locked', 'sfx.voice.murmur', 'sfx.cine.tone', 'model.arms.leah',
+    'sfx.phone.buzz', 'sfx.door.locked', 'sfx.cine.tone', 'model.arms.leah',
     ...faceAssetIds('okoye'),
   ];
 

@@ -386,7 +386,7 @@ export default class TheChase extends BaseScene {
   readonly assets = [
     ...this.setAssets('curfew_route', 'chase_route'),
     'model.soul_eater', 'model.okoye', 'model.leah', 'model.arms.leah', ...faceAssetIds('leah'),
-    'amb.rain.distant', 'amb.street.wind', 'sfx.siren.distant', 'sfx.buzz.tube', 'sfx.voice.murmur',
+    'amb.rain.distant', 'amb.street.wind', 'sfx.siren.distant', 'sfx.buzz.tube', 
     'sfx.footstep.concrete', 'sfx.footstep.water',
     'sfx.2_7.yank', 'sfx.2_7.tear', 'sfx.2_7.whine', 'sfx.2_7.heart', 'sfx.2_7.hum', 'sfx.2_7.drain', 'sfx.2_7.hit', 'sfx.2_7.scream', 'sfx.cine.tone',
     'sfx.2_7.step', 'sfx.2_7.breath', 'sfx.2_7.shriek', 'sfx.2_7.swipe', 'sfx.2_7.scrape.metal', 'sfx.2_7.scrape.brick',
