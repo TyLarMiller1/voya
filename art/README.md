@@ -25,7 +25,7 @@ edit a `.blend` by hand, the script no longer reproduces it: port the change bac
 | `SK_Citizen_B` (`model.citizen.b`) | `build_citizens.py -- variant=b` | `public/assets/models/SK_Citizen_B.glb` | `export/unreal/SK_Citizen_B.fbx` | `textures/T_Citizen_B_D.png` |
 | `SK_Citizen_C` (`model.citizen.c`) | `build_citizens.py -- variant=c` | `public/assets/models/SK_Citizen_C.glb` | `export/unreal/SK_Citizen_C.fbx` | `textures/T_Citizen_C_D.png` |
 | `SK_HalcyonRep` (`model.halcyon_rep`) | `build_citizens.py -- variant=rep` | `public/assets/models/SK_HalcyonRep.glb` | `export/unreal/SK_HalcyonRep.fbx` | `textures/T_HalcyonRep_D.png` |
-| `SK_SoulEater` (`model.soul_eater`; the eater out of its disguise, 2.6/2.7: takes A_SoulEater_Idle, A_SoulEater_Unfold, the ending's Loom/PeelOpen/Lift/LiftPeel, the chase's Run (CMU mocap, `art/mocap/cmu/`, `lib/mocapkit.py`), Gallop, Swipe, Shriek, the near miss's Pounce, Scrabble, Rise (hand-keyed); P.1's closet climax: DoorPeer, DoorTilt, DoorWithdraw) | `build_soul_eater.py` (the body a generated scan fitted to the rig, `art/source/ai/` and `lib/meshfit.py`; the head sculpted in the script, `build_head` / `head_disp` / `paint_head`; the hands and the hidden rig from the suited figure warped: imports `build_suited_figure.py`) | `public/assets/models/SK_SoulEater.glb` | `export/unreal/SK_SoulEater.fbx` | `textures/T_SoulEater_D.png` |
+| `SK_SoulEater` (`model.soul_eater`; the eater out of its disguise, 2.6/2.7: takes A_SoulEater_Idle, A_SoulEater_Unfold, the ending's Loom/PeelOpen/Lift/LiftPeel, P.1's closet: DoorPeer/DoorTilt/DoorWithdraw and the backward walk BackAway, the chase's Run (CMU mocap, `art/mocap/cmu/`, `lib/mocapkit.py`), Gallop, Swipe, Shriek, the near miss's Pounce, Scrabble, Rise (hand-keyed); P.1's closet climax: DoorPeer, DoorTilt, DoorWithdraw) | `build_soul_eater.py` (the body a generated scan fitted to the rig, `art/source/ai/` and `lib/meshfit.py`; the head sculpted in the script, `build_head` / `head_disp` / `paint_head`; the hands and the hidden rig from the suited figure warped: imports `build_suited_figure.py`) | `public/assets/models/SK_SoulEater.glb` | `export/unreal/SK_SoulEater.fbx` | `textures/T_SoulEater_D.png` |
 | `SK_DepotGuard` (`model.depot_guard`; Depot 9's night guard, 2.6: takes A_DepotGuard_Idle, A_DepotGuard_Walk) | `build_citizens.py -- variant=guard` | `public/assets/models/SK_DepotGuard.glb` | `export/unreal/SK_DepotGuard.fbx` | `textures/T_DepotGuard_D.png` |
 | `SM_Depot_*`, `SM_PeterNote`, `SM_Manifests` (`model.depot.*`; Depot 9, 2.6: the hall shell, the charging rails, scanner gates, cover, lockers, the office) | `props/build_depot_kit.py` | `public/assets/models/props/depot/SM_*.glb` | `export/unreal/props/depot/SM_*.fbx` | `textures/T_DepotKit_D.png`, `T_DepotProps_D.png`, `T_DepotCutout_D.png` |
 | `SM_Shop*`, `SM_BenchLamp`... (`model.prop.shop_*` etc., Okoye's Repair) | `props/build_okoye_shop.py` | `public/assets/models/props/SM_*.glb` | `export/unreal/props/SM_*.fbx` | `textures/T_OkoyeShop_D.png` |
@@ -688,6 +688,18 @@ The WAVs are 48 kHz mono 16-bit (about 33 MB for the full set, so gitignored; `l
 is committed). They are stand-ins for Unreal (`SW_<asset id>`) and a reference for the
 sound designer: a real recording replaces one by setting the asset's `src`, levelled to
 the same LUFS (see the loudness table in CLAUDE.md, Audio).
+
+## Recorded sounds and music
+
+```
+npm run audio:placeholders -- --all      # the synths, for length and loudness (then: git checkout art/audio/placeholders/list.json)
+python tools/sfx/build.py [asset id ...] # recipes.py -> public/assets/audio/sfx/<asset id>.ogg, tools/sfx/sources.json
+python tools/sfx/music.py                # the four music loops
+```
+
+Needs numpy, scipy, pyloudnorm and ffmpeg; `$SFX_CACHE` keeps the downloaded clips. Every source is a CC0 1.0 recording of
+FSD50K (Freesound): no fee and no credit owed, but `sources.json` lists each one and who recorded it. For Unreal, import the
+.ogg files as Sound Waves (DT_Sounds names them); re-render WAVs from the scripts if 48 kHz WAV sources are wanted.
 
 ## Voices (generated)
 

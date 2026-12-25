@@ -1,0 +1,2461 @@
+{
+ "sounds": {
+  "sfx.footstep.concrete": {
+   "seconds": 0.3,
+   "lufs": -22.6,
+   "clips": [
+    219673
+   ]
+  },
+  "sfx.footstep.concrete.2": {
+   "seconds": 0.3,
+   "lufs": -22.9,
+   "clips": [
+    219673
+   ]
+  },
+  "sfx.footstep.concrete.3": {
+   "seconds": 0.3,
+   "lufs": -22.6,
+   "clips": [
+    219673
+   ]
+  },
+  "sfx.footstep.concrete.4": {
+   "seconds": 0.3,
+   "lufs": -22.7,
+   "clips": [
+    219673
+   ]
+  },
+  "sfx.footstep.concrete.5": {
+   "seconds": 0.3,
+   "lufs": -22.7,
+   "clips": [
+    219673
+   ]
+  },
+  "sfx.footstep.concrete.6": {
+   "seconds": 0.3,
+   "lufs": -22.7,
+   "clips": [
+    219673
+   ]
+  },
+  "sfx.footstep.concrete.7": {
+   "seconds": 0.3,
+   "lufs": -22.7,
+   "clips": [
+    219673
+   ]
+  },
+  "sfx.footstep.concrete.8": {
+   "seconds": 0.3,
+   "lufs": -22.6,
+   "clips": [
+    219673
+   ]
+  },
+  "sfx.footstep.wood": {
+   "seconds": 0.34,
+   "lufs": -21.1,
+   "clips": [
+    273421
+   ]
+  },
+  "sfx.footstep.wood.2": {
+   "seconds": 0.34,
+   "lufs": -21.1,
+   "clips": [
+    273421
+   ]
+  },
+  "sfx.footstep.wood.3": {
+   "seconds": 0.34,
+   "lufs": -21.1,
+   "clips": [
+    273421
+   ]
+  },
+  "sfx.footstep.wood.4": {
+   "seconds": 0.34,
+   "lufs": -21.1,
+   "clips": [
+    273421
+   ]
+  },
+  "sfx.footstep.wood.5": {
+   "seconds": 0.34,
+   "lufs": -21.1,
+   "clips": [
+    273421
+   ]
+  },
+  "sfx.footstep.wood.6": {
+   "seconds": 0.34,
+   "lufs": -21.2,
+   "clips": [
+    273421
+   ]
+  },
+  "sfx.footstep.wood.7": {
+   "seconds": 0.34,
+   "lufs": -21.1,
+   "clips": [
+    273421
+   ]
+  },
+  "sfx.footstep.wood.8": {
+   "seconds": 0.34,
+   "lufs": -21.3,
+   "clips": [
+    273421
+   ]
+  },
+  "sfx.footstep.tile": {
+   "seconds": 0.3,
+   "lufs": -21.7,
+   "clips": [
+    170505
+   ]
+  },
+  "sfx.footstep.tile.2": {
+   "seconds": 0.3,
+   "lufs": -21.8,
+   "clips": [
+    170505
+   ]
+  },
+  "sfx.footstep.tile.3": {
+   "seconds": 0.3,
+   "lufs": -23.8,
+   "clips": [
+    170505
+   ]
+  },
+  "sfx.footstep.tile.4": {
+   "seconds": 0.3,
+   "lufs": -21.9,
+   "clips": [
+    170505
+   ]
+  },
+  "sfx.footstep.tile.5": {
+   "seconds": 0.3,
+   "lufs": -21.7,
+   "clips": [
+    170505
+   ]
+  },
+  "sfx.footstep.tile.6": {
+   "seconds": 0.3,
+   "lufs": -21.5,
+   "clips": [
+    170505
+   ]
+  },
+  "sfx.footstep.tile.7": {
+   "seconds": 0.3,
+   "lufs": -21.7,
+   "clips": [
+    170505
+   ]
+  },
+  "sfx.footstep.tile.8": {
+   "seconds": 0.3,
+   "lufs": -21.3,
+   "clips": [
+    170505
+   ]
+  },
+  "sfx.footstep.water": {
+   "seconds": 0.55,
+   "lufs": -14.6,
+   "clips": [
+    249911
+   ]
+  },
+  "sfx.footstep.water.2": {
+   "seconds": 0.55,
+   "lufs": -15.3,
+   "clips": [
+    249911
+   ]
+  },
+  "sfx.footstep.water.3": {
+   "seconds": 0.55,
+   "lufs": -16.3,
+   "clips": [
+    249911
+   ]
+  },
+  "sfx.footstep.water.4": {
+   "seconds": 0.55,
+   "lufs": -15.5,
+   "clips": [
+    249911
+   ]
+  },
+  "sfx.footstep.water.5": {
+   "seconds": 0.55,
+   "lufs": -17.5,
+   "clips": [
+    249911
+   ]
+  },
+  "sfx.footstep.water.6": {
+   "seconds": 0.55,
+   "lufs": -14.4,
+   "clips": [
+    249911
+   ]
+  },
+  "sfx.door.shut": {
+   "seconds": 1.4,
+   "lufs": -30.9,
+   "clips": [
+    394909,
+    36828
+   ]
+  },
+  "sfx.1_3.far_door": {
+   "seconds": 1.4,
+   "lufs": -30.9,
+   "clips": [
+    217796
+   ]
+  },
+  "sfx.2_6.door.shut": {
+   "seconds": 2.0,
+   "lufs": -30.9,
+   "clips": [
+    406197,
+    426586
+   ]
+  },
+  "sfx.1_4.front_door": {
+   "seconds": 1.2,
+   "lufs": -39.1,
+   "clips": [
+    394909
+   ]
+  },
+  "sfx.1_7.door.shut": {
+   "seconds": 1.2,
+   "lufs": -33.1,
+   "clips": [
+    421478,
+    36828
+   ]
+  },
+  "sfx.p1.slam": {
+   "seconds": 1.6,
+   "lufs": -22.3,
+   "clips": [
+    217796,
+    421478,
+    36828
+   ]
+  },
+  "sfx.apt.door.open": {
+   "seconds": 1.7,
+   "lufs": -34.9,
+   "clips": [
+    400391,
+    128178
+   ]
+  },
+  "sfx.1_3.door_open": {
+   "seconds": 1.7,
+   "lufs": -34.9,
+   "clips": [
+    386445,
+    376477
+   ]
+  },
+  "sfx.1_7.door.creak": {
+   "seconds": 2.6,
+   "lufs": -34.9,
+   "clips": [
+    273466
+   ]
+  },
+  "sfx.1_4.door": {
+   "seconds": 1.3,
+   "lufs": -33.7,
+   "clips": [
+    261465
+   ]
+  },
+  "sfx.2_6.door.open": {
+   "seconds": 1.7,
+   "lufs": -34.9,
+   "clips": [
+    213724,
+    406197
+   ]
+  },
+  "sfx.shop.door": {
+   "seconds": 1.0,
+   "lufs": -44.1,
+   "clips": [
+    237405
+   ]
+  },
+  "sfx.p1.leaf": {
+   "seconds": 1.3,
+   "lufs": -34.5,
+   "clips": [
+    379748
+   ]
+  },
+  "sfx.p2.door": {
+   "seconds": 1.3,
+   "lufs": -34.5,
+   "clips": [
+    367052
+   ]
+  },
+  "sfx.2_6.locker": {
+   "seconds": 1.4,
+   "lufs": -34.5,
+   "clips": [
+    54269,
+    209656
+   ]
+  },
+  "sfx.p1.door": {
+   "seconds": 0.8,
+   "lufs": -37.8,
+   "clips": [
+    261465
+   ]
+  },
+  "sfx.door.locked": {
+   "seconds": 0.8,
+   "lufs": -33.4,
+   "clips": [
+    370732
+   ]
+  },
+  "sfx.apt.lock.knob": {
+   "seconds": 0.9,
+   "lufs": -33.4,
+   "clips": [
+    364682
+   ]
+  },
+  "sfx.apt.lock.bolt": {
+   "seconds": 0.5,
+   "lufs": -31.1,
+   "clips": [
+    128178
+   ]
+  },
+  "sfx.apt.lock.unlock": {
+   "seconds": 0.6,
+   "lufs": -30.6,
+   "clips": [
+    386445,
+    128178
+   ]
+  },
+  "sfx.apt.lock.chain": {
+   "seconds": 0.65,
+   "lufs": -32.5,
+   "clips": [
+    431156
+   ]
+  },
+  "sfx.1_3.keys": {
+   "seconds": 0.9,
+   "lufs": -30.6,
+   "clips": [
+    235661
+   ]
+  },
+  "sfx.1_7.undo.bolt": {
+   "seconds": 0.6,
+   "lufs": -31.1,
+   "clips": [
+    125343
+   ]
+  },
+  "sfx.1_7.undo.latch": {
+   "seconds": 0.7,
+   "lufs": -30.6,
+   "clips": [
+    386445,
+    235661
+   ]
+  },
+  "sfx.1_7.undo.chain": {
+   "seconds": 0.8,
+   "lufs": -32.5,
+   "clips": [
+    431156
+   ]
+  },
+  "sfx.1_3.car_lights": {
+   "seconds": 0.8,
+   "lufs": -30.6,
+   "clips": [
+    86229
+   ]
+  },
+  "sfx.shop.latch": {
+   "seconds": 0.2,
+   "lufs": -33.1,
+   "clips": [
+    125343
+   ]
+  },
+  "sfx.p1.creak": {
+   "seconds": 1.0,
+   "lufs": -24.1,
+   "clips": [
+    248258
+   ]
+  },
+  "sfx.apt.floor.creak": {
+   "seconds": 0.9,
+   "lufs": -28.2,
+   "clips": [
+    248258
+   ]
+  },
+  "sfx.apt.floor.creak.step": {
+   "seconds": 0.6,
+   "lufs": -28.2,
+   "clips": [
+    159645
+   ]
+  },
+  "sfx.1_7.landing": {
+   "seconds": 0.9,
+   "lufs": -28.2,
+   "clips": [
+    248258
+   ]
+  },
+  "sfx.1_7.corner": {
+   "seconds": 0.9,
+   "lufs": -28.2,
+   "clips": [
+    159645
+   ]
+  },
+  "sfx.p1.barricade": {
+   "seconds": 1.1,
+   "lufs": -24.2,
+   "clips": [
+    248258,
+    159645
+   ]
+  },
+  "sfx.p1.scrape": {
+   "seconds": 2.0,
+   "lufs": -27.5,
+   "clips": [
+    188204,
+    104008
+   ]
+  },
+  "sfx.1_7.chair": {
+   "seconds": 0.95,
+   "lufs": -30.7,
+   "clips": [
+    188204
+   ]
+  },
+  "sfx.apt.knock": {
+   "seconds": 2.7,
+   "lufs": -26.0,
+   "clips": [
+    412855,
+    412855,
+    412855
+   ]
+  },
+  "sfx.1_7.knock.own": {
+   "seconds": 0.7,
+   "lufs": -26.8,
+   "clips": [
+    399663
+   ]
+  },
+  "sfx.1_7.knock.back": {
+   "seconds": 0.7,
+   "lufs": -26.8,
+   "clips": [
+    399663
+   ]
+  },
+  "sfx.1_7.knock.inside": {
+   "seconds": 0.7,
+   "lufs": -26.8,
+   "clips": [
+    413270
+   ]
+  },
+  "sfx.1_7.tap": {
+   "seconds": 0.6,
+   "lufs": -32.0,
+   "clips": [
+    412855
+   ]
+  },
+  "sfx.p1.blow": {
+   "seconds": 1.5,
+   "lufs": -19.7,
+   "clips": [
+    422639,
+    346694,
+    189223
+   ]
+  },
+  "sfx.p1.room_blow": {
+   "seconds": 1.4,
+   "lufs": -20.6,
+   "clips": [
+    406632,
+    346693,
+    183450
+   ]
+  },
+  "sfx.p1.door_try": {
+   "seconds": 3.5,
+   "lufs": -20.1,
+   "clips": [
+    370732,
+    364682,
+    422639,
+    431156,
+    422639,
+    431156
+   ]
+  },
+  "sfx.1_7.door.held": {
+   "seconds": 3.5,
+   "lufs": -20.1,
+   "clips": [
+    364682,
+    346694,
+    406632,
+    346692
+   ]
+  },
+  "sfx.p1.chain": {
+   "seconds": 1.7,
+   "lufs": -25.6,
+   "clips": [
+    431156,
+    431156,
+    370732
+   ]
+  },
+  "sfx.p1.burst": {
+   "seconds": 2.4,
+   "lufs": -15.8,
+   "clips": [
+    422639,
+    183450,
+    378292,
+    36828,
+    104003,
+    430977
+   ]
+  },
+  "sfx.p1.fall": {
+   "seconds": 1.6,
+   "lufs": -24.9,
+   "clips": [
+    346693,
+    346692
+   ]
+  },
+  "sfx.p1.struggle": {
+   "seconds": 3.7,
+   "lufs": -27.9,
+   "clips": [
+    346694,
+    104008,
+    346692,
+    172624,
+    346695,
+    422639,
+    346693
+   ]
+  },
+  "sfx.p1.nails": {
+   "seconds": 1.15,
+   "lufs": -28.9,
+   "clips": [
+    104008,
+    391752
+   ]
+  },
+  "sfx.p1.handover": {
+   "seconds": 0.5,
+   "lufs": -33.9,
+   "clips": [
+    422651
+   ]
+  },
+  "sfx.p1.scream": {
+   "seconds": 1.5,
+   "lufs": -17.2,
+   "clips": [
+    219856
+   ]
+  },
+  "sfx.p1.mother.scream": {
+   "seconds": 2.2,
+   "lufs": -19.6,
+   "clips": [
+    82418
+   ]
+  },
+  "sfx.p1.father.cry": {
+   "seconds": 1.5,
+   "lufs": -21.6,
+   "clips": [
+    178313
+   ]
+  },
+  "sfx.p1.breath": {
+   "seconds": 8.7,
+   "lufs": -33.7,
+   "clips": [
+    425782,
+    235586
+   ]
+  },
+  "sfx.p1.eater_breath": {
+   "seconds": 6.1,
+   "lufs": -28.6,
+   "clips": [
+    275388,
+    377337
+   ]
+  },
+  "sfx.2_7.breath": {
+   "seconds": 6.1,
+   "lufs": -28.6,
+   "clips": [
+    275388,
+    377337
+   ]
+  },
+  "sfx.1_7.breath": {
+   "seconds": 6.1,
+   "lufs": -28.6,
+   "clips": [
+    275388
+   ]
+  },
+  "amb.2_3.rec.breath": {
+   "seconds": 7.4,
+   "lufs": -25.4,
+   "clips": [
+    234335
+   ]
+  },
+  "sfx.2_7.shriek": {
+   "seconds": 1.8,
+   "lufs": -16.3,
+   "clips": [
+    433735,
+    326743,
+    392055
+   ]
+  },
+  "sfx.chase.caught": {
+   "seconds": 1.8,
+   "lufs": -20.6,
+   "clips": [
+    433735,
+    326743
+   ]
+  },
+  "sfx.stealth.spotted": {
+   "seconds": 1.6,
+   "lufs": -20.6,
+   "clips": [
+    392055
+   ]
+  },
+  "sfx.2_7.click": {
+   "seconds": 1.15,
+   "lufs": -25.7,
+   "clips": [
+    71221,
+    389178,
+    71221,
+    389178,
+    71221
+   ]
+  },
+  "sfx.2_7.tear": {
+   "seconds": 3.7,
+   "lufs": -26.7,
+   "clips": [
+    148972,
+    172624,
+    234235,
+    328816,
+    160828
+   ]
+  },
+  "sfx.2_6.unfold": {
+   "seconds": 1.9,
+   "lufs": -22.3,
+   "clips": [
+    160828,
+    234235,
+    269117,
+    148972
+   ]
+  },
+  "sfx.2_7.yank": {
+   "seconds": 1.2,
+   "lufs": -19.6,
+   "clips": [
+    346692,
+    425824,
+    180005
+   ]
+  },
+  "sfx.2_7.scream": {
+   "seconds": 2.7,
+   "lufs": -13.9,
+   "clips": [
+    400182,
+    82418
+   ]
+  },
+  "sfx.2_7.hit": {
+   "seconds": 2.0,
+   "lufs": -12.3,
+   "clips": [
+    430977,
+    355052,
+    422639
+   ]
+  },
+  "sfx.1_4.giggle": {
+   "seconds": 1.1,
+   "lufs": -26.7,
+   "clips": [
+    367493
+   ]
+  },
+  "sfx.1_4.clap": {
+   "seconds": 0.22,
+   "lufs": -30.1,
+   "clips": [
+    351993
+   ]
+  },
+  "sfx.1_4.patter": {
+   "seconds": 0.16,
+   "lufs": -37.2,
+   "clips": [
+    369638
+   ]
+  },
+  "sfx.p1.step": {
+   "seconds": 1.3,
+   "lufs": -25.3,
+   "clips": [
+    249911,
+    148972
+   ]
+  },
+  "sfx.p1.step_room": {
+   "seconds": 1.3,
+   "lufs": -25.3,
+   "clips": [
+    249911,
+    148972
+   ]
+  },
+  "sfx.1_7.prints": {
+   "seconds": 1.0,
+   "lufs": -29.6,
+   "clips": [
+    249911
+   ]
+  },
+  "sfx.p1.stairwell": {
+   "seconds": 6.0,
+   "lufs": -26.8,
+   "clips": [
+    249911,
+    249911,
+    249911,
+    249911,
+    248258
+   ]
+  },
+  "sfx.2_7.step": {
+   "seconds": 0.45,
+   "lufs": -23.9,
+   "clips": [
+    272380,
+    249911,
+    389178
+   ]
+  },
+  "sfx.p2.steps": {
+   "seconds": 0.5,
+   "lufs": -40.1,
+   "clips": [
+    273421
+   ]
+  },
+  "sfx.stealth.guard.step": {
+   "seconds": 0.5,
+   "lufs": -25.0,
+   "clips": [
+    235470
+   ]
+  },
+  "sfx.scare.step": {
+   "seconds": 0.5,
+   "lufs": -25.2,
+   "clips": [
+    272380
+   ]
+  },
+  "sfx.2_2.slosh": {
+   "seconds": 0.75,
+   "lufs": -13.0,
+   "clips": [
+    425140
+   ]
+  },
+  "sfx.2_7.slam": {
+   "seconds": 1.6,
+   "lufs": -18.3,
+   "clips": [
+    177959,
+    346694,
+    189223
+   ]
+  },
+  "sfx.2_7.fence": {
+   "seconds": 1.8,
+   "lufs": -18.9,
+   "clips": [
+    189223,
+    392055,
+    177959
+   ]
+  },
+  "sfx.2_7.barrier": {
+   "seconds": 1.7,
+   "lufs": -19.2,
+   "clips": [
+    189223,
+    177959,
+    104003
+   ]
+  },
+  "sfx.2_7.scrape.metal": {
+   "seconds": 1.0,
+   "lufs": -18.4,
+   "clips": [
+    319532,
+    328525
+   ]
+  },
+  "sfx.2_7.scrape.brick": {
+   "seconds": 0.9,
+   "lufs": -20.0,
+   "clips": [
+    104008,
+    340608
+   ]
+  },
+  "sfx.2_7.skid": {
+   "seconds": 1.3,
+   "lufs": -24.1,
+   "clips": [
+    267903,
+    340608,
+    425824
+   ]
+  },
+  "sfx.2_7.rip": {
+   "seconds": 0.75,
+   "lufs": -22.2,
+   "clips": [
+    133440,
+    172627
+   ]
+  },
+  "sfx.2_7.swipe": {
+   "seconds": 0.6,
+   "lufs": -23.3,
+   "clips": [
+    60011,
+    326743
+   ]
+  },
+  "sfx.2_7.lamp": {
+   "seconds": 1.5,
+   "lufs": -22.2,
+   "clips": [
+    378289,
+    273647,
+    341612
+   ]
+  },
+  "sfx.traverse.vault": {
+   "seconds": 1.2,
+   "lufs": -26.2,
+   "clips": [
+    138071,
+    346692
+   ]
+  },
+  "sfx.traverse.scrape": {
+   "seconds": 0.5,
+   "lufs": -30.3,
+   "clips": [
+    189224
+   ]
+  },
+  "sfx.scare.slam": {
+   "seconds": 1.5,
+   "lufs": -18.6,
+   "clips": [
+    422639,
+    349306,
+    346694,
+    378568
+   ]
+  },
+  "sfx.apt.suit.take": {
+   "seconds": 0.9,
+   "lufs": -39.7,
+   "clips": [
+    379037,
+    418199
+   ]
+  },
+  "sfx.apt.photo.touch": {
+   "seconds": 0.3,
+   "lufs": -33.7,
+   "clips": [
+    272022
+   ]
+  },
+  "sfx.apt.kettle.on": {
+   "seconds": 0.2,
+   "lufs": -33.1,
+   "clips": [
+    249931
+   ]
+  },
+  "sfx.apt.tea.pour": {
+   "seconds": 3.4,
+   "lufs": -25.9,
+   "clips": [
+    413280
+   ]
+  },
+  "sfx.apt.kettle.boil": {
+   "seconds": 16.5,
+   "lufs": -22.9,
+   "clips": [
+    94210
+   ]
+  },
+  "sfx.apt.plug.yank": {
+   "seconds": 0.6,
+   "lufs": -30.7,
+   "clips": [
+    422649,
+    341612
+   ]
+  },
+  "sfx.fuse.switch": {
+   "seconds": 0.25,
+   "lufs": -33.1,
+   "clips": [
+    249931,
+    125343
+   ]
+  },
+  "sfx.shop.radio_off": {
+   "seconds": 0.2,
+   "lufs": -33.1,
+   "clips": [
+    249931
+   ]
+  },
+  "sfx.apt.tv.power": {
+   "seconds": 0.2,
+   "lufs": -33.1,
+   "clips": [
+    433600
+   ]
+  },
+  "sfx.shop.clock": {
+   "seconds": 0.28,
+   "lufs": -30.5,
+   "clips": [
+    370337
+   ]
+  },
+  "sfx.shop.clock.tock": {
+   "seconds": 0.28,
+   "lufs": -27.4,
+   "clips": [
+    370337
+   ]
+  },
+  "sfx.shop.bell": {
+   "seconds": 1.4,
+   "lufs": -22.9,
+   "clips": [
+    345275
+   ]
+  },
+  "sfx.shop.counter_bell": {
+   "seconds": 2.0,
+   "lufs": -30.4,
+   "clips": [
+    149268
+   ]
+  },
+  "sfx.shop.slide": {
+   "seconds": 0.9,
+   "lufs": -30.7,
+   "clips": [
+    104008
+   ]
+  },
+  "sfx.shop.set_down": {
+   "seconds": 0.4,
+   "lufs": -40.7,
+   "clips": [
+    272022
+   ]
+  },
+  "sfx.2_6.pickup": {
+   "seconds": 0.4,
+   "lufs": -40.7,
+   "clips": [
+    422651
+   ]
+  },
+  "sfx.phone.pickup": {
+   "seconds": 0.4,
+   "lufs": -35.6,
+   "clips": [
+    406244
+   ]
+  },
+  "sfx.phone.buzz": {
+   "seconds": 1.0,
+   "lufs": -20.2,
+   "clips": [
+    369839
+   ]
+  },
+  "sfx.2_3.pencil": {
+   "seconds": 1.6,
+   "lufs": -30.7,
+   "clips": [
+    387927
+   ]
+  },
+  "sfx.2_5.tin": {
+   "seconds": 0.75,
+   "lufs": -28.8,
+   "clips": [
+    394911,
+    33923
+   ]
+  },
+  "sfx.2_6.shutter": {
+   "seconds": 0.4,
+   "lufs": -30.0,
+   "clips": [
+    337225
+   ]
+  },
+  "sfx.2_2.module": {
+   "seconds": 0.5,
+   "lufs": -30.7,
+   "clips": [
+    433600,
+    422649
+   ]
+  },
+  "sfx.1_4.pot": {
+   "seconds": 0.8,
+   "lufs": -28.8,
+   "clips": [
+    33923
+   ]
+  },
+  "sfx.1_4.plates": {
+   "seconds": 0.6,
+   "lufs": -26.5,
+   "clips": [
+    386748
+   ]
+  },
+  "sfx.1_4.squash": {
+   "seconds": 0.7,
+   "lufs": -31.3,
+   "clips": [
+    32912
+   ]
+  },
+  "sfx.1_4.fridge": {
+   "seconds": 0.8,
+   "lufs": -42.4,
+   "clips": [
+    344364
+   ]
+  },
+  "sfx.p1.gutter": {
+   "seconds": 0.9,
+   "lufs": -37.2,
+   "clips": [
+    423811
+   ]
+  },
+  "sfx.bird.chirp": {
+   "seconds": 1.0,
+   "lufs": -28.2,
+   "clips": [
+    182507
+   ]
+  },
+  "sfx.drip": {
+   "seconds": 0.3,
+   "lufs": -28.5,
+   "clips": [
+    52295
+   ]
+  },
+  "sfx.droplet": {
+   "seconds": 0.25,
+   "lufs": -28.1,
+   "clips": [
+    52295
+   ]
+  },
+  "sfx.droplet.soft": {
+   "seconds": 0.25,
+   "lufs": -27.3,
+   "clips": [
+    42978
+   ]
+  },
+  "amb.rain.distant": {
+   "seconds": 11.3,
+   "lufs": -21.9,
+   "clips": [
+    134957,
+    388492
+   ]
+  },
+  "amb.gutter.trickle": {
+   "seconds": 2.6,
+   "lufs": -29.1,
+   "clips": [
+    395245
+   ]
+  },
+  "amb.street.wind": {
+   "seconds": 17.3,
+   "lufs": -28.7,
+   "clips": [
+    182910,
+    407012
+   ]
+  },
+  "amb.2_6.yard": {
+   "seconds": 17.3,
+   "lufs": -28.7,
+   "clips": [
+    182912,
+    362431
+   ]
+  },
+  "amb.1_4.wind": {
+   "seconds": 15.1,
+   "lufs": -26.1,
+   "clips": [
+    407012,
+    182920
+   ]
+  },
+  "amb.street.traffic": {
+   "seconds": 23.9,
+   "lufs": -34.7,
+   "clips": [
+    134956,
+    93110,
+    241701
+   ]
+  },
+  "amb.apt.city": {
+   "seconds": 22.3,
+   "lufs": -25.3,
+   "clips": [
+    93110,
+    241701
+   ]
+  },
+  "amb.1_4.street": {
+   "seconds": 19.7,
+   "lufs": -30.5,
+   "clips": [
+    93110,
+    154835
+   ]
+  },
+  "amb.shop.street": {
+   "seconds": 21.1,
+   "lufs": -24.9,
+   "clips": [
+    93110,
+    182910
+   ]
+  },
+  "amb.apt.night.sirens": {
+   "seconds": 9.4,
+   "lufs": -14.1,
+   "clips": [
+    93110
+   ]
+  },
+  "amb.p2.birds": {
+   "seconds": 19.1,
+   "lufs": -19.0,
+   "clips": [
+    154835,
+    388072
+   ]
+  },
+  "amb.apt.dawn.birds": {
+   "seconds": 19.1,
+   "lufs": -19.0,
+   "clips": [
+    388072,
+    154835
+   ]
+  },
+  "amb.1_4.kitchen": {
+   "seconds": 7.7,
+   "lufs": -12.2,
+   "clips": [
+    351277
+   ]
+  },
+  "amb.1_4.simmer": {
+   "seconds": 9.3,
+   "lufs": -29.2,
+   "clips": [
+    353111
+   ]
+  },
+  "amb.1_4.clatter": {
+   "seconds": 10.0,
+   "lufs": -28.8,
+   "clips": [
+    316643
+   ]
+  },
+  "amb.1_4.kids": {
+   "seconds": 12.0,
+   "lufs": -27.9,
+   "clips": [
+    84359
+   ]
+  },
+  "amb.1_4.fridge_hum": {
+   "seconds": 9.1,
+   "lufs": -17.2,
+   "clips": [
+    433998
+   ]
+  },
+  "sfx.apt.fridge": {
+   "seconds": 11.7,
+   "lufs": -17.8,
+   "clips": [
+    434344
+   ]
+  },
+  "amb.apt.room": {
+   "seconds": 10.9,
+   "lufs": -27.2,
+   "clips": [
+    433860,
+    202636
+   ]
+  },
+  "amb.shop.hum": {
+   "seconds": 8.9,
+   "lufs": -18.5,
+   "clips": [
+    341609,
+    433998
+   ]
+  },
+  "sfx.buzz.tube": {
+   "seconds": 6.7,
+   "lufs": -19.3,
+   "clips": [
+    341609
+   ]
+  },
+  "sfx.apt.landing.buzz": {
+   "seconds": 6.7,
+   "lufs": -19.3,
+   "clips": [
+    341609
+   ]
+  },
+  "amb.2_6.charge": {
+   "seconds": 7.3,
+   "lufs": -19.3,
+   "clips": [
+    241701,
+    341609
+   ]
+  },
+  "sfx.p1.drag": {
+   "seconds": 6.9,
+   "lufs": -27.8,
+   "clips": [
+    188204
+   ]
+  },
+  "music.end.metal": {
+   "seconds": 9.6,
+   "lufs": -16.3,
+   "clips": [
+    11970,
+    11971,
+    11978,
+    11983,
+    81652,
+    83593,
+    90623,
+    100940,
+    209865,
+    209904,
+    375496,
+    375497,
+    430977
+   ]
+  },
+  "music.chase": {
+   "seconds": 9.6,
+   "lufs": -17.4,
+   "clips": [
+    90623,
+    369394,
+    372773,
+    372776,
+    372778,
+    372782,
+    372791,
+    372799,
+    372802,
+    372808,
+    372817,
+    372860,
+    373914
+   ]
+  },
+  "music.chase.peak": {
+   "seconds": 19.2,
+   "lufs": -18.3,
+   "clips": [
+    372754,
+    372855,
+    372857,
+    372863,
+    373919,
+    373920,
+    373945
+   ]
+  },
+  "amb.cine.bed": {
+   "seconds": 10.0,
+   "lufs": -37.0,
+   "clips": [
+    372821,
+    372822,
+    372824,
+    372842,
+    372860
+   ]
+  },
+  "sfx.footstep.water.7": {
+   "seconds": 0.55,
+   "lufs": -16.3,
+   "clips": [
+    249911
+   ]
+  },
+  "sfx.footstep.water.8": {
+   "seconds": 0.55,
+   "lufs": -17.5,
+   "clips": [
+    249911
+   ]
+  }
+ },
+ "clips": {
+  "11970": {
+   "title": "Dist_Chr_E5th_pm.wav",
+   "uploader": "SpeedY",
+   "url": "https://freesound.org/s/11970/",
+   "license": "CC0 1.0"
+  },
+  "11971": {
+   "title": "Dist_Chr_E5th_pm_up.wav",
+   "uploader": "SpeedY",
+   "url": "https://freesound.org/s/11971/",
+   "license": "CC0 1.0"
+  },
+  "11978": {
+   "title": "Dist_Chr_E_oct_pm.wav",
+   "uploader": "SpeedY",
+   "url": "https://freesound.org/s/11978/",
+   "license": "CC0 1.0"
+  },
+  "11983": {
+   "title": "Dist_Chr_E_rock_pm_up.wav",
+   "uploader": "SpeedY",
+   "url": "https://freesound.org/s/11983/",
+   "license": "CC0 1.0"
+  },
+  "32912": {
+   "title": "glass being put down.wav",
+   "uploader": "ToddBradley",
+   "url": "https://freesound.org/s/32912/",
+   "license": "CC0 1.0"
+  },
+  "33923": {
+   "title": "lid06.wav",
+   "uploader": "Necrosensual",
+   "url": "https://freesound.org/s/33923/",
+   "license": "CC0 1.0"
+  },
+  "36828": {
+   "title": "DoorSlamCS.wav",
+   "uploader": "csproductions",
+   "url": "https://freesound.org/s/36828/",
+   "license": "CC0 1.0"
+  },
+  "42978": {
+   "title": "3 waterdrops.wav",
+   "uploader": "jaava73",
+   "url": "https://freesound.org/s/42978/",
+   "license": "CC0 1.0"
+  },
+  "52295": {
+   "title": "water drops-PiSh_01.wav",
+   "uploader": "XxBirdoxX",
+   "url": "https://freesound.org/s/52295/",
+   "license": "CC0 1.0"
+  },
+  "54269": {
+   "title": "gate_1.wav",
+   "uploader": "jaava73",
+   "url": "https://freesound.org/s/54269/",
+   "license": "CC0 1.0"
+  },
+  "60011": {
+   "title": "whoosh 24",
+   "uploader": "qubodup",
+   "url": "https://freesound.org/s/60011/",
+   "license": "CC0 1.0"
+  },
+  "71221": {
+   "title": "27 Knuckles cracking.wav",
+   "uploader": "adegenerate",
+   "url": "https://freesound.org/s/71221/",
+   "license": "CC0 1.0"
+  },
+  "81652": {
+   "title": "Snare Of God Drier 024.wav",
+   "uploader": "Suicidity",
+   "url": "https://freesound.org/s/81652/",
+   "license": "CC0 1.0"
+  },
+  "82418": {
+   "title": "Jeanette - Scream 2.wav",
+   "uploader": "Vampirella17",
+   "url": "https://freesound.org/s/82418/",
+   "license": "CC0 1.0"
+  },
+  "83593": {
+   "title": "fat snare of god 021.wav",
+   "uploader": "Suicidity",
+   "url": "https://freesound.org/s/83593/",
+   "license": "CC0 1.0"
+  },
+  "84359": {
+   "title": "children distant.wav",
+   "uploader": "cognito perceptu",
+   "url": "https://freesound.org/s/84359/",
+   "license": "CC0 1.0"
+  },
+  "86229": {
+   "title": "Car_Door-Open_bulky.aif",
+   "uploader": "nmscher",
+   "url": "https://freesound.org/s/86229/",
+   "license": "CC0 1.0"
+  },
+  "90623": {
+   "title": "Kick Of God Bed 029.wav",
+   "uploader": "Suicidity",
+   "url": "https://freesound.org/s/90623/",
+   "license": "CC0 1.0"
+  },
+  "93110": {
+   "title": "city_street_distant_siren.wav",
+   "uploader": "Tgruber",
+   "url": "https://freesound.org/s/93110/",
+   "license": "CC0 1.0"
+  },
+  "94210": {
+   "title": "electric_kettle_boil_turn_off_24_96_mono.wav",
+   "uploader": "higginsdj",
+   "url": "https://freesound.org/s/94210/",
+   "license": "CC0 1.0"
+  },
+  "100940": {
+   "title": "Tom Low.wav",
+   "uploader": "mo_damage",
+   "url": "https://freesound.org/s/100940/",
+   "license": "CC0 1.0"
+  },
+  "104003": {
+   "title": "Wood_Metal_Chain_Smash_Hall.aif",
+   "uploader": "RutgerMuller",
+   "url": "https://freesound.org/s/104003/",
+   "license": "CC0 1.0"
+  },
+  "104008": {
+   "title": "Wood_Scraping_Close_1.aif",
+   "uploader": "RutgerMuller",
+   "url": "https://freesound.org/s/104008/",
+   "license": "CC0 1.0"
+  },
+  "125343": {
+   "title": "wood stove latch.wav",
+   "uploader": "adeluc4",
+   "url": "https://freesound.org/s/125343/",
+   "license": "CC0 1.0"
+  },
+  "128178": {
+   "title": "Unlock and Lock the Front door.wav",
+   "uploader": "FunnyMan374",
+   "url": "https://freesound.org/s/128178/",
+   "license": "CC0 1.0"
+  },
+  "133440": {
+   "title": "cloth_ripping.wav",
+   "uploader": "reg7783",
+   "url": "https://freesound.org/s/133440/",
+   "license": "CC0 1.0"
+  },
+  "134956": {
+   "title": "rainurban1.WAV",
+   "uploader": "jjastr1",
+   "url": "https://freesound.org/s/134956/",
+   "license": "CC0 1.0"
+  },
+  "134957": {
+   "title": "rainurban.WAV",
+   "uploader": "jjastr1",
+   "url": "https://freesound.org/s/134957/",
+   "license": "CC0 1.0"
+  },
+  "138071": {
+   "title": "walking_footsteps_tennis_shoes_tile_floor_7.wav",
+   "uploader": "daboy291",
+   "url": "https://freesound.org/s/138071/",
+   "license": "CC0 1.0"
+  },
+  "148972": {
+   "title": "Squelch_4.wav",
+   "uploader": "Adam_N",
+   "url": "https://freesound.org/s/148972/",
+   "license": "CC0 1.0"
+  },
+  "149268": {
+   "title": "ding 3.wav",
+   "uploader": "organicmanpl",
+   "url": "https://freesound.org/s/149268/",
+   "license": "CC0 1.0"
+  },
+  "154835": {
+   "title": "Bird song City Park.wav",
+   "uploader": "pawsound",
+   "url": "https://freesound.org/s/154835/",
+   "license": "CC0 1.0"
+  },
+  "159645": {
+   "title": "CHAIR,_WOODEN_SQUEAKS2.wav",
+   "uploader": "rightpurdy",
+   "url": "https://freesound.org/s/159645/",
+   "license": "CC0 1.0"
+  },
+  "160828": {
+   "title": "Bone slowly being broken.wav",
+   "uploader": "animationIsaac",
+   "url": "https://freesound.org/s/160828/",
+   "license": "CC0 1.0"
+  },
+  "170505": {
+   "title": "Footsteps, Tile, Male Sneakers, Fast Pace.wav",
+   "uploader": "SpliceSound",
+   "url": "https://freesound.org/s/170505/",
+   "license": "CC0 1.0"
+  },
+  "172624": {
+   "title": "RippingCloth2.wav",
+   "uploader": "FrogPrince79",
+   "url": "https://freesound.org/s/172624/",
+   "license": "CC0 1.0"
+  },
+  "172627": {
+   "title": "RippingCloth7.wav",
+   "uploader": "FrogPrince79",
+   "url": "https://freesound.org/s/172627/",
+   "license": "CC0 1.0"
+  },
+  "177959": {
+   "title": "CrashingMetalAndGlass.wav",
+   "uploader": "Sclolex",
+   "url": "https://freesound.org/s/177959/",
+   "license": "CC0 1.0"
+  },
+  "178313": {
+   "title": "Male Death Scream",
+   "uploader": "EagleClaw",
+   "url": "https://freesound.org/s/178313/",
+   "license": "CC0 1.0"
+  },
+  "180005": {
+   "title": "Shocked gasp.wav",
+   "uploader": "GentlemanWalrus",
+   "url": "https://freesound.org/s/180005/",
+   "license": "CC0 1.0"
+  },
+  "182507": {
+   "title": "Bird Chirp",
+   "uploader": "swiftoid",
+   "url": "https://freesound.org/s/182507/",
+   "license": "CC0 1.0"
+  },
+  "182910": {
+   "title": "living room window 4 - 3.2.11.wav",
+   "uploader": "toiletrolltube",
+   "url": "https://freesound.org/s/182910/",
+   "license": "CC0 1.0"
+  },
+  "182912": {
+   "title": "living room window 7 - 3.2.11.wav",
+   "uploader": "toiletrolltube",
+   "url": "https://freesound.org/s/182912/",
+   "license": "CC0 1.0"
+  },
+  "182920": {
+   "title": "kitchen window 9 - 3.2.11.wav",
+   "uploader": "toiletrolltube",
+   "url": "https://freesound.org/s/182920/",
+   "license": "CC0 1.0"
+  },
+  "183450": {
+   "title": "Wood Crack 5",
+   "uploader": "corkscr3w",
+   "url": "https://freesound.org/s/183450/",
+   "license": "CC0 1.0"
+  },
+  "188204": {
+   "title": "Wooden chair, slide scrape on wood floor.wav",
+   "uploader": "SpliceSound",
+   "url": "https://freesound.org/s/188204/",
+   "license": "CC0 1.0"
+  },
+  "189223": {
+   "title": "Fence Rattle 2 Rear.wav",
+   "uploader": "Starvolt",
+   "url": "https://freesound.org/s/189223/",
+   "license": "CC0 1.0"
+  },
+  "189224": {
+   "title": "Fence Rattle 2 Front.wav",
+   "uploader": "Starvolt",
+   "url": "https://freesound.org/s/189224/",
+   "license": "CC0 1.0"
+  },
+  "202636": {
+   "title": "INT_RainAgainstWindowPane.wav",
+   "uploader": "jongrubbs",
+   "url": "https://freesound.org/s/202636/",
+   "license": "CC0 1.0"
+  },
+  "209656": {
+   "title": "20131203_Closing Locker _ZoomH2nXY.wav",
+   "uploader": "Soundscape_Leuphana",
+   "url": "https://freesound.org/s/209656/",
+   "license": "CC0 1.0"
+  },
+  "209865": {
+   "title": "crash hi 16.wav",
+   "uploader": "Veiler",
+   "url": "https://freesound.org/s/209865/",
+   "license": "CC0 1.0"
+  },
+  "209904": {
+   "title": "rock-metal kick.wav",
+   "uploader": "Veiler",
+   "url": "https://freesound.org/s/209904/",
+   "license": "CC0 1.0"
+  },
+  "213724": {
+   "title": "Metal doors opening keys",
+   "uploader": "PITFACTORY",
+   "url": "https://freesound.org/s/213724/",
+   "license": "CC0 1.0"
+  },
+  "217796": {
+   "title": "Door slam far.aiff",
+   "uploader": "kd_jack",
+   "url": "https://freesound.org/s/217796/",
+   "license": "CC0 1.0"
+  },
+  "219673": {
+   "title": "Footsteps on Concrete.mp3",
+   "uploader": "harrietniamh",
+   "url": "https://freesound.org/s/219673/",
+   "license": "CC0 1.0"
+  },
+  "219856": {
+   "title": "Scream",
+   "uploader": "claracarpintero",
+   "url": "https://freesound.org/s/219856/",
+   "license": "CC0 1.0"
+  },
+  "234235": {
+   "title": "Small Bones Breaking.wav",
+   "uploader": "ProductionNow",
+   "url": "https://freesound.org/s/234235/",
+   "license": "CC0 1.0"
+  },
+  "234335": {
+   "title": "Breath",
+   "uploader": "mcroce",
+   "url": "https://freesound.org/s/234335/",
+   "license": "CC0 1.0"
+  },
+  "235470": {
+   "title": "Running_Boots_medium_speed.wav",
+   "uploader": "jcdecha",
+   "url": "https://freesound.org/s/235470/",
+   "license": "CC0 1.0"
+  },
+  "235586": {
+   "title": "Girl_Gasp_Heavy_Breathing.wav",
+   "uploader": "tcrocker68",
+   "url": "https://freesound.org/s/235586/",
+   "license": "CC0 1.0"
+  },
+  "235661": {
+   "title": "Unlocking Door.mp3",
+   "uploader": "Coonick",
+   "url": "https://freesound.org/s/235661/",
+   "license": "CC0 1.0"
+  },
+  "237405": {
+   "title": "House Door Closing Interior",
+   "uploader": "squareal",
+   "url": "https://freesound.org/s/237405/",
+   "license": "CC0 1.0"
+  },
+  "241701": {
+   "title": "Fan_Ventilation_Mono 4.wav",
+   "uploader": "addiofbaddi",
+   "url": "https://freesound.org/s/241701/",
+   "license": "CC0 1.0"
+  },
+  "248258": {
+   "title": "floorboards creaking",
+   "uploader": "stondi",
+   "url": "https://freesound.org/s/248258/",
+   "license": "CC0 1.0"
+  },
+  "249911": {
+   "title": "footsteps in a water puddle",
+   "uploader": "hintringer",
+   "url": "https://freesound.org/s/249911/",
+   "license": "CC0 1.0"
+  },
+  "249931": {
+   "title": "pressing a light toggle switch",
+   "uploader": "hintringer",
+   "url": "https://freesound.org/s/249931/",
+   "license": "CC0 1.0"
+  },
+  "261465": {
+   "title": "Wooden Door opening and closing with key",
+   "uploader": "kd_jack",
+   "url": "https://freesound.org/s/261465/",
+   "license": "CC0 1.0"
+  },
+  "267903": {
+   "title": "bike_brake_gravel.aif",
+   "uploader": "ChemiCatz",
+   "url": "https://freesound.org/s/267903/",
+   "license": "CC0 1.0"
+  },
+  "269117": {
+   "title": "Cracking Knuckles",
+   "uploader": "VisualPony",
+   "url": "https://freesound.org/s/269117/",
+   "license": "CC0 1.0"
+  },
+  "272022": {
+   "title": "Cup set Down",
+   "uploader": "aldenroth2",
+   "url": "https://freesound.org/s/272022/",
+   "license": "CC0 1.0"
+  },
+  "272380": {
+   "title": "Footsteps On Sidewalk.wav",
+   "uploader": "danhelbling",
+   "url": "https://freesound.org/s/272380/",
+   "license": "CC0 1.0"
+  },
+  "273421": {
+   "title": "wood_14d_lightshoes_onoff.wav",
+   "uploader": "sturmankin",
+   "url": "https://freesound.org/s/273421/",
+   "license": "CC0 1.0"
+  },
+  "273466": {
+   "title": "Big door creak.wav",
+   "uploader": "jemburyturner",
+   "url": "https://freesound.org/s/273466/",
+   "license": "CC0 1.0"
+  },
+  "273647": {
+   "title": "Glass Bottle Shatter.wav",
+   "uploader": "qyxs",
+   "url": "https://freesound.org/s/273647/",
+   "license": "CC0 1.0"
+  },
+  "275388": {
+   "title": "Horse Breathing.wav",
+   "uploader": "metaepitome",
+   "url": "https://freesound.org/s/275388/",
+   "license": "CC0 1.0"
+  },
+  "316643": {
+   "title": "dishes clearing.aiff",
+   "uploader": "benjaminharveydesign",
+   "url": "https://freesound.org/s/316643/",
+   "license": "CC0 1.0"
+  },
+  "319532": {
+   "title": "metal-knife-scrape-02.wav",
+   "uploader": "Vehicle",
+   "url": "https://freesound.org/s/319532/",
+   "license": "CC0 1.0"
+  },
+  "326743": {
+   "title": "Beast Roar from raw to finish.wav",
+   "uploader": "cylon8472",
+   "url": "https://freesound.org/s/326743/",
+   "license": "CC0 1.0"
+  },
+  "328525": {
+   "title": "Fork scraping metal 3",
+   "uploader": "humanoide7000",
+   "url": "https://freesound.org/s/328525/",
+   "license": "CC0 1.0"
+  },
+  "328816": {
+   "title": "blood and guts 2.wav",
+   "uploader": "SAMAMM101",
+   "url": "https://freesound.org/s/328816/",
+   "license": "CC0 1.0"
+  },
+  "337225": {
+   "title": "pentax me - shutter 05.wav",
+   "uploader": "Anthousai",
+   "url": "https://freesound.org/s/337225/",
+   "license": "CC0 1.0"
+  },
+  "340608": {
+   "title": "Steel_Disk_Scraping_Concrete_2.wav",
+   "uploader": "mickyman5000",
+   "url": "https://freesound.org/s/340608/",
+   "license": "CC0 1.0"
+  },
+  "341609": {
+   "title": "Electricity 1",
+   "uploader": "PureAudioNinja",
+   "url": "https://freesound.org/s/341609/",
+   "license": "CC0 1.0"
+  },
+  "341612": {
+   "title": "Electricity 4",
+   "uploader": "PureAudioNinja",
+   "url": "https://freesound.org/s/341612/",
+   "license": "CC0 1.0"
+  },
+  "344364": {
+   "title": "Fridge Opening  Closing",
+   "uploader": "amholma",
+   "url": "https://freesound.org/s/344364/",
+   "license": "CC0 1.0"
+  },
+  "345275": {
+   "title": "door bell.wav",
+   "uploader": "kulppari",
+   "url": "https://freesound.org/s/345275/",
+   "license": "CC0 1.0"
+  },
+  "346692": {
+   "title": "Body fall_04.wav",
+   "uploader": "Adam_N",
+   "url": "https://freesound.org/s/346692/",
+   "license": "CC0 1.0"
+  },
+  "346693": {
+   "title": "Body fall_03.wav",
+   "uploader": "Adam_N",
+   "url": "https://freesound.org/s/346693/",
+   "license": "CC0 1.0"
+  },
+  "346694": {
+   "title": "Body fall_02.wav",
+   "uploader": "Adam_N",
+   "url": "https://freesound.org/s/346694/",
+   "license": "CC0 1.0"
+  },
+  "346695": {
+   "title": "Body fall_01.wav",
+   "uploader": "Adam_N",
+   "url": "https://freesound.org/s/346695/",
+   "license": "CC0 1.0"
+  },
+  "349306": {
+   "title": "Knocking_17.wav",
+   "uploader": "Adam_N",
+   "url": "https://freesound.org/s/349306/",
+   "license": "CC0 1.0"
+  },
+  "351277": {
+   "title": "Frying Fat",
+   "uploader": "Kinoton",
+   "url": "https://freesound.org/s/351277/",
+   "license": "CC0 1.0"
+  },
+  "351993": {
+   "title": "1388_PERC_CLAPS im FreifeldPhilDav_04.wav",
+   "uploader": "davidmenke",
+   "url": "https://freesound.org/s/351993/",
+   "license": "CC0 1.0"
+  },
+  "353111": {
+   "title": "Boiling Water, Bubble, Saucepan",
+   "uploader": "Kinoton",
+   "url": "https://freesound.org/s/353111/",
+   "license": "CC0 1.0"
+  },
+  "355052": {
+   "title": "Bone Crunch.wav",
+   "uploader": "GreatNate98",
+   "url": "https://freesound.org/s/355052/",
+   "license": "CC0 1.0"
+  },
+  "362431": {
+   "title": "basement Pravdi st. 24 160928_0260.wav",
+   "uploader": "AlexanderChe",
+   "url": "https://freesound.org/s/362431/",
+   "license": "CC0 1.0"
+  },
+  "364682": {
+   "title": "Rattling door",
+   "uploader": "alegemaate",
+   "url": "https://freesound.org/s/364682/",
+   "license": "CC0 1.0"
+  },
+  "367052": {
+   "title": "Wooden door creaking",
+   "uploader": "TheBuilder15",
+   "url": "https://freesound.org/s/367052/",
+   "license": "CC0 1.0"
+  },
+  "367493": {
+   "title": "Child Giggle.MP3",
+   "uploader": "FunWithSound",
+   "url": "https://freesound.org/s/367493/",
+   "license": "CC0 1.0"
+  },
+  "369394": {
+   "title": "Timpani C2",
+   "uploader": "Terry93D",
+   "url": "https://freesound.org/s/369394/",
+   "license": "CC0 1.0"
+  },
+  "369638": {
+   "title": "01-30 Footsteps, Wood, Barefoot, Running 2.wav",
+   "uploader": "SpliceSound",
+   "url": "https://freesound.org/s/369638/",
+   "license": "CC0 1.0"
+  },
+  "369839": {
+   "title": "Cell phone vibrate, on table hard surface.wav",
+   "uploader": "SpliceSound",
+   "url": "https://freesound.org/s/369839/",
+   "license": "CC0 1.0"
+  },
+  "370337": {
+   "title": "Ticking Kitchen Wall Clock",
+   "uploader": "devilqube",
+   "url": "https://freesound.org/s/370337/",
+   "license": "CC0 1.0"
+  },
+  "370732": {
+   "title": "door_rattle_04.mp3",
+   "uploader": "smokenweewALT",
+   "url": "https://freesound.org/s/370732/",
+   "license": "CC0 1.0"
+  },
+  "372754": {
+   "title": "Cello Section - tight pizzicato - D3 (pizzT_D2_v2_RR2.wav)",
+   "uploader": "Samulis",
+   "url": "https://freesound.org/s/372754/",
+   "license": "CC0 1.0"
+  },
+  "372773": {
+   "title": "Cello Section - spiccato - F#2 (spic_G1_v1_RR1.wav)",
+   "uploader": "Samulis",
+   "url": "https://freesound.org/s/372773/",
+   "license": "CC0 1.0"
+  },
+  "372776": {
+   "title": "Cello Section - spiccato - B2 (spic_B1_v2_RR1.wav)",
+   "uploader": "Samulis",
+   "url": "https://freesound.org/s/372776/",
+   "license": "CC0 1.0"
+  },
+  "372778": {
+   "title": "Cello Section - spiccato - C2 (spic_C1_v2_RR1.wav)",
+   "uploader": "Samulis",
+   "url": "https://freesound.org/s/372778/",
+   "license": "CC0 1.0"
+  },
+  "372782": {
+   "title": "Cello Section - spiccato - E2 (spic_E1_v2_RR1.wav)",
+   "uploader": "Samulis",
+   "url": "https://freesound.org/s/372782/",
+   "license": "CC0 1.0"
+  },
+  "372791": {
+   "title": "Cello Section - spiccato - C2 (spic_C1_v1_RR2.wav)",
+   "uploader": "Samulis",
+   "url": "https://freesound.org/s/372791/",
+   "license": "CC0 1.0"
+  },
+  "372799": {
+   "title": "Cello Section - spiccato - F#2 (spic_G1_v1_RR2.wav)",
+   "uploader": "Samulis",
+   "url": "https://freesound.org/s/372799/",
+   "license": "CC0 1.0"
+  },
+  "372802": {
+   "title": "Cello Section - spiccato - B2 (spic_B1_v2_RR2.wav)",
+   "uploader": "Samulis",
+   "url": "https://freesound.org/s/372802/",
+   "license": "CC0 1.0"
+  },
+  "372808": {
+   "title": "Cello Section - spiccato - E2 (spic_E1_v2_RR2.wav)",
+   "uploader": "Samulis",
+   "url": "https://freesound.org/s/372808/",
+   "license": "CC0 1.0"
+  },
+  "372817": {
+   "title": "Cello Section - vibrato sustain - C2 (susvib_C1_v1_1.wav)",
+   "uploader": "Samulis",
+   "url": "https://freesound.org/s/372817/",
+   "license": "CC0 1.0"
+  },
+  "372821": {
+   "title": "Cello Section - vibrato sustain - E2 (susvib_E1_v1_1.wav)",
+   "uploader": "Samulis",
+   "url": "https://freesound.org/s/372821/",
+   "license": "CC0 1.0"
+  },
+  "372822": {
+   "title": "Cello Section - vibrato sustain - E2 (susvib_E1_v1_2.wav)",
+   "uploader": "Samulis",
+   "url": "https://freesound.org/s/372822/",
+   "license": "CC0 1.0"
+  },
+  "372824": {
+   "title": "Cello Section - vibrato sustain - E#3 (susvib_F2_v1_1.wav)",
+   "uploader": "Samulis",
+   "url": "https://freesound.org/s/372824/",
+   "license": "CC0 1.0"
+  },
+  "372842": {
+   "title": "Cello Section - tremolo - B2 (trem_B1_v1_1.wav)",
+   "uploader": "Samulis",
+   "url": "https://freesound.org/s/372842/",
+   "license": "CC0 1.0"
+  },
+  "372855": {
+   "title": "Cello Section - tremolo - B4 (trem_B3_v2_1.wav)",
+   "uploader": "Samulis",
+   "url": "https://freesound.org/s/372855/",
+   "license": "CC0 1.0"
+  },
+  "372857": {
+   "title": "Cello Section - tremolo - C4 (trem_C3_v2_1.wav)",
+   "uploader": "Samulis",
+   "url": "https://freesound.org/s/372857/",
+   "license": "CC0 1.0"
+  },
+  "372860": {
+   "title": "Cello Section - tremolo - E2 (trem_E1_v2_1.wav)",
+   "uploader": "Samulis",
+   "url": "https://freesound.org/s/372860/",
+   "license": "CC0 1.0"
+  },
+  "372863": {
+   "title": "Cello Section - tremolo - E#5 (trem_F4_v2_1.wav)",
+   "uploader": "Samulis",
+   "url": "https://freesound.org/s/372863/",
+   "license": "CC0 1.0"
+  },
+  "373914": {
+   "title": "Timpani - F2 (Timpani1_Hit_v3_rr1_Sum.wav)",
+   "uploader": "Samulis",
+   "url": "https://freesound.org/s/373914/",
+   "license": "CC0 1.0"
+  },
+  "373919": {
+   "title": "Timpani - A#2 (Timpani2_Hit_v4_rr1_Sum.wav)",
+   "uploader": "Samulis",
+   "url": "https://freesound.org/s/373919/",
+   "license": "CC0 1.0"
+  },
+  "373920": {
+   "title": "Timpani - C#3 (Timpani3_Hit_v4_rr1_Sum.wav)",
+   "uploader": "Samulis",
+   "url": "https://freesound.org/s/373920/",
+   "license": "CC0 1.0"
+  },
+  "373945": {
+   "title": "Timpani - rolls - C#3 (Timpani3_Roll_v5_rr1_Sum.wav)",
+   "uploader": "Samulis",
+   "url": "https://freesound.org/s/373945/",
+   "license": "CC0 1.0"
+  },
+  "375496": {
+   "title": "Cymbals (crash_hit_fff_loose.wav)",
+   "uploader": "Samulis",
+   "url": "https://freesound.org/s/375496/",
+   "license": "CC0 1.0"
+  },
+  "375497": {
+   "title": "Cymbals (crash_hit_fff_loose_2.wav)",
+   "uploader": "Samulis",
+   "url": "https://freesound.org/s/375497/",
+   "license": "CC0 1.0"
+  },
+  "376477": {
+   "title": "Opening old door in Spain",
+   "uploader": "askeseverin",
+   "url": "https://freesound.org/s/376477/",
+   "license": "CC0 1.0"
+  },
+  "377337": {
+   "title": "Zombie Breathing Groan",
+   "uploader": "xSylviaMoonx",
+   "url": "https://freesound.org/s/377337/",
+   "license": "CC0 1.0"
+  },
+  "378289": {
+   "title": "destruction of light bulb.wav",
+   "uploader": "13GPanska_Langerova_Lucie",
+   "url": "https://freesound.org/s/378289/",
+   "license": "CC0 1.0"
+  },
+  "378292": {
+   "title": "destruction of tree branch.wav",
+   "uploader": "13GPanska_Langerova_Lucie",
+   "url": "https://freesound.org/s/378292/",
+   "license": "CC0 1.0"
+  },
+  "378568": {
+   "title": "Glass Breaking",
+   "uploader": "ToxicFilmzSRsounds",
+   "url": "https://freesound.org/s/378568/",
+   "license": "CC0 1.0"
+  },
+  "379037": {
+   "title": "Odepnuti pasu v aute.wav",
+   "uploader": "13FPanska_Stewart_Gerron",
+   "url": "https://freesound.org/s/379037/",
+   "license": "CC0 1.0"
+  },
+  "379748": {
+   "title": "Squeaking Door",
+   "uploader": "lordhell666",
+   "url": "https://freesound.org/s/379748/",
+   "license": "CC0 1.0"
+  },
+  "386445": {
+   "title": "Door (cabinet) opening and closing",
+   "uploader": "giddster",
+   "url": "https://freesound.org/s/386445/",
+   "license": "CC0 1.0"
+  },
+  "386748": {
+   "title": "Stacking_Plates.wav",
+   "uploader": "ken788",
+   "url": "https://freesound.org/s/386748/",
+   "license": "CC0 1.0"
+  },
+  "387927": {
+   "title": "Pencil Drawing on Paper - Closer Aspect",
+   "uploader": "rylandbrooks",
+   "url": "https://freesound.org/s/387927/",
+   "license": "CC0 1.0"
+  },
+  "388072": {
+   "title": "Birds in Spring 02.wav",
+   "uploader": "jumpbug99",
+   "url": "https://freesound.org/s/388072/",
+   "license": "CC0 1.0"
+  },
+  "388492": {
+   "title": "Water Trickling Outside.wav",
+   "uploader": "VeronicaStratton",
+   "url": "https://freesound.org/s/388492/",
+   "license": "CC0 1.0"
+  },
+  "389178": {
+   "title": "Knuckle Pop.wav",
+   "uploader": "akennedybrewer",
+   "url": "https://freesound.org/s/389178/",
+   "license": "CC0 1.0"
+  },
+  "391752": {
+   "title": "METAL SFX & FOLEY, Metal scrapes on sand paper .wav",
+   "uploader": "Alexbuk",
+   "url": "https://freesound.org/s/391752/",
+   "license": "CC0 1.0"
+  },
+  "392055": {
+   "title": "METAL SFX & FOLEY, Long light Screeching metal scrapes on stone.wav",
+   "uploader": "Alexbuk",
+   "url": "https://freesound.org/s/392055/",
+   "license": "CC0 1.0"
+  },
+  "394909": {
+   "title": "Door closing",
+   "uploader": "nikviolinist97",
+   "url": "https://freesound.org/s/394909/",
+   "license": "CC0 1.0"
+  },
+  "394911": {
+   "title": "plates on the sink",
+   "uploader": "nikviolinist97",
+   "url": "https://freesound.org/s/394911/",
+   "license": "CC0 1.0"
+  },
+  "395245": {
+   "title": "drainwater1.wav",
+   "uploader": "AGC66",
+   "url": "https://freesound.org/s/395245/",
+   "license": "CC0 1.0"
+  },
+  "399663": {
+   "title": "Knock on door #1.MP3",
+   "uploader": "SoundsForHim",
+   "url": "https://freesound.org/s/399663/",
+   "license": "CC0 1.0"
+  },
+  "400182": {
+   "title": "Girl Screaming_04.wav",
+   "uploader": "tomattka",
+   "url": "https://freesound.org/s/400182/",
+   "license": "CC0 1.0"
+  },
+  "400391": {
+   "title": "sfx: door squeaks closed",
+   "uploader": "chromakei",
+   "url": "https://freesound.org/s/400391/",
+   "license": "CC0 1.0"
+  },
+  "406197": {
+   "title": "door metal big heavy close kinda slam thud echo offmic.wav",
+   "uploader": "kyles",
+   "url": "https://freesound.org/s/406197/",
+   "license": "CC0 1.0"
+  },
+  "406244": {
+   "title": "telephone_pick up_near_mono.wav",
+   "uploader": "_stubb",
+   "url": "https://freesound.org/s/406244/",
+   "license": "CC0 1.0"
+  },
+  "406632": {
+   "title": "Bathroom door slam open_medium hit.wav",
+   "uploader": "tlcolbe",
+   "url": "https://freesound.org/s/406632/",
+   "license": "CC0 1.0"
+  },
+  "407012": {
+   "title": "Wind_Arctic_Storm_Breeze-002.wav",
+   "uploader": "erothebest",
+   "url": "https://freesound.org/s/407012/",
+   "license": "CC0 1.0"
+  },
+  "412855": {
+   "title": "Knocking four times.MP3",
+   "uploader": "SoundsForHim",
+   "url": "https://freesound.org/s/412855/",
+   "license": "CC0 1.0"
+  },
+  "413270": {
+   "title": "Door Knock",
+   "uploader": "Timmeh515",
+   "url": "https://freesound.org/s/413270/",
+   "license": "CC0 1.0"
+  },
+  "413280": {
+   "title": "Cup Pour",
+   "uploader": "Timmeh515",
+   "url": "https://freesound.org/s/413280/",
+   "license": "CC0 1.0"
+  },
+  "418199": {
+   "title": "000106_0194S4_airplane tighten seatbelt.wav",
+   "uploader": "ddaedalus",
+   "url": "https://freesound.org/s/418199/",
+   "license": "CC0 1.0"
+  },
+  "421478": {
+   "title": "Back door slam.flac",
+   "uploader": "vacuumfan7072",
+   "url": "https://freesound.org/s/421478/",
+   "license": "CC0 1.0"
+  },
+  "422639": {
+   "title": "SFX Event: Door Bang Two",
+   "uploader": "trullilulli",
+   "url": "https://freesound.org/s/422639/",
+   "license": "CC0 1.0"
+  },
+  "422649": {
+   "title": "SFX Player Action: Phone Put Down",
+   "uploader": "trullilulli",
+   "url": "https://freesound.org/s/422649/",
+   "license": "CC0 1.0"
+  },
+  "422651": {
+   "title": "SFX Player Action: Phone Pick Up",
+   "uploader": "trullilulli",
+   "url": "https://freesound.org/s/422651/",
+   "license": "CC0 1.0"
+  },
+  "423811": {
+   "title": "Match strike 03",
+   "uploader": "scalywhale",
+   "url": "https://freesound.org/s/423811/",
+   "license": "CC0 1.0"
+  },
+  "425140": {
+   "title": "Small Splash (field recording walk with daughter - rec 3).wav",
+   "uploader": "gis_sweden",
+   "url": "https://freesound.org/s/425140/",
+   "license": "CC0 1.0"
+  },
+  "425782": {
+   "title": "Scared Gasp.wav",
+   "uploader": "thatkellytrna",
+   "url": "https://freesound.org/s/425782/",
+   "license": "CC0 1.0"
+  },
+  "425824": {
+   "title": "Splash Sound.m4a",
+   "uploader": "SachSmythe",
+   "url": "https://freesound.org/s/425824/",
+   "license": "CC0 1.0"
+  },
+  "426586": {
+   "title": "Door close medium distance.wav",
+   "uploader": "MootMcnoodles",
+   "url": "https://freesound.org/s/426586/",
+   "license": "CC0 1.0"
+  },
+  "430977": {
+   "title": "Big impact.wav",
+   "uploader": "AudioPapkin",
+   "url": "https://freesound.org/s/430977/",
+   "license": "CC0 1.0"
+  },
+  "431156": {
+   "title": "Rattling_chain_necklace_01.wav",
+   "uploader": "_Stregone_",
+   "url": "https://freesound.org/s/431156/",
+   "license": "CC0 1.0"
+  },
+  "433600": {
+   "title": "Typewriter Button SLIDE 1A.wav",
+   "uploader": "mincedbeats",
+   "url": "https://freesound.org/s/433600/",
+   "license": "CC0 1.0"
+  },
+  "433735": {
+   "title": "TiffanyMarzVO_Shrieker_Screeching_Screaming_Nazgul_Demon_Voice.wav",
+   "uploader": "Voices_Of_Marz",
+   "url": "https://freesound.org/s/433735/",
+   "license": "CC0 1.0"
+  },
+  "433860": {
+   "title": "Appliance - refrigerator running.wav",
+   "uploader": "jodybruchon",
+   "url": "https://freesound.org/s/433860/",
+   "license": "CC0 1.0"
+  },
+  "433998": {
+   "title": "Retro Fridge",
+   "uploader": "Snake16547",
+   "url": "https://freesound.org/s/433998/",
+   "license": "CC0 1.0"
+  },
+  "434344": {
+   "title": "Buzzing old fridge",
+   "uploader": "draftcraft",
+   "url": "https://freesound.org/s/434344/",
+   "license": "CC0 1.0"
+  }
+ }
+}

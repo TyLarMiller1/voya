@@ -10,6 +10,31 @@ export { TAPE_BLACK };
 /** The probe picture's size (probe(): the developed frame for warm-up syncs, tests and the smoke's pixel checks). */
 export const PROBE_W = 320;
 export const PROBE_H = 240;
+/**
+ * The picture's shape follows the window between these (width / height): a 4:3 window to a 16:9
+ * one is filled edge to edge, a taller or an ultrawide one gets the surround. Every camera's `fov`
+ * is vertical, so a wider picture shows more at the sides and nothing of a shot's height is lost.
+ */
+export const MIN_ASPECT = 4 / 3;
+export const MAX_ASPECT = 16 / 9;
+
+/** The view's rect in a window of ww x wh (CSS pixels): as large as fits at an aspect in MIN_ASPECT..MAX_ASPECT, centred. */
+export function fitView(ww: number, wh: number): { x: number; y: number; w: number; h: number } {
+  let w = ww;
+  let h = wh;
+  if (ww / wh > MAX_ASPECT + 0.002) w = Math.round(wh * MAX_ASPECT);
+  else if (ww / wh < MIN_ASPECT - 0.002) h = Math.round(ww / MIN_ASPECT);
+  return { x: Math.floor((ww - w) / 2), y: Math.floor((wh - h) / 2), w, h };
+}
+
+/** The bars top and bottom (setBars), each this share of the picture's height: a 16:9 picture is left at about 2.35:1. */
+export const BAR_SHARE = 0.12;
+/** ...and how much of what they cover the lens gives back by opening a little as they close (0: a plain crop, 1: all of it). */
+export const BAR_LENS = 0.5;
+
+/** The three.js layer a figure that breaks out of the bars (setPopOut), and every light, are also on. */
+export const POP_LAYER = 7;
+
 /** The display's pixel ratio is used up to this (a 4K laptop panel at 2x would quadruple the pixel cost for little). */
 export const MAX_PIXEL_RATIO = 1.5;
 /** A software rasteriser (SwiftShader, llvmpipe: no GPU, the headless test runs) draws this many rows, no MSAA, small shadow maps. */
@@ -30,7 +55,7 @@ export const SHADOW_MAP_SOFTWARE = 256;
  *            float, MSAA by tier), real-time shadows from the scene's key lights
  *   -> develop pass at that same size (ACES tone mapping, sRGB, brightness, grade) -> RGBA8
  *   -> display pass (edge filter on the low tier, suit band, light grain, static, fade) -> canvas.
- * The canvas is letterboxed to 4:3 and the HUD is sized to the same rect.
+ * The canvas fills the window from 4:3 to 16:9 (fitView) and the HUD is sized to the same rect.
  *
  * Dynamic resolution (dynamicResolution.ts): the render scale steps down when frames run slow
  * and back up when they hold 60; `?res=<0.25..1>` pins it (screenshots, profiling). A software
@@ -59,7 +84,7 @@ export class PS1Renderer {
   /** The scene target's size in pixels now (changes on resize and with the render scale; mutated in place). */
   readonly internalSize = { w: PROBE_W * 2, h: PROBE_H * 2 };
   readonly target: THREE.WebGLRenderTarget;
-  /** Rect of the 4:3 view inside the window, CSS pixels. */
+  /** Rect of the view inside the window, CSS pixels. */
   readonly viewRect = { x: 0, y: 0, w: 640, h: 480 };
   /** probe()'s 320x240 RGBA8 picture. */
   readonly probeTarget: THREE.WebGLRenderTarget;
@@ -127,6 +152,23 @@ export class PS1Renderer {
    * still goes through the post pass. Counted in `info`. Null: none.
    */
   overlay: { scene: THREE.Scene; camera: THREE.Camera } | null = null;
+
+  /**
+   * The bars (the owner: "black bars on the phone call scene or any scenes like that so it makes it
+   * different than regular game play"): play fills the picture; while any owner holds setBars, two
+   * bars close in from its top and bottom, like a film's, the lens opening a little with them
+   * (BAR_LENS, in fitCamera: every camera alike, so a hand-over between two never jumps). They mean she is held: a cutscene, a call taken at home (scenes.json
+   * `framedCalls`), P.1's closet. And one thing comes out over them (setPopOut: "make certain things
+   * seem like they pop out of the screen, like the eater jump scare"): the figure's coverage is
+   * drawn alone into popTarget (its own materials, POP_LAYER, the scene's lights so no program
+   * changes) and the display pass keeps the picture wherever it covers, bars or not.
+   * Unreal: two UMG bars, or the post material's; the figure kept by its custom stencil.
+   */
+  private readonly barOwners = new Set<string>();
+  private barK = 0;
+  private barRate = 0;
+  private popRoot: THREE.Object3D | null = null;
+  private readonly popTarget: THREE.WebGLRenderTarget;
 
   constructor(private canvas: HTMLCanvasElement, graphics: GraphicsSetting = 'auto') {
     this.webgl = new THREE.WebGLRenderer({
@@ -203,6 +245,14 @@ export class PS1Renderer {
       type: THREE.UnsignedByteType,
     });
     this.uniforms.tDev.value = this.devTarget.texture;
+
+    this.popTarget = new THREE.WebGLRenderTarget(16, 16, {
+      depthBuffer: true,
+      generateMipmaps: false,
+      samples: this.software ? 0 : 4,
+      type: THREE.UnsignedByteType,
+    });
+    this.uniforms.tPop.value = this.popTarget.texture;
 
     this.probeTarget = new THREE.WebGLRenderTarget(PROBE_W, PROBE_H, {
       minFilter: THREE.NearestFilter,
@@ -516,20 +566,98 @@ export class PS1Renderer {
     this.exertion = 0;
     this.setSuit(0, 0, 0, 0, 0, 0, 0);
     this.setStaticCut(1);
+    this.setPopOut(null);
+    this.barOwners.clear();
+    this.barK = 0;
+    this.applyBars();
+  }
+
+  /**
+   * Close the picture with bars at its top and bottom while `owner` holds them (`seconds` to close, or
+   * to open once nobody does; 0 = on the cut). Shared by owners, cleared by resetPost. No-op when unchanged.
+   */
+  setBars(owner: string, on: boolean, seconds = 1): void {
+    if (this.barOwners.has(owner) === on) return;
+    const was = this.barOwners.size > 0;
+    if (on) this.barOwners.add(owner);
+    else this.barOwners.delete(owner);
+    const now = this.barOwners.size > 0;
+    if (was === now) {
+      // a hard cut into a shot while they are still closing: shut at once
+      if (on && seconds <= 0) this.barK = 1;
+    } else if (seconds <= 0) this.barK = now ? 1 : 0;
+    else this.barRate = 1 / seconds;
+    this.applyBars();
+  }
+
+  /** How far the bars are in, 0 (none) .. 1 (BAR_SHARE each). */
+  get bars(): number {
+    return this.barK;
+  }
+
+  /** The bars' travel, on game time (Game, every unpaused frame). */
+  stepBars(dt: number): void {
+    const to = this.barOwners.size > 0 ? 1 : 0;
+    if (this.barK === to) return;
+    this.barK = to > this.barK ? Math.min(1, this.barK + dt * this.barRate) : Math.max(0, this.barK - dt * this.barRate);
+    this.applyBars();
+  }
+
+  private applyBars(): void {
+    this.uniforms.uBars.value = BAR_SHARE * THREE.MathUtils.smootherstep(this.barK, 0, 1);
+  }
+
+  /**
+   * Let `root` (a figure in the scene, in front of everything) out over the bars; null puts it back
+   * behind them. Call it when that changes, not per frame. Cleared by resetPost. Costs one more
+   * draw of the figure, only while one is set and the bars are in.
+   */
+  setPopOut(root: THREE.Object3D | null): void {
+    if (root === this.popRoot) return;
+    if (this.popRoot) this.popRoot.traverse(popLayerOff);
+    this.popRoot = root;
+    this.uniforms.uPop.value = 0;
+    if (!root) return;
+    root.traverse(popLayerOn);
+    let top = root;
+    while (top.parent) top = top.parent;
+    top.traverse(popLightOn);
+  }
+
+  /** True while a figure is drawn out over the bars. */
+  get poppedOut(): boolean {
+    return this.uniforms.uPop.value > 0;
+  }
+
+  /** The figure alone, its coverage in alpha, through the picture's own camera. */
+  private drawPopOut(scene: THREE.Scene, camera: THREE.Camera): void {
+    const on = !!this.popRoot && this.popRoot.visible && this.uniforms.uBars.value > 0;
+    this.uniforms.uPop.value = on ? 1 : 0;
+    if (!on) return;
+    const gl = this.webgl;
+    const bg = scene.background;
+    const alpha = gl.getClearAlpha();
+    const mask = camera.layers.mask;
+    scene.background = null;
+    camera.layers.set(POP_LAYER);
+    gl.setClearAlpha(0);
+    gl.setRenderTarget(this.popTarget);
+    gl.render(scene, camera);
+    gl.setClearAlpha(alpha);
+    camera.layers.mask = mask;
+    scene.background = bg;
+    this.framePasses++;
   }
 
   resize(): void {
     const ww = window.innerWidth;
     const wh = window.innerHeight;
-    let w = ww;
-    let h = Math.round((ww * 3) / 4);
-    if (h > wh) {
-      h = wh;
-      w = Math.round((wh * 4) / 3);
-    }
-    const x = Math.floor((ww - w) / 2);
-    const y = Math.floor((wh - h) / 2);
+    const { x, y, w, h } = fitView(ww, wh);
     Object.assign(this.viewRect, { x, y, w, h });
+    this.uniforms.uAspect.value = w / h;
+    // the tape's virtual grid keeps its cells' shape at any width
+    this.uniforms.uRes.value.x = Math.round((this.uniforms.uRes.value.y * w) / h);
+    this.applyBars();
     this.pixelRatio = Math.min(Math.max(window.devicePixelRatio || 1, 1), MAX_PIXEL_RATIO, QUALITY.pixelRatio);
     // a software rasteriser pays for every pixel of the post pass too: a small drawing buffer, scaled up by the page
     if (this.software && this.pinnedScale === null) this.pixelRatio = Math.min(this.pixelRatio, SOFTWARE_BUFFER_ROWS / Math.max(1, h));
@@ -540,7 +668,26 @@ export class PS1Renderer {
     // film grain: one cell per display pixel up to ~1200 rows, coarser on denser screens
     this.uniforms.uGrainPx.value = Math.max(1, Math.round(bh / 1000));
     this.sizeTarget();
+    // the figure's coverage, at half the picture's size: allocated now, never on the scare's frame
+    this.popTarget.setSize(Math.max(16, bw >> 1), Math.max(12, bh >> 1));
+    this.webgl.initRenderTarget(this.popTarget);
     this.onResize?.(this.viewRect);
+  }
+
+  /** The picture's width / height now. */
+  get aspect(): number {
+    return this.viewRect.w / this.viewRect.h;
+  }
+
+  /** Give a camera about to draw the frame the picture's shape and the bars' lens (a no-op when it has them; Game calls it every frame). */
+  fitCamera(cam: THREE.Camera): void {
+    const c = cam as THREE.PerspectiveCamera;
+    if (!c.isPerspectiveCamera) return;
+    const zoom = 1 - 2 * BAR_LENS * this.uniforms.uBars.value;
+    if (Math.abs(c.aspect - this.aspect) < 1e-4 && Math.abs(c.zoom - zoom) < 1e-5) return;
+    c.aspect = this.aspect;
+    c.zoom = zoom;
+    c.updateProjectionMatrix();
   }
 
   /** The render scale in effect: `?res=`, a software rasteriser's fixed rows, or the dynamic scale. */
@@ -635,6 +782,7 @@ export class PS1Renderer {
       this.webgl.render(ov.scene, ov.camera);
       this.webgl.autoClear = true;
     }
+    if (this.popRoot) this.drawPopOut(scene, camera);
     this.sceneInfo.drawCalls = info.render.calls - this.frameShadow.drawCalls;
     this.sceneInfo.triangles = info.render.triangles - this.frameShadow.triangles;
     this.sceneInfo.passes = 1 + this.framePasses;
@@ -1045,4 +1193,14 @@ export class SummedShares {
     for (const k of this.shares.keys()) this.shares.set(k, 0);
     this.sum = 0;
   }
+}
+
+function popLayerOn(o: THREE.Object3D): void {
+  o.layers.enable(POP_LAYER);
+}
+function popLayerOff(o: THREE.Object3D): void {
+  o.layers.disable(POP_LAYER);
+}
+function popLightOn(o: THREE.Object3D): void {
+  if ((o as THREE.Light).isLight) o.layers.enable(POP_LAYER);
 }

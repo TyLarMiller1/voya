@@ -46,15 +46,15 @@ const STANDING = (r: number): BodyCircle[] => [
 ];
 /** The soul eater at the closet doors (A_SoulEater_DoorPeer, at the end of its reach): its body. */
 const EATER_PEER: BodyCircle[] = [
-  { x: 0, z: 0, r: 0.2, name: 'pelvis' },
-  { x: 0, z: 0.03, r: 0.22, name: 'chest' },
-  { x: -0.04, z: 0.15, r: 0.12, name: 'head' },
-  { x: 0.163, z: 0.056, r: 0.08, name: 'left shoulder' },
-  { x: -0.163, z: 0.056, r: 0.08, name: 'right shoulder' },
-  { x: -0.25, z: -0.05, r: 0.07, name: 'right hand' },
+  { x: 0, z: -0.18, r: 0.2, name: 'pelvis' },
+  { x: 0, z: 0.09, r: 0.22, name: 'chest' },
+  { x: -0.03, z: 0.42, r: 0.12, name: 'head' },
+  { x: 0.181, z: 0.214, r: 0.08, name: 'left shoulder' },
+  { x: -0.144, z: 0.214, r: 0.08, name: 'right shoulder' },
+  { x: -0.36, z: 0.3, r: 0.07, name: 'right hand' },
 ];
 /** Its left middle knuckle in DoorPeer's reach (the point held on the leaf's edge: posePeer, holdOn). */
-const EATER_KNUCKLE = { x: 0.023, z: 0.593 };
+const EATER_KNUCKLE = { x: 0.023, z: 0.78 };
 
 const yaw = (n: string): number => mark(n).yaw ?? 0;
 const body = (n: string, parts: BodyCircle[], scale = 1): BodyCircle[] =>

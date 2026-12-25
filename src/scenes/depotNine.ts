@@ -20,6 +20,8 @@ import { Takes } from './flat/cast';
 import { DAMPENER_ASSETS, DAMPENER_HOLD, STEALTH_ASSETS, type Watcher } from '../stealth/StealthSystem';
 import { SCARE_ASSETS } from '../scares/ScareSystem';
 import { DEPOT_RING_SEC, DEPOT_RING_TUNE } from '../audio/depotFoley';
+import { BAR_SHARE } from '../rendering/Renderer';
+import { FrameGrip } from './depot/frameGrip';
 import { inSight, quadUVs, swingTurn, syncPulse } from './depot/depotLogic';
 import { bareEater } from './shared/eaterBare';
 import { HangingSuits } from './depot/hangingSuits';
@@ -269,6 +271,8 @@ export default class DepotNine extends BaseScene {
   private lookUp = -1;
   private lightDefTorch = { color: '#ffd8a4', angle: 0.3, intensity: 0 };
   private eater!: THREE.Object3D;
+  /** Its hands on the picture's frame as it comes through (the jump). */
+  private grip: FrameGrip | null = null;
   private eaterMixer: THREE.AnimationMixer | null = null;
   private eaterUnfold: THREE.AnimationAction | null = null;
   private phone!: TablePhone;
@@ -513,6 +517,7 @@ export default class DepotNine extends BaseScene {
       this.eaterMixer.update(0);
     }
     this.eaterHead = this.eater.getObjectByName('head') ?? null;
+    this.grip = new FrameGrip(this.eater);
     for (const n of ['spine_02', 'spine_03', 'neck_01', 'head']) {
       const b = this.eater.getObjectByName(n);
       if (b) {
@@ -917,6 +922,8 @@ export default class DepotNine extends BaseScene {
     this.ending = true;
     this.holdDampener(ctx, true);
     ctx.input.lock('2_6:end', { move: true, look: true });
+    // a call in her hand: the bars close on it, as they do on every call (and are what it comes through)
+    ctx.renderer.setBars('2_6:call', true, 1.8);
     ctx.objectives.clear();
     // the silence and the unfold: no hint, one caption at a time (the scare holds its own hush too)
     this.hushHud(true, 'unfold', 0, 'total');
@@ -1001,12 +1008,19 @@ export default class DepotNine extends BaseScene {
     this.lowerHand();
     if (this.eaterUnfold) {
       // risen already: she turns into it standing over her, never something getting up off the floor
+      this.grip?.start();
       this.eaterUnfold.reset();
       this.eaterUnfold.play();
       this.eaterUnfold.time = this.eaterUnfold.getClip().duration;
       this.eaterMixer?.update(0);
       this.poseEater(0);
     }
+  }
+
+  /** How far through the frame it has hauled itself, 0..1, slow then all at once. */
+  private throughK(t: number): number {
+    const u = THREE.MathUtils.clamp((t - this.n.eaterSplitAt - 0.2) / this.n.eaterThroughFor, 0, 1);
+    return u * u;
   }
 
   /** The middle of its face (world). */
@@ -1026,7 +1040,9 @@ export default class DepotNine extends BaseScene {
     const from = THREE.MathUtils.smoothstep(this.eaterT, n.eaterSplitAt - 0.12, n.eaterSplitAt + 0.16);
     this.eaterT += dt;
     // and as it splits it comes the last of the way, into her face
-    const step = n.eaterReach * (THREE.MathUtils.smoothstep(this.eaterT, n.eaterSplitAt - 0.12, n.eaterSplitAt + 0.16) - from);
+    let step = n.eaterReach * (THREE.MathUtils.smoothstep(this.eaterT, n.eaterSplitAt - 0.12, n.eaterSplitAt + 0.16) - from);
+    // then, hauling on the frame, its open face comes out through it
+    step += n.eaterThrough * (this.throughK(this.eaterT) - this.throughK(this.eaterT - dt));
     this.eater.position.x += Math.sin(this.eater.rotation.y) * step;
     this.eater.position.z += Math.cos(this.eater.rotation.y) * step;
     const m = this.eaterMixer!;
@@ -1035,10 +1051,14 @@ export default class DepotNine extends BaseScene {
       this.eaterShriek.time = n.eaterSplitFrom;
       this.eaterShriek.play();
       this.eaterShriek.crossFadeFrom(this.eaterUnfold!, 0.16, false);
+      // on the sting it comes out of the frame, over the bars
+      this.ctx.renderer.setPopOut(this.eater);
+      setFigureGlow(this.eater, 0.9);
     }
     // the take's own pose under the lean (the mixer leaves an unchanged channel alone: put back what was laid over it)
     for (let i = 0; i < this.eaterSpine.length; i++) this.eaterSpine[i].quaternion.copy(this.eaterRest[i]);
     if (this.eaterShriek && this.eaterShriek.time > EATER_GAPE) this.eaterShriek.time = EATER_GAPE - 0.05;
+    this.grip?.release();
     m.update(dt);
     // its rings of teeth turning against each other in the light
     for (let i = 0; i < this.eaterTeeth.length; i++) this.eaterTeeth[i].rotateY(THREE.MathUtils.degToRad(this.n.eaterTeeth) * dt * (i % 2 ? -1 : 1));
@@ -1049,17 +1069,23 @@ export default class DepotNine extends BaseScene {
       const yaw = this.eater.rotation.y;
       _lean.set(Math.cos(yaw), 0, -Math.sin(yaw));
       const each = THREE.MathUtils.degToRad(n.eaterStoop) * k;
+      // hauled through, its head tips down over her: the lower petal drops clear of the teeth
+      const tip = THREE.MathUtils.degToRad(n.eaterThroughTip) * this.throughK(this.eaterT);
       for (let i = 0; i < this.eaterSpine.length; i++) {
         const b = this.eaterSpine[i];
         const share = i === this.eaterSpine.length - 1 ? -n.eaterHeadBack : 1 / (this.eaterSpine.length - 1);
         if (!b.parent) continue;
         b.parent.getWorldQuaternion(_pq);
         // a world-axis turn in the bone's parent frame
-        _q.setFromAxisAngle(_lean, each * share);
+        _q.setFromAxisAngle(_lean, each * share + (i === this.eaterSpine.length - 1 ? tip : 0));
         _q2.copy(_pq).invert().multiply(_q).multiply(_pq);
         b.quaternion.premultiply(_q2);
         b.updateWorldMatrix(false, true);
       }
+    }
+    // its hands are on the frame with the sting
+    if (this.grip) {
+      this.grip.hold(this.ctx.player.camera, 1 - 2 * BAR_SHARE, n.eaterGripAt, THREE.MathUtils.smoothstep(this.eaterT, n.eaterSplitAt - 0.1, n.eaterSplitAt + 0.05));
     }
     if (this.eaterT >= n.eaterSplitAt) {
       this.ctx.player.fovRate = 9;
@@ -1194,7 +1220,7 @@ export default class DepotNine extends BaseScene {
       if (this.extra.visible) this.extraTakes.update(dt * 0.25);
     }
     // first sight of the rows: her whisper
-    if (!this.sawRows && ctx.state === 'playing' && ctx.flags.get('2_6_in')) this.lookForRows(ctx);
+    if (!this.sawRows && !this.ending && ctx.state === 'playing' && ctx.flags.get('2_6_in')) this.lookForRows(ctx);
     if (this.whisperAt >= 0 && this.t >= this.whisperAt) {
       this.whisperAt = -1;
       void ctx.dialogue.play('2_6_sync');
@@ -1504,5 +1530,5 @@ const TUNING: [string, number][] = [
   ['caughtRows', 1.6], ['caughtRoar', 2.2], ['caughtLight', 9],
   ['hauntAway', 0.6], ['hauntRange', 9], ['storeWest', 10.8], ['storeEast', 25.2],
   ['pickupLook', 1.0], ['pickupLookRate', 5], ['silenceSeen', 0.7],
-  ['eaterFaceUp', 0.12], ['eaterLightRise', 0.14], ['eaterScale', 1.25], ['eaterReach', 0.08], ['eaterStoop', 62], ['eaterFov', 46], ['eaterTeeth', 260], ['eaterStoopFrom', 0.25], ['eaterStoopTo', 0.95], ['eaterHeadBack', 0.6], ['eaterSplitAt', 1.15], ['eaterSplitFrom', 0.1], ['eaterLight', 6], ['phoneScale', 1.15],
+  ['eaterFaceUp', 0.12], ['eaterLightRise', 0.14], ['eaterScale', 1.25], ['eaterReach', 0.08], ['eaterThrough', 0.16], ['eaterThroughTip', 25], ['eaterThroughFor', 0.75], ['eaterGripAt', 0.85], ['eaterStoop', 62], ['eaterFov', 46], ['eaterTeeth', 260], ['eaterStoopFrom', 0.25], ['eaterStoopTo', 0.95], ['eaterHeadBack', 0.6], ['eaterSplitAt', 1.15], ['eaterSplitFrom', 0.1], ['eaterLight', 6], ['phoneScale', 1.15],
 ];

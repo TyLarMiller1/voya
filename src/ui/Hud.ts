@@ -57,7 +57,7 @@ export interface PromptOptions {
 export type PhoneState = 'incoming' | 'dialing' | 'connected' | 'missed' | 'noAnswer' | 'ended' | 'noSignal';
 
 /**
- * Integer HUD scale for a 4:3 view: CSS pixels per HUD pixel, so every
+ * Integer HUD scale (320x240 HUD pixels fit in the view; a wider one has room at the sides): CSS pixels per HUD pixel, so every
  * pixel-font size is an exact multiple of the 5x7 design and strokes are even.
  */
 export function hudScale(viewW: number, viewH: number): number {
@@ -172,7 +172,7 @@ export function noiseTile(size: number, mode: 'grain' | 'static'): string {
 }
 
 /**
- * DOM overlay sized to the 4:3 view. Layers, bottom to top: subtitles,
+ * DOM overlay sized to the view (4:3 to 16:9). Layers, bottom to top: subtitles,
  * prompt, objective, phone, fade, menu, debug.
  *
  * Every size in hud.css is a multiple of --u: a whole number of CSS pixels
@@ -271,7 +271,7 @@ export class Hud {
   /** CSS pixels per HUD pixel (integer). */
   private scale = 1;
   /**
-   * The set around the picture: the bars a 4:3 view leaves in a wider (or taller)
+   * The set around the picture: what the view (4:3 to 16:9) leaves in a wider (or taller)
    * window are the CRT's surround, not digital black. An element behind the canvas (#surround,
    * the first child of #app) carries the tape black, the tube's faint glass halo just outside
    * the picture (.sframe at the view rect, a box-shadow that never reaches inside it) and the

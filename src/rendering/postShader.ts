@@ -64,6 +64,13 @@ export function createPostUniforms() {
     uDevTexel: { value: new THREE.Vector2(1 / 640, 1 / 480) },
     /** The virtual grid the analogue effects are laid out on (tape rows, snow, scanlines). */
     uRes: { value: new THREE.Vector2(VIRTUAL_W, VIRTUAL_H) },
+    /** The picture's width / height (Renderer.resize): the suit's panel keeps its size, centred, in a wider one. */
+    uAspect: { value: 4 / 3 },
+    /** Each bar's height now, a share of the picture's (Renderer.setBars; 0: none). */
+    uBars: { value: 0 },
+    /** 1 while a figure is let out over the bars, and its coverage (alpha). */
+    uPop: { value: 0 },
+    tPop: { value: null as THREE.Texture | null },
     /** Exposure ahead of the tone mapper (EXPOSURE; the renderer's `exposure`). */
     uExposure: { value: EXPOSURE },
     /** Display pixels per film-grain cell (the renderer sets it on resize: 1 up to ~1200 rows). */
@@ -177,6 +184,10 @@ precision highp float;
 uniform sampler2D tDev;
 uniform vec2 uDevTexel;
 uniform vec2 uRes;
+uniform float uAspect;
+uniform float uBars;
+uniform float uPop;
+uniform sampler2D tPop;
 uniform float uTime;
 uniform float uStrength;
 uniform float uGrainPx;
@@ -229,6 +240,11 @@ float shash(vec2 p) {
 // looking up drops it out. An eater near (uSuitThreat) rolls it faster, tears its lines and
 // lets static creep up the edges of her view. Power: the backlight comes up behind the
 // picture (no tube opening from a line). Display-referred colour (stage 1).
+// uv -> design pixels: 240 rows, x 0..320 over the middle 4:3 (beyond it at the sides of a wider picture)
+vec2 suitCell(vec2 uv) {
+  return vec2((uv.x - 0.5) * SUIT_GRID.y * uAspect + 0.5 * SUIT_GRID.x, uv.y * SUIT_GRID.y);
+}
+
 vec3 suitBand(vec3 c, vec2 cell) {
   float H = SUIT_GRID.y;
   float u = cell.x / SUIT_GRID.x * 2.0 - 1.0;
@@ -254,7 +270,7 @@ vec3 suitBand(vec3 c, vec2 cell) {
   // static creeping up the edges of her view as an eater nears (never at rest)
   float th = uSuitThreat * uSuit;
   if (th > 0.01) {
-    float edge = smoothstep(0.86, 1.0, au) * (1.0 - smoothstep(0.0, H * (0.12 + 0.55 * th), above + (1.0 - inBox) * 0.0));
+    float edge = smoothstep(0.86, 1.0, au * SUIT_GRID.x / (SUIT_GRID.y * uAspect)) * (1.0 - smoothstep(0.0, H * (0.12 + 0.55 * th), above + (1.0 - inBox) * 0.0));
     float en = shash(vec2(floor(cell.x) + floor(uSuitTime * 15.0) * 17.0, floor(cell.y * 2.0) + floor(uSuitTime * 15.0) * 29.0));
     c = mix(c, vec3(en * en) * vec3(0.85, 0.9, 0.95), edge * th * 0.45 * (1.0 - inBox) * lev);
   }
@@ -340,7 +356,7 @@ void main() {
   vec2 uv = vUv;
   if (uProbe > 0.5) {
     vec3 p = dev(uv);
-    if (uSuit > 0.0) p = suitBand(p, uv * SUIT_GRID);
+    if (uSuit > 0.0) p = suitBand(p, suitCell(uv));
     gl_FragColor = vec4(clamp(p, 0.0, 1.0), 1.0);
     return;
   }
@@ -387,7 +403,7 @@ void main() {
 
   // luma from the pixel itself; chroma from a short trail to the left (bleeds rightwards)
   vec3 c0 = devAA(suv);
-  if (uSuit > 0.0) c0 = suitBand(c0, suv * SUIT_GRID);
+  if (uSuit > 0.0) c0 = suitBand(c0, suitCell(suv));
   vec3 y0 = rgb2yiq(c0);
   vec3 yiq = y0;
 #ifdef DL_CHROMA
@@ -455,6 +471,17 @@ void main() {
   // exertion: the mean darkening over the frame is ~uExertion, ~0.7x at the centre and ~1.5x in
   // the corners (the edges close in first, like tunnel vision). Independent of uStrength.
   { vec2 eq = uv * 2.0 - 1.0; c *= 1.0 - uExertion * mix(0.7, 1.5, clamp(dot(eq, eq) * 0.5, 0.0, 1.0)); }
+
+  // the bars: a matte near-black card laid over the picture's top and bottom, a faint lit lip at its inner
+  // edge (so they read against a dark room); a figure let out covers them
+  if (uBars > 0.0005) {
+    float e = (min(uv.y, 1.0 - uv.y) - uBars) * 240.0;   // design pixels inside the picture (< 0: on the bar)
+    float bar = 1.0 - smoothstep(-0.25, 0.25, e);
+    vec3 card = vec3(0.026, 0.028, 0.031) * (0.92 + 0.16 * hash(gp + vec2(tf * 3.0, 11.0)));
+    card += vec3(0.075, 0.083, 0.092) * smoothstep(-1.1, -0.5, e);
+    float outK = uPop > 0.5 ? smoothstep(0.25, 0.75, texture2D(tPop, suv).a) : 0.0;
+    c = mix(c, card, bar * (1.0 - outK));
+  }
 
   c = mix(c, uFadeColor, uFade);
   // tape black: a fade to black lands on the tape's noise floor (about RGB 9-10 with a crawling

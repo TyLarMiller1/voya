@@ -6,7 +6,7 @@ p1__young_leah,p1,young_leah,"(X=800,Y=0,Z=0)",180,90,False,"(X=0,Y=0,Z=0)",mode
 p1__mother_kneel,p1,mother_kneel,"(X=-56,Y=4,Z=0)",180,90,False,"(X=0,Y=0,Z=0)",model.mother,False,"(X=0,Y=0,Z=0)",
 p1__mother_aside,p1,mother_aside,"(X=-122,Y=-88,Z=0)",112,22,False,"(X=0,Y=0,Z=0)",model.mother,False,"(X=0,Y=0,Z=0)",
 p1__mother_closet,p1,mother_closet,"(X=697,Y=5,Z=0)",0,-90,False,"(X=0,Y=0,Z=0)",model.mother,False,"(X=0,Y=0,Z=0)","the closet cutscene: she kneels at the doors (A_Mother_Kneel), clear of the left leaf's swing (its sweep against her body: tests/p1Physics.test.ts); her left hand rides its edge as she shuts it (shared/armReach.ts)"
-p1__father_guard,p1,father_guard,"(X=484,Y=-2,Z=0)",0,-90,False,"(X=0,Y=0,Z=0)",model.father,False,"(X=0,Y=0,Z=0)","the hold: his back to Leah's shut door, his chest set to the closet (the door is burst in through him: mark father_seized)"
+p1__father_guard,p1,father_guard,"(X=484,Y=-26,Z=0)",0,-90,False,"(X=0,Y=0,Z=0)",model.father,False,"(X=0,Y=0,Z=0)","the hold: his back to Leah's shut door, his chest set to the closet (the door is burst in through him: mark father_seized)"
 p1__father_seized,p1,father_seized,"(X=550,Y=-6,Z=0)",0,-90,False,"(X=0,Y=0,Z=0)",model.father,False,"(X=0,Y=0,Z=0)","the burst: where he is thrown, clear of the door's swing, the first thing on him behind (tuning seizeGap)"
 p1__door_splinters,p1,door_splinters,"(X=460,Y=-40,Z=0)",180,90,False,"(X=0,Y=0,Z=0)",model.flat.door_splinters,False,"(X=0,Y=0,Z=0)","the burst: the latch jamb's foot, room side: the torn jamb chunk, the hanging sliver, slivers on the boards (SM_Flat_DoorSplinters, shown at beat burst)"
 p1__door_step,p1,door_step,"(X=430,Y=0,Z=10)",180,90,False,"(X=0,Y=0,Z=0)",,False,"(X=0,Y=0,Z=0)",the hold: the wet step right outside her door (beat at_door)
@@ -21,13 +21,12 @@ p1__door_front,p1,door_front,"(X=-200,Y=200,Z=0)",-90,180,False,"(X=0,Y=0,Z=0)",
 p1__door_closet_l,p1,door_closet_l,"(X=760,Y=-32,Z=0)",180,90,False,"(X=0,Y=0,Z=0)",model.flat.closet_door,False,"(X=0,Y=0,Z=0)",
 p1__door_closet_r,p1,door_closet_r,"(X=760,Y=32,Z=0)",0,-90,False,"(X=0,Y=0,Z=0)",model.flat.closet_door_r,False,"(X=0,Y=0,Z=0)",
 p1__barricade_chair,p1,barricade_chair,"(X=-274,Y=162,Z=155)",-92,178,False,"(X=0,Y=0,Z=0)",model.prop.chair,False,"(X=0,Y=0,Z=0)",
-p1__mother_watch,p1,mother_watch,"(X=655,Y=18,Z=0)",0,-90,False,"(X=0,Y=0,Z=0)",model.mother,False,"(X=0,Y=0,Z=0)",
+p1__mother_watch,p1,mother_watch,"(X=640,Y=20,Z=0)",0,-90,False,"(X=0,Y=0,Z=0)",model.mother,False,"(X=0,Y=0,Z=0)",the hold: far enough back from the closet that a child on its floor sees her face through the crack
 p1__mother_recoil,p1,mother_recoil,"(X=630,Y=42,Z=0)",180,90,False,"(X=0,Y=0,Z=0)",model.mother,False,"(X=0,Y=0,Z=0)",
 p1__fall_aim,p1,fall_aim,"(X=660,Y=-120,Z=0)",180,90,False,"(X=0,Y=0,Z=0)",,False,"(X=0,Y=0,Z=0)","the taking: her mother falls this way, across the front of the closet (through the crack's view), as her ankle is taken"
 p1__set_rest,p1,set_rest,"(X=695,Y=45,Z=9)",30,-60,False,"(X=0,Y=0,Z=0)",model.prop.portable_tv,False,"(X=0,Y=0,Z=0)",
 p1__crack_spill,p1,crack_spill,"(X=720,Y=0,Z=50)",180,90,False,"(X=0,Y=0,Z=0)",,False,"(X=0,Y=0,Z=0)",
-p1__peer_stand,p1,peer_stand,"(X=662,Y=-11,Z=0)",0,-90,False,"(X=0,Y=0,Z=0)",model.soul_eater,False,"(X=0,Y=0,Z=0)","the climax: the thing at the closet doors, facing them (A_SoulEater_DoorPeer; its knuckles are then kept on the left leaf's edge)"
-p1__peer_away,p1,peer_away,"(X=540,Y=25,Z=0)",180,90,False,"(X=0,Y=0,Z=0)",,False,"(X=0,Y=0,Z=0)","where it backs off to from the doors, out of the crack's view, before it is gone"
+p1__peer_stand,p1,peer_stand,"(X=643,Y=-11,Z=0)",0,-90,False,"(X=0,Y=0,Z=0)",model.soul_eater,False,"(X=0,Y=0,Z=0)","the climax: the thing at the closet doors, facing them (A_SoulEater_DoorPeer; its knuckles are then kept on the left leaf's edge)"
 p1__slipper_rest,p1,slipper_rest,"(X=645,Y=20,Z=0)",140,50,False,"(X=0,Y=0,Z=0)",model.prop.slipper,False,"(X=0,Y=0,Z=0)",the closet checkpoint: where her mother's slipper lies (the played taking leaves it at her foot)
 p1__front_try,p1,front_try,"(X=-172,Y=206,Z=100)",180,90,False,"(X=0,Y=0,Z=0)",,False,"(X=0,Y=0,Z=0)","the front door's handle (the try's sound, the run's blows)"
 p2__okoye_young,p2,okoye_young,"(X=702,Y=-30,Z=0)",0,-90,False,"(X=0,Y=0,Z=0)",model.okoye_young,False,"(X=0,Y=0,Z=0)",

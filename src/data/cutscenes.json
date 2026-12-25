@@ -142,7 +142,7 @@
         {"t": 0, "do": "emit", "event": "1_4.opening"},
         {"t": 0, "do": "actor", "id": "leah", "action": "show"},
         {"t": 0.2, "do": "card", "text": "Sunday Dinner", "duration": 1.8, "name": "title"},
-        {"t": 2.2, "do": "camera", "mode": "third", "from": {"pos": [1.85, 1.5, -1.6], "lookAt": [3.35, 1.15, -2.5], "fov": 40}, "to": {"pos": [1.98, 1.47, -1.7], "fov": 36}, "duration": 3.4, "ease": "linear", "name": "stove"},
+        {"t": 2.2, "do": "camera", "mode": "third", "from": {"pos": [1.85, 1.5, -1.6], "lookAt": [3.35, 1.23, -2.5], "fov": 40}, "to": {"pos": [1.98, 1.47, -1.7], "fov": 36}, "duration": 3.4, "ease": "linear", "name": "stove"},
         {"t": 2.2, "do": "fade", "color": "#000000", "duration": 1.4, "to": 0},
         {"t": 3.8, "do": "emit", "event": "1_4.look", "payload": {"who": "dana", "pos": [2.62, 1.55, 2.5]}, "name": "dana_glance"},
         {"t": 5, "do": "sound", "asset": "sfx.1_4.pot", "volume": 0.8},

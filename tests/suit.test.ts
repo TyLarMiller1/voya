@@ -106,12 +106,12 @@ describe('suit data', () => {
   it('the overlay is drawn over the developed picture, under the grain, static and fade, only when on', () => {
     const src = postFragment;
     expect(src).toMatch(/uniform float uSuit;/);
-    expect(src).toMatch(/if \(uSuit > 0\.0\) c0 = suitBand\(c0, suv \* SUIT_GRID\);/);
+    expect(src).toMatch(/if \(uSuit > 0\.0\) c0 = suitBand\(c0, suitCell\(suv\)\)/);
     // part of the picture: before the film grain, the suit static, the vignette and the fade
     const at = src.indexOf('c0 = suitBand(c0');
     for (const later of ['float grain =', 'if (stc > 0.0)', 'uVignette * S', 'mix(c, uFadeColor, uFade)']) expect(at, later).toBeLessThan(src.indexOf(later));
     // and in the probe picture too (the smoke's pixel checks read it there)
-    expect(src).toMatch(/if \(uSuit > 0\.0\) p = suitBand\(p, uv \* SUIT_GRID\);/);
+    expect(src).toMatch(/if \(uSuit > 0\.0\) p = suitBand\(p, suitCell\(uv\)\);/);
   });
 });
 

@@ -123,7 +123,7 @@ export const KNOWN_KEYS = {
   waitFor: ['trigger', 'event', 'flag', 'timeout'],
   choice: ['id', 'text', 'setFlags', 'goto', 'sequence', 'if', 'default'],
   scenes: ['startScene', 'titleBackdrop', 'order', 'scenes'],
-  scene: ['title', 'module', 'environment', 'suit', 'spawns', 'objective', 'fadeIn', 'fadeOut', 'triggers', 'interactables', 'lightZones', 'titleView', 'tvBattery', 'marks', 'paths', 'beats', 'roomTone', 'reverb', 'armsRig', 'lights', 'bake', 'sounds', 'glows', 'tuning', 'dust', 'characterLights', 'cast', 'scareTargets', 'stealth', 'chase', 'traversal', 'acting'],
+  scene: ['title', 'module', 'environment', 'suit', 'spawns', 'objective', 'fadeIn', 'fadeOut', 'triggers', 'interactables', 'lightZones', 'titleView', 'tvBattery', 'marks', 'paths', 'beats', 'roomTone', 'reverb', 'armsRig', 'framedCalls', 'lights', 'bake', 'sounds', 'glows', 'tuning', 'dust', 'characterLights', 'cast', 'scareTargets', 'stealth', 'chase', 'traversal', 'acting'],
   chase: ['path', 'speed', 'catchDistance', 'startGap', 'losBuy', 'burst', 'scriptedAt', 'restart', 'model', 'note'],
   chaseSpeed: ['base', 'max', 'min'],
   chaseBurst: ['seconds', 'cost'],
@@ -1240,6 +1240,7 @@ export function checkData(d: GameData, sceneModules: string[]): ValidationReport
     checkLights(s.lights, `scene ${id}`, err);
     if (s.glows !== undefined) checkGlows(s.glows, `scene ${id} glows`, err, d.assets);
     if (s.bake !== undefined) checkBake(s.bake, `scene ${id} bake`, err);
+    if (s.framedCalls !== undefined && typeof s.framedCalls !== 'boolean') err(`scene ${id}: "framedCalls" must be true or false`);
     if (s.armsRig !== undefined && s.armsRig !== 'leah' && s.armsRig !== 'home') err(`scene ${id}: "armsRig" must be "leah" or "home"`);
     if (s.roomTone !== undefined && !(finite(s.roomTone) && s.roomTone >= 0 && s.roomTone <= 1)) err(`scene ${id}: "roomTone" must be 0..1`);
     if (s.reverb !== undefined && !(REVERB_NAMES as readonly string[]).includes(s.reverb)) err(`scene ${id}: unknown reverb "${s.reverb}"${suggest(String(s.reverb), [...REVERB_NAMES]).replace('known keys', 'use')}`);

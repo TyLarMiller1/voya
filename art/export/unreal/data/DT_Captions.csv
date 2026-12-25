@@ -31,6 +31,7 @@ sfx.p1.drag,[Dragging over the floorboards],3,threat,False,0
 sfx.p1.slam,[A door slams],2,threat,False,0
 sfx.p1.fall,[A heavy thud],2,threat,False,0
 sfx.p1.breath,[Leah's muffled breathing],3,info,True,0
+sfx.p1.step_room,"[Wet footsteps, coming closer]",3,threat,False,0
 sfx.p1.step,"[Slow, wet footsteps on the stairs]",3,threat,False,0
 sfx.p1.door_try,[The door handle jiggles. A chain clanks],3.5,threat,False,0
 sfx.p1.scrape,[Furniture scrapes over the boards],2.5,threat,False,0

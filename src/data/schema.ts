@@ -868,6 +868,8 @@ export interface SceneDef {
    * The scene lists the matching `model.arms.*` in its assets. DT_Scenes ArmsRig.
    */
   armsRig?: 'leah' | 'home';
+  /** A connected phone call closes the picture with bars top and bottom (Renderer.setBars): she is held by the voice. */
+  framedCalls?: boolean;
   /** The scene's reverb space (AudioSystem REVERB_PRESETS), applied likewise. Absent = the default room. DT_Scenes Reverb. */
   reverb?: ReverbName;
   /**
@@ -1416,7 +1418,7 @@ export interface ObjectivesData {
  *    yaw 0; the floor is y = 0. Unreal (cm, Z-up, X-forward, left-handed):
  *    UE.X = -z * 100, UE.Y = x * 100, UE.Z = y * 100.
  *  - A camera shot is keys, not a rig: `pos` (eye), `lookAt` (target point)
- *    and `fov` (vertical degrees, 320x240 = 4:3; Unreal's CineCamera takes a
+ *    and `fov` (vertical degrees of the whole picture, framed for 4:3 and wider; the bars cover BAR_SHARE of it top and bottom; Unreal's CineCamera takes a
  *    horizontal FOV: 2 * atan(tan(fov / 2) * 4 / 3)).
  */
 /** One camera key: eye position, the point it looks at (metres, world frame above), vertical fov in degrees. */

@@ -1340,6 +1340,9 @@ export default class TheChase extends BaseScene {
     this.phase = 'drop';
     this.phaseT = 0;
     ctx.chase.stop(0.05);
+    // it has her: the bars slam in, and it stays out over them until the cut to the two faces
+    ctx.renderer.setBars('2_7:down', true, 0.12);
+    ctx.renderer.setPopOut(this.eater);
     ctx.input.lock(LOCK, { move: true, look: true });
     if (ctx.stealth.dampenerOn) ctx.stealth.setDampener(false);
     const p = ctx.player;
@@ -1410,6 +1413,7 @@ export default class TheChase extends BaseScene {
   /** The hard cut to the two faces in profile: the hit, her scream, the jolt. */
   private sideShot(ctx: GameContext): void {
     this.side = true;
+    ctx.renderer.setPopOut(null);
     this.leahBody.visible = true;
     this.leahTakes?.play('A_Leah_Lifted', 0, 0.4);
     talk(this.leahBody, this.n.jawOpen);

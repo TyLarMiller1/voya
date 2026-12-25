@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import * as THREE from 'three';
 import { DYN_RES_DEFAULTS, DynamicResolution } from '../src/rendering/dynamicResolution';
 import { CHROMA_REST, EXPOSURE, GRAIN, VIGNETTE_REST, createPostUniforms, developFragment, postFragment } from '../src/rendering/postShader';
-import { MAX_PIXEL_RATIO, PROBE_H, PROBE_W, SOFTWARE_ROWS, isSoftwareRenderer, parsePinnedScale } from '../src/rendering/Renderer';
+import { MAX_PIXEL_RATIO, PROBE_H, PROBE_W, SOFTWARE_ROWS, isSoftwareRenderer, parsePinnedScale, BAR_LENS, BAR_SHARE, fitView } from '../src/rendering/Renderer';
 import { SHADOW_NEAR, createLight, followSunShadows, gateShadowCasters, prepareShadows } from '../src/rendering/lighting';
 import { createPS1Material } from '../src/rendering/ps1Material';
 import { createGlowMaterial } from '../src/assets/placeholderModels';
@@ -92,6 +92,20 @@ describe('renderer: resolution rules', () => {
     expect([PROBE_W, PROBE_H]).toEqual([320, 240]);
     expect(MAX_PIXEL_RATIO).toBe(1.5);
     expect(SOFTWARE_ROWS).toBeGreaterThanOrEqual(240);
+  });
+
+  it('the picture fills a 4:3 to 16:9 window; ultrawide and tall windows are boxed', () => {
+    expect(fitView(1920, 1080)).toEqual({ x: 0, y: 0, w: 1920, h: 1080 });
+    expect(fitView(1366, 768)).toEqual({ x: 0, y: 0, w: 1366, h: 768 });
+    expect(fitView(1920, 1200)).toEqual({ x: 0, y: 0, w: 1920, h: 1200 });
+    expect(fitView(1280, 960)).toEqual({ x: 0, y: 0, w: 1280, h: 960 });
+    expect(fitView(2560, 1080)).toEqual({ x: 320, y: 0, w: 1920, h: 1080 });
+    expect(fitView(800, 1200)).toEqual({ x: 0, y: 300, w: 800, h: 600 });
+  });
+
+  it('the bars close a 16:9 picture to about 2.35:1, the lens giving back part of the height', () => {
+    expect(16 / 9 / (1 - 2 * BAR_SHARE)).toBeCloseTo(2.34, 2);
+    expect((1 - 2 * BAR_SHARE) / (1 - 2 * BAR_LENS * BAR_SHARE)).toBeGreaterThan(0.85);
   });
 
   it('knows a software rasteriser by its name', () => {
