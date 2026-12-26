@@ -4635,7 +4635,7 @@
     "Name": "1_7__watchFuseShow",
     "Scene": "1_7",
     "Key": "watchFuseShow",
-    "Value": 2.3,
+    "Value": 3.4,
     "Unit": "s",
     "Note": "from the trip to her head being hers again (it stands at the far end of the room in her light)"
   },
@@ -4643,7 +4643,7 @@
     "Name": "1_7__watchFuseStep",
     "Scene": "1_7",
     "Key": "watchFuseStep",
-    "Value": 1.05,
+    "Value": 1,
     "Unit": "s",
     "Note": "it is a place nearer (marks apt_eater_*) for every this long she is not looking at it"
   },
@@ -4659,7 +4659,7 @@
     "Name": "1_7__watchFuseRelief",
     "Scene": "1_7",
     "Key": "watchFuseRelief",
-    "Value": 2.6,
+    "Value": 3.2,
     "Unit": "s",
     "Note": "the breaker thrown a second time: the lights hold, the room is empty, she is free: long enough to believe it"
   },
@@ -4667,7 +4667,7 @@
     "Name": "1_7__watchFuseBlack",
     "Scene": "1_7",
     "Key": "watchFuseBlack",
-    "Value": 0.7,
+    "Value": 0.55,
     "Unit": "s",
     "Note": "then the dark, and nothing in it, before it comes"
   },
@@ -4675,9 +4675,9 @@
     "Name": "1_7__watchFuseCharge",
     "Scene": "1_7",
     "Key": "watchFuseCharge",
-    "Value": 0.62,
+    "Value": 0.5,
     "Unit": "s",
-    "Note": "its run at her on all fours, from the clearest side of the room into her face"
+    "Note": "from her head coming round to its face in hers"
   },
   {
     "Name": "1_7__watchFuseFace",
@@ -4699,9 +4699,9 @@
     "Name": "1_7__watchFuseFrom",
     "Scene": "1_7",
     "Key": "watchFuseFrom",
-    "Value": 360,
+    "Value": 130,
     "Unit": "cm",
-    "Note": "the furthest it comes from"
+    "Note": "how far off it stands over her as her head comes round"
   },
   {
     "Name": "1_7__watchFuseNear",
@@ -4758,6 +4758,134 @@
     "Value": 48,
     "Unit": "deg",
     "Note": "the lens with its face in hers"
+  },
+  {
+    "Name": "1_7__watchFuseJam",
+    "Scene": "1_7",
+    "Key": "watchFuseJam",
+    "Value": 3.6,
+    "Unit": "s",
+    "Note": "the second time the breaker is stuck: held up this long in all, her back to the room, before it catches"
+  },
+  {
+    "Name": "1_7__watchFuseSearch",
+    "Scene": "1_7",
+    "Key": "watchFuseSearch",
+    "Value": 1.7,
+    "Unit": "s",
+    "Note": "the last dark: her light on, on nobody, before the click"
+  },
+  {
+    "Name": "1_7__watchFuseBehind",
+    "Scene": "1_7",
+    "Key": "watchFuseBehind",
+    "Value": 0.42,
+    "Unit": "s",
+    "Note": "from the click behind her to it on her"
+  },
+  {
+    "Name": "1_7__watchFuseTurn",
+    "Scene": "1_7",
+    "Key": "watchFuseTurn",
+    "Value": 0.17,
+    "Unit": "s",
+    "Note": "her head thrown round to it"
+  },
+  {
+    "Name": "1_7__watchFuseFeet",
+    "Scene": "1_7",
+    "Key": "watchFuseFeet",
+    "Value": 0.55,
+    "Unit": "s",
+    "Note": "her light on its feet before it climbs to its head"
+  },
+  {
+    "Name": "1_7__watchFuseBeam",
+    "Scene": "1_7",
+    "Key": "watchFuseBeam",
+    "Value": 0.36,
+    "Unit": "ratio",
+    "Note": "her light's half-angle on it (rad): never all of it at once"
+  },
+  {
+    "Name": "1_7__watchFuseSearchTorch",
+    "Scene": "1_7",
+    "Key": "watchFuseSearchTorch",
+    "Value": 60,
+    "Unit": "ratio",
+    "Note": "her light on the empty room"
+  },
+  {
+    "Name": "1_7__watchFuseBoxTorch",
+    "Scene": "1_7",
+    "Key": "watchFuseBoxTorch",
+    "Value": 34,
+    "Unit": "ratio",
+    "Note": "her light on the box, its hand coming into it"
+  },
+  {
+    "Name": "1_7__watchFuseAsk",
+    "Scene": "1_7",
+    "Key": "watchFuseAsk",
+    "Value": 3.5,
+    "Unit": "s",
+    "Note": "the hint, if she has not gone to the breaker by then"
+  },
+  {
+    "Name": "1_7__watchFuseHand",
+    "Scene": "1_7",
+    "Key": "watchFuseHand",
+    "Value": 1,
+    "Unit": "s",
+    "Note": "its hand past her shoulder onto the box"
+  },
+  {
+    "Name": "1_7__watchFuseHandX",
+    "Scene": "1_7",
+    "Key": "watchFuseHandX",
+    "Value": 10,
+    "Unit": "cm",
+    "Note": "where its wrist goes, from the breaker: along the wall"
+  },
+  {
+    "Name": "1_7__watchFuseHandY",
+    "Scene": "1_7",
+    "Key": "watchFuseHandY",
+    "Value": 9,
+    "Unit": "cm",
+    "Note": "up"
+  },
+  {
+    "Name": "1_7__watchFuseHandZ",
+    "Scene": "1_7",
+    "Key": "watchFuseHandZ",
+    "Value": 24,
+    "Unit": "cm",
+    "Note": "out from the wall"
+  },
+  {
+    "Name": "1_7__watchFuseHeart",
+    "Scene": "1_7",
+    "Key": "watchFuseHeart",
+    "Value": 0.8,
+    "Unit": "ratio",
+    "Note": "her heart"
+  },
+  {
+    "Name": "1_7__watchFuseBed",
+    "Scene": "1_7",
+    "Key": "watchFuseBed",
+    "Value": 0.5,
+    "Unit": "ratio",
+    "Note": "the low note under it"
+  },
+  {
+    "Name": "1_7__watchFuseSlam",
+    "Scene": "1_7",
+    "Key": "watchFuseSlam",
+    "Value": 1.2,
+    "Unit": "ratio",
+    "Note": "the hit as it lands on her"
   },
   {
     "Name": "1_7__watchFuseDown",

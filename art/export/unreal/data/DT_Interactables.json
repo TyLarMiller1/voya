@@ -1218,6 +1218,27 @@
     "ActionCount": 1
   },
   {
+    "Name": "1_7__1_7_w_lift",
+    "Scene": "1_7",
+    "Id": "1_7_w_lift",
+    "Mark": "apt_fuse_box",
+    "Location": {
+      "X": -233,
+      "Y": -78,
+      "Z": 168.5
+    },
+    "RadiusCm": 20,
+    "HeightCm": 0,
+    "Prompt": "Hold the breaker up",
+    "Examine": "",
+    "Sound": "",
+    "Arms": "",
+    "Condition": "{\"flag\":\"1_7_jam\"}",
+    "Actions": "[{\"do\":\"emit\",\"event\":\"1_7.watch\",\"payload\":{\"what\":\"lift\"}}]",
+    "ConditionRow": "1_7__1_7_w_lift__Condition__0",
+    "ActionCount": 1
+  },
+  {
     "Name": "1_7__1_7_w_photo",
     "Scene": "1_7",
     "Id": "1_7_w_photo",

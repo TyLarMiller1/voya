@@ -27,8 +27,11 @@ import type { Vec3Tuple } from '../../data/schema';
  *  - The dark (fuseLogic.ts has the rules, darkEater.ts its body): the breaker trips, the TV with
  *    it; her phone's light, wet steps, the fuse box. The lights come on: nobody. They die: her light
  *    finds a soul eater at the far end of the room, its head tipped over, clicking. It is only there
- *    in the dark, and nearer every time she looks away: and the breaker is behind her. Thrown, the
- *    room is empty, and hers again. Then they go once more, and it is already running at her.
+ *    in the dark, and nearer every time she looks away: and the breaker is behind her, and stuck. She
+ *    holds it up with her back to the room; its steps, its breath, and then its hand comes over her
+ *    shoulder onto the box. It catches: the room is empty, and hers again. They go once more. Her
+ *    light finds nobody. One click, behind her. Its sounds are `threat`s: the hush of the dead flat
+ *    (setBedCut) leaves them, and them alone.
  *  - The break brings her look round to the door once (NightRoom `turn`), the only time.
  *  - The relief: her kettle, by itself. It boils. It clicks off. There is a mug poured beside it.
  */
@@ -45,7 +48,7 @@ export interface WatchRoom extends NightRoom {
   phone(up: boolean): void;
 }
 
-const FLAGS = ['1_7_off_bolt', '1_7_off_latch', '1_7_off_chain', '1_7_door_open', '1_7_can_knock', '1_7_hold_on', '1_7_dark', '1_7_photo_turned', '1_7_tapped', '1_7_watched'] as const;
+const FLAGS = ['1_7_off_bolt', '1_7_off_latch', '1_7_off_chain', '1_7_door_open', '1_7_can_knock', '1_7_hold_on', '1_7_dark', '1_7_jam', '1_7_photo_turned', '1_7_tapped', '1_7_watched'] as const;
 const _s = new THREE.Vector3();
 const _f = new THREE.Vector3();
 const _w = new THREE.Vector3();
@@ -88,6 +91,17 @@ export class WatchStage implements WatchHost {
   private yaw1 = 0;
   private pitch0 = 0;
   private pitch1 = 0;
+  // ---- her hand on the stuck breaker, and what she hears with her back to the room
+  private lifting = false;
+  private breath: AudioHandle | null = null;
+  private buzz: AudioHandle | null = null;
+  private bed: AudioHandle | null = null;
+  private heartT = 0;
+  /** Its hand out to the box, 0..1, and where it goes. */
+  private handK = 0;
+  private readonly hTo = new THREE.Vector3();
+  private askedLift = false;
+  private landed = false;
   /** The next click of its throat (s). */
   private clickT = 0;
   /** The desk lamp's light, borrowed for her phone's torch while the power is out (four lights). */
@@ -123,7 +137,7 @@ export class WatchStage implements WatchHost {
     this.hold = new DoorHold(n.watchHoldFor);
     this.fuse = new FuseNight({
       lit: n.watchFuseLit, show: n.watchFuseShow, stepEvery: n.watchFuseStep, places: r.eaterAt.length, stareMax: n.watchFuseStare, relief: n.watchFuseRelief,
-      black: n.watchFuseBlack, charge: n.watchFuseCharge, face: n.watchFuseFace, out: n.watchFuseOut,
+      black: n.watchFuseBlack, jam: n.watchFuseJam, search: n.watchFuseSearch, behind: n.watchFuseBehind, charge: n.watchFuseCharge, face: n.watchFuseFace, out: n.watchFuseOut,
     });
     this.watch = new NightWatch({
       teachAfter: n.watchTeachAfter, lull: n.watchLull, lullStep: n.watchLullStep, lullMin: n.watchLullMin, stareMax: n.watchStareMax, lureAfter: n.watchLureAfter,
@@ -304,6 +318,8 @@ export class WatchStage implements WatchHost {
     this.fuse.reset();
     this.power = 1;
     if (this.r.eater.visible) this.r.eater.hide();
+    this.quiet(0.1);
+    this.lifting = this.askedLift = false;
     ctx.player.fovTarget = null;
     ctx.hud.setHush('1_7:fuse', false);
     ctx.input.unlock('1_7:fuse');
@@ -314,17 +330,38 @@ export class WatchStage implements WatchHost {
     if (this.darkT < 0) return;
     const ctx = this.r.ctx;
     const played = ctx.scares.played('1_7_fuse');
-    const second = this.fuse.phase === 'there';
     if (byItself) this.fuse.byItself(played);
     else if (!this.fuse.throw(played)) return;
     ctx.hud.hideHint();
     this.r.phone(false);
     this.r.sound('fuse');
     ctx.audio.setBedCut(1, 0.25);
+    if (byItself || played) ctx.input.unlock('1_7:fuse');
+    else ctx.input.lock('1_7:fuse', { move: true, look: false });
+  }
+
+  /** The stuck breaker has caught: light, and nobody. */
+  private caught(): void {
+    const ctx = this.r.ctx;
+    ctx.hud.hideHint();
+    this.lifting = false;
+    this.quiet(0.02);
     // gone with the dark, before there is light to see it go
     this.r.eater.hide();
-    if (second || byItself || played) ctx.input.unlock('1_7:fuse');
-    else ctx.input.lock('1_7:fuse', { move: true, look: false });
+    ctx.audio.uncaption('sfx.2_7.click');
+    ctx.audio.uncaption('sfx.p1.eater_breath');
+    this.r.sound('fuse');
+    ctx.audio.setBedCut(1, 0.25);
+    ctx.hud.setHush('1_7:fuse', false);
+    ctx.input.unlock('1_7:fuse');
+  }
+
+  /** Its breath, the buzz of the breaker and the low note under them, out. */
+  private quiet(fade: number): void {
+    this.breath?.stop(fade);
+    this.buzz?.stop(fade);
+    this.bed?.stop(fade);
+    this.breath = this.buzz = this.bed = null;
   }
 
   /** It trips again: the dark, her light with it. */
@@ -335,6 +372,8 @@ export class WatchStage implements WatchHost {
     ctx.audio.setBedCut(0, 0.03);
     ctx.hud.setHush('1_7:fuse', true);
     ctx.input.lock('1_7:fuse', { move: true, look: true });
+    this.quiet(0.03);
+    this.handK = 0;
     this.r.phone(false);
     this.power = this.r.n.watchDarkLevel * 0.4;
     this.torch = 0;
@@ -366,13 +405,24 @@ export class WatchStage implements WatchHost {
   private placeEater(): void {
     const m = this.r.eaterAt[Math.min(this.fuse.place, this.r.eaterAt.length - 1)].pos;
     const p = this.r.ctx.player.position;
-    this.r.eater.stand(m[0], m[2], p.x, p.z);
-    this.walker.set(m[0], 0.05, m[2]);
+    let x = m[0];
+    let z = m[2];
+    if (this.fuse.close) {
+      // at her shoulder, on the box's left as she faces it
+      const b = this.r.at.fuse.pos;
+      const d = Math.max(0.2, Math.hypot(b[0] - p.x, b[2] - p.z));
+      const fx = (b[0] - p.x) / d;
+      const fz = (b[2] - p.z) / d;
+      x = p.x + fz * 0.52 - fx * 0.3;
+      z = p.z - fx * 0.52 - fz * 0.3;
+    }
+    this.r.eater.stand(x, z, p.x, p.z);
+    this.walker.set(x, 0.05, z);
   }
 
   /**
-   * scares.json 1_7_fuse (grab, no sting), on its first frame: her light comes on and it is on all
-   * fours, coming, down the clearest line there is to her (the nearest to where she looks).
+   * scares.json 1_7_fuse (grab, no sting), on its first frame: her head comes round and it is on
+   * her, down the clearest line there is behind her.
    */
   fuseHit(): void {
     const r = this.r;
@@ -384,7 +434,9 @@ export class WatchStage implements WatchHost {
     for (let i = 0; i < 24; i++) {
       const h = p.yaw + ((i * Math.PI) / 12) * (i % 2 ? 1 : -1) * 0.5;
       const d = Math.min(this.clear(-Math.sin(h), -Math.cos(h)), r.n.watchFuseFrom);
-      const score = d - 0.02 * i;
+      // behind her, if there is room for it there at all
+      const off = Math.abs(Math.atan2(Math.sin(h - p.yaw), Math.cos(h - p.yaw)));
+      const score = (d >= r.n.watchFuseFrom ? 3 : d) - 0.4 * Math.abs(off - 2.4);
       if (score > bestScore) {
         bestScore = score;
         best = h;
@@ -395,11 +447,10 @@ export class WatchStage implements WatchHost {
     const dz = -Math.cos(best);
     this.walker.set(_s.x + dx * bestD, 0, _s.z + dz * bestD);
     r.eater.charge(_s, dx, dz, bestD);
-    // she was turned to it in the black
-    this.aimHead(this.walker.x, 1.0, this.walker.z);
-    this.turnHead(1);
-    this.pitch0 = p.pitch;
+    this.aimHead(this.walker.x, 2.05, this.walker.z);
+    r.sound('eater_step', { position: this.walker, noCaption: true, threat: true });
     r.ctx.hud.setCaptionLow(true);
+    this.landed = false;
     p.fovRate = 22;
     p.fovTarget = p.camera.fov + 7;
   }
@@ -457,17 +508,35 @@ export class WatchStage implements WatchHost {
       return;
     }
     const m = r.eater.model.position;
-    const e = fuse.update(dt, fuse.phase === 'there' && this.torch > 0 && inView(r, m.x, 1.5, m.z, WATCHED_DEG));
+    if (this.lifting && (!fuse.jammed || !ctx.input.isDown('interact') || !inView(r, r.at.fuse.pos[0], r.at.fuse.pos[1], r.at.fuse.pos[2], 40))) this.letDrop();
+    const e = fuse.update(dt, fuse.phase === 'there' && this.torch > 0 && inView(r, m.x, 1.5, m.z, WATCHED_DEG), this.lifting);
     if (e === 'trip') {
       this.trip();
       this.placeEater();
-      this.aimHead(m.x, 1.85, m.z);
-      if (r.set.lampLight) r.set.lampLight.angle = 0.62;
-      this.clickT = n.watchFuseFind + 0.1;
+      // its feet first
+      this.aimHead(m.x, 0.25, m.z);
+      if (r.set.lampLight) r.set.lampLight.angle = n.watchFuseBeam;
+      this.clickT = n.watchFuseFind + 1.5;
+      this.heartT = n.watchFuseFind + 0.4;
     } else if (e === 'step') {
       this.placeEater();
-      r.sound('prints', { position: this.walker });
-      this.clickT = Math.min(this.clickT, 0.5);
+      r.sound('eater_step', { position: this.walker, threat: true, noCaption: true });
+      this.clickT = Math.min(this.clickT, 0.45);
+      if (fuse.close) this.breath = r.sound('eater_breath', { position: this.walker, threat: true, fadeIn: 0.25 });
+    } else if (e === 'free') this.caught();
+    else if (e === 'search') {
+      // her light: the room, and nobody
+      ctx.input.unlock('1_7:fuse');
+      ctx.input.lock('1_7:fuse', { move: true, look: false });
+      ctx.audio.play('sfx.phone.pickup', { volume: 0.5, noCaption: true, threat: true });
+      if (r.set.lampLight) r.set.lampLight.angle = 0.5;
+      this.heartT = 0.3;
+    } else if (e === 'behind') {
+      ctx.player.camera.getWorldPosition(_s);
+      ctx.player.camera.getWorldDirection(_f);
+      _w.copy(_s).addScaledVector(_f, -0.45);
+      r.sound('eater_click', { position: _w, threat: true });
+      ctx.input.lock('1_7:fuse', { move: true, look: true });
     } else if (e === 'again') {
       this.trip();
       r.eater.hide();
@@ -498,6 +567,8 @@ export class WatchStage implements WatchHost {
         break;
       case 'there': {
         this.power = n.watchDarkLevel;
+        this.lift(dt);
+        this.heart(dt, 1 - 0.22 * fuse.place);
         const find = fuse.t - n.watchFuseFind;
         if (find < 0) {
           this.power *= 0.4;
@@ -505,25 +576,43 @@ export class WatchStage implements WatchHost {
         } else {
           // her light comes on as her head comes round to it
           // (no brighter on it for being nearer: a hand's light, not a stage's)
-          const near = Math.min(1, Math.hypot(m.x - ctx.player.position.x, m.z - ctx.player.position.z) / n.watchFuseFrom);
-          this.torch = Math.min(n.watchFuseTorch * Math.pow(near, 1.4), this.torch + n.watchFuseTorch * dt * 10);
-          if (fuse.t < n.watchFuseShow) this.turnHead(Math.min(1, find / 0.42));
+          const near = Math.min(1, Math.hypot(m.x - ctx.player.position.x, m.z - ctx.player.position.z) / 3);
+          this.torch = Math.min(fuse.close && this.handK > 0 ? n.watchFuseBoxTorch : n.watchFuseTorch * Math.pow(near, 1.4), this.torch + n.watchFuseTorch * dt * 10);
+          if (find - dt < 0) {
+            r.sound('eater_step', { position: this.walker, threat: true, noCaption: true });
+            this.bed = ctx.audio.play('amb.cine.bed', { volume: n.watchFuseBed, fadeIn: 1.4, noCaption: true });
+          }
+          // her light comes on at its feet, and climbs
+          const up = find - n.watchFuseFeet;
+          if (up >= 0 && up - dt < 0) this.aimHead(m.x, 2.0, m.z);
+          if (fuse.t < n.watchFuseShow) this.turnHead(Math.min(1, up < 0 ? find / 0.32 : up / 1.05));
           else if (fuse.t - dt < n.watchFuseShow) {
             ctx.input.unlock('1_7:fuse');
             ctx.input.lock('1_7:fuse', { move: true, look: false });
+            if (r.set.lampLight) r.set.lampLight.angle = 0.5;
+          } else if (!this.askedLift && fuse.t > n.watchFuseShow + n.watchFuseAsk) {
+            this.askedLift = true;
             ctx.hud.hint('watch_again', { again: true });
           }
         }
         ctx.player.camera.getWorldPosition(_s);
         r.eater.updateStand(dt, _s);
+        this.hand(dt);
         this.clickT -= dt;
         if (this.clickT <= 0) {
           this.clickT = 1.1 + 0.5 * Math.sin(this.darkT * 7);
           r.eater.jerk();
-          r.sound('eater_click', { position: r.eater.face(_w) });
+          r.sound('eater_click', { position: r.eater.face(_w), threat: true });
         }
         break;
       }
+      case 'search':
+      case 'behind':
+        // her light on an empty room
+        this.power = n.watchDarkLevel;
+        this.torch = Math.min(n.watchFuseSearchTorch, this.torch + n.watchFuseSearchTorch * dt * 12);
+        this.heart(dt, 0.62);
+        break;
       case 'black':
         this.power = 0;
         this.torch = 0;
@@ -533,11 +622,19 @@ export class WatchStage implements WatchHost {
         this.torch = n.watchFuseLight;
         ctx.player.camera.getWorldPosition(_s);
         const k = r.eater.updateCharge(dt, fuse.t, n.watchFuseCharge, n.watchFuseNear, n.watchFuseIn, n.watchFuseFace, n.watchFuseShake, _s);
-        if (r.eater.falls > 0 && k < 1) r.sound('eater_step', { position: r.eater.model.position, noCaption: true });
         // she goes back from it
         const p = ctx.player;
-        p.pitch = this.pitch0 * (1 - k * k);
-        if (k >= 1 && p.fovTarget !== null) p.fovTarget = n.watchFuseFov;
+        const round = fuse.t / n.watchFuseTurn;
+        if (round < 1) this.turnHead(round);
+        else {
+          p.yaw = this.yaw1;
+          p.pitch = this.pitch1 * (1 - k * k);
+        }
+        if (k >= 1 && !this.landed) {
+          this.landed = true;
+          p.fovTarget = n.watchFuseFov;
+          ctx.audio.play('sfx.2_7.slam', { volume: n.watchFuseSlam, noCaption: true, threat: true });
+        }
         break;
       }
       case 'out':
@@ -555,6 +652,47 @@ export class WatchStage implements WatchHost {
         break;
     }
     this.aimTorch();
+  }
+
+  /** Her hand on the stuck breaker: it buzzes, the flat's lights try to come. */
+  private lift(dt: number): void {
+    if (!this.lifting) return;
+    const calm = !!this.r.ctx.settings.get('reduceFlashing');
+    if (!this.buzz) this.buzz = this.r.sound('fuse_buzz', { threat: true, noCaption: true, fadeIn: 0.05 });
+    const j = this.fuse.jamK;
+    // stuttering, brighter toward the end: the wall in front of her, never enough to see the room by
+    const k = calm ? 0.5 : Math.sin(this.darkT * 53) * Math.sin(this.darkT * 19) > 0.15 ? 1 : 0;
+    this.power += k * j * this.r.n.watchDarkLevel * 1.1;
+    void dt;
+  }
+
+  /** She has let it go: it drops back. */
+  private letDrop(): void {
+    this.lifting = false;
+    this.buzz?.stop(0.03);
+    this.buzz = null;
+    if (this.fuse.jammed) this.r.sound('fuse_drop', { threat: true, noCaption: true });
+  }
+
+  /** Her heart, `every` s. */
+  private heart(dt: number, every: number): void {
+    this.heartT -= dt;
+    if (this.heartT > 0) return;
+    this.heartT += Math.max(0.3, every);
+    this.r.ctx.audio.play('sfx.2_7.beat', { volume: this.r.n.watchFuseHeart, threat: true });
+  }
+
+  /** At her shoulder, her back to it: its hand comes past her onto the top of the box. */
+  private hand(dt: number): void {
+    const f = this.fuse;
+    const b = this.r.at.fuse.pos;
+    const out = f.close && inView(this.r, b[0], b[1], b[2], 40);
+    this.handK = Math.max(0, Math.min(1, this.handK + (out ? dt / this.r.n.watchFuseHand : -dt * 3)));
+    if (this.handK <= 0) return;
+    const k = this.handK;
+    const e = k * k * (3 - 2 * k);
+    this.hTo.set(b[0] + this.r.n.watchFuseHandX, b[1] + this.r.n.watchFuseHandY, b[2] - this.r.n.watchFuseHandZ);
+    this.r.eater.reachTo(true, this.hTo, e);
   }
 
   breakIn(): void {
@@ -605,6 +743,10 @@ export class WatchStage implements WatchHost {
       this.holding = this.hold.on;
       if (this.holding) ctx.input.lock('1_7:hold', { move: true });
     } else if (what === 'fuse') this.throwBreaker();
+    else if (what === 'lift') {
+      this.lifting = this.askedLift = this.fuse.jammed;
+      ctx.hud.hideHint();
+    }
     else if (what === 'knock') {
       if (this.answer) return;
       this.echo.knock();
@@ -625,7 +767,8 @@ export class WatchStage implements WatchHost {
     const f = ctx.flags;
     const hold = this.hold.on && shut;
     this.flag(f, '1_7_hold_on', hold);
-    this.flag(f, '1_7_dark', this.darkT >= 0 && this.fuse.canThrow);
+    this.flag(f, '1_7_dark', this.darkT >= 0 && this.fuse.canThrow && !this.fuse.jammed);
+    this.flag(f, '1_7_jam', this.darkT >= 0 && this.fuse.canThrow && this.fuse.jammed && !this.lifting);
     this.flag(f, '1_7_off_bolt', shut && !hold && !l.on.bolt);
     this.flag(f, '1_7_off_latch', shut && !hold && !l.on.latch);
     this.flag(f, '1_7_off_chain', shut && !l.on.chain);

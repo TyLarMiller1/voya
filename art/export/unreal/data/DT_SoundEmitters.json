@@ -1329,10 +1329,55 @@
       "Y": 175,
       "Z": 190
     },
-    "Volume": 1.1,
+    "Volume": 1.6,
     "RefDistanceCm": 160,
     "Loop": false,
     "Note": "its throat, standing in the dark (moved to its head)"
+  },
+  {
+    "Name": "1_7__watch_eater_breath",
+    "Scene": "1_7",
+    "Id": "watch_eater_breath",
+    "Sound": "sfx.p1.eater_breath",
+    "Location": {
+      "X": -120,
+      "Y": -30,
+      "Z": 190
+    },
+    "Volume": 1.5,
+    "RefDistanceCm": 120,
+    "Loop": false,
+    "Note": "its breath at her shoulder while she holds the breaker (moved to it)"
+  },
+  {
+    "Name": "1_7__watch_fuse_buzz",
+    "Scene": "1_7",
+    "Id": "watch_fuse_buzz",
+    "Sound": "sfx.scare.arc",
+    "Location": {
+      "X": -233,
+      "Y": -78,
+      "Z": 168.5
+    },
+    "Volume": 0.5,
+    "RefDistanceCm": 120,
+    "Loop": false,
+    "Note": "the stuck breaker held up"
+  },
+  {
+    "Name": "1_7__watch_fuse_drop",
+    "Scene": "1_7",
+    "Id": "watch_fuse_drop",
+    "Sound": "sfx.fuse.switch",
+    "Location": {
+      "X": -233,
+      "Y": -78,
+      "Z": 168.5
+    },
+    "Volume": 0.5,
+    "RefDistanceCm": 120,
+    "Loop": false,
+    "Note": "let go: it drops"
   },
   {
     "Name": "1_7__watch_eater_step",

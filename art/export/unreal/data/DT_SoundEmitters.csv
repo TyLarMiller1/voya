@@ -87,7 +87,10 @@ p2__birds,p2,birds,amb.p2.birds,"(X=610,Y=-260,Z=200)",0.022,300,True,"the morni
 1_7__watch_door_held,1_7,watch_door_held,sfx.1_7.door.held,"(X=-252,Y=165,Z=125)",1,140,False,she pushes; it pushes back
 1_7__watch_door_shut,1_7,watch_door_shut,sfx.1_7.door.shut,"(X=-252,Y=165,Z=125)",1,140,False,the door shut
 1_7__watch_fuse,1_7,watch_fuse,sfx.fuse.switch,"(X=-233,Y=-78,Z=168.5)",1.4,160,False,"the breaker: tripping, thrown, tripping again"
-1_7__watch_eater_click,1_7,watch_eater_click,sfx.2_7.click,"(X=175,Y=175,Z=190)",1.1,160,False,"its throat, standing in the dark (moved to its head)"
+1_7__watch_eater_click,1_7,watch_eater_click,sfx.2_7.click,"(X=175,Y=175,Z=190)",1.6,160,False,"its throat, standing in the dark (moved to its head)"
+1_7__watch_eater_breath,1_7,watch_eater_breath,sfx.p1.eater_breath,"(X=-120,Y=-30,Z=190)",1.5,120,False,its breath at her shoulder while she holds the breaker (moved to it)
+1_7__watch_fuse_buzz,1_7,watch_fuse_buzz,sfx.scare.arc,"(X=-233,Y=-78,Z=168.5)",0.5,120,False,the stuck breaker held up
+1_7__watch_fuse_drop,1_7,watch_fuse_drop,sfx.fuse.switch,"(X=-233,Y=-78,Z=168.5)",0.5,120,False,let go: it drops
 1_7__watch_eater_step,1_7,watch_eater_step,sfx.2_7.step,"(X=175,Y=175,Z=10)",1.2,160,False,its hands and feet on the boards as it comes
 1_7__watch_eater_hit,1_7,watch_eater_hit,sfx.p1.fall,"(X=-150,Y=-70,Z=20)",1.2,200,False,"she goes down, in the black"
 1_7__watch_gap_static,1_7,watch_gap_static,sfx.1_7.gap,"(X=-275,Y=160,Z=130)",0.3,120,True,"its screen, in the gap"
