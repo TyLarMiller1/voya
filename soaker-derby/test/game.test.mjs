@@ -14,7 +14,7 @@ test('an umbrella blocks one attack', () => { const s = new Sim({ lv: 'fair' });
 
 test('the ladder is whole: every booth once, with its look, racer, pictures and poster', () => {
   assert.ok(LEVELS.length >= 25); assert.equal(new Set(LEVELS.map((l) => l.id)).size, LEVELS.length); assert.equal(CHAPTERS.flatMap((c) => c.ids).length, LEVELS.length);
-  for (const l of LEVELS) { assert.ok(l.goal && l.tip && l.extra.text && l.kind, l.id); assert.ok(LOOK[l.id] && RACER[l.racer], l.id); for (const f of [`photo/booth-${l.id}.webp`, `photo/sign-${l.id}.webp`, `photo/racer-${l.racer}.webp`, `photo/racer-${l.racer}-mask.webp`, `photo/target-${LOOK[l.id].target || 'fair'}.webp`, `img/${l.id}.jpg`]) assert.ok(existsSync(new URL('../web/' + f, import.meta.url)), f); }
+  for (const l of LEVELS) { assert.ok(l.goal && l.tip && l.extra.text && (l.kind || l.knock), l.id); assert.ok(LOOK[l.id] && RACER[l.racer], l.id); for (const f of [`photo/booth-${l.id}.webp`, `photo/sign-${l.id}.webp`, `photo/racer-${l.racer}.webp`, `photo/racer-${l.racer}-mask.webp`, `photo/target-${LOOK[l.id].target || 'fair'}.webp`, `img/${l.id}.jpg`]) assert.ok(existsSync(new URL('../web/' + f, import.meta.url)), f); }
 });
 test('a new travelling booth arrives every week, stays, and is the same for everyone', () => {
   const t0 = Date.UTC(2026, 11, 26), wk = 7 * 86400000; assert.equal(weekOf(t0), 1); assert.equal(daysLeft(t0), 2); assert.equal(arrived(t0).length, 1); assert.equal(weekOf(Date.UTC(2026, 11, 28)), 2); assert.equal(arrived(t0 + 52 * wk).length, 53); assert.equal(arrived(0).length, 1);
