@@ -1,14 +1,15 @@
-// All sound is made here: a little calliope, water, bells. Nothing is loaded.
+import { at, band } from './music.js';
+// All sound is made here: a little fairground band, water, bells. Nothing is loaded.
 let ac, out, mus, sfx, hiss, hissG, noise, timer, next = 0, beat = 0, tune = null, lastDing = 0;
 export const vol = { music: true, sfx: true };
 export function unlock() {
   if (ac) { if (ac.state !== 'running') ac.resume().catch(() => {}); return; }
   const A = window.AudioContext || window.webkitAudioContext; if (!A) return; ac = new A(); out = ac.createDynamicsCompressor(); out.connect(ac.destination);
-  mus = ac.createGain(); sfx = ac.createGain(); mus.connect(out); sfx.connect(out); levels();
+  mus = ac.createGain(); sfx = ac.createGain(); mus.gain.value = 0; mus.connect(out); sfx.connect(out); levels();
   noise = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
   hiss = ac.createBufferSource(); hiss.buffer = noise; hiss.loop = true; const f = ac.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 2600; f.Q.value = 0.6; hissG = ac.createGain(); hissG.gain.value = 0; hiss.connect(f).connect(hissG).connect(sfx); hiss.start(); timer = setInterval(pump, 60); next = ac.currentTime + 0.1; ac.resume?.().catch(() => {});
 }
-export function levels() { if (!ac) return; mus.gain.setTargetAtTime(vol.music ? 0.16 : 0, ac.currentTime, 0.05); sfx.gain.setTargetAtTime(vol.sfx ? 0.5 : 0, ac.currentTime, 0.05); }
+export function levels() { if (!ac) return; mus.gain.setTargetAtTime(vol.music ? 0.095 : 0, ac.currentTime, 0.05); sfx.gain.setTargetAtTime(vol.sfx ? 0.5 : 0, ac.currentTime, 0.05); }
 export function hush(on) { if (ac) on ? ac.suspend() : ac.resume(); }
 export function water(on, power = 1) { if (ac) hissG.gain.setTargetAtTime(on ? 0.1 * Math.min(1.8, power) : 0, ac.currentTime, on ? 0.03 : 0.07); }
 
@@ -30,12 +31,39 @@ const FX = {
 };
 export function play(k, e = {}) { if (ac && ac.state === 'running' && FX[k]) FX[k](ac.currentTime, e); }
 
-// A sixteen-bar waltz. Minor booths bend the thirds and sixths; space plays it slow and high.
-const MEL = [[7, 4, 7], [12, 0, 7], [5, 2, 5], [11, 0, 7], [4, 5, 7], [9, 12, 9], [7, 11, 14], [12, 0, 0], [16, 14, 12], [9, 0, 12], [14, 12, 11], [7, 0, 11], [12, 7, 4], [9, 5, 9], [7, 5, 2], [0.01, 0, 0]], BASS = [0, 0, 7, 7, 0, 5, 7, 0, 0, 5, 7, 7, 0, 5, 7, 0], MODE = { fair: [150, 0, 0], pond: [138, 5, 0], pier: [156, -2, 1], haunt: [118, -5, 1], orbit: [104, 7, 0], volcano: [172, -3, 1], void: [96, 2, 1], reef: [120, 3, 0], mirror: [180, 0, 0], grand: [164, 2, 0], cans: [146, 2, 0], cake: [168, 7, 0], gopher: [154, -3, 0], bear: [112, 0, 0], mill: [140, 4, 0], ice: [126, 7, 1], jungle: [158, -2, 1], pirate: [150, -5, 1], train: [170, -3, 1], fiesta: [142, 5, 0], pharaoh: [124, -4, 1], clock: [132, 0, 1], neon: [176, 3, 1], ufo: [108, 6, 1] };
-let mode = MODE.fair, hurry = 1;
-export function music(id) { mode = MODE[id] || MODE.fair; hurry = 1; tune = id; beat = 0; if (ac) next = Math.max(next, ac.currentTime + 0.05); }
+// The band. What to play on each eighth comes from music.js; here are its instruments and its clock.
+let now = band('fair'), hurry = 1, echo, organ, pipe;
+export function music(id) { if (id === tune) { hurry = 1; return; } now = band(id); hurry = 1; tune = id; beat = 0; if (ac) next = Math.max(next, ac.currentTime + 0.05); }
 export function rush(k) { hurry = k; }
+function kit() {
+  echo = ac.createDelay(1); const fb = ac.createGain(), w = ac.createGain(); echo.delayTime.value = 0.21; fb.gain.value = 0.28; w.gain.value = 0.3; echo.connect(fb).connect(echo); echo.connect(w).connect(mus);
+  const wave = (a) => ac.createPeriodicWave(new Float32Array(a.length), new Float32Array(a)); organ = wave([0, 1, 0.55, 0.3, 0.32, 0, 0.12, 0, 0.14]); pipe = wave([0, 1, 0.32, 0.22, 0.07, 0.05]);
+}
+function voice(f, t, len, { wave, type, g, a = 0.006, cut = 0, open = 0, q = 0.7, hold = 0.6, vib = 0, wet = 0 }) {
+  const o = ac.createOscillator(), e = ac.createGain(), end = t + len; if (wave) o.setPeriodicWave(wave); else o.type = type; o.frequency.setValueAtTime(f, t); e.gain.setValueAtTime(0, t); e.gain.linearRampToValueAtTime(g, t + a); e.gain.setTargetAtTime(g * hold, t + a, 0.09); e.gain.setTargetAtTime(0, Math.max(t + a, end - 0.03), 0.022);
+  if (vib && len > 0.25) { const l = ac.createOscillator(), d = ac.createGain(); l.frequency.value = 5.8; d.gain.setValueAtTime(0, t); d.gain.linearRampToValueAtTime(f * vib, t + 0.25); l.connect(d).connect(o.frequency); l.start(t); l.stop(end + 0.15); }
+  let s = o; if (cut) { const c = ac.createBiquadFilter(); c.type = 'lowpass'; c.Q.value = q; c.frequency.setValueAtTime(cut + open, t); c.frequency.setTargetAtTime(cut, t, 0.08); o.connect(c); s = c; } s.connect(e).connect(mus); if (wet) e.connect(echo); o.start(t); o.stop(end + 0.15);
+}
+function tap(t, len, type, f, g, q = 0.8) { const s = ac.createBufferSource(), c = ac.createBiquadFilter(), e = ac.createGain(); s.buffer = noise; c.type = type; c.frequency.value = f; c.Q.value = q; e.gain.setValueAtTime(g, t); e.gain.exponentialRampToValueAtTime(0.001, t + len); s.connect(c).connect(e).connect(mus); s.start(t, Math.random() * 1.5); s.stop(t + len + 0.01); }
+const LEAD = {
+  pipe: (f, t, l) => { voice(f, t, l * 0.92, { wave: pipe, g: 0.5, a: 0.014, hold: 0.8, vib: 0.007, wet: 1 }); voice(f * 2, t, l * 0.8, { type: 'sine', g: 0.13, hold: 0.5 }); tap(t, 0.04, 'bandpass', 3200, 0.1); },
+  brass: (f, t, l) => { for (const d of [0.997, 1.003]) voice(f * d, t, l * 0.88, { type: 'sawtooth', g: 0.2, a: 0.016, cut: 1500, open: 2600, hold: 0.75, vib: 0.005, wet: 1 }); },
+  bell: (f, t) => { voice(f, t, 0.34, { type: 'sine', g: 0.62, a: 0.003, hold: 0.12, wet: 1 }); voice(f * 4, t, 0.1, { type: 'sine', g: 0.2, a: 0.002, hold: 0.05 }); voice(f * 2, t, 0.2, { type: 'triangle', g: 0.13, a: 0.003, hold: 0.1 }); },
+  chip: (f, t, l) => { voice(f, t, l * 0.85, { type: 'square', g: 0.2, a: 0.004, cut: 3400, hold: 0.6, vib: 0.008, wet: 1 }); voice(f * 1.005, t, l * 0.85, { type: 'triangle', g: 0.3, hold: 0.6 }); },
+};
+function strike(o, t, eighth) {
+  const [, key, , , groove, lead] = now, hz = (n) => 261.63 * 2 ** ((n + key) / 12), up = lead === 'bell' || lead === 'pipe' ? 12 : 0;
+  if (o.lead !== undefined) { LEAD[lead](hz(o.lead + up), t, eighth * o.len); if (o.third !== undefined) voice(hz(o.third + up), t, eighth * o.len * 0.85, { wave: pipe, g: 0.17, hold: 0.7 }); }
+  if (o.chord) for (const n of o.chord) voice(hz(n), t, eighth * 0.55, { wave: organ, g: 0.125, hold: 0.7, cut: 2600 });
+  if (o.bass !== undefined) { voice(hz(o.bass), t, eighth * (groove === 'swing' ? 1.5 : 0.8), { type: 'triangle', g: 0.72, a: 0.005, hold: 0.55 }); voice(hz(o.bass), t, eighth * 0.7, { type: 'sawtooth', g: 0.2, cut: 420, open: 700, hold: 0.4 }); }
+  if (o.kick) { note(150, t, 0.17, 'sine', 0.85, mus, 48); tap(t, 0.012, 'highpass', 2000, 0.16); }
+  if (o.snare) { tap(t, 0.13, 'bandpass', 2100, 0.6, 0.6); note(210, t, 0.08, 'triangle', 0.26, mus, 150); }
+  if (o.clap) for (const d of [0, 0.012, 0.026]) tap(t + d, d ? 0.1 : 0.02, 'bandpass', 1500, 0.42, 1.3);
+  if (o.hat) tap(t, o.hat === 1 && groove === 'disco' ? 0.09 : 0.035, 'highpass', 8200, 0.2 * o.hat);
+  if (o.shake) for (const d of [0, 0.5]) tap(t + d * eighth, 0.03, 'highpass', 6500, d ? 0.07 : 0.11);
+  if (o.crash) tap(t, 0.9, 'highpass', 5200, 0.24);
+}
 function pump() {
-  if (!tune || ac.state !== 'running') return; if (next < ac.currentTime - 0.5) next = ac.currentTime + 0.05; const [bpm, key, minor] = mode, len = 60 / (bpm * hurry), hz = (n) => 261.63 * 2 ** ((n + key) / 12), bend = (n) => (minor && [4, 9, 16].includes(n) ? n - 1 : n);
-  while (next < ac.currentTime + 0.2) { const bar = Math.floor(beat / 3) % 16, b = beat % 3, m = MEL[bar][b], r = BASS[bar]; if (m) { note(hz(bend(Math.round(m)) + 12), next, len * 0.95, 'square', 0.16, mus); note(hz(bend(Math.round(m)) + 24), next, len * 0.7, 'sine', 0.22, mus); } if (b === 0) note(hz(r - 24), next, len * 0.9, 'triangle', 0.6, mus); else for (const n of [0, minor && r !== 7 ? 3 : 4, 7]) note(hz(r + n - 12), next, len * 0.4, 'triangle', 0.2, mus); beat++; next += len; }
+  if (!tune || ac.state !== 'running') return; if (!echo) kit(); if (next < ac.currentTime - 0.5) next = ac.currentTime + 0.05; const eighth = 30 / (now[0] * hurry), late = now[4] === 'swing' ? 0.24 : now[4] === 'stomp' ? 0.08 : 0;
+  while (next < ac.currentTime + 0.2) { strike(at(tune, beat), next + (beat % 2 ? eighth * late : 0), eighth); beat++; next += eighth; }
 }

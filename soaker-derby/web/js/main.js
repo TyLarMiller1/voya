@@ -116,7 +116,7 @@ function watchHost() { const h = hostPeer(); if (!h || h.id === ch.id) return; c
 /* ---------- races ---------- */
 const cardOf = () => ({ n: me.name || 'You', c: me.color, h: me.hat });
 function demo() { const c = solo(cardOf()), seed = ++seedDemo * 77; match = new Match(c, { id: uid(), lv: 'fair', seed, diff: 'easy', roster: roster(c.peers(), { seed }) }, { gunId: me.gun }); match.count = 0; match.title = 'Soaker Derby'; view.load(match, me.gun); snd.music('fair'); hud.hidden = true; snd.water(false); }
-function startSolo(wait) { const c = solo(cardOf()), seed = (Math.random() * 1e9) | 0; match = new Match(c, { id: uid(), lv, seed, diff: me.diff, roster: roster(c.peers(), { seed }) }, { gunId: me.gun }); view.load(match, me.gun); snd.music(lv); if (!wait) enterRace(); }
+function startSolo(wait) { const c = solo(cardOf()), seed = (Math.random() * 1e9) | 0; match = new Match(c, { id: uid(), lv, seed, diff: me.diff, roster: roster(c.peers(), { seed }) }, { gunId: me.gun }); view.load(match, me.gun); snd.music(match.L.look); if (!wait) enterRace(); }
 function enterRace() { mode = 'race'; paused = false; results = null; ui.innerHTML = ''; screen = 'race'; hud.hidden = false; inp.x = 0; inp.y = 1.2; inp.fire = false; keys.clear(); $('lens').className = ''; $('lens').innerHTML = ''; lastHud = ''; snd.music(match.L.look); say(match.my ? match.L.goal : 'Watching this one. You are in the next race.', 3.4); if (!match.my) $('prize').hidden = true; else $('prize').hidden = false; view.intro = 1; }
 function pause() {
   if (mode !== 'race' || results) return; if (paused) return resume(); paused = true; inp.fire = false; snd.water(false);

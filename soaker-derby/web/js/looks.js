@@ -44,10 +44,22 @@ export const LOOK = {
 const HORSE = { gait: 'run', legs: true, num: [292, 205, 47], hat: [400, 62, -0.12] };
 export const RACER = {
   thoroughbred: { ...HORSE, coats: true },
-  horse: { ...HORSE }, bones: { ...HORSE }, astro: { ...HORSE, hat: [397, 40, -0.1, 1.15] }, unicorn: { ...HORSE }, gold: { ...HORSE }, dragon: { ...HORSE },
-  cow: { ...HORSE }, candy: { ...HORSE }, hare: { ...HORSE }, moose: { ...HORSE }, ram: { ...HORSE }, bear: { ...HORSE }, tiger: { ...HORSE }, iron: { ...HORSE }, zebra: { ...HORSE }, camel: { ...HORSE }, brass: { ...HORSE }, cyber: { ...HORSE }, pig: { ...HORSE },
+  horse: { ...HORSE }, bones: { ...HORSE }, astro: { ...HORSE, hat: [397, 40, -0.1, 1.15] }, unicorn: { ...HORSE }, gold: { ...HORSE },
+  candy: { ...HORSE }, iron: { ...HORSE }, brass: { ...HORSE }, cyber: { ...HORSE },
+  // the animals: each bends at its own shoulders, hips, tail and neck. gap: where the back legs end and the front legs begin; knee: from hip height to where a leg swings whole
+  duck: { ...HORSE, gait: 'waddle', num: [309, 187, 36], hat: [342, 43, -0.1, 0.84], post: [286, 295], knee: [288, 320], gap: [205, 232, 338, 352], fore: [345, 295], hind: [192, 292], tail: [150, 170], rear: [220, 280], head: [400, 130] },
+  tiger: { ...HORSE, num: [390, 177, 43], hat: [416, 42, -0.1, 0.80], post: [348, 250], knee: [235, 300], gap: [282, 300, 398, 430], fore: [470, 230], hind: [205, 235], tail: [160, 205], wag: 0.7, rear: [252, 272], head: [470, 140] },
+  zebra: { ...HORSE, num: [369, 161, 45], hat: [392, 42, -0.1, 0.73], post: [329, 245], knee: [230, 290], gap: [266, 280, 380, 420], fore: [450, 235], hind: [200, 230], tail: [168, 130], rear: [160, 190], head: [440, 140] },
+  dragon: { ...HORSE, num: [360, 189, 44], hat: [409, 42, -0.1, 0.80], post: [328, 253], knee: [245, 300], gap: [255, 280, 375, 400], fore: [425, 225], hind: [235, 230], tail: [215, 205], wag: 0.45, rear: [252, 275], head: [450, 180] },
+  bear: { ...HORSE, num: [312, 171, 46], hat: [332, 40, -0.1, 0.63], post: [314, 261], knee: [235, 300], gap: [235, 262, 354, 374], fore: [410, 215], hind: [165, 215], wag: 0, head: [440, 130] },
+  cow: { ...HORSE, num: [287, 152, 36], hat: [354, 40, -0.1, 0.63], post: [322, 275], knee: [255, 310], gap: [222, 250, 380, 430], fore: [455, 235], hind: [150, 235], tail: [122, 135], wag: 0.6, rear: [250, 280], head: [450, 150] },
+  camel: { ...HORSE, num: [262, 139, 42], hat: [329, 39, -0.1, 0.55], post: [305, 236], knee: [215, 280], gap: [215, 240, 345, 370], fore: [385, 215], hind: [175, 215], tail: [130, 170], wag: 0.7, rear: [200, 225], head: [420, 180] },
+  pig: { ...HORSE, num: [355, 177, 44], hat: [403, 43, -0.1, 0.82], post: [322, 279], knee: [245, 290], gap: [170, 200, 400, 425], fore: [445, 245], hind: [120, 250], tail: [118, 140], rear: [150, 180], head: [480, 150] },
+  hare: { ...HORSE, num: [353, 190, 37], hat: [356, 75, -0.1, 0.82], post: [332, 261], knee: [255, 305], gap: [215, 250, 395, 425], fore: [440, 245], hind: [215, 230], tail: [184, 195], wag: 0.6, rear: [225, 250], head: [470, 180] },
+  moose: { ...HORSE, num: [308, 176, 44], hat: [296, 67, -0.1, 0.53], post: [314, 262], knee: [240, 300], gap: [225, 255, 365, 390], fore: [425, 240], hind: [170, 235], tail: [142, 180], rear: [225, 245], head: [440, 150] },
+  ram: { ...HORSE, num: [353, 167, 34], hat: [386, 42, -0.1, 0.78], post: [312, 274], knee: [255, 290], gap: [200, 230, 380, 430], fore: [470, 255], hind: [170, 250], tail: [172, 130], wag: 0.6, rear: [150, 175], head: [440, 130] },
   shark: { ...HORSE, gait: 'swim', legs: false },
-  duck: { ...HORSE, gait: 'waddle' }, seahorse: { ...HORSE, gait: 'swim', legs: false }, saucer: { ...HORSE, gait: 'hover', legs: false },
+  seahorse: { ...HORSE, gait: 'swim', legs: false, num: [270, 194, 24], hat: [291, 103, -0.1, 0.61], post: [301, 278], head: [340, 140] }, saucer: { ...HORSE, gait: 'hover', legs: false },
 };
 
 /** Hats from the prize booth: width on the jockey's head, in the racer's own pixels. */

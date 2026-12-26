@@ -38,15 +38,15 @@ export function livery(kind, R, color, coat, n) {
 const TURN = 'vec2 turn(vec2 q, vec2 p, float a) { vec2 d = q - p; float c = cos(a), s = sin(a); return p + vec2(c * d.x - s * d.y, s * d.x + c * d.y); }';
 /** A cast racer runs by bending its photograph: legs gather and reach, the body rocks, the post stays in its slot. */
 export function racerMat(map, R) {
-  const m = flat({ map, side: T.DoubleSide }), v2 = (a) => ({ value: new T.Vector2(...a) }), u = (m.userData.u = { uLeg: { value: 0 }, uRock: { value: 0 }, uHop: { value: 0 }, uTail: { value: 0 }, uNod: { value: 0 }, uOn: { value: R.legs ? 1 : 0 }, uFore: v2(R.fore || [450, 262]), uHind: v2(R.hind || [205, 258]), uTl: v2(R.tail || [168, 186]), uHd: v2(R.head || [440, 180]), uPost: v2(R.post || [365, 278]) });
+  const m = flat({ map, side: T.DoubleSide }), v2 = (a) => ({ value: new T.Vector2(...a) }), u = (m.userData.u = { uLeg: { value: 0 }, uRock: { value: 0 }, uHop: { value: 0 }, uTail: { value: 0 }, uNod: { value: 0 }, uOn: { value: R.legs ? 1 : 0 }, uFore: v2(R.fore || [450, 262]), uHind: v2(R.hind || [205, 258]), uTl: v2(R.tail || [168, 186]), uHd: v2(R.head || [440, 180]), uPost: v2(R.post || [365, 278]), uKnee: v2(R.knee || [258, 326]), uGap: { value: new T.Vector4(...(R.gap || [262, 312, 398, 440])) }, uRear: v2(R.rear || [232, 262]), uWag: { value: R.wag ?? 1 } });
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, u);
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>
-      uniform float uLeg, uRock, uHop, uTail, uNod, uOn; uniform vec2 uFore, uHind, uTl, uHd, uPost; ${TURN}`)
+      uniform float uLeg, uRock, uHop, uTail, uNod, uOn; uniform vec2 uFore, uHind, uTl, uHd, uPost, uKnee, uRear; uniform vec4 uGap; uniform float uWag; ${TURN}`)
       .replace('#include <begin_vertex>', `vec2 q = vec2(uv.x * 640.0, (1.0 - uv.y) * 416.0), p0 = q;
-      float low = smoothstep(258.0, 326.0, p0.y) * uOn, fore = low * smoothstep(398.0, 440.0, p0.x), hind = low * (1.0 - smoothstep(262.0, 312.0, p0.x));
+      float low = smoothstep(uKnee.x, uKnee.y, p0.y) * uOn, fore = low * smoothstep(uGap.z, uGap.w, p0.x), hind = low * (1.0 - smoothstep(uGap.x, uGap.y, p0.x));
       q = turn(q, uFore, uLeg * fore); q = turn(q, uHind, -uLeg * 0.95 * hind);
-      q = turn(q, uTl, uTail * (1.0 - smoothstep(uTl.x - 48.0, uTl.x + 10.0, p0.x)) * (1.0 - smoothstep(232.0, 262.0, p0.y)));
+      q = turn(q, uTl, uTail * uWag * (1.0 - smoothstep(uTl.x - 48.0, uTl.x + 10.0, p0.x)) * (1.0 - smoothstep(uRear.x, uRear.y, p0.y)));
       q = turn(q, uHd, uNod * smoothstep(uHd.x - 15.0, uHd.x + 80.0, p0.x) * (1.0 - smoothstep(215.0, 250.0, p0.y)));
       float post = smoothstep(uPost.y, uPost.y + 94.0, p0.y) * smoothstep(uPost.x - 65.0, uPost.x - 35.0, p0.x) * (1.0 - smoothstep(uPost.x + 35.0, uPost.x + 67.0, p0.x));
       vec2 b = turn(q, vec2(345.0, 240.0), uRock); b.y -= uHop; q = mix(b, q, post);

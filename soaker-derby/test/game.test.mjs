@@ -1,4 +1,5 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
+import { at, band, BARS } from '../web/js/music.js';
 import { LEVELS, CHAPTERS, find, level, arrived } from '../web/js/levels.js'; import { weekOf, daysLeft } from '../web/js/weekly.js'; import { LOOK, RACER } from '../web/js/looks.js'; import { existsSync } from 'node:fs'; import { GUNS } from '../web/js/data.js'; import { Sim } from '../web/js/sim.js';
 import { Match, roster, hostOf, COUNT } from '../web/js/match.js'; import { solo } from '../web/js/net.js'; import { pilot, run } from './pilot.js';
 
@@ -74,4 +75,10 @@ test('every racer runs smoothly in every booth, at any frame rate, near or over 
   const { race, measure, GAITS } = await import('./motion.mjs');
   for (const L of LEVELS) for (const g of ['brass', 'hose']) { const tr = race(L.id, g); for (let l = 0; l < 5; l++) for (const o of [{ fps: 60 }, { fps: 30 }, { fps: 144 }, { fps: 60, msgs: 12 }]) {
     const r = measure(tr, l, GAITS[L.racer], o), at = `${L.id} ${g} lane ${l} ${JSON.stringify(o)}`; assert.ok(r.leg < 0.2, `${at}: legs jump ${r.leg}`); assert.ok(r.tilt < 0.06, `${at}: body jumps ${r.tilt}`); assert.ok(r.jerk < 0.25, `${at}: twitch ${r.jerk}`); } }
+});
+test('the band: every booth has a tune, no bar is short, and long notes sit on their chord', () => {
+  for (const l of LEVELS) { assert.ok(band(l.id) !== band('nope') || l.id === 'fair', l.id); assert.ok(band(l.id)[0] >= 126, `${l.id} is upbeat`); let off = 0, long = 0;
+    for (let k = 0; k < BARS * 8; k++) { const o = at(l.id, k); for (const q of [o.lead, o.bass, ...(o.chord || [])]) assert.ok(q === undefined || (Number.isFinite(q) && Math.abs(q) < 40), `${l.id} ${k}`);
+      if (o.lead !== undefined && k % 2 === 0 && o.len > 1) { long++; let c; for (let j = 0; j < 4 && !c; j++) c = at(l.id, k - (k % 4) + j).chord; const pc = (x) => ((x % 12) + 12) % 12; if (!c.map(pc).includes(pc(o.lead))) off++; } }
+    assert.ok(long > 40 && off / long < 0.08, `${l.id}: ${off} of ${long} long notes off the chord`); }
 });
