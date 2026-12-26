@@ -165,9 +165,9 @@ export const MORE = {
     name: 'Balloon Fiesta', kind: 'Colour Call', keep: ['fast'], place: 'A field at five in the morning', racer: 'zebra',
     goal: 'Hit only the colour on the plate',
     tip: 'The plate above the wall and the ring of your aim show which balloons count. The colour changes, so keep an eye on it.',
-    extra: { text: 'Win without hitting a wrong colour', ok: (r) => r.rank === 1 && r.wrong === 0 }, ...WIND, len: 20, pace: 36, need: 26,
+    extra: { text: 'Win without hitting a wrong colour', ok: (r) => r.rank === 1 && r.wrong === 0 }, ...WIND, len: 20, pace: 36, need: 23,
     setup(s) { s.v.want = 0; s.v.left = 8; s.v.next = 0; s.v.col = 0; for (let i = 0; i < 5; i++) this.rise(s, -0.2 + i * 0.4); },
-    rise(s, y = -0.55) { const c = s.rnd() < 0.5 ? s.v.want : Math.floor(s.rnd() * 3), x = [-1.55, 0.35, -0.75, 1.5, -0.2, 0.95][s.v.col++ % 6] + (s.rnd() - 0.5) * 0.3; s.add({ type: 'air', c, x, y, z: 7.4 + (s.v.col % 3) * 0.2, r: 0.3, hp: 5, vy: 0.36 + s.rnd() * 0.22 }); },
+    rise(s, y = -0.55) { let c = s.rnd() < 0.5 ? s.v.want : Math.floor(s.rnd() * 3); s.v.run = c === s.v.last ? (s.v.run || 0) + 1 : 0; if (s.v.run > 1) { c = (c + 1) % 3; s.v.run = 0; } s.v.last = c; const x = [-1.55, 0.35, -0.75, 1.5, -0.2, 0.95][s.v.col++ % 6] + (s.rnd() - 0.5) * 0.3; s.add({ type: 'air', c, x, y, z: 7.4 + (s.v.col % 3) * 0.2, r: 0.3, hp: 5, vy: 0.36 + s.rnd() * 0.22 }); },
     tick(s, dt) {
       const v = s.v, st = dt * s.rate; v.left -= st; v.next -= st; if (v.left <= 0) { v.want = (v.want + 1 + Math.floor(s.rnd() * 2)) % 3; v.left = 6 + s.rnd() * 3; s.ev.push({ k: 'turn' }); } if (v.next <= 0) { this.rise(s); v.next = 0.5 + s.rnd() * 0.2; }
       for (const e of live(s, 'air')) if (!e.down) { e.y += e.vy * st; e.x += S(s.tt * 0.8 + e.id) * st * 0.18; if (e.y > 2.4) e.gone = true; else e.off = e.y > 1.75; }

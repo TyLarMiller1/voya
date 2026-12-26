@@ -4,7 +4,7 @@ const { chromium } = require('playwright'), fs = require('fs'); const ids = proc
 (async () => { const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }), p = await b.newPage({ viewport: { width: 1100, height: 700 } }); let bad = 0; p.on('pageerror', (e) => { bad++; console.log('PAGEERROR', e.stack); });
   await p.goto(process.env.URL || 'http://localhost:8099/'); await p.waitForFunction(() => window.__derby, null, { timeout: 60000 });
   for (const id of ids) {
-    await p.evaluate((id) => __derby.brief(id), id); await p.waitForFunction((id) => __derby.view.L.id === id && __derby.view.photo.on, id);
+    await p.evaluate((id) => __derby.brief(id), id); await p.waitForFunction((id) => __derby.view.photo.m.L.id === id && __derby.view.photo.on, id);
     const o = await p.evaluate((id) => { const D = __derby, v = D.view, R = v.r, real = R.render; D.me.gun = 'hose'; D.brief(id); D.go('race'); const m = D.match, s = m.sim, prev = [], worst = { leg: 0, legJerk: 0, lean: 0, x: 0, xJerk: 0, tag: 0 }; let top = 0, topT = 0, n = 0, strip = null, frames = [];
       const aim = () => { const f = s.L.want(s); return { x: (f?.x ?? 0) - s.kick.x - s.rollX, y: (f?.y ?? 1.2) - s.kick.y - s.rollY, fire: !!f && (s.G.pump ? s.pump < 0.9 : s.tank > 0.05 && !s.dry) }; };
       const shoot = () => { R.render = real; v.draw(0, D.inp); const c = document.createElement('canvas'); c.width = 1100; c.height = 330; const k = R.domElement.width / 1100; c.getContext('2d').drawImage(R.domElement, 0, 60 * k, 1100 * k, 330 * k, 0, 0, 1100, 330); R.render = () => {}; return c.toDataURL('image/jpeg', 0.85); };

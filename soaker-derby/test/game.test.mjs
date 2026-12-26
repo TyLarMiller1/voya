@@ -18,7 +18,7 @@ test('the ladder is whole: every booth once, with its look, racer, pictures and 
 });
 test('a new travelling booth arrives every week, stays, and is the same for everyone', () => {
   const t0 = Date.UTC(2026, 11, 26), wk = 7 * 86400000; assert.equal(weekOf(t0), 1); assert.equal(daysLeft(t0), 2); assert.equal(arrived(t0).length, 1); assert.equal(weekOf(Date.UTC(2026, 11, 28)), 2); assert.equal(arrived(t0 + 52 * wk).length, 53); assert.equal(arrived(0).length, 1);
-  assert.deepEqual([1, 2, 24, 25].map((n) => find('w' + n).name), ['Gusty Colour Call', 'Gusty Fire Drill', 'Floating Gull Alley', 'Midnight Colour Call'], 'booths people have raced must never change');
+  assert.deepEqual([1, 2, 24, 25, 60, 105].map((n) => find('w' + n).name), ['Gusty Colour Call', 'Floating Fire Drill', 'Double-Time Gull Alley', 'Midnight Colour Call', 'Wobbly Balance Act', 'Wobbly Clock Shot'], 'booths people have raced must never change');
   for (const bad of ['w0', 'w', 'w12345', 'wx', '__proto__', 'nope', null]) { assert.equal(find(bad), null); assert.equal(level(bad).id, 'fair'); }
   const names = arrived(t0 + 103 * wk).map((l) => l.name); assert.ok(new Set(names).size > 90, `${new Set(names).size} different names in two years`);
 });

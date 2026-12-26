@@ -69,8 +69,8 @@ export function gunMat(map) {
 }
 /** A flame, kept moving by swaying the picture more towards its tip. */
 export const clock = { value: 0 };
-export function fireMat(map, seed) {
-  const m = flat({ map, blending: T.AdditiveBlending }), u = { uT: clock, uS: { value: seed } };
+export function fireMat(map, seed, solid) { // solid: a picture with its own edges, for a pale wall where added light would vanish
+  const m = flat({ map, blending: solid ? T.NormalBlending : T.AdditiveBlending }), u = { uT: clock, uS: { value: seed } };
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, u);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uT, uS;')
