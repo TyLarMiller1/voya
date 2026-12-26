@@ -28,20 +28,14 @@ export class Stride {
   }
 }
 
-/** The pose for a stride: hop and lean of the body, swing of each leg, tail. t is a clock for idle movement. */
+/** The pose for a stride, in the pixels of the racer's picture (640 wide): hop, rock of the body, reach of the legs, tail, head. */
 export function pose(gait, s, t, seed, out) {
-  const { w, run, go } = s, breath = Math.sin(t * 1.9 + seed);
-  out.y = out.lean = out.tail = 0;
-  if (gait === 'hover') { out.y = 0.03 + 0.025 * breath + 0.02 * go * Math.sin(w * 0.5); out.lean = -0.2 * run + 0.045 * go * Math.sin(w * 0.5 + 1); }
-  else if (gait === 'swim') { out.y = 0.03 + 0.012 * breath + 0.05 * go * Math.sin(w * 0.6); out.lean = -0.2 * run + 0.07 * go * Math.sin(w * 0.6 + 1.3); }
-  else if (gait === 'waddle') { out.y = go * (0.025 + 0.03 * run) * (1 - Math.cos(2 * w * 0.7)) * 0.5 + 0.006 * (1 + breath); out.lean = go * (0.07 + 0.05 * run) * Math.sin(w * 0.7) - 0.05 * run; }
-  else {
-    // a trot (diagonal pairs) opens into a gallop (hind pair, then front pair) as it speeds up
-    const g = run * run * (3 - 2 * run), A = go * (0.3 + 0.42 * run), at = (a, b) => A * Math.sin(w + a + (b - a) * g);
-    out.legs[0] = at(0, 0); out.legs[1] = at(Math.PI, 0.6); out.legs[2] = at(Math.PI, 3.1); out.legs[3] = at(Math.PI * 2, 3.7);
-    out.y = go * (0.02 + 0.075 * run) * (0.5 + 0.5 * Math.cos(w - 1.27)) + 0.004 * (1 + breath); // highest with the legs gathered
-    out.lean = go * (0.03 + 0.075 * run) * Math.cos(w - 2.84); out.tail = 0.05 * breath + go * (0.1 + 0.12 * run) * Math.sin(w - 0.6) - 0.22 * run;
-  }
+  const { w, run, go } = s, breath = Math.sin(t * 1.9 + seed), sin = Math.sin, half = (a) => 0.5 - 0.5 * Math.cos(a);
+  out.leg = out.nod = 0; out.tail = 0.03 * breath + go * (0.08 + 0.1 * run) * sin(w - 0.9) + 0.1 * run;
+  if (gait === 'hover') { out.hop = 5 + 4 * breath + 5 * go * sin(w * 0.5); out.rock = 0.1 * run + 0.045 * go * sin(w * 0.5 + 1); out.tail = 0; }
+  else if (gait === 'swim') { out.hop = 4 + 3 * breath + 11 * go * sin(w * 0.6); out.rock = 0.08 * run + 0.06 * go * sin(w * 0.6 + 1.3); out.nod = 0.04 * go * sin(w * 0.6); out.tail *= 0.6; }
+  else if (gait === 'waddle') { out.hop = go * (5 + 5 * run) * half(1.4 * w); out.rock = go * (0.06 + 0.04 * run) * sin(w * 0.7) + 0.04 * run; out.leg = go * (0.16 + 0.16 * run) * half(w * 0.7); out.nod = go * 0.04 * sin(w * 0.7 + 1); }
+  else { out.leg = go * (0.26 + 0.4 * run) * half(w); out.hop = go * (3 + 13 * run) * half(w + 0.5); out.rock = go * (0.02 + 0.05 * run) * sin(w - 0.4); out.nod = go * (0.03 + 0.06 * run) * sin(w + 0.6); }
   return out;
 }
-export const blank = () => ({ y: 0, lean: 0, tail: 0, legs: [0, 0, 0, 0] });
+export const blank = () => ({ hop: 0, rock: 0, leg: 0, tail: 0, nod: 0 });

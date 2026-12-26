@@ -26,10 +26,9 @@ function show(html, name) { screen = name; ui.innerHTML = html; hud.hidden = tru
 function home() {
   mode = 'home'; demo();
   show(`<section class="sheet home"><div class="who"><label for="name"><span class="lab">Your name</span><input type="text" id="name" maxlength="14" autocomplete="off" placeholder="Name on your racer" value="${esc(me.name)}"></label><div><span class="lab">Your colour</span><div class="dots">${COLORS.map((c, i) => `<button data-color="${i}" style="background:${c}" aria-label="Colour ${i + 1}" aria-pressed="${i === me.color}"></button>`).join('')}</div></div></div>
-  <div class="row"><button class="btn grow" data-go="map">Play</button><button class="btn b grow" data-go="friends">Play with friends</button>${prizeButton()}<button class="btn c sm snd" data-go="snd">${sndLabel()}</button></div>
-  <button class="look" data-lv="derby"><img src="img/derby.jpg" alt=""><span><b>Try the new look</b><small>Water Derby, in realistic graphics</small></span></button></section>`, 'home');
+  <div class="row"><button class="btn grow" data-go="map">Play</button><button class="btn b grow" data-go="friends">Play with friends</button>${prizeButton()}<button class="btn c sm snd" data-go="snd">${sndLabel()}</button></div></section>`, 'home');
 }
-const art = (x) => { const k = GUNS.includes(x) ? 'gun' : 'hat'; return `<i class="pic ${k}"><img src="img/${k}-${x.id}.png" alt=""></i>`; };
+const art = (x) => { const k = GUNS.includes(x) ? 'gun' : 'hat'; return `<i class="pic ${k}"><img src="photo/${k}-${x.id}.webp" alt=""></i>`; };
 /** The way into the prize booth: shows off what is new, or the next thing to save for. */
 function prizeButton() {
   const n = store.newPrizes(), t = store.tickets(), nx = store.nextPrize(), can = [...GUNS, ...HATS].filter((x) => !me.own.includes(x.id) && x.cost <= t);
@@ -43,9 +42,9 @@ function prizeNews() {
 }
 const sndLabel = () => (me.sfx ? (me.music ? 'Sound on' : 'Music off') : 'Muted');
 function cycleSound() { if (me.sfx && me.music) me.music = false; else if (me.sfx) me.sfx = false; else me.sfx = me.music = true; snd.vol.music = me.music; snd.vol.sfx = me.sfx; snd.levels(); store.save(); }
-/** Every booth in order, the photographic one first. */
-const shelf = (f) => LEVELS.map((l, i) => [l, f(l, i)]).sort((a, b) => !!b[0].photo - !!a[0].photo).map((q) => q[1]).join('');
-const boothCard = (l, i, open, sel) => `<button class="booth" data-lv="${l.id}" ${open ? '' : 'disabled'} ${sel === undefined ? '' : `aria-pressed="${sel}"`}><img src="img/${l.id}.jpg" alt="" loading="lazy">${open ? '' : `<em>${LOCK}Finish top three in ${esc(LEVELS[i - 1].name)}</em>`}${l.photo ? '<u>New look</u>' : ''}<span><b>${esc(l.name)}</b><small>${esc(l.goal)}</small>${stars(l.id)}</span></button>`;
+/** Every booth in order, the one that never needs unlocking first. */
+const shelf = (f) => LEVELS.map((l, i) => [l, f(l, i)]).sort((a, b) => !!b[0].open - !!a[0].open).map((q) => q[1]).join('');
+const boothCard = (l, i, open, sel) => `<button class="booth" data-lv="${l.id}" ${open ? '' : 'disabled'} ${sel === undefined ? '' : `aria-pressed="${sel}"`}><img src="img/${l.id}.jpg" alt="" loading="lazy">${open ? '' : `<em>${LOCK}Finish top three in ${esc(LEVELS[i - 1].name)}</em>`}<span><b>${esc(l.name)}</b><small>${esc(l.goal)}</small>${stars(l.id)}</span></button>`;
 function map() { show(`<section class="full"><div class="top"><div>${BACK}<h2>Pick a booth</h2>${tix(store.tickets())}</div></div><div class="wrap"><div class="booths">${shelf((l, i) => boothCard(l, i, store.unlocked(i)))}</div></div></section>`, 'map'); }
 const gunCards = () => `<div class="guns" role="group" aria-label="Your water gun">${GUNS.filter((g) => me.own.includes(g.id)).map((g) => `<button class="gun" data-gun="${g.id}" aria-pressed="${g.id === me.gun}"><b>${g.name}</b>${statBars(g)}</button>`).join('')}</div>`;
 const statBars = (g) => `<div class="st">${['Power', 'Forgiving', 'Control'].map((n, i) => `${n}<i style="--v:${g.stats[i]}"></i>`).join('')}</div>`;
@@ -62,7 +61,7 @@ function openShop() {
   newIn = store.tell(); shop();
 }
 function shop() {
-  show(`<section class="full shop"><div class="top"><div>${BACK}<h2>Prize booth</h2>${tix(store.tickets())}</div></div><div class="wrap"><h3>Water guns</h3><div class="goods">${GUNS.map((g) => good(g, `<img src="img/gun-${g.id}.png" alt="">`, `<p>${esc(g.blurb)}</p>${statBars(g)}`, me.gun === g.id)).join('')}</div><h3>Hats</h3><div class="goods">${HATS.map((h) => good(h, h.id === 'none' ? '' : `<img src="img/hat-${h.id}.png" alt="">`, '', me.hat === h.id)).join('')}</div></div></section>`, 'shop');
+  show(`<section class="full shop"><div class="top"><div>${BACK}<h2>Prize booth</h2>${tix(store.tickets())}</div></div><div class="wrap"><h3>Water guns</h3><div class="goods">${GUNS.map((g) => good(g, `<img src="photo/gun-${g.id}.webp" alt="">`, `<p>${esc(g.blurb)}</p>${statBars(g)}`, me.gun === g.id)).join('')}</div><h3>Hats</h3><div class="goods">${HATS.map((h) => good(h, h.id === 'none' ? '' : `<img src="photo/hat-${h.id}.webp" alt="">`, '', me.hat === h.id)).join('')}</div></div></section>`, 'shop');
 }
 const good = (g, art, body, on) => { const own = me.own.includes(g.id), can = store.tickets() >= g.cost; return `<div class="good ${newIn.includes(g.id) ? 'new' : ''}">${newIn.includes(g.id) ? '<em>New</em>' : ''}${art}<b>${esc(g.name)}</b>${body}<button class="btn sm ${own ? 'c' : 'b'}" data-buy="${g.id}" ${on || (!own && !can) ? 'disabled' : ''}>${on ? 'In use' : own ? 'Use this' : `${g.cost} tickets`}</button></div>`; };
 

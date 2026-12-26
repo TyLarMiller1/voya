@@ -36,7 +36,8 @@ When the game is published as a Claude artifact it uses Claude's own live rooms 
 
 - `web/js/levels.js`: one entry per booth (goal, tip, star challenge, gravity, wind, targets).
 - `web/js/data.js`: water guns, prizes, hats, prices, difficulty.
-- `web/js/sim.js` is the water and scoring, `match.js` the race, `motion.js` how racers run, `net.js` the connection, `photoview.js` the photographic booth, `view.js` / `models.js` / `paint.js` the picture.
+- `web/js/sim.js` is the water and scoring, `match.js` the race, `motion.js` how racers run, `net.js` the connection.
+- `web/js/looks.js`: how each booth looks (bullseye, lights, weather, the track slots) and how each racer moves. `photoview.js` draws the booth, `props.js` the pieces on its wall, `art.js` holds the pictures and the materials that bend them, `view.js` the camera and confetti.
 
 After changing numbers, run `npm run balance` to see how each gun does on each booth.
 
@@ -49,14 +50,17 @@ node test/play.cjs solo                   # a full game through the real screens
 node test/play.cjs friends                # a phone against a computer over the relay
 node test/play.cjs booth                  # then the prize booth, a second race, and the host leaving
 node test/run.cjs fair orbit              # checks every racer's motion on every frame of a race
-node test/photo.cjs 1600x900 brass 3 wide  # a picture of the photographic booth, water running
+node test/photo.cjs 1600x900 brass 3 wide orbit  # a picture of one booth, water running
 node test/strides.cjs                     # film strips of every racer's stride
 node test/look.cjs phone home fair orbit  # screenshots into shots/
-node test/art.cjs                         # redraw the booth posters and prize pictures
+node test/art.cjs                         # redraw the booth posters
 ```
 
 The browser ones need Playwright. three.js (MIT, `web/vendor/three.LICENSE.txt`) is included.
 
-## The photographic booth
+## The pictures
 
-Water Derby is drawn from pieces of one picture supplied by the owner, in `web/photo/`. `photo-art/` holds the scripts that made them, in order: `lama.py` (fills in behind the horses, jet and hands; LaMa, Apache-2.0), `up2.py` + `join.py` (4x sharpening; Real-ESRGAN, BSD-3), `matte.py` (cut-outs; BiRefNet lite, MIT), `art.py` (retouching, colour masks, export). They expect the picture at `out/src.jpg` and the ONNX models from Hugging Face under `models/`.
+Every booth is one photograph-like picture (`web/photo/booth-*.webp`), with the sign, racers, water guns, bullseyes and wall pieces cut out as their own pictures. `photo-art/` holds the scripts that made them. The model files come from Hugging Face.
+
+1. Water Derby comes from a picture supplied by the owner: `lama.py` (fills in behind the horses, jet and hands; LaMa, Apache-2.0), `up2.py` + `join.py` (4x sharpening; Real-ESRGAN, BSD-3), `matte.py` (cut-outs; BiRefNet lite, MIT), `art.py` (retouching and colour masks).
+2. The other ten booths are edits of that booth, so the track, wall and counter stay in the same places: `jobs.py` (what to draw), `gen.py` (FLUX.2 klein 4B, Apache-2.0, on the processor), `up.py` (sharpening), `cut.py` (cut-outs), `finish.py` (sizes, colour masks, export). `slots.py` measures the dark slots the racers' posts ride in; the numbers go into `looks.js`.

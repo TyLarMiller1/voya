@@ -1,11 +1,13 @@
-// node test/strides.cjs : film strips of every racer at each pace, eight frames across a stride, into shots/stride-<racer>.png
-const { chromium } = require('playwright'); const KINDS = ['horse', 'bones', 'unicorn', 'astro', 'dragon', 'gold', 'duck', 'seahorse', 'saucer'];
+// node test/strides.cjs racer... : film strips of racers at each pace, eight frames across a stride, into shots/stride-<racer>.png
+const { chromium } = require('playwright');
 (async () => { const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }), p = await b.newPage({ viewport: { width: 1280, height: 720 } }); p.on('pageerror', (e) => console.log('PAGEERROR', e.stack));
-  await p.goto((process.env.URL || 'http://localhost:8099/') + 'vendor/three.LICENSE.txt');
-  await p.evaluate(async (KINDS) => { document.body.innerHTML = '<canvas id="k" style="position:fixed;inset:0"></canvas>'; const T = await import('/vendor/three.module.min.js'), { racer, trot } = await import('/js/models.js'), { Stride } = await import('/js/motion.js');
-    const r = new T.WebGLRenderer({ canvas: document.getElementById('k'), antialias: true, preserveDrawingBuffer: true }); r.setSize(1280, 720, false); const cam = new T.OrthographicCamera(-0.7, 11.4 * 0.98, 5.95, -0.35, -10, 10);
-    window.film = (kind) => { const s = new T.Scene(); s.background = new T.Color('#4a2a78'); s.add(new T.HemisphereLight('#fff', '#8870b0', 2.2)); const d = new T.DirectionalLight('#fff', 2.5); d.position.set(-2, 4, 5); s.add(d);
-      [0, 0.012, 0.035, 0.08, 0.2].forEach((v, row) => { const st = new Stride(0, 0), g0 = 4.6 - row * 1.15; let P = 0; const dt = 1 / 60; for (let i = 0; i < 180; i++) { P = (P + v * dt); st.step(dt, Math.min(P, 1), v); if (P > 0.9) { P = 0.1; st.p -= 0.8; st.last = 0; } }
-        const w0 = st.w; for (let c = 0; c < 8; c++) { st.w = w0 + (c / 8) * 6.283; const g = racer(kind, '#1f8bff'); trot(g, st, 3 + c * 0.1, 0); g.position.set(c * 1.4 + 0.1, g0, 0); s.add(g); } const f = new T.Mesh(new T.BoxGeometry(11.6, 0.03, 0.2), new T.MeshBasicMaterial({ color: '#ffc61a' })); f.position.set(5.3, g0 - 0.06, -0.3); s.add(f); }); r.render(s, cam); };
-  }, KINDS);
-  for (const k of KINDS) { await p.evaluate((k) => film(k), k); await p.screenshot({ path: `shots/stride-${k}.png` }); } await b.close(); })();
+  const at = process.env.URL || 'http://localhost:8099/'; await p.goto(at); const all = await p.evaluate(async () => Object.keys((await import('./js/looks.js')).RACER)), kinds = process.argv.slice(2).length ? process.argv.slice(2) : all; await p.goto(at + 'vendor/three.LICENSE.txt');
+  await p.evaluate(async () => { document.body.innerHTML = '<canvas id="k" style="position:fixed;inset:0"></canvas>'; const T = await import('/vendor/three.module.min.js'), A = await import('/js/art.js'), { RACER, HAT, COATS } = await import('/js/looks.js'), { Stride, pose, blank } = await import('/js/motion.js');
+    const r = new T.WebGLRenderer({ canvas: document.getElementById('k'), antialias: true, preserveDrawingBuffer: true }); r.setSize(1280, 720, false); const cam = new T.OrthographicCamera(-0.7, 10.7, 5.95, -0.46, -10, 10);
+    const d = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, 'src'); Object.defineProperty(HTMLImageElement.prototype, 'src', { set(v) { d.set.call(this, '/' + v); }, get: d.get });
+    window.film = async (kind) => { await A.load(['racer-' + kind, 'racer-' + kind + '-mask']); const s = new T.Scene(), R = RACER[kind]; s.background = new T.Color('#b9b4a8');
+      [0, 0.012, 0.035, 0.08, 0.2].forEach((v, row) => { const st = new Stride(0, 0), y = 4.7 - row * 1.2, map = A.livery(kind, R, ['#1f8bff', '#e8293f', '#ffc61a', '#2fb84a', '#ff7ac0'][row], R.coats ? COATS[row] : null, row + 1); let P = 0; const dt = 1 / 60; for (let i = 0; i < 180; i++) { P += v * dt; st.step(dt, Math.min(P, 1), v); if (P > 0.9) { P = 0.1; st.p -= 0.8; st.last = 0; } }
+        const w0 = st.w; for (let c = 0; c < 8; c++) { st.w = w0 + (c / 8) * 6.283; const m = new T.Mesh(new T.PlaneGeometry(1, 0.65, 64, 42), A.racerMat(map, R)), q = pose(R.gait, st, 3 + c * 0.1, 0, blank()), u = m.material.userData.u; u.uLeg.value = q.leg; u.uHop.value = q.hop; u.uRock.value = q.rock; u.uTail.value = q.tail; u.uNod.value = q.nod; m.scale.setScalar(1.7); m.position.set(c * 1.4 + 0.1, y + 0.55, 0); m.renderOrder = 1; s.add(m); }
+        const f = new T.Mesh(new T.PlaneGeometry(11.6, 0.02), new T.MeshBasicMaterial({ color: '#222' })); f.position.set(5.3, y + 0.55 - 0.442 * 1.7 * 0.65 * 1, 0); s.add(f); }); r.render(s, cam); };
+  });
+  for (const k of kinds) { await p.evaluate((k) => film(k), k); await p.screenshot({ path: `shots/stride-${k}.png` }); } await b.close(); })();

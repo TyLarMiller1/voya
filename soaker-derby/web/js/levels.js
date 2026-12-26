@@ -1,4 +1,4 @@
-// Ten painted booths and one photographic one. Each is the same carnival game with one rule of the world changed.
+// The eleven booths. Each is the same carnival game with one rule of the world changed.
 // setup(s) lays out the board, tick(s, dt, tt) moves it. tt is board time: it runs slow while chilled.
 // g: gravity (down is positive), comp: how much of it the gun corrects for you, vmul: water speed.
 // len: seconds of perfect brass-pistol shooting to win. pace: seconds a bot at full skill takes.
@@ -62,8 +62,8 @@ export const LEVELS = [
     extra: { text: 'Win without waking a ghost', ok: (r) => r.rank === 1 && r.boo === 0 },
     g: 9, comp: 1, vmul: 1, len: 13, pace: 50, dark: true,
     setup(s) {
-      s.v.win = [[-1.4, 1.85], [0, 2.0], [1.4, 1.85], [-0.8, 0.65], [0.8, 0.65]];
-      s.target({ x: 0, y: 2.0, r: 0.4 }); s.v.at = 1; s.v.left = 3; s.v.up = 0;
+      s.v.win = [[-1.4, 1.78], [0, 1.84], [1.4, 1.78], [-0.8, 0.62], [0.8, 0.62]];
+      s.target({ x: 0, y: 1.84, r: 0.4 }); s.v.at = 1; s.v.left = 3; s.v.up = 0;
       s.v.gh = [0, 1].map(() => s.add({ type: 'ghost', x: 9, y: 0, z: 8, r: 0.32, up: 0, hp: 5 }));
     },
     tick(s, dt) {
@@ -175,8 +175,8 @@ export const LEVELS = [
     },
   },
   {
-    // The photographic look (photoview.js). Open from the start, so anyone can compare the two styles.
-    id: 'derby', name: 'Water Derby', place: 'The real midway, just before dark', racer: 'thoroughbred', photo: true, open: true, tier: 1,
+    // Outside the ladder: open from the start.
+    id: 'derby', name: 'Water Derby', place: 'The real midway, just before dark', racer: 'thoroughbred', open: true, tier: 1,
     goal: 'Follow the light, bullseye to bullseye',
     tip: 'Only the bullseye with its lamp lit moves your horse. The next lamp blinks before the light jumps, so be ready to swing across.',
     extra: { text: 'Win with 70% accuracy', ok: (r) => r.rank === 1 && r.acc >= 0.7 },
