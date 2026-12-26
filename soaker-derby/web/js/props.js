@@ -40,7 +40,7 @@ export class Pieces {
     if (id === 'pond') for (let i = 0; i < 3; i++) { const w = b.l.W + 1.5, h = 0.52, m = new T.Mesh(new T.PlaneGeometry(w, h), flat({ map: photo('p-waves') })), q = m.geometry.attributes.uv; for (let j = 0; j < 4; j++) q.setX(j, 0.5 + (q.getX(j) - 0.5) * (w / 2.6)); v.M(0, 0.35 + i * 0.72, 7.4 + i * 0.3, P); m.position.set(0, P.y - 0.33, v.zt); m.material.color.setScalar(1 - i * 0.1); m.renderOrder = -3.9 - i * 1.2; m.frustumCulled = false; s.add(m); this.waves.push(m); }
     if (id === 'haunt') for (const [x, y] of sim.v.win) { v.M(x, y, D, P); const m = pic(photo('p-window'), 1.32, 1.32, -8, P.x, P.y); m.position.z = v.zt; s.add(m); }
     if (id === 'pier') { const x = -Math.min(2.12, v.wide - 0.35), g = new T.Group(), pole = pic(null, 0.05, 1.75, -8.6, x, 0.72, { color: '#b9b4a8' }), k = pic(photo('p-sock'), 1, 1, -8.5, 0.5, 0); g.add(k); g.position.set(x, 1.52, v.zt); pole.position.z = v.zt; s.add(pole, g); this.sock = g; }
-    if (sim.wells) for (const w of sim.wells) { const k = pic(photo('p-hole'), 2.7, 2.7, 6), g = group(k); s.add(g); this.wells.push([w, g, k]); }
+    if (sim.wells) for (const w of sim.wells) { const k = pic(photo('p-hole'), 1.75, 1.75, 6), g = group(k); s.add(g); this.wells.push([w, g, k]); }
   }
 
   draw(sim, t, dt) {

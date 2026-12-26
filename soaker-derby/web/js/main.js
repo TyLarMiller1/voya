@@ -181,6 +181,7 @@ ui.addEventListener('input', (e) => { if (e.target.id === 'name') { me.name = cl
 let last = 0, poll = 0;
 function advance(dt) {
   if (mode === 'home' || mode === 'lobby') { const s = match.sim, w = performance.now() / 1000; match.step(dt, { x: (s.tg?.x || 0) + Math.sin(w * 1.7) * 0.2, y: (s.tg?.y || 1.2) + Math.sin(w * 2.3) * 0.17, fire: match.ph === 'race' && Math.sin(w * 0.8) > -0.75 }); if (match.ph === 'done' && match.sim.t > 0 && (match.idle = (match.idle || 0) + dt) > 3 && mode === 'home') demo(); }
+  else if (mode === 'race' && !ch && !view.photo.on) inp.fire = false; // the pictures are still on their way: hold the race
   else if (mode === 'race' && !(paused && !ch) && !(match.ph === 'done')) { const i = paused ? { x: inp.x, y: inp.y, fire: false } : keyAim(dt); match.step(dt, i); const near = match.lanes.some((l) => l.p > 0.8 && !l.out); snd.rush(near ? 1.22 : 1); snd.water(match.sim.firing, match.sim.G.power); }
   hear(); poll -= dt; if (poll <= 0) { poll = 0.25; if (screen === 'friends') listOpen(); if (ch) { if (screen === 'lobby') { drawLobby(); } if (['lobby', 'result', 'shop'].includes(screen)) watchHost(); } if (ch && !ch.up()) { downAt += 0.25; if (downAt === 2.5) say('Connection lost. Reconnecting…', 3); } else downAt = 0; }
 }

@@ -30,7 +30,7 @@ export const LOOK = {
 const HORSE = { gait: 'run', legs: true, num: [292, 205, 47], hat: [400, 62, -0.12] };
 export const RACER = {
   thoroughbred: { ...HORSE, coats: true },
-  horse: { ...HORSE }, bones: { ...HORSE }, astro: { ...HORSE }, unicorn: { ...HORSE }, gold: { ...HORSE }, dragon: { ...HORSE },
+  horse: { ...HORSE }, bones: { ...HORSE }, astro: { ...HORSE, hat: [397, 40, -0.1, 1.15] }, unicorn: { ...HORSE }, gold: { ...HORSE }, dragon: { ...HORSE },
   duck: { ...HORSE, gait: 'waddle' }, seahorse: { ...HORSE, gait: 'swim', legs: false }, saucer: { ...HORSE, gait: 'hover', legs: false },
 };
 

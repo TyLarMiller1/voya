@@ -2,7 +2,7 @@
 
 /** Water guns. power is per droplet against the brass pistol's 1; rate is droplets a second. */
 export const GUNS = [
-  { id: 'brass', name: 'Brass Pistol', cost: 0, rate: 36, speed: 17, spread: 0.02, power: 1, r: 0.05, drain: 0.1,
+  { id: 'brass', name: 'Classic Pistol', cost: 0, rate: 36, speed: 17, spread: 0.02, power: 1, r: 0.05, drain: 0.1,
     blurb: 'The one bolted to every counter. Steady, honest, never wrong.', stats: [3, 3, 3] },
   { id: 'triple', name: 'Triple Nozzle', cost: 60, rate: 24, speed: 16, spread: 0.02, power: 0.56, r: 0.04, drain: 0.11, fan: 0.24,
     blurb: 'Three streams side by side. Hard to miss, slow to win.', stats: [2, 5, 3] },

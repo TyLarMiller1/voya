@@ -3,7 +3,7 @@
 // Distances in a photograph are "px" (they are all 1344 x 756); K0 turns them into metres on the board.
 import * as T from '../vendor/three.module.min.js';
 import { D } from './sim.js';
-import { COLORS, HATS } from './data.js';
+import { COLORS, GUNS } from './data.js';
 import { canvas, nameTag } from './paint.js';
 import { clamp, lerp, rand, tex, flat, spot, load, ready, photo, only, livery, racerMat, gunMat, nightMat, clock } from './art.js';
 import { Pieces, NEEDS } from './props.js';
@@ -16,12 +16,12 @@ const kit = {}; // small painted textures every race shares
 export class PhotoBooth {
   constructor(v, m, gunId) {
     this.v = v; this.m = m; this.gunId = gunId; this.on = false; this.streaks = []; this.show = 0; this.kit = kit;
-    this.id = m.L.id; this.L = LOOK[this.id]; this.R = RACER[m.L.racer]; const hats = [...new Set(m.lanes.map((l) => l.h))].filter((h) => HAT[h]).map((h) => 'hat-' + h);
+    this.id = m.L.id; this.L = LOOK[this.id]; this.R = RACER[m.L.racer]; const hats = Object.keys(HAT).map((h) => 'hat-' + h); // all of them: rivals are drawn at the start of a race, too late to fetch
     this.need = ['booth-' + this.id, 'sign-' + (m.title ? 'home' : this.id), 'target-' + (this.L.target || 'fair'), 'gun-' + gunId, 'racer-' + m.L.racer, 'racer-' + m.L.racer + '-mask', 'p-balloon', ...hats, ...(NEEDS[this.id] || []).map((n) => 'p-' + n)];
   }
   /** Build at once if the pictures are here; otherwise as soon as they are, and try again if the connection dropped them. */
   start() {
-    const go = () => { this.build(); this.on = true; }; if (ready(this.need)) { this.show = 1; return go(); }
+    const go = () => { this.build(); this.on = true; load(GUNS.map((g) => 'gun-' + g.id)).catch(() => {}); }; if (ready(this.need)) { this.show = 1; return go(); }
     load(this.need).then(() => { if (this.v.photo === this) go(); }).catch(() => setTimeout(() => { if (this.v.photo === this) this.start(); }, 2500));
   }
 
@@ -59,13 +59,13 @@ export class PhotoBooth {
     // bullseyes and their lamps
     const lampT = (kit.lampT ??= tex(canvas(96, 96, (g) => { const G = g.createRadialGradient(40, 36, 3, 48, 48, 36); G.addColorStop(0, '#ffffff'); G.addColorStop(0.3, '#c9b48e'); G.addColorStop(1, '#4a3b2a'); g.fillStyle = '#17120f'; g.beginPath(); g.arc(48, 48, 44, 0, 7); g.fill(); g.strokeStyle = '#8c8478'; g.lineWidth = 5; g.beginPath(); g.arc(48, 48, 40, 0, 7); g.stroke(); g.fillStyle = G; g.beginPath(); g.arc(48, 48, 33, 0, 7); g.fill(); })));
     kit.lampGlow ??= spot([[0, '#fff'], [0.2, '#ffe7a8ee'], [0.42, '#ffb03a77'], [1, '#ff8a0000']]); kit.fireGlow ??= spot([[0, '#ff9a3acc'], [0.4, '#ff5a1055'], [1, '#ff300000']]); kit.puff ??= spot([[0, '#fffc'], [0.4, '#fff5'], [1, '#fff0']]); kit.pool ??= spot([[0, '#ffdf9add'], [0.55, '#ffc45a66'], [1, '#ffa02000']]); kit.shade ??= spot([[0, '#000c'], [0.6, '#0008'], [1, '#0000']]);
-    const lamps = (this.lamps = this.id === 'derby'); this.face = photo('target-' + (L.target || 'fair')); this.boards = []; const n = Math.ceil((l.W / 2 + 0.6) / 1.5); for (let i = -n; i <= n; i++) {
-      const x = i * 1.5, mine = Math.abs(i) < 2; if (mine && !lamps) continue; plane(1.22, 1.22, flat({ map: kit.shade, opacity: 0.55 }), x + 0.03, l.ty - 0.05, Z, -12); const pool = plane(1.9, 1.7, flat({ map: kit.pool, blending: T.AdditiveBlending, opacity: 0 }), x, l.ty + 0.1, Z, -11), face = plane(1.02, 1.02, flat({ map: this.face }), x, l.ty, Z, -10), lamp = mine ? plane(0.23, 0.23, flat({ map: lampT }), x, l.ty + 0.68, Z, -9) : null, halo = mine ? plane(0.95, 0.95, flat({ map: kit.lampGlow, blending: T.AdditiveBlending, opacity: 0 }), x, l.ty + 0.68, Z, -8) : null;
+    const lamps = (this.lamps = this.id === 'derby'); this.face = photo('target-' + (L.target || 'fair')); this.boards = []; const up = this.id === 'pond' ? 9 : 0, n = Math.ceil((l.W / 2 + 0.6) / 1.5); for (let i = -n; i <= n; i++) {
+      const x = i * 1.5, mine = Math.abs(i) < 2; if (mine && !lamps) continue; plane(1.22, 1.22, flat({ map: kit.shade, opacity: 0.55 }), x + 0.03, l.ty - 0.05, Z, -12 + up); const pool = plane(1.9, 1.7, flat({ map: kit.pool, blending: T.AdditiveBlending, opacity: 0 }), x, l.ty + 0.1, Z, -11 + up), face = plane(1.02, 1.02, flat({ map: this.face }), x, l.ty, Z, -10 + up), lamp = mine ? plane(0.23, 0.23, flat({ map: lampT }), x, l.ty + 0.68, Z, -9) : null, halo = mine ? plane(0.95, 0.95, flat({ map: kit.lampGlow, blending: T.AdditiveBlending, opacity: 0 }), x, l.ty + 0.68, Z, -8) : null;
       this.boards.push({ i, x, mine, pool, face, lamp, halo, k: 0, hit: -9 });
     }
     // the rest of the counter plays the boards on either side
     const free = this.boards.filter((b) => !b.mine).sort((a, b) => Math.abs(a.x) - Math.abs(b.x)); kit.jet ??= tex(canvas(64, 256, (g, w, h) => { const r = (a, b) => a + Math.random() * (b - a); for (let i = 0; i < 420; i++) { const x = 32 + (Math.random() + Math.random() + Math.random() - 1.5) * 17, L = r(24, 110), y0 = r(0, h), al = r(0.12, 0.5), wd = r(0.7, 2.6); for (const y of [y0, y0 - h]) { const G = g.createLinearGradient(0, y, 0, y + L); G.addColorStop(0, '#fff0'); G.addColorStop(0.5, `rgba(255,255,255,${al})`); G.addColorStop(1, '#fff0'); g.fillStyle = G; g.fillRect(x, y, wd, L); } } })); kit.jet.wrapT = T.RepeatWrapping;
-    this.others = this.m.lanes.filter((q) => q.id !== this.m.me).slice(0, free.length).map((q, i) => { const b = free[i], x0 = b.x * 1.22, y0 = l.bot - 0.3, dx = b.x - x0, dy = l.ty - y0, t = kit.jet.clone(); t.userData.own = 1; const j = plane(0.2, Math.hypot(dx, dy), flat({ map: t, opacity: 0.9 }), (b.x + x0) / 2, (l.ty + y0) / 2, Z, -4); j.rotation.z = -Math.atan2(dx, dy); return { l: q, b, j, t }; });
+    this.others = this.m.lanes.filter((q) => q.id !== this.m.me).slice(0, free.length).map((q, i) => { const b = free[i], x0 = b.x * 1.22, y0 = l.bot - 0.3, dx = b.x - x0, dy = l.ty - y0, t = kit.jet.clone(); t.userData.own = 1; const j = plane(0.2, Math.hypot(dx, dy), flat({ map: t, opacity: 0.9 }), (b.x + x0) / 2, (l.ty + y0) / 2, Z, this.id === 'pond' ? 1 : -4); j.rotation.z = -Math.atan2(dx, dy); return { l: q, b, j, t }; });
     this.runners(l, Z, plane); this.gun(l, plane); this.pieces = new Pieces(this);
     if (L.glow) this.glow = plane(l.W + 1.4, 2 * v.tall + 1.4, flat({ map: (kit.rise ??= tex(canvas(16, 256, (g) => { const G = g.createLinearGradient(0, 0, 0, 256); G.addColorStop(0, '#ffffff22'); G.addColorStop(1, '#ffffff'); g.fillStyle = G; g.fillRect(0, 0, 16, 256); }))), blending: T.AdditiveBlending, color: L.glow }), 0, v.yc, Z, -2.95);
     if (L.storm) { this.bolt = 4; this.flash = plane(l.W + 1.4, l.top - l.steel + 0.6, flat({ color: '#b9cdf0', blending: T.AdditiveBlending, opacity: 0 }), 0, (l.top + 0.6 + l.steel) / 2, Z, -16.9); }
@@ -134,7 +134,7 @@ export class PhotoBooth {
 
   /** Light that moves: lava, lightning, and the dark. */
   mood(t, dt) {
-    const v = this.v; if (this.glow) this.glow.material.opacity = v.calm ? 0.16 : 0.16 + 0.05 * Math.sin(t * 2.1) + 0.03 * Math.sin(t * 7.7) * Math.sin(t * 3.1);
+    const v = this.v; if (this.glow) this.glow.material.opacity = v.calm ? 0.1 : 0.1 + 0.04 * Math.sin(t * 2.1) + 0.03 * Math.sin(t * 7.7) * Math.sin(t * 3.1);
     if (this.flash) { this.bolt -= dt; if (this.bolt < 0) this.bolt = rand(6, 11); const q = this.bolt < 0.5 && !v.calm ? this.bolt / 0.5 : 0; this.flash.material.opacity = q ? 0.34 * q * (0.6 + 0.4 * Math.sin(q * 26)) : 0; }
     if (this.night) { this.dark += ((this.m.sim.dark ? 1 : 0) - this.dark) * Math.min(1, dt * 2.5); const u = this.night.material.uniforms; u.uK.value = this.dark; u.uAt.value.set(v.ret.position.x, v.ret.position.y); this.night.visible = this.dark > 0.01; }
   }
@@ -146,7 +146,7 @@ export class PhotoBooth {
     for (let i = dr.length - 1; i >= 0; i--) {
       const d = dr[i], p = v.M(d.x, d.y, d.z, V), r = d.r * (arc ? 1.5 : 0.8 + 0.5 * (d.z / D)), q = px(p), n = last[d.s], from = blob || arc ? null : n && n.tr === d.tr ? n : !n && sim.firing && d.tr === sim.trig && !arc ? { q: px(V2.set(0, v.my, v.gz)), tr: d.tr } : null;
       if (blob) { const k = 0.18 * Math.sin(d.age * 9 + d.w), w = r * (3.3 + Math.sin(d.w)); O.position.copy(p); O.rotation.set(0, 0, Math.sin(d.age * 2 + d.w) * 0.5); O.scale.set(w * (1 + k), w * (1 - k), 1); A.put(O); continue; } // out here water is glass beads
-      if (arc) { O.position.copy(p); O.rotation.set(0, 0, d.age * 5 + d.w); O.scale.setScalar(r * 3.4); H.put(O); continue; }
+      if (arc) { O.position.copy(p); O.rotation.set(0, 0, d.age * 5 + d.w); O.scale.setScalar(r * 2.8); H.put(O); continue; }
       if (from) { const dx = from.q[0] - q[0], dy = from.q[1] - q[1], len = Math.hypot(dx, dy); if (len > 0.001 && len < 2.6) { O.position.set(p.x + dx / 2 / q[2], p.y + dy / 2 / q[2], p.z); O.rotation.set(0, 0, -Math.atan2(dx, dy)); O.scale.set((r * 4.4), (len * 1.5 + r) / q[2], 1); if ((d.id ?? i) & 1) O.scale.x *= -1; S.put(O); } }
       O.position.set(p.x + Math.sin((d.id ?? i) * 7.3) * r * 0.9, p.y + Math.cos((d.id ?? i) * 5.1) * r * 0.9, p.z); O.rotation.set(0, 0, 0); O.scale.setScalar(r * 0.5); B.put(O); last[d.s] = { q, tr: d.tr };
     }

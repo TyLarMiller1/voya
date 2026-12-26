@@ -1,7 +1,7 @@
 // The eleven booths. Each is the same carnival game with one rule of the world changed.
 // setup(s) lays out the board, tick(s, dt, tt) moves it. tt is board time: it runs slow while chilled.
 // g: gravity (down is positive), comp: how much of it the gun corrects for you, vmul: water speed.
-// len: seconds of perfect brass-pistol shooting to win. pace: seconds a bot at full skill takes.
+// len: seconds of perfect shooting with the first gun to win. pace: seconds a bot at full skill takes.
 
 const S = Math.sin, C = Math.cos, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 

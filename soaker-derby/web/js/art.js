@@ -83,5 +83,5 @@ export function fireMat(map, seed) {
 export function nightMat() {
   return new T.ShaderMaterial({ transparent: true, depthWrite: false, depthTest: false, uniforms: { uAt: { value: new T.Vector2() }, uK: { value: 0 }, uTop: { value: 2 } },
     vertexShader: 'varying vec2 p; void main() { p = (modelMatrix * vec4(position, 1.0)).xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-    fragmentShader: 'uniform vec2 uAt; uniform float uK, uTop; varying vec2 p; void main() { float d = length(p - uAt), hole = 1.0 - smoothstep(0.42, 1.05, d); float a = mix(0.93, 0.45, smoothstep(uTop - 0.15, uTop + 0.5, p.y)); gl_FragColor = vec4(mix(vec3(0.012, 0.01, 0.03), vec3(1.0, 0.86, 0.55), hole * 0.35), uK * mix(a, 0.07, hole)); }' });
+    fragmentShader: 'uniform vec2 uAt; uniform float uK, uTop; varying vec2 p; void main() { float d = length(p - uAt), hole = 1.0 - smoothstep(0.42, 1.05, d); float a = mix(0.84, 0.3, smoothstep(uTop - 0.15, uTop + 0.5, p.y)); gl_FragColor = vec4(mix(vec3(0.012, 0.01, 0.03), vec3(1.0, 0.86, 0.55), hole * 0.35), uK * mix(a, 0.07, hole)); }' });
 }
