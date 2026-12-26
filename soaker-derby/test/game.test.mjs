@@ -1,0 +1,46 @@
+import test from 'node:test'; import assert from 'node:assert/strict';
+import { LEVELS } from '../web/js/levels.js'; import { GUNS } from '../web/js/data.js'; import { Sim } from '../web/js/sim.js';
+import { Match, roster, hostOf, COUNT } from '../web/js/match.js'; import { solo } from '../web/js/net.js'; import { pilot, run } from './pilot.js';
+
+test('every booth can be won with every gun by a decent shot', () => { for (const L of LEVELS) for (const g of GUNS) { const s = run(L.id, g.id, 0.7, 11); assert.ok(s.p >= 1, `${L.id} with ${g.id} stuck at ${s.p.toFixed(2)}`); } });
+test('better aim is always faster', () => { for (const L of LEVELS) { const f = (k) => [1, 2, 3, 4].reduce((a, i) => a + run(L.id, 'brass', k, i * 31).t, 0); assert.ok(f(0.85) < f(0.35), L.id); } });
+test('the same seed gives everyone the same board, however they shoot and at any frame rate', () => {
+  for (const L of LEVELS) { const a = new Sim({ lv: L.id, seed: 5 }), b = new Sim({ lv: L.id, seed: 5, gunId: 'hose' });
+    for (let i = 0; i < 600; i++) a.step(1 / 60, { x: 9, y: 9, fire: false }); for (let i = 0; i < 300; i++) b.step(1 / 30, { x: -9, y: 9, fire: true });
+    if (a.tg) assert.ok(Math.abs(a.tg.x - b.tg.x) < 0.06, L.id); assert.equal(a.ents.filter((e) => e.type === 'balloon')[0]?.kind, b.ents.filter((e) => e.type === 'balloon')[0]?.kind, L.id); }
+});
+test('no water, no win', () => { const s = new Sim({ lv: 'fair' }); for (let i = 0; i < 3600; i++) s.step(1 / 60, { x: 0, y: 1.2, fire: false }); assert.equal(s.p, 0); });
+test('an umbrella blocks one attack', () => { const s = new Sim({ lv: 'fair' }); s.held = 'shield'; s.use(); assert.equal(s.suffer('soak'), false); assert.equal(s.suffer('soak'), true); });
+
+const play = (lv, skill, seed, diff = 'normal') => { const ch = solo({ n: 'Me', c: 0 }), m = new Match(ch, { id: 'a', lv, seed, diff, roster: roster(ch.peers(), { seed }) }), p = pilot(m.sim, { skill, seed }); for (let i = 0; i < 60 * 200 && m.ph !== 'done'; i++) { m.step(1 / 60, m.ph === 'race' ? p(1 / 60) : { x: 0, y: 1, fire: false }); if (m.sim.held) m.power(); m.sim.ev.length = 0; m.ev.length = 0; } return m; };
+test('solo races end with a full ranking', () => { for (const L of LEVELS) { const m = play(L.id, 0.6, 21); assert.equal(m.ph, 'done', L.id); assert.equal(new Set(m.res).size, 5, L.id); assert.ok(m.rank() >= 1); } });
+test('sharp shooters win and shaky ones do not, on every booth', () => { for (const L of LEVELS) { const r = (k) => [1, 2, 3, 4, 5, 6].reduce((a, i) => a + play(L.id, k, i * 7).rank(), 0) / 6; const hi = r(0.88), lo = r(0.3); assert.ok(hi < 1.7, `${L.id} sharp avg place ${hi}`); assert.ok(lo > hi, `${L.id} ${lo} vs ${hi}`); } });
+
+/** Rooms in memory: n players on one table. */
+function table(n) { const all = new Map(); return Array.from({ length: n }, (_, i) => { const id = 'p' + i, s = { n: 'P' + i, c: i, t: i + 1 }; all.set(id, s); return { id, set: (p) => { all.set(id, { ...all.get(id), ...JSON.parse(JSON.stringify(p)) }); }, peers: () => [...all].map(([k, v]) => ({ id: k, s: v })), leave: () => all.delete(id), up: () => true }; }); }
+test('three friends and two bots agree on the result', () => {
+  const chs = table(3), def = { id: 'x', lv: 'fair', seed: 9, diff: 'normal', roster: roster(chs[0].peers(), { seed: 9 }) }; assert.equal(def.roster.length, 5);
+  const ms = chs.map((c) => new Match(c, def)), ps = ms.map((m, i) => pilot(m.sim, { skill: 0.5 + i * 0.17, seed: i + 1 }));
+  for (let i = 0; i < 60 * 150; i++) ms.forEach((m, j) => m.step(1 / 60, m.ph === 'race' ? ps[j](1 / 60) : { x: 0, y: 1, fire: false }));
+  assert.ok(ms.every((m) => m.ph === 'done')); assert.deepEqual(ms[1].res, ms[0].res); assert.deepEqual(ms[2].res, ms[0].res); assert.ok(JSON.stringify(chs[0].peers()[0].s).length < 4096, 'fits a presence object');
+});
+test('the race goes on when the host leaves', () => {
+  const chs = table(3), def = { id: 'x', lv: 'fair', seed: 4, diff: 'normal', roster: roster(chs[0].peers(), { seed: 4 }) }, ms = chs.map((c) => new Match(c, def)), ps = ms.map((m, i) => pilot(m.sim, { skill: 0.6, seed: i + 1 }));
+  for (let i = 0; i < 60 * 150; i++) { if (i === 900) chs[0].leave(); ms.forEach((m, j) => { if (j || i < 900) m.step(1 / 60, m.ph === 'race' ? ps[j](1 / 60) : { x: 0, y: 1, fire: false }); }); }
+  assert.equal(hostOf(chs[1].peers()), 'p1'); assert.equal(ms[1].ph, 'done'); assert.deepEqual(ms[1].res, ms[2].res);
+});
+test('an attack reaches the right player once', () => {
+  const chs = table(2), def = { id: 'x', lv: 'fair', seed: 4, diff: 'normal', roster: roster(chs[0].peers(), { seed: 4, bots: false }) }, [a, b] = chs.map((c) => new Match(c, def)), idle = { x: 0, y: 1, fire: false };
+  const go = (n) => { for (let i = 0; i < n; i++) { a.step(1 / 60, idle); b.step(1 / 60, idle); } }; go(60 * (COUNT + 1)); a.sim.held = 'soak'; a.power(); go(30);
+  assert.ok(b.sim.fx_.soak > 0); assert.equal(b.ev.filter((e) => e.k === 'ouch').length, 1); assert.equal(a.sim.fx_.soak, 0);
+});
+test('hostile presence cannot break a race', () => {
+  const chs = table(2), def = { id: 'x', lv: 'fair', seed: 4, diff: 'normal', roster: roster(chs[0].peers(), { seed: 4 }) }, a = new Match(chs[0], def);
+  chs[1].set({ mid: 'x', p: 'NaN', v: null, fin: -5, atk: { n: 'x', k: '__proto__', to: '*' }, r: { id: 'x', res: ['p1'] }, n: '<img onerror=1>', t: 5 }); for (let i = 0; i < 900; i++) a.step(1 / 60, { x: 0, y: 1, fire: true }); assert.equal(a.res, null); assert.ok(a.lanes.every((l) => isFinite(l.p)));
+});
+
+test('friends who picked the same colour still race in different ones, first come first served', () => {
+  const peers = [3, 1, 2, 5, 4].map((t) => ({ id: 'p' + t, s: { n: 'P' + t, c: 2, t } })), r = roster(peers, { seed: 5 });
+  assert.equal(new Set(r.map((q) => q.c)).size, 5); assert.equal(r[0].id, 'p1'); assert.equal(r[0].c, 2);
+  const two = roster(peers.slice(0, 2), { seed: 9 }); assert.equal(new Set(two.map((q) => q.c)).size, 5, 'bots too');
+});

@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Soaker Derby</title>
+<meta name="claude:search" content="Soaker Derby is a 3D carnival water-gun racing game. Players aim a stream of water at a bullseye to make their horse run, across ten booths from a county fair to low orbit, a volcano and a black hole, with prizes, unlockable water guns and star goals. Play alone against bots or live with friends on phone and computer. Also known as a squirt-gun derby, water race or carnival horse race game.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Figtree:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="css/game.css">
+</head>
+<body>
+<canvas id="c" aria-label="The booth: aim with the mouse or by dragging, hold to spray"></canvas>
+<div id="lens" aria-hidden="true"></div>
+<div id="hud" hidden>
+  <button id="pause" class="round" aria-label="Pause"><svg viewBox="0 0 24 24" width="22"><path d="M7 5v14M17 5v14" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg></button>
+  <div id="place"><b id="rank">1st</b><span id="clock">0.0</span></div>
+  <div id="bars"><label>Water<i><u id="tank"></u></i></label><label>Heat<i class="hot"><u id="heat"></u></i></label></div>
+  <button id="prize" aria-label="Use prize" disabled><canvas id="picon" width="120" height="120"></canvas><span id="pname">Pop a balloon</span></button>
+  <p id="note" role="status"></p>
+</div>
+<div id="big" aria-live="assertive"></div>
+<main id="ui"><section class="load"><h1>Soaker Derby</h1><p id="boot">Filling the tanks…</p></section></main>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

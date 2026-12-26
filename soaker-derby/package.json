@@ -1,0 +1,13 @@
+{
+    "name": "soaker-derby",
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "start": "node server.js",
+        "test": "node --test test/*.test.mjs",
+        "balance": "node test/balance.mjs"
+    },
+    "dependencies": {
+        "ws": "8.18.3"
+    }
+}
