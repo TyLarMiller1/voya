@@ -47,7 +47,7 @@ export const RACER = {
   horse: { ...HORSE }, bones: { ...HORSE }, astro: { ...HORSE, hat: [397, 40, -0.1, 1.15] }, unicorn: { ...HORSE }, gold: { ...HORSE },
   candy: { ...HORSE }, iron: { ...HORSE }, brass: { ...HORSE }, cyber: { ...HORSE },
   // the animals: each bends at its own shoulders, hips, tail and neck. gap: where the back legs end and the front legs begin; knee: from hip height to where a leg swings whole
-  duck: { ...HORSE, gait: 'waddle', num: [309, 187, 36], hat: [342, 43, -0.1, 0.84], post: [286, 295], knee: [288, 320], gap: [205, 232, 338, 352], fore: [345, 295], hind: [192, 292], tail: [150, 170], rear: [220, 280], head: [400, 130] },
+  duck: { ...HORSE, gait: 'waddle', num: [316, 190, 34], hat: [326, 42, -0.1, 0.76], post: [312, 297], knee: [292, 322], gap: [256, 282, 344, 358], fore: [370, 298], hind: [222, 300], tail: [172, 185], wag: 0.6, rear: [215, 270], head: [395, 130] },
   tiger: { ...HORSE, num: [390, 177, 43], hat: [416, 42, -0.1, 0.80], post: [348, 250], knee: [235, 300], gap: [282, 300, 398, 430], fore: [470, 230], hind: [205, 235], tail: [160, 205], wag: 0.7, rear: [252, 272], head: [470, 140] },
   zebra: { ...HORSE, num: [369, 161, 45], hat: [392, 42, -0.1, 0.73], post: [329, 245], knee: [230, 290], gap: [266, 280, 380, 420], fore: [450, 235], hind: [200, 230], tail: [168, 130], rear: [160, 190], head: [440, 140] },
   dragon: { ...HORSE, num: [360, 189, 44], hat: [409, 42, -0.1, 0.80], post: [328, 253], knee: [245, 300], gap: [255, 280, 375, 400], fore: [425, 225], hind: [235, 230], tail: [215, 205], wag: 0.45, rear: [252, 275], head: [450, 180] },

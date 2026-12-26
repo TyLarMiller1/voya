@@ -29,7 +29,8 @@ for arg in sys.argv[1:]:
     n, L, S, _ = cv2.connectedComponentsWithStats((a[..., 3] > 40).astype(np.uint8)); big = S[1:, 4].max(); a[..., 3] *= np.isin(L, [i for i in range(1, n) if S[i, 4] > big * .02])
     y, x = np.where(a[..., 3] > 100); x0, x1, y0, y1 = x.min(), x.max(), y.min(), max(y.max(), pb - 8); s = min(626 / (x1 - x0), (foot - 20 - 32) / (y1 - y0)); cx = 320 - (x0 + x1) / 2 * s; ty = foot - 20 - y1 * s
     M = np.float32([[s, 0, cx], [0, s, ty]]); q = a.copy(); q[..., :3] *= q[..., 3:] / 255; big2 = cv2.warpAffine(q, M * np.float32([[2], [2]]) + 0, (W * 2, H * 2), flags=cv2.INTER_CUBIC); q = cv2.resize(big2, (W, H), interpolation=cv2.INTER_AREA); q = np.clip(q, 0, 255); q[..., :3] = np.clip(q[..., :3] / np.maximum(q[..., 3:] / 255, 1e-3), 0, 255)
-    bx, by = px * s + cx, belly * s + ty; rod = cv2.warpAffine(post, np.float32([[1, 0, bx - px0], [0, 1, 0]]), (W, H)); rod[..., 3] *= np.arange(H)[:, None] > by - 26
+    bx, by = px * s + cx, belly * s + ty; thin = (np.abs(np.arange(W)[None] - bx) < 95) & (np.arange(H)[:, None] > by + 35); q[..., 3] = np.where(thin, cv2.morphologyEx(q[..., 3], cv2.MORPH_OPEN, np.ones((6, 1))), q[..., 3]); # hairlines left of the drawn foot
+    rod = cv2.warpAffine(post, np.float32([[1, 0, bx - px0], [0, 1, 0]]), (W, H)); rod[..., 3] *= np.arange(H)[:, None] > by - 26
     A, B = q[..., 3:] / 255, rod[..., 3:] / 255; o = A + B * (1 - A); q = np.dstack([(q[..., :3] * A + rod[..., :3] * B * (1 - A)) / np.maximum(o, 1e-3), o * 255])
     for e in dict(cow=[[(478, 314), (485, 317), (494, 328), (502, 341), (484, 343), (476, 330)]], tiger=[[(527, 294.5), (541, 299), (553, 308), (559, 316), (540, 318), (522, 306)]], moose=[[(458, 350), (472, 335), (482, 338), (497, 358), (499, 370), (460, 371)]]).get(k, []): q[..., 3] *= 1 - cv2.GaussianBlur(cv2.fillPoly(np.zeros((H, W), np.float32), [np.int32(e)], 1), (0, 0), .6) # its slivers
     if k in LEG:
