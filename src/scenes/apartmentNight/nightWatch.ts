@@ -433,7 +433,7 @@ export class WatchStage implements WatchHost {
     let bestScore = -1;
     for (let i = 0; i < 24; i++) {
       const h = p.yaw + ((i * Math.PI) / 12) * (i % 2 ? 1 : -1) * 0.5;
-      const d = Math.min(this.clear(-Math.sin(h), -Math.cos(h)), r.n.watchFuseFrom);
+      const d = Math.min(this.clear(-Math.sin(h), -Math.cos(h), r.n.watchFuseFrom), r.n.watchFuseFrom);
       // behind her, if there is room for it there at all
       const off = Math.abs(Math.atan2(Math.sin(h - p.yaw), Math.cos(h - p.yaw)));
       const score = (d >= r.n.watchFuseFrom ? 3 : d) - 0.4 * Math.abs(off - 2.4);
@@ -456,8 +456,8 @@ export class WatchStage implements WatchHost {
   }
 
   /** How far a body can come at her along (dx, dz) from her eye's place (m). */
-  private clear(dx: number, dz: number): number {
-    let d = this.r.n.watchFuseFrom + 0.4;
+  private clear(dx: number, dz: number, max: number): number {
+    let d = max + 0.4;
     _f.set(dx, 0, dz);
     for (let i = -1; i <= 1; i++) {
       _w.set(_s.x - dz * 0.26 * i, 0.3, _s.z + dx * 0.26 * i);
@@ -530,7 +530,6 @@ export class WatchStage implements WatchHost {
       ctx.input.lock('1_7:fuse', { move: true, look: false });
       ctx.audio.play('sfx.phone.pickup', { volume: 0.5, noCaption: true, threat: true });
       if (r.set.lampLight) r.set.lampLight.angle = 0.5;
-      this.heartT = 0.3;
     } else if (e === 'behind') {
       ctx.player.camera.getWorldPosition(_s);
       ctx.player.camera.getWorldDirection(_f);
@@ -554,6 +553,13 @@ export class WatchStage implements WatchHost {
       r.sound('fuse');
       ctx.audio.setBedCut(1, 1.2);
       const p = ctx.player;
+      // from as far off as there is floor, to her
+      p.camera.getWorldPosition(_s);
+      const dx = this.walker.x - p.position.x;
+      const dz = this.walker.z - p.position.z;
+      const l = Math.max(0.1, Math.hypot(dx, dz));
+      const far = this.clear(dx / l, dz / l, 3.2);
+      this.walker.set(p.position.x + (dx / l) * far, 0.05, p.position.z + (dz / l) * far);
       this.haunts.tracks(this.walker.x, this.walker.z, p.position.x, p.position.z);
       ctx.hud.setCaptionLow(false);
       p.pitch = -THREE.MathUtils.degToRad(n.watchFuseDown);
@@ -608,10 +614,9 @@ export class WatchStage implements WatchHost {
       }
       case 'search':
       case 'behind':
-        // her light on an empty room
+        // her light on an empty room. Not a sound: not even her heart
         this.power = n.watchDarkLevel;
         this.torch = Math.min(n.watchFuseSearchTorch, this.torch + n.watchFuseSearchTorch * dt * 12);
-        this.heart(dt, 0.62);
         break;
       case 'black':
         this.power = 0;

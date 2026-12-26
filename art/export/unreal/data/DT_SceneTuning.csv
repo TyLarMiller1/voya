@@ -607,9 +607,9 @@ p2__closetOpenTime,p2,closetOpenTime,1.3,s,over this
 1_7__watchFuseHandX,1_7,watchFuseHandX,10,cm,"where its wrist goes, from the breaker: along the wall"
 1_7__watchFuseHandY,1_7,watchFuseHandY,9,cm,up
 1_7__watchFuseHandZ,1_7,watchFuseHandZ,24,cm,out from the wall
-1_7__watchFuseHeart,1_7,watchFuseHeart,0.8,ratio,her heart
-1_7__watchFuseBed,1_7,watchFuseBed,0.5,ratio,the low note under it
-1_7__watchFuseSlam,1_7,watchFuseSlam,1.2,ratio,the hit as it lands on her
+1_7__watchFuseHeart,1_7,watchFuseHeart,0.32,ratio,her heart
+1_7__watchFuseBed,1_7,watchFuseBed,0.35,ratio,the low note under it
+1_7__watchFuseSlam,1_7,watchFuseSlam,1.6,ratio,the hit as it lands on her
 1_7__watchFuseDown,1_7,watchFuseDown,30,deg,"where her look is when the lights come back: down, at the wet tracks that stop at her feet"
 1_7__watchGapGlow,1_7,watchGapGlow,0.5,ratio,its screen's light on the thing in the gap
 1_7__photoAgainAfter,1_7,photoAgainAfter,4,s,"the photo turned back turns again this much later, unseen"

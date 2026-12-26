@@ -4867,7 +4867,7 @@
     "Name": "1_7__watchFuseHeart",
     "Scene": "1_7",
     "Key": "watchFuseHeart",
-    "Value": 0.8,
+    "Value": 0.32,
     "Unit": "ratio",
     "Note": "her heart"
   },
@@ -4875,7 +4875,7 @@
     "Name": "1_7__watchFuseBed",
     "Scene": "1_7",
     "Key": "watchFuseBed",
-    "Value": 0.5,
+    "Value": 0.35,
     "Unit": "ratio",
     "Note": "the low note under it"
   },
@@ -4883,7 +4883,7 @@
     "Name": "1_7__watchFuseSlam",
     "Scene": "1_7",
     "Key": "watchFuseSlam",
-    "Value": 1.2,
+    "Value": 1.6,
     "Unit": "ratio",
     "Note": "the hit as it lands on her"
   },
