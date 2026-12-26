@@ -1,6 +1,6 @@
 # cut.py out/x.png ... : cut each object out of its plain background with BiRefNet lite (MIT), into cut/x.png (RGBA)
 import sys, os, numpy as np, onnxruntime as ort, cv2
-o = ort.SessionOptions(); o.intra_op_num_threads = 4; s = ort.InferenceSession('../real/models/matte/m.onnx', o, providers=['CPUExecutionProvider']); i = s.get_inputs()[0]; os.makedirs('cut', exist_ok=True)
+o = ort.SessionOptions(); o.intra_op_num_threads = 4; o.enable_cpu_mem_arena = False; o.enable_mem_pattern = False; s = ort.InferenceSession(os.path.dirname(os.path.abspath(__file__)) + '/../real/models/matte/m.onnx', o, providers=['CPUExecutionProvider']); i = s.get_inputs()[0]; os.makedirs('cut', exist_ok=True)
 for f in sys.argv[1:]:
     n = 'cut/' + os.path.basename(f)
     if os.path.exists(n) and os.path.getmtime(n) > os.path.getmtime(f): continue

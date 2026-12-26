@@ -2,7 +2,7 @@
 import sys, os, numpy as np, onnxruntime as ort, cv2, multiprocessing as mp
 M, T = 12, 104
 def init():
-    global s; o = ort.SessionOptions(); o.intra_op_num_threads = 1; o.inter_op_num_threads = 1; s = ort.InferenceSession('../real/models/esr/m.onnx', o, providers=['CPUExecutionProvider'])
+    global s; o = ort.SessionOptions(); o.intra_op_num_threads = 1; o.inter_op_num_threads = 1; s = ort.InferenceSession(os.path.dirname(os.path.abspath(__file__)) + '/../real/models/esr/m.onnx', o, providers=['CPUExecutionProvider'])
 def one(t): return (np.clip(s.run(None, {'image': t.transpose(2, 0, 1)[None]})[0][0].transpose(1, 2, 0)[M*4:-M*4, M*4:-M*4], 0, 1) * 255).round().astype(np.uint8)
 if __name__ == '__main__':
     os.makedirs('up', exist_ok=True)
