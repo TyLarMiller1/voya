@@ -14,7 +14,7 @@ function stack(s) { const x = (s.r2() - 0.5) * 1.5; s.v.cx = x; s.v.cans = PILE.
 function topple(s, e, x, n = { k: 0 }) { if (e.down) return n.k; e.down = 0.001; e.fall = (s.r2() - 0.5) * 3; n.k++; for (const i of OVER[e.i]) topple(s, s.v.cans[i], x, n); return n.k; }
 
 /** The cake: how wide, where its centre is, and where each flame burns. */
-export const CAKE = { w: 3.6, y: 0.4, at: [[-1.26, 0.98], [-0.76, 0.98], [0.76, 0.98], [1.26, 0.98], [-0.36, 1.5], [0, 1.5], [0.36, 1.5]] };
+export const CAKE = { w: 2.7, y: 0.37, at: [[-0.95, 0.93], [-0.5, 0.75], [0.5, 0.75], [0.95, 0.93], [-0.45, 1.7], [0, 1.7], [0.45, 1.7]] }; // where the wicks are on the picture of the cake
 export const HUES = [{ t: 'Red', c: '#ff4a3a', i: 'dot' }, { t: 'Blue', c: '#3f9bff', i: 'star' }, { t: 'Yellow', c: '#ffc928', i: 'diamond' }, { t: 'Green', c: '#43d07a', i: 'square' }];
 const PADS = [[-0.78, 1.3], [0.78, 1.3], [-0.78, 0.4], [0.78, 0.4]];
 
@@ -38,8 +38,8 @@ export const MORE = {
     name: 'Birthday Blowout', kind: 'Candle Blowout', keep: ['night'], place: 'Cake tent, forty candles over the limit', racer: 'candy',
     goal: 'Put out the candles before they relight',
     tip: 'They are trick candles, so they catch fire again. Put out all seven at once for a big jump forward.',
-    extra: { text: 'Win and clear the whole cake 3 times', ok: (r) => r.rank === 1 && r.cakes >= 3 }, ...WIND, len: 20, pace: 33, need: 42,
-    setup(s) { s.stat.cakes = 0; s.v.c = CAKE.at.map(([x, y], i) => s.add({ type: 'candle', i, x, y, z: 7.8, r: 0.2, hp: 5, lit: 1 })); s.v.all = 0; },
+    extra: { text: 'Win and clear the whole cake 3 times', ok: (r) => r.rank === 1 && r.cakes >= 3 }, ...WIND, len: 20, pace: 33, need: 40,
+    setup(s) { s.stat.cakes = 0; s.v.c = CAKE.at.map(([x, y], i) => s.add({ type: 'candle', i, x, y, z: 7.8, r: 0.24, hp: 5, lit: 1 })); s.v.all = 0; },
     tick(s, dt) {
       const v = s.v, st = dt * s.rate;
       if (v.all > 0) { v.all -= st; if (v.all <= 0) for (const e of v.c) Object.assign(e, { lit: 1, hp: 5, off: false }); return; }
@@ -47,7 +47,7 @@ export const MORE = {
     },
     wet(s, e, pw, a, x) {
       e.hp -= pw; x.good(a); x.ev('steam'); if (e.hp > 0) return true;
-      Object.assign(e, { lit: 0, off: true, left: Math.max(3.6, 6 - s.stat.cakes * 0.4) }); x.step(1); x.ev('out');
+      Object.assign(e, { lit: 0, off: true, left: Math.max(4.4, 7 - s.stat.cakes * 0.4) }); x.step(1); x.ev('out');
       if (s.v.c.every((q) => !q.lit)) { s.v.all = 0.9; s.stat.cakes++; x.step(4); x.ev('cheer', { say: 'Whole cake! Big jump!' }); }
       return true;
     },
