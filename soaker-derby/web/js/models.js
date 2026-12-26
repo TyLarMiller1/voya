@@ -2,6 +2,7 @@
 import * as T from '../vendor/three.module.min.js';
 import { canvas, targetCanvas, clownCanvas, icon } from './paint.js';
 import { POWERS } from './data.js';
+import { pose, blank } from './motion.js';
 
 export const mat = (color, o = {}) => new T.MeshStandardMaterial({ color, roughness: 0.55, metalness: 0, ...o });
 export const mesh = (g, m, x = 0, y = 0, z = 0) => { const o = new T.Mesh(g, m); o.position.set(x, y, z); return o; };
@@ -23,32 +24,33 @@ const eye = (x, y, z, r = 0.035, c = '#fff') => group(ball(r, mat(c, { roughness
 const HORSE = [[-34, 30], [-31, 43], [-18, 48], [0, 44], [14, 48], [23, 63], [28, 78], [34, 86], [37, 97], [43, 87], [52, 79], [63, 68], [63, 60], [54, 57], [46, 62], [42, 54], [39, 38], [33, 25], [20, 21], [0, 23], [-18, 20], [-30, 21]];
 const MANE = [[10, 47], [18, 62], [24, 78], [33, 90], [37, 86], [31, 76], [27, 62], [20, 48]], MANE2 = [[4, 50], [6, 60], [13, 60], [12, 72], [20, 73], [20, 85], [29, 85], [35, 95], [38, 84], [30, 70], [24, 54], [14, 44]];
 const TAIL = [[-31, 43], [-42, 47], [-54, 40], [-62, 22], [-60, 12], [-50, 22], [-42, 32], [-32, 33]], LEG = [[-6, 3], [7, 3], [5, -12], [4, -24], [9, -30], [-4, -30], [-3, -22], [-4, -10]];
-const legs = (m, hoof, xs = [-25, -17, 24, 31]) => xs.map((x, i) => { const L = group(tin(LEG, m, 0.05), mesh(new T.BoxGeometry(0.13, 0.05, 0.09), hoof, 0.025, -0.29, 0)); L.position.set(x / 100, 0.25, i % 2 ? 0.05 : -0.05); L.userData.ph = [0, 0.6, 3.1, 3.7][i]; return L; });
+const legs = (m, hoof, xs = [-25, -17, 24, 31]) => xs.map((x, i) => { const L = group(tin(LEG, m, 0.05), mesh(new T.BoxGeometry(0.13, 0.05, 0.09), hoof, 0.025, -0.29, 0)); L.position.set(x / 100, 0.25, i % 2 ? 0.05 : -0.05); return L; });
 
 function horse(body, mane, saddle, o = {}) {
-  const g = group(tin(HORSE, body, 0.13), tin(o.mane2 ? MANE2 : MANE, mane, 0.17), tin(TAIL, mane, 0.07), eye(0.46, 0.76, 0.085, 0.038, o.eye));
+  const tail = tin(TAIL.map(([x, y]) => [x + 31, y - 38]), mane, 0.07); tail.position.set(-0.31, 0.38, 0);
+  const g = group(tin(HORSE, body, 0.13), tin(o.mane2 ? MANE2 : MANE, mane, 0.17), tail, eye(0.46, 0.76, 0.085, 0.038, o.eye));
   if (saddle) g.add(tin([[-14, 47], [8, 46], [10, 30], [-2, 25], [-15, 30]], saddle, 0.18), tin([[-11, 50], [6, 49], [5, 44], [-11, 44]], o.gold || GOLD(), 0.2), tin([[41, 84], [45, 84], [55, 58], [51, 58]], saddle, 0.16));
-  const L = legs(body, o.hoof || mat(INK)); g.add(...L); g.userData.legs = L; return g;
+  const L = legs(body, o.hoof || mat(INK)); g.add(...L); g.userData.legs = L; g.userData.tail = tail; return g;
 }
 const RACERS = {
   horse: (c) => horse(mat('#fff4e2'), mat(c), mat(c)),
   gold: (c) => horse(mat('#ffc83a', { metalness: 0.85, roughness: 0.25 }), mat(c), mat(c), { gold: mat('#fff4e2') }),
   bones: (c) => { const b = mat('#efeaff', { emissive: '#b9a8ff', emissiveIntensity: 0.35 }), g = horse(mat('#35235c'), mat(c, { emissive: c, emissiveIntensity: 0.8 }), null, { eye: '#c8ff5a', hoof: b, mane2: 1 }); for (let i = 0; i < 5; i++) g.add(tin([[-16 + i * 9, 45], [-13 + i * 9, 45], [-10 + i * 9, 34], [-13 + i * 9, 25], [-16 + i * 9, 25], [-13 + i * 9, 34]], b, 0.17)); g.add(tin([[-30, 44], [24, 50], [32, 78], [29, 79], [20, 53], [-30, 47]], b, 0.18), tin([[33, 82], [46, 80], [60, 66], [58, 61], [46, 66], [36, 72]], b, 0.17)); return g; },
   unicorn: (c) => { const g = horse(mat('#ffffff', { roughness: 0.3 }), mat(c), mat('#ffd02e'), { mane2: 1 }), h = mesh(new T.ConeGeometry(0.035, 0.3, 10), GOLD(), 0.5, 0.95, 0); h.rotation.z = -0.5; g.add(h); return g; },
-  astro: (c) => { const g = horse(mat('#f4f7ff', { roughness: 0.35 }), mat(c), mat(c)); g.add(mesh(new T.SphereGeometry(0.27, 22, 16), new T.MeshStandardMaterial({ color: '#bfeaff', transparent: true, opacity: 0.28, roughness: 0.05, depthWrite: false }), 0.46, 0.76, 0)); const t = cyl(0.08, 0.1, 0.34, mat(c, { roughness: 0.3 })); t.rotation.z = 1.57; t.position.set(-0.18, 0.62, 0); const f = mesh(new T.ConeGeometry(0.08, 0.4, 12), new T.MeshBasicMaterial({ color: '#ffb52e' }), -0.56, 0.62, 0); f.rotation.z = 1.57; g.add(t, f); g.userData.flame = f; return g; },
+  astro: (c) => { const g = horse(mat('#f4f7ff', { roughness: 0.35 }), mat(c), mat(c)); g.add(mesh(new T.SphereGeometry(0.27, 22, 16), new T.MeshStandardMaterial({ color: '#bfeaff', transparent: true, opacity: 0.28, roughness: 0.05, depthWrite: false }), 0.46, 0.76, 0)); const t = cyl(0.08, 0.1, 0.34, mat(c, { roughness: 0.3 })); t.rotation.z = 1.57; t.position.set(-0.18, 0.58, 0); const f = mesh(new T.ConeGeometry(0.08, 0.4, 12).translate(0, 0.2, 0), new T.MeshBasicMaterial({ color: '#ffb52e' }), -0.34, 0.58, 0); f.rotation.z = 1.57; g.add(t, f); g.userData.flame = f; return g; },
   dragon: (c) => { const b = mat(c), y = mat('#ffd23e'), g = horse(b, y, null, { mane2: 1, eye: '#fff36a' }); const w = [-1, 1].map((s) => { const W = group(tin([[0, 0], [10, 36], [-2, 58], [-20, 40], [-26, 48], [-38, 26], [-46, 28], [-44, 6], [-20, 4]], mat(c, { emissive: c, emissiveIntensity: 0.25 }), 0.03)); W.position.set(-0.02, 0.44, 0.08 * s); W.userData.s = s; return W; }); g.add(...w); for (const x of [0.36, 0.42]) { const h = mesh(new T.ConeGeometry(0.025, 0.16, 8), y, x - 0.02, 0.98, 0); h.rotation.z = 0.5; g.add(h); } g.userData.wings = w; return g; },
   duck: (c) => { const g = group(tin([[-40, 26], [-50, 46], [-32, 38], [-12, 36], [4, 42], [10, 54], [9, 68], [19, 79], [32, 78], [39, 67], [36, 54], [36, 38], [28, 20], [8, 8], [-20, 8], [-35, 15]], mat(c), 0.2), tin([[36, 68], [50, 66], [56, 60], [44, 57], [35, 58]], mat('#ff9a1f'), 0.13), tin([[-28, 32], [-6, 34], [10, 28], [2, 16], [-18, 15], [-32, 24]], mat('#fff8e6'), 0.26), eye(0.27, 0.69, 0.12)); g.position.y = 0.1; return group(g); },
   seahorse: (c) => { const g = group(tin([[38, 70], [23, 73], [17, 86], [4, 90], [-8, 82], [-9, 64], [-17, 50], [-15, 32], [-5, 19], [-2, 6], [8, -2], [19, 2], [19, 12], [11, 13], [10, 7], [6, 10], [9, 22], [17, 34], [18, 48], [11, 58], [15, 63], [38, 64]], mat(c), 0.14), tin([[-10, 60], [-30, 58], [-26, 48], [-32, 42], [-24, 36], [-14, 36]], mat('#ffe08a'), 0.05), tin([[-2, 88], [-6, 102], [2, 97], [6, 106], [10, 97], [18, 99], [15, 86]], GOLD(), 0.08), eye(0.08, 0.77, 0.09, 0.045)); for (let i = 0; i < 4; i++) g.add(tin([[-10 + i, 26 + i * 8], [14, 26 + i * 8], [14, 29 + i * 8], [-10 + i, 29 + i * 8]], mat('#ffffff', { transparent: true, opacity: 0.5 }), 0.165)); return group(g); },
   saucer: (c) => { const s = new T.Mesh(new T.LatheGeometry([[0, 0], [0.2, 0.01], [0.3, 0.07], [0.52, 0.16], [0.52, 0.2], [0.26, 0.29], [0, 0.31]].map(([x, y]) => new T.Vector2(x, y)), 32), mat('#c9d2ee', { metalness: 0.7, roughness: 0.25 })); const g = group(s, ball(0.13, mat('#8df07a'), 0, 0.42, 0), eye(0.05, 0.46, 0.11, 0.04), eye(-0.06, 0.46, 0.11, 0.04), mesh(new T.SphereGeometry(0.25, 22, 12, 0, 6.3, 0, 1.6), new T.MeshStandardMaterial({ color: c, transparent: true, opacity: 0.45, roughness: 0.05, depthWrite: false }), 0, 0.28, 0)); for (let i = 0; i < 10; i++) g.add(ball(0.035, new T.MeshBasicMaterial({ color: i % 2 ? c : '#fff6c0' }), Math.cos(i * 0.628) * 0.5, 0.18, Math.sin(i * 0.628) * 0.5)); g.position.y = 0.15; g.userData.spin = 1; const o = group(g); o.userData.disc = g; return o; },
 };
 /** A racer about 1 m long, facing +x, feet at 0. */
-export function racer(kind, color) { const r = RACERS[kind](color), g = group(r); for (const k in r.userData) g.userData[k] = r.userData[k]; g.userData.body = r; g.traverse((o) => { if (o.isMesh) o.castShadow = true; }); return g; }
-export function trot(g, t, v, i) {
-  const u = g.userData, run = Math.min(1, Math.abs(v) * 45), w = t * (5 + run * 11) + i;
-  u.body.rotation.z = Math.sin(w) * 0.1 * run; u.body.position.y = Math.abs(Math.sin(w)) * 0.1 * run;
-  u.legs?.forEach((l) => { l.rotation.z = Math.sin(w + l.userData.ph) * 0.75 * run; });
-  u.wings?.forEach((q) => { q.rotation.x = q.userData.s * (0.35 + Math.sin(t * 9 + i) * 0.45); });
-  if (u.flame) u.flame.scale.set(0.8 + run * 0.4, 0.3 + run + Math.sin(t * 40) * 0.15, 0.8 + run * 0.4); if (u.disc) u.disc.rotation.y = t * 1.5;
+export function racer(kind, color) { const r = RACERS[kind](color), g = group(r); for (const k in r.userData) g.userData[k] = r.userData[k]; g.userData.body = r; g.userData.gait = { duck: 'waddle', seahorse: 'swim', saucer: 'hover' }[kind] || 'run'; g.userData.pose = blank(); g.traverse((o) => { if (o.isMesh) o.castShadow = true; }); return g; }
+/** Pose a racer for its stride (motion.js). t is the clock for idle movement. */
+export function trot(g, s, t, i) {
+  const u = g.userData, o = pose(u.gait, s, t, i, u.pose), run = s.run;
+  u.body.rotation.z = o.lean; u.body.position.y = o.y; if (u.legs) for (let k = 0; k < 4; k++) u.legs[k].rotation.z = o.legs[k]; if (u.tail) u.tail.rotation.z = o.tail;
+  u.wings?.forEach((q) => { q.rotation.x = q.userData.s * (0.35 + Math.sin(t * 7 + i) * (0.3 + 0.15 * run)); });
+  if (u.flame) u.flame.scale.set(0.8 + run * 0.4, 0.3 + run + Math.sin(t * 17) * 0.07 + Math.sin(t * 11.3) * 0.05, 0.8 + run * 0.4); if (u.disc) u.disc.rotation.y = t * 1.5;
 }
 
 const face = (r, map, z) => mesh(new T.CircleGeometry(r, 40), new T.MeshStandardMaterial({ map, emissiveMap: map, emissive: '#ffffff', emissiveIntensity: 0.18, roughness: 0.5 }), 0, 0, z);

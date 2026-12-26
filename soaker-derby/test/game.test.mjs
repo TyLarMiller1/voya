@@ -51,3 +51,9 @@ test('prizes become news once they can be afforded, and stop once the prize boot
   me.earned = 55; assert.deepEqual(ids(), ['party', 'top']); assert.equal(store.nextPrize().id, 'triple');
   assert.deepEqual(store.tell(), ['party', 'top']); assert.deepEqual(ids(), []); me.earned = 62; assert.deepEqual(ids(), ['triple']);
 });
+
+test('every racer runs smoothly in every booth, at any frame rate, near or over the network', async () => {
+  const { race, measure, GAITS } = await import('./motion.mjs');
+  for (const L of LEVELS) for (const g of ['brass', 'hose']) { const tr = race(L.id, g); for (let l = 0; l < 5; l++) for (const o of [{ fps: 60 }, { fps: 30 }, { fps: 144 }, { fps: 60, msgs: 12 }]) {
+    const r = measure(tr, l, GAITS[L.racer], o), at = `${L.id} ${g} lane ${l} ${JSON.stringify(o)}`; assert.ok(r.leg < 0.2, `${at}: legs jump ${r.leg}`); assert.ok(r.tilt < 0.06, `${at}: body jumps ${r.tilt}`); assert.ok(r.jerk < 0.25, `${at}: twitch ${r.jerk}`); } }
+});

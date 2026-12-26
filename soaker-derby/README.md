@@ -36,7 +36,7 @@ When the game is published as a Claude artifact it uses Claude's own live rooms 
 
 - `web/js/levels.js`: one entry per booth (goal, tip, star challenge, gravity, wind, targets).
 - `web/js/data.js`: water guns, prizes, hats, prices, difficulty.
-- `web/js/sim.js` is the water and scoring, `match.js` the race, `net.js` the connection, `view.js` / `models.js` / `paint.js` the picture.
+- `web/js/sim.js` is the water and scoring, `match.js` the race, `motion.js` how racers run, `net.js` the connection, `view.js` / `models.js` / `paint.js` the picture.
 
 After changing numbers, run `npm run balance` to see how each gun does on each booth.
 
@@ -48,6 +48,8 @@ PORT=8099 npm start                       # in another terminal, then:
 node test/play.cjs solo                   # a full game through the real screens
 node test/play.cjs friends                # a phone against a computer over the relay
 node test/play.cjs booth                  # then the prize booth, a second race, and the host leaving
+node test/run.cjs fair orbit              # checks every racer's motion on every frame of a race
+node test/strides.cjs                     # film strips of every racer's stride
 node test/look.cjs phone home fair orbit  # screenshots into shots/
 node test/art.cjs                         # redraw the booth posters and prize pictures
 ```

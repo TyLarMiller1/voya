@@ -35,7 +35,7 @@ export class Match {
   /** m: { id, lv, seed, diff, roster }, shared by the host. ch: a net.js channel. */
   constructor(ch, m, { gunId = 'brass' } = {}) {
     this.ch = ch; this.m = m; this.L = level(m.lv); this.me = ch.id; this.ev = [];
-    this.lanes = m.roster.slice(0, LANES).map((r) => ({ id: String(r.id), n: cleanName(r.n), c: num(r.c, 0, 7) | 0, h: r.h, bot: r.bot ? num(r.bot, 0.3, 2, 1) : 0, p: 0, v: 0, f: 0, x: 0, y: 1.2, fin: 0, out: 0, shield: 0, slow: 0, gone: false, seen: 0 }));
+    this.lanes = m.roster.slice(0, LANES).map((r) => ({ id: String(r.id), n: cleanName(r.n), c: num(r.c, 0, 7) | 0, h: r.h, bot: r.bot ? num(r.bot, 0.3, 2, 1) : 0, p: 0, v: 0, f: 0, x: 0, y: 1.2, fin: 0, out: 0, shield: 0, slow: 0, rush: 0, gone: false, seen: 0 }));
     this.my = this.lanes.find((l) => l.id === this.me) || null; // null: watching
     this.sim = new Sim({ lv: m.lv, seed: m.seed, gunId }); if (!this.my) this.sim.done = true;
     this.count = COUNT; this.t = 0; this.ph = 'count'; this.res = null; this.outs = []; this.atk = null; this.atkN = 0; this.batk = null; this.batkSeen = 0;
@@ -129,10 +129,10 @@ export class Match {
     const L = this.L, people = this.lanes.filter((l) => !l.bot && !l.out && !l.gone), best = people.reduce((m, l) => Math.max(m, l.p), 0), k = DIFFS.find((d) => d.id === this.m.diff)?.k ?? 1;
     for (const l of this.lanes) {
       if (!l.bot || l.out || l.fin) continue;
-      l.shield = Math.max(0, l.shield - dt); l.slow = Math.max(0, l.slow - dt);
+      l.shield = Math.max(0, l.shield - dt); l.slow = Math.max(0, l.slow - dt); l.rush = Math.max(0, l.rush - dt);
       const i = this.lanes.indexOf(l) * 1.7, w = 0.5 + 0.5 * Math.sin(this.t * 0.55 + i * 3) * Math.sin(this.t * 0.23 + i), gap = l.p - best;
       const rub = gap > 0.12 ? 0.8 : gap < -0.18 ? 1.15 : 1;
-      const v = (l.bot * k * (0.7 + 0.6 * w) * rub * (l.slow > 0 ? 0.3 : 1) * Math.min(1, this.t / 1.5)) / L.pace;
+      const v = (l.bot * k * (0.7 + 0.6 * w) * rub * (l.slow > 0 ? 0.3 : 1) * Math.min(1, this.t / 1.5)) / L.pace + (l.rush > 0 ? 0.04 : 0);
       l.v += (v - l.v) * Math.min(1, dt * 3); l.p = Math.min(1, l.p + l.v * dt); l.f = l.slow > 0 ? 0 : Math.sin(this.t * 1.9 + i * 5) > -0.86 ? 1 : 0;
       if (l.p >= 1) l.fin = this.t;
     }
@@ -140,7 +140,7 @@ export class Match {
     if (this.botT <= 0) {
       this.botT = 9 + this.r() * 8; const b = this.lanes.filter((l) => l.bot && !l.out && !l.fin);
       if (b.length) { const l = b[Math.floor(this.r() * b.length)], q = this.r();
-        if (q < 0.3) l.shield = 14; else if (q < 0.45) l.p = Math.min(0.99, l.p + 0.05);
+        if (q < 0.3) l.shield = 14; else if (q < 0.45) l.rush = 1.25; // about 5% of the track, run rather than jumped
         else { const kind = q < 0.75 ? 'soak' : 'freeze'; this.batk = { n: ++this.batkSeen, from: l.id, k: kind, to: this.aimAttack(l, kind) }; this.onBots(l.id, this.batk); this.onMe(l.id, this.batk); } }
     }
     const live = this.lanes.filter((l) => !l.out && !l.gone), fin = live.filter((l) => l.fin);

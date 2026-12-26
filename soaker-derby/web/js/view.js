@@ -6,6 +6,7 @@ import { D } from './sim.js';
 import { COLORS } from './data.js';
 import { BACK, THEME, canvas, signCanvas, lanePlate, nameTag } from './paint.js';
 import { mat, mesh, tex, racer, trot, PIECE, board, well, gunModel, rival } from './models.js';
+import { Stride } from './motion.js';
 
 const YO = -0.4, ZT = -5, TAU = Math.PI * 2, O = new T.Object3D(), V = new T.Vector3(), V2 = new T.Vector3(), UP = new T.Vector3(0, 1, 0), COL = new T.Color(), HIDE = new T.Matrix4().makeScale(0, 0, 0);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), rand = (a, b) => a + Math.random() * (b - a);
@@ -83,7 +84,7 @@ export class View {
       const sh = mesh(new T.BoxGeometry(2 * H, 0.05, 0.42), mat(mine ? '#ffffff' : th.shelf, { roughness: 0.6 }), 0, y, z), pl = mesh(new T.BoxGeometry(2 * H, 0.09, 0.03), mat('#fff', { map: own(tex(lanePlate(l.n, c, mine))), emissive: c, emissiveIntensity: mine ? 0.45 : 0.12 }), 0, y - 0.01, z + 0.22); sh.receiveShadow = sh.castShadow = true; s.add(sh, pl);
       const r = racer(m.L.racer, c); r.scale.setScalar(this.rs); r.position.set(this.X(l.p), y + 0.06, z); s.add(r);
       const nc = nameTag(l.n, c, mine), tg = tex(nc); tg.userData.own = 1; const tw = 2 * this.rs, t = mesh(new T.PlaneGeometry(tw, tw * 0.175), new T.MeshBasicMaterial({ map: tg, transparent: true, depthWrite: false }), 0, 0, 0); t.geometry.translate(-tw / 2, 0, 0); t.renderOrder = 4; s.add(t);
-      this.run.push({ l, r, t, tw: (tw * nc.tagW) / 320, y, z, p: l.p, i });
+      this.run.push({ l, r, t, tw: (tw * nc.tagW) / 320, y, z, p: l.p, s: new Stride(l.p, i * 1.7), ahead: this.X(l.p) - 0.6 * this.rs - (tw * nc.tagW) / 320 < -this.half + 0.02, fade: 1, i });
     });
     const chk = own(tex(canvas(32, 256, (g) => { for (let y = 0; y < 16; y++) for (let x = 0; x < 2; x++) { g.fillStyle = (x + y) % 2 ? '#1d0d33' : '#fff'; g.fillRect(x * 16, y * 16, 16, 16); } }))); chk.magFilter = T.NearestFilter; const fh = N * this.sp + 0.1; s.add(mesh(new T.PlaneGeometry(0.16, fh), mat('#fff', { map: chk, emissiveMap: chk, emissive: '#fff', emissiveIntensity: 0.35 }), this.X(1) + 0.5 * this.rs, this.lane0 + fh / 2 - 0.05, ZT - 0.42));
     this.flames = [0, 1, 2].map(() => { const f = PIECE.fire(); f.scale.setScalar(0.11); f.visible = false; s.add(f); return f; });
@@ -117,10 +118,16 @@ export class View {
   draw(dt, inp) {
     const m = this.match, sim = m.sim, s = this.s, th = this.th; this.time += dt; const t = this.time, racing = m.ph === 'race';
     // drop resolution on slow devices before anything stutters for long
-    this.slow = this.slow * 0.97 + (dt > 0.024 ? 0.03 : 0); if (this.slow > 0.75 && this.pr > 0.8) { this.pr = Math.max(0.8, this.pr * 0.8); this.slow = 0; this.r.setPixelRatio(this.pr); this.r.setSize(this.w, this.h, false); if (this.pr < 1.2) this.r.shadowMap.autoUpdate = false; }
+    this.slow = this.slow * 0.97 + (dt > 0.024 ? 0.03 : 0); if (this.slow > 0.75 && this.pr > 0.8) { this.pr = Math.max(0.8, this.pr * 0.8); this.slow = 0; this.r.setPixelRatio(this.pr); this.r.setSize(this.w, this.h, false); if (this.pr < 1.2) this.r.shadowMap.autoUpdate = false; } if (!this.r.shadowMap.autoUpdate) this.r.shadowMap.needsUpdate = (this.odd = !this.odd); // half as often, never frozen
     this.dk += ((sim.dark ? 1 : 0) - this.dk) * Math.min(1, dt * 2.5); const dk = this.dk, L = 1 - dk; this.hemi.intensity = th.hemi[2] * (0.16 + 0.84 * L); this.key.intensity = th.key[1] * (0.1 + 0.9 * L); this.back.material.emissiveIntensity = 0.42 * (0.14 + 0.86 * L); s.environmentIntensity = 0.55 * (0.25 + 0.75 * L); this.torch.intensity = dk * 60;
     // racers
-    const st = m.standings(); this.run.forEach((q) => { const l = q.l; q.p += (l.p - q.p) * Math.min(1, dt * 9); const x = this.X(q.p); trot(q.r, t, m.ph === 'count' ? 0 : l.fin ? 0.012 : l.v, q.i * 1.7); q.r.position.x = x; const drop = l.out ? Math.min(1, (q.d = (q.d || 0) + dt * 1.5)) : 0; q.r.rotation.x = -drop * 1.5; q.r.position.z = q.z - drop * 0.2; q.t.position.set(x - 0.6 * this.rs - q.tw < -this.half + 0.02 ? x + 0.62 * this.rs + q.tw : x - 0.6 * this.rs, q.y + 0.42 * this.rs, q.z + 0.1); q.t.material.opacity = l.gone || l.out ? 0.4 : 1; });
+    for (const q of this.run) {
+      const l = q.l; q.s.step(dt, l.p, l.v, racing && !l.fin && !l.out, l.fin ? 0.012 : 0); q.p = q.s.p; const x = this.X(q.p); trot(q.r, q.s, t, q.i * 1.7); q.r.position.x = x;
+      const drop = l.out ? Math.min(1, (q.d = (q.d || 0) + dt * 1.5)) : 0; q.r.rotation.x = -drop * 1.5; q.r.position.z = q.z - drop * 0.2;
+      // the name rides behind, or in front while there is no room behind; it fades across rather than jumping
+      const room = x - 0.6 * this.rs - q.tw + this.half - 0.02, want = q.ahead ? room < 0.12 : room < 0; q.fade = clamp(q.fade + (want === q.ahead ? dt : -dt) * 6, 0, 1); if (q.fade === 0) q.ahead = want;
+      q.t.position.set(q.ahead ? x + 0.62 * this.rs + q.tw : x - 0.6 * this.rs, q.y + 0.42 * this.rs, q.z + 0.1); q.t.material.opacity = (l.gone || l.out ? 0.4 : 1) * q.fade;
+    }
     const fires = sim.ents.filter((e) => e.type === 'fire' && !e.down).length, mine = this.run.find((q) => q.l.id === m.me); this.flames.forEach((f, i) => { f.visible = i < fires && !!mine; if (f.visible) { f.position.set(this.X(mine.p) + 0.62 * this.rs + i * 0.17, mine.y + 0.14, mine.z + 0.1); f.scale.y = 0.11 + Math.sin(t * 14 + i) * 0.02; } });
     for (const c of this.crewed) { const on = racing && c.l.f && !c.l.out; c.w.visible = !!on; if (on) c.w.material.opacity = 0.72 + Math.sin(t * 30 + c.i) * 0.08; c.b.userData.face.material.emissiveIntensity = on ? 0.45 : 0.12; c.r.userData.head.rotation.z = Math.sin(t * 1.3 + c.i) * 0.09; c.r.userData.head.rotation.x = on ? -0.12 : 0.05; if (c.r.userData.prop) c.r.userData.prop.rotation.y = t * 8; if (on && Math.random() < dt * 14) this.pts.push({ x: c.e.x, y: c.e.y, z: c.e.z + 0.1, vx: rand(-1, 1), vy: rand(0, 1.6), vz: rand(0.2, 1), r: 0.03, t: 0.4, c: '#a9e6ff' }); }
     this.pieces(sim, t, dt); this.water(sim, t, dt);
