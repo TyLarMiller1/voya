@@ -459,7 +459,7 @@ def quad(b, pts, uv_rect, w, flip=False):
 # Phase 8 (the owner's setting year: 2017 from 1.1 on): a smartphone, a slim slab of glass 70 x 146 x 8.5 mm,
 # its touchscreen nearly the whole face (62 x 126 mm), the same phone as SM_Apt_Phone (art/props/build_night_props.py)
 PHONE_W, PHONE_L, PHONE_T = 0.070, 0.146, 0.0085
-PHONE_AT = (0.046, 0.076, 0.017)       # case centre from the wrist: along the phone's left, its up, out of the palm
+PHONE_AT = (0.043, 0.098, 0.0172)     # case centre from the wrist: along the phone's left, its up, out of the palm
 PHONE_SCREEN = (0.0, 0.0, 0.031, 0.063)   # screen centre (right, up) from the case centre, half width, half height
 
 
@@ -786,27 +786,31 @@ def vdir(v):
     return Vector((-v[0], -v[1], v[2])).normalized()
 
 
+CURL_SPLIT = (0.42, 0.36, 0.22)
+
+
 class Hand:
     """One hand's key: wrist position, finger direction, back-of-hand direction, elbow pole (eye frame), finger curls."""
 
-    def __init__(self, pos, f, n, pole=(0.6, -0.4, -1.0), curl=(0.3, 0.35, 0.4, 0.45), thumb=(0.2, 0.1, 0.2), spread=0.0):
+    def __init__(self, pos, f, n, pole=(0.6, -0.4, -1.0), curl=(0.3, 0.35, 0.4, 0.45), thumb=(0.2, 0.1, 0.2), spread=0.0, split=CURL_SPLIT):
+        self.split = tuple(split)      # how a curl is shared over the finger's three joints
         self.pos, self.f, self.n, self.pole = Vector(pos), Vector(f).normalized(), Vector(n).normalized(), Vector(pole).normalized()
         self.curl, self.thumb, self.spread = tuple(curl), tuple(thumb), spread
 
     def mirrored(self):
         m = lambda v: Vector((-v[0], v[1], v[2]))  # noqa: E731
-        return Hand(m(self.pos), m(self.f), m(self.n), m(self.pole), self.curl, self.thumb, self.spread)
+        return Hand(m(self.pos), m(self.f), m(self.n), m(self.pole), self.curl, self.thumb, self.spread, self.split)
 
     def moved(self, dp=(0, 0, 0), f=None, n=None, curl=None, thumb=None, pole=None, spread=None):
         h = Hand(self.pos + Vector(dp), f or self.f, n or self.n, pole or self.pole, curl or self.curl, thumb or self.thumb,
-                 self.spread if spread is None else spread)
+                 self.spread if spread is None else spread, self.split)
         return h
 
 
 def lerp_hand(a, b, u):
     return Hand(a.pos.lerp(b.pos, u), a.f.lerp(b.f, u), a.n.lerp(b.n, u), a.pole.lerp(b.pole, u),
                 tuple(x + (y - x) * u for x, y in zip(a.curl, b.curl)), tuple(x + (y - x) * u for x, y in zip(a.thumb, b.thumb)),
-                a.spread + (b.spread - a.spread) * u)
+                a.spread + (b.spread - a.spread) * u, tuple(x + (y - x) * u for x, y in zip(a.split, b.split)))
 
 
 class Frame:
@@ -948,7 +952,7 @@ def solve_arm(ao, sd, hand):
     ph.matrix = mat(W, fh, nh)
     bpy.context.view_layer.update()
     # fingers: a curl split over the three joints (local X: toward the palm), the spread about Z
-    split = (0.42, 0.36, 0.22)
+    split = hand.split
     sg = CURL_SIGN[0]
     # local frames mirror with X flipped (align_roll on mirrored axes): turns about X match side to
     # side, turns about Z change sign on the right
@@ -1040,8 +1044,8 @@ def calibrate_curl(ao):
 # the takes (eye frame: x right, forward, up; metres from the eye)
 # ---------------------------------------------------------------------------
 
-def H(pos, f, n, pole=(0.7, -0.3, -1.0), curl=(0.3, 0.35, 0.4, 0.45), thumb=(0.2, 0.1, 0.2), spread=0.0):
-    return Hand(pos, f, n, pole, curl, thumb, spread)
+def H(pos, f, n, pole=(0.7, -0.3, -1.0), curl=(0.3, 0.35, 0.4, 0.45), thumb=(0.2, 0.1, 0.2), spread=0.0, split=CURL_SPLIT):
+    return Hand(pos, f, n, pole, curl, thumb, spread, split)
 
 
 if SP.adult:
@@ -1057,9 +1061,13 @@ DOWN_L = DOWN.mirrored()
 # the room carries 1.7's calls and 1.8's shot and the phone reads as held, not presented
 PHONE_READ_AT = (0.060, 0.300, -0.085)   # Phase 8: the slab is bigger than the candybar was, held a forearm's length off
 # the fingers hook round the case's left edge, the thumb lies up its right edge (flex, opposition, tip)
-PHONE_CURL = (0.72, 0.8, 0.88, 0.96)   # Phase 8 (the owner: "the hand with the phone is wonky"): they lay fanned out flat behind it
-PHONE_THUMB = (0.85, 0.95, 0.7)
+# (the owner, again: "fix the hand holding the phone": the fingers came through the glass, the thumb lay across
+# it) the index lies flat behind the case, the other three run behind it and fold over its left edge at the
+# middle joint, the pads on the bezel; the thumb runs up the right edge
+PHONE_CURL = (0.22, 0.9, 0.95, 0.9)
+PHONE_THUMB = (0.04, 0.08, 0.2)
 PHONE_SPREAD = -0.08
+PHONE_SPLIT = (-0.04, 0.46, 0.54)   # the knuckle straight, the bend at the edge
 
 
 def phone_hand(screen_at, tilt=0.0):
@@ -1080,7 +1088,7 @@ def phone_hand(screen_at, tilt=0.0):
     sx, sy = PHONE_SCREEN[0], PHONE_SCREEN[1]
     c = sp - (-left) * sx - up * sy - face * (PHONE_T / 2 + 0.0008)
     w = c - left * PHONE_AT[0] - up * PHONE_AT[1] - face * PHONE_AT[2]
-    return H(tuple(w), tuple(f), tuple(n), pole=(1, -0.2, -1), curl=PHONE_CURL, thumb=PHONE_THUMB, spread=PHONE_SPREAD)
+    return H(tuple(w), tuple(f), tuple(n), pole=(1, -0.2, -1), curl=PHONE_CURL, thumb=PHONE_THUMB, spread=PHONE_SPREAD, split=PHONE_SPLIT)
 
 
 # SM_Apt_HungSuit (art/props/build_hung_suit.py: keep in step), in its hook's frame (x its side, y up,

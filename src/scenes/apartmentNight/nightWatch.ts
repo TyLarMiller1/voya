@@ -55,6 +55,9 @@ const _w = new THREE.Vector3();
 /** Her light is on it: this close to the middle of her view (deg). */
 const WATCHED_DEG = 26;
 
+/** The share of her phone's torch that comes back onto the hand holding it (a bounce off the wall). */
+const TORCH_ON_HAND = 0.05;
+
 export class WatchStage implements WatchHost {
   readonly locks: DoorLocks;
   readonly watch: NightWatch;
@@ -278,6 +281,7 @@ export class WatchStage implements WatchHost {
     l.color.set('#dfe8ff');
     l.distance = 7;
     l.angle = 0.5;
+    l.userData.armsShare = TORCH_ON_HAND;
   }
 
   /** The torch at her shoulder, down her look (after her eye has moved). */
@@ -310,6 +314,7 @@ export class WatchStage implements WatchHost {
       l.intensity = this.lampI;
       l.distance = this.lampD;
       l.angle = this.lampA;
+      l.userData.armsShare = 1;
       this.r.phone(false);
     }
     this.torchOn = false;
