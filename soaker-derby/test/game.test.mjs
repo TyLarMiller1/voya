@@ -44,3 +44,10 @@ test('friends who picked the same colour still race in different ones, first com
   assert.equal(new Set(r.map((q) => q.c)).size, 5); assert.equal(r[0].id, 'p1'); assert.equal(r[0].c, 2);
   const two = roster(peers.slice(0, 2), { seed: 9 }); assert.equal(new Set(two.map((q) => q.c)).size, 5, 'bots too');
 });
+
+test('prizes become news once they can be afforded, and stop once the prize booth has been seen', async () => {
+  const store = await import('../web/js/save.js'), me = store.load(), ids = () => store.newPrizes().map((x) => x.id);
+  assert.deepEqual(ids(), []); assert.equal(store.nextPrize().id, 'party');
+  me.earned = 55; assert.deepEqual(ids(), ['party', 'top']); assert.equal(store.nextPrize().id, 'triple');
+  assert.deepEqual(store.tell(), ['party', 'top']); assert.deepEqual(ids(), []); me.earned = 62; assert.deepEqual(ids(), ['triple']);
+});

@@ -26,7 +26,19 @@ function show(html, name) { screen = name; ui.innerHTML = html; hud.hidden = tru
 function home() {
   mode = 'home'; demo();
   show(`<section class="sheet home"><div class="who"><label for="name"><span class="lab">Your name</span><input type="text" id="name" maxlength="14" autocomplete="off" placeholder="Name on your racer" value="${esc(me.name)}"></label><div><span class="lab">Your colour</span><div class="dots">${COLORS.map((c, i) => `<button data-color="${i}" style="background:${c}" aria-label="Colour ${i + 1}" aria-pressed="${i === me.color}"></button>`).join('')}</div></div></div>
-  <div class="row"><button class="btn grow" data-go="map">Play</button><button class="btn b grow" data-go="friends">Play with friends</button><button class="btn c sm" data-go="shop">Prize booth</button><button class="btn c sm" data-go="snd">${sndLabel()}</button></div></section>`, 'home');
+  <div class="row"><button class="btn grow" data-go="map">Play</button><button class="btn b grow" data-go="friends">Play with friends</button>${prizeButton()}<button class="btn c sm snd" data-go="snd">${sndLabel()}</button></div></section>`, 'home');
+}
+const art = (x) => { const k = GUNS.includes(x) ? 'gun' : 'hat'; return `<i class="pic ${k}"><img src="img/${k}-${x.id}.png" alt=""></i>`; };
+/** The way into the prize booth: shows off what is new, or the next thing to save for. */
+function prizeButton() {
+  const n = store.newPrizes(), t = store.tickets(), nx = store.nextPrize(), can = [...GUNS, ...HATS].filter((x) => !me.own.includes(x.id) && x.cost <= t);
+  const line = n.length > 1 ? `Spend your ${t} tickets` : n.length ? `You can get the ${n[0].name}` : can.length ? `You have ${t} ${t === 1 ? 'ticket' : 'tickets'} to spend` : nx ? `${nx.cost - t} more ${nx.cost - t === 1 ? 'ticket' : 'tickets'} for the ${nx.name}` : 'You own every prize';
+  return `<button class="prizes ${n.length ? 'new' : ''}" data-go="shop">${art(n[n.length - 1] || can[can.length - 1] || nx || HATS[HATS.length - 1])}<span><b>Prize booth</b><small>${esc(line)}</small></span>${n.length ? `<em>${n.length} new</em>` : ''}</button>`;
+}
+/** After a race: the tickets just earned can buy something the player has not been shown. */
+function prizeNews() {
+  const n = store.newPrizes(); if (!n.length) return ''; const w = n.map((x) => `the ${x.name}`), list = w.length > 1 ? `${w.slice(0, -1).join(', ')} or ${w[w.length - 1]}` : w[0];
+  return `<div class="news" role="status"><div class="pics">${n.slice(-3).map(art).join('')}</div><div><h3>New in the prize booth!</h3><p>You have ${store.tickets()} tickets, enough for ${esc(list)}.</p></div><button class="btn b sm" data-go="shop">See prizes</button></div>`;
 }
 const sndLabel = () => (me.sfx ? (me.music ? 'Sound on' : 'Music off') : 'Muted');
 function cycleSound() { if (me.sfx && me.music) me.music = false; else if (me.sfx) me.sfx = false; else me.sfx = me.music = true; snd.vol.music = me.music; snd.vol.sfx = me.sfx; snd.levels(); store.save(); }
@@ -38,13 +50,18 @@ function brief() {
   const l = level(lv), s = me.stars[lv] || [];
   if (match?.L.id !== lv || mode !== 'brief') { mode = 'brief'; startSolo(true); }
   show(`<section class="sheet brief"><div class="row" style="flex-wrap:nowrap;align-items:flex-start">${BACK}<div><h2>${esc(l.name)}</h2><p class="place">${esc(l.place)}</p></div></div><p class="tip">${esc(l.tip)}</p>
-  <ul class="goals">${['Finish in the top three', l.goal.startsWith('Last') ? 'Be the last one standing' : 'Come first', l.extra.text].map((t, i) => `<li><span class="stars">${star(s[i])}</span>${esc(t)}</li>`).join('')}</ul>${gunCards()}
-  <div class="row"><div class="seg" role="group" aria-label="How tough the rivals are">${DIFFS.map((d) => `<button data-diff="${d.id}" aria-pressed="${d.id === me.diff}">${d.name}</button>`).join('')}</div><button class="btn grow" data-go="race">Start</button></div></section>`, 'brief');
+  <ul class="goals">${['Finish in the top three', l.goal.startsWith('Last') ? 'Be the last one standing' : 'Come first', l.extra.text].map((t, i) => `<li><span class="stars">${star(s[i])}</span>${esc(t)}</li>`).join('')}</ul><div class="pickgun"><h3 class="lab">Select your soaker</h3>${gunCards()}</div>
+  <div class="row go"><div><h3 class="lab">Difficulty level</h3><div class="seg" role="group" aria-label="Difficulty level">${DIFFS.map((d) => `<button data-diff="${d.id}" aria-pressed="${d.id === me.diff}">${d.name}</button>`).join('')}</div></div><button class="btn grow" data-go="race">Start</button></div></section>`, 'brief');
+}
+let newIn = [], shopBack = 'home';
+function openShop() {
+  shopBack = ch ? 'lobby' : screen === 'home' ? 'home' : 'map'; if (ch) { if (screen !== 'lobby') lobby(); } else if (mode !== 'home') { mode = 'home'; demo(); }
+  newIn = store.tell(); shop();
 }
 function shop() {
   show(`<section class="full shop"><div class="top"><div>${BACK}<h2>Prize booth</h2>${tix(store.tickets())}</div></div><div class="wrap"><h3>Water guns</h3><div class="goods">${GUNS.map((g) => good(g, `<img src="img/gun-${g.id}.png" alt="">`, `<p>${esc(g.blurb)}</p>${statBars(g)}`, me.gun === g.id)).join('')}</div><h3>Hats</h3><div class="goods">${HATS.map((h) => good(h, h.id === 'none' ? '' : `<img src="img/hat-${h.id}.png" alt="">`, '', me.hat === h.id)).join('')}</div></div></section>`, 'shop');
 }
-const good = (g, art, body, on) => { const own = me.own.includes(g.id), can = store.tickets() >= g.cost; return `<div class="good">${art}<b>${esc(g.name)}</b>${body}<button class="btn sm ${own ? 'c' : 'b'}" data-buy="${g.id}" ${on || (!own && !can) ? 'disabled' : ''}>${on ? 'In use' : own ? 'Use this' : `${g.cost} tickets`}</button></div>`; };
+const good = (g, art, body, on) => { const own = me.own.includes(g.id), can = store.tickets() >= g.cost; return `<div class="good ${newIn.includes(g.id) ? 'new' : ''}">${newIn.includes(g.id) ? '<em>New</em>' : ''}${art}<b>${esc(g.name)}</b>${body}<button class="btn sm ${own ? 'c' : 'b'}" data-buy="${g.id}" ${on || (!own && !can) ? 'disabled' : ''}>${on ? 'In use' : own ? 'Use this' : `${g.cost} tickets`}</button></div>`; };
 
 /* ---------- friends ---------- */
 async function friends() {
@@ -78,8 +95,8 @@ function drawLobby() {
   $('lb').innerHTML = `<div class="two"><div class="panel"><h3>Booth code</h3><div class="code">${code}</div><p>Friends open this page, choose Play with friends and type the code.</p></div>
   <div class="panel"><h3>At the counter</h3><div>${ps.map((p, i) => `<div class="seat"><i style="background:${COLORS[p.c]}"></i><span>${esc(p.n)}${p.id === ch.id ? ' (you)' : ''}</span><small>${[i === 0 ? 'host' : '', p.w ? `${p.w} ${p.w === 1 ? 'win' : 'wins'}` : '', i >= LANES ? 'watching' : ''].filter(Boolean).join(', ')}</small></div>`).join('')}${ps.length < LANES ? `<div class="seat empty"><i></i><span>${pick.bots ? `${LANES - ps.length} ${LANES - ps.length === 1 ? 'bot' : 'bots'} will fill in` : `${LANES - ps.length} empty lanes`}</span></div>` : ''}</div>
   ${host ? `<button class="btn" data-go="start" ${ps.length < 2 && !pick.bots ? 'disabled' : ''}>Start the race</button>` : `<p>${ch.up() ? 'The host starts the race.' : 'Reconnecting…'}</p>`}</div></div>
-  <div class="panel"><h3>Your water gun</h3>${gunCards()}</div>
-  <div class="panel"><h3>${host ? 'Pick a booth' : `Next up: ${esc(l.name)}`}</h3>${host ? `<div class="row"><div class="seg" role="group" aria-label="How tough the bots are">${DIFFS.map((d) => `<button data-diff="${d.id}" aria-pressed="${d.id === pick.diff}">${d.name}</button>`).join('')}</div><div class="seg" role="group" aria-label="Bots">${[1, 0].map((b) => `<button data-bots="${b}" aria-pressed="${!!b === pick.bots}">${b ? 'Bots fill in' : 'Friends only'}</button>`).join('')}</div></div><div class="booths" style="padding-top:6px">${LEVELS.map((q, i) => boothCard(q, i, true, q.id === pick.lv)).join('')}</div>` : `<img src="img/${l.id}.jpg" alt="" style="width:100%;max-width:420px;border-radius:14px"><p>${esc(l.tip)}</p>`}</div>`;
+  <div class="panel"><h3>Select your soaker</h3>${gunCards()}${prizeButton()}</div>
+  <div class="panel"><h3>${host ? 'Pick a booth' : `Next up: ${esc(l.name)}`}</h3>${host ? `<div class="row go"><div><p class="lab">Difficulty level</p><div class="seg" role="group" aria-label="Difficulty level">${DIFFS.map((d) => `<button data-diff="${d.id}" aria-pressed="${d.id === pick.diff}">${d.name}</button>`).join('')}</div></div><div class="seg" role="group" aria-label="Bots">${[1, 0].map((b) => `<button data-bots="${b}" aria-pressed="${!!b === pick.bots}">${b ? 'Bots fill in' : 'Friends only'}</button>`).join('')}</div></div><div class="booths" style="padding-top:6px">${LEVELS.map((q, i) => boothCard(q, i, true, q.id === pick.lv)).join('')}</div>` : `<img src="img/${l.id}.jpg" alt="" style="width:100%;max-width:420px;border-radius:14px"><p>${esc(l.tip)}</p>`}</div>`;
   ui.firstElementChild.scrollTop = y; const gs = document.querySelector('.guns'); if (gs) gs.scrollLeft = gx;
 }
 function hostStart() { const seed = (Math.random() * 1e9) | 0, m = { id: uid(), lv: pick.lv, seed, diff: pick.diff, roster: roster(ch.peers(), { seed, bots: pick.bots }) }; ch.set({ m, r: null, mid: m.id }); begin(m); }
@@ -110,9 +127,9 @@ function resultScreen() {
   const { r, got, pay } = results, i = LEVELS.indexOf(match.L), nx = LEVELS[i + 1], can = nx && store.unlocked(i + 1), st = match.standings();
   show(`<section class="sheet result"><h2>${!match.my ? `${esc(st[0].n)} wins` : r.rank === 1 ? 'You win!' : r.rank <= 3 ? `${ORD[r.rank]} place` : 'Washed out'}</h2>
   <ol class="order">${st.map((q, k) => `<li class="${q.id === match.me ? 'me' : ''}"><b>${ORD[k + 1]}</b><i style="background:${COLORS[q.c]}"></i><span>${esc(q.id === match.me ? 'You' : q.n)}</span>${q.fin ? `${q.fin.toFixed(1)} s` : q.out ? 'Knocked out' : `${Math.round(q.p * 100)}%`}</li>`).join('')}</ol>
-  ${match.my ? `<ul class="goals">${['Top three', match.L.knock ? 'Last one standing' : 'Come first', match.L.extra.text].map((t, k) => `<li class="${got[k] ? 'on' : ''}"><span class="stars">${star(got[k])}</span>${esc(t)}</li>`).join('')}</ul><div class="row" style="justify-content:center">${tix(`+${pay}`)}<b>${Math.round(r.acc * 100)}% accuracy</b></div>` : ''}
+  ${match.my ? `<div class="earned"><ul class="goals">${['Top three', match.L.knock ? 'Last one standing' : 'Come first', match.L.extra.text].map((t, k) => `<li class="${got[k] ? 'on' : ''}"><span class="stars">${star(got[k])}</span>${esc(t)}</li>`).join('')}</ul><div class="row" style="justify-content:center">${tix(`+${pay}`)}<b>${Math.round(r.acc * 100)}% accuracy</b></div></div>${prizeNews()}` : ''}
   <div class="row" style="justify-content:center">${ch ? '<button class="btn" data-go="lobby">Back to the counter</button>' : `${can ? `<button class="btn" data-go="next">Next: ${esc(nx.name)}</button>` : ''}<button class="btn ${can ? 'b' : ''}" data-go="race">Race again</button><button class="btn c" data-go="map">All booths</button>`}</div></section>`, 'result');
-  got.forEach((g, k) => g && setTimeout(() => snd.play('star', { i: k }), 250 + k * 230));
+  got.forEach((g, k) => g && setTimeout(() => snd.play('star', { i: k }), 250 + k * 230)); if (document.querySelector('.news')) setTimeout(() => screen === 'result' && snd.play('buy'), 1100);
 }
 
 /* ---------- HUD ---------- */
@@ -146,15 +163,15 @@ addEventListener('keyup', (e) => keys.delete(e.key.toLowerCase())); addEventList
 function keyAim(dt) { const h = (a, b) => (keys.has(a) || keys.has(b) ? 1 : 0), v = 2.7 * dt; inp.x += (h('arrowright', 'd') - h('arrowleft', 'a')) * v; inp.y += (h('arrowup', 'w') - h('arrowdown', 's')) * v; if (keys.size) lim(); return { x: inp.x, y: inp.y, fire: inp.fire || keys.has(' ') }; }
 
 function go(to) {
-  if (to === 'back') to = { map: 'home', shop: 'home', friends: 'home', brief: 'map', lobby: 'friends', pause: 'resume', result: 'map' }[screen] || 'home';
-  if (to === 'home') { leaveRoom(); home(); } if (to === 'map') { if (mode !== 'home') { mode = 'home'; demo(); } map(); } if (to === 'shop') shop(); if (to === 'friends') friends(); if (to === 'host') enter(newCode()); if (to === 'start') hostStart(); if (to === 'race') { ui.innerHTML = ''; startSolo(); } if (to === 'resume') resume(); if (to === 'next') { lv = LEVELS[LEVELS.indexOf(match.L) + 1].id; brief(); } if (to === 'lobby') lobby();
+  if (to === 'back') to = { map: 'home', shop: shopBack, friends: 'home', brief: 'map', lobby: 'friends', pause: 'resume', result: 'map' }[screen] || 'home';
+  if (to === 'home') { leaveRoom(); home(); } if (to === 'map') { if (mode !== 'home') { mode = 'home'; demo(); } map(); } if (to === 'shop') openShop(); if (to === 'friends') friends(); if (to === 'host') enter(newCode()); if (to === 'start') hostStart(); if (to === 'race') { ui.innerHTML = ''; startSolo(); } if (to === 'resume') resume(); if (to === 'next') { lv = LEVELS[LEVELS.indexOf(match.L) + 1].id; brief(); } if (to === 'lobby') lobby();
   if (to === 'quit') { if (ch) { if (match.my && !match.res) match.my.gone = true; lobby(); } else { lv = match.L.id; mode = 'home'; brief(); } } if (to === 'snd') { cycleSound(); for (const b of ui.querySelectorAll('[data-go=snd]')) b.textContent = sndLabel(); }
 }
 ui.addEventListener('click', (e) => {
   const b = e.target.closest('button'); if (!b || b.disabled) return; snd.unlock(); snd.play('ui'); const d = b.dataset;
   if (d.color) { me.color = +d.color; store.save(); for (const q of ui.querySelectorAll('[data-color]')) q.setAttribute('aria-pressed', q === b); demo(); } if (d.lv) { if (screen === 'lobby') { pick.lv = d.lv; ch.set({ pick: { ...pick } }); drawLobby(); } else { lv = d.lv; brief(); } }
   if (d.gun) { me.gun = d.gun; store.save(); if (screen === 'lobby') drawLobby(); else { const x = ui.querySelector('.guns').scrollLeft; mode = ''; brief(); ui.querySelector('.guns').scrollLeft = x; } } if (d.diff) { if (screen === 'lobby') { pick.diff = d.diff; ch.set({ pick: { ...pick } }); drawLobby(); } else { me.diff = d.diff; store.save(); for (const q of ui.querySelectorAll('[data-diff]')) q.setAttribute('aria-pressed', q === b); } } if (d.bots) { pick.bots = d.bots === '1'; ch.set({ pick: { ...pick } }); drawLobby(); }
-  if (d.buy) { const isGun = GUNS.some((g) => g.id === d.buy), y = ui.firstElementChild.scrollTop; if (!me.own.includes(d.buy)) { if (store.tickets() < store.cost(d.buy)) return; me.own.push(d.buy); snd.play('buy'); } me[isGun ? 'gun' : 'hat'] = d.buy; store.save(); shop(); ui.firstElementChild.scrollTop = y; demo(); } if (d.join) enter(d.join); if (d.go) go(d.go);
+  if (d.buy) { const isGun = GUNS.some((g) => g.id === d.buy), y = ui.firstElementChild.scrollTop; if (!me.own.includes(d.buy)) { if (store.tickets() < store.cost(d.buy)) return; me.own.push(d.buy); snd.play('buy'); } me[isGun ? 'gun' : 'hat'] = d.buy; store.save(); if (ch) ch.set({ h: me.hat }); shop(); ui.firstElementChild.scrollTop = y; demo(); } if (d.join) enter(d.join); if (d.go) go(d.go);
 });
 ui.addEventListener('input', (e) => { if (e.target.id === 'name') { me.name = cleanName(e.target.value) === 'Someone' ? '' : cleanName(e.target.value); store.save(); } });
 
@@ -163,7 +180,7 @@ let last = 0, poll = 0;
 function advance(dt) {
   if (mode === 'home' || mode === 'lobby') { const s = match.sim, w = performance.now() / 1000; match.step(dt, { x: (s.tg?.x || 0) + Math.sin(w * 1.7) * 0.2, y: (s.tg?.y || 1.2) + Math.sin(w * 2.3) * 0.17, fire: match.ph === 'race' && Math.sin(w * 0.8) > -0.75 }); if (match.ph === 'done' && match.sim.t > 0 && (match.idle = (match.idle || 0) + dt) > 3 && mode === 'home') demo(); }
   else if (mode === 'race' && !(paused && !ch) && !(match.ph === 'done')) { const i = paused ? { x: inp.x, y: inp.y, fire: false } : keyAim(dt); match.step(dt, i); const near = match.lanes.some((l) => l.p > 0.8 && !l.out); snd.rush(near ? 1.22 : 1); snd.water(match.sim.firing, match.sim.G.power); }
-  hear(); poll -= dt; if (poll <= 0) { poll = 0.25; if (screen === 'friends') listOpen(); if (ch) { if (screen === 'lobby') { drawLobby(); } if (screen === 'lobby' || screen === 'result') watchHost(); } if (ch && !ch.up()) { downAt += 0.25; if (downAt === 2.5) say('Connection lost. Reconnecting…', 3); } else downAt = 0; }
+  hear(); poll -= dt; if (poll <= 0) { poll = 0.25; if (screen === 'friends') listOpen(); if (ch) { if (screen === 'lobby') { drawLobby(); } if (['lobby', 'result', 'shop'].includes(screen)) watchHost(); } if (ch && !ch.up()) { downAt += 0.25; if (downAt === 2.5) say('Connection lost. Reconnecting…', 3); } else downAt = 0; }
 }
 function frame(now) { requestAnimationFrame(frame); const dt = Math.min(0.1, (now - last) / 1000 || 0.016); last = now; advance(dt); drawHud(dt); view.draw(paused && !ch ? 0 : dt, inp); }
 // a hidden tab gets no frames: a solo race waits, a race with friends keeps running

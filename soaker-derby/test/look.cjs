@@ -3,7 +3,7 @@ const { chromium } = require('playwright'); const [kind = 'desk', ...ids] = proc
 (async () => { const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
   const V = { phone: { width: 390, height: 844 }, desk: { width: 1280, height: 760 }, wide: { width: 844, height: 390 } }[kind];
   const p = await b.newPage({ viewport: V, hasTouch: kind !== 'desk', deviceScaleFactor: 1 }); p.on('console', (m) => ['error', 'warning'].includes(m.type()) && !/GPU stall|ERR_|swiftshader/i.test(m.text()) && console.log(m.type(), m.text().slice(0, 300))); p.on('pageerror', (e) => console.log('PAGEERROR', e.stack.slice(0, 600)));
-  await p.goto(process.env.URL || 'http://localhost:8099/'); await p.waitForFunction(() => window.__derby, null, { timeout: 60000 });
+  await p.goto(process.env.URL || 'http://localhost:8099/'); await p.waitForFunction(() => window.__derby, null, { timeout: 60000 }); if (process.env.TICKETS) await p.evaluate((n) => { __derby.me.earned = n; __derby.go('home'); }, +process.env.TICKETS);
   for (const id of ids) {
     if (id === 'home') { await p.waitForTimeout(2500); await p.screenshot({ path: `shots/${kind}-home.png` }); continue; }
     if (['map', 'shop', 'friends'].includes(id)) { await p.evaluate((i) => __derby.go(i), id); await p.waitForTimeout(1200); await p.screenshot({ path: `shots/${kind}-${id}.png` }); await p.evaluate(() => __derby.go('home')); continue; }

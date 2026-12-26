@@ -47,8 +47,9 @@ npm test                                  # rules, balance limits, multiplayer a
 PORT=8099 npm start                       # in another terminal, then:
 node test/play.cjs solo                   # a full game through the real screens
 node test/play.cjs friends                # a phone against a computer over the relay
+node test/play.cjs booth                  # then the prize booth, a second race, and the host leaving
 node test/look.cjs phone home fair orbit  # screenshots into shots/
 node test/art.cjs                         # redraw the booth posters and prize pictures
 ```
 
-The last four need Playwright. three.js (MIT, `web/vendor/three.LICENSE.txt`) is included.
+The browser ones need Playwright. three.js (MIT, `web/vendor/three.LICENSE.txt`) is included.
