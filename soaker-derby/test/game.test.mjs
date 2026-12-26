@@ -1,5 +1,5 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
-import { LEVELS } from '../web/js/levels.js'; import { GUNS } from '../web/js/data.js'; import { Sim } from '../web/js/sim.js';
+import { LEVELS, CHAPTERS, find, level, arrived } from '../web/js/levels.js'; import { weekOf, daysLeft } from '../web/js/weekly.js'; import { LOOK, RACER } from '../web/js/looks.js'; import { existsSync } from 'node:fs'; import { GUNS } from '../web/js/data.js'; import { Sim } from '../web/js/sim.js';
 import { Match, roster, hostOf, COUNT } from '../web/js/match.js'; import { solo } from '../web/js/net.js'; import { pilot, run } from './pilot.js';
 
 test('every booth can be won with every gun by a decent shot', () => { for (const L of LEVELS) for (const g of GUNS) { const s = run(L.id, g.id, 0.7, 11); assert.ok(s.p >= 1, `${L.id} with ${g.id} stuck at ${s.p.toFixed(2)}`); } });
@@ -11,6 +11,24 @@ test('the same seed gives everyone the same board, however they shoot and at any
 });
 test('no water, no win', () => { const s = new Sim({ lv: 'fair' }); for (let i = 0; i < 3600; i++) s.step(1 / 60, { x: 0, y: 1.2, fire: false }); assert.equal(s.p, 0); });
 test('an umbrella blocks one attack', () => { const s = new Sim({ lv: 'fair' }); s.held = 'shield'; s.use(); assert.equal(s.suffer('soak'), false); assert.equal(s.suffer('soak'), true); });
+
+test('the ladder is whole: every booth once, with its look, racer, pictures and poster', () => {
+  assert.ok(LEVELS.length >= 25); assert.equal(new Set(LEVELS.map((l) => l.id)).size, LEVELS.length); assert.equal(CHAPTERS.flatMap((c) => c.ids).length, LEVELS.length);
+  for (const l of LEVELS) { assert.ok(l.goal && l.tip && l.extra.text && l.kind, l.id); assert.ok(LOOK[l.id] && RACER[l.racer], l.id); for (const f of [`photo/booth-${l.id}.webp`, `photo/sign-${l.id}.webp`, `photo/racer-${l.racer}.webp`, `photo/racer-${l.racer}-mask.webp`, `photo/target-${LOOK[l.id].target || 'fair'}.webp`, `img/${l.id}.jpg`]) assert.ok(existsSync(new URL('../web/' + f, import.meta.url)), f); }
+});
+test('a new travelling booth arrives every week, stays, and is the same for everyone', () => {
+  const t0 = Date.UTC(2026, 11, 26), wk = 7 * 86400000; assert.equal(weekOf(t0), 1); assert.equal(daysLeft(t0), 2); assert.equal(arrived(t0).length, 1); assert.equal(weekOf(Date.UTC(2026, 11, 28)), 2); assert.equal(arrived(t0 + 52 * wk).length, 53); assert.equal(arrived(0).length, 1);
+  assert.deepEqual([1, 2, 24, 25].map((n) => find('w' + n).name), ['Gusty Colour Call', 'Gusty Fire Drill', 'Floating Gull Alley', 'Midnight Colour Call'], 'booths people have raced must never change');
+  for (const bad of ['w0', 'w', 'w12345', 'wx', '__proto__', 'nope', null]) { assert.equal(find(bad), null); assert.equal(level(bad).id, 'fair'); }
+  const names = arrived(t0 + 103 * wk).map((l) => l.name); assert.ok(new Set(names).size > 90, `${new Set(names).size} different names in two years`);
+});
+test('the travelling booths of the next two years can all be won, and good aim wins them', () => {
+  for (const L of arrived(Date.UTC(2028, 11, 20))) { const a = [1, 2].map((i) => run(L.id, 'brass', 0.85, i * 31)), b = run(L.id, 'brass', 0.3, 31); assert.ok(a.every((s) => s.p >= 1), L.id); assert.ok(a[0].t + a[1].t < 2 * Math.max(b.t, 1) || L.rule === 'neon', `${L.id} ${L.name}`); assert.ok((a[0].t + a[1].t) / 2 < L.pace * 1.7, `${L.id} ${L.name} takes ${a[0].t}`); }
+});
+test('saves from the ten-booth game keep what they had opened', async () => {
+  const store = await import('../web/js/save.js'); globalThis.localStorage = { getItem: () => JSON.stringify({ earned: 90, stars: { fair: [1, 1, 0], pond: [1, 0, 0], pier: [1, 0, 0], future: [1, 0, 0] } }), setItem() {} };
+  store.load(); const open = (id) => store.unlocked(LEVELS.findIndex((l) => l.id === id)); for (const id of ['derby', 'fair', 'pond', 'cans', 'pier', 'cake', 'gopher', 'haunt']) assert.ok(open(id), id); assert.ok(!open('mill')); assert.ok(!open('grand')); assert.deepEqual(store.me.stars.future, [1, 0, 0]); Object.assign(store.me, { earned: 0, stars: {}, open: [], told: [] }); delete globalThis.localStorage;
+});
 
 const play = (lv, skill, seed, diff = 'normal') => { const ch = solo({ n: 'Me', c: 0 }), m = new Match(ch, { id: 'a', lv, seed, diff, roster: roster(ch.peers(), { seed }) }), p = pilot(m.sim, { skill, seed }); for (let i = 0; i < 60 * 200 && m.ph !== 'done'; i++) { m.step(1 / 60, m.ph === 'race' ? p(1 / 60) : { x: 0, y: 1, fire: false }); if (m.sim.held) m.power(); m.sim.ev.length = 0; m.ev.length = 0; } return m; };
 test('solo races end with a full ranking', () => { for (const L of LEVELS) { const m = play(L.id, 0.6, 21); assert.equal(m.ph, 'done', L.id); assert.equal(new Set(m.res).size, 5, L.id); assert.ok(m.rank() >= 1); } });

@@ -22,7 +22,7 @@ export class Stride {
     this.vel = (this.vel - o * k) * e; this.p = this.p - d + (d + k) * e;
     // legs answer a change of pace over a few tenths of a second, like weight would
     this.sp += ((prance || this.vel) - this.sp) * (1 - Math.exp(-dt / 0.28));
-    const h = Math.hypot(this.sp, 0.002), a = h - 0.002; this.run = 1 - Math.exp(-a * 32); this.go = 1 - Math.exp(-a * 260);
+    const h = Math.hypot(this.sp, 0.006), a = h - 0.006; this.run = 1 - Math.exp(-a * 32); this.go = 1 - Math.exp(-a * 260);
     this.w += (this.sp / h) * (4.5 + 9 * this.run) * dt; // eases to a stop, and runs backwards when it slides back
     return this;
   }

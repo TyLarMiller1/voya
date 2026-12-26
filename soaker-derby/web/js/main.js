@@ -1,6 +1,7 @@
 // Screens, input and the loop. Game rules live in sim.js and match.js, drawing in view.js.
 import { GUNS, HATS, COLORS, POWERS, PAY, DIFFS, LANES, gun } from './data.js';
-import { LEVELS, level } from './levels.js';
+import { LEVELS, CHAPTERS, level, find, arrived } from './levels.js';
+import { daysLeft } from './weekly.js';
 import { spread, Match, roster, hostOf, card, cleanName } from './match.js';
 import { solo, connect, newCode } from './net.js';
 import { View } from './view.js';
@@ -16,7 +17,7 @@ const BACK = '<button class="back" data-go="back" aria-label="Back"><svg viewBox
 const LOCK = '<svg viewBox="0 0 24 24" width="38"><path d="M6 11V8a6 6 0 0 1 12 0v3" fill="none" stroke="#fff" stroke-width="3"/><rect x="3.500" y="10.500" width="17" height="11.500" rx="3" fill="#fff"/></svg>';
 
 const me = store.load(); snd.vol.music = me.music; snd.vol.sfx = me.sfx;
-let view, match = null, mode = 'home', paused = false, lv = LEVELS[0].id, seedDemo = 3, noteT = 0, screen = 'home', results = null;
+let view, match = null, mode = 'home', paused = false, lv = 'fair', seedDemo = 3, noteT = 0, screen = 'home', results = null;
 const inp = { x: 0, y: 1.2, fire: false }, keys = new Set();
 // online state
 let net, netTried = false, plaza = null, ch = null, code = '', pick = { lv: 'fair', diff: 'normal', bots: true }, lastMid = '', lobbyKey = '', wins = 0, joinedAt = 0, downAt = 0;
@@ -42,10 +43,16 @@ function prizeNews() {
 }
 const sndLabel = () => (me.sfx ? (me.music ? 'Sound on' : 'Music off') : 'Muted');
 function cycleSound() { if (me.sfx && me.music) me.music = false; else if (me.sfx) me.sfx = false; else me.sfx = me.music = true; snd.vol.music = me.music; snd.vol.sfx = me.sfx; snd.levels(); store.save(); }
-/** Every booth in order, the one that never needs unlocking first. */
-const shelf = (f) => LEVELS.map((l, i) => [l, f(l, i)]).sort((a, b) => !!b[0].open - !!a[0].open).map((q) => q[1]).join('');
-const boothCard = (l, i, open, sel) => `<button class="booth" data-lv="${l.id}" ${open ? '' : 'disabled'} ${sel === undefined ? '' : `aria-pressed="${sel}"`}><img src="img/${l.id}.jpg" alt="" loading="lazy">${open ? '' : `<em>${LOCK}Finish top three in ${esc(LEVELS[i - 1].name)}</em>`}<span><b>${esc(l.name)}</b><small>${esc(l.goal)}</small>${stars(l.id)}</span></button>`;
-function map() { show(`<section class="full"><div class="top"><div>${BACK}<h2>Pick a booth</h2>${tix(store.tickets())}</div></div><div class="wrap"><div class="booths">${shelf((l, i) => boothCard(l, i, store.unlocked(i)))}</div></div></section>`, 'map'); }
+const boothCard = (l, i, open, sel) => `<button class="booth ${l.week ? 'trav' : ''}" data-lv="${l.id}" ${open ? '' : 'disabled'} ${sel === undefined ? '' : `aria-pressed="${sel}"`}><i class="shot"><img src="img/${l.look}.jpg" alt="" loading="lazy"></i>${open ? '' : `<em>${LOCK}Finish top three in ${esc(LEVELS[i - 1].name)}</em>`}<span><b>${esc(l.name)}</b><small>${esc(l.goal)}</small>${stars(l.id)}</span></button>`;
+/** All the booths: this week's new arrival, then the ladder chapter by chapter, then the older travelling booths. */
+function shelves(card) {
+  const [now, ...old] = arrived(), d = daysLeft(Date.now()), grid = (a) => `<div class="booths">${a.map((l) => card(l, LEVELS.indexOf(l))).join('')}</div>`;
+  return `<div class="fresh"><div class="tell"><h3>New this week</h3><p>A new travelling booth rolls in every week and stays for good.</p><p><b>Next one in ${d} ${d === 1 ? 'day' : 'days'}</b></p></div>${card(now, -1)}</div>${CHAPTERS.map((c) => `<h3 class="chap">${esc(c.name)}</h3>${grid(c.ids.map(level))}`).join('')}${old.length ? `<h3 class="chap">Travelling booths</h3>${grid(old)}` : ''}`;
+}
+function map() {
+  const done = LEVELS.filter((l) => me.stars[l.id]?.[0]).length;
+  show(`<section class="full"><div class="top"><div>${BACK}<h2>Pick a booth</h2>${tix(store.tickets())}</div></div><div class="wrap"><p class="tally">${done} of ${LEVELS.length} booths beaten, ${store.starCount()} stars</p>${shelves((l, i) => boothCard(l, i, store.unlocked(i)))}</div></section>`, 'map'); ui.firstElementChild.scrollTop = mapY;
+}
 const gunCards = () => `<div class="guns" role="group" aria-label="Your water gun">${GUNS.filter((g) => me.own.includes(g.id)).map((g) => `<button class="gun" data-gun="${g.id}" aria-pressed="${g.id === me.gun}"><b>${g.name}</b>${statBars(g)}</button>`).join('')}</div>`;
 const statBars = (g) => `<div class="st">${['Power', 'Forgiving', 'Control'].map((n, i) => `${n}<i style="--v:${g.stats[i]}"></i>`).join('')}</div>`;
 function brief() {
@@ -55,7 +62,7 @@ function brief() {
   <ul class="goals">${['Finish in the top three', l.goal.startsWith('Last') ? 'Be the last one standing' : 'Come first', l.extra.text].map((t, i) => `<li><span class="stars">${star(s[i])}</span>${esc(t)}</li>`).join('')}</ul><div class="pickgun"><h3 class="lab">Select your soaker</h3>${gunCards()}</div>
   <div class="row go"><div><h3 class="lab">Difficulty level</h3><div class="seg" role="group" aria-label="Difficulty level">${DIFFS.map((d) => `<button data-diff="${d.id}" aria-pressed="${d.id === me.diff}">${d.name}</button>`).join('')}</div></div><button class="btn grow" data-go="race">Start</button></div></section>`, 'brief');
 }
-let newIn = [], shopBack = 'home';
+let newIn = [], shopBack = 'home', mapY = 0;
 function openShop() {
   shopBack = ch ? 'lobby' : screen === 'home' ? 'home' : 'map'; if (ch) { if (screen !== 'lobby') lobby(); } else if (mode !== 'home') { mode = 'home'; demo(); }
   newIn = store.tell(); shop();
@@ -98,13 +105,13 @@ function drawLobby() {
   <div class="panel"><h3>At the counter</h3><div>${ps.map((p, i) => `<div class="seat"><i style="background:${COLORS[p.c]}"></i><span>${esc(p.n)}${p.id === ch.id ? ' (you)' : ''}</span><small>${[i === 0 ? 'host' : '', p.w ? `${p.w} ${p.w === 1 ? 'win' : 'wins'}` : '', i >= LANES ? 'watching' : ''].filter(Boolean).join(', ')}</small></div>`).join('')}${ps.length < LANES ? `<div class="seat empty"><i></i><span>${pick.bots ? `${LANES - ps.length} ${LANES - ps.length === 1 ? 'bot' : 'bots'} will fill in` : `${LANES - ps.length} empty lanes`}</span></div>` : ''}</div>
   ${host ? `<button class="btn" data-go="start" ${ps.length < 2 && !pick.bots ? 'disabled' : ''}>Start the race</button>` : `<p>${ch.up() ? 'The host starts the race.' : 'Reconnecting…'}</p>`}</div></div>
   <div class="panel"><h3>Select your soaker</h3>${gunCards()}${prizeButton()}</div>
-  <div class="panel"><h3>${host ? 'Pick a booth' : `Next up: ${esc(l.name)}`}</h3>${host ? `<div class="row go"><div><p class="lab">Difficulty level</p><div class="seg" role="group" aria-label="Difficulty level">${DIFFS.map((d) => `<button data-diff="${d.id}" aria-pressed="${d.id === pick.diff}">${d.name}</button>`).join('')}</div></div><div class="seg" role="group" aria-label="Bots">${[1, 0].map((b) => `<button data-bots="${b}" aria-pressed="${!!b === pick.bots}">${b ? 'Bots fill in' : 'Friends only'}</button>`).join('')}</div></div><div class="booths" style="padding-top:6px">${LEVELS.map((q, i) => boothCard(q, i, true, q.id === pick.lv)).join('')}</div>` : `<img src="img/${l.id}.jpg" alt="" style="width:100%;max-width:420px;border-radius:14px"><p>${esc(l.tip)}</p>`}</div>`;
+  <div class="panel"><h3>${host ? 'Pick a booth' : `Next up: ${esc(l.name)}`}</h3>${host ? `<div class="row go"><div><p class="lab">Difficulty level</p><div class="seg" role="group" aria-label="Difficulty level">${DIFFS.map((d) => `<button data-diff="${d.id}" aria-pressed="${d.id === pick.diff}">${d.name}</button>`).join('')}</div></div><div class="seg" role="group" aria-label="Bots">${[1, 0].map((b) => `<button data-bots="${b}" aria-pressed="${!!b === pick.bots}">${b ? 'Bots fill in' : 'Friends only'}</button>`).join('')}</div></div>${shelves((q, i) => boothCard(q, i, true, q.id === pick.lv))}` : `<img src="img/${l.look}.jpg" alt="" style="width:100%;max-width:420px;border-radius:14px"><p>${esc(l.tip)}</p>`}</div>`;
   ui.firstElementChild.scrollTop = y; const gs = document.querySelector('.guns'); if (gs) gs.scrollLeft = gx;
 }
 function hostStart() { const seed = (Math.random() * 1e9) | 0, m = { id: uid(), lv: pick.lv, seed, diff: pick.diff, roster: roster(ch.peers(), { seed, bots: pick.bots }) }; ch.set({ m, r: null, mid: m.id }); begin(m); }
 function begin(m, late) { lastMid = m.id; match = new Match(ch, m, { gunId: me.gun }); if (late) match.count = 0; view.load(match, me.gun); enterRace(); }
 /** Follow the host into the next race. */
-function watchHost() { const h = hostPeer(); if (!h || h.id === ch.id) return; const m = h.s.m, r = h.s.r; if (!m || m.id === lastMid || !Array.isArray(m.roster) || !LEVELS.some((l) => l.id === m.lv)) return; if (r && r.id === m.id && r.res) { lastMid = m.id; return; } begin({ id: String(m.id), lv: m.lv, seed: Number(m.seed) | 0, diff: m.diff, roster: m.roster.slice(0, LANES) }, r && r.id === m.id && r.t > 2); }
+function watchHost() { const h = hostPeer(); if (!h || h.id === ch.id) return; const m = h.s.m, r = h.s.r; if (!m || m.id === lastMid || !Array.isArray(m.roster) || !find(m.lv)) return; if (r && r.id === m.id && r.res) { lastMid = m.id; return; } begin({ id: String(m.id), lv: m.lv, seed: Number(m.seed) | 0, diff: m.diff, roster: m.roster.slice(0, LANES) }, r && r.id === m.id && r.t > 2); }
 
 /* ---------- races ---------- */
 const cardOf = () => ({ n: me.name || 'You', c: me.color, h: me.hat });
@@ -120,13 +127,13 @@ function finish() {
   const r = match.report(), l = match.L; snd.water(false); inp.fire = false; let got = [], pay = 0, news = 0;
   if (match.my) {
     got = [r.rank <= 3, r.rank === 1, !!l.extra.ok(r)]; const old = me.stars[l.id] || [0, 0, 0]; news = got.filter((g, i) => g && !old[i]).length;
-    pay = Math.round(PAY[r.rank - 1] * (ch ? 1.5 : DIFFS.find((d) => d.id === match.m.diff).pay) * (1 + (l.tier ?? LEVELS.indexOf(l)) * 0.12)) + Math.min(6, r.pops) + news * 10;
+    pay = Math.round(PAY[r.rank - 1] * (ch ? 1.5 : DIFFS.find((d) => d.id === match.m.diff).pay) * (1 + (l.week ? 14 : LEVELS.indexOf(l)) * 0.06)) + Math.min(6, r.pops) + news * 10;
     me.earned += pay; me.stars[l.id] = old.map((o, i) => (o || got[i] ? 1 : 0)); store.save(); if (ch && r.rank === 1) { wins++; ch.set({ w: wins }); }
   }
   results = { r, got, pay, news, at: performance.now() }; snd.play(match.my && r.rank <= 3 ? 'win' : 'lose'); if (match.my && r.rank === 1) view.cheer(200); const id = match.m.id; setTimeout(() => { if (results && match.m.id === id) resultScreen(); }, 1500);
 }
 function resultScreen() {
-  const { r, got, pay } = results, i = LEVELS.indexOf(match.L), nx = LEVELS[i + 1], can = nx && store.unlocked(i + 1), st = match.standings();
+  const { r, got, pay } = results, i = LEVELS.indexOf(match.L), nx = i < 0 ? null : LEVELS[i + 1], can = nx && store.unlocked(i + 1), st = match.standings();
   show(`<section class="sheet result"><h2>${!match.my ? `${esc(st[0].n)} wins` : r.rank === 1 ? 'You win!' : r.rank <= 3 ? `${ORD[r.rank]} place` : 'Washed out'}</h2>
   <ol class="order">${st.map((q, k) => `<li class="${q.id === match.me ? 'me' : ''}"><b>${ORD[k + 1]}</b><i style="background:${COLORS[q.c]}"></i><span>${esc(q.id === match.me ? 'You' : q.n)}</span>${q.fin ? `${q.fin.toFixed(1)} s` : q.out ? 'Knocked out' : `${Math.round(q.p * 100)}%`}</li>`).join('')}</ol>
   ${match.my ? `<div class="earned"><ul class="goals">${['Top three', match.L.knock ? 'Last one standing' : 'Come first', match.L.extra.text].map((t, k) => `<li class="${got[k] ? 'on' : ''}"><span class="stars">${star(got[k])}</span>${esc(t)}</li>`).join('')}</ul><div class="row" style="justify-content:center">${tix(`+${pay}`)}<b>${Math.round(r.acc * 100)}% accuracy</b></div></div>${prizeNews()}` : ''}
@@ -143,11 +150,11 @@ function drawHud(dt) {
   const s = match.sim, rk = match.my ? match.rank() : 0, k = `${rk}|${match.t.toFixed(1)}`; if (k !== lastHud) { lastHud = k; $('rank').textContent = rk ? ORD[rk] : 'Live'; $('clock').textContent = `${match.t.toFixed(1)} s`; $('place').classList.toggle('lead', rk === 1); }
   $('tank').style.transform = `scaleX(${s.G.pump ? s.pump : s.tank})`; $('tank').parentElement.classList.toggle('dry', s.dry); $('heat').style.transform = `scaleX(${s.heat})`;
   if (s.held !== heldShown) { heldShown = s.held; const p = $('prize'), g = $('picon').getContext('2d'); p.disabled = !s.held; g.clearRect(0, 0, 120, 120); if (s.held) icon(g, s.held, 120); $('pname').textContent = s.held ? POWERS[s.held].name : 'Pop a balloon'; p.style.background = s.held ? POWERS[s.held].color : ''; }
-  const f = s.fx_, L = $('lens'), c = f.soak > 0 ? 'soak' : f.freeze > 0 ? 'freeze' : f.boo > 0.3 && match.L.id !== 'pond' ? 'boo' : ''; if (L.className !== c) { L.className = c; L.innerHTML = c === 'soak' ? Array.from({ length: 16 }, () => { const z = 30 + Math.random() * 90; return `<i style="left:${Math.random() * 100}%;top:${Math.random() * 85 - 8}%;width:${z}px;height:${z * 1.15}px;animation-delay:${Math.random() * 0.7}s"></i>`; }).join('') : ''; }
+  const f = s.fx_, L = $('lens'), c = f.soak > 0 ? 'soak' : f.freeze > 0 ? 'freeze' : f.boo > 0.3 && !match.L.need ? 'boo' : ''; if (L.className !== c) { L.className = c; L.innerHTML = c === 'soak' ? Array.from({ length: 16 }, () => { const z = 30 + Math.random() * 90; return `<i style="left:${Math.random() * 100}%;top:${Math.random() * 85 - 8}%;width:${z}px;height:${z * 1.15}px;animation-delay:${Math.random() * 0.7}s"></i>`; }).join('') : ''; }
 }
 function hear() {
   const quiet = mode !== 'race';
-  for (const e of match.sim.ev) { view.fx(e); if (quiet) continue; e.heat = match.sim.heat; snd.play(e.k, e); if (e.k === 'pop') say(`${POWERS[e.kind].name}: ${POWERS[e.kind].blurb}`); if (e.k === 'goose') say('Not the goose!'); if (e.k === 'boo') say('You woke a ghost!'); if (e.k === 'laugh') say('Wrong mirror!'); if (e.k === 'dry') say('Out of water. Let go to refill.', 1.8); }
+  for (const e of match.sim.ev) { view.fx(e); if (quiet) continue; e.heat = match.sim.heat; snd.play(e.k, e); if (e.say) say(e.say); if (e.k === 'pop') say(`${POWERS[e.kind].name}: ${POWERS[e.kind].blurb}`); if (e.k === 'goose' && !e.say) say('Not the goose!'); if (e.k === 'boo') say('You woke a ghost!'); if (e.k === 'laugh') say('Wrong mirror!'); if (e.k === 'dry') say('Out of water. Let go to refill.', 1.8); }
   match.sim.ev.length = 0;
   for (const e of match.ev) { view.fx(e); if (quiet) { continue; }
     if (e.k === 'count') { slam(e.n); snd.play('count'); } if (e.k === 'go') { slam('Go!'); snd.play('go'); } if (e.k === 'sent') { const v = match.lanes.find((l) => l.id === e.to); say(e.kind === 'freeze' ? 'You froze everyone!' : v ? `You soaked ${v.n}!` : 'Splash!'); snd.play('sent'); } if (e.k === 'ouch') say(e.kind === 'soak' ? `${e.from} soaked you!` : `${e.from} froze you!`); if (e.k === 'saved') say(`Umbrella! ${e.from} missed you.`); if (e.k === 'out') { snd.play('gong'); if (e.me) slam('Out!'); say(e.me ? 'Last at the gong.' : `${e.n} is out!`, 2.4); } if (e.k === 'home') slam(match.rank() === 1 ? 'Winner!' : 'Home!'); if (e.k === 'done') finish(); }
@@ -170,7 +177,7 @@ function go(to) {
   if (to === 'quit') { if (ch) { if (match.my && !match.res) match.my.gone = true; lobby(); } else { lv = match.L.id; mode = 'home'; brief(); } } if (to === 'snd') { cycleSound(); for (const b of ui.querySelectorAll('[data-go=snd]')) b.textContent = sndLabel(); }
 }
 ui.addEventListener('click', (e) => {
-  const b = e.target.closest('button'); if (!b || b.disabled) return; snd.unlock(); snd.play('ui'); const d = b.dataset;
+  const b = e.target.closest('button'); if (!b || b.disabled) return; snd.unlock(); snd.play('ui'); const d = b.dataset; if (screen === 'map') mapY = ui.firstElementChild.scrollTop;
   if (d.color) { me.color = +d.color; store.save(); for (const q of ui.querySelectorAll('[data-color]')) q.setAttribute('aria-pressed', q === b); demo(); } if (d.lv) { if (screen === 'lobby') { pick.lv = d.lv; ch.set({ pick: { ...pick } }); drawLobby(); } else { lv = d.lv; brief(); } }
   if (d.gun) { me.gun = d.gun; store.save(); if (screen === 'lobby') drawLobby(); else { const x = ui.querySelector('.guns').scrollLeft; mode = ''; brief(); ui.querySelector('.guns').scrollLeft = x; } } if (d.diff) { if (screen === 'lobby') { pick.diff = d.diff; ch.set({ pick: { ...pick } }); drawLobby(); } else { me.diff = d.diff; store.save(); for (const q of ui.querySelectorAll('[data-diff]')) q.setAttribute('aria-pressed', q === b); } } if (d.bots) { pick.bots = d.bots === '1'; ch.set({ pick: { ...pick } }); drawLobby(); }
   if (d.buy) { const isGun = GUNS.some((g) => g.id === d.buy), y = ui.firstElementChild.scrollTop; if (!me.own.includes(d.buy)) { if (store.tickets() < store.cost(d.buy)) return; me.own.push(d.buy); snd.play('buy'); } me[isGun ? 'gun' : 'hat'] = d.buy; store.save(); if (ch) ch.set({ h: me.hat }); shop(); ui.firstElementChild.scrollTop = y; demo(); } if (d.join) enter(d.join); if (d.go) go(d.go);

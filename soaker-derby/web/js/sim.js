@@ -11,8 +11,9 @@ export class Sim {
   constructor({ lv, seed = 1, gunId = 'brass' }) {
     this.L = level(lv); this.G = gun(gunId);
     this.rnd = rng(seed); this.fx = rng(seed ^ 0x55aa); // fx never touches the board, so every board stays in step
-    this.k0 = this.rnd() * 6.28;
-    this.t = 0; this.tt = 0; this.acc = 0; this.rate = 1; this.p = 0; this.push = 0; this.speed = 0;
+    this.r2 = rng(seed ^ 0x7711); // chance that hangs on this player's own shots
+    this.k0 = this.rnd() * 6.28; this.hustle = 1; this.rollX = this.rollY = 0;
+    this.t = 0; this.tt = 0; this.acc = 0; this.rate = 1; this.p = 0; this.push = 0; this.flow = 0; this.speed = 0;
     this.heat = 0; this.tank = 1; this.dry = false; this.pump = 0; this.burst = 0; this.shot = 0;
     this.kick = { x: 0, y: 0 }; this.aim = { x: 0, y: 1.2 }; this.firing = false;
     this.drops = []; this.ents = []; this.ev = []; this.v = {}; this.nid = 1; this.trig = 0; this.dropId = 0;
@@ -27,8 +28,8 @@ export class Sim {
   get accuracy() { return this.stat.all ? this.stat.hit / this.stat.all : 0; }
   get big() { return this.fx_.big > 0 ? 1.6 : 1; }
   /** Where the barrel really points: the player's aim plus the hose's kick. */
-  get aimX() { return this.aim.x + this.kick.x; }
-  get aimY() { return this.aim.y + this.kick.y; }
+  get aimX() { return this.aim.x + this.kick.x + this.rollX; }
+  get aimY() { return this.aim.y + this.kick.y + this.rollY; }
 
   /** inp: { x, y, fire }. Fixed 60 Hz steps inside, so the frame rate never changes the game. */
   step(dt, inp) {
@@ -39,7 +40,7 @@ export class Sim {
   tick(dt, inp) {
     const f = this.fx_, G = this.G;
     this.t += dt; for (const k in f) f[k] = Math.max(0, f[k] - dt);
-    this.chill = Math.max(0, this.chill - dt * 0.35); this.rate = 1 - 0.55 * this.chill; this.tt += dt * this.rate;
+    this.chill = Math.max(0, this.chill - dt * 0.35); this.rate = (1 - 0.55 * this.chill) * this.hustle; this.tt += dt * this.rate;
     const k = 1 - Math.exp(-dt * 26);
     this.aim.x += (inp.x - this.aim.x) * k; this.aim.y += (inp.y - this.aim.y) * k;
     this.L.tick(this, dt, this.tt);
@@ -52,7 +53,8 @@ export class Sim {
     const slow = (f.freeze > 0 ? 0.3 : 1) * (f.boo > 0 ? 0.15 : 1) * this.drag;
     if (this.L.leak && this.t - this.lastHit > 0.5 && this.t > 3) this.p = Math.max(0, this.p - this.L.leak * dt);
     if (f.turbo > 0) this.push += 0.04 * dt;
-    const go = this.push * (1 - Math.exp(-dt / 0.28)); this.push -= go; if (this.push < 0 && this.p <= 0) this.push = 0;
+    this.flow += (this.push / 0.3 - this.flow) * (1 - Math.exp(-dt / 0.075)); // two easings in a row, so even a stack of cans at once is a surge and not a jolt
+    let go = this.flow * dt; if (Math.abs(go) > Math.abs(this.push)) go = this.push; this.push -= go; if (this.push < 0 && this.p <= 0) this.push = 0;
     const was = this.p; this.p = Math.max(0, Math.min(1, this.p + go * (go > 0 ? slow : 1)));
     this.speed += ((this.p - was) / dt - this.speed) * 0.12;
     this.stat.maxHeat = Math.max(this.stat.maxHeat, this.heat);
@@ -143,7 +145,7 @@ export class Sim {
     else { this.miss(d); this.ev.push({ k: 'splat', x, y, z }); }
     return true;
   }
-  reach(e) { return e.r * (e.block || e.type === 'balloon' || e.type === 'ghost' || e.kind === 'goose' ? 1 : this.big); }
+  reach(e) { return e.r * (e.block ? 1 : this.L.size || 1) * (e.block || e.type === 'balloon' || e.type === 'ghost' || e.kind === 'goose' ? 1 : this.big); }
   miss(d) { this.stat.all += d.pw; this.heat = Math.max(0, this.heat - d.pw * 0.012); }
 
   /** Water of strength pw reaches e, dd from its centre. False if it did you no good. */
@@ -151,6 +153,10 @@ export class Sim {
     const R = this.reach(e), q = dd / R, a = q < 0.4 ? 1 : q < 0.72 ? 0.68 : 0.38, ev = (k, o) => this.ev.push({ k, x, y, z: e.z, ...o });
     const good = (acc) => { this.stat.hit += pw; this.stat.all += pw; this.lastHit = this.t; this.heat = Math.min(1, this.heat + pw * 0.0085 * acc * acc); if (this.G.chill) this.chill = Math.min(1, this.chill + this.G.chill); };
     const run = (acc) => { this.push += (pw * acc * (1 + 0.5 * this.heat)) / (36 * this.L.len); };
+    if (e.type === this.L.piece) {
+      const need = this.L.need, step = (n) => { this.push += (n * (n > 0 ? 1 + 0.25 * this.heat : 1)) / need; };
+      return this.L.wet(this, e, pw, a, { good, run, step, ev });
+    }
     switch (e.type) {
       case 'target': good(a); run(a); e.hit = this.t; ev('hit', { a }); return true;
       case 'mirror':

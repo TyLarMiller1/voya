@@ -16,8 +16,9 @@ const kit = {}; // small painted textures every race shares
 export class PhotoBooth {
   constructor(v, m, gunId) {
     this.v = v; this.m = m; this.gunId = gunId; this.on = false; this.streaks = []; this.show = 0; this.kit = kit;
-    this.id = m.L.id; this.L = LOOK[this.id]; this.R = RACER[m.L.racer]; const hats = Object.keys(HAT).map((h) => 'hat-' + h); // all of them: rivals are drawn at the start of a race, too late to fetch
-    this.need = ['booth-' + this.id, 'sign-' + (m.title ? 'home' : this.id), 'target-' + (this.L.target || 'fair'), 'gun-' + gunId, 'racer-' + m.L.racer, 'racer-' + m.L.racer + '-mask', 'p-balloon', ...hats, ...(NEEDS[this.id] || []).map((n) => 'p-' + n)];
+    this.id = m.L.look; this.rule = m.L.rule; this.L = LOOK[this.id]; this.sign = 'sign-' + (m.title || m.L.week ? 'home' : this.id); // a travelling booth borrows its place and its rule
+     this.R = RACER[m.L.racer]; const hats = Object.keys(HAT).map((h) => 'hat-' + h); // all of them: rivals are drawn at the start of a race, too late to fetch
+    this.need = ['booth-' + this.id, this.sign, 'target-' + (this.L.target || 'fair'), 'gun-' + gunId, 'racer-' + m.L.racer, 'racer-' + m.L.racer + '-mask', 'p-balloon', ...hats, ...[...(NEEDS[this.rule] || []), ...(m.L.sock ? ['sock'] : [])].map((n) => 'p-' + n)];
   }
   /** Build at once if the pictures are here; otherwise as soon as they are, and try again if the connection dropped them. */
   start() {
@@ -50,7 +51,7 @@ export class PhotoBooth {
     }
     const strip = (y0, y1, p0, p1, ro) => { const w = l.W + 1.2, m = plane(w, y0 - y1, flat({ map: photo(pic) }), 0, (y0 + y1) / 2, Z, ro), q = m.geometry.attributes.uv, span = w / K0 / 1344; for (let i = 0; i < 4; i++) q.setXY(i, 0.5 + (q.getX(i) - 0.5) * span, 1 - (i < 2 ? p0 : p1) / 756); };
     strip(l.steel, l.lip, 392.5, 583, -20); strip(l.lip, l.bot - 0.6, 583, 755, -19);
-    plane(l.signW, l.signH, flat({ map: photo('sign-' + (this.m.title ? 'home' : this.id)) }), 0, l.signY, Z, -18);
+    plane(l.signW, l.signH, flat({ map: photo(this.sign) }), 0, l.signY, Z, -18);
     // bulbs: the sign's own, plus the strings under the awning where the screen shows them
     const glow = (kit.glow ??= spot([[0, '#fffbe8'], [0.12, '#ffe9b0cc'], [0.35, '#ffb84a44'], [1, '#ff9a2000']])), ks = l.signW / 810, B = [], at = (px, py) => B.push([(px - 405) * ks, l.signY + (64.5 - py) * ks, 30 * ks]);
     for (let i = 0; i < 32; i++) at(28 + i * 24.45, 9.6); for (const y of [33, 53, 73, 94]) at(804, y); for (let i = 31; i >= 0; i--) at(28 + i * 24.45, 115.4); for (const y of [95, 73, 53, 33]) at(6.5, y); this.nSign = B.length;
@@ -59,17 +60,17 @@ export class PhotoBooth {
     // bullseyes and their lamps
     const lampT = (kit.lampT ??= tex(canvas(96, 96, (g) => { const G = g.createRadialGradient(40, 36, 3, 48, 48, 36); G.addColorStop(0, '#ffffff'); G.addColorStop(0.3, '#c9b48e'); G.addColorStop(1, '#4a3b2a'); g.fillStyle = '#17120f'; g.beginPath(); g.arc(48, 48, 44, 0, 7); g.fill(); g.strokeStyle = '#8c8478'; g.lineWidth = 5; g.beginPath(); g.arc(48, 48, 40, 0, 7); g.stroke(); g.fillStyle = G; g.beginPath(); g.arc(48, 48, 33, 0, 7); g.fill(); })));
     kit.lampGlow ??= spot([[0, '#fff'], [0.2, '#ffe7a8ee'], [0.42, '#ffb03a77'], [1, '#ff8a0000']]); kit.fireGlow ??= spot([[0, '#ff9a3acc'], [0.4, '#ff5a1055'], [1, '#ff300000']]); kit.puff ??= spot([[0, '#fffc'], [0.4, '#fff5'], [1, '#fff0']]); kit.pool ??= spot([[0, '#ffdf9add'], [0.55, '#ffc45a66'], [1, '#ffa02000']]); kit.shade ??= spot([[0, '#000c'], [0.6, '#0008'], [1, '#0000']]);
-    const lamps = (this.lamps = this.id === 'derby'); this.face = photo('target-' + (L.target || 'fair')); this.boards = []; const up = this.id === 'pond' ? 9 : 0, n = Math.ceil((l.W / 2 + 0.6) / 1.5); for (let i = -n; i <= n; i++) {
+    const lamps = (this.lamps = this.rule === 'derby'); this.face = photo('target-' + (L.target || 'fair')); this.boards = []; const up = this.rule === 'pond' ? 9 : 0, n = Math.ceil((l.W / 2 + 0.6) / 1.5); for (let i = -n; i <= n; i++) {
       const x = i * 1.5, mine = Math.abs(i) < 2; if (mine && !lamps) continue; plane(1.22, 1.22, flat({ map: kit.shade, opacity: 0.55 }), x + 0.03, l.ty - 0.05, Z, -12 + up); const pool = plane(1.9, 1.7, flat({ map: kit.pool, blending: T.AdditiveBlending, opacity: 0 }), x, l.ty + 0.1, Z, -11 + up), face = plane(1.02, 1.02, flat({ map: this.face }), x, l.ty, Z, -10 + up), lamp = mine ? plane(0.23, 0.23, flat({ map: lampT }), x, l.ty + 0.68, Z, -9) : null, halo = mine ? plane(0.95, 0.95, flat({ map: kit.lampGlow, blending: T.AdditiveBlending, opacity: 0 }), x, l.ty + 0.68, Z, -8) : null;
       this.boards.push({ i, x, mine, pool, face, lamp, halo, k: 0, hit: -9 });
     }
     // the rest of the counter plays the boards on either side
     const free = this.boards.filter((b) => !b.mine).sort((a, b) => Math.abs(a.x) - Math.abs(b.x)); kit.jet ??= tex(canvas(64, 256, (g, w, h) => { const r = (a, b) => a + Math.random() * (b - a); for (let i = 0; i < 420; i++) { const x = 32 + (Math.random() + Math.random() + Math.random() - 1.5) * 17, L = r(24, 110), y0 = r(0, h), al = r(0.12, 0.5), wd = r(0.7, 2.6); for (const y of [y0, y0 - h]) { const G = g.createLinearGradient(0, y, 0, y + L); G.addColorStop(0, '#fff0'); G.addColorStop(0.5, `rgba(255,255,255,${al})`); G.addColorStop(1, '#fff0'); g.fillStyle = G; g.fillRect(x, y, wd, L); } } })); kit.jet.wrapT = T.RepeatWrapping;
-    this.others = this.m.lanes.filter((q) => q.id !== this.m.me).slice(0, free.length).map((q, i) => { const b = free[i], x0 = b.x * 1.22, y0 = l.bot - 0.3, dx = b.x - x0, dy = l.ty - y0, t = kit.jet.clone(); t.userData.own = 1; const j = plane(0.2, Math.hypot(dx, dy), flat({ map: t, opacity: 0.9 }), (b.x + x0) / 2, (l.ty + y0) / 2, Z, this.id === 'pond' ? 1 : -4); j.rotation.z = -Math.atan2(dx, dy); return { l: q, b, j, t }; });
+    this.others = this.m.lanes.filter((q) => q.id !== this.m.me).slice(0, free.length).map((q, i) => { const b = free[i], x0 = b.x * 1.22, y0 = l.bot - 0.3, dx = b.x - x0, dy = l.ty - y0, t = kit.jet.clone(); t.userData.own = 1; const j = plane(0.2, Math.hypot(dx, dy), flat({ map: t, opacity: 0.9 }), (b.x + x0) / 2, (l.ty + y0) / 2, Z, this.rule === 'pond' ? 1 : -4); j.rotation.z = -Math.atan2(dx, dy); return { l: q, b, j, t }; });
     this.runners(l, Z, plane); this.gun(l, plane); this.pieces = new Pieces(this);
     if (L.glow) this.glow = plane(l.W + 1.4, 2 * v.tall + 1.4, flat({ map: (kit.rise ??= tex(canvas(16, 256, (g) => { const G = g.createLinearGradient(0, 0, 0, 256); G.addColorStop(0, '#ffffff22'); G.addColorStop(1, '#ffffff'); g.fillStyle = G; g.fillRect(0, 0, 16, 256); }))), blending: T.AdditiveBlending, color: L.glow }), 0, v.yc, Z, -2.95);
     if (L.storm) { this.bolt = 4; this.flash = plane(l.W + 1.4, l.top - l.steel + 0.6, flat({ color: '#b9cdf0', blending: T.AdditiveBlending, opacity: 0 }), 0, (l.top + 0.6 + l.steel) / 2, Z, -16.9); }
-    if (this.id === 'haunt' || this.id === 'grand') { this.night = plane(l.W + 1.4, 2 * v.tall + 1.4, nightMat(), 0, v.yc, Z, 15); this.night.material.uniforms.uTop.value = l.steel; }
+    if (this.m.sithis.m.dark || this.rule === 'grand') { this.night = plane(l.W + 1.4, 2 * v.tall + 1.4, nightMat(), 0, v.yc, Z, 15); this.night.material.uniforms.uTop.value = l.steel; }
     this.dark = this.m.sim.dark ? 1 : 0;
     const vg = plane(l.W + 1.4, 2 * v.tall + 1.4, flat({ map: (kit.vig ??= tex(canvas(256, 256, (g) => { const G = g.createRadialGradient(128, 128, 70, 128, 128, 182); G.addColorStop(0, '#0a040000'); G.addColorStop(1, '#0a0400a8'); g.fillStyle = G; g.fillRect(0, 0, 256, 256); }))) }), 0, v.yc, Z, 1); vg.renderOrder = -3;
     this.veil = plane(l.W + 2, 2 * v.tall + 2, flat({ color: '#120a08' }), 0, v.yc, Z + 0.01, 60); this.veil.material.depthTest = false;
@@ -98,6 +99,7 @@ export class PhotoBooth {
     const puff = (n, sp, c, sz = 1) => { v.M(e.x, e.y, e.z ?? D, V); for (let i = 0; i < n && v.pts.length < 250; i++) { const a = rand(0, 6.28), q = rand(0.3, 1) * sp; v.pts.push({ x: V.x, y: V.y, z: V.z, vx: Math.cos(a) * q, vy: Math.sin(a) * q + sp * 0.3, vz: 0, r: rand(0.5, 1) * 0.02 * sz, t: rand(0.35, 0.8), c }); } };
     if (e.k === 'hit') { spray(e.a > 0.9 ? 5 : 3, 2.3); const b = this.lamps && this.boards?.find((q) => q.mine && Math.abs(q.x - e.x) < 0.7); if (b) b.hit = this.v.time; } else if (e.k === 'splat' || e.k === 'tick') spray(3, 1.8); else if (e.k === 'burst') spray(40, 3.6, 1.6);
     else if (e.k === 'steam') puff(1, 1, '#d9d4cf', 4); else if (e.k === 'out') puff(20, 1.4, '#cfc9c4', 4); else if (e.k === 'eaten') puff(1, 0.5, '#ffd0a0'); else if (e.k === 'duck') { spray(10, 2.4, 1.3); if (e.gold) puff(18, 2.2, '#ffd23e', 1.4); } else if (e.k === 'pop') { spray(26, 3, 1.3); v.cheer(24, V.x, V.y, V.z + 0.3); }
+    else if (e.k === 'can') { spray(14, 2.8, 1.3); puff(6, 1.6, '#e8e2d6', 2); } else if (e.k === 'puff') { spray(16, 2.6, 1.3); puff(10, 2, '#ffffff', 2); } else if (e.k === 'crack') { spray(26, 3, 1.5); puff(24, 2.6, '#c9efff', 2.6); } else if (e.k === 'cheer') v.cheer(60); else if (e.k === 'roar' || e.k === 'lost' || e.k === 'buzz') { v.shake = 0.4; if (e.k === 'lost') puff(22, 2.2, '#b6ff8a', 2); }
     else if (e.k === 'boo' || e.k === 'laugh' || e.k === 'goose') { puff(16, 2, '#e6defa', 1.6); v.shake = 0.35; } else if (e.k === 'attacked') v.shake = 0.6; else if (e.k === 'home') v.cheer(200);
   }
 
@@ -127,9 +129,9 @@ export class PhotoBooth {
     const ch = Math.floor(t * (m.ph === 'done' ? 12 : 5)); if (ch !== this.chase) { this.chase = ch; for (let i = 0; i < this.bulbs.count; i++) this.bulbs.setColorAt(i, COL.setScalar(i >= this.nSign ? 0.5 : (i + ch) % 3 ? 0.85 : 0.08)); this.bulbs.instanceColor.needsUpdate = true; }
     this.pieces.draw(sim, t, dt); this.mood(t, dt); this.water(sim, t, dt);
     // aim, gun, camera
-    const a = v.M(sim.aimX, sim.aimY, D, V2); v.ret.position.set(a.x, a.y, a.z + 0.4); v.ret.visible = racing && !!m.my && !m.my.fin && !m.my.out; v.ret.scale.setScalar((1 + (sim.firing ? Math.sin(t * 40) * 0.03 : 0.1)) * clamp(v.tall / 4.6, 1, 1.25));
+    const a = v.M(sim.aimX, sim.aimY, D, V2); v.ret.position.set(a.x, a.y, a.z + 0.4); v.ret.visible = racing && !!m.my && !m.my.fin && !m.my.out; v.ret.children[1].material.color.set(sim.v.call?.c || '#fff'); v.ret.scale.setScalar((1 + (sim.firing ? Math.sin(t * 40) * 0.03 : 0.1)) * clamp(v.tall / 4.6, 1, 1.25));
     const kick = sim.firing ? Math.sin(t * 61) * 0.006 : 0, u = this.arms.material.userData.u, want = clamp(Math.atan2(a.x, 5.2) * 0.95, -0.4, 0.4); u.uTurn.value += (want + kick - u.uTurn.value) * Math.min(1, dt * 18); u.uTip.value += ((sim.aim.y - 1.45) * 7 + (sim.pump || 0) * 14 - u.uTip.value) * Math.min(1, dt * 12); this.puff.material.opacity = sim.firing ? 0.55 + Math.sin(t * 47) * 0.12 : 0;
-    v.shake = Math.max(0, v.shake - dt); const sh = v.calm ? 0 : v.shake * 0.12; v.cam.position.set(Math.sin(t * 53) * sh + (v.calm ? 0 : clamp(sim.aim.x, -2, 2) * 0.05), v.yc + Math.cos(t * 47) * sh, v.zt + v.dist); v.cam.lookAt(0, v.yc, v.zt); v.r.render(v.s, v.cam);
+    v.shake = Math.max(0, v.shake - dt); const sh = v.calm ? 0 : v.shake * 0.12; v.cam.position.set(Math.sin(t * 53) * sh + (v.calm ? 0 : clamp(sim.aim.x, -2, 2) * 0.05), v.yc + Math.cos(t * 47) * sh, v.zt + v.dist); v.cam.lookAt(0, v.yc, v.zt); if (sim.rollX && !v.calm) v.cam.rotateZ(sim.rollX * 0.05); v.r.render(v.s, v.cam);
   }
 
   /** Light that moves: lava, lightning, and the dark. */

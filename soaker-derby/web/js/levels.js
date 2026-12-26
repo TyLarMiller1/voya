@@ -1,13 +1,19 @@
-// The eleven booths. Each is the same carnival game with one rule of the world changed.
+// Every booth, and the order they open in. Each is the same carnival game with one rule of the world changed.
+// Eleven are written here, fourteen more in booths.js, and weekly.js puts a new one together every Monday.
 // setup(s) lays out the board, tick(s, dt, tt) moves it. tt is board time: it runs slow while chilled.
 // g: gravity (down is positive), comp: how much of it the gun corrects for you, vmul: water speed.
+// want(s): what a player should be spraying right now, or nothing. The tests and the posters play by it.
+// kind: the rule in two words, for the travelling booths. gravity, wind and so on that a booth needs for itself go in `keep`.
 // len: seconds of perfect shooting with the first gun to win. pace: seconds a bot at full skill takes.
+
+import { MORE } from './booths.js';
+import { weekly, weekOf, WEEKLY } from './weekly.js';
 
 const S = Math.sin, C = Math.cos, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
-export const LEVELS = [
+const FIRST = [
   {
-    id: 'fair', name: 'Opening Night', place: 'County fair midway', racer: 'horse',
+    id: 'fair', name: 'Opening Night', kind: 'Bullseye Dash', place: 'County fair midway', racer: 'horse', open: true,
     goal: 'First horse home wins',
     tip: 'Hold to spray. Keep the water on the bullseye: the closer to the centre, the faster your horse.',
     extra: { text: 'Win with 80% accuracy', ok: (r) => r.rank === 1 && r.acc >= 0.8 },
@@ -19,7 +25,7 @@ export const LEVELS = [
     },
   },
   {
-    id: 'pond', name: 'Duck Pond', place: 'Behind the ferris wheel', racer: 'duck',
+    id: 'pond', name: 'Duck Pond', kind: 'Duck Dunk', place: 'Behind the ferris wheel', racer: 'duck',
     goal: 'Knock down ducks to waddle home',
     tip: 'Every duck you topple is one hop forward. Gold ducks are worth three. Leave the geese alone.',
     extra: { text: 'Win without upsetting a goose', ok: (r) => r.rank === 1 && r.goose === 0 },
@@ -40,7 +46,7 @@ export const LEVELS = [
     },
   },
   {
-    id: 'pier', name: 'Stormy Pier', place: 'End of the boardwalk', racer: 'seahorse',
+    id: 'pier', name: 'Stormy Pier', kind: 'Gull Alley', keep: ['gusty'], place: 'End of the boardwalk', racer: 'seahorse',
     goal: 'Race home through the gale',
     tip: 'Gusts push your stream sideways. Watch the windsock and aim into the wind.',
     extra: { text: 'Win and pop 3 prize balloons', ok: (r) => r.rank === 1 && r.pops >= 3 },
@@ -56,7 +62,7 @@ export const LEVELS = [
     },
   },
   {
-    id: 'haunt', name: 'Lights Out', place: 'The haunted shooting gallery', racer: 'bones',
+    id: 'haunt', name: 'Lights Out', kind: 'Window Hunt', keep: ['night', 'floaty', 'fast'], place: 'The haunted shooting gallery', racer: 'bones',
     goal: 'Find the bullseye in the dark',
     tip: 'Your aim is your flashlight. The bullseye peeks from a different window each time. Soak a ghost and your racer freezes with fright.',
     extra: { text: 'Win without waking a ghost', ok: (r) => r.rank === 1 && r.boo === 0 },
@@ -79,7 +85,7 @@ export const LEVELS = [
     },
   },
   {
-    id: 'orbit', name: 'Low Orbit', place: 'Midway Station, 400 km up', racer: 'astro',
+    id: 'orbit', name: 'Low Orbit', kind: 'Rock Dodge', keep: ['floaty', 'gusty', 'fast'], place: 'Midway Station, 400 km up', racer: 'astro',
     goal: 'First horse through the airlock',
     tip: 'No gravity up here. Water leaves the gun as slow floating blobs, so shoot where the target is going to be.',
     extra: { text: 'Win with 60% accuracy', ok: (r) => r.rank === 1 && r.acc >= 0.6 },
@@ -92,7 +98,7 @@ export const LEVELS = [
     },
   },
   {
-    id: 'volcano', name: 'Mount Funnel', place: 'Crater-side snack bar', racer: 'dragon',
+    id: 'volcano', name: 'Mount Funnel', kind: 'Fire Drill', keep: ['night'], place: 'Crater-side snack bar', racer: 'dragon',
     goal: 'Race home and keep the fires out',
     tip: 'Embers set your lane alight. Each fire slows your dragon, and three stop it dead. Soak them, then get back on target.',
     extra: { text: 'Win and put out 6 fires', ok: (r) => r.rank === 1 && r.fires >= 6 },
@@ -110,7 +116,7 @@ export const LEVELS = [
     },
   },
   {
-    id: 'void', name: 'Event Horizon', place: 'The last booth before the black hole', racer: 'saucer',
+    id: 'void', name: 'Event Horizon', kind: 'Black Hole Bend', keep: ['floaty', 'gusty', 'tiny'], place: 'The last booth before the black hole', racer: 'saucer',
     goal: 'Bend your water around the black hole',
     tip: 'The black hole pulls your stream toward it. Aim wide and let it curve onto the target.',
     extra: { text: 'Win inside 40 seconds', ok: (r) => r.rank === 1 && r.time <= 40 },
@@ -122,7 +128,7 @@ export const LEVELS = [
     },
   },
   {
-    id: 'reef', name: 'Pufferfish Reef', place: 'Twenty fathoms down', racer: 'seahorse',
+    id: 'reef', name: 'Pufferfish Reef', kind: 'Puffer Pump', keep: ['floaty', 'gusty'], place: 'Twenty fathoms down', racer: 'seahorse',
     goal: 'Inflate your pufferfish until it pops over the line',
     tip: 'Water floats up down here, and your puffer leaks air whenever you miss. Aim low and stay on it.',
     extra: { text: 'Win with a full heat meter', ok: (r) => r.rank === 1 && r.maxHeat >= 0.98 },
@@ -136,7 +142,7 @@ export const LEVELS = [
     },
   },
   {
-    id: 'mirror', name: 'Three-Mirror Monte', place: 'The funhouse', racer: 'unicorn',
+    id: 'mirror', name: 'Three-Mirror Monte', kind: 'Shell Game', keep: ['night', 'wobbly'], place: 'The funhouse', racer: 'unicorn',
     goal: 'Follow the real reflection',
     tip: 'One mirror holds the bullseye. Watch it, follow the shuffle, then soak that mirror. The wrong one laughs at you.',
     extra: { text: 'Win and never soak a wrong mirror', ok: (r) => r.rank === 1 && r.wrong === 0 },
@@ -175,8 +181,7 @@ export const LEVELS = [
     },
   },
   {
-    // Outside the ladder: open from the start.
-    id: 'derby', name: 'Water Derby', place: 'The real midway, just before dark', racer: 'thoroughbred', open: true, tier: 1,
+    id: 'derby', name: 'Water Derby', kind: 'Lamp Chase', keep: ['night'], place: 'The real midway, just before dark', racer: 'thoroughbred', open: true,
     goal: 'Follow the light, bullseye to bullseye',
     tip: 'Only the bullseye with its lamp lit moves your horse. The next lamp blinks before the light jumps, so be ready to swing across.',
     extra: { text: 'Win with 70% accuracy', ok: (r) => r.rank === 1 && r.acc >= 0.7 },
@@ -189,4 +194,24 @@ export const LEVELS = [
     },
   },
 ];
-export const level = (id) => LEVELS.find((l) => l.id === id) || LEVELS[0];
+
+const BY = { ...MORE }; for (const l of FIRST) BY[l.id] = l;
+const up = (e) => !e.down && !e.off, first = (s, f) => s.ents.find((e) => up(e) && f(e));
+BY.pond.want = (s) => first(s, (e) => e.type === 'duck' && e.kind !== 'goose' && Math.abs(e.x) < 1.6);
+BY.volcano.want = (s) => first(s, (e) => e.type === 'fire') || s.tg;
+BY.mirror.want = (s) => (s.v.ph === 'shoot' ? s.v.m.find((m) => m.real) : null);
+
+/** The ladder, chapter by chapter. A new booth goes wherever it fits: everyone keeps what they already opened. */
+export const CHAPTERS = [
+  { name: 'The Midway', ids: ['derby', 'fair', 'pond', 'cans', 'pier', 'cake', 'gopher'] },
+  { name: 'Off the Beaten Path', ids: ['haunt', 'bear', 'mill', 'ice', 'fiesta', 'jungle'] },
+  { name: 'Far from Home', ids: ['orbit', 'pirate', 'train', 'pharaoh', 'reef', 'volcano'] },
+  { name: 'The Deep End', ids: ['clock', 'ufo', 'neon', 'mirror', 'void', 'grand'] },
+];
+export const LEVELS = CHAPTERS.flatMap((c) => c.ids.map((id) => BY[id]));
+for (const l of LEVELS) { l.look = l.rule = l.id; l.want ??= (s) => (s.tg && up(s.tg) ? s.tg : null); }
+/** Any booth by id, the travelling ones included. null when this version of the game does not know it. */
+export const find = (id) => LEVELS.find((l) => l.id === id) || (WEEKLY.test(id) ? weekly(+String(id).slice(1), LEVELS) : null);
+export const level = (id) => find(id) || BY.fair;
+/** Travelling booths that have arrived by now, newest first. */
+export const arrived = (now = Date.now()) => { const n = weekOf(now), out = []; for (let i = n; i > 0; i--) out.push(find('w' + i)); return out; };
