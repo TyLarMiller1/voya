@@ -26,7 +26,8 @@ function show(html, name) { screen = name; ui.innerHTML = html; hud.hidden = tru
 function home() {
   mode = 'home'; demo();
   show(`<section class="sheet home"><div class="who"><label for="name"><span class="lab">Your name</span><input type="text" id="name" maxlength="14" autocomplete="off" placeholder="Name on your racer" value="${esc(me.name)}"></label><div><span class="lab">Your colour</span><div class="dots">${COLORS.map((c, i) => `<button data-color="${i}" style="background:${c}" aria-label="Colour ${i + 1}" aria-pressed="${i === me.color}"></button>`).join('')}</div></div></div>
-  <div class="row"><button class="btn grow" data-go="map">Play</button><button class="btn b grow" data-go="friends">Play with friends</button>${prizeButton()}<button class="btn c sm snd" data-go="snd">${sndLabel()}</button></div></section>`, 'home');
+  <div class="row"><button class="btn grow" data-go="map">Play</button><button class="btn b grow" data-go="friends">Play with friends</button>${prizeButton()}<button class="btn c sm snd" data-go="snd">${sndLabel()}</button></div>
+  <button class="look" data-lv="derby"><img src="img/derby.jpg" alt=""><span><b>Try the new look</b><small>Water Derby, in realistic graphics</small></span></button></section>`, 'home');
 }
 const art = (x) => { const k = GUNS.includes(x) ? 'gun' : 'hat'; return `<i class="pic ${k}"><img src="img/${k}-${x.id}.png" alt=""></i>`; };
 /** The way into the prize booth: shows off what is new, or the next thing to save for. */
@@ -42,8 +43,10 @@ function prizeNews() {
 }
 const sndLabel = () => (me.sfx ? (me.music ? 'Sound on' : 'Music off') : 'Muted');
 function cycleSound() { if (me.sfx && me.music) me.music = false; else if (me.sfx) me.sfx = false; else me.sfx = me.music = true; snd.vol.music = me.music; snd.vol.sfx = me.sfx; snd.levels(); store.save(); }
-const boothCard = (l, i, open, sel) => `<button class="booth" data-lv="${l.id}" ${open ? '' : 'disabled'} ${sel === undefined ? '' : `aria-pressed="${sel}"`}><img src="img/${l.id}.jpg" alt="" loading="lazy">${open ? '' : `<em>${LOCK}Finish top three in ${esc(LEVELS[i - 1].name)}</em>`}<span><b>${esc(l.name)}</b><small>${esc(l.goal)}</small>${stars(l.id)}</span></button>`;
-function map() { show(`<section class="full"><div class="top"><div>${BACK}<h2>Pick a booth</h2>${tix(store.tickets())}</div></div><div class="wrap"><div class="booths">${LEVELS.map((l, i) => boothCard(l, i, store.unlocked(i))).join('')}</div></div></section>`, 'map'); }
+/** Every booth in order, the photographic one first. */
+const shelf = (f) => LEVELS.map((l, i) => [l, f(l, i)]).sort((a, b) => !!b[0].photo - !!a[0].photo).map((q) => q[1]).join('');
+const boothCard = (l, i, open, sel) => `<button class="booth" data-lv="${l.id}" ${open ? '' : 'disabled'} ${sel === undefined ? '' : `aria-pressed="${sel}"`}><img src="img/${l.id}.jpg" alt="" loading="lazy">${open ? '' : `<em>${LOCK}Finish top three in ${esc(LEVELS[i - 1].name)}</em>`}${l.photo ? '<u>New look</u>' : ''}<span><b>${esc(l.name)}</b><small>${esc(l.goal)}</small>${stars(l.id)}</span></button>`;
+function map() { show(`<section class="full"><div class="top"><div>${BACK}<h2>Pick a booth</h2>${tix(store.tickets())}</div></div><div class="wrap"><div class="booths">${shelf((l, i) => boothCard(l, i, store.unlocked(i)))}</div></div></section>`, 'map'); }
 const gunCards = () => `<div class="guns" role="group" aria-label="Your water gun">${GUNS.filter((g) => me.own.includes(g.id)).map((g) => `<button class="gun" data-gun="${g.id}" aria-pressed="${g.id === me.gun}"><b>${g.name}</b>${statBars(g)}</button>`).join('')}</div>`;
 const statBars = (g) => `<div class="st">${['Power', 'Forgiving', 'Control'].map((n, i) => `${n}<i style="--v:${g.stats[i]}"></i>`).join('')}</div>`;
 function brief() {
@@ -118,7 +121,7 @@ function finish() {
   const r = match.report(), l = match.L; snd.water(false); inp.fire = false; let got = [], pay = 0, news = 0;
   if (match.my) {
     got = [r.rank <= 3, r.rank === 1, !!l.extra.ok(r)]; const old = me.stars[l.id] || [0, 0, 0]; news = got.filter((g, i) => g && !old[i]).length;
-    pay = Math.round(PAY[r.rank - 1] * (ch ? 1.5 : DIFFS.find((d) => d.id === match.m.diff).pay) * (1 + LEVELS.indexOf(l) * 0.12)) + Math.min(6, r.pops) + news * 10;
+    pay = Math.round(PAY[r.rank - 1] * (ch ? 1.5 : DIFFS.find((d) => d.id === match.m.diff).pay) * (1 + (l.tier ?? LEVELS.indexOf(l)) * 0.12)) + Math.min(6, r.pops) + news * 10;
     me.earned += pay; me.stars[l.id] = old.map((o, i) => (o || got[i] ? 1 : 0)); store.save(); if (ch && r.rank === 1) { wins++; ch.set({ w: wins }); }
   }
   results = { r, got, pay, news, at: performance.now() }; snd.play(match.my && r.rank <= 3 ? 'win' : 'lose'); if (match.my && r.rank === 1) view.cheer(200); const id = match.m.id; setTimeout(() => { if (results && match.m.id === id) resultScreen(); }, 1500);

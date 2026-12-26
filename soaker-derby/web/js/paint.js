@@ -86,6 +86,7 @@ export const BACK = {
 
 /** The look of each booth: frame colours, light and fog. */
 export const THEME = {
+  derby: { a: '#b3201a', b: '#f3e3bd', wood: '#8a4a22', trim: '#e0a030', hemi: ['#fff1dc', '#7a5a48', 2.0], key: ['#ffe0b0', 2.4], bulb: '#ffe2a0', shelf: '#120a08' },
   fair: { a: '#e8293f', b: '#fff1d6', wood: '#9c4f2c', trim: '#ffb80d', hemi: ['#ffe9f2', '#7a4a8a', 1.7], key: ['#ffd9a0', 2.2], bulb: '#ffe28a', shelf: '#7d2748' },
   pond: { a: '#1597a5', b: '#fff6d8', wood: '#8a5a34', trim: '#ffcf3a', hemi: ['#f2ffff', '#3c8f8f', 1.9], key: ['#fff0c0', 2.2], bulb: '#fff2ae', shelf: '#0e5f70' },
   pier: { a: '#23576b', b: '#f3ead2', wood: '#8b8577', trim: '#e3553e', hemi: ['#d9f1f5', '#345a62', 1.7], key: ['#e8fff4', 1.8], bulb: '#ffd98a', shelf: '#1b4453' },

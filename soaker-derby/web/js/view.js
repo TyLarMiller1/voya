@@ -7,10 +7,11 @@ import { COLORS } from './data.js';
 import { BACK, THEME, canvas, signCanvas, lanePlate, nameTag } from './paint.js';
 import { mat, mesh, tex, racer, trot, PIECE, board, well, gunModel, rival } from './models.js';
 import { Stride } from './motion.js';
+import { PhotoBooth } from './photoview.js';
 
 const YO = -0.4, ZT = -5, TAU = Math.PI * 2, O = new T.Object3D(), V = new T.Vector3(), V2 = new T.Vector3(), UP = new T.Vector3(0, 1, 0), COL = new T.Color(), HIDE = new T.Matrix4().makeScale(0, 0, 0);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), rand = (a, b) => a + Math.random() * (b - a);
-const AIR = { fair: ['#ffe9a8', 26, 0.02, 0.05, -0.08, 0], pond: ['#ffffff', 22, 0.02, 0.12, 0.05, 0], pier: ['#d9f4ff', 110, 0.012, 0.4, -9, 1], haunt: ['#b6ff6a', 26, 0.022, 0.1, 0.12, 0], orbit: ['#cfe8ff', 40, 0.02, 0.06, 0.03, 0], volcano: ['#ffb84a', 70, 0.024, 0.3, 0.9, 0], void: ['#ffb0e8', 50, 0.02, 0.5, 0.05, 0], reef: ['#e9ffff', 46, 0.04, 0.02, 0.7, 0], mirror: ['#ffe36a', 26, 0.025, 0.1, -0.2, 0], grand: ['#ffd860', 60, 0.03, 0.05, -0.5, 0] };
+const AIR = { derby: ['#ffffff', 0, 0.02, 0, 0, 0], fair: ['#ffe9a8', 26, 0.02, 0.05, -0.08, 0], pond: ['#ffffff', 22, 0.02, 0.12, 0.05, 0], pier: ['#d9f4ff', 110, 0.012, 0.4, -9, 1], haunt: ['#b6ff6a', 26, 0.022, 0.1, 0.12, 0], orbit: ['#cfe8ff', 40, 0.02, 0.06, 0.03, 0], volcano: ['#ffb84a', 70, 0.024, 0.3, 0.9, 0], void: ['#ffb0e8', 50, 0.02, 0.5, 0.05, 0], reef: ['#e9ffff', 46, 0.04, 0.02, 0.7, 0], mirror: ['#ffe36a', 26, 0.025, 0.1, -0.2, 0], grand: ['#ffd860', 60, 0.03, 0.05, -0.5, 0] };
 
 class Pool {
   constructor(geo, m, n, color) { this.m = new T.InstancedMesh(geo, m, n); this.m.frustumCulled = false; this.n = n; this.i = 0; if (color) for (let i = 0; i < n; i++) this.m.setColorAt(i, COL.set('#fff')); this.begin(); this.end(); }
@@ -33,7 +34,7 @@ export class View {
     const a = this.w / this.h, t = Math.tan((19 * Math.PI) / 180), d = Math.max(4.4 / t, 2.62 / (t * a)); this.dist = d; this.tall = d * t; this.wide = d * t * a;
     this.yc = 2.12; this.cam.aspect = a; this.cam.far = d + 14; this.cam.updateProjectionMatrix();
     this.half = clamp(this.wide - 0.45, 2.3, 6.4); this.sp = clamp(0.53 + (this.tall - 4.4) * 0.11, 0.53, 0.72); this.lane0 = 2.42; this.top = this.lane0 + 5 * this.sp + 0.12;
-    this.gz = ZT + D; const gd = d - D, gh = gd * t; this.gs = clamp(gh / 1.42, 0.75, 1.9); this.my = this.yc - 0.6 * gh; this.off = this.my - (-1.1 + YO);
+    this.zt = ZT; this.gz = ZT + D; const gd = d - D, gh = gd * t; this.gs = clamp(gh / 1.42, 0.75, 1.9); this.my = this.yc - 0.6 * gh; if (this.args?.[0].L.photo) this.my = this.yc + (PhotoBooth.muzzle(this) - this.yc) * (gd / d); this.off = this.my - (-1.1 + YO);
   }
   M(x, y, z, o = V) { return o.set(x, y + YO + this.off * (1 - z / D), ZT + D - z); }
   X(p) { return -this.half + 0.62 * this.rs + p * (2 * this.half - 1.3 * this.rs - 0.1); }
@@ -42,11 +43,12 @@ export class View {
   get perPx() { return (2 * this.tall) / this.h; }
 
   load(m, gunId) {
-    this.args = [m, gunId]; this.match = m; if (this.s) this.drop();
+    this.args = [m, gunId]; this.match = m; if (this.s) this.drop(); this.fit(); this.photo = m.L.photo ? new PhotoBooth(this, m, gunId) : null;
     const id = m.L.id, th = (this.th = THEME[id]), s = (this.s = new T.Scene()), H = this.half, top = this.top, me = m.my; s.environment = this.env; s.environmentIntensity = 0.55; s.background = new T.Color(th.shelf);
     this.hemi = new T.HemisphereLight(...th.hemi); s.add(this.hemi);
     const k = (this.key = new T.DirectionalLight(...th.key)); k.position.set(-4, 9, 7); k.target.position.set(0, 1.5, ZT); k.castShadow = true; k.shadow.mapSize.set(1024, 1024); Object.assign(k.shadow.camera, { left: -7, right: 7, top: 6, bottom: -6, near: 1, far: 26 }); k.shadow.bias = -0.002; k.shadow.radius = 3; s.add(k, k.target);
     this.torch = new T.SpotLight('#fff3cf', 0, 22, 0.13, 0.55, 0.6); this.torch.position.set(0, this.my + 0.4, 2.5); s.add(this.torch, this.torch.target); this.dk = 0;
+    if (this.photo) { this.crewed = []; this.waves = this.sock = null; this.flames = []; this.run = []; this.water_(s, id, gunId); this.photo.start(); return; }
     // the painted world behind the booth
     this.backs[id] ??= tex(canvas(2048, 1024, BACK[id])); const bk = (this.back = mesh(new T.PlaneGeometry(24, 12), new T.MeshLambertMaterial({ map: this.backs[id], emissiveMap: this.backs[id], emissive: '#fff', emissiveIntensity: 0.42 }), 0, 2.2, ZT - 0.75)); bk.receiveShadow = true; s.add(bk);
     this.frame_(s, th, H, top, m.title || m.L.name); this.lanes_(s, th, H, m); this.crew(s, H, m); this.props(s, id, th);
@@ -54,12 +56,15 @@ export class View {
     const gs = this.gs, cy = this.my - 0.36 * gs, cz = this.gz + 0.35 * gs, cw = 9 * gs; const ct = mesh(new T.BoxGeometry(cw, 0.1 * gs, 1.1 * gs), mat(th.wood, { roughness: 0.45 }), 0, cy, cz), fr = mesh(new T.BoxGeometry(cw, 0.07 * gs, 0.06), mat(th.trim), 0, cy + 0.03, cz - 0.56 * gs); ct.receiveShadow = true; s.add(ct, fr);
     const stripes = tex(canvas(512, 64, (g, w, h) => { for (let i = 0; i < 16; i++) { g.fillStyle = i % 2 ? th.a : th.b; g.fillRect((i * w) / 16, 0, w / 16, h); } })); stripes.wrapS = T.RepeatWrapping; s.add(mesh(new T.BoxGeometry(2 * H + 1, 1.6, 0.1), mat('#fff', { map: stripes }), 0, this.yc - this.tall - 0.35, ZT + 1.2));
     if (me || !m.my) { const g = (this.gun = gunModel(gunId, COLORS[me ? me.c : 0])); g.scale.setScalar(gs); g.position.set(0, this.my, this.gz); s.add(g); const st = mesh(new T.CylinderGeometry(0.05 * gs, 0.09 * gs, 0.34 * gs, 16), mat(th.trim, { metalness: 0.5, roughness: 0.3 }), 0, this.my - 0.22 * gs, this.gz + 0.5 * gs); s.add(st); }
-    // water, splashes, air
-    const wm = new T.MeshStandardMaterial({ color: '#8fdcff', emissive: gunId === 'frost' ? '#7fe6ff' : '#2b8fe0', emissiveIntensity: 0.42, roughness: 0.06, metalness: 0.1, transparent: true, opacity: 0.92, envMapIntensity: 2.2 });
-    this.seg = new Pool(new T.CylinderGeometry(1, 1, 1, 8, 1, true), wm, 300); this.ball = new Pool(new T.SphereGeometry(1, 14, 10), wm, 420); this.bits = new Pool(new T.IcosahedronGeometry(1, 1), new T.MeshStandardMaterial({ roughness: 0.15, emissive: '#fff', emissiveIntensity: 0.12, envMapIntensity: 1.5 }), 260, true); this.paper = new Pool(new T.PlaneGeometry(1, 0.55), new T.MeshBasicMaterial({ side: T.DoubleSide }), 220, true); this.air = new Pool(new T.SphereGeometry(1, 6, 5), new T.MeshBasicMaterial({ color: AIR[id][0], transparent: true, opacity: 0.75 }), 120); s.add(this.seg.m, this.ball.m, this.bits.m, this.paper.m, this.air.m); this.pts = []; this.conf = [];
+    this.water_(s, id, gunId);
+  }
+  /** Water, splashes, air, the aiming ring. */
+  water_(s, id, gunId) {
+    const H = this.half, top = this.top, m = this.match; const wm = new T.MeshStandardMaterial({ color: '#8fdcff', emissive: gunId === 'frost' ? '#7fe6ff' : '#2b8fe0', emissiveIntensity: 0.42, roughness: 0.06, metalness: 0.1, transparent: true, opacity: 0.92, envMapIntensity: 2.2 });
+    this.seg = new Pool(new T.CylinderGeometry(1, 1, 1, 8, 1, true), wm, 300); this.ball = new Pool(new T.SphereGeometry(1, 14, 10), wm, 420); this.bits = new Pool(new T.IcosahedronGeometry(1, 1), new T.MeshStandardMaterial({ roughness: 0.15, emissive: '#fff', emissiveIntensity: 0.12, envMapIntensity: 1.5 }), 260, true); if (this.photo) this.photo.pools(Pool); this.paper = new Pool(new T.PlaneGeometry(1, 0.55), new T.MeshBasicMaterial({ side: T.DoubleSide }), 220, true); this.air = new Pool(new T.SphereGeometry(1, 6, 5), new T.MeshBasicMaterial({ color: AIR[id][0], transparent: true, opacity: 0.75 }), 120); s.add(this.seg.m, this.ball.m, this.bits.m, this.paper.m, this.air.m); this.pts = []; this.conf = [];
     this.mote = Array.from({ length: AIR[id][1] }, () => [rand(-H, H), rand(-2, top), rand(ZT - 0.3, 1), Math.random() * TAU]);
     const ret = (this.ret = new T.Group()), rm = (c, o = 1) => new T.MeshBasicMaterial({ color: c, transparent: true, opacity: o, depthTest: false }); ret.add(new T.Mesh(new T.RingGeometry(0.135, 0.185, 36), rm(INKY, 0.7)), new T.Mesh(new T.RingGeometry(0.145, 0.175, 36), rm('#fff')), new T.Mesh(new T.CircleGeometry(0.028, 16), rm('#fff'))); for (let i = 0; i < 4; i++) { const t = mesh(new T.PlaneGeometry(0.025, 0.09), rm('#fff'), Math.sin(i * 1.571) * 0.23, Math.cos(i * 1.571) * 0.23, 0); t.rotation.z = -i * 1.571; ret.add(t); } ret.children.forEach((c, i) => { c.renderOrder = 20 + i; }); s.add(ret);
-    this.map = new Map(); this.wells = []; if (m.sim.wells) for (const w of m.sim.wells) { const g = well(); this.wells.push([w, g]); s.add(g); }
+    this.map = new Map(); if (this.photo) { this.map.set(m.sim.tg.id, new T.Group()); this.air.m.visible = false; } this.wells = []; if (m.sim.wells) for (const w of m.sim.wells) { const g = well(); this.wells.push([w, g]); s.add(g); }
     this.intro = 1; this.lastRow = '';
   }
   drop() { const keep = new Set(Object.values(this.backs)); keep.add(this.glowTex); this.s.traverse((o) => { if (o.geometry) o.geometry.dispose(); for (const M of o.material ? [o.material].flat() : []) { if (M.map?.userData.own && !keep.has(M.map)) M.map.dispose(); M.dispose(); } if (o.isInstancedMesh) o.dispose(); }); this.key.shadow.map?.dispose(); this.s = null; }
@@ -108,6 +113,7 @@ export class View {
 
   /** A moment from Sim.ev or Match.ev. */
   fx(e) {
+    if (this.photo) return this.photo.fx(e);
     const at = (n, c, sp, sz, up = 0.6) => { this.M(e.x, e.y, e.z ?? D, V); for (let i = 0; i < n && this.pts.length < 250; i++) this.pts.push({ x: V.x, y: V.y, z: V.z + 0.12, vx: rand(-1, 1) * sp, vy: (rand(-1, 1) + up) * sp, vz: rand(0.2, 1) * sp, r: rand(0.5, 1) * sz, t: rand(0.35, 0.8), c }); };
     if (e.k === 'hit') at(e.a > 0.9 ? 4 : 2, e.a > 0.9 ? '#ffe680' : '#a9e6ff', 1.7, 0.035); else if (e.k === 'splat' || e.k === 'tick') at(2, '#a9e6ff', 1.3, 0.03); else if (e.k === 'burst') at(34, '#9fe2ff', 3.2, 0.06);
     else if (e.k === 'steam') at(1, '#ffffff', 1, 0.07, 1.6); else if (e.k === 'out') at(20, '#ffffff', 1.4, 0.1, 1.5); else if (e.k === 'eaten') at(1, '#ff9ad6', 0.5, 0.02); else if (e.k === 'pop') { at(26, '#fff3b0', 2.6, 0.05); this.cheer(24, V.x, V.y, V.z + 0.3); } else if (e.k === 'duck') at(16, e.gold ? '#ffd23e' : '#bff0ff', 2.2, 0.045); else if (e.k === 'boo' || e.k === 'laugh' || e.k === 'goose') { at(16, '#d7b8ff', 2, 0.05); this.shake = 0.35; }
@@ -119,6 +125,7 @@ export class View {
     const m = this.match, sim = m.sim, s = this.s, th = this.th; this.time += dt; const t = this.time, racing = m.ph === 'race';
     // drop resolution on slow devices before anything stutters for long
     this.slow = this.slow * 0.97 + (dt > 0.024 ? 0.03 : 0); if (this.slow > 0.75 && this.pr > 0.8) { this.pr = Math.max(0.8, this.pr * 0.8); this.slow = 0; this.r.setPixelRatio(this.pr); this.r.setSize(this.w, this.h, false); if (this.pr < 1.2) this.r.shadowMap.autoUpdate = false; } if (!this.r.shadowMap.autoUpdate) this.r.shadowMap.needsUpdate = (this.odd = !this.odd); // half as often, never frozen
+    if (this.photo) return this.photo.draw(dt, inp);
     this.dk += ((sim.dark ? 1 : 0) - this.dk) * Math.min(1, dt * 2.5); const dk = this.dk, L = 1 - dk; this.hemi.intensity = th.hemi[2] * (0.16 + 0.84 * L); this.key.intensity = th.key[1] * (0.1 + 0.9 * L); this.back.material.emissiveIntensity = 0.42 * (0.14 + 0.86 * L); s.environmentIntensity = 0.55 * (0.25 + 0.75 * L); this.torch.intensity = dk * 60;
     // racers
     for (const q of this.run) {
@@ -166,8 +173,11 @@ export class View {
     }
     S.end(); B.end();
     const g0 = sim.g * 0.8, P = this.bits; P.begin(); let n = 0; for (const p of this.pts) { p.t -= dt; if (p.t <= 0) continue; p.vy -= g0 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt; O.position.set(p.x, p.y, p.z); O.scale.setScalar(p.r * Math.min(1, p.t * 4)); O.quaternion.identity(); P.put(O, COL.set(p.c)); this.pts[n++] = p; } this.pts.length = n; P.end();
-    const C = this.paper; C.begin(); n = 0; for (const p of this.conf) { p.t -= dt; if (p.t <= 0 || p.y < -3) continue; p.vy += (-1.1 - p.vy) * dt * 1.6; p.vx *= 1 - dt; p.x += (p.vx + Math.sin(t * 3 + p.a) * 0.3) * dt; p.y += p.vy * dt; p.z += p.vz * dt; O.position.set(p.x, p.y, p.z); O.rotation.set(t * 4 + p.a, t * 3 + p.a, p.a); O.scale.setScalar(0.12); C.put(O, COL.set(p.c)); this.conf[n++] = p; } this.conf.length = n; C.end();
+    this.paperStep(t, dt);
     const A = this.air, [, , sz, vx, vy, rain] = AIR[sim.L.id], top = this.top; A.begin(); for (const q of this.mote) { q[0] += (vx * (rain ? 1 : Math.sin(t + q[3])) + sim.wind * 0.6) * dt; q[1] += vy * dt * (rain ? 1 : 0.6 + 0.4 * Math.sin(q[3])); const H = this.half; if (q[1] < -2.4) q[1] = top; if (q[1] > top + 0.1) q[1] = -2.3; if (q[0] > H) q[0] = -H; if (q[0] < -H) q[0] = H; O.position.set(q[0], q[1], q[2]); O.rotation.set(0, 0, rain ? sim.wind * 0.07 : 0); O.scale.set(sz, rain ? sz * 14 : sz, sz); A.put(); } A.end(); O.rotation.set(0, 0, 0);
+  }
+  paperStep(t, dt) {
+    const C = this.paper; C.begin(); let n = 0; for (const p of this.conf) { p.t -= dt; if (p.t <= 0 || p.y < -3) continue; p.vy += (-1.1 - p.vy) * dt * 1.6; p.vx *= 1 - dt; p.x += (p.vx + Math.sin(t * 3 + p.a) * 0.3) * dt; p.y += p.vy * dt; p.z += p.vz * dt; O.position.set(p.x, p.y, p.z); O.rotation.set(t * 4 + p.a, t * 3 + p.a, p.a); O.scale.setScalar(0.12); C.put(O, COL.set(p.c)); this.conf[n++] = p; } this.conf.length = n; C.end(); O.rotation.set(0, 0, 0);
   }
 }
 const INKY = '#1d0d33';

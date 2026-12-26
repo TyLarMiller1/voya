@@ -1,7 +1,7 @@
 // node test/motion.mjs [old] : how smooth every racer's run is, in each booth, at every pace and frame rate.
 // Reports the worst change of leg swing between two frames, and the worst change of that change (what the eye reads as a twitch).
 import { LEVELS } from '../web/js/levels.js'; import { GUNS } from '../web/js/data.js'; import { Match, roster } from '../web/js/match.js'; import { solo } from '../web/js/net.js'; import { pilot } from './pilot.js'; import { Stride, pose, blank } from '../web/js/motion.js';
-export const GAITS = { horse: 'run', gold: 'run', bones: 'run', unicorn: 'run', astro: 'run', dragon: 'run', duck: 'waddle', seahorse: 'swim', saucer: 'hover' };
+export const GAITS = { horse: 'run', thoroughbred: 'run', gold: 'run', bones: 'run', unicorn: 'run', astro: 'run', dragon: 'run', duck: 'waddle', seahorse: 'swim', saucer: 'hover' };
 /** One real race: p and v of every lane, once per tick. */
 export function race(lv, gunId = 'brass', seed = 5) {
   const c = solo({ n: 'You', c: 0, h: 'none' }), m = new Match(c, { id: 'x', lv, seed, diff: 'normal', roster: roster(c.peers(), { seed }) }, { gunId }), fly = pilot(m.sim, { skill: 0.8, seed: 9 }), out = [];

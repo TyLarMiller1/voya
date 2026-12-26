@@ -33,5 +33,5 @@ export const newPrizes = () => wanted().filter((x) => x.cost <= tickets() && !me
 export const nextPrize = () => wanted().find((x) => x.cost > tickets());
 /** The player has seen the prize booth: what they can afford now is no longer news. */
 export const tell = () => { const n = newPrizes().map((x) => x.id); if (n.length) { me.told.push(...n); save(); } return n; };
-export const unlocked = (i) => i === 0 || !!me.stars[LEVELS[i - 1].id]?.[0];
+export const unlocked = (i) => i === 0 || !!LEVELS[i].open || !!me.stars[LEVELS[i - 1].id]?.[0];
 export const starCount = () => Object.values(me.stars).flat().filter(Boolean).length;

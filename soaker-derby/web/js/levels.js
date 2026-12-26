@@ -1,4 +1,4 @@
-// Ten booths. Each is the same carnival game with one rule of the world changed.
+// Ten painted booths and one photographic one. Each is the same carnival game with one rule of the world changed.
 // setup(s) lays out the board, tick(s, dt, tt) moves it. tt is board time: it runs slow while chilled.
 // g: gravity (down is positive), comp: how much of it the gun corrects for you, vmul: water speed.
 // len: seconds of perfect brass-pistol shooting to win. pace: seconds a bot at full skill takes.
@@ -172,6 +172,20 @@ export const LEVELS = [
       const ph = Math.min(3, Math.floor(s.t / 13)), k = clamp((s.t % 13) / 2, 0, 1); s.ph = ph;
       s.wind = ph === 1 ? k * 6 * S(tt * 0.8 + s.k0) : 0; s.g = ph === 2 ? 0 : 9; s.vmul = ph === 2 ? 0.42 : 1; s.blobs = ph === 2; s.dark = ph === 3;
       const sp = 0.7 + 0.12 * ph; s.tg.x = clamp(tt / 5, 0, 1) * 1.3 * S(tt * sp); s.tg.y = 1.2 + 0.5 * S(tt * sp * 0.71 + 1);
+    },
+  },
+  {
+    // The photographic look (photoview.js). Open from the start, so anyone can compare the two styles.
+    id: 'derby', name: 'Water Derby', place: 'The real midway, just before dark', racer: 'thoroughbred', photo: true, open: true, tier: 1,
+    goal: 'Follow the light, bullseye to bullseye',
+    tip: 'Only the bullseye with its lamp lit moves your horse. The next lamp blinks before the light jumps, so be ready to swing across.',
+    extra: { text: 'Win with 70% accuracy', ok: (r) => r.rank === 1 && r.acc >= 0.7 },
+    g: 9, comp: 1, vmul: 1, len: 19, pace: 46,
+    setup(s) { s.v.X = [-1.5, 0, 1.5]; s.v.at = 1; s.v.next = 1; s.v.left = 6; s.target({ x: 0, y: 1.45, r: 0.5 }); },
+    tick(s, dt) {
+      const v = s.v; v.left -= dt * s.rate;
+      if (v.left < 0.9 && v.next === v.at) v.next = (v.at + 1 + Math.floor(s.rnd() * 2)) % 3; // the blink that warns you
+      if (v.left <= 0) { v.at = v.next; s.tg.x = v.X[v.at]; v.left = Math.max(2.4, 4.6 - s.t * 0.05); }
     },
   },
 ];
