@@ -70,7 +70,7 @@ export class PhotoBooth {
     this.runners(l, Z, plane); this.gun(l, plane); this.pieces = new Pieces(this);
     if (L.glow) this.glow = plane(l.W + 1.4, 2 * v.tall + 1.4, flat({ map: (kit.rise ??= tex(canvas(16, 256, (g) => { const G = g.createLinearGradient(0, 0, 0, 256); G.addColorStop(0, '#ffffff22'); G.addColorStop(1, '#ffffff'); g.fillStyle = G; g.fillRect(0, 0, 16, 256); }))), blending: T.AdditiveBlending, color: L.glow }), 0, v.yc, Z, -2.95);
     if (L.storm) { this.bolt = 4; this.flash = plane(l.W + 1.4, l.top - l.steel + 0.6, flat({ color: '#b9cdf0', blending: T.AdditiveBlending, opacity: 0 }), 0, (l.top + 0.6 + l.steel) / 2, Z, -16.9); }
-    if (this.m.sithis.m.dark || this.rule === 'grand') { this.night = plane(l.W + 1.4, 2 * v.tall + 1.4, nightMat(), 0, v.yc, Z, 15); this.night.material.uniforms.uTop.value = l.steel; }
+    if (this.m.sim.dark || this.rule === 'grand') { this.night = plane(l.W + 1.4, 2 * v.tall + 1.4, nightMat(), 0, v.yc, Z, 15); this.night.material.uniforms.uTop.value = l.steel; }
     this.dark = this.m.sim.dark ? 1 : 0;
     const vg = plane(l.W + 1.4, 2 * v.tall + 1.4, flat({ map: (kit.vig ??= tex(canvas(256, 256, (g) => { const G = g.createRadialGradient(128, 128, 70, 128, 128, 182); G.addColorStop(0, '#0a040000'); G.addColorStop(1, '#0a0400a8'); g.fillStyle = G; g.fillRect(0, 0, 256, 256); }))) }), 0, v.yc, Z, 1); vg.renderOrder = -3;
     this.veil = plane(l.W + 2, 2 * v.tall + 2, flat({ color: '#120a08' }), 0, v.yc, Z + 0.01, 60); this.veil.material.depthTest = false;
