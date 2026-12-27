@@ -418,6 +418,20 @@ class WetPrints extends Haunt {
     if (trail.length < 4) return false;
     // every one of them behind her
     for (const s of trail) if (!unseen(this.r, s.x, 0, s.z)) return false;
+    this.draw(trail);
+    this.mesh.visible = true;
+    this.r.sound('prints', { position: this.last });
+    return true;
+  }
+
+  /** What came at her in the dark left them (nightWatch.ts): from (x, z) to her feet, there when the lights are. */
+  tracks(x: number, z: number, px: number, pz: number): void {
+    const trail = printTrail([x, z], [px, pz], 0.38, 0.36, 0.17, PRINTS);
+    if (trail.length) this.draw(trail);
+    this.mesh.visible = trail.length > 0;
+  }
+
+  private draw(trail: ReturnType<typeof printTrail>): void {
     this.pos.fill(0);
     for (let i = 0; i < trail.length; i++) {
       const s = trail[i];
@@ -443,9 +457,6 @@ class WetPrints extends Haunt {
     this.last.set(trail[0].x, 0, trail[0].z);
     const h = trail[Math.floor(trail.length / 2)];
     this.mid.set(h.x, 0, h.z);
-    this.mesh.visible = true;
-    this.r.sound('prints', { position: this.last });
-    return true;
   }
 
   protected seen(): boolean {
@@ -875,6 +886,7 @@ export class NightHaunts {
   readonly peep: PeepBlack;
   readonly phone: PhoneConnected;
   readonly tv: TvHer;
+  private readonly prints: WetPrints;
   readonly all: Haunt[];
 
   constructor(r: NightRoom) {
@@ -882,7 +894,13 @@ export class NightHaunts {
     this.peep = new PeepBlack(r);
     this.phone = new PhoneConnected(r);
     this.tv = new TvHer(r);
-    this.all = [this.photo, new DoorFeet(r), this.peep, new WetPrints(r), new StreetNearer(r), this.phone, this.tv, new SuitCouch(r), new Chair(r), new Corner(r)];
+    this.prints = new WetPrints(r);
+    this.all = [this.photo, new DoorFeet(r), this.peep, this.prints, new StreetNearer(r), this.phone, this.tv, new SuitCouch(r), new Chair(r), new Corner(r)];
+  }
+
+  /** Wet tracks from (x, z) to (px, pz), left by what came with the power out. */
+  tracks(x: number, z: number, px: number, pz: number): void {
+    this.prints.tracks(x, z, px, pz);
   }
 
   get(id: string): Haunt | undefined {

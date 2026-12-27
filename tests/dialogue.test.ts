@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { describe, expect, it, vi } from 'vitest';
-import { BROADCAST_VOLUME, DEFAULT_PICKUP, DEFAULT_RING_PATTERN, DUCK_GAP_HOLD, DialogueSystem, LINE_SOUND, MURMUR_SOUND, PICKUP_SOUND, RING_AUDIO_GRACE, RING_SOUND, RINGBACK_SOUND } from '../src/dialogue/DialogueSystem';
+import { BROADCAST_VOLUME, DEFAULT_PICKUP, DEFAULT_RING_PATTERN, DUCK_GAP_HOLD, DialogueSystem, LINE_SOUND, TYPE_SOUND, PICKUP_SOUND, RING_AUDIO_GRACE, RING_SOUND, RINGBACK_SOUND } from '../src/dialogue/DialogueSystem';
 import { EventBus } from '../src/core/EventBus';
 import type { GameEvents } from '../src/core/events';
 import { Flags } from '../src/core/Flags';
@@ -74,6 +74,11 @@ const dialogue: DialogueData = {
     },
   },
 };
+
+/** What a line stays up after its recording ends (DialogueSystem). */
+const VOICE_TAIL = 0.25;
+/** Every spoken line with its recording, as long as the line. */
+const RECORDED: Record<string, number> = Object.fromEntries(Object.values(dialogue.sequences).flatMap((q) => q.lines.map((l) => [`voice.${l.id}`, (l.duration ?? 1) - VOICE_TAIL])));
 
 function setup(voices: Record<string, number> = {}) {
   const events = new EventBus<GameEvents>();
@@ -526,9 +531,10 @@ describe('DialogueSystem', () => {
     expect(s.played.filter((p) => p.id === RING_SOUND).length).toBe(0);
   });
 
-  it('holds the speech duck through a short pause between two lines, lets it go before a long one', () => {
-    const { d, run, ducks } = setup();
+  it('holds the speech duck through a short pause between two lines, lets it go before a long one', async () => {
+    const { d, run, ducks } = setup(RECORDED);
     void d.play('gaps');
+    await loaded();
     let releasedInShortGap = false;
     for (let t = 0; t < 2.5; t += 1 / 60) {
       d.update(1 / 60);
@@ -541,14 +547,16 @@ describe('DialogueSystem', () => {
     expect(ducks.size).toBe(1);
   });
 
-  it('ducks the effects bus while a spoken line is up (either channel, silent placeholder too), held across back-to-back lines, released between and on stop', () => {
-    const { d, run, ducks } = setup();
+  it('ducks the effects bus while a spoken line is up (either channel, a recording under it), held across back-to-back lines, released between and on stop', async () => {
+    const { d, run, ducks } = setup(RECORDED);
     void d.play('waits');
+    await loaded();
     run(0.1);
-    expect([...ducks]).toEqual(['dialogue:main']); // a line with no voice file still ducks
+    expect([...ducks]).toEqual(['dialogue:main']);
     run(1); // 't_070_peter' waits for a trigger: nothing is being said
     expect(ducks.size).toBe(0);
     void d.play('call');
+    await loaded();
     run(0.1);
     expect([...ducks]).toEqual(['dialogue:phone']);
     let gaps = 0;
@@ -558,6 +566,7 @@ describe('DialogueSystem', () => {
     }
     expect(gaps).toBe(0); // two lines back to back never release in between
     void d.play('a');
+    await loaded();
     run(0.1);
     expect(ducks.has('dialogue:main') && ducks.has('dialogue:phone')).toBe(true);
     d.stop();
@@ -676,40 +685,47 @@ describe('DialogueSystem', () => {
     expect(lines).toEqual(['t_090_peter']);
   });
 
-  it('a placeholder voice plays the murmur for the line\'s time (voice bus, its phone filter), faded at the line\'s end; a real voice never does (FEEL r3 #3)', async () => {
-    const { d, played, run, ducks } = setup({ [MURMUR_SOUND]: 8 });
+  it('a line with no recording plays nothing in its place, and leaves the room as loud as it was', async () => {
+    const { d, played, run, ducks } = setup({ [TYPE_SOUND]: 0.04 });
     void d.play('voiced');
     await new Promise((r) => setTimeout(r, 0));
     run(0.1);
-    const m = played.filter((p) => p.id === MURMUR_SOUND);
-    expect(m).toHaveLength(1);
-    expect(m[0]).toMatchObject({ bus: 'voice', phone: true, loop: true, noCaption: true });
-    expect(ducks.size).toBe(1); // the duck now has a voice under it
-    run(DialogueSystem.durationFor(dialogue.sequences.voiced.lines[0]) - 0.3);
-    expect(m[0].stop).not.toHaveBeenCalled();
-    run(0.5);
-    expect(m[0].stop).toHaveBeenCalled();
-    // with a recording, no murmur
-    const real = setup({ [MURMUR_SOUND]: 8, 'voice.t_090_peter': 0.5 });
-    void real.d.play('voiced');
+    expect(played.filter((p) => p.id !== TYPE_SOUND)).toEqual([]);
+    expect(ducks.size).toBe(0);
+  });
+
+  it('voices off: the line is read, not heard: no voice file, no duck, and time enough to say it aloud', async () => {
+    const { d, ctx, played, run, ducks } = setup({ 'voice.t_090_peter': 0.5 });
+    (ctx as unknown as { settings: unknown }).settings = { get: (k: string) => k !== 'voices' };
+    const line = dialogue.sequences.voiced.lines[0];
+    void d.play('voiced');
     await new Promise((r) => setTimeout(r, 0));
-    real.run(0.1);
-    expect(real.played.map((p) => p.id)).toEqual(['voice.t_090_peter']);
+    run(0.9);
+    expect(played.filter((p) => p.id.startsWith('voice.'))).toEqual([]);
+    expect(ducks.size).toBe(0);
+    expect(d.isPlaying).toBe(true);
+    const need = DialogueSystem.readSeconds(line);
+    expect(need).toBeGreaterThanOrEqual(DialogueSystem.durationFor(line));
+    // 175 words a minute is a brisk read aloud: a long line still has room for it
+    const words = 'word '.repeat(30).trim();
+    expect(DialogueSystem.readSeconds({ id: 'x', text: words } as never)).toBeGreaterThan((30 / 175) * 60);
+    run(need);
+    expect(d.isPlaying).toBe(false);
   });
 
   it('a broadcast line plays through the TV set chain at broadcastSource, under the anchor, without the speech duck (FEEL r3 #5)', async () => {
-    const { d, played, run, ducks } = setup({ [MURMUR_SOUND]: 8 });
+    const { d, played, run, ducks } = setup(RECORDED);
     const at = new THREE.Vector3(-2.5, 0.8, -0.1);
     d.broadcastSource = at;
     void d.play('broadcast');
     await new Promise((r) => setTimeout(r, 0));
     run(0.1);
-    const m = played.filter((p) => p.id === MURMUR_SOUND) as unknown as { tv?: boolean; position?: THREE.Vector3; volume: number; phone?: boolean }[];
+    const m = played.filter((p) => p.id === `voice.${dialogue.sequences.broadcast.lines[0].id}`) as unknown as { tv?: boolean; position?: THREE.Vector3; volume: number; phone?: boolean }[];
     expect(m).toHaveLength(1);
     expect(m[0]).toMatchObject({ tv: true, position: at, phone: false });
     expect(ducks.size).toBe(0); // the set is the room's own sound
     run(2.2);
-    const leah = played.filter((p) => p.id === MURMUR_SOUND)[1] as unknown as { tv?: boolean; volume: number };
+    const leah = played.filter((p) => p.id === `voice.${dialogue.sequences.broadcast.lines[1].id}`)[0] as unknown as { tv?: boolean; volume: number };
     expect(leah.tv).toBeUndefined();
     expect(m[0].volume / leah.volume).toBeCloseTo(BROADCAST_VOLUME, 6);
     expect(ducks.size).toBe(1); // Leah's line ducks as usual
@@ -717,10 +733,10 @@ describe('DialogueSystem', () => {
     expect(d.broadcastSource).toBeNull();
   });
 
-  it('a voiced broadcast line: its file through the TV chain at the set, timed by the file, no murmur under it, no duck', async () => {
+  it('a voiced broadcast line: its file through the TV chain at the set, timed by the file, no duck', async () => {
     const seq = dialogue.sequences.broadcast;
     const first = `voice.${seq.lines[0].id}`;
-    const { d, played, run, ducks, lines } = setup({ [MURMUR_SOUND]: 8, [first]: 1.5 });
+    const { d, played, run, ducks, lines } = setup({ [first]: 1.5 });
     const at = new THREE.Vector3(-2.5, 0.8, -0.1);
     d.broadcastSource = at;
     void d.play('broadcast');

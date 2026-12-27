@@ -409,7 +409,7 @@
   },
   {
     "Name": "amb.1_4.tv",
-    "Text": "[The TV murmurs low]",
+    "Text": "[A TV audience laughs, low]",
     "Seconds": 3,
     "Priority": "ambience",
     "OncePerScene": true,
@@ -529,7 +529,7 @@
   },
   {
     "Name": "amb.apt.tv.bed",
-    "Text": "[The broadcast drones on]",
+    "Text": "[Music plays low on the TV]",
     "Seconds": 3,
     "Priority": "ambience",
     "OncePerScene": false,
@@ -745,7 +745,7 @@
   },
   {
     "Name": "amb.shop.radio",
-    "Text": "[A radio murmurs a Halcyon broadcast]",
+    "Text": "[An old waltz on the radio]",
     "Seconds": 3,
     "Priority": "ambience",
     "OncePerScene": false,
@@ -1057,7 +1057,7 @@
   },
   {
     "Name": "amb.street.pa",
-    "Text": "[A PA announcement echoes, far off]",
+    "Text": "[A loudspeaker chimes, far off]",
     "Seconds": 3.5,
     "Priority": "ambience",
     "OncePerScene": true,

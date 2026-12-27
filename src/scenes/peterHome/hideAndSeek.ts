@@ -23,7 +23,7 @@ import type { Vec3Tuple } from '../../core/types';
  *  - Counting (1, 3): the count runs only while Leah's back is to June's spot: her horizontal
  *    facing (the player's yaw, never the pitch: covering your eyes or looking at the floor is the
  *    natural way to count) points more than ~95 degrees away from it, within
- *    `countRange` m on the floor. While it runs Leah counts under her breath: a murmur on the
+ *    `countRange` m on the floor. While it runs Leah counts under her breath: a whisper on the
  *    voice bus, one soft burst per counted second (host `countVoice`, scene tuning
  *    `countVoice`), captioned "[Leah counts under her breath]" once a round. On its first frame June
  *    patters off: small steps across the boards to the hiding place (star_1 / star_2), a pause
@@ -75,7 +75,7 @@ export interface HideAndSeekHost {
   seekLevel(k: number, dt: number): void;
   /** June's screens back to their rest level, the hiss out. */
   seekRest(): void;
-  /** Leah counting under her breath: 0 silent .. 1 a counted number (a soft murmur burst). */
+  /** Leah counting under her breath: 0 silent .. 1 a counted number (a soft whisper burst). */
   countVoice(level: number): void;
   /** The game is over (both stars found): the scene moves on to the table. */
   done(): void;
@@ -102,7 +102,7 @@ export interface HideAndSeekTuning {
   seekHintAgain: number;
 }
 
-/** The count's murmur: the share of each counted second Leah's voice is up (one number). */
+/** The count's whisper: the share of each counted second Leah's voice is up (one number). */
 const COUNT_WORD = 0.42;
 /** Seeking: "warm" (the screens' nearness, 0..1) that resets the seek hint's clock. */
 const SEEK_WARM = 0.3;
@@ -136,7 +136,7 @@ export class HideAndSeek {
   /** Seconds stuck in this state (count: not counting; seek: not warm), and how many times its hint came back. */
   private stuckT = 0;
   private hintAgain = 0;
-  /** The count murmur's level last sent to the host (sent on change only); captioned this round. */
+  /** The count whisper's level last sent to the host (sent on change only); captioned this round. */
   private voice = 0;
   private countCaptioned = false;
   /**
@@ -221,7 +221,7 @@ export class HideAndSeek {
     }
   }
 
-  /** The count murmur's level, sent to the host on change only. */
+  /** The count whisper's level, sent to the host on change only. */
   private setVoice(level: number): void {
     if (level === this.voice) return;
     this.voice = level;
@@ -289,7 +289,7 @@ export class HideAndSeek {
       }
       this.countT += dt;
     }
-    // Leah counting under her breath: a soft murmur for each counted second, nothing while she faces June
+    // Leah counting under her breath: a soft whisper for each counted second, nothing while she faces June
     const need = this.tune.countSeconds[round];
     this.setVoice(away && this.countT < need && this.countT % 1 < COUNT_WORD ? 1 : 0);
     // stuck facing June (or anywhere but away from her) past countHintAgain s: the count hint again

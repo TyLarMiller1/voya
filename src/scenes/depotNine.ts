@@ -213,7 +213,7 @@ export default class DepotNine extends BaseScene {
     'model.depot_guard', 'model.soul_eater', 'model.apt.phone', 'model.arms.leah',
     'amb.2_6.hiss.rows', 'amb.2_6.hiss.near', 'amb.2_6.hiss.store', 'amb.2_6.charge', 'amb.2_6.yard',
     'sfx.2_6.badge', 'sfx.2_6.door.open', 'sfx.2_6.door.shut', 'sfx.2_6.locker', 'sfx.2_6.shutter',
-    'sfx.2_6.ring', 'sfx.2_6.pickup', 'sfx.2_6.unfold', 'sfx.2_6.silence', 'sfx.voice.murmur',
+    'sfx.2_6.ring', 'sfx.2_6.pickup', 'sfx.2_6.unfold', 'sfx.2_6.silence', 
     'model.depot.hungsuit', 'model.depot.hungsuit_hands', 'model.depot.hungsuit_legs', BADGE, HEART, BRUSH,
     ...STEALTH_ASSETS, ...DAMPENER_ASSETS, ...SCARE_ASSETS,
   ];
@@ -1524,11 +1524,11 @@ const TUNING: [string, number][] = [
   ['officeDoorDeg', 92], ['officeDoorSeconds', 1.3], ['lockerDeg', 105], ['lockerSeconds', 0.8], ['noteHold', 5.0], ['noteAway', 2.5],
   ['photoRaise', 1.0], ['manifestRead', 3.4], ['photoLook', -38], ['photoLookRate', 3.0],
   ['ringAfter', 4.0], ['ringRestoreAfter', 2.5], ['ringCaptionEvery', 6.4], ['phoneNear', 5.0],
-  ['silenceBeat', 2.0], ['eaterFace', 2.05], ['endBlack', 1.5], ['torchOpacity', 0.5], ['torchLightRange', 13], ['guardScreen', 0.9],
+  ['silenceBeat', 1.0], ['eaterFace', 2.05], ['endBlack', 1.5], ['torchOpacity', 0.5], ['torchLightRange', 13], ['guardScreen', 0.9],
   ['badgeHold', 2.0], ['badgeAside', 0.1], ['badgePitch', -9], ['entryTurnRate', 2.6], ['teachGate', 6], ['teachHide', 2.4],
   ['drapeSeconds', 0.4], ['heartRange', 6.5], ['heartVolume', 0.6],
   ['caughtRows', 1.6], ['caughtRoar', 2.2], ['caughtLight', 9],
   ['hauntAway', 0.6], ['hauntRange', 9], ['storeWest', 10.8], ['storeEast', 25.2],
-  ['pickupLook', 1.0], ['pickupLookRate', 5], ['silenceSeen', 0.7],
-  ['eaterFaceUp', 0.12], ['eaterLightRise', 0.14], ['eaterScale', 1.25], ['eaterReach', 0.08], ['eaterThrough', 0.16], ['eaterThroughTip', 25], ['eaterThroughFor', 0.75], ['eaterGripAt', 0.85], ['eaterStoop', 62], ['eaterFov', 46], ['eaterTeeth', 260], ['eaterStoopFrom', 0.25], ['eaterStoopTo', 0.95], ['eaterHeadBack', 0.6], ['eaterSplitAt', 1.15], ['eaterSplitFrom', 0.1], ['eaterLight', 6], ['phoneScale', 1.15],
+  ['pickupLook', 0.7], ['pickupLookRate', 5], ['silenceSeen', 0.55],
+  ['eaterFaceUp', 0.12], ['eaterLightRise', 0.8], ['eaterScale', 1.25], ['eaterReach', 0.08], ['eaterThrough', 0.16], ['eaterThroughTip', 25], ['eaterThroughFor', 0.4], ['eaterGripAt', 0.85], ['eaterStoop', 62], ['eaterFov', 46], ['eaterTeeth', 260], ['eaterStoopFrom', 0.25], ['eaterStoopTo', 0.95], ['eaterHeadBack', 0.6], ['eaterSplitAt', 1.15], ['eaterSplitFrom', 0.1], ['eaterLight', 6], ['phoneScale', 1.15],
 ];

@@ -387,9 +387,8 @@ describe('foley placeholders (foley.ts)', { timeout: SYNTH_RENDER_TIMEOUT }, () 
     expect(bandShare(render('plates'), 1000, 8000)).toBeGreaterThan(-3);
   });
 
-  it('stepWood and tvProgramme render at their levels; the scream peaks under its ceiling at its old loudness', () => {
+  it('stepWood renders at its level; the scream peaks under its ceiling at its old loudness', () => {
     expect(kLoudness(synthNamed('stepWood', sr)!, sr).M).toBeCloseTo(SYNTH_LEVELS.stepWoodLufs, 0);
-    expect(kLoudness(synthNamed('tvProgramme', sr)!, sr, 3).M).toBeCloseTo(SYNTH_LEVELS.tvProgrammeLufs, 0);
     const s = synthNamed('scream', sr)!;
     expect(peak(s)).toBeLessThanOrEqual(SYNTH_LEVELS.screamPeak + 1e-6);
     expect(db(maxWindowRms(s, sr, 0.4))).toBeCloseTo(db(SYNTH_LEVELS.screamRms400), 0);

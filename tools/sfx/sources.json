@@ -1416,6 +1416,63 @@
    "clips": [
     249911
    ]
+  },
+  "amb.shop.radio": {
+   "seconds": 28.8,
+   "lufs": -27.0,
+   "clips": [
+    83116,
+    83118,
+    83122,
+    83124,
+    83127,
+    83129,
+    83133
+   ]
+  },
+  "amb.apt.tv.bed": {
+   "seconds": 37.44,
+   "lufs": -27.0,
+   "clips": [
+    83116,
+    83118,
+    83124,
+    83127,
+    83129,
+    83133
+   ]
+  },
+  "amb.1_4.tv": {
+   "seconds": 26.0,
+   "lufs": -20.0,
+   "clips": [
+    83116,
+    83118,
+    83124,
+    83127,
+    83129,
+    83133,
+    262976,
+    262979,
+    262980,
+    262982,
+    371562
+   ]
+  },
+  "amb.street.pa": {
+   "seconds": 20.0,
+   "lufs": -26.0,
+   "clips": [
+    83118,
+    83124
+   ]
+  },
+  "sfx.1_4.count": {
+   "seconds": 4.0,
+   "lufs": -28.0,
+   "clips": [
+    340985
+   ]
   }
  },
  "clips": {
@@ -1501,6 +1558,48 @@
    "title": "Jeanette - Scream 2.wav",
    "uploader": "Vampirella17",
    "url": "https://freesound.org/s/82418/",
+   "license": "CC0 1.0"
+  },
+  "83116": {
+   "title": "Manthey-A2.WAV",
+   "uploader": "Meg",
+   "url": "https://freesound.org/s/83116/",
+   "license": "CC0 1.0"
+  },
+  "83118": {
+   "title": "Manthey-A4.WAV",
+   "uploader": "Meg",
+   "url": "https://freesound.org/s/83118/",
+   "license": "CC0 1.0"
+  },
+  "83122": {
+   "title": "Manthey-C3.WAV",
+   "uploader": "Meg",
+   "url": "https://freesound.org/s/83122/",
+   "license": "CC0 1.0"
+  },
+  "83124": {
+   "title": "Manthey-C5.WAV",
+   "uploader": "Meg",
+   "url": "https://freesound.org/s/83124/",
+   "license": "CC0 1.0"
+  },
+  "83127": {
+   "title": "Manthey-D#2.WAV",
+   "uploader": "Meg",
+   "url": "https://freesound.org/s/83127/",
+   "license": "CC0 1.0"
+  },
+  "83129": {
+   "title": "Manthey-D#4.WAV",
+   "uploader": "Meg",
+   "url": "https://freesound.org/s/83129/",
+   "license": "CC0 1.0"
+  },
+  "83133": {
+   "title": "Manthey-F#3.WAV",
+   "uploader": "Meg",
+   "url": "https://freesound.org/s/83133/",
    "license": "CC0 1.0"
   },
   "83593": {
@@ -1821,6 +1920,30 @@
    "url": "https://freesound.org/s/261465/",
    "license": "CC0 1.0"
   },
+  "262976": {
+   "title": "Audience_Laughing_Applause03.wav",
+   "uploader": "Alcappuccino",
+   "url": "https://freesound.org/s/262976/",
+   "license": "CC0 1.0"
+  },
+  "262979": {
+   "title": "Audience_Laughing41.wav",
+   "uploader": "Alcappuccino",
+   "url": "https://freesound.org/s/262979/",
+   "license": "CC0 1.0"
+  },
+  "262980": {
+   "title": "Audience_Laughing23.wav",
+   "uploader": "Alcappuccino",
+   "url": "https://freesound.org/s/262980/",
+   "license": "CC0 1.0"
+  },
+  "262982": {
+   "title": "Audience_Laughing51.wav",
+   "uploader": "Alcappuccino",
+   "url": "https://freesound.org/s/262982/",
+   "license": "CC0 1.0"
+  },
   "267903": {
    "title": "bike_brake_gravel.aif",
    "uploader": "ChemiCatz",
@@ -1909,6 +2032,12 @@
    "title": "Steel_Disk_Scraping_Concrete_2.wav",
    "uploader": "mickyman5000",
    "url": "https://freesound.org/s/340608/",
+   "license": "CC0 1.0"
+  },
+  "340985": {
+   "title": "Exhale",
+   "uploader": "SoundsAreGr8",
+   "url": "https://freesound.org/s/340985/",
    "license": "CC0 1.0"
   },
   "341609": {
@@ -2041,6 +2170,12 @@
    "title": "door_rattle_04.mp3",
    "uploader": "smokenweewALT",
    "url": "https://freesound.org/s/370732/",
+   "license": "CC0 1.0"
+  },
+  "371562": {
+   "title": "Sitcom Laughter with Applause, Small Audience",
+   "uploader": "Kinoton",
+   "url": "https://freesound.org/s/371562/",
    "license": "CC0 1.0"
   },
   "372754": {

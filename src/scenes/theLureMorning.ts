@@ -28,7 +28,7 @@ import { ShopVisit, shopVisitAssets } from './shop/shopVisit';
 const _v = new THREE.Vector3();
 
 export default class TheLureMorning extends ShopVisit {
-  readonly assets = [...shopVisitAssets(this), 'model.peterhome.badge', 'model.prop.dampener', 'sfx.shop.slide', 'sfx.voice.murmur'];
+  readonly assets = [...shopVisitAssets(this), 'model.peterhome.badge', 'model.prop.dampener', 'sfx.shop.slide', ];
 
   private readonly n: Record<string, number> = {};
   private dampener!: THREE.Object3D;

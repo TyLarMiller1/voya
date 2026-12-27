@@ -46,7 +46,7 @@ export default class TheLure extends BaseScene {
     ...ApartmentSet.ASSETS,
     'model.arms.leah_home', 'model.prop.lunch_tin',
     'amb.apt.room', 'amb.apt.city', 'sfx.apt.fridge', 'amb.apt.tv.hum', 'amb.apt.tv.bed',
-    'sfx.phone.ring', 'sfx.phone.pickup', 'amb.phone.line', 'sfx.voice.murmur',
+    'sfx.phone.ring', 'sfx.phone.pickup', 'amb.phone.line', 
     'sfx.apt.floor.creak.step', 'sfx.2_5.steps', 'sfx.2_5.tin', 'sfx.apt.lock.unlock', 'sfx.apt.door.open',
   ];
 

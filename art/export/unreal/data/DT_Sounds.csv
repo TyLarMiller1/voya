@@ -50,7 +50,6 @@ sfx.breath.hard,,SW_Sfx_Breath_Hard,S_Sfx_Breath_Hard,sfx,SC_SFX,False,False,0,0
 amb.roomtone,,SW_Amb_Roomtone,S_Amb_Roomtone,sfx,SC_SFX,True,False,0,0,,silence,,,0,0,0
 sfx.phone.ring,,SW_Sfx_Phone_Ring,S_Sfx_Phone_Ring,sfx,SC_SFX,False,False,0,0,sfx.phone.ring,synth,phoneRing,,0,0,0
 sfx.phone.ringback,,SW_Sfx_Phone_Ringback,S_Sfx_Phone_Ringback,voice,SC_Voice,False,False,0,0,sfx.phone.ringback,synth,ringBack,,0,0,0
-sfx.voice.murmur,,SW_Sfx_Voice_Murmur,S_Sfx_Voice_Murmur,voice,SC_Voice,True,False,0,0,,synth,murmur,,0,0,0
 sfx.brush.fabric,,SW_Sfx_Brush_Fabric,S_Sfx_Brush_Fabric,sfx,SC_SFX,False,False,0,0,,synth,fabric,,0,0,0
 sfx.phone.pickup,audio/sfx/sfx.phone.pickup.ogg,sfx.phone.pickup,S_Sfx_Phone_Pickup,sfx,SC_SFX,False,False,0,0,,synth,phoneClick,,0,0,0
 sfx.scare.sting,,SW_Sfx_Scare_Sting,S_Sfx_Scare_Sting,sfx,SC_SFX,False,False,0,0,,synth,scare,,0,0,0
@@ -59,6 +58,7 @@ amb.phone.line,,SW_Amb_Phone_Line,S_Amb_Phone_Line,voice,SC_Voice,True,False,0,0
 amb.cine.bed,audio/sfx/amb.cine.bed.ogg,amb.cine.bed,S_Amb_Cine_Bed,music,SC_Music,True,False,0,0,,synth,cineBed,,0,0,0
 sfx.cine.tone,,SW_Sfx_Cine_Tone,S_Sfx_Cine_Tone,sfx,SC_SFX,False,False,0,0,,synth,cineTone,,0,0,0
 ui.move,,SW_Ui_Move,S_Ui_Move,sfx,SC_SFX,False,False,0,0,,synth,uiMove,,0,0,0
+ui.type,,SW_Ui_Type,S_Ui_Type,voice,SC_Voice,False,True,0.05,2,,synth,uiType,,0,0,0
 ui.tick,,SW_Ui_Tick,S_Ui_Tick,sfx,SC_SFX,False,False,0,0,,synth,uiTick,,0,0,0
 ui.select,,SW_Ui_Select,S_Ui_Select,sfx,SC_SFX,False,False,0,0,,synth,uiSelect,,0,0,0
 ui.back,,SW_Ui_Back,S_Ui_Back,sfx,SC_SFX,False,False,0,0,,synth,uiBack,,0,0,0
@@ -71,7 +71,7 @@ sfx.static.suit.stop,,SW_Sfx_Static_Suit_Stop,S_Sfx_Static_Suit_Stop,sfx,SC_SFX,
 amb.street.wind,audio/sfx/amb.street.wind.ogg,amb.street.wind,S_Amb_Street_Wind,sfx,SC_SFX,True,False,0,0,amb.street.wind,synth,windStreet,,-20,-20.9,-10.3
 amb.street.wires,,SW_Amb_Street_Wires,S_Amb_Street_Wires,sfx,SC_SFX,True,False,0,0,,synth,wires,,-10.5,-11.2,-4
 amb.street.traffic,audio/sfx/amb.street.traffic.ogg,amb.street.traffic,S_Amb_Street_Traffic,sfx,SC_SFX,True,False,0,0,amb.street.traffic,synth,trafficStreet,,-26.3,-28.1,-15.9
-amb.street.pa,,SW_Amb_Street_Pa,S_Amb_Street_Pa,sfx,SC_SFX,True,False,0,0,amb.street.pa,synth,murmur,,0,0,0
+amb.street.pa,audio/sfx/amb.street.pa.ogg,amb.street.pa,S_Amb_Street_Pa,sfx,SC_SFX,True,False,0,0,amb.street.pa,silence,,,0,0,0
 sfx.bird.chirp,audio/sfx/sfx.bird.chirp.ogg,sfx.bird.chirp,S_Sfx_Bird_Chirp,sfx,SC_SFX,False,True,0.06,2,sfx.bird.chirp,synth,birdChirp,,-23.7,-30.9,-18
 sfx.door.shut,audio/sfx/sfx.door.shut.ogg,sfx.door.shut,S_Sfx_Door_Shut,sfx,SC_SFX,False,True,0.04,1.5,sfx.door.shut,synth,doorStreet,,-25,-33.8,-6.9
 sfx.static.citizen,,SW_Sfx_Static_Citizen,S_Sfx_Static_Citizen,sfx,SC_SFX,True,False,0,0,sfx.static.citizen,synth,suitStatic,,0,0,0
@@ -116,7 +116,7 @@ amb.1_4.kitchen,audio/sfx/amb.1_4.kitchen.ogg,amb.1_4.kitchen,S_Amb_1_4_Kitchen,
 amb.1_4.simmer,audio/sfx/amb.1_4.simmer.ogg,amb.1_4.simmer,S_Amb_1_4_Simmer,sfx,SC_SFX,True,False,0,0,,synth,simmer,,-21.6,-24.9,-10.4
 amb.1_4.kids,audio/sfx/amb.1_4.kids.ogg,amb.1_4.kids,S_Amb_1_4_Kids,sfx,SC_SFX,True,False,0,0,amb.1_4.kids,synth,kidsPlay,,0,0,0
 amb.1_4.clatter,audio/sfx/amb.1_4.clatter.ogg,amb.1_4.clatter,S_Amb_1_4_Clatter,sfx,SC_SFX,True,False,0,0,,synth,houseClatter,,0,0,0
-amb.1_4.tv,,SW_Amb_1_4_Tv,S_Amb_1_4_Tv,sfx,SC_SFX,True,False,0,0,amb.1_4.tv,synth,tvProgramme,,-13.4,-16.2,-4.5
+amb.1_4.tv,audio/sfx/amb.1_4.tv.ogg,amb.1_4.tv,S_Amb_1_4_Tv,sfx,SC_SFX,True,False,0,0,amb.1_4.tv,silence,,,-13.4,-16.2,-4.5
 amb.1_4.street,audio/sfx/amb.1_4.street.ogg,amb.1_4.street,S_Amb_1_4_Street,sfx,SC_SFX,True,False,0,0,,synth,trafficHouse,,-21.7,-24.4,-11.2
 amb.1_4.fridge_hum,audio/sfx/amb.1_4.fridge_hum.ogg,amb.1_4.fridge_hum,S_Amb_1_4_Fridge_Hum,sfx,SC_SFX,True,False,0,0,,synth,fridgeHum,,-14,-14.1,-5.4
 amb.1_4.wind,audio/sfx/amb.1_4.wind.ogg,amb.1_4.wind,S_Amb_1_4_Wind,sfx,SC_SFX,True,False,0,0,amb.1_4.wind,synth,windHouse,,-19,-19.9,-9.6
@@ -130,12 +130,12 @@ sfx.1_4.squash,audio/sfx/sfx.1_4.squash.ogg,sfx.1_4.squash,S_Sfx_1_4_Squash,sfx,
 sfx.1_4.fridge,audio/sfx/sfx.1_4.fridge.ogg,sfx.1_4.fridge,S_Sfx_1_4_Fridge,sfx,SC_SFX,False,True,0.04,1,sfx.1_4.fridge,synth,fridgeOpen,,-36.6,-45.3,-22.2
 sfx.1_4.door,audio/sfx/sfx.1_4.door.ogg,sfx.1_4.door,S_Sfx_1_4_Door,sfx,SC_SFX,False,True,0.04,1,sfx.1_4.door,synth,doorBack,,-30.6,-39.2,-13.3
 sfx.1_4.front_door,audio/sfx/sfx.1_4.front_door.ogg,sfx.1_4.front_door,S_Sfx_1_4_Front_Door,sfx,SC_SFX,False,True,0.04,1,sfx.1_4.front_door,synth,doorFront,,-36.1,-44.9,-18.1
-sfx.1_4.count,,SW_Sfx_1_4_Count,S_Sfx_1_4_Count,voice,SC_Voice,True,False,0,0,sfx.1_4.count,synth,murmur,,0,0,0
+sfx.1_4.count,audio/sfx/sfx.1_4.count.ogg,sfx.1_4.count,S_Sfx_1_4_Count,voice,SC_Voice,True,False,0,0,sfx.1_4.count,silence,,,0,0,0
 amb.apt.room,audio/sfx/amb.apt.room.ogg,amb.apt.room,S_Amb_Apt_Room,sfx,SC_SFX,True,False,0,0,,synth,roomApt,,-23.1,-23.7,-12.8
 amb.apt.city,audio/sfx/amb.apt.city.ogg,amb.apt.city,S_Amb_Apt_City,sfx,SC_SFX,True,False,0,0,amb.apt.city,synth,cityApt,,-17.9,-19.9,-7.9
 sfx.apt.fridge,audio/sfx/sfx.apt.fridge.ogg,sfx.apt.fridge,S_Sfx_Apt_Fridge,sfx,SC_SFX,True,False,0,0,sfx.apt.fridge,synth,fridgeApt,,-14,-14.7,-4.2
 amb.apt.tv.hum,,SW_Amb_Apt_Tv_Hum,S_Amb_Apt_Tv_Hum,sfx,SC_SFX,True,False,0,0,,synth,tvHum,,-17.8,-18.3,-12.1
-amb.apt.tv.bed,,SW_Amb_Apt_Tv_Bed,S_Amb_Apt_Tv_Bed,sfx,SC_SFX,True,False,0,0,amb.apt.tv.bed,synth,murmur,,0,0,0
+amb.apt.tv.bed,audio/sfx/amb.apt.tv.bed.ogg,amb.apt.tv.bed,S_Amb_Apt_Tv_Bed,sfx,SC_SFX,True,False,0,0,amb.apt.tv.bed,silence,,,0,0,0
 sfx.apt.floor.creak,audio/sfx/sfx.apt.floor.creak.ogg,sfx.apt.floor.creak,S_Sfx_Apt_Floor_Creak,sfx,SC_SFX,False,True,0.08,1.5,sfx.apt.floor.creak,synth,creakFloor,,-24,-32.6,-14.1
 sfx.apt.floor.creak.step,audio/sfx/sfx.apt.floor.creak.step.ogg,sfx.apt.floor.creak.step,S_Sfx_Apt_Floor_Creak_Step,sfx,SC_SFX,False,True,0.08,1.5,,synth,creakFloor,,-24,-32.6,-14.1
 sfx.apt.lock.bolt,audio/sfx/sfx.apt.lock.bolt.ogg,sfx.apt.lock.bolt,S_Sfx_Apt_Lock_Bolt,sfx,SC_SFX,False,True,0.04,1,sfx.apt.lock.bolt,synth,lockBolt,,0,0,0
@@ -198,7 +198,7 @@ sfx.line.attack,,SW_Sfx_Line_Attack,S_Sfx_Line_Attack,voice,SC_Voice,False,False
 sfx.phone.ended,,SW_Sfx_Phone_Ended,S_Sfx_Phone_Ended,voice,SC_Voice,False,False,0,0,,synth,callEnded,,-21,-27,-19.3
 amb.shop.hum,audio/sfx/amb.shop.hum.ogg,amb.shop.hum,S_Amb_Shop_Hum,sfx,SC_SFX,True,False,0,0,,synth,shopHum,,-14.7,-15.2,-4.5
 amb.shop.street,audio/sfx/amb.shop.street.ogg,amb.shop.street,S_Amb_Shop_Street,sfx,SC_SFX,True,False,0,0,,synth,trafficShop,,-18.1,-20.2,-9
-amb.shop.radio,,SW_Amb_Shop_Radio,S_Amb_Shop_Radio,sfx,SC_SFX,True,False,0,0,amb.shop.radio,synth,murmur,,0,0,0
+amb.shop.radio,audio/sfx/amb.shop.radio.ogg,amb.shop.radio,S_Amb_Shop_Radio,sfx,SC_SFX,True,False,0,0,amb.shop.radio,silence,,,0,0,0
 amb.shop.radio_hiss,,SW_Amb_Shop_Radio_Hiss,S_Amb_Shop_Radio_Hiss,sfx,SC_SFX,True,False,0,0,,synth,radioHiss,,-16.5,-16.8,-6.6
 sfx.shop.clock,audio/sfx/sfx.shop.clock.ogg,sfx.shop.clock,S_Sfx_Shop_Clock,sfx,SC_SFX,False,True,0.015,1,,synth,clockTick,,-24.9,-33.7,-9.3
 sfx.shop.clock.tock,audio/sfx/sfx.shop.clock.tock.ogg,sfx.shop.clock.tock,S_Sfx_Shop_Clock_Tock,sfx,SC_SFX,False,True,0.015,1,,synth,clockTock,,-24.4,-33.2,-9.3

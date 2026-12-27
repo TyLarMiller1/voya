@@ -3,6 +3,7 @@ import type { System } from '../core/types';
 import type { Vector3 } from 'three';
 import type { AudioHandle } from '../audio/AudioSystem';
 import type { DialogueChoice, DialogueLine, DialogueSequence, PhoneRing } from '../data/schema';
+import type { Typing } from '../ui/Hud';
 import { keyLabel, padGlyphGeneration, padLabel } from '../ui/keyLabel';
 import { ChoiceState, defaultChoice, visibleChoices, type ChoiceNav } from './choiceLogic';
 
@@ -115,6 +116,8 @@ interface Run {
   /** Page on screen, and the line's whole time (run.t counts it down). */
   page: number;
   lineSecs: number;
+  /** The line is read, not heard: it types on. */
+  typed: boolean;
   /** The open choice point (phase 'choice'): its state and the options it offers; null otherwise. */
   choice: ChoiceState | null;
   choiceOpts: DialogueChoice[];
@@ -187,23 +190,22 @@ const RINGBACK_VOLUME = 0.3;
  */
 export const RINGBACK_SOUND = 'sfx.phone.ringback';
 /**
- * A line's stand-in voice while its recording is a placeholder: a soft murmur
- * (voice bus, the line's phone filter) for the line's time, so the speech duck has
- * a cause and the line's timing can be judged. Never once a real file exists.
+ * The words typing on: a soft click every few letters (Hud TYPE_TICK) on the voice bus, a hair
+ * different each time, a little lower or higher by speaker. What is heard of every line while
+ * VOICE ACTING is off (the default), and of a line with no recording. The owner: let the player
+ * read them out.
  */
-export const MURMUR_SOUND = 'sfx.voice.murmur';
+export const TYPE_SOUND = 'ui.type';
+const TYPE_VOLUME = 0.5;
+/** Letters a second. */
+export const TYPE_CPS = 36;
+/** A read line's time: long enough to say it aloud, a beat to start and a letter rate to speak at. */
+export const READ_BEAT = 1.2;
+export const READ_CPS = 14.5;
+/** A press moves a read line on only once it has been up this long (the press that began it never does). */
+const READ_SKIP_AFTER = 0.3;
 /** Every sound DialogueSystem itself plays (not a line's voice): preloaded once in init() and global (Unreal: always-loaded Sound Waves). */
-export const DIALOGUE_SOUNDS: readonly string[] = [MURMUR_SOUND, RING_SOUND, RINGBACK_SOUND, PICKUP_SOUND, LINE_SOUND];
-/**
- * Murmur level (the buffer's loudest 0.5 s is ~-24 dBFS); a phone line's murmur passes
- * the phone chain (~+10 dB). Set to the dialogue anchor
- * (DIALOGUE_ANCHOR_LUFS, about -17 LUFS integrated per line at the output: CLAUDE.md's
- * target table), so a line sits clearly over a figure's static at 2 m (ducked ~-19.5)
- * now that the world has its +5 dB make-up; it was 1 (+0 dB) and ~7 LU under it.
- * Real VO is normalised to the same anchor (docs/UNREAL_HANDOFF.md) and played at 1.
- */
-const MURMUR_VOLUME = 2.8;
-const MURMUR_PHONE_VOLUME = 0.6;
+export const DIALOGUE_SOUNDS: readonly string[] = [TYPE_SOUND, RING_SOUND, RINGBACK_SOUND, PICKUP_SOUND, LINE_SOUND];
 /** The dialogue anchor: a voiced line's integrated loudness at the output, default volumes (LUFS). */
 export const DIALOGUE_ANCHOR_LUFS = -17;
 /**
@@ -450,7 +452,7 @@ export class DialogueSystem implements System {
     }
     // The sounds any scene's dialogue may play, made once at boot (behind LOADING) and kept for
     // the session: AssetManager never frees audio buffers. A scene need not list them; before,
-    // a scene that did not (P.1, P.2) synthesised the murmur when its first line started, a
+    // a scene that did not (P.1, P.2) synthesised one when its first line started, a
     // 45-120 ms stall in the middle of a cutscene.
     if (typeof ctx.assets.preload === 'function') {
       const ids = DIALOGUE_SOUNDS.filter((id) => ctx.assets.has(id));
@@ -541,6 +543,19 @@ export class DialogueSystem implements System {
     const id = DialogueSystem.voiceId(line);
     const buf = assets.has(id) && !assets.isPlaceholder(id) ? assets.getAudio(id) : null;
     return buf && buf.duration > 0 ? buf.duration : DialogueSystem.durationFor(line);
+  }
+
+  /** Spoken lines play their recordings (SETTINGS, VOICE ACTING); off, they are read. */
+  private get voiced(): boolean {
+    return this.ctx.settings?.get?.('voices') !== false;
+  }
+
+  /**
+   * How long a line is up when it is read, not heard: time to say it aloud. A cutscene's line
+   * keeps its written time (the shots are cut to it).
+   */
+  static readSeconds(line: DialogueLine): number {
+    return Math.max(DialogueSystem.durationFor(line), READ_BEAT + line.text.length / READ_CPS);
   }
 
   /** Asset id for a line's voice: explicit `voice`, else the line-id convention. */
@@ -668,6 +683,7 @@ export class DialogueSystem implements System {
       hiss: null,
       locked: false,
       ducking: false,
+      typed: false,
       resolve,
     };
     this.runs[channel] = run;
@@ -682,9 +698,8 @@ export class DialogueSystem implements System {
     }
 
     // Load this sequence's voices first (usually none, or already cached), and a call's phone sounds.
-    const ids = seq.lines.map(DialogueSystem.voiceId);
+    const ids = this.voiced ? seq.lines.map(DialogueSystem.voiceId) : [];
     if (seq.phoneCall) ids.push(RING_SOUND, RINGBACK_SOUND, PICKUP_SOUND, LINE_SOUND);
-    if (this.ctx.assets.has(MURMUR_SOUND)) ids.push(MURMUR_SOUND);
     const load = ids.filter((id) => this.ctx.assets.has(id));
     const ready = () => {
       if (!this.live(run) || run.phase !== 'loading') return;
@@ -818,12 +833,39 @@ export class DialogueSystem implements System {
   }
 
   /** Put a line's subtitle (or a scripted sound line's caption) up for `secs`; returns its remover. */
-  private showLine(line: DialogueLine, secs: number, page?: string): () => void {
+  private showLine(line: DialogueLine, secs: number, page?: string, type?: Typing): () => void {
     const ctx = this.ctx;
     if (line.type === 'sound') return ctx.hud.showCaption(line.text, secs, true);
     const speakerId = line.speaker;
     const speaker = speakerId ? (ctx.data.dialogue.speakers[speakerId]?.name ?? speakerId) : null;
-    return ctx.hud.showSubtitle(speaker, page ?? line.text, secs);
+    return ctx.hud.showSubtitle(speaker, page ?? line.text, secs, type);
+  }
+
+  /** How a read line types on: quick enough to be all up well inside its page's time. */
+  private typing(run: Run): Typing | undefined {
+    if (!run.typed || run.line!.type === 'sound') return undefined;
+    const ctx = this.ctx;
+    const from = run.page > 0 ? run.pageEnds[run.page - 1] : 0;
+    const secs = (run.pages.length ? run.pageEnds[run.page] : run.lineSecs) - from;
+    const len = (run.pages[run.page] ?? run.line!.text).length;
+    let hash = 0;
+    for (const ch of run.line!.speaker ?? '') hash = (hash * 31 + ch.charCodeAt(0)) >>> 0;
+    const rate = 0.9 + (hash % 5) * 0.05;
+    return {
+      cps: Math.max(TYPE_CPS, len / Math.max(0.3, secs * 0.6)),
+      tick: () => void ctx.audio.play(TYPE_SOUND, { bus: 'voice', noCaption: true, volume: TYPE_VOLUME, rate }),
+    };
+  }
+
+  /**
+   * Interact, with nothing in reach to use, moves a read line on: first all its words are up,
+   * then its page, then the line. Never in a cutscene (there a hold skips it).
+   */
+  private readOn(run: Run): void {
+    const ctx = this.ctx;
+    if (ctx.state !== 'playing' || run.lineSecs - run.t < READ_SKIP_AFTER || ctx.interaction?.target || !ctx.input?.wasPressed?.('interact')) return;
+    if (ctx.hud.finishTyping?.()) return;
+    run.t = run.pages.length ? run.lineSecs - run.pageEnds[run.page] : 0;
   }
 
   /** The ring stops (answered, missed, held, stopped): the bursts (scheduled ones too), its caption and the hint go. */
@@ -1053,6 +1095,7 @@ export class DialogueSystem implements System {
   /** The voice ids of every line of the sequences of scene `id` (a voice with no file is not in the manifest: skipped). */
   private sceneVoices(id: string): string[] {
     const out: string[] = [];
+    if (!this.voiced) return out;
     const seqs = this.ctx.data.dialogue.sequences;
     for (const key in seqs) {
       const seq = seqs[key];
@@ -1211,10 +1254,11 @@ export class DialogueSystem implements System {
       }
       case 'line':
         run.t -= dt;
+        if (run.typed) this.readOn(run);
         if (run.t > 0 && run.page < run.pages.length - 1 && run.lineSecs - run.t >= run.pageEnds[run.page]) {
           run.page++;
           run.removeSub?.();
-          run.removeSub = this.showLine(run.line!, run.t + 1, run.pages[run.page]);
+          run.removeSub = this.showLine(run.line!, run.t + 1, run.pages[run.page], this.typing(run));
         }
         if (run.t > 0) return false;
         this.endLine(run);
@@ -1395,24 +1439,22 @@ export class DialogueSystem implements System {
         ? { handset: true, position: spk!, refDistance: SPEAKER_REF_DISTANCE, rolloff: SPEAKER_ROLLOFF, reverb: SPEAKER_SEND }
         : null;
     const tvVol = tv ? BROADCAST_VOLUME : far ? SPEAKER_VOLUME : 1;
+    run.typed = false;
     // a placeholder (silence until the file arrives) has no meaningful length: keep the reading-time formula
-    if (ctx.assets.has(voiceId) && ctx.assets.getAudio(voiceId) && !ctx.assets.isPlaceholder(voiceId)) {
+    if (this.voiced && ctx.assets.has(voiceId) && ctx.assets.getAudio(voiceId) && !ctx.assets.isPlaceholder(voiceId)) {
       const h = ctx.audio.play(voiceId, { bus: 'voice', phone, noCaption: true, volume: lineVol * tvVol, ...where });
       if (h.duration > 0) {
         run.voice = h;
         secs = h.duration + VOICE_TAIL;
       }
-    } else if (line.type !== 'sound' && ctx.assets.has(MURMUR_SOUND)) {
-      // no recording yet: a murmur for the line's time (endLine/finish fade it), pitched per speaker
-      let hash = 0;
-      for (const ch of line.speaker ?? '') hash = (hash * 31 + ch.charCodeAt(0)) >>> 0;
-      run.voice = ctx.audio.play(MURMUR_SOUND, { bus: 'voice', phone, loop: true, noCaption: true, volume: (phone ? MURMUR_PHONE_VOLUME : MURMUR_VOLUME) * lineVol * tvVol, rate: 0.82 + (hash % 7) * 0.05, offset: Math.random() * 8, fadeIn: 0.06, ...where });
+    } else if (line.type !== 'sound') {
+      run.typed = true;
+      if (!this.voiced && ctx.state !== 'cutscene') secs = DialogueSystem.readSeconds(line);
     }
     if (line.sound && ctx.assets.has(line.sound)) ctx.audio.play(line.sound);
-    // speech sits over the effects bus: duck it while the line is up (voiced or a silent
-    // placeholder alike: the state of the line decides, never the signal level); a broadcast is
-    // the room's own sound and lets it go
-    if (tv) this.setDuck(run, false);
+    // speech sits over the effects bus: duck it while a voice is heard; a line that is read
+    // leaves the room as it is, and a broadcast is the room's own sound and lets it go
+    if (tv || !run.voice) this.setDuck(run, false);
     else if (line.type !== 'sound') this.setDuck(run, true);
 
     run.phase = 'line';
@@ -1429,7 +1471,7 @@ export class DialogueSystem implements System {
     } else run.pages = [];
     ctx.events.emit('dialogue:line', { id: line.id });
     // the subtitle is removed by endLine(); its own timer is only a safety net
-    run.removeSub = this.showLine(line, secs + 1, run.pages[0]);
+    run.removeSub = this.showLine(line, secs + 1, run.pages[0], this.typing(run));
   }
 
   /** Hold or release the speech duck for this run (owner = the channel's lock owner). */
@@ -1452,7 +1494,7 @@ export class DialogueSystem implements System {
   private endLine(run: Run): void {
     run.removeSub?.();
     run.removeSub = null;
-    run.voice?.stop(0.12); // a real voice has already finished (its length set the line time); a murmur fades out
+    run.voice?.stop(0.12); // a real voice has already finished (its length set the line time)
     run.voice = null;
     if (run.line) this.ctx.events.emit('dialogue:lineEnd', { id: run.line.id });
   }

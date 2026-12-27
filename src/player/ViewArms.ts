@@ -1025,7 +1025,7 @@ export class ViewArms {
       const l = this.worldSpots[i];
       if (!l.parent || l.intensity <= 0 || !visibleUp(l)) continue;
       l.getWorldPosition(_v2);
-      const d = -lightAt(l, _v2, _v);
+      const d = -lightAt(l, _v2, _v) * armsShare(l);
       if (d < 0 && d < bestD) {
         bestD = d;
         best = l;
@@ -1037,7 +1037,7 @@ export class ViewArms {
       best.getWorldPosition(dst.position);
       best.target.getWorldPosition(dst.target.position);
       dst.color.copy(best.color);
-      dst.intensity = best.intensity;
+      dst.intensity = best.intensity * armsShare(best);
       this.direct -= bestD * (best.color.r + best.color.g + best.color.b) / 3;
       dst.distance = best.distance;
       dst.decay = best.decay;
@@ -1246,6 +1246,15 @@ function lightAt(l: THREE.PointLight | THREE.SpotLight, lp: THREE.Vector3, p: TH
   return a;
 }
 const _lt = new THREE.Vector3();
+
+/**
+ * How much of a world spot reaches the hands (`userData.armsShare`, default 1): a torch she holds
+ * herself (1.7's phone) shines away from the hand that holds it, which only gets its bounce.
+ */
+function armsShare(l: THREE.SpotLight): number {
+  const k = l.userData.armsShare as number | undefined;
+  return k === undefined ? 1 : k;
+}
 
 /** A light counts only if it and every parent are visible (an invisible group's light is off). */
 function visibleUp(o: THREE.Object3D): boolean {

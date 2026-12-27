@@ -3926,16 +3926,16 @@
     "Note": "and nearer the door"
   },
   {
-    "Name": "1_7__apt_lamp",
+    "Name": "1_7__apt_fuse_box",
     "Scene": "1_7",
-    "Mark": "apt_lamp",
+    "Mark": "apt_fuse_box",
     "Location": {
-      "X": -75,
-      "Y": -32,
-      "Z": 130
+      "X": -233,
+      "Y": -78,
+      "Z": 168.5
     },
-    "Yaw": 180,
-    "MeshYaw": 90,
+    "Yaw": 0,
+    "MeshYaw": -90,
     "HasFace": false,
     "FaceLocation": {
       "X": 0,
@@ -3949,15 +3949,15 @@
       "Y": 0,
       "Z": 0
     },
-    "Note": "the floor lamp (sets.json apartment floor_lamp): what she feels for when the power goes"
+    "Note": "the fuse box by the bathroom door (sets.json apartment, SM_Apt_FuseBox SOCKET_Switch): where she resets the breaker"
   },
   {
-    "Name": "1_7__apt_dark_1",
+    "Name": "1_7__apt_eater_1",
     "Scene": "1_7",
-    "Mark": "apt_dark_1",
+    "Mark": "apt_eater_1",
     "Location": {
-      "X": -135,
-      "Y": -175,
+      "X": 50,
+      "Y": 195,
       "Z": 0
     },
     "Yaw": 180,
@@ -3968,22 +3968,22 @@
       "Y": 0,
       "Z": 0
     },
-    "Model": "",
+    "Model": "model.soul_eater",
     "HasGaze": false,
     "GazeLocation": {
       "X": 0,
       "Y": 0,
       "Z": 0
     },
-    "Note": "where someone may stand as the lamp comes on, wherever she looks (nightWatch.ts relight)"
+    "Note": "the power out (nightWatch.ts): where it stands when her light first finds it, across the room past the couch's end, clear of the floor lamp from the fuse box"
   },
   {
-    "Name": "1_7__apt_dark_2",
+    "Name": "1_7__apt_eater_2",
     "Scene": "1_7",
-    "Mark": "apt_dark_2",
+    "Mark": "apt_eater_2",
     "Location": {
-      "X": 160,
-      "Y": -90,
+      "X": -60,
+      "Y": 125,
       "Z": 0
     },
     "Yaw": 180,
@@ -3994,48 +3994,22 @@
       "Y": 0,
       "Z": 0
     },
-    "Model": "",
+    "Model": "model.soul_eater",
     "HasGaze": false,
     "GazeLocation": {
       "X": 0,
       "Y": 0,
       "Z": 0
     },
-    "Note": "as apt_dark_1: by the window"
+    "Note": "nearer, round the couch's end, once she has looked away"
   },
   {
-    "Name": "1_7__apt_dark_3",
+    "Name": "1_7__apt_eater_3",
     "Scene": "1_7",
-    "Mark": "apt_dark_3",
-    "Location": {
-      "X": 130,
-      "Y": 130,
-      "Z": 0
-    },
-    "Yaw": 180,
-    "MeshYaw": 90,
-    "HasFace": false,
-    "FaceLocation": {
-      "X": 0,
-      "Y": 0,
-      "Z": 0
-    },
-    "Model": "",
-    "HasGaze": false,
-    "GazeLocation": {
-      "X": 0,
-      "Y": 0,
-      "Z": 0
-    },
-    "Note": "as apt_dark_1: before the kitchenette"
-  },
-  {
-    "Name": "1_7__apt_dark_4",
-    "Scene": "1_7",
-    "Mark": "apt_dark_4",
+    "Mark": "apt_eater_3",
     "Location": {
       "X": -130,
-      "Y": 175,
+      "Y": 42,
       "Z": 0
     },
     "Yaw": 180,
@@ -4046,14 +4020,14 @@
       "Y": 0,
       "Z": 0
     },
-    "Model": "",
+    "Model": "model.soul_eater",
     "HasGaze": false,
     "GazeLocation": {
       "X": 0,
       "Y": 0,
       "Z": 0
     },
-    "Note": "as apt_dark_1: by the door"
+    "Note": "and nearer: the last place before it comes"
   },
   {
     "Name": "1_7__apt_kettle",

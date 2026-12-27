@@ -406,7 +406,7 @@ export default class TestRoom extends BaseScene {
     'model.prop.mattress', 'model.prop.holdall', 'model.prop.papers', 'model.prop.chair', 'model.prop.chair_cardigan',
     'model.prop.ceiling_joists', 'model.prop.ceiling_services', 'tex.stains',
     'model.fixture.pendant', 'model.fixture.batten', 'model.fixture.batten_dead', 'model.fixture.emergency', 'model.fixture.candle',
-    'sfx.footstep.concrete', 'sfx.footstep.water', 'sfx.footstep.wood', 'sfx.hum.test', 'sfx.buzz.tube', 'sfx.static.suit', 'sfx.static.tv', 'sfx.brush.fabric', 'sfx.voice.murmur', 'sfx.phone.ringback',
+    'sfx.footstep.concrete', 'sfx.footstep.water', 'sfx.footstep.wood', 'sfx.hum.test', 'sfx.buzz.tube', 'sfx.static.suit', 'sfx.static.tv', 'sfx.brush.fabric', 'sfx.phone.ringback',
     'amb.rain.distant', 'sfx.siren.distant', 'sfx.drip', 'sfx.static.crackle', 'sfx.phone.ring', 'sfx.cutscene.drone',
     'sfx.phone.pickup', 'amb.phone.line', 'amb.cine.bed', 'sfx.cine.tone',
     // the scare library's demos and Leah's suit (Q toggles it here)

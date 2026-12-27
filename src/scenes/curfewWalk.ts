@@ -171,6 +171,11 @@ const BEFORE_ALLEY_LINE = '1_3_070_peter';
 const ON_CALL_FLAG = '1_3_on_call';
 /** Jump 1 (scares.json): the reflection in her door, and the target it acts on. */
 const DOOR_SCARE = '1_3_door_reflection';
+/** Jump 1: he is between her and the door as she turns back to it (scares.json; its target has the same name). */
+const DOOR_TURN = '1_3_door_turn';
+/** Where her eyes land on him there (m over his feet), and the share of the glass's rim light he stands in. */
+const DOOR_FACE_Y = 1.6;
+const DOOR_RIM = 0.12;
 /** Its shape (the glass: centre mark, normal, size) is scenes.json 1_3 scareTargets.1_3_door_glass. */
 const DOOR_TARGET = '1_3_door_glass';
 const LOCK_OWNER = 'scene:1_3';
@@ -213,8 +218,6 @@ const FIG_SCREEN_TINT = '#dce8ff';
 const FIG_GLASS_GLOW = 1;
 /** ... and its screens flare to this on the reveal (FIG_SCREEN_GAIN on the street). */
 const FIG_GLASS_GAIN = 2.4;
-/** The reveal's static jolt on the picture falls off over this long (s); REDUCE FLASHING: a third of it. */
-const JOLT_SECONDS = 0.55;
 /** Leah's own screens in the glass (her suit: dim until it switches on). */
 const LEAH_SCREEN_OFF = 0.1;
 const LEAH_SCREEN_ON = 0.9;
@@ -345,7 +348,7 @@ export default class CurfewWalk extends BaseScene {
     'sfx.static.suit.stop', 'sfx.1_3.car_lights', 'sfx.1_3.hush',
     'amb.rain.distant', 'amb.street.wind', 'amb.street.traffic', 'sfx.siren.distant', 'sfx.buzz.tube', 'sfx.shop.door',
     'sfx.static.suit', 'sfx.door.shut', 'sfx.1_3.keys', 'sfx.1_3.door_open', 'sfx.1_3.far_door',
-    'sfx.footstep.concrete', 'sfx.footstep.water', 'sfx.voice.murmur', 'sfx.phone.ring', 'sfx.phone.pickup', 'amb.phone.line',
+    'sfx.footstep.concrete', 'sfx.footstep.water', 'sfx.phone.ring', 'sfx.phone.pickup', 'amb.phone.line',
     ...SUIT_ASSETS, ...SCARE_ASSETS,
   ];
 
@@ -382,8 +385,6 @@ export default class CurfewWalk extends BaseScene {
   private rimLevel = 0;
   private rimOn = false;
   /** The reveal's static jolt: seconds since it hit, -1 = none; its peak (scenes.json glassJolt). */
-  private joltT = -1;
-  private joltPeak = 0;
   private figScreens: THREE.MeshLambertMaterial[] = [];
   private rimPeak = 0;
   private rimReach = 0;
@@ -421,6 +422,8 @@ export default class CurfewWalk extends BaseScene {
   private figHooks: { before: THREE.Mesh['onBeforeRender']; after: THREE.Mesh['onAfterRender']; order: number }[] = [];
   /** The figure is the door glass's now (the scare library shows and poses it; the street cull leaves it alone). */
   private glassMode = false;
+  /** He stands at her door for real (Jump 1), not in its glass. */
+  private atDoor = false;
   private figCol!: BoxCollider;
   private readonly figPos = new THREE.Vector3();
   private threat!: ThreatPresence;
@@ -913,7 +916,7 @@ export default class CurfewWalk extends BaseScene {
     this.winDone = 0;
     this.figure.visible = false;
     this.hideFigureCollider();
-    this.glassMode = false;
+    this.glassMode = this.atDoor = false;
     this.follower.reset();
     this.followT = this.followSeenT = 0;
     this.exposure0 = ctx.renderer.exposure;
@@ -921,6 +924,13 @@ export default class CurfewWalk extends BaseScene {
     this.hushT = -1;
     // Jump 1's glass for the scare library (scenes.json scareTargets: its centre a hair in front of
     // the reflection, so the mask quad never fights it); the figure model is the live part
+    ctx.scares.target(DOOR_TURN, {
+      onHit: () => {
+        ctx.audio.bodyFoley('gasp');
+        ctx.player.fovRate = 22;
+        ctx.player.fovTarget = ctx.player.camera.fov - this.tv('glassPunchFov', 9);
+      },
+    });
     if (this.doorTarget) ctx.scares.target(DOOR_TARGET, { glass: this.doorTarget, figure: this.figure });
     this.parkGlassOverride();
     for (const m of this.leahScreens) this.screenGain(m, LEAH_SCREEN_OFF);
@@ -1276,18 +1286,8 @@ export default class CurfewWalk extends BaseScene {
     setFigureGlow(this.figure, FIG_GLASS_GLOW);
     this.rimOn = true;
     this.glassShown = this.figure.visible || this.glassShown;
-    // the reveal (the scare's own `delay` after the play): its screens flare, the picture jolts
-    // with static, her breath catches and her eyes lock on it (a snap push of the view): the hit
-    // is in her body, not only in the sting
+    // no sting: a figure down on the footway, there before she is sure of it; she holds her breath
     if (!(await this.wait(0.14))) return;
-    if (this.figure.visible) {
-      for (const m of this.figScreens) this.screenGain(m, FIG_GLASS_GAIN);
-      ctx.audio.bodyFoley('gasp');
-      this.joltT = 0;
-      this.joltPeak = this.tv('glassJolt', 0.4) * (ctx.settings.get('reduceFlashing') ? 1 / 3 : 1);
-      ctx.player.fovRate = 22;
-      ctx.player.fovTarget = ctx.player.camera.fov - this.tv('glassPunchFov', 9);
-    }
     if (!(await this.wait(this.tv('glassHold', 0.95)))) return;
     this.glassShown ||= ctx.scares.played(DOOR_SCARE);
 
@@ -1299,32 +1299,59 @@ export default class CurfewWalk extends BaseScene {
     setFigureGlow(this.figure, 0);
     this.rimOn = false;
     for (const m of this.figScreens) this.screenGain(m, FIG_SCREEN_GAIN);
-    ctx.player.fovRate = 7;
-    ctx.player.fovTarget = null;
     this.turn(ctx, ctx.player.yaw + Math.PI, this.tv('turnSeconds', 0.34));
     for (const s of this.sirens) s.h?.setVolume(s.vol, 1.2);
     ctx.audio.setBedCut(1, 1.2);
-    if (!(await this.wait(this.tv('turnSeconds', 0.34) + 0.5))) return;
+    if (!(await this.wait(this.tv('turnSeconds', 0.34) + 0.25))) return;
     ctx.audio.caption('sfx.1_3.nothing');
-    if (!(await this.wait(this.tv('emptyHold', 2.4)))) return;
-
-    // back to the door, slower, her eyes down to the handle (not up to the glass: her own dark
-    // reflection with the static on its chest would read as the thing come back); in; black; the
-    // door shuts behind her
+    // she looks down the street, a step out from the door; he is behind her now, where the door is,
+    // turned to her (her look can't leave the street: LOCK_OWNER)
     {
-      ctx.player.camera.getWorldPosition(_eye);
-      // the lock: the door interactable (its mark door_glass plus its offset)
-      const h = this.mark('door_glass').pos;
-      const off = this.def.interactables?.find((i) => i.id === '1_3_door')?.offset;
-      const dy = h[1] + (off?.[1] ?? 0) - _eye.y;
-      this.turn(ctx, ctx.player.yaw - Math.PI, 1.1, Math.atan2(dy, Math.max(0.3, Math.abs(h[0] - _eye.x))));
+      const p = ctx.player.position;
+      const gc = this.mirror?.glassCentre ?? _v.set(...this.mark('door_glass').pos);
+      const n = this.doorNormal;
+      const gap = this.tv('doorTurnGap', 0.42);
+      const near = gap + this.tv('doorTurnNear', 0.88);
+      this.parkGlassOverride();
+      const f = this.figure;
+      f.scale.x = Math.abs(f.scale.x);
+      f.position.set(gc.x + n.x * gap, this.mark('route_door').pos[1], gc.z + n.z * gap);
+      f.rotation.set(0, Math.atan2(n.x, n.z), 0);
+      f.updateMatrixWorld(true);
+      this.atDoor = true;
+      this.moveFrom.set(p.x, p.z);
+      this.moveTo.set(gc.x + n.x * near, gc.z + n.z * near);
+      this.turnFrom = this.turnTo = ctx.player.yaw;
+      this.pitchFrom = ctx.player.pitch;
+      this.pitchTo = -0.04;
+      this.turnDur = 0.9;
+      this.turnT = 0;
     }
-    // the door opens as she comes round and the picture goes with it: black before the glass is
-    // back in front of her
-    if (!(await this.wait(0.45))) return;
-    this.playSound('door_open');
-    await ctx.fade.to(1, 0.9);
-    if (!this.alive) return;
+    if (!(await this.wait(this.tv('emptyHold', 1.9)))) return;
+
+    // back to her door: he is standing at it (Jump 1). The hit lands in the turn, not after it
+    this.figure.visible = true;
+    setFigureGlow(this.figure, 1);
+    this.rimOn = true;
+    for (const m of this.figScreens) this.screenGain(m, FIG_GLASS_GAIN);
+    {
+      // up at his head: he stands on the landing, she may be a step under it
+      ctx.player.camera.getWorldPosition(_eye);
+      const f = this.figure.position;
+      const pitch = Math.atan2(f.y + DOOR_FACE_Y - _eye.y, Math.hypot(f.x - _eye.x, f.z - _eye.z));
+      this.turn(ctx, ctx.player.yaw - Math.PI, this.tv('doorTurnSeconds', 0.5), pitch);
+    }
+    if (!(await this.wait(this.tv('doorTurnHit', 0.17)))) return;
+    void ctx.scares.play(DOOR_TURN);
+    if (!(await this.wait(this.tv('doorTurnHold', 0.85)))) return;
+    ctx.fade.cut(1);
+    ctx.objectives.clear();
+    this.figure.visible = this.atDoor = this.rimOn = false;
+    ctx.player.fovTarget = null;
+    ctx.audio.setBedCut(0, 0.03);
+    if (!(await this.wait(0.7))) return;
+    // she is in, and the door is shut
+    ctx.audio.setBedCut(1, 0.5);
     this.phase = 'out';
     ctx.audio.play('sfx.door.shut', { volume: 0.55 });
     for (const s of this.sirens) s.h?.setVolume(0, 1.4);
@@ -1457,12 +1484,6 @@ export default class CurfewWalk extends BaseScene {
     this.alleyLineGate(dt, ctx, playing);
     this.updateNight(dt, ctx);
     this.updateRim(dt);
-    if (this.joltT >= 0) {
-      this.joltT += dt;
-      const k = Math.max(0, 1 - this.joltT / JOLT_SECONDS);
-      ctx.renderer.setStatic('1_3:jolt', this.joltPeak * k * k);
-      if (k <= 0) this.joltT = -1;
-    }
     this.rain.update(dt, _eye.x, _eye.y, _eye.z);
     this.life.update(dt, !!ctx.settings.get('reduceFlashing'));
   }
@@ -1488,7 +1509,7 @@ export default class CurfewWalk extends BaseScene {
       rim.color.set(RIM_COLOR);
     }
     if (!this.rimBorrowed) return;
-    const target = on ? this.rimPeak : 0;
+    const target = on ? this.rimPeak * (this.atDoor ? DOOR_RIM : 1) : 0;
     this.rimLevel += (target - this.rimLevel) * Math.min(1, dt * RIM_RATE);
     if (!on && this.rimLevel < 1e-2) {
       this.rimBorrowed = false;
@@ -1942,7 +1963,7 @@ export default class CurfewWalk extends BaseScene {
         // the lobby). Her stand-in is drawn again at its mirror image behind the glass, dimmed,
         // masked to it after the figure and depth-tested against it (ReflectionOccluder): her
         // dark shoulder and hood stay in the glass's foreground with the figure over them
-        if (this.glassMode && this.figure.visible && this.leahOccluder) {
+        if (this.glassMode && !this.atDoor && this.figure.visible && this.leahOccluder) {
           const n = this.doorNormal;
           const c = this.mirror.glassCentre;
           const d = (p.x - c.x) * n.x + (p.z - c.z) * n.z;
@@ -2010,7 +2031,7 @@ const TUNING: [string, number][] = [
   ['sirenRise', 5], ['suitAfterSirens', 2.8], ['callAfterSuit', 4.5], ['callResumeAfter', 2.5],
   ['windowsOutFrom', 2], ['windowsOutTo', 26], ['nightDim', 0.5], ['skyNight', 0.45], ['seenRange', 26], ['seenHold', 0.45],
   ['figurePitch', 0.93], ['figureGain', 1.15], ['rainOpacity', 0.2], ['rainVolume', 0.15], ['windVolume', 0.08],
-  ['trafficVolume', 0.07], ['glassBeat', 1.4], ['glassHush', 1.5], ['glassHold', 0.95], ['glassJolt', 0.4], ['glassPunchFov', 9], ['turnSeconds', 0.34], ['emptyHold', 2.4], ['blackHold', 1.8], ['glassLean', 0.55], ['doorHushDb', -11], ['glassLevel', 0.8], ['glassRim', 24], ['glassRimReach', 2.2],
+  ['trafficVolume', 0.07], ['glassBeat', 1.4], ['glassHush', 0.5], ['glassHold', 1.25], ['glassPunchFov', 9], ['turnSeconds', 0.34], ['doorTurnSeconds', 0.5], ['doorTurnHit', 0.17], ['doorTurnHold', 0.85], ['doorTurnGap', 0.42], ['doorTurnNear', 0.88], ['emptyHold', 1.9], ['blackHold', 1.8], ['glassLean', 0.55], ['doorHushDb', -11], ['glassLevel', 0.8], ['glassRim', 24], ['glassRimReach', 2.2],
   ['callRingAgain', 15], ['callRingsMax', 2], ['callStoopAfter', 1.2], ['callStoopRingAgain', 5], ['callStoopRings', 3], ['callStoopSilence', 22], ['callDoneWithin', 2],
   ['cutlerShiftAfter', 9], ['cutlerShiftSeconds', 3.5], ['doorHintNear', 2.2], ['doorHintAway', 3.5], ['bedDuckDb', -9], ['bedDuckFrom', 8], ['bedDuckTo', 2],
   ['followFar', 11], ['followMin', 1.25], ['followClose', 38], ['followCallGap', 6], ['followGive', 0.45], ['followGiveMax', 4], ['followStare', 5], ['followDarkStep', 2.4],

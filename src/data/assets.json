@@ -673,16 +673,6 @@
         "synth": "ringBack"
       }
     },
-    "sfx.voice.murmur": {
-      "type": "audio",
-      "bus": "voice",
-      "loop": true,
-      "src": null,
-      "placeholder": {
-        "kind": "synth",
-        "synth": "murmur"
-      }
-    },
     "sfx.brush.fabric": {
       "type": "audio",
       "bus": "sfx",
@@ -749,6 +739,7 @@
       }
     },
     "ui.move": { "type": "audio", "bus": "sfx", "src": null, "placeholder": { "kind": "synth", "synth": "uiMove" } },
+    "ui.type": { "type": "audio", "bus": "voice", "src": null, "vary": { "rate": 0.05, "gain": 2 }, "placeholder": { "kind": "synth", "synth": "uiType" } },
     "ui.tick": { "type": "audio", "bus": "sfx", "src": null, "placeholder": { "kind": "synth", "synth": "uiTick" } },
     "ui.select": { "type": "audio", "bus": "sfx", "src": null, "placeholder": { "kind": "synth", "synth": "uiSelect" } },
     "ui.back": { "type": "audio", "bus": "sfx", "src": null, "placeholder": { "kind": "synth", "synth": "uiBack" } },
@@ -860,7 +851,7 @@
     "amb.street.wind": { "type": "audio", "bus": "sfx", "loop": true, "src": "audio/sfx/amb.street.wind.ogg", "placeholder": { "kind": "synth", "synth": "windStreet" } },
     "amb.street.wires": { "type": "audio", "bus": "sfx", "loop": true, "src": null, "placeholder": { "kind": "synth", "synth": "wires" } },
     "amb.street.traffic": { "type": "audio", "bus": "sfx", "loop": true, "src": "audio/sfx/amb.street.traffic.ogg", "placeholder": { "kind": "synth", "synth": "trafficStreet" } },
-    "amb.street.pa": { "type": "audio", "bus": "sfx", "loop": true, "src": null, "placeholder": { "kind": "synth", "synth": "murmur" } },
+    "amb.street.pa": { "type": "audio", "bus": "sfx", "loop": true, "src": "audio/sfx/amb.street.pa.ogg", "placeholder": { "kind": "silence" } },
     "sfx.bird.chirp": { "type": "audio", "bus": "sfx", "src": "audio/sfx/sfx.bird.chirp.ogg", "vary": { "rate": 0.06, "gain": 2 }, "placeholder": { "kind": "synth", "synth": "birdChirp" } },
     "sfx.door.shut": { "type": "audio", "bus": "sfx", "src": "audio/sfx/sfx.door.shut.ogg", "vary": { "rate": 0.04, "gain": 1.5 }, "placeholder": { "kind": "synth", "synth": "doorStreet" } },
     "sfx.static.citizen": { "type": "audio", "bus": "sfx", "loop": true, "src": null, "placeholder": { "kind": "synth", "synth": "suitStatic" } },
@@ -981,7 +972,7 @@
     "amb.1_4.simmer": { "type": "audio", "bus": "sfx", "loop": true, "src": "audio/sfx/amb.1_4.simmer.ogg", "placeholder": { "kind": "synth", "synth": "simmer" } },
     "amb.1_4.kids": { "type": "audio", "bus": "sfx", "loop": true, "src": "audio/sfx/amb.1_4.kids.ogg", "placeholder": { "kind": "synth", "synth": "kidsPlay" } },
     "amb.1_4.clatter": { "type": "audio", "bus": "sfx", "loop": true, "src": "audio/sfx/amb.1_4.clatter.ogg", "placeholder": { "kind": "synth", "synth": "houseClatter" } },
-    "amb.1_4.tv": { "type": "audio", "bus": "sfx", "loop": true, "src": null, "placeholder": { "kind": "synth", "synth": "tvProgramme" } },
+    "amb.1_4.tv": { "type": "audio", "bus": "sfx", "loop": true, "src": "audio/sfx/amb.1_4.tv.ogg", "placeholder": { "kind": "silence" } },
     "amb.1_4.street": { "type": "audio", "bus": "sfx", "loop": true, "src": "audio/sfx/amb.1_4.street.ogg", "placeholder": { "kind": "synth", "synth": "trafficHouse" } },
     "amb.1_4.fridge_hum": { "type": "audio", "bus": "sfx", "loop": true, "src": "audio/sfx/amb.1_4.fridge_hum.ogg", "placeholder": { "kind": "synth", "synth": "fridgeHum" } },
     "amb.1_4.wind": { "type": "audio", "bus": "sfx", "loop": true, "src": "audio/sfx/amb.1_4.wind.ogg", "placeholder": { "kind": "synth", "synth": "windHouse" } },
@@ -995,7 +986,7 @@
     "sfx.1_4.fridge": { "type": "audio", "bus": "sfx", "src": "audio/sfx/sfx.1_4.fridge.ogg", "vary": { "rate": 0.04, "gain": 1 }, "placeholder": { "kind": "synth", "synth": "fridgeOpen" } },
     "sfx.1_4.door": { "type": "audio", "bus": "sfx", "src": "audio/sfx/sfx.1_4.door.ogg", "vary": { "rate": 0.04, "gain": 1 }, "placeholder": { "kind": "synth", "synth": "doorBack" } },
     "sfx.1_4.front_door": { "type": "audio", "bus": "sfx", "src": "audio/sfx/sfx.1_4.front_door.ogg", "vary": { "rate": 0.04, "gain": 1 }, "placeholder": { "kind": "synth", "synth": "doorFront" } },
-    "sfx.1_4.count": { "type": "audio", "bus": "voice", "loop": true, "src": null, "placeholder": { "kind": "synth", "synth": "murmur" } },
+    "sfx.1_4.count": { "type": "audio", "bus": "voice", "loop": true, "src": "audio/sfx/sfx.1_4.count.ogg", "placeholder": { "kind": "silence" } },
     "model.apt.floor": { "type": "model", "src": "models/props/SM_Apt_Floor.glb", "placeholder": { "shape": "box", "size": [6, 0.02, 4.8], "color": "#6e5440" } },
     "model.apt.walls": { "type": "model", "src": "models/props/SM_Apt_Walls.glb", "placeholder": { "shape": "box", "size": [6, 2.55, 4.8], "color": "#8c8a6c" } },
     "model.apt.ceiling": { "type": "model", "src": "models/props/SM_Apt_Ceiling.glb", "placeholder": { "shape": "box", "size": [6, 0.02, 4.8], "color": "#6a6458" } },
@@ -1073,6 +1064,7 @@
       "src": "models/props/SM_Apt_CeilingLight.glb",
       "placeholder": { "shape": "box", "size": [0.4, 0.8, 0.4], "color": "#6a6458" }
     },
+    "model.apt.fuse_box": { "type": "model", "src": "models/props/SM_Apt_FuseBox.glb", "placeholder": { "shape": "box", "size": [0.3, 0.38, 0.08], "color": "#7c8078" } },
     "model.apt.calendar": { "type": "model", "src": "models/props/SM_Apt_Calendar.glb", "placeholder": { "shape": "box", "size": [0.28, 0.36, 0.01], "color": "#6a6458" } },
     "model.fixture.streetlamp": { "type": "model", "src": "models/props/SM_StreetLamp.glb", "placeholder": { "shape": "box", "size": [0.3, 6, 0.3], "color": "#7c7a72" } },
     "tex.tv.halcyon": { "type": "texture", "src": "textures/T_HalcyonBroadcast_D.png", "placeholder": { "pattern": "solid", "size": 16, "colors": ["#5aa0d4"] } },
@@ -1134,7 +1126,7 @@
       "placeholder": { "kind": "synth", "synth": "fridgeApt" }
     },
     "amb.apt.tv.hum": { "type": "audio", "src": null, "bus": "sfx", "loop": true, "placeholder": { "kind": "synth", "synth": "tvHum" } },
-    "amb.apt.tv.bed": { "type": "audio", "src": null, "bus": "sfx", "loop": true, "placeholder": { "kind": "synth", "synth": "murmur" } },
+    "amb.apt.tv.bed": { "type": "audio", "src": "audio/sfx/amb.apt.tv.bed.ogg", "bus": "sfx", "loop": true, "placeholder": { "kind": "silence" } },
     "sfx.apt.floor.creak": {
       "type": "audio",
       "src": "audio/sfx/sfx.apt.floor.creak.ogg",
@@ -1281,7 +1273,7 @@
     "model.prop.stool": { "type": "model", "src": "models/props/SM_Stool.glb", "placeholder": { "shape": "box", "size": [0.34, 0.66, 0.34], "color": "#3e2a1c" } },
     "amb.shop.hum": { "type": "audio", "bus": "sfx", "loop": true, "src": "audio/sfx/amb.shop.hum.ogg", "placeholder": { "kind": "synth", "synth": "shopHum" } },
     "amb.shop.street": { "type": "audio", "bus": "sfx", "loop": true, "src": "audio/sfx/amb.shop.street.ogg", "placeholder": { "kind": "synth", "synth": "trafficShop" } },
-    "amb.shop.radio": { "type": "audio", "bus": "sfx", "loop": true, "src": null, "placeholder": {"kind": "synth", "synth": "murmur"} },
+    "amb.shop.radio": { "type": "audio", "bus": "sfx", "loop": true, "src": "audio/sfx/amb.shop.radio.ogg", "placeholder": { "kind": "silence" } },
     "amb.shop.radio_hiss": { "type": "audio", "bus": "sfx", "loop": true, "src": null, "placeholder": { "kind": "synth", "synth": "radioHiss" } },
     "sfx.shop.clock": { "type": "audio", "bus": "sfx", "src": "audio/sfx/sfx.shop.clock.ogg", "vary": { "rate": 0.015, "gain": 1 }, "placeholder": { "kind": "synth", "synth": "clockTick" } },
     "sfx.shop.clock.tock": { "type": "audio", "bus": "sfx", "src": "audio/sfx/sfx.shop.clock.tock.ogg", "vary": { "rate": 0.015, "gain": 1 }, "placeholder": { "kind": "synth", "synth": "clockTock" } },

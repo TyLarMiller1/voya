@@ -94,7 +94,7 @@ export default class PetersRoute extends BaseScene {
     'model.citizen.a', 'model.citizen.b', 'model.citizen.c', 'model.citizen.d', 'model.citizen.e', 'model.citizen.f',
     'model.prop.peter_suit_flooded', 'model.prop.memory_module', 'model.arms.leah',
     'amb.street.wind', 'amb.street.wires', 'amb.street.traffic', 'sfx.2_2.suit.static', 'sfx.drip', 'sfx.buzz.tube',
-    'sfx.2_2.slosh', 'sfx.2_2.module', 'sfx.cine.tone', 'sfx.footstep.water', 'sfx.voice.murmur',
+    'sfx.2_2.slosh', 'sfx.2_2.module', 'sfx.cine.tone', 'sfx.footstep.water', 
     'sfx.2_2.frame', 'tex.screen.frozen',
     ...SUIT_ASSETS,
   ];

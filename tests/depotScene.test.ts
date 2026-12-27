@@ -271,6 +271,6 @@ describe('2.6 data', () => {
     expect(s.jump).toBe(true);
     expect(s.scene).toBe('2_6');
     const jumps = Object.entries(data.scares!.scares).filter(([, v]) => v.jump && data.scenes.order.includes(v.scene)).map(([k]) => k).sort();
-    expect(jumps).toEqual(['1_3_door_reflection', '1_7_window_slam', '2_6_eater_unfold', '2_7_yank']);
+    expect(jumps).toEqual(['1_3_door_turn', '1_7_window_slam', '2_6_eater_unfold', '2_7_yank']);
   });
 });

@@ -60,7 +60,7 @@ export default class TheRecording extends ShopVisit {
     'sfx.tuning.static', 'sfx.tuning.tone', 'sfx.tuning.tick', 'sfx.tuning.lock',
     'amb.2_3.rec.steps', 'amb.2_3.rec.breath', 'amb.2_3.rec.hum', 'sfx.2_3.rec.cut', 'amb.2_3.replay', 'sfx.2_3.pencil',
     'sfx.2_3.gain', 'sfx.2_3.hum.spike',
-    'sfx.voice.murmur',
+    
   ];
 
   private readonly n: Record<string, number> = {};

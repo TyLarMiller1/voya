@@ -181,6 +181,10 @@ html:not(.pixel-font) #hud {
   padding-left: calc(var(--u) * 10);
   padding-right: calc(var(--u) * 82);
 }
+/* the letters of a line still to be typed: laid out, unseen */
+#subtitles .untyped {
+  visibility: hidden;
+}
 #subtitles .sub {
   box-sizing: border-box;
   flex: none;
@@ -1330,6 +1334,10 @@ html:not(.pixel-font) #hud {
   /* wide enough that the longest action ("SUIT / DAMPENER") stays on one line: a wrapped row pushed
      BACK / DEFAULTS off the bottom of the card */
   width: calc(var(--u) * 284);
+  margin-top: calc(var(--u) * 4);
+}
+#menu .controls-card .opts .sep {
+  height: 0;
 }
 #menu .controls-card .opts .ol {
   white-space: nowrap;

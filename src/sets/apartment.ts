@@ -312,7 +312,7 @@ export class ApartmentSet {
     'model.apt.couch', 'model.apt.blanket_legs', 'model.apt.blanket_rumpled', 'model.apt.coffee_table', 'model.apt.table_clutter',
     'model.apt.rug', 'model.apt.tv_cabinet', 'model.apt.tv', 'model.apt.workbench', 'model.apt.desk_lamp', 'model.apt.stool',
     'model.apt.kitchenette', 'model.apt.fridge', 'model.apt.window', 'model.apt.radiator', 'model.apt.front_door',
-    'model.apt.lock_thumb', 'model.apt.door_chain', 'model.apt.door_frame', 'model.apt.bathroom_door', 'model.apt.suit_hook',
+    'model.apt.lock_thumb', 'model.apt.door_chain', 'model.apt.door_frame', 'model.apt.bathroom_door', 'model.apt.fuse_box', 'model.apt.suit_hook',
     'model.apt.hung_suit', 'model.apt.photo', 'model.apt.console_table', 'model.apt.mail_pile', 'model.apt.bookshelf',
     'model.apt.ceiling_light', 'model.apt.calendar', 'model.peterhome.floor_lamp', 'model.fixture.streetlamp', 'tex.tv.halcyon', 'tex.window.states',
     // the street three floors down (sets.json apartment rows tagged street)

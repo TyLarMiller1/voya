@@ -13,6 +13,7 @@ import { Peephole } from './apartmentNight/peephole';
 import { ScreenBleed, staticBreath } from './apartmentNight/screenBleed';
 import { LandingBulb } from './apartmentNight/landingBulb';
 import { GlassSmear } from './apartmentNight/glassSmear';
+import { DarkEater } from './apartmentNight/darkEater';
 import { WatchStage } from './apartmentNight/nightWatch';
 import { SCARE_ASSETS } from '../scares/ScareSystem';
 import { SUIT_ASSETS } from '../suit/SuitOverlay';
@@ -121,14 +122,14 @@ function slamRecoil(t: number, amp: number): number {
 export default class LongNight extends BaseScene {
   readonly assets = [
     ...ApartmentSet.ASSETS,
-    'model.fixture.pendant', 'model.figure', 'model.arms.leah_home',
+    'model.fixture.pendant', 'model.figure', 'model.soul_eater', 'model.arms.leah_home',
     'amb.apt.room', 'amb.apt.city', 'sfx.apt.fridge', 'amb.apt.tv.hum', 'amb.apt.night.sirens', 'sfx.apt.landing.buzz',
     'sfx.apt.knock', 'sfx.apt.neighbours', 'sfx.apt.suit.wake', 'sfx.apt.suit.burst', 'sfx.apt.suit.static', 'sfx.apt.suit.dead',
     'sfx.apt.plug.yank', 'amb.apt.dawn.birds', 'sfx.static.suit', ...SCARE_ASSETS, ...SUIT_ASSETS,
-    'sfx.phone.ringback', 'sfx.phone.pickup', 'sfx.voice.murmur', 'sfx.footstep.wood',
+    'sfx.phone.ringback', 'sfx.phone.pickup', 'sfx.footstep.wood',
     'tex.glass.smear',
     // the watch (nightWatch.ts)
-    'model.leah.home', 'model.apt.tea_mug', 'tex.wet.print', 'amb.phone.line', 'sfx.p1.eater_breath', 'sfx.apt.kettle.on', 'sfx.apt.kettle.boil', 'sfx.1_7.tv',
+    'sfx.fuse.switch', 'sfx.p1.static_burst', 'sfx.2_7.shriek', 'sfx.2_7.beat', 'sfx.2_7.slam', 'sfx.p1.eater_breath', 'sfx.scare.arc', 'amb.cine.bed', 'sfx.2_7.click', 'sfx.2_7.step', 'sfx.p1.fall', 'model.leah.home', 'model.apt.tea_mug', 'tex.wet.print', 'amb.phone.line', 'sfx.p1.eater_breath', 'sfx.apt.kettle.on', 'sfx.apt.kettle.boil', 'sfx.1_7.tv',
     'sfx.1_7.undo.bolt', 'sfx.1_7.undo.latch', 'sfx.1_7.undo.chain', 'sfx.1_7.door.creak', 'sfx.1_7.door.held', 'sfx.1_7.door.shut', 'sfx.1_7.gap',
     'sfx.1_7.knock.own', 'sfx.1_7.knock.back', 'sfx.1_7.knock.inside', 'sfx.1_7.tap', 'sfx.1_7.prints', 'sfx.1_7.street', 'sfx.1_7.chair', 'sfx.1_7.landing', 'sfx.1_7.breath', 'sfx.1_7.corner', 'sfx.apt.suit.take',
     'sfx.apt.tv.power', 'sfx.apt.locks.recheck', 'sfx.apt.photo.touch', 'sfx.apt.lock.bolt', 'sfx.apt.lock.knob', 'sfx.apt.lock.chain',
@@ -312,7 +313,8 @@ export default class LongNight extends BaseScene {
     t('watchLayMax', 7); t('watchFindMax', 13); t('watchReliefAfter', 5); t('watchKettle', 13); t('watchKettleFrom', 5.6); t('watchMax', 240); t('watchBreakAfter', 0.7);
     t('watchWorseAfter', 13); t('watchChainAfter', 16); t('watchSelfShutAfter', 18); t('watchShoves', 2);
     t('watchAjarDeg', 24); t('watchWideDeg', 34); t('watchOpenRate', 2.2); t('watchShutRate', 3.4); t('watchGapGlow', 0.5);
-    t('watchHoldFor', 6); t('watchHoldQuiet', 1.6); t('watchDarkLevel', 0.1); t('watchDarkSteps', 2.2); t('watchDarkMax', 28); t('watchLitFor', 1.1);
+    t('watchHoldFor', 6); t('watchHoldQuiet', 1.6); t('watchDarkLevel', 0.1); t('watchDarkSteps', 2.2); t('watchDarkMax', 45);
+    t('watchTorchAfter', 1.1); t('watchTorch', 26); t('watchFuseLit', 1.3); t('watchFuseFind', 0.75); t('watchFuseShow', 3.4); t('watchFuseStep', 1.0); t('watchFuseStare', 7); t('watchFuseRelief', 3.2); t('watchFuseBlack', 0.55); t('watchFuseCharge', 0.5); t('watchFuseFace', 0.34); t('watchFuseOut', 2.0); t('watchFuseFrom', 1.3); t('watchFuseNear', 0.42); t('watchFuseIn', 0.16); t('watchFuseShake', 0.018); t('watchFuseTorch', 110); t('watchFuseLight', 15); t('watchFuseLevel', 0.11); t('watchFuseFov', 48); t('watchFuseJam', 3.6); t('watchFuseBoxTorch', 34); t('watchFuseSearch', 1.7); t('watchFuseBehind', 0.42); t('watchFuseTurn', 0.17); t('watchFuseFeet', 0.55); t('watchFuseBeam', 0.36); t('watchFuseSearchTorch', 60); t('watchFuseAsk', 3.5); t('watchFuseHand', 1.0); t('watchFuseHandX', 0.1); t('watchFuseHandY', 0.09); t('watchFuseHandZ', 0.24); t('watchFuseHeart', 0.32); t('watchFuseBed', 0.35); t('watchFuseSlam', 1.6); t('watchFuseDown', 30);
     t('photoAgainAfter', 4); t('feetStay', 1.2); t('streetGlow', 1.6); t('streetFov', 27); t('printShine', 1.5); t('phoneCallSeconds', 1114); t('phoneBreath', 0.35); t('phoneAgainAfter', 3.2); t('phoneLeave', 11);
     t('tvHerGain', 1.7); t('tvHerFov', 34); t('tvHerBehind', 1.5); t('tvHerFor', 9); t('suitCouchLean', -8); t('cornerGlow', 0.35); t('cornerHold', 1.1);
     t('blackFor', 2.6); t('blackBack', 0.8); t('blackHold', 1.5); t('blackGlow', 0.8);
@@ -398,6 +400,15 @@ export default class LongNight extends BaseScene {
     leah.visible = false;
     this.playIdle(streetFigure);
     this.playIdle(leah);
+    // what is in the flat when the power is not (darkEater.ts)
+    let maw: THREE.MeshLambertMaterial | null = null;
+    const em = this.addModel('model.soul_eater', [0, 0, 0]);
+    em.traverse((o) => {
+      if ((o as THREE.Mesh).isMesh && o.name === 'maw_glow') maw = this.liveScreen(o as THREE.Mesh, undefined, 0, '#d8e2ff');
+    });
+    const eater = new DarkEater(em, (k) => {
+      if (maw) this.screenGain(maw, k);
+    });
     const mg = this.mark('apt_mug');
     const mug = this.addModel('model.apt.tea_mug', mg.pos, mg.yaw);
     this.watch = new WatchStage({
@@ -406,12 +417,19 @@ export default class LongNight extends BaseScene {
         door: this.mark('apt_door'), chain: this.mark('apt_chain'), photo: this.mark('apt_photo'), suit: this.mark('apt_suit'), tv: this.mark('apt_tv_screen'),
         feet: this.mark('apt_feet'), prints: this.mark('apt_prints_from'), gap: this.mark('apt_gap_figure'), corner: this.mark('apt_corner'),
         street1: s1, street2: this.mark('apt_street_2'), street3: this.mark('apt_street_3'), suitCouch: this.mark('apt_suit_couch'), tvCam: this.mark('apt_tv_cam'),
-        chair1: this.mark('apt_chair_1'), chair2: this.mark('apt_chair_2'), kettle: this.mark('apt_kettle'), kettleLed: this.mark('apt_kettle_led'), mug: mg,
+        chair1: this.mark('apt_chair_1'), chair2: this.mark('apt_chair_2'), kettle: this.mark('apt_kettle'), kettleLed: this.mark('apt_kettle_led'), mug: mg, fuse: this.mark('apt_fuse_box'),
       },
       sound: (name, opts) => this.watchSound(name, opts),
       dip: () => {},
       own: (m) => this.own(m),
-      darkAt: [this.mark('apt_dark_1'), this.mark('apt_dark_2'), this.mark('apt_dark_3'), this.mark('apt_dark_4')],
+      eater,
+      eaterAt: [this.mark('apt_eater_1'), this.mark('apt_eater_2'), this.mark('apt_eater_3')],
+      phone: (up) => {
+        if (up) {
+          this.dialer.screen.show('idle');
+          this.dialer.raise();
+        } else this.dialer.lower();
+      },
       turn: (x, y, z) => this.beatLook(ctx, x, y, z),
     });
   }
@@ -523,6 +541,7 @@ export default class LongNight extends BaseScene {
     // (their shapes are scenes.json 1_7 scareTargets: the fitting's point, the pane's mesh, the look point)
     const bulb = this.scareTargetDef('1_7_landing_bulb');
     ctx.scares.target('1_7_landing_bulb', { onLevel: (k: number) => (this.scareK = k), at: bulb.at ?? undefined });
+    ctx.scares.target('1_7_fuse', { onHit: () => this.watch.fuseHit() });
     const win = this.scareTargetDef('1_7_window');
     const pane = win.pane ? this.scene.getObjectByName(win.pane) : undefined;
     if (win.at) this.slamLook.copy(win.at);
@@ -1379,7 +1398,9 @@ export default class LongNight extends BaseScene {
 
     // the set that will not turn off: its light breathes with the picture
     const tvK = staticBreath(this.t * 0.5, 11, calm);
-    this.set.tvLight.intensity = this.set.tvBase * (0.82 + 0.18 * tvK);
+    const mains = this.watch.mains;
+    this.set.tvLight.intensity = this.set.tvBase * (0.82 + 0.18 * tvK) * mains;
+    this.set.tvMat.emissiveIntensity = mains;
     this.set.tvGlow.opacity = this.set.tvGlowBase * (0.82 + 0.18 * tvK);
 
     // the peephole

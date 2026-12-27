@@ -32,6 +32,7 @@ export const SETTING_ROWS: readonly SettingRow[] = [
   toggle('reduceFlashing'),
   toggle('objectiveShown'),
   toggle('subtitles'),
+  toggle('voices'),
   choice('subtitleSize', SETTING_ENUMS.subtitleSize),
   range('subtitleBackground'),
   range('ps1Strength'),
